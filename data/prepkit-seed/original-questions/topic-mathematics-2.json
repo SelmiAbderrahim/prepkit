@@ -1,0 +1,846 @@
+{
+  "version": 1,
+  "batch": "topic-mathematics-2",
+  "questions": [
+    {
+      "slug": "mathematics-floating-point-cart-totals",
+      "kind": "concept",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Why 0.1 + 0.2 breaks a shopping cart total",
+          "prompt": "A checkout service stores prices as double-precision floating-point numbers. A customer reports that a cart with items priced 0.10 and 0.20 shows a total that fails an equality check against 0.30, and monthly reports are off by a few cents. Explain why this happens and how you would represent and round money instead.",
+          "hints": [
+            "Can 0.1 be written exactly as a sum of powers of two?",
+            "Think about where rounding should happen and who decides the rounding rule."
+          ],
+          "goodAnswerOutline": [
+            "IEEE 754 binary floating point stores binary fractions. Decimal values such as 0.1 and 0.2 have no exact binary form, so each is stored as the nearest double, and their sum is 0.30000000000000004, not the double nearest to 0.3.",
+            "The error per operation is tiny, but it accumulates over many additions, and == comparisons fail even when the printed values look the same.",
+            "Store money as an integer count of minor units (cents for USD) together with an ISO 4217 currency code, or use a decimal type such as BigDecimal in Java, decimal in C# or Decimal in Python.",
+            "Currencies differ in minor units: JPY has 0 decimal places, USD has 2, and some, such as KWD, have 3. Take the exponent from the currency, not from a fixed 2.",
+            "Make rounding explicit: pick the rounding mode (half-up, half-even) that the business or tax rules require, and round at defined points, for example per line item or per invoice."
+          ],
+          "pitfalls": [
+            "Patching the symptom with an epsilon comparison, which hides the problem while totals still drift.",
+            "Converting to cents with a plain cast, which truncates 19.99 * 100 to 1998 because the double is slightly below 1999.",
+            "Assuming every currency has two decimal places."
+          ],
+          "followUps": [
+            "How would you split a 100.00 USD bill three ways so the parts add up exactly?",
+            "Where in a system, if anywhere, would you allow floating point for money-related numbers?"
+          ]
+        },
+        "es": {
+          "title": "Por qué 0.1 + 0.2 rompe el total de un carrito de compra",
+          "prompt": "Un servicio de pago guarda los precios como números de coma flotante de doble precisión. Un cliente informa de que un carrito con artículos de 0.10 y 0.20 muestra un total que no supera una comparación de igualdad con 0.30, y los informes mensuales se desvían unos céntimos. Explica por qué ocurre y cómo representarías y redondearías el dinero.",
+          "hints": [
+            "¿Se puede escribir 0.1 exactamente como suma de potencias de dos?",
+            "Piensa en dónde debe hacerse el redondeo y quién decide la regla de redondeo."
+          ],
+          "goodAnswerOutline": [
+            "La coma flotante binaria IEEE 754 guarda fracciones binarias. Valores decimales como 0.1 y 0.2 no tienen forma binaria exacta, así que cada uno se guarda como el double más cercano, y su suma es 0.30000000000000004, no el double más cercano a 0.3.",
+            "El error por operación es mínimo, pero se acumula en muchas sumas, y las comparaciones con == fallan aunque los valores impresos parezcan iguales.",
+            "Guardar el dinero como un entero de unidades menores (céntimos para USD) junto con un código de divisa ISO 4217, o usar un tipo decimal como BigDecimal en Java, decimal en C# o Decimal en Python.",
+            "Las divisas tienen distintas unidades menores: JPY tiene 0 decimales, USD 2 y algunas, como KWD, 3. Hay que tomar el exponente de la divisa y no fijarlo en 2.",
+            "Hacer explícito el redondeo: elegir el modo (half-up, half-even) que exijan las reglas de negocio o fiscales y redondear en puntos definidos, por ejemplo por línea o por factura."
+          ],
+          "pitfalls": [
+            "Tapar el síntoma comparando con un epsilon, lo que oculta el problema mientras los totales siguen desviándose.",
+            "Convertir a céntimos con un cast directo, que trunca 19.99 * 100 a 1998 porque el double queda ligeramente por debajo de 1999.",
+            "Suponer que todas las divisas tienen dos decimales."
+          ],
+          "followUps": [
+            "¿Cómo repartirías una factura de 100.00 USD entre tres para que las partes sumen exactamente el total?",
+            "¿En qué parte de un sistema permitirías coma flotante para cifras relacionadas con dinero, si es que en alguna?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi 0.1 + 0.2 fausse le total d’un panier",
+          "prompt": "Un service de paiement stocke les prix en nombres à virgule flottante double précision. Un client signale qu’un panier contenant des articles à 0.10 et 0.20 affiche un total qui échoue à un test d’égalité avec 0.30, et les rapports mensuels sont décalés de quelques centimes. Expliquez pourquoi, et comment vous représenteriez et arrondiriez les montants.",
+          "hints": [
+            "Peut-on écrire 0.1 exactement comme une somme de puissances de deux ?",
+            "Réfléchissez à l’endroit où l’arrondi doit avoir lieu et à qui fixe la règle d’arrondi."
+          ],
+          "goodAnswerOutline": [
+            "La virgule flottante binaire IEEE 754 stocke des fractions binaires. Les valeurs décimales comme 0.1 et 0.2 n’ont pas de forme binaire exacte : chacune est stockée comme le double le plus proche, et leur somme vaut 0.30000000000000004, pas le double le plus proche de 0.3.",
+            "L’erreur par opération est infime, mais elle s’accumule sur de nombreuses additions, et les comparaisons avec == échouent même quand les valeurs affichées semblent identiques.",
+            "Stocker les montants comme un entier d’unités mineures (centimes pour l’USD) avec un code de devise ISO 4217, ou utiliser un type décimal comme BigDecimal en Java, decimal en C# ou Decimal en Python.",
+            "Les devises n’ont pas toutes la même unité mineure : JPY a 0 décimale, USD 2, et certaines comme KWD en ont 3. Prendre l’exposant dans la devise plutôt que de fixer 2.",
+            "Rendre l’arrondi explicite : choisir le mode (half-up, half-even) exigé par les règles métier ou fiscales, et arrondir à des points définis, par exemple par ligne ou par facture."
+          ],
+          "pitfalls": [
+            "Masquer le symptôme avec une comparaison à epsilon, ce qui cache le problème pendant que les totaux continuent de dériver.",
+            "Convertir en centimes par un simple cast, qui tronque 19.99 * 100 en 1998 parce que le double est légèrement inférieur à 1999.",
+            "Supposer que toutes les devises ont deux décimales."
+          ],
+          "followUps": [
+            "Comment partager une facture de 100.00 USD en trois pour que les parts fassent exactement le total ?",
+            "À quel endroit d’un système autoriseriez-vous la virgule flottante pour des valeurs liées à l’argent, si c’est le cas ?"
+          ]
+        },
+        "de": {
+          "title": "Warum 0.1 + 0.2 die Summe eines Warenkorbs verfälscht",
+          "prompt": "Ein Checkout-Dienst speichert Preise als Gleitkommazahlen doppelter Genauigkeit. Ein Kunde meldet, dass ein Warenkorb mit Artikeln zu 0.10 und 0.20 eine Summe zeigt, die einen Gleichheitsvergleich mit 0.30 nicht besteht, und die Monatsberichte weichen um einige Cent ab. Erklären Sie, warum das passiert und wie Sie Geldbeträge stattdessen darstellen und runden würden.",
+          "hints": [
+            "Lässt sich 0.1 exakt als Summe von Zweierpotenzen schreiben?",
+            "Überlegen Sie, wo gerundet werden sollte und wer die Rundungsregel festlegt."
+          ],
+          "goodAnswerOutline": [
+            "Binäre Gleitkommazahlen nach IEEE 754 speichern Binärbrüche. Dezimalwerte wie 0.1 und 0.2 haben keine exakte Binärdarstellung, also wird jeweils der nächstliegende Double gespeichert, und ihre Summe ist 0.30000000000000004, nicht der Double, der 0.3 am nächsten liegt.",
+            "Der Fehler pro Operation ist winzig, summiert sich aber über viele Additionen, und ==-Vergleiche scheitern, obwohl die ausgegebenen Werte gleich aussehen.",
+            "Geld als ganzzahlige Anzahl kleinster Einheiten (Cent bei USD) zusammen mit einem ISO-4217-Währungscode speichern oder einen Dezimaltyp nutzen, etwa BigDecimal in Java, decimal in C# oder Decimal in Python.",
+            "Währungen haben unterschiedliche Untereinheiten: JPY hat 0 Nachkommastellen, USD 2, manche wie KWD 3. Den Exponenten aus der Währung nehmen, nicht fest 2 annehmen.",
+            "Rundung explizit machen: den Rundungsmodus (half-up, half-even) wählen, den Geschäfts- oder Steuerregeln verlangen, und an festgelegten Stellen runden, etwa pro Position oder pro Rechnung."
+          ],
+          "pitfalls": [
+            "Das Symptom mit einem Epsilon-Vergleich überdecken, was das Problem versteckt, während Summen weiter abdriften.",
+            "Mit einem einfachen Cast in Cent umwandeln, der 19.99 * 100 auf 1998 abschneidet, weil der Double knapp unter 1999 liegt.",
+            "Annehmen, dass jede Währung zwei Nachkommastellen hat."
+          ],
+          "followUps": [
+            "Wie würden Sie eine Rechnung über 100.00 USD so durch drei teilen, dass die Teile exakt die Summe ergeben?",
+            "Wo in einem System würden Sie Gleitkommazahlen für geldbezogene Werte überhaupt zulassen?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يُفسد 0.1 + 0.2 إجمالي سلة التسوق",
+          "prompt": "تخزّن خدمة دفع الأسعار كأعداد فاصلة عائمة مزدوجة الدقة. يُبلغ عميل أن سلة تضم منتجين بسعري 0.10 و0.20 تُظهر إجماليًا يفشل في اختبار المساواة مع 0.30، وأن التقارير الشهرية تنحرف ببضعة سنتات. اشرح سبب ذلك، وكيف ستمثّل المبالغ المالية وتقرّبها بدلًا من ذلك.",
+          "hints": [
+            "هل يمكن كتابة 0.1 بدقة كمجموع لقوى العدد اثنين؟",
+            "فكّر في الموضع الذي يجب أن يحدث فيه التقريب، ومن يحدد قاعدة التقريب."
+          ],
+          "goodAnswerOutline": [
+            "الفاصلة العائمة الثنائية وفق IEEE 754 تخزّن كسورًا ثنائية. القيم العشرية مثل 0.1 و0.2 ليس لها تمثيل ثنائي دقيق، فتُخزَّن كل منها كأقرب قيمة double، ويكون مجموعهما 0.30000000000000004 لا أقرب double إلى 0.3.",
+            "الخطأ في كل عملية ضئيل، لكنه يتراكم عبر عمليات جمع كثيرة، وتفشل المقارنة بـ == حتى عندما تبدو القيم المطبوعة متطابقة.",
+            "تخزين المال كعدد صحيح من الوحدات الصغرى (السنتات للدولار USD) مع رمز العملة وفق ISO 4217، أو استخدام نوع عشري مثل BigDecimal في Java وdecimal في C# وDecimal في Python.",
+            "العملات تختلف في وحداتها الصغرى: JPY بلا خانات عشرية، وUSD بخانتين، وبعضها مثل KWD بثلاث. يؤخذ الأس من العملة لا من قيمة ثابتة هي 2.",
+            "جعل التقريب صريحًا: اختيار نمط التقريب (half-up أو half-even) الذي تفرضه قواعد العمل أو الضرائب، والتقريب عند نقاط محددة، مثل كل بند أو كل فاتورة."
+          ],
+          "pitfalls": [
+            "معالجة العَرَض بمقارنة تستخدم epsilon، مما يخفي المشكلة بينما تستمر الإجماليات في الانحراف.",
+            "التحويل إلى سنتات بتحويل نوع مباشر، فيُقتطع 19.99 * 100 إلى 1998 لأن قيمة double أقل بقليل من 1999.",
+            "افتراض أن لكل عملة خانتين عشريتين."
+          ],
+          "followUps": [
+            "كيف تقسم فاتورة بقيمة 100.00 USD على ثلاثة بحيث يكون مجموع الأجزاء مساويًا للإجمالي تمامًا؟",
+            "أين في النظام، إن وُجد موضع، تسمح باستخدام الفاصلة العائمة لأرقام متعلقة بالمال؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему 0.1 + 0.2 ломает сумму корзины",
+          "prompt": "Сервис оформления заказов хранит цены как числа с плавающей точкой двойной точности. Клиент сообщает, что корзина с товарами по 0.10 и 0.20 показывает сумму, которая не проходит проверку на равенство с 0.30, а месячные отчёты расходятся на несколько центов. Объясните, почему так происходит и как вы бы представляли и округляли денежные суммы.",
+          "hints": [
+            "Можно ли записать 0.1 точно как сумму степеней двойки?",
+            "Подумайте, где должно происходить округление и кто определяет его правило."
+          ],
+          "goodAnswerOutline": [
+            "Двоичная плавающая точка IEEE 754 хранит двоичные дроби. У десятичных значений вроде 0.1 и 0.2 нет точного двоичного представления, поэтому каждое хранится как ближайший double, а их сумма равна 0.30000000000000004, а не double, ближайшему к 0.3.",
+            "Ошибка одной операции крошечная, но накапливается на множестве сложений, и сравнения через == не проходят, даже когда напечатанные значения выглядят одинаково.",
+            "Хранить деньги как целое число минимальных единиц (центы для USD) вместе с кодом валюты ISO 4217 или использовать десятичный тип: BigDecimal в Java, decimal в C#, Decimal в Python.",
+            "У валют разные минимальные единицы: у JPY 0 знаков после запятой, у USD 2, а у некоторых, например KWD, 3. Брать показатель из валюты, а не фиксировать 2.",
+            "Сделать округление явным: выбрать режим (half-up, half-even), которого требуют бизнес-правила или налоговые нормы, и округлять в определённых местах, например по строке или по счёту."
+          ],
+          "pitfalls": [
+            "Лечить симптом сравнением с epsilon, что скрывает проблему, пока суммы продолжают уплывать.",
+            "Переводить в центы простым приведением типа, которое обрезает 19.99 * 100 до 1998, потому что double чуть меньше 1999.",
+            "Считать, что у любой валюты два знака после запятой."
+          ],
+          "followUps": [
+            "Как разделить счёт на 100.00 USD на троих, чтобы части в сумме давали ровно итог?",
+            "Где в системе, если вообще где-то, вы бы допустили плавающую точку для чисел, связанных с деньгами?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 0.1 + 0.2 会让购物车总价出错",
+          "prompt": "某结算服务用双精度浮点数存储价格。一位顾客反映，购物车里有 0.10 和 0.20 两件商品，显示的总价与 0.30 做相等比较时却不相等，而且月度报表总是差几分钱。请解释原因，并说明你会如何表示和舍入金额。",
+          "hints": [
+            "0.1 能否精确写成若干个 2 的幂之和？",
+            "想想应该在哪里做舍入，以及由谁来决定舍入规则。"
+          ],
+          "goodAnswerOutline": [
+            "IEEE 754 二进制浮点数存储的是二进制小数。0.1 和 0.2 这样的十进制值没有精确的二进制形式，只能各自存为最接近的 double，它们的和是 0.30000000000000004，而不是最接近 0.3 的 double。",
+            "每次运算的误差很小，但会在大量加法中累积；即使打印出来看起来一样，用 == 比较也会失败。",
+            "把金额存为最小货币单位的整数（USD 为美分），并配上 ISO 4217 货币代码；或者使用十进制类型，例如 Java 的 BigDecimal、C# 的 decimal、Python 的 Decimal。",
+            "不同货币的最小单位不同：JPY 没有小数位，USD 有 2 位，KWD 等少数货币有 3 位。小数位数应取自货币本身，而不是固定为 2。",
+            "让舍入变得明确：按业务或税务规则选择舍入模式（half-up、half-even），并在规定的环节舍入，例如按行项目或按发票。"
+          ],
+          "pitfalls": [
+            "用 epsilon 比较来掩盖症状，问题被隐藏了，总额却仍在漂移。",
+            "直接强制类型转换成美分，由于 double 略小于 1999，19.99 * 100 被截断为 1998。",
+            "假设所有货币都有两位小数。"
+          ],
+          "followUps": [
+            "如何把一张 100.00 USD 的账单平分给三个人，并让三份加起来恰好等于总额？",
+            "在系统中的哪些地方（如果有的话）你会允许对与金额相关的数字使用浮点数？"
+          ]
+        },
+        "ja": {
+          "title": "0.1 + 0.2 で買い物かごの合計が狂う理由",
+          "prompt": "ある決済サービスは、価格を倍精度浮動小数点数で保存しています。0.10 と 0.20 の商品が入ったかごの合計が 0.30 との等価比較に失敗し、月次レポートも数セントずれるという報告がありました。なぜこうなるのか、そして代わりに金額をどう表現し丸めるかを説明してください。",
+          "hints": [
+            "0.1 を 2 のべき乗の和として正確に書けるでしょうか？",
+            "どこで丸めるべきか、そして丸めのルールを誰が決めるかを考えましょう。"
+          ],
+          "goodAnswerOutline": [
+            "IEEE 754 の 2 進浮動小数点は 2 進の小数を保存します。0.1 や 0.2 のような 10 進の値には正確な 2 進表現がないので、それぞれ最も近い double として保存され、その和は 0.3 に最も近い double ではなく 0.30000000000000004 になります。",
+            "1 回の演算の誤差はごくわずかですが、多くの加算で積み重なり、表示上は同じに見えても == での比較は失敗します。",
+            "金額は最小通貨単位の整数（USD ならセント）として ISO 4217 の通貨コードと一緒に保存するか、Java の BigDecimal、C# の decimal、Python の Decimal のような 10 進型を使います。",
+            "通貨によって最小単位は異なります。JPY は小数 0 桁、USD は 2 桁、KWD など一部は 3 桁です。桁数は固定の 2 ではなく通貨から取ります。",
+            "丸めを明示します。業務や税務のルールが求める丸めモード（half-up、half-even）を選び、明細行ごとや請求書ごとなど、決まった時点で丸めます。"
+          ],
+          "pitfalls": [
+            "epsilon による比較で症状をごまかし、問題を隠したまま合計がずれ続ける。",
+            "単純な型変換でセントに直し、double が 1999 よりわずかに小さいため 19.99 * 100 が 1998 に切り捨てられる。",
+            "すべての通貨が小数 2 桁だと思い込む。"
+          ],
+          "followUps": [
+            "100.00 USD の請求を 3 人で分け、各自の額の合計がちょうど総額になるようにするにはどうしますか？",
+            "システムのどこかで、金額に関わる数値に浮動小数点を許す場所があるとしたらどこですか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "mathematics-overflow-safe-midpoint",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Overflow-safe midpoint of two signed 32-bit integers",
+          "prompt": "A video player seeks by bisection over frame timestamps stored as signed 32-bit integers. It computes the midpoint of lo and hi as (lo + hi) / 2, and it crashes on very long recordings. Explain the bug, then write a midpoint function for two signed 32-bit integers that never overflows and always rounds toward negative infinity, even when lo or hi is negative.",
+          "hints": [
+            "What is the largest value lo + hi can reach, and what does 32-bit addition do past the maximum int?",
+            "lo + (hi - lo) / 2 is a common fix. Check it with a negative lo and a positive hi.",
+            "Consider a wider type, or bit operations that split the sum into parts."
+          ],
+          "goodAnswerOutline": [
+            "lo + hi overflows when the sum exceeds 2^31 - 1. In Java and C# it wraps to a negative number; in C and C++ signed overflow is undefined behavior. A negative midpoint then indexes out of bounds.",
+            "lo + (hi - lo) / 2 is safe when 0 <= lo <= hi, the usual binary search case. With a negative lo and a positive hi, hi - lo can overflow, and integer division truncates toward zero, which rounds negative results the wrong way.",
+            "The simplest correct version widens: compute lo + hi in 64 bits, then floor-divide or arithmetic-shift right by 1, which rounds toward negative infinity in two's complement.",
+            "Without a wider type: (lo & hi) + ((lo ^ hi) >> 1) with an arithmetic shift. Since lo + hi = 2(lo & hi) + (lo ^ hi), this equals floor((lo + hi) / 2), and no intermediate value overflows.",
+            "Libraries may already provide this, for example std::midpoint in C++20. For integers it rounds toward its first argument, so check that against the floor requirement."
+          ],
+          "pitfalls": [
+            "Assuming lo + (hi - lo) / 2 is correct for all signed inputs.",
+            "Using >>> (logical shift) in Java on a value that can be negative. It works for non-negative array indices but not for negative midpoints."
+          ],
+          "followUps": [
+            "Why does (lo + hi) >>> 1 work in a Java binary search over array indices, even when lo + hi overflows?",
+            "How would you compute the average of a large array of 64-bit readings without overflow?"
+          ]
+        },
+        "es": {
+          "title": "Punto medio sin desbordamiento de dos enteros de 32 bits con signo",
+          "prompt": "Un reproductor de vídeo busca por bisección sobre marcas de tiempo de fotogramas guardadas como enteros de 32 bits con signo. Calcula el punto medio de lo y hi como (lo + hi) / 2, y falla con grabaciones muy largas. Explica el error y escribe una función de punto medio para dos enteros de 32 bits con signo que nunca desborde y que siempre redondee hacia menos infinito, incluso si lo o hi son negativos.",
+          "hints": [
+            "¿Cuál es el valor máximo que puede alcanzar lo + hi y qué hace la suma de 32 bits al pasar del int máximo?",
+            "lo + (hi - lo) / 2 es un arreglo habitual. Pruébalo con lo negativo y hi positivo.",
+            "Piensa en un tipo más ancho o en operaciones de bits que dividan la suma en partes."
+          ],
+          "goodAnswerOutline": [
+            "lo + hi desborda cuando la suma supera 2^31 - 1. En Java y C# da la vuelta a un número negativo; en C y C++ el desbordamiento con signo es comportamiento indefinido. Un punto medio negativo provoca luego un acceso fuera de rango.",
+            "lo + (hi - lo) / 2 es seguro si 0 <= lo <= hi, el caso habitual de búsqueda binaria. Con lo negativo y hi positivo, hi - lo puede desbordar, y la división entera trunca hacia cero, con lo que redondea mal los resultados negativos.",
+            "La versión correcta más sencilla amplía el tipo: calcular lo + hi en 64 bits y luego hacer división con suelo o desplazamiento aritmético a la derecha de 1, que en complemento a dos redondea hacia menos infinito.",
+            "Sin un tipo más ancho: (lo & hi) + ((lo ^ hi) >> 1) con desplazamiento aritmético. Como lo + hi = 2(lo & hi) + (lo ^ hi), esto es floor((lo + hi) / 2) y ningún valor intermedio desborda.",
+            "Puede que la biblioteca ya lo ofrezca, por ejemplo std::midpoint en C++20. Con enteros redondea hacia su primer argumento, así que hay que comprobarlo frente al requisito de suelo."
+          ],
+          "pitfalls": [
+            "Suponer que lo + (hi - lo) / 2 es correcto para cualquier entrada con signo.",
+            "Usar >>> (desplazamiento lógico) en Java sobre un valor que puede ser negativo. Funciona con índices de array no negativos, pero no con puntos medios negativos."
+          ],
+          "followUps": [
+            "¿Por qué funciona (lo + hi) >>> 1 en una búsqueda binaria de Java sobre índices de array, aunque lo + hi desborde?",
+            "¿Cómo calcularías la media de un array grande de lecturas de 64 bits sin desbordamiento?"
+          ]
+        },
+        "fr": {
+          "title": "Milieu sans dépassement de deux entiers signés 32 bits",
+          "prompt": "Un lecteur vidéo se positionne par dichotomie sur des horodatages d’images stockés en entiers signés 32 bits. Il calcule le milieu de lo et hi par (lo + hi) / 2 et plante sur les enregistrements très longs. Expliquez le bug, puis écrivez une fonction de milieu pour deux entiers signés 32 bits qui ne déborde jamais et arrondit toujours vers moins l’infini, même quand lo ou hi est négatif.",
+          "hints": [
+            "Quelle est la plus grande valeur que peut atteindre lo + hi, et que fait l’addition 32 bits au-delà de l’int maximal ?",
+            "lo + (hi - lo) / 2 est un correctif courant. Testez-le avec lo négatif et hi positif.",
+            "Pensez à un type plus large, ou à des opérations bit à bit qui découpent la somme."
+          ],
+          "goodAnswerOutline": [
+            "lo + hi déborde quand la somme dépasse 2^31 - 1. En Java et en C#, le résultat boucle vers un nombre négatif ; en C et C++, le dépassement signé est un comportement indéfini. Un milieu négatif provoque ensuite un accès hors limites.",
+            "lo + (hi - lo) / 2 est sûr quand 0 <= lo <= hi, le cas habituel de la recherche dichotomique. Avec lo négatif et hi positif, hi - lo peut déborder, et la division entière tronque vers zéro, ce qui arrondit mal les résultats négatifs.",
+            "La version correcte la plus simple élargit le type : calculer lo + hi sur 64 bits, puis faire une division par défaut ou un décalage arithmétique à droite de 1, qui arrondit vers moins l’infini en complément à deux.",
+            "Sans type plus large : (lo & hi) + ((lo ^ hi) >> 1) avec décalage arithmétique. Comme lo + hi = 2(lo & hi) + (lo ^ hi), cela vaut floor((lo + hi) / 2), et aucune valeur intermédiaire ne déborde.",
+            "Une bibliothèque peut déjà le fournir, par exemple std::midpoint en C++20. Pour les entiers, il arrondit vers son premier argument : à vérifier par rapport à l’exigence d’arrondi par défaut."
+          ],
+          "pitfalls": [
+            "Supposer que lo + (hi - lo) / 2 est correct pour toutes les entrées signées.",
+            "Utiliser >>> (décalage logique) en Java sur une valeur qui peut être négative. Cela marche pour des indices de tableau positifs, pas pour des milieux négatifs."
+          ],
+          "followUps": [
+            "Pourquoi (lo + hi) >>> 1 fonctionne-t-il dans une recherche dichotomique Java sur des indices de tableau, même quand lo + hi déborde ?",
+            "Comment calculer la moyenne d’un grand tableau de mesures 64 bits sans dépassement ?"
+          ]
+        },
+        "de": {
+          "title": "Überlaufsichere Mitte zweier vorzeichenbehafteter 32-Bit-Ganzzahlen",
+          "prompt": "Ein Videoplayer springt per Bisektion über Frame-Zeitstempel, die als vorzeichenbehaftete 32-Bit-Ganzzahlen gespeichert sind. Er berechnet die Mitte von lo und hi als (lo + hi) / 2 und stürzt bei sehr langen Aufnahmen ab. Erklären Sie den Fehler und schreiben Sie dann eine Mittelwertfunktion für zwei vorzeichenbehaftete 32-Bit-Ganzzahlen, die nie überläuft und immer in Richtung minus unendlich rundet, auch wenn lo oder hi negativ ist.",
+          "hints": [
+            "Welchen größten Wert kann lo + hi erreichen, und was macht 32-Bit-Addition jenseits des maximalen int?",
+            "lo + (hi - lo) / 2 ist eine übliche Korrektur. Prüfen Sie sie mit negativem lo und positivem hi.",
+            "Denken Sie an einen breiteren Typ oder an Bitoperationen, die die Summe zerlegen."
+          ],
+          "goodAnswerOutline": [
+            "lo + hi läuft über, wenn die Summe 2^31 - 1 übersteigt. In Java und C# springt das Ergebnis ins Negative, in C und C++ ist vorzeichenbehafteter Überlauf undefiniertes Verhalten. Eine negative Mitte führt dann zu einem Zugriff außerhalb der Grenzen.",
+            "lo + (hi - lo) / 2 ist sicher bei 0 <= lo <= hi, dem üblichen Fall der Binärsuche. Bei negativem lo und positivem hi kann hi - lo überlaufen, und die Ganzzahldivision schneidet in Richtung null ab, rundet negative Ergebnisse also falsch.",
+            "Die einfachste korrekte Variante verbreitert: lo + hi in 64 Bit berechnen und dann abrundend teilen oder arithmetisch um 1 nach rechts schieben, was im Zweierkomplement in Richtung minus unendlich rundet.",
+            "Ohne breiteren Typ: (lo & hi) + ((lo ^ hi) >> 1) mit arithmetischem Shift. Weil lo + hi = 2(lo & hi) + (lo ^ hi) gilt, ergibt das floor((lo + hi) / 2), und kein Zwischenwert läuft über.",
+            "Bibliotheken bieten das teils schon an, etwa std::midpoint in C++20. Für Ganzzahlen rundet es in Richtung des ersten Arguments, das muss man also gegen die Abrundungsanforderung prüfen."
+          ],
+          "pitfalls": [
+            "Annehmen, lo + (hi - lo) / 2 sei für alle vorzeichenbehafteten Eingaben korrekt.",
+            "In Java >>> (logischer Shift) auf einen möglicherweise negativen Wert anwenden. Das klappt für nichtnegative Array-Indizes, aber nicht für negative Mittelwerte."
+          ],
+          "followUps": [
+            "Warum funktioniert (lo + hi) >>> 1 in einer Java-Binärsuche über Array-Indizes, selbst wenn lo + hi überläuft?",
+            "Wie würden Sie den Durchschnitt eines großen Arrays von 64-Bit-Messwerten ohne Überlauf berechnen?"
+          ]
+        },
+        "ar": {
+          "title": "منتصف عددين صحيحين بإشارة بـ 32 بت دون فيض",
+          "prompt": "يبحث مشغّل فيديو بالتنصيف في الطوابع الزمنية للإطارات المخزنة كأعداد صحيحة بإشارة بـ 32 بت. يحسب منتصف lo وhi بالصيغة (lo + hi) / 2، فيتعطل مع التسجيلات الطويلة جدًا. اشرح الخطأ، ثم اكتب دالة منتصف لعددين صحيحين بإشارة بـ 32 بت لا يحدث فيها فيض أبدًا وتقرّب دائمًا نحو سالب ما لا نهاية، حتى عندما تكون lo أو hi سالبة.",
+          "hints": [
+            "ما أكبر قيمة يمكن أن يبلغها lo + hi، وماذا يفعل الجمع بـ 32 بت بعد تجاوز أكبر int؟",
+            "الصيغة lo + (hi - lo) / 2 إصلاح شائع. جرّبها مع lo سالبة وhi موجبة.",
+            "فكّر في نوع أعرض، أو في عمليات بتات تقسم المجموع إلى أجزاء."
+          ],
+          "goodAnswerOutline": [
+            "يحدث فيض في lo + hi عندما يتجاوز المجموع 2^31 - 1. في Java وC# يلتف الناتج إلى عدد سالب، وفي C وC++ يكون فيض الأعداد بإشارة سلوكًا غير معرّف. والمنتصف السالب يؤدي بعدها إلى وصول خارج الحدود.",
+            "الصيغة lo + (hi - lo) / 2 آمنة عندما 0 <= lo <= hi، وهي الحالة المعتادة في البحث الثنائي. لكن مع lo سالبة وhi موجبة قد يحدث فيض في hi - lo، كما أن القسمة الصحيحة تقتطع نحو الصفر فتقرّب النتائج السالبة في الاتجاه الخطأ.",
+            "أبسط نسخة صحيحة توسّع النوع: حساب lo + hi في 64 بت ثم القسمة مع التقريب للأدنى أو الإزاحة الحسابية يمينًا بمقدار 1، وهي تقرّب نحو سالب ما لا نهاية في المتمم الثنائي.",
+            "دون نوع أعرض: (lo & hi) + ((lo ^ hi) >> 1) بإزاحة حسابية. بما أن lo + hi = 2(lo & hi) + (lo ^ hi) فالناتج يساوي floor((lo + hi) / 2)، ولا يحدث فيض في أي قيمة وسيطة.",
+            "قد توفّر المكتبات ذلك مسبقًا، مثل std::midpoint في C++20، لكنها مع الأعداد الصحيحة تقرّب نحو وسيطها الأول، فيجب مقارنة ذلك بشرط التقريب للأدنى."
+          ],
+          "pitfalls": [
+            "افتراض أن lo + (hi - lo) / 2 صحيحة لكل المدخلات ذات الإشارة.",
+            "استخدام >>> (الإزاحة المنطقية) في Java على قيمة قد تكون سالبة. تنجح مع فهارس المصفوفات غير السالبة لكنها تخطئ مع المنتصفات السالبة."
+          ],
+          "followUps": [
+            "لماذا تنجح (lo + hi) >>> 1 في البحث الثنائي في Java على فهارس المصفوفات حتى عندما يحدث فيض في lo + hi؟",
+            "كيف تحسب متوسط مصفوفة كبيرة من قراءات بـ 64 بت دون فيض؟"
+          ]
+        },
+        "ru": {
+          "title": "Середина двух знаковых 32-битных целых без переполнения",
+          "prompt": "Видеоплеер ищет кадр бисекцией по временным меткам кадров, хранящимся как знаковые 32-битные целые. Он вычисляет середину lo и hi как (lo + hi) / 2 и падает на очень длинных записях. Объясните ошибку, а затем напишите функцию середины для двух знаковых 32-битных целых, которая никогда не переполняется и всегда округляет к минус бесконечности, даже если lo или hi отрицательны.",
+          "hints": [
+            "Какое наибольшее значение может принять lo + hi и что делает 32-битное сложение после максимального int?",
+            "lo + (hi - lo) / 2 — частое исправление. Проверьте его на отрицательном lo и положительном hi.",
+            "Подумайте о более широком типе или о битовых операциях, разбивающих сумму на части."
+          ],
+          "goodAnswerOutline": [
+            "lo + hi переполняется, когда сумма больше 2^31 - 1. В Java и C# результат заворачивается в отрицательное число, в C и C++ знаковое переполнение — неопределённое поведение. Отрицательная середина затем приводит к выходу за границы.",
+            "lo + (hi - lo) / 2 безопасно при 0 <= lo <= hi, обычном случае двоичного поиска. При отрицательном lo и положительном hi разность hi - lo может переполниться, а целочисленное деление округляет к нулю, то есть отрицательные результаты округляются не в ту сторону.",
+            "Самый простой корректный вариант расширяет тип: посчитать lo + hi в 64 битах, затем поделить с округлением вниз или сделать арифметический сдвиг вправо на 1, который в дополнительном коде округляет к минус бесконечности.",
+            "Без широкого типа: (lo & hi) + ((lo ^ hi) >> 1) с арифметическим сдвигом. Поскольку lo + hi = 2(lo & hi) + (lo ^ hi), это равно floor((lo + hi) / 2), и ни одно промежуточное значение не переполняется.",
+            "В библиотеках это может уже быть, например std::midpoint в C++20. Для целых он округляет в сторону первого аргумента, так что это нужно сверить с требованием округления вниз."
+          ],
+          "pitfalls": [
+            "Считать, что lo + (hi - lo) / 2 верно для любых знаковых входов.",
+            "Использовать в Java >>> (логический сдвиг) для значения, которое может быть отрицательным. Для неотрицательных индексов массива это работает, для отрицательных середин нет."
+          ],
+          "followUps": [
+            "Почему (lo + hi) >>> 1 работает в двоичном поиске по индексам массива в Java, даже если lo + hi переполняется?",
+            "Как посчитать среднее большого массива 64-битных показаний без переполнения?"
+          ]
+        },
+        "zh": {
+          "title": "两个有符号 32 位整数的防溢出中点",
+          "prompt": "某视频播放器在以有符号 32 位整数存储的帧时间戳上用二分法定位。它用 (lo + hi) / 2 计算 lo 和 hi 的中点，在超长录像上会崩溃。请解释这个 bug，然后为两个有符号 32 位整数写一个中点函数，要求永不溢出，并且即使 lo 或 hi 为负数，也总是向负无穷方向取整。",
+          "hints": [
+            "lo + hi 最大能达到多少？32 位加法超过 int 最大值后会怎样？",
+            "lo + (hi - lo) / 2 是常见的修复。用负的 lo 和正的 hi 检验一下。",
+            "考虑使用更宽的类型，或者用位运算把和拆成几部分。"
+          ],
+          "goodAnswerOutline": [
+            "当和超过 2^31 - 1 时 lo + hi 会溢出。在 Java 和 C# 中结果回绕为负数；在 C 和 C++ 中有符号溢出是未定义行为。负的中点随后会导致越界访问。",
+            "当 0 <= lo <= hi 时（二分查找的常见情况），lo + (hi - lo) / 2 是安全的。但 lo 为负、hi 为正时，hi - lo 可能溢出；而且整数除法向零截断，会把负数结果往错误的方向取整。",
+            "最简单的正确做法是加宽类型：用 64 位计算 lo + hi，再做向下取整的除法或算术右移 1 位；在补码表示下算术右移就是向负无穷取整。",
+            "没有更宽类型时：使用算术移位的 (lo & hi) + ((lo ^ hi) >> 1)。因为 lo + hi = 2(lo & hi) + (lo ^ hi)，结果等于 floor((lo + hi) / 2)，且所有中间值都不会溢出。",
+            "有些库已经提供了这个功能，例如 C++20 的 std::midpoint。但它对整数是向第一个参数方向取整，需要对照向下取整的要求检查。"
+          ],
+          "pitfalls": [
+            "以为 lo + (hi - lo) / 2 对所有有符号输入都正确。",
+            "在 Java 中对可能为负的值使用 >>>（逻辑右移）。它对非负的数组下标有效，但对负的中点无效。"
+          ],
+          "followUps": [
+            "为什么在 Java 中对数组下标做二分查找时，即使 lo + hi 溢出，(lo + hi) >>> 1 依然正确？",
+            "如何在不溢出的情况下计算一个包含大量 64 位读数的数组的平均值？"
+          ]
+        },
+        "ja": {
+          "title": "符号付き 32 ビット整数 2 つのオーバーフローしない中点",
+          "prompt": "ある動画プレーヤーは、符号付き 32 ビット整数で保存されたフレームのタイムスタンプを二分法でシークします。lo と hi の中点を (lo + hi) / 2 で計算しており、非常に長い録画でクラッシュします。バグを説明したうえで、lo や hi が負でもオーバーフローせず、常に負の無限大方向へ丸める、符号付き 32 ビット整数 2 つの中点関数を書いてください。",
+          "hints": [
+            "lo + hi が取りうる最大値はいくつで、int の最大値を超えると 32 ビットの加算はどうなりますか？",
+            "lo + (hi - lo) / 2 はよくある修正です。lo が負、hi が正の場合で確かめてみましょう。",
+            "より広い型を使うか、和を部分に分けるビット演算を考えましょう。"
+          ],
+          "goodAnswerOutline": [
+            "和が 2^31 - 1 を超えると lo + hi はオーバーフローします。Java と C# では負の数に回り込み、C と C++ では符号付きオーバーフローは未定義動作です。負の中点はその後、範囲外アクセスを引き起こします。",
+            "lo + (hi - lo) / 2 は、二分探索の典型である 0 <= lo <= hi のときは安全です。しかし lo が負で hi が正だと hi - lo がオーバーフローしうるうえ、整数除算は 0 方向に切り捨てるので、負の結果を逆方向に丸めてしまいます。",
+            "最も簡単な正しい方法は型を広げることです。lo + hi を 64 ビットで計算し、床除算か 1 ビットの算術右シフトを行います。2 の補数では算術右シフトは負の無限大方向に丸めます。",
+            "広い型がない場合は、算術シフトを使った (lo & hi) + ((lo ^ hi) >> 1) です。lo + hi = 2(lo & hi) + (lo ^ hi) なので、これは floor((lo + hi) / 2) に等しく、どの中間値もオーバーフローしません。",
+            "ライブラリに用意されている場合もあります。たとえば C++20 の std::midpoint ですが、整数では第 1 引数の方向へ丸めるので、床方向という要件と照らし合わせる必要があります。"
+          ],
+          "pitfalls": [
+            "lo + (hi - lo) / 2 がすべての符号付き入力で正しいと思い込む。",
+            "Java で負になりうる値に >>>（論理シフト）を使う。非負の配列インデックスなら動きますが、負の中点では誤ります。"
+          ],
+          "followUps": [
+            "配列インデックスに対する Java の二分探索では、lo + hi がオーバーフローしても (lo + hi) >>> 1 が正しく動くのはなぜですか？",
+            "64 ビットの測定値が大量に入った配列の平均を、オーバーフローなしでどう計算しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "mathematics-unbiased-raffle-draw",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["security-engineer", "backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Remove modulo bias from a raffle's winning-ticket draw",
+          "prompt": "A raffle service draws winning ticket numbers in [0, n), where n can be any value up to 2^32. It has a secure generator, rand32(), that returns uniformly random unsigned 32-bit integers. The current code uses rand32() % n. Auditors say some tickets are slightly more likely to win than others. Explain the bias, quantify it, and write a function that returns a perfectly uniform value in [0, n).",
+          "hints": [
+            "2^32 possible values are being folded into n buckets. Does n always divide 2^32?",
+            "What if you threw away the values that would make some buckets fuller than others?"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n is uniform only when n divides 2^32. Otherwise 2^32 mod n of the results get one extra source value. For n = 3 * 2^30 (3,221,225,472), results in [0, 2^30) are twice as likely as the rest.",
+            "Rejection sampling fixes it. Let limit = 2^32 - (2^32 mod n), the largest multiple of n not above 2^32. Draw x until x < limit, then return x mod n. Every result now has exactly limit / n source values.",
+            "Each draw is accepted with probability limit / 2^32, which is more than 1/2, so the expected number of draws is below 2 and the long-run cost is O(1).",
+            "Compute 2^32 mod n without 64-bit arithmetic as (2^32 - n) mod n in unsigned 32-bit math, written (-n) % n for a uint32. Lemire's multiply-shift method needs fewer divisions and is used in several standard libraries.",
+            "Edge cases: n = 1 always returns 0, n = 2^32 needs no reduction, and n = 0 is invalid input."
+          ],
+          "pitfalls": [
+            "Calling the bias negligible for every n. It depends on n and is large when n is close to 2^32.",
+            "Scaling with floating point, as in floor(random() * n), which still maps unequal numbers of source values to each result and adds rounding issues.",
+            "Believing a cryptographically secure generator removes modulo bias. The bias comes from the reduction, not from the generator."
+          ],
+          "followUps": [
+            "How would you shuffle the list of tickets uniformly, and where can an off-by-one break uniformity?",
+            "The raffle must be auditable afterwards. What would you record so someone can verify the draw?"
+          ]
+        },
+        "es": {
+          "title": "Eliminar el sesgo de módulo en el sorteo de una rifa",
+          "prompt": "Un servicio de rifas sortea números de boleto ganadores en [0, n), donde n puede ser cualquier valor hasta 2^32. Dispone de un generador seguro, rand32(), que devuelve enteros sin signo de 32 bits uniformemente aleatorios. El código actual usa rand32() % n. Los auditores dicen que algunos boletos tienen algo más de probabilidad de ganar que otros. Explica el sesgo, cuantifícalo y escribe una función que devuelva un valor perfectamente uniforme en [0, n).",
+          "hints": [
+            "Se están repartiendo 2^32 valores posibles en n casillas. ¿Divide siempre n a 2^32?",
+            "¿Y si descartas los valores que harían que unas casillas se llenaran más que otras?"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n solo es uniforme cuando n divide a 2^32. Si no, 2^32 mod n de los resultados reciben un valor de origen extra. Para n = 3 * 2^30 (3.221.225.472), los resultados en [0, 2^30) son el doble de probables que el resto.",
+            "El muestreo por rechazo lo corrige. Sea limit = 2^32 - (2^32 mod n), el mayor múltiplo de n que no supera 2^32. Sacar x hasta que x < limit y devolver x mod n. Cada resultado tiene ahora exactamente limit / n valores de origen.",
+            "Cada extracción se acepta con probabilidad limit / 2^32, mayor que 1/2, así que el número esperado de extracciones es menor que 2 y el coste a largo plazo es O(1).",
+            "Calcular 2^32 mod n sin aritmética de 64 bits como (2^32 - n) mod n en aritmética sin signo de 32 bits, escrito (-n) % n para un uint32. El método de multiplicar y desplazar de Lemire necesita menos divisiones y lo usan varias bibliotecas estándar.",
+            "Casos límite: n = 1 siempre devuelve 0, n = 2^32 no necesita reducción y n = 0 es una entrada no válida."
+          ],
+          "pitfalls": [
+            "Decir que el sesgo es despreciable para cualquier n. Depende de n y es grande cuando n se acerca a 2^32.",
+            "Escalar con coma flotante, como floor(random() * n), que sigue asignando cantidades desiguales de valores de origen a cada resultado y añade problemas de redondeo.",
+            "Creer que un generador criptográficamente seguro elimina el sesgo de módulo. El sesgo viene de la reducción, no del generador."
+          ],
+          "followUps": [
+            "¿Cómo barajarías la lista de boletos de forma uniforme y dónde puede un error de uno romper la uniformidad?",
+            "La rifa debe poder auditarse después. ¿Qué registrarías para que alguien pueda verificar el sorteo?"
+          ]
+        },
+        "fr": {
+          "title": "Supprimer le biais de modulo dans le tirage d’une tombola",
+          "prompt": "Un service de tombola tire des numéros de tickets gagnants dans [0, n), où n peut valoir jusqu’à 2^32. Il dispose d’un générateur sûr, rand32(), qui renvoie des entiers non signés 32 bits uniformément aléatoires. Le code actuel utilise rand32() % n. Les auditeurs affirment que certains tickets ont un peu plus de chances de gagner que d’autres. Expliquez le biais, quantifiez-le et écrivez une fonction qui renvoie une valeur parfaitement uniforme dans [0, n).",
+          "hints": [
+            "On replie 2^32 valeurs possibles dans n cases. n divise-t-il toujours 2^32 ?",
+            "Et si l’on jetait les valeurs qui rempliraient certaines cases plus que d’autres ?"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n n’est uniforme que si n divise 2^32. Sinon, 2^32 mod n des résultats reçoivent une valeur source de plus. Pour n = 3 * 2^30 (3 221 225 472), les résultats dans [0, 2^30) sont deux fois plus probables que les autres.",
+            "L’échantillonnage par rejet corrige cela. Soit limit = 2^32 - (2^32 mod n), le plus grand multiple de n ne dépassant pas 2^32. Tirer x jusqu’à ce que x < limit, puis renvoyer x mod n. Chaque résultat a alors exactement limit / n valeurs sources.",
+            "Chaque tirage est accepté avec une probabilité limit / 2^32, supérieure à 1/2 : le nombre moyen de tirages est inférieur à 2 et le coût à long terme est O(1).",
+            "Calculer 2^32 mod n sans arithmétique 64 bits avec (2^32 - n) mod n en non signé 32 bits, écrit (-n) % n pour un uint32. La méthode multiplication-décalage de Lemire demande moins de divisions et sert dans plusieurs bibliothèques standard.",
+            "Cas limites : n = 1 renvoie toujours 0, n = 2^32 ne demande aucune réduction, et n = 0 est une entrée invalide."
+          ],
+          "pitfalls": [
+            "Déclarer le biais négligeable pour tout n. Il dépend de n et devient important quand n approche 2^32.",
+            "Mettre à l’échelle en virgule flottante, comme floor(random() * n), ce qui attribue toujours des nombres inégaux de valeurs sources à chaque résultat et ajoute des problèmes d’arrondi.",
+            "Croire qu’un générateur cryptographiquement sûr supprime le biais de modulo. Le biais vient de la réduction, pas du générateur."
+          ],
+          "followUps": [
+            "Comment mélanger uniformément la liste des tickets, et où une erreur d’un peut-elle casser l’uniformité ?",
+            "La tombola doit pouvoir être auditée après coup. Qu’enregistreriez-vous pour permettre de vérifier le tirage ?"
+          ]
+        },
+        "de": {
+          "title": "Den Modulo-Bias bei der Gewinnziehung einer Tombola beseitigen",
+          "prompt": "Ein Tombola-Dienst zieht Gewinnlosnummern aus [0, n), wobei n jeden Wert bis 2^32 haben kann. Er hat einen sicheren Generator rand32(), der gleichverteilte vorzeichenlose 32-Bit-Ganzzahlen liefert. Der aktuelle Code verwendet rand32() % n. Prüfer sagen, manche Lose gewinnen etwas häufiger als andere. Erklären Sie den Bias, beziffern Sie ihn und schreiben Sie eine Funktion, die einen exakt gleichverteilten Wert in [0, n) zurückgibt.",
+          "hints": [
+            "2^32 mögliche Werte werden auf n Fächer verteilt. Teilt n immer 2^32?",
+            "Was wäre, wenn Sie die Werte verwerfen, durch die manche Fächer voller würden als andere?"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n ist nur gleichverteilt, wenn n 2^32 teilt. Sonst bekommen 2^32 mod n der Ergebnisse einen zusätzlichen Quellwert. Bei n = 3 * 2^30 (3.221.225.472) sind Ergebnisse in [0, 2^30) doppelt so wahrscheinlich wie der Rest.",
+            "Rejection Sampling behebt das. Sei limit = 2^32 - (2^32 mod n), das größte Vielfache von n, das 2^32 nicht übersteigt. x ziehen, bis x < limit gilt, dann x mod n zurückgeben. Jedes Ergebnis hat nun genau limit / n Quellwerte.",
+            "Jede Ziehung wird mit Wahrscheinlichkeit limit / 2^32 angenommen, also mehr als 1/2. Die erwartete Zahl der Ziehungen liegt unter 2, die Kosten sind auf Dauer O(1).",
+            "2^32 mod n ohne 64-Bit-Arithmetik als (2^32 - n) mod n in vorzeichenloser 32-Bit-Rechnung bestimmen, geschrieben (-n) % n für ein uint32. Lemires Multiplizieren-und-Schieben-Verfahren braucht weniger Divisionen und steckt in mehreren Standardbibliotheken.",
+            "Randfälle: n = 1 liefert immer 0, n = 2^32 braucht keine Reduktion, und n = 0 ist eine ungültige Eingabe."
+          ],
+          "pitfalls": [
+            "Den Bias für jedes n vernachlässigbar nennen. Er hängt von n ab und ist groß, wenn n nahe 2^32 liegt.",
+            "Mit Gleitkomma skalieren, etwa floor(random() * n), was jedem Ergebnis weiterhin ungleich viele Quellwerte zuordnet und Rundungsprobleme hinzufügt.",
+            "Glauben, ein kryptografisch sicherer Generator beseitige den Modulo-Bias. Der Bias entsteht durch die Reduktion, nicht durch den Generator."
+          ],
+          "followUps": [
+            "Wie würden Sie die Losliste gleichverteilt mischen, und wo kann ein Off-by-one-Fehler die Gleichverteilung zerstören?",
+            "Die Tombola muss nachträglich prüfbar sein. Was würden Sie aufzeichnen, damit jemand die Ziehung verifizieren kann?"
+          ]
+        },
+        "ar": {
+          "title": "إزالة انحياز باقي القسمة من سحب التذكرة الفائزة في يانصيب",
+          "prompt": "تسحب خدمة يانصيب أرقام التذاكر الفائزة من [0, n)، حيث قد تكون n أي قيمة حتى 2^32. لديها مولّد آمن rand32() يعيد أعدادًا صحيحة بلا إشارة بـ 32 بت موزعة بانتظام. يستخدم الكود الحالي rand32() % n. يقول المدققون إن بعض التذاكر أرجح فوزًا قليلًا من غيرها. اشرح الانحياز وقدّر حجمه، واكتب دالة تعيد قيمة منتظمة التوزيع تمامًا في [0, n).",
+          "hints": [
+            "تُطوى 2^32 قيمة ممكنة في n خانة. هل تقسم n العدد 2^32 دائمًا؟",
+            "ماذا لو تخلّصت من القيم التي تجعل بعض الخانات أملأ من غيرها؟"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n منتظمة فقط عندما تقسم n العدد 2^32. وإلا تحصل 2^32 mod n من النتائج على قيمة مصدر إضافية. عند n = 3 * 2^30 (أي 3,221,225,472) تكون النتائج في [0, 2^30) أرجح بمرتين من البقية.",
+            "أخذ العينات بالرفض يصلح ذلك. لتكن limit = 2^32 - (2^32 mod n)، وهي أكبر مضاعف لـ n لا يتجاوز 2^32. يُسحب x حتى يصبح x < limit ثم يُعاد x mod n. لكل نتيجة الآن limit / n قيمة مصدر بالضبط.",
+            "تُقبل كل سحبة باحتمال limit / 2^32، وهو أكبر من 1/2، فيكون العدد المتوقع للسحبات أقل من 2 والكلفة على المدى الطويل O(1).",
+            "حساب 2^32 mod n دون حساب 64 بت بالصيغة (2^32 - n) mod n في حساب 32 بت بلا إشارة، وتُكتب (-n) % n لنوع uint32. طريقة Lemire القائمة على الضرب والإزاحة تحتاج إلى قسمة أقل وتستخدمها عدة مكتبات قياسية.",
+            "الحالات الحدية: n = 1 تعيد 0 دائمًا، وn = 2^32 لا تحتاج إلى اختزال، وn = 0 مدخل غير صالح."
+          ],
+          "pitfalls": [
+            "وصف الانحياز بأنه مهمل لكل n، بينما يعتمد على n ويكون كبيرًا عندما تقترب n من 2^32.",
+            "التحجيم بالفاصلة العائمة مثل floor(random() * n)، وهو ما يظل يوزّع أعدادًا غير متساوية من قيم المصدر على النتائج ويضيف مشكلات تقريب.",
+            "الاعتقاد بأن المولّد الآمن تشفيريًا يزيل انحياز باقي القسمة. الانحياز يأتي من الاختزال لا من المولّد."
+          ],
+          "followUps": [
+            "كيف تخلط قائمة التذاكر خلطًا منتظمًا، وأين يمكن لخطأ بمقدار واحد أن يُفسد الانتظام؟",
+            "يجب أن يكون اليانصيب قابلًا للتدقيق لاحقًا. ماذا ستسجّل حتى يتمكن أحد من التحقق من السحب؟"
+          ]
+        },
+        "ru": {
+          "title": "Устранение смещения по модулю в розыгрыше выигрышного билета",
+          "prompt": "Сервис лотереи разыгрывает номера выигрышных билетов в [0, n), где n может быть любым значением до 2^32. У него есть надёжный генератор rand32(), который возвращает равномерно случайные беззнаковые 32-битные целые. Текущий код использует rand32() % n. Аудиторы говорят, что некоторые билеты выигрывают чуть чаще других. Объясните смещение, оцените его величину и напишите функцию, возвращающую идеально равномерное значение в [0, n).",
+          "hints": [
+            "2^32 возможных значений раскладываются по n корзинам. Всегда ли n делит 2^32?",
+            "Что если отбрасывать значения, из-за которых одни корзины наполняются больше других?"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n равномерно, только если n делит 2^32. Иначе 2^32 mod n результатов получают одно лишнее исходное значение. При n = 3 * 2^30 (3 221 225 472) результаты из [0, 2^30) вдвое вероятнее остальных.",
+            "Это исправляет выборка с отклонением. Пусть limit = 2^32 - (2^32 mod n) — наибольшее кратное n, не превышающее 2^32. Тянуть x, пока не выполнится x < limit, и вернуть x mod n. Теперь у каждого результата ровно limit / n исходных значений.",
+            "Каждая попытка принимается с вероятностью limit / 2^32, больше 1/2, поэтому ожидаемое число попыток меньше 2, а стоимость в долгую O(1).",
+            "Считать 2^32 mod n без 64-битной арифметики как (2^32 - n) mod n в беззнаковой 32-битной арифметике, то есть (-n) % n для uint32. Метод умножения со сдвигом Лемира требует меньше делений и используется в нескольких стандартных библиотеках.",
+            "Граничные случаи: n = 1 всегда даёт 0, n = 2^32 не требует редукции, n = 0 — недопустимый ввод."
+          ],
+          "pitfalls": [
+            "Называть смещение пренебрежимым для любого n. Оно зависит от n и велико, когда n близко к 2^32.",
+            "Масштабировать через плавающую точку, как floor(random() * n), что по-прежнему даёт результатам неравное число исходных значений и добавляет проблемы округления.",
+            "Считать, что криптографически стойкий генератор убирает смещение по модулю. Смещение возникает из-за редукции, а не из-за генератора."
+          ],
+          "followUps": [
+            "Как равномерно перемешать список билетов и где ошибка на единицу может нарушить равномерность?",
+            "Лотерея должна проверяться задним числом. Что вы бы записывали, чтобы кто-то мог проверить розыгрыш?"
+          ]
+        },
+        "zh": {
+          "title": "消除抽奖中奖号码抽取中的取模偏差",
+          "prompt": "某抽奖服务从 [0, n) 中抽取中奖票号，n 可以是不超过 2^32 的任意值。它有一个安全的随机数生成器 rand32()，返回均匀分布的 32 位无符号整数。当前代码使用 rand32() % n。审计人员指出，某些票号的中奖概率略高于其他票号。请解释这种偏差并量化它，然后写一个函数，返回 [0, n) 中完全均匀的值。",
+          "hints": [
+            "2^32 个可能值被折叠进 n 个桶里。n 总能整除 2^32 吗？",
+            "如果丢弃那些会让某些桶比其他桶更满的值呢？"
+          ],
+          "goodAnswerOutline": [
+            "只有当 n 整除 2^32 时，rand32() % n 才是均匀的。否则会有 2^32 mod n 个结果多分到一个来源值。当 n = 3 * 2^30（3,221,225,472）时，[0, 2^30) 中结果的概率是其余结果的两倍。",
+            "拒绝采样可以修正。令 limit = 2^32 - (2^32 mod n)，即不超过 2^32 的 n 的最大倍数。不断抽取 x，直到 x < limit，然后返回 x mod n。这样每个结果恰好对应 limit / n 个来源值。",
+            "每次抽取被接受的概率为 limit / 2^32，大于 1/2，因此期望抽取次数小于 2，长期代价为 O(1)。",
+            "不用 64 位运算也能算出 2^32 mod n：在 32 位无符号运算中计算 (2^32 - n) mod n，对 uint32 写作 (-n) % n。Lemire 的乘法加移位方法需要的除法更少，已被多个标准库采用。",
+            "边界情况：n = 1 时总返回 0；n = 2^32 时无需取模；n = 0 是非法输入。"
+          ],
+          "pitfalls": [
+            "声称对任何 n 偏差都可以忽略。偏差取决于 n，当 n 接近 2^32 时很大。",
+            "用浮点数缩放，例如 floor(random() * n)，仍然会给各个结果分配不等数量的来源值，还会带来舍入问题。",
+            "以为使用密码学安全的生成器就能消除取模偏差。偏差来自取模这一步，而不是生成器本身。"
+          ],
+          "followUps": [
+            "如何均匀地打乱票号列表？差一错误会在哪里破坏均匀性？",
+            "抽奖结果需要事后可审计。你会记录什么，让别人能够验证这次抽取？"
+          ]
+        },
+        "ja": {
+          "title": "くじの当選番号の抽選から剰余による偏りを取り除く",
+          "prompt": "あるくじサービスは、[0, n) から当選番号を抽選します。n は 2^32 以下の任意の値です。一様にランダムな符号なし 32 ビット整数を返す安全な生成器 rand32() があります。現在のコードは rand32() % n を使っています。監査担当者によれば、一部の番号がほかよりわずかに当たりやすくなっています。偏りを説明して大きさを見積もり、[0, n) の完全に一様な値を返す関数を書いてください。",
+          "hints": [
+            "2^32 通りの値を n 個の箱に振り分けています。n は常に 2^32 を割り切りますか？",
+            "一部の箱だけが多く埋まる原因になる値を捨てたらどうでしょうか？"
+          ],
+          "goodAnswerOutline": [
+            "rand32() % n が一様なのは n が 2^32 を割り切るときだけです。そうでなければ、2^32 mod n 個の結果が元の値を 1 つ余分に受け取ります。n = 3 * 2^30（3,221,225,472）なら、[0, 2^30) の結果はほかの 2 倍出やすくなります。",
+            "棄却サンプリングで直します。limit = 2^32 - (2^32 mod n)、つまり 2^32 を超えない n の最大の倍数とします。x < limit になるまで x を引き直し、x mod n を返します。これで各結果に対応する元の値はちょうど limit / n 個になります。",
+            "1 回の引きが受理される確率は limit / 2^32 で 1/2 より大きいので、引く回数の期待値は 2 未満で、長期的なコストは O(1) です。",
+            "2^32 mod n は、符号なし 32 ビット演算で (2^32 - n) mod n、つまり uint32 で (-n) % n と書けば 64 ビット演算なしに求められます。Lemire の乗算とシフトによる方法は除算が少なく、いくつかの標準ライブラリで使われています。",
+            "境界ケースとして、n = 1 なら常に 0、n = 2^32 なら剰余は不要、n = 0 は不正な入力です。"
+          ],
+          "pitfalls": [
+            "どんな n でも偏りは無視できると言ってしまう。偏りは n に依存し、n が 2^32 に近いと大きくなります。",
+            "floor(random() * n) のように浮動小数点で拡大し、結果ごとに対応する元の値の数が依然として不均等なうえ、丸めの問題も加わる。",
+            "暗号論的に安全な生成器を使えば剰余による偏りは消えると思い込む。偏りの原因は生成器ではなく剰余を取る処理です。"
+          ],
+          "followUps": [
+            "番号のリストを一様にシャッフルするにはどうしますか？また、1 つずれる誤りはどこで一様性を壊しえますか？",
+            "くじは後から監査できなければなりません。抽選を検証できるようにするには何を記録しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "mathematics-warehouse-robot-blocked-paths",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Count warehouse robot paths around blocked shelf cells on a huge grid",
+          "prompt": "A warehouse robot moves on an R by C grid from the top-left cell to the bottom-right cell, one step right or down at a time. Up to 2,000 cells are blocked by shelves. R and C can each be up to 10^5, so the grid is far too large for a cell-by-cell table. Count the robot's paths that avoid every blocked cell, modulo 1,000,000,007.",
+          "hints": [
+            "Without obstacles, how many monotone paths go from (r1, c1) to (r2, c2)? It is a binomial coefficient.",
+            "Count all paths, then subtract the bad ones. Classify each bad path by the first blocked cell it touches.",
+            "Sort the blocked cells so that any cell reachable before another comes first, and compute for each blocked cell the paths that reach it without touching an earlier blocked cell."
+          ],
+          "goodAnswerOutline": [
+            "Paths from (r1, c1) to (r2, c2), with r2 >= r1 and c2 >= c1, number C((r2 - r1) + (c2 - c1), r2 - r1). Precompute factorials and inverse factorials up to R + C modulo p, using Fermat's little theorem for one inverse and a backward pass for the rest, so each binomial is O(1).",
+            "Sort blocked cells by row, then column, and add the target as a final cell.",
+            "For each cell i in order, f[i] = paths(start, i) minus the sum, over earlier cells j with r_j <= r_i and c_j <= c_i, of f[j] * paths(j, i). f[i] counts paths that reach i without touching another blocked cell first. The answer is f[target].",
+            "Time is O(R + C + k^2) for k blocked cells, about 4 * 10^6 pair checks at k = 2,000, and memory is O(R + C + k).",
+            "Keep values in [0, p) after each subtraction by adding p, and do products in 64 bits before reducing.",
+            "Edge cases: a blocked start or target (answer 0) and a 1 by 1 grid."
+          ],
+          "pitfalls": [
+            "Allocating an R by C table, which needs 10^10 cells.",
+            "Subtracting the paths through each blocked cell independently, which double-counts paths that touch several blocked cells.",
+            "Taking a negative result modulo p in a language where % keeps the sign."
+          ],
+          "followUps": [
+            "What changes if the modulus is not prime, or is smaller than R + C?",
+            "The robot may now also move diagonally down-right. How do the counting formula and the precomputation change?"
+          ]
+        },
+        "es": {
+          "title": "Contar las rutas de un robot de almacén que esquivan celdas bloqueadas en una cuadrícula enorme",
+          "prompt": "Un robot de almacén se mueve en una cuadrícula de R por C desde la celda superior izquierda hasta la inferior derecha, un paso a la derecha o hacia abajo cada vez. Hasta 2.000 celdas están bloqueadas por estanterías. R y C pueden llegar a 10^5 cada uno, así que la cuadrícula es demasiado grande para una tabla celda a celda. Cuenta las rutas del robot que evitan todas las celdas bloqueadas, módulo 1.000.000.007.",
+          "hints": [
+            "Sin obstáculos, ¿cuántas rutas monótonas van de (r1, c1) a (r2, c2)? Es un coeficiente binomial.",
+            "Cuenta todas las rutas y resta las malas. Clasifica cada ruta mala según la primera celda bloqueada que toca.",
+            "Ordena las celdas bloqueadas de modo que cualquier celda alcanzable antes que otra vaya primero, y calcula para cada una las rutas que llegan a ella sin tocar una celda bloqueada anterior."
+          ],
+          "goodAnswerOutline": [
+            "Las rutas de (r1, c1) a (r2, c2), con r2 >= r1 y c2 >= c1, son C((r2 - r1) + (c2 - c1), r2 - r1). Precalcular factoriales e inversos de factoriales hasta R + C módulo p, con el pequeño teorema de Fermat para un inverso y una pasada hacia atrás para el resto, de modo que cada binomial sea O(1).",
+            "Ordenar las celdas bloqueadas por fila y luego por columna, y añadir el destino como última celda.",
+            "Para cada celda i en orden, f[i] = paths(start, i) menos la suma, sobre las celdas anteriores j con r_j <= r_i y c_j <= c_i, de f[j] * paths(j, i). f[i] cuenta las rutas que llegan a i sin tocar antes otra celda bloqueada. La respuesta es f[target].",
+            "El tiempo es O(R + C + k^2) para k celdas bloqueadas, unas 4 * 10^6 comprobaciones de pares con k = 2.000, y la memoria O(R + C + k).",
+            "Mantener los valores en [0, p) tras cada resta sumando p, y hacer los productos en 64 bits antes de reducir.",
+            "Casos límite: origen o destino bloqueados (respuesta 0) y una cuadrícula de 1 por 1."
+          ],
+          "pitfalls": [
+            "Reservar una tabla de R por C, que necesita 10^10 celdas.",
+            "Restar por separado las rutas que pasan por cada celda bloqueada, lo que cuenta dos veces las rutas que tocan varias.",
+            "Tomar módulo p de un resultado negativo en un lenguaje donde % conserva el signo."
+          ],
+          "followUps": [
+            "¿Qué cambia si el módulo no es primo o es menor que R + C?",
+            "Ahora el robot también puede moverse en diagonal hacia abajo y a la derecha. ¿Cómo cambian la fórmula de conteo y el precálculo?"
+          ]
+        },
+        "fr": {
+          "title": "Compter les trajets d’un robot d’entrepôt qui évitent des cases bloquées sur une immense grille",
+          "prompt": "Un robot d’entrepôt se déplace sur une grille de R par C, de la case en haut à gauche jusqu’à la case en bas à droite, un pas vers la droite ou vers le bas à la fois. Jusqu’à 2 000 cases sont bloquées par des étagères. R et C peuvent chacun atteindre 10^5 : la grille est bien trop grande pour une table case par case. Comptez les trajets du robot qui évitent toutes les cases bloquées, modulo 1 000 000 007.",
+          "hints": [
+            "Sans obstacle, combien de trajets monotones vont de (r1, c1) à (r2, c2) ? C’est un coefficient binomial.",
+            "Comptez tous les trajets, puis retirez les mauvais. Classez chaque mauvais trajet selon la première case bloquée qu’il touche.",
+            "Triez les cases bloquées pour que toute case atteignable avant une autre vienne en premier, et calculez pour chacune les trajets qui l’atteignent sans toucher de case bloquée antérieure."
+          ],
+          "goodAnswerOutline": [
+            "Les trajets de (r1, c1) à (r2, c2), avec r2 >= r1 et c2 >= c1, sont au nombre de C((r2 - r1) + (c2 - c1), r2 - r1). Précalculer factorielles et inverses de factorielles jusqu’à R + C modulo p, avec le petit théorème de Fermat pour un inverse et une passe arrière pour les autres : chaque binomial coûte O(1).",
+            "Trier les cases bloquées par ligne puis par colonne, et ajouter la cible comme dernière case.",
+            "Pour chaque case i dans l’ordre, f[i] = paths(start, i) moins la somme, sur les cases antérieures j avec r_j <= r_i et c_j <= c_i, de f[j] * paths(j, i). f[i] compte les trajets qui atteignent i sans toucher d’abord une autre case bloquée. La réponse est f[target].",
+            "Le temps est O(R + C + k^2) pour k cases bloquées, soit environ 4 * 10^6 tests de paires pour k = 2 000, et la mémoire O(R + C + k).",
+            "Garder les valeurs dans [0, p) après chaque soustraction en ajoutant p, et faire les produits sur 64 bits avant de réduire.",
+            "Cas limites : départ ou cible bloqués (réponse 0) et grille de 1 par 1."
+          ],
+          "pitfalls": [
+            "Allouer une table de R par C, soit 10^10 cases.",
+            "Soustraire indépendamment les trajets passant par chaque case bloquée, ce qui compte deux fois les trajets qui en touchent plusieurs.",
+            "Prendre un résultat négatif modulo p dans un langage où % conserve le signe."
+          ],
+          "followUps": [
+            "Qu’est-ce qui change si le modulo n’est pas premier, ou s’il est inférieur à R + C ?",
+            "Le robot peut maintenant aussi se déplacer en diagonale vers le bas à droite. Comment la formule de dénombrement et le précalcul changent-ils ?"
+          ]
+        },
+        "de": {
+          "title": "Wege eines Lagerroboters um blockierte Regalfelder auf einem riesigen Raster zählen",
+          "prompt": "Ein Lagerroboter fährt auf einem Raster aus R mal C Feldern vom Feld oben links zum Feld unten rechts, jeweils einen Schritt nach rechts oder nach unten. Bis zu 2.000 Felder sind durch Regale blockiert. R und C können jeweils bis 10^5 groß sein, das Raster ist also viel zu groß für eine Tabelle pro Feld. Zählen Sie die Wege des Roboters, die alle blockierten Felder meiden, modulo 1.000.000.007.",
+          "hints": [
+            "Wie viele monotone Wege führen ohne Hindernisse von (r1, c1) nach (r2, c2)? Das ist ein Binomialkoeffizient.",
+            "Zählen Sie alle Wege und ziehen Sie die schlechten ab. Ordnen Sie jeden schlechten Weg dem ersten blockierten Feld zu, das er berührt.",
+            "Sortieren Sie die blockierten Felder so, dass ein früher erreichbares Feld zuerst kommt, und berechnen Sie für jedes die Wege, die es erreichen, ohne vorher ein anderes blockiertes Feld zu berühren."
+          ],
+          "goodAnswerOutline": [
+            "Die Zahl der Wege von (r1, c1) nach (r2, c2) mit r2 >= r1 und c2 >= c1 ist C((r2 - r1) + (c2 - c1), r2 - r1). Fakultäten und inverse Fakultäten bis R + C modulo p vorberechnen, mit dem kleinen Satz von Fermat für ein Inverses und einem Rückwärtsdurchlauf für die übrigen, sodass jeder Binomialkoeffizient O(1) kostet.",
+            "Blockierte Felder nach Zeile und dann Spalte sortieren und das Ziel als letztes Feld anhängen.",
+            "Für jedes Feld i der Reihe nach: f[i] = paths(start, i) minus die Summe über frühere Felder j mit r_j <= r_i und c_j <= c_i von f[j] * paths(j, i). f[i] zählt die Wege, die i erreichen, ohne vorher ein anderes blockiertes Feld zu berühren. Die Antwort ist f[target].",
+            "Die Laufzeit ist O(R + C + k^2) für k blockierte Felder, bei k = 2.000 etwa 4 * 10^6 Paarprüfungen, der Speicher O(R + C + k).",
+            "Werte nach jeder Subtraktion durch Addieren von p in [0, p) halten und Produkte vor dem Reduzieren in 64 Bit berechnen.",
+            "Randfälle: blockierter Start oder blockiertes Ziel (Antwort 0) und ein Raster von 1 mal 1."
+          ],
+          "pitfalls": [
+            "Eine Tabelle mit R mal C Feldern anlegen, also 10^10 Einträge.",
+            "Die Wege durch jedes blockierte Feld unabhängig abziehen, wodurch Wege über mehrere blockierte Felder doppelt gezählt werden.",
+            "Ein negatives Ergebnis modulo p nehmen in einer Sprache, in der % das Vorzeichen behält."
+          ],
+          "followUps": [
+            "Was ändert sich, wenn der Modulus keine Primzahl ist oder kleiner als R + C?",
+            "Der Roboter darf jetzt auch diagonal nach rechts unten fahren. Wie ändern sich Zählformel und Vorberechnung?"
+          ]
+        },
+        "ar": {
+          "title": "عدّ مسارات روبوت مستودع تتجنب خانات الرفوف المحجوبة في شبكة ضخمة",
+          "prompt": "يتحرك روبوت مستودع على شبكة بأبعاد R في C من الخانة العلوية اليسرى إلى الخانة السفلية اليمنى، بخطوة واحدة إلى اليمين أو إلى الأسفل في كل مرة. ما يصل إلى 2,000 خانة محجوبة بالرفوف. قد يصل كل من R وC إلى 10^5، فالشبكة أكبر بكثير من أن تُعالج بجدول لكل خانة. احسب عدد مسارات الروبوت التي تتجنب كل الخانات المحجوبة، بالمقياس 1,000,000,007.",
+          "hints": [
+            "دون عوائق، كم مسارًا رتيبًا يصل من (r1, c1) إلى (r2, c2)؟ إنه معامل ذي الحدين.",
+            "احسب كل المسارات ثم اطرح السيئة منها. صنّف كل مسار سيئ حسب أول خانة محجوبة يلمسها.",
+            "رتّب الخانات المحجوبة بحيث تأتي أولًا كل خانة يمكن بلوغها قبل غيرها، واحسب لكل خانة محجوبة عدد المسارات التي تصل إليها دون لمس خانة محجوبة سابقة."
+          ],
+          "goodAnswerOutline": [
+            "عدد المسارات من (r1, c1) إلى (r2, c2) حيث r2 >= r1 وc2 >= c1 هو C((r2 - r1) + (c2 - c1), r2 - r1). تُحسب مسبقًا المضروبات ومعكوساتها حتى R + C بالمقياس p، باستخدام مبرهنة فيرما الصغرى لمعكوس واحد ومرور عكسي للبقية، فيصبح كل معامل O(1).",
+            "فرز الخانات المحجوبة حسب الصف ثم العمود، وإضافة الهدف كخانة أخيرة.",
+            "لكل خانة i بالترتيب: f[i] = paths(start, i) مطروحًا منه مجموع f[j] * paths(j, i) على الخانات السابقة j التي تحقق r_j <= r_i وc_j <= c_i. تعدّ f[i] المسارات التي تبلغ i دون أن تلمس خانة محجوبة أخرى قبلها. الإجابة هي f[target].",
+            "الزمن O(R + C + k^2) لـ k خانة محجوبة، أي نحو 4 * 10^6 فحص للأزواج عند k = 2,000، والذاكرة O(R + C + k).",
+            "إبقاء القيم في [0, p) بعد كل طرح بإضافة p، وإجراء الضرب في 64 بت قبل الاختزال.",
+            "الحالات الحدية: بداية أو هدف محجوب (الإجابة 0)، وشبكة بحجم 1 في 1."
+          ],
+          "pitfalls": [
+            "حجز جدول بأبعاد R في C، وهو يحتاج إلى 10^10 خانة.",
+            "طرح المسارات المارة بكل خانة محجوبة بشكل مستقل، مما يعدّ مرتين المسارات التي تلمس عدة خانات محجوبة.",
+            "أخذ ناتج سالب بالمقياس p في لغة يحتفظ فيها % بالإشارة."
+          ],
+          "followUps": [
+            "ما الذي يتغير إذا لم يكن المقياس أوليًا، أو كان أصغر من R + C؟",
+            "أصبح بإمكان الروبوت أيضًا التحرك قطريًا إلى الأسفل واليمين. كيف تتغير صيغة العدّ والحساب المسبق؟"
+          ]
+        },
+        "ru": {
+          "title": "Подсчёт путей складского робота в обход заблокированных клеток на огромной сетке",
+          "prompt": "Складской робот движется по сетке R на C из левой верхней клетки в правую нижнюю, каждый раз на шаг вправо или вниз. До 2000 клеток заняты стеллажами. R и C могут быть до 10^5 каждое, так что сетка слишком велика для таблицы по клеткам. Посчитайте число путей робота, обходящих все заблокированные клетки, по модулю 1 000 000 007.",
+          "hints": [
+            "Сколько монотонных путей ведёт из (r1, c1) в (r2, c2) без препятствий? Это биномиальный коэффициент.",
+            "Посчитайте все пути и вычтите плохие. Классифицируйте каждый плохой путь по первой заблокированной клетке, которой он касается.",
+            "Отсортируйте заблокированные клетки так, чтобы достижимая раньше шла первой, и для каждой посчитайте пути, доходящие до неё без касания более ранних заблокированных клеток."
+          ],
+          "goodAnswerOutline": [
+            "Число путей из (r1, c1) в (r2, c2) при r2 >= r1 и c2 >= c1 равно C((r2 - r1) + (c2 - c1), r2 - r1). Заранее посчитать факториалы и обратные факториалы до R + C по модулю p, взяв один обратный по малой теореме Ферма, а остальные обратным проходом, чтобы каждый биномиальный коэффициент стоил O(1).",
+            "Отсортировать заблокированные клетки по строке, затем по столбцу, и добавить цель последней клеткой.",
+            "Для каждой клетки i по порядку: f[i] = paths(start, i) минус сумма по более ранним клеткам j с r_j <= r_i и c_j <= c_i величин f[j] * paths(j, i). f[i] считает пути, доходящие до i и не касающиеся раньше другой заблокированной клетки. Ответ — f[target].",
+            "Время O(R + C + k^2) для k заблокированных клеток, около 4 * 10^6 проверок пар при k = 2000, память O(R + C + k).",
+            "После каждого вычитания возвращать значения в [0, p), прибавляя p, и перемножать в 64 битах до взятия остатка.",
+            "Граничные случаи: заблокированный старт или цель (ответ 0) и сетка 1 на 1."
+          ],
+          "pitfalls": [
+            "Заводить таблицу R на C, то есть 10^10 клеток.",
+            "Вычитать пути через каждую заблокированную клетку независимо, из-за чего пути, касающиеся нескольких, вычитаются дважды.",
+            "Брать отрицательный результат по модулю p в языке, где % сохраняет знак."
+          ],
+          "followUps": [
+            "Что меняется, если модуль не простой или меньше R + C?",
+            "Теперь робот может также ходить по диагонали вправо-вниз. Как меняются формула подсчёта и предвычисления?"
+          ]
+        },
+        "zh": {
+          "title": "在超大网格上统计仓库机器人绕开货架格子的路径数",
+          "prompt": "仓库机器人在 R × C 的网格上从左上角格子走到右下角格子，每次向右或向下走一步。最多有 2,000 个格子被货架占据。R 和 C 都可能达到 10^5，网格大到无法逐格建表。请统计避开所有被占格子的路径数，结果对 1,000,000,007 取模。",
+          "hints": [
+            "没有障碍时，从 (r1, c1) 到 (r2, c2) 有多少条单调路径？答案是一个二项式系数。",
+            "先统计全部路径，再减去不合法的路径。按每条不合法路径碰到的第一个被占格子对其分类。",
+            "对被占格子排序，使得可能先到达的格子排在前面，然后对每个被占格子计算不经过更早被占格子就能到达它的路径数。"
+          ],
+          "goodAnswerOutline": [
+            "当 r2 >= r1 且 c2 >= c1 时，从 (r1, c1) 到 (r2, c2) 的路径数为 C((r2 - r1) + (c2 - c1), r2 - r1)。预先计算到 R + C 为止的阶乘和阶乘逆元（模 p）：用费马小定理求一个逆元，再反向递推其余逆元，这样每个二项式系数都是 O(1)。",
+            "把被占格子按行、再按列排序，并把终点作为最后一个格子加入。",
+            "按顺序处理每个格子 i：f[i] = paths(start, i) 减去所有满足 r_j <= r_i 且 c_j <= c_i 的更早格子 j 上 f[j] * paths(j, i) 之和。f[i] 统计的是到达 i 且之前没有碰到其他被占格子的路径数。答案为 f[target]。",
+            "对 k 个被占格子，时间 O(R + C + k^2)，k = 2,000 时约 4 * 10^6 次配对检查；内存 O(R + C + k)。",
+            "每次减法后加上 p，使值保持在 [0, p) 内；乘法用 64 位计算后再取模。",
+            "边界情况：起点或终点被占（答案为 0），以及 1 × 1 的网格。"
+          ],
+          "pitfalls": [
+            "开一个 R × C 的表，需要 10^10 个格子。",
+            "对每个被占格子独立地减去经过它的路径，导致碰到多个被占格子的路径被重复扣除。",
+            "在 % 保留符号的语言里，直接对负数结果取模 p。"
+          ],
+          "followUps": [
+            "如果模数不是质数，或者小于 R + C，会有什么变化？",
+            "现在机器人还可以向右下方斜着走。计数公式和预处理要怎么改？"
+          ]
+        },
+        "ja": {
+          "title": "巨大なグリッドで棚のあるマスを避ける倉庫ロボットの経路数を数える",
+          "prompt": "倉庫ロボットは R × C のグリッド上を、左上のマスから右下のマスまで、毎回右か下に 1 マスずつ進みます。最大 2,000 マスが棚でふさがれています。R と C はそれぞれ最大 10^5 なので、マスごとの表を作るには大きすぎます。ふさがれたマスをすべて避ける経路の数を 1,000,000,007 で割った余りとして求めてください。",
+          "hints": [
+            "障害物がなければ、(r1, c1) から (r2, c2) への単調な経路はいくつありますか？二項係数になります。",
+            "すべての経路を数えてから、悪い経路を引きます。悪い経路は、最初に触れるふさがれたマスで分類します。",
+            "先に到達しうるマスが前に来るようにふさがれたマスを並べ、各マスについて、それより前のふさがれたマスに触れずにそこへ着く経路数を求めます。"
+          ],
+          "goodAnswerOutline": [
+            "r2 >= r1 かつ c2 >= c1 のとき、(r1, c1) から (r2, c2) への経路数は C((r2 - r1) + (c2 - c1), r2 - r1) です。R + C までの階乗と階乗の逆元を mod p で前計算します。逆元 1 つはフェルマーの小定理で求め、残りは逆順にたどって求めるので、各二項係数は O(1) です。",
+            "ふさがれたマスを行、次に列でソートし、ゴールを最後のマスとして加えます。",
+            "各マス i を順に処理し、f[i] = paths(start, i) から、r_j <= r_i かつ c_j <= c_i を満たすそれ以前のマス j について f[j] * paths(j, i) の和を引きます。f[i] は、ほかのふさがれたマスに先に触れずに i に着く経路数です。答えは f[target] です。",
+            "ふさがれたマスが k 個なら時間は O(R + C + k^2) で、k = 2,000 では約 4 * 10^6 回のペア判定です。メモリは O(R + C + k) です。",
+            "引き算のたびに p を足して値を [0, p) に保ち、積は 64 ビットで計算してから剰余を取ります。",
+            "境界ケースとして、スタートかゴールがふさがれている場合（答えは 0）と 1 × 1 のグリッドを挙げます。"
+          ],
+          "pitfalls": [
+            "R × C の表を確保し、10^10 マスが必要になる。",
+            "各ふさがれたマスを通る経路を独立に引き、複数のふさがれたマスに触れる経路を二重に引いてしまう。",
+            "% が符号を保つ言語で、負の結果をそのまま p で割った余りにする。"
+          ],
+          "followUps": [
+            "法が素数でない場合や、R + C より小さい場合は何が変わりますか？",
+            "ロボットが右下への斜め移動もできるようになりました。数え上げの式と前計算はどう変わりますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

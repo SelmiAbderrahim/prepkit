@@ -1,0 +1,1030 @@
+{
+  "version": 1,
+  "batch": "lang-python-2",
+  "questions": [
+    {
+      "slug": "python-protocol-vs-abc",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": ["backend-engineer", "data-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "python",
+        "code": "from typing import Protocol\n\nclass SupportsClose(Protocol):\n    def close(self) -> None: ...\n\nclass Upload:\n    def close(self) -> None:\n        print(\"upload closed\")\n\ndef shutdown(resources: list[SupportsClose]) -> None:\n    for r in resources:\n        r.close()\n\nshutdown([Upload(), open(\"report.csv\")])"
+      },
+      "copies": {
+        "en": {
+          "title": "Structural typing with Protocol compared with an abstract base class",
+          "prompt": "This code passes mypy and pyright even though `Upload` never inherits from `SupportsClose`. Explain why, compare `typing.Protocol` with `abc.ABC`, and say which you would choose for a plugin interface that third parties implement.",
+          "hints": [
+            "Does the checker care about the class hierarchy or about which methods exist?",
+            "What does Python itself check about these annotations at runtime?"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` is structural typing: a static checker accepts any class whose methods and attributes match, without inheritance. The file object qualifies too, because it has a compatible `close`.",
+            "Annotations don't change runtime behavior; Python does no checking here. The checker does, and only if it runs, for example in CI.",
+            "`abc.ABC` with `@abstractmethod` is nominal: implementations must subclass it, and instantiating a subclass with missing methods raises `TypeError` at runtime. It can also share code. `@runtime_checkable` lets `isinstance` work with a protocol, but it only checks that the attributes exist, not their signatures.",
+            "For third-party plugins, a protocol avoids forcing a dependency on your base class, while an ABC gives runtime enforcement and shared helpers. Many libraries publish a protocol for typing plus an optional base class. Since Python 3.12, PEP 695 syntax (`class Repo[T](Protocol): ...`) keeps generic protocols short."
+          ],
+          "pitfalls": [
+            "Believing annotations are enforced when the program runs.",
+            "Treating an `isinstance` check against a `runtime_checkable` protocol as full interface validation.",
+            "Typing the parameter as `list[SupportsClose]`. Lists are invariant, so a caller's `list[Upload]` is rejected; `Iterable[SupportsClose]` or `Sequence[SupportsClose]` avoids that."
+          ],
+          "followUps": [
+            "How would you type a function that returns the same type it receives?",
+            "When would you use `TypedDict` instead of a protocol or a class?"
+          ]
+        },
+        "es": {
+          "title": "Tipado estructural con Protocol frente a una clase base abstracta",
+          "prompt": "Este código pasa mypy y pyright aunque `Upload` nunca hereda de `SupportsClose`. Explica por qué, compara `typing.Protocol` con `abc.ABC` y di cuál elegirías para una interfaz de plugins que implementan terceros.",
+          "hints": [
+            "¿Al comprobador le importa la jerarquía de clases o qué métodos existen?",
+            "¿Qué comprueba el propio Python sobre estas anotaciones en tiempo de ejecución?"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` es tipado estructural: un comprobador estático acepta cualquier clase cuyos métodos y atributos encajen, sin herencia. El objeto archivo también encaja, porque tiene un `close` compatible.",
+            "Las anotaciones no cambian el comportamiento en ejecución; Python no comprueba nada aquí. Lo hace el comprobador, y solo si se ejecuta, por ejemplo en CI.",
+            "`abc.ABC` con `@abstractmethod` es nominal: las implementaciones deben heredar de ella, e instanciar una subclase a la que le faltan métodos lanza `TypeError` en ejecución. También permite compartir código. `@runtime_checkable` hace que `isinstance` funcione con un protocolo, pero solo comprueba que existan los atributos, no sus firmas.",
+            "Para plugins de terceros, un protocolo evita imponer una dependencia de tu clase base, mientras que una ABC da control en ejecución y helpers compartidos. Muchas librerías publican un protocolo para el tipado y una clase base opcional. Desde Python 3.12, la sintaxis de la PEP 695 (`class Repo[T](Protocol): ...`) acorta los protocolos genéricos."
+          ],
+          "pitfalls": [
+            "Creer que las anotaciones se hacen cumplir al ejecutar el programa.",
+            "Tomar una comprobación `isinstance` contra un protocolo `runtime_checkable` como validación completa de la interfaz.",
+            "Tipar el parámetro como `list[SupportsClose]`. Las listas son invariantes, así que se rechaza un `list[Upload]` de quien llama; `Iterable[SupportsClose]` o `Sequence[SupportsClose]` lo evitan."
+          ],
+          "followUps": [
+            "¿Cómo tiparías una función que devuelve el mismo tipo que recibe?",
+            "¿Cuándo usarías `TypedDict` en lugar de un protocolo o una clase?"
+          ]
+        },
+        "fr": {
+          "title": "Typage structurel avec Protocol face à une classe de base abstraite",
+          "prompt": "Ce code passe mypy et pyright alors que `Upload` n'hérite jamais de `SupportsClose`. Expliquez pourquoi, comparez `typing.Protocol` et `abc.ABC`, et dites lequel vous choisiriez pour une interface de plugins implémentée par des tiers.",
+          "hints": [
+            "Le vérificateur s'intéresse-t-il à la hiérarchie de classes ou aux méthodes présentes ?",
+            "Que vérifie Python lui-même sur ces annotations à l'exécution ?"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` relève du typage structurel : un vérificateur statique accepte toute classe dont les méthodes et attributs correspondent, sans héritage. L'objet fichier convient aussi, car il a un `close` compatible.",
+            "Les annotations ne changent rien à l'exécution ; Python ne vérifie rien ici. C'est le vérificateur qui le fait, et seulement s'il est lancé, par exemple en CI.",
+            "`abc.ABC` avec `@abstractmethod` est nominal : les implémentations doivent en hériter, et instancier une sous-classe à laquelle il manque des méthodes lève `TypeError` à l'exécution. Elle permet aussi de partager du code. `@runtime_checkable` rend `isinstance` utilisable avec un protocole, mais ne vérifie que la présence des attributs, pas leurs signatures.",
+            "Pour des plugins tiers, un protocole évite d'imposer une dépendance à votre classe de base, alors qu'une ABC apporte un contrôle à l'exécution et des helpers partagés. Beaucoup de bibliothèques publient un protocole pour le typage et une classe de base optionnelle. Depuis Python 3.12, la syntaxe de la PEP 695 (`class Repo[T](Protocol): ...`) raccourcit les protocoles génériques."
+          ],
+          "pitfalls": [
+            "Croire que les annotations sont appliquées à l'exécution.",
+            "Prendre un test `isinstance` contre un protocole `runtime_checkable` pour une validation complète de l'interface.",
+            "Typer le paramètre en `list[SupportsClose]`. Les listes sont invariantes : une `list[Upload]` de l'appelant est refusée ; `Iterable[SupportsClose]` ou `Sequence[SupportsClose]` évite ce problème."
+          ],
+          "followUps": [
+            "Comment typer une fonction qui renvoie le même type que celui qu'elle reçoit ?",
+            "Quand utiliseriez-vous `TypedDict` plutôt qu'un protocole ou une classe ?"
+          ]
+        },
+        "de": {
+          "title": "Strukturelle Typisierung mit Protocol im Vergleich zu einer abstrakten Basisklasse",
+          "prompt": "Dieser Code besteht mypy und pyright, obwohl `Upload` nie von `SupportsClose` erbt. Erklären Sie, warum, vergleichen Sie `typing.Protocol` mit `abc.ABC` und sagen Sie, was Sie für eine Plugin-Schnittstelle wählen würden, die Dritte implementieren.",
+          "hints": [
+            "Interessiert sich der Checker für die Klassenhierarchie oder dafür, welche Methoden es gibt?",
+            "Was prüft Python selbst zur Laufzeit an diesen Annotationen?"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` ist strukturelle Typisierung: Ein statischer Checker akzeptiert jede Klasse, deren Methoden und Attribute passen, ganz ohne Vererbung. Auch das Dateiobjekt passt, weil es ein kompatibles `close` hat.",
+            "Annotationen ändern das Laufzeitverhalten nicht; Python prüft hier nichts. Das übernimmt der Checker, und nur wenn er läuft, etwa in der CI.",
+            "`abc.ABC` mit `@abstractmethod` ist nominal: Implementierungen müssen davon erben, und das Instanziieren einer Unterklasse mit fehlenden Methoden wirft zur Laufzeit `TypeError`. Außerdem lässt sich Code teilen. `@runtime_checkable` ermöglicht `isinstance` mit einem Protokoll, prüft aber nur, ob die Attribute existieren, nicht ihre Signaturen.",
+            "Für Plugins von Dritten vermeidet ein Protokoll die erzwungene Abhängigkeit von Ihrer Basisklasse; eine ABC bietet dafür Prüfung zur Laufzeit und gemeinsame Helfer. Viele Bibliotheken veröffentlichen ein Protokoll für die Typisierung und zusätzlich eine optionale Basisklasse. Seit Python 3.12 hält die PEP-695-Syntax (`class Repo[T](Protocol): ...`) generische Protokolle kurz."
+          ],
+          "pitfalls": [
+            "Glauben, Annotationen würden zur Laufzeit durchgesetzt.",
+            "Eine `isinstance`-Prüfung gegen ein `runtime_checkable`-Protokoll für eine vollständige Schnittstellenprüfung halten.",
+            "Den Parameter als `list[SupportsClose]` typisieren. Listen sind invariant, daher wird eine `list[Upload]` des Aufrufers abgelehnt; `Iterable[SupportsClose]` oder `Sequence[SupportsClose]` vermeidet das."
+          ],
+          "followUps": [
+            "Wie typisieren Sie eine Funktion, die denselben Typ zurückgibt, den sie erhält?",
+            "Wann würden Sie `TypedDict` statt eines Protokolls oder einer Klasse verwenden?"
+          ]
+        },
+        "ar": {
+          "title": "الأنواع البنيوية مع Protocol مقارنةً بصنف أساس مجرد",
+          "prompt": "يجتاز هذا الكود فحص mypy وpyright مع أن `Upload` لا يرث أبدًا من `SupportsClose`. اشرح السبب، وقارن `typing.Protocol` بـ `abc.ABC`، وقل أيهما تختار لواجهة إضافات تنفذها أطراف خارجية.",
+          "hints": [
+            "هل يهتم المدقق بتسلسل الأصناف أم بالدوال الموجودة؟",
+            "ما الذي يفحصه Python نفسه في هذه التعليقات النوعية وقت التشغيل؟"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` يعني الأنواع البنيوية: يقبل المدقق الساكن أي صنف تتطابق دواله وسماته دون وراثة. وكائن الملف مقبول أيضًا لأنه يملك `close` متوافقة.",
+            "التعليقات النوعية لا تغيّر سلوك التشغيل، وPython لا يفحص شيئًا هنا. المدقق هو من يفحص، وفقط إذا شُغّل، مثلًا في CI.",
+            "`abc.ABC` مع `@abstractmethod` اسمي: يجب أن ترث التنفيذات منه، وإنشاء نسخة من صنف فرعي تنقصه دوال يرمي `TypeError` وقت التشغيل. ويتيح أيضًا مشاركة الكود. يسمح `@runtime_checkable` باستخدام `isinstance` مع البروتوكول، لكنه يفحص وجود السمات فقط لا تواقيعها.",
+            "لإضافات الأطراف الخارجية يتجنب البروتوكول فرض الاعتماد على صنفك الأساس، بينما يوفر ABC فحصًا وقت التشغيل ودوالًا مساعدة مشتركة. تنشر مكتبات كثيرة بروتوكولًا للأنواع مع صنف أساس اختياري. ومنذ Python 3.12 تجعل صيغة PEP 695 (`class Repo[T](Protocol): ...`) البروتوكولات العامة أقصر."
+          ],
+          "pitfalls": [
+            "الاعتقاد بأن التعليقات النوعية تُفرض أثناء تشغيل البرنامج.",
+            "اعتبار فحص `isinstance` مقابل بروتوكول `runtime_checkable` تحققًا كاملًا من الواجهة.",
+            "كتابة نوع المعامل `list[SupportsClose]`. القوائم ثابتة النوع (invariant)، فتُرفض `list[Upload]` لدى المستدعي، أما `Iterable[SupportsClose]` أو `Sequence[SupportsClose]` فيتجنبان ذلك."
+          ],
+          "followUps": [
+            "كيف تكتب نوع دالة تُرجع النوع نفسه الذي تستقبله؟",
+            "متى تستخدم `TypedDict` بدل بروتوكول أو صنف؟"
+          ]
+        },
+        "ru": {
+          "title": "Структурная типизация через Protocol в сравнении с абстрактным базовым классом",
+          "prompt": "Этот код проходит mypy и pyright, хотя `Upload` не наследуется от `SupportsClose`. Объясните почему, сравните `typing.Protocol` с `abc.ABC` и скажите, что вы выбрали бы для интерфейса плагинов, которые пишут сторонние разработчики.",
+          "hints": [
+            "Что важно проверяющему: иерархия классов или наличие методов?",
+            "Что сам Python проверяет в этих аннотациях во время выполнения?"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` означает структурную типизацию: статический анализатор принимает любой класс с подходящими методами и атрибутами, без наследования. Файловый объект тоже подходит, у него есть совместимый `close`.",
+            "Аннотации не меняют поведение во время выполнения, Python здесь ничего не проверяет. Проверяет анализатор, и только если его запускают, например в CI.",
+            "`abc.ABC` с `@abstractmethod` номинален: реализации должны от него наследоваться, а создание экземпляра подкласса без нужных методов бросает `TypeError` во время выполнения. Он ещё позволяет делиться кодом. `@runtime_checkable` позволяет использовать `isinstance` с протоколом, но проверяет только наличие атрибутов, а не их сигнатуры.",
+            "Для сторонних плагинов протокол избавляет от обязательной зависимости от вашего базового класса, а ABC даёт проверку во время выполнения и общие хелперы. Многие библиотеки публикуют протокол для типизации и необязательный базовый класс. С Python 3.12 синтаксис PEP 695 (`class Repo[T](Protocol): ...`) делает обобщённые протоколы короче."
+          ],
+          "pitfalls": [
+            "Считать, что аннотации проверяются при выполнении программы.",
+            "Принимать проверку `isinstance` для `runtime_checkable`-протокола за полную проверку интерфейса.",
+            "Типизировать параметр как `list[SupportsClose]`. Списки инвариантны, поэтому `list[Upload]` у вызывающего кода будет отклонён; `Iterable[SupportsClose]` или `Sequence[SupportsClose]` этого избегают."
+          ],
+          "followUps": [
+            "Как типизировать функцию, которая возвращает тот же тип, что получает?",
+            "Когда вы бы выбрали `TypedDict` вместо протокола или класса?"
+          ]
+        },
+        "zh": {
+          "title": "用 Protocol 实现结构化类型与抽象基类的对比",
+          "prompt": "尽管 `Upload` 从未继承 `SupportsClose`，这段代码仍能通过 mypy 和 pyright 检查。请解释原因，比较 `typing.Protocol` 和 `abc.ABC`，并说明对于由第三方实现的插件接口，你会选择哪一种。",
+          "hints": [
+            "类型检查器关心的是类的继承关系，还是有哪些方法？",
+            "运行时 Python 自己会对这些注解做什么检查？"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` 属于结构化类型：只要方法和属性匹配，静态检查器就接受这个类，不需要继承。文件对象也符合，因为它有兼容的 `close`。",
+            "注解不会改变运行时行为，Python 在这里什么也不检查。检查是类型检查器做的，而且前提是它真的被运行，比如在 CI 中。",
+            "带 `@abstractmethod` 的 `abc.ABC` 是名义类型：实现必须继承它，实例化缺少方法的子类会在运行时抛出 `TypeError`，它还可以共享代码。`@runtime_checkable` 让协议可以用于 `isinstance`，但只检查属性是否存在，不检查签名。",
+            "对第三方插件来说，协议不会强迫对方依赖你的基类，而 ABC 提供运行时约束和共享的辅助方法。很多库同时发布一个用于类型标注的协议和一个可选的基类。从 Python 3.12 起，PEP 695 语法（`class Repo[T](Protocol): ...`）让泛型协议写起来更简洁。"
+          ],
+          "pitfalls": [
+            "以为注解会在程序运行时被强制执行。",
+            "把针对 `runtime_checkable` 协议的 `isinstance` 检查当成完整的接口校验。",
+            "把参数类型写成 `list[SupportsClose]`。列表是不变的（invariant），调用方的 `list[Upload]` 会被拒绝；用 `Iterable[SupportsClose]` 或 `Sequence[SupportsClose]` 可以避免。"
+          ],
+          "followUps": [
+            "如何为一个“返回与传入参数相同类型”的函数标注类型？",
+            "什么时候你会用 `TypedDict`，而不是协议或类？"
+          ]
+        },
+        "ja": {
+          "title": "Protocol による構造的型付けと抽象基底クラスの比較",
+          "prompt": "`Upload` は `SupportsClose` を継承していないのに、このコードは mypy と pyright のチェックを通ります。その理由を説明し、`typing.Protocol` と `abc.ABC` を比較して、サードパーティが実装するプラグインのインターフェースにはどちらを選ぶか答えてください。",
+          "hints": [
+            "型チェッカーが見ているのはクラスの継承関係ですか、それともどんなメソッドがあるかですか。",
+            "実行時に Python 自身はこれらの型注釈について何をチェックしますか。"
+          ],
+          "goodAnswerOutline": [
+            "`Protocol` は構造的型付けです。静的型チェッカーは、継承がなくてもメソッドと属性が一致するクラスを受け入れます。ファイルオブジェクトも互換性のある `close` を持つので条件を満たします。",
+            "型注釈は実行時の動作を変えません。ここで Python は何もチェックしません。チェックするのは型チェッカーで、それも CI などで実行した場合だけです。",
+            "`@abstractmethod` を使う `abc.ABC` は名目的です。実装はそれを継承する必要があり、メソッドが欠けたサブクラスをインスタンス化すると実行時に `TypeError` になります。コードの共有もできます。`@runtime_checkable` を付けるとプロトコルで `isinstance` が使えますが、属性があるかを確認するだけでシグネチャは見ません。",
+            "サードパーティのプラグインなら、プロトコルは自分の基底クラスへの依存を強制しません。一方 ABC は実行時の強制と共通のヘルパーを提供します。型付け用のプロトコルと任意の基底クラスを両方公開するライブラリも多くあります。Python 3.12 以降は PEP 695 の構文（`class Repo[T](Protocol): ...`）でジェネリックなプロトコルを短く書けます。"
+          ],
+          "pitfalls": [
+            "プログラムの実行時に型注釈が強制されると考える。",
+            "`runtime_checkable` なプロトコルに対する `isinstance` を、インターフェースの完全な検証だとみなす。",
+            "引数を `list[SupportsClose]` と型付けする。リストは不変（invariant）なので呼び出し元の `list[Upload]` が拒否されます。`Iterable[SupportsClose]` や `Sequence[SupportsClose]` にすれば避けられます。"
+          ],
+          "followUps": [
+            "受け取ったのと同じ型を返す関数はどう型付けしますか。",
+            "プロトコルやクラスではなく `TypedDict` を使うのはどんな場合ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-memory-millions-objects",
+      "kind": "language",
+      "topicId": "arrays",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": ["data-engineer", "ml-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "python",
+        "code": "class Reading:\n    def __init__(self, device_id: int, ts: float, lat: float, lon: float) -> None:\n        self.device_id = device_id\n        self.ts = ts\n        self.lat = lat\n        self.lon = lon\n\nreadings = [Reading(*row) for row in parse_rows(\"gps.csv\")]  # 30 million rows"
+      },
+      "copies": {
+        "en": {
+          "title": "Cut the memory used by 30 million small Python objects",
+          "prompt": "A geospatial job loads 30 million GPS readings into instances of this class and runs out of memory. Estimate where the memory goes, and describe how you would reduce it, with the trade-offs of each option.",
+          "hints": [
+            "Besides the instance, which other objects does each reading create?",
+            "What does `sys.getsizeof` leave out?",
+            "Does the job need every reading as a separate object at all?"
+          ],
+          "goodAnswerOutline": [
+            "Every object has a header, and each `int` and `float` here is its own heap object (a `float` is 24 bytes on 64-bit CPython). With the instance, its attribute storage and the list's 8-byte pointer, CPython 3.12 uses roughly 200 bytes per reading, so about 6 GB for 30 million.",
+            "`__slots__` (or `@dataclass(slots=True)`, 3.10+) drops the per-instance `__dict__`. On recent CPython the saving is modest, around 15 percent in a quick measurement on 3.12, because the float and int objects remain. You also lose dynamic attributes.",
+            "Columnar storage removes per-value objects: one `array.array` or NumPy array per field stores raw 8-byte values, about 32 bytes per reading for four fields, and enables vectorized math. pandas, Polars or Arrow give the same layout with a table API.",
+            "If the whole set isn't needed at once, aggregate per device or time window while parsing. Measure with `tracemalloc` snapshots and `compare_to` rather than `sys.getsizeof`, which is shallow and ignores the referenced numbers."
+          ],
+          "pitfalls": [
+            "Trusting `sys.getsizeof` on an instance or a list as the total.",
+            "Expecting tuples, `namedtuple` or `__slots__` alone to solve it, while the per-value objects remain.",
+            "Moving to NumPy and then looping over elements in Python, which boxes each value again and loses the speed."
+          ],
+          "followUps": [
+            "What would you do if the data didn't fit in RAM even as arrays?",
+            "Would `float32` be accurate enough for these coordinates?"
+          ]
+        },
+        "es": {
+          "title": "Reducir la memoria de 30 millones de objetos pequeños en Python",
+          "prompt": "Un proceso geoespacial carga 30 millones de lecturas GPS en instancias de esta clase y se queda sin memoria. Estima a dónde va la memoria y describe cómo la reducirías, con las contrapartidas de cada opción.",
+          "hints": [
+            "Además de la instancia, ¿qué otros objetos crea cada lectura?",
+            "¿Qué deja fuera `sys.getsizeof`?",
+            "¿Necesita el proceso cada lectura como un objeto separado?"
+          ],
+          "goodAnswerOutline": [
+            "Cada objeto tiene una cabecera, y cada `int` y `float` de aquí es un objeto propio en el heap (un `float` ocupa 24 bytes en CPython de 64 bits). Sumando la instancia, el almacenamiento de sus atributos y el puntero de 8 bytes de la lista, CPython 3.12 usa unos 200 bytes por lectura, alrededor de 6 GB para 30 millones.",
+            "`__slots__` (o `@dataclass(slots=True)`, desde 3.10) elimina el `__dict__` de cada instancia. En CPython reciente el ahorro es modesto, en torno al 15 % en una medición rápida con 3.12, porque los objetos `float` e `int` siguen ahí. También pierdes los atributos dinámicos.",
+            "El almacenamiento por columnas elimina un objeto por valor: un `array.array` o un array de NumPy por campo guarda valores crudos de 8 bytes, unos 32 bytes por lectura para cuatro campos, y permite cálculo vectorizado. pandas, Polars o Arrow ofrecen la misma disposición con una API de tabla.",
+            "Si no hace falta todo el conjunto a la vez, agrega por dispositivo o ventana temporal mientras parseas. Mide con snapshots de `tracemalloc` y `compare_to` en lugar de `sys.getsizeof`, que es superficial e ignora los números referenciados."
+          ],
+          "pitfalls": [
+            "Fiarse de `sys.getsizeof` sobre una instancia o una lista como si fuera el total.",
+            "Esperar que tuplas, `namedtuple` o `__slots__` lo resuelvan por sí solos, mientras siguen existiendo los objetos de cada valor.",
+            "Pasar a NumPy y luego recorrer los elementos en un bucle de Python, lo que vuelve a crear un objeto por valor y pierde la velocidad."
+          ],
+          "followUps": [
+            "¿Qué harías si los datos no cupieran en RAM ni siquiera como arrays?",
+            "¿Bastaría `float32` para estas coordenadas?"
+          ]
+        },
+        "fr": {
+          "title": "Réduire la mémoire occupée par 30 millions de petits objets Python",
+          "prompt": "Un traitement géospatial charge 30 millions de relevés GPS dans des instances de cette classe et sature la mémoire. Estimez où part la mémoire et décrivez comment la réduire, avec les compromis de chaque option.",
+          "hints": [
+            "En plus de l'instance, quels autres objets chaque relevé crée-t-il ?",
+            "Qu'est-ce que `sys.getsizeof` ne compte pas ?",
+            "Le traitement a-t-il vraiment besoin de chaque relevé sous forme d'objet distinct ?"
+          ],
+          "goodAnswerOutline": [
+            "Chaque objet a un en-tête, et chaque `int` et `float` est ici un objet distinct sur le tas (un `float` fait 24 octets sous CPython 64 bits). Avec l'instance, le stockage de ses attributs et le pointeur de 8 octets dans la liste, CPython 3.12 utilise environ 200 octets par relevé, soit près de 6 Go pour 30 millions.",
+            "`__slots__` (ou `@dataclass(slots=True)`, depuis 3.10) supprime le `__dict__` de chaque instance. Sur un CPython récent, le gain est modeste, environ 15 % lors d'une mesure rapide en 3.12, car les objets `float` et `int` restent. On perd aussi les attributs dynamiques.",
+            "Le stockage en colonnes supprime l'objet par valeur : un `array.array` ou un tableau NumPy par champ stocke des valeurs brutes de 8 octets, environ 32 octets par relevé pour quatre champs, et permet le calcul vectorisé. pandas, Polars ou Arrow offrent la même disposition avec une API de table.",
+            "Si l'ensemble n'est pas nécessaire d'un coup, agrégez par appareil ou par fenêtre de temps pendant l'analyse. Mesurez avec des instantanés `tracemalloc` et `compare_to` plutôt qu'avec `sys.getsizeof`, qui est superficiel et ignore les nombres référencés."
+          ],
+          "pitfalls": [
+            "Prendre `sys.getsizeof` d'une instance ou d'une liste pour le total.",
+            "Attendre des tuples, de `namedtuple` ou de `__slots__` seuls qu'ils règlent le problème, alors que les objets par valeur restent.",
+            "Passer à NumPy puis boucler sur les éléments en Python, ce qui recrée un objet par valeur et fait perdre la vitesse."
+          ],
+          "followUps": [
+            "Que feriez-vous si les données ne tenaient pas en RAM, même sous forme de tableaux ?",
+            "`float32` serait-il assez précis pour ces coordonnées ?"
+          ]
+        },
+        "de": {
+          "title": "Den Speicherbedarf von 30 Millionen kleinen Python-Objekten senken",
+          "prompt": "Ein Geodaten-Job lädt 30 Millionen GPS-Messwerte in Instanzen dieser Klasse, und ihm geht der Speicher aus. Schätzen Sie, wohin der Speicher geht, und beschreiben Sie, wie Sie ihn reduzieren würden, mit den Vor- und Nachteilen jeder Option.",
+          "hints": [
+            "Welche weiteren Objekte erzeugt jeder Messwert neben der Instanz?",
+            "Was lässt `sys.getsizeof` außen vor?",
+            "Braucht der Job überhaupt jeden Messwert als eigenes Objekt?"
+          ],
+          "goodAnswerOutline": [
+            "Jedes Objekt hat einen Header, und jedes `int` und `float` ist hier ein eigenes Heap-Objekt (ein `float` belegt auf 64-Bit-CPython 24 Byte). Mit Instanz, Attributspeicher und dem 8-Byte-Zeiger in der Liste braucht CPython 3.12 rund 200 Byte pro Messwert, also etwa 6 GB für 30 Millionen.",
+            "`__slots__` (oder `@dataclass(slots=True)`, ab 3.10) entfernt das `__dict__` pro Instanz. Auf aktuellem CPython ist die Ersparnis bescheiden, in einer schnellen Messung unter 3.12 etwa 15 Prozent, weil die `float`- und `int`-Objekte bleiben. Dynamische Attribute gehen dabei verloren.",
+            "Spaltenorientierte Speicherung beseitigt die Objekte pro Wert: Ein `array.array` oder NumPy-Array pro Feld speichert rohe 8-Byte-Werte, etwa 32 Byte pro Messwert bei vier Feldern, und ermöglicht vektorisierte Berechnungen. pandas, Polars oder Arrow bieten dasselbe Layout mit Tabellen-API.",
+            "Wird nicht der ganze Bestand auf einmal gebraucht, aggregieren Sie schon beim Parsen pro Gerät oder Zeitfenster. Messen Sie mit `tracemalloc`-Snapshots und `compare_to` statt mit `sys.getsizeof`, das nur flach misst und die referenzierten Zahlen ignoriert."
+          ],
+          "pitfalls": [
+            "`sys.getsizeof` einer Instanz oder Liste für die Gesamtgröße halten.",
+            "Erwarten, dass Tupel, `namedtuple` oder `__slots__` allein das Problem lösen, obwohl die Objekte pro Wert bleiben.",
+            "Auf NumPy umsteigen und dann in Python über die Elemente iterieren. Das erzeugt wieder ein Objekt pro Wert und kostet das Tempo."
+          ],
+          "followUps": [
+            "Was würden Sie tun, wenn die Daten selbst als Arrays nicht in den RAM passen?",
+            "Wäre `float32` für diese Koordinaten genau genug?"
+          ]
+        },
+        "ar": {
+          "title": "خفض الذاكرة التي تستهلكها 30 مليون كائن صغير في Python",
+          "prompt": "تحمّل مهمة جغرافية مكانية 30 مليون قراءة GPS في نسخ من هذا الصنف فتنفد الذاكرة. قدّر أين تذهب الذاكرة، وصِف كيف تقللها مع موازنات كل خيار.",
+          "hints": [
+            "إلى جانب النسخة نفسها، ما الكائنات الأخرى التي تنشئها كل قراءة؟",
+            "ما الذي لا يحسبه `sys.getsizeof`؟",
+            "هل تحتاج المهمة أصلًا إلى كل قراءة ككائن منفصل؟"
+          ],
+          "goodAnswerOutline": [
+            "لكل كائن ترويسة، وكل `int` و`float` هنا كائن مستقل في الذاكرة (يشغل `float` 24 بايت في CPython بنظام 64 بت). مع النسخة وتخزين سماتها ومؤشر القائمة ذي 8 بايتات، يستهلك CPython 3.12 نحو 200 بايت لكل قراءة، أي قرابة 6 GB لثلاثين مليون قراءة.",
+            "يزيل `__slots__` (أو `@dataclass(slots=True)` منذ 3.10) القاموس `__dict__` لكل نسخة. في إصدارات CPython الحديثة يكون التوفير متواضعًا، نحو 15 بالمئة في قياس سريع على 3.12، لأن كائنات `float` و`int` تبقى. وتفقد كذلك السمات الديناميكية.",
+            "التخزين العمودي يزيل كائنًا لكل قيمة: مصفوفة `array.array` أو NumPy لكل حقل تخزن قيمًا خامًا من 8 بايتات، أي نحو 32 بايت لكل قراءة بأربعة حقول، وتتيح الحساب المتجه. وتقدم pandas وPolars وArrow الترتيب نفسه بواجهة جدولية.",
+            "إذا لم تكن المجموعة كلها مطلوبة دفعة واحدة، فاجمع حسب الجهاز أو النافذة الزمنية أثناء التحليل. قِس بلقطات `tracemalloc` و`compare_to` بدل `sys.getsizeof` الذي يقيس سطحيًا ويتجاهل الأرقام المشار إليها."
+          ],
+          "pitfalls": [
+            "الوثوق بقيمة `sys.getsizeof` لنسخة أو قائمة على أنها الإجمالي.",
+            "توقع أن تحل الصفوف أو `namedtuple` أو `__slots__` المشكلة وحدها، بينما تبقى كائنات كل قيمة.",
+            "الانتقال إلى NumPy ثم المرور على العناصر بحلقة Python، مما يعيد إنشاء كائن لكل قيمة ويُضيّع السرعة."
+          ],
+          "followUps": [
+            "ماذا تفعل لو لم تتسع الذاكرة للبيانات حتى على شكل مصفوفات؟",
+            "هل تكفي دقة `float32` لهذه الإحداثيات؟"
+          ]
+        },
+        "ru": {
+          "title": "Сокращение памяти, занятой 30 миллионами мелких объектов Python",
+          "prompt": "Геопространственная задача загружает 30 миллионов GPS-измерений в экземпляры этого класса, и ей не хватает памяти. Оцените, куда уходит память, и опишите, как её сократить, с компромиссами каждого варианта.",
+          "hints": [
+            "Какие объекты, кроме самого экземпляра, создаёт каждое измерение?",
+            "Что не учитывает `sys.getsizeof`?",
+            "Нужно ли задаче вообще каждое измерение в виде отдельного объекта?"
+          ],
+          "goodAnswerOutline": [
+            "У каждого объекта есть заголовок, а каждое `int` и `float` здесь является отдельным объектом в куче (`float` занимает 24 байта в 64-битном CPython). Вместе с экземпляром, хранилищем атрибутов и 8-байтным указателем в списке CPython 3.12 тратит около 200 байт на измерение, то есть примерно 6 ГБ на 30 миллионов.",
+            "`__slots__` (или `@dataclass(slots=True)`, с 3.10) убирает `__dict__` у каждого экземпляра. В свежих версиях CPython выигрыш скромный, около 15 % в быстром замере на 3.12, потому что объекты `float` и `int` никуда не деваются. К тому же теряются динамические атрибуты.",
+            "Колоночное хранение убирает объект на каждое значение: один `array.array` или массив NumPy на поле хранит сырые 8-байтные значения, около 32 байт на измерение для четырёх полей, и позволяет векторные вычисления. pandas, Polars или Arrow дают ту же раскладку с табличным API.",
+            "Если весь набор сразу не нужен, агрегируйте по устройству или временному окну прямо при разборе. Измеряйте снимками `tracemalloc` и `compare_to`, а не `sys.getsizeof`, который считает поверхностно и не учитывает вложенные числа."
+          ],
+          "pitfalls": [
+            "Принимать `sys.getsizeof` экземпляра или списка за общий объём.",
+            "Ждать, что кортежи, `namedtuple` или `__slots__` сами по себе решат проблему, пока объекты на каждое значение остаются.",
+            "Перейти на NumPy и затем перебирать элементы циклом Python, снова создавая объект на каждое значение и теряя скорость."
+          ],
+          "followUps": [
+            "Что делать, если данные не помещаются в RAM даже в виде массивов?",
+            "Хватит ли точности `float32` для этих координат?"
+          ]
+        },
+        "zh": {
+          "title": "降低 3000 万个小型 Python 对象占用的内存",
+          "prompt": "一个地理空间任务把 3000 万条 GPS 读数加载为这个类的实例，结果内存耗尽。请估算内存花在哪里，并描述你会如何降低内存，以及每种方案的取舍。",
+          "hints": [
+            "除了实例本身，每条读数还会创建哪些对象？",
+            "`sys.getsizeof` 没有统计哪些内容？",
+            "这个任务真的需要把每条读数都作为独立对象吗？"
+          ],
+          "goodAnswerOutline": [
+            "每个对象都有对象头，这里的每个 `int` 和 `float` 也都是独立的堆对象（在 64 位 CPython 上一个 `float` 占 24 字节）。加上实例本身、属性存储和列表中 8 字节的指针，CPython 3.12 每条读数大约占 200 字节，3000 万条约 6 GB。",
+            "`__slots__`（或 3.10 起的 `@dataclass(slots=True)`）去掉了每个实例的 `__dict__`。在较新的 CPython 上节省有限，在 3.12 上快速测量约为 15%，因为 `float` 和 `int` 对象仍然存在，同时还失去了动态属性。",
+            "列式存储能消除每个值一个对象的开销：每个字段一个 `array.array` 或 NumPy 数组，存放 8 字节原始值，四个字段每条约 32 字节，还能做向量化计算。pandas、Polars 或 Arrow 以表格 API 提供同样的内存布局。",
+            "如果不需要一次性持有全部数据，可以在解析时按设备或时间窗口聚合。用 `tracemalloc` 快照和 `compare_to` 测量，而不是用 `sys.getsizeof`，后者只做浅层统计，忽略了被引用的数值对象。"
+          ],
+          "pitfalls": [
+            "把实例或列表的 `sys.getsizeof` 结果当作总量。",
+            "指望元组、`namedtuple` 或单靠 `__slots__` 就能解决问题，而每个值对应的对象依然存在。",
+            "换成 NumPy 之后又用 Python 循环逐个处理元素，重新为每个值创建对象，速度优势也没了。"
+          ],
+          "followUps": [
+            "如果即使用数组存储，数据也放不进内存，你会怎么做？",
+            "对于这些坐标，`float32` 的精度够用吗？"
+          ]
+        },
+        "ja": {
+          "title": "3,000 万個の小さな Python オブジェクトが使うメモリを減らす",
+          "prompt": "ある地理空間処理のジョブが、3,000 万件の GPS 測定値をこのクラスのインスタンスに読み込み、メモリ不足になっています。メモリがどこで使われているかを見積もり、それぞれの選択肢のトレードオフとともに削減方法を説明してください。",
+          "hints": [
+            "インスタンス以外に、各測定値はどんなオブジェクトを作っていますか。",
+            "`sys.getsizeof` は何を数えていませんか。",
+            "そもそもジョブは測定値を 1 件ずつ別のオブジェクトとして持つ必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "すべてのオブジェクトにはヘッダーがあり、ここでは `int` と `float` もそれぞれ独立したヒープオブジェクトです（64 ビット CPython で `float` は 24 バイト）。インスタンス、属性の格納領域、リストの 8 バイトのポインターを合わせると、CPython 3.12 では 1 件あたり約 200 バイト、3,000 万件で約 6 GB になります。",
+            "`__slots__`（または 3.10 以降の `@dataclass(slots=True)`）はインスタンスごとの `__dict__` をなくします。最近の CPython では効果は控えめで、3.12 で簡単に計測すると約 15% でした。`float` や `int` のオブジェクトは残るからです。動的な属性も使えなくなります。",
+            "列指向の格納なら値ごとのオブジェクトがなくなります。フィールドごとに `array.array` か NumPy 配列を 1 つ持ち、8 バイトの生の値を格納すれば、4 フィールドで 1 件あたり約 32 バイトになり、ベクトル化した計算もできます。pandas、Polars、Arrow でも同じレイアウトをテーブル形式の API で扱えます。",
+            "全件を一度に持つ必要がなければ、パースしながらデバイスごとや時間枠ごとに集計します。計測には、浅いサイズしか返さず参照先の数値を無視する `sys.getsizeof` ではなく、`tracemalloc` のスナップショットと `compare_to` を使います。"
+          ],
+          "pitfalls": [
+            "インスタンスやリストの `sys.getsizeof` を合計サイズだと思い込む。",
+            "値ごとのオブジェクトが残ったまま、タプル、`namedtuple`、`__slots__` だけで解決すると期待する。",
+            "NumPy に移したのに Python のループで要素を 1 つずつ処理し、値ごとのオブジェクトが再び作られて速度も失う。"
+          ],
+          "followUps": [
+            "配列にしてもデータが RAM に収まらない場合はどうしますか。",
+            "これらの座標に `float32` の精度で足りますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-taskgroup-exception-groups",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": ["backend-engineer", "data-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "python",
+        "code": "import asyncio\nimport logging\n\nlog = logging.getLogger(__name__)\n\nasync def sync_account(account_id: str) -> None:\n    ...  # may raise ValueError on bad data\n\nasync def sync_all(ids: list[str]) -> None:\n    try:\n        async with asyncio.TaskGroup() as tg:\n            for account_id in ids:\n                tg.create_task(sync_account(account_id))\n    except ValueError as exc:\n        log.warning(\"bad account data: %s\", exc)"
+      },
+      "copies": {
+        "en": {
+          "title": "A ValueError inside an asyncio TaskGroup escapes the except clause",
+          "prompt": "One account with bad data raises `ValueError`, but the warning is never logged and the whole job crashes with a traceback that mentions `ExceptionGroup`. Explain what `TaskGroup` does when a task fails, why the `except` clause misses it, and how you would restructure the error handling so one bad account doesn't stop the others.",
+          "hints": [
+            "What does a `TaskGroup` do to the other tasks when one of them raises?",
+            "What type of exception leaves the `async with` block?",
+            "Is fail-fast the behavior this job actually needs?"
+          ],
+          "goodAnswerOutline": [
+            "When a task in an `asyncio.TaskGroup` (Python 3.11+) raises, the group cancels the remaining tasks, waits for them, and then raises an `ExceptionGroup` holding every non-cancellation error.",
+            "`except ValueError` doesn't match an `ExceptionGroup`, even one that only contains a `ValueError`. `except* ValueError` (PEP 654, 3.11+) handles the matching part of the group and lets the rest propagate.",
+            "This job needs isolation, not fail-fast. Catch and record errors inside a per-account wrapper so each task finishes, or use `asyncio.gather(..., return_exceptions=True)` and inspect the results.",
+            "In the wrapper catch `Exception`, never `BaseException`, so `CancelledError` keeps propagating and timeouts and shutdown still work. Record failures with the account id and error type so a retry job can pick them up."
+          ],
+          "pitfalls": [
+            "Catching `BaseException` or using a bare `except:` in the wrapper, which also swallows cancellation.",
+            "Mixing `except` and `except*` in one `try` statement, which is a syntax error.",
+            "Handling the error with `except*` and assuming the other accounts finished. The group had already cancelled them."
+          ],
+          "followUps": [
+            "How would you add a concurrency limit and a per-account timeout?",
+            "How would you test that one failing account doesn't stop the others?"
+          ]
+        },
+        "es": {
+          "title": "Un ValueError dentro de un TaskGroup de asyncio se escapa del except",
+          "prompt": "Una cuenta con datos erróneos lanza `ValueError`, pero el aviso nunca se registra y todo el trabajo falla con una traza que menciona `ExceptionGroup`. Explica qué hace `TaskGroup` cuando falla una tarea, por qué el `except` no lo captura y cómo reestructurarías el manejo de errores para que una cuenta mala no detenga las demás.",
+          "hints": [
+            "¿Qué hace un `TaskGroup` con las otras tareas cuando una lanza una excepción?",
+            "¿Qué tipo de excepción sale del bloque `async with`?",
+            "¿Es fallar rápido lo que de verdad necesita este trabajo?"
+          ],
+          "goodAnswerOutline": [
+            "Cuando una tarea de un `asyncio.TaskGroup` (Python 3.11+) lanza, el grupo cancela las tareas restantes, espera a que terminen y después lanza un `ExceptionGroup` con todos los errores que no son de cancelación.",
+            "`except ValueError` no captura un `ExceptionGroup`, aunque solo contenga un `ValueError`. `except* ValueError` (PEP 654, 3.11+) gestiona la parte del grupo que coincide y deja que el resto se propague.",
+            "Este trabajo necesita aislamiento, no fallar rápido. Captura y registra los errores dentro de un envoltorio por cuenta para que cada tarea termine, o usa `asyncio.gather(..., return_exceptions=True)` e inspecciona los resultados.",
+            "En el envoltorio captura `Exception`, nunca `BaseException`, para que `CancelledError` siga propagándose y los timeouts y el apagado funcionen. Registra los fallos con el id de cuenta y el tipo de error para que un trabajo de reintento pueda recogerlos."
+          ],
+          "pitfalls": [
+            "Capturar `BaseException` o usar un `except:` desnudo en el envoltorio, lo que también se traga la cancelación.",
+            "Mezclar `except` y `except*` en una misma sentencia `try`, lo que es un error de sintaxis.",
+            "Manejar el error con `except*` y suponer que las demás cuentas terminaron. El grupo ya las había cancelado."
+          ],
+          "followUps": [
+            "¿Cómo añadirías un límite de concurrencia y un timeout por cuenta?",
+            "¿Cómo probarías que una cuenta que falla no detiene a las demás?"
+          ]
+        },
+        "fr": {
+          "title": "Une ValueError dans un TaskGroup asyncio échappe à la clause except",
+          "prompt": "Un compte aux données erronées lève `ValueError`, mais l'avertissement n'est jamais journalisé et tout le traitement plante avec une trace qui mentionne `ExceptionGroup`. Expliquez ce que fait `TaskGroup` quand une tâche échoue, pourquoi la clause `except` ne l'attrape pas, et comment restructurer la gestion d'erreurs pour qu'un compte défectueux n'arrête pas les autres.",
+          "hints": [
+            "Que fait un `TaskGroup` des autres tâches quand l'une d'elles lève une exception ?",
+            "Quel type d'exception sort du bloc `async with` ?",
+            "Ce traitement a-t-il vraiment besoin d'échouer au premier problème ?"
+          ],
+          "goodAnswerOutline": [
+            "Quand une tâche d'un `asyncio.TaskGroup` (Python 3.11+) lève une exception, le groupe annule les tâches restantes, les attend, puis lève un `ExceptionGroup` contenant toutes les erreurs autres que l'annulation.",
+            "`except ValueError` n'attrape pas un `ExceptionGroup`, même s'il ne contient qu'une `ValueError`. `except* ValueError` (PEP 654, 3.11+) traite la partie correspondante du groupe et laisse le reste se propager.",
+            "Ce traitement a besoin d'isolation, pas d'un arrêt au premier échec. Attrapez et enregistrez les erreurs dans une fonction englobante par compte pour que chaque tâche aille au bout, ou utilisez `asyncio.gather(..., return_exceptions=True)` et inspectez les résultats.",
+            "Dans cette fonction, attrapez `Exception`, jamais `BaseException`, pour que `CancelledError` continue de se propager et que délais et arrêt fonctionnent. Enregistrez les échecs avec l'identifiant du compte et le type d'erreur pour qu'un traitement de relance puisse les reprendre."
+          ],
+          "pitfalls": [
+            "Attraper `BaseException` ou utiliser un `except:` nu dans la fonction englobante, ce qui avale aussi l'annulation.",
+            "Mélanger `except` et `except*` dans une même instruction `try`, ce qui est une erreur de syntaxe.",
+            "Traiter l'erreur avec `except*` en supposant que les autres comptes ont fini. Le groupe les avait déjà annulés."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous une limite de concurrence et un délai par compte ?",
+            "Comment testeriez-vous qu'un compte en échec n'arrête pas les autres ?"
+          ]
+        },
+        "de": {
+          "title": "Ein ValueError in einer asyncio-TaskGroup entkommt der except-Klausel",
+          "prompt": "Ein Konto mit fehlerhaften Daten wirft `ValueError`, aber die Warnung wird nie geloggt, und der ganze Job stürzt mit einem Traceback ab, der `ExceptionGroup` erwähnt. Erklären Sie, was `TaskGroup` bei einem fehlgeschlagenen Task tut, warum die `except`-Klausel ihn verfehlt und wie Sie die Fehlerbehandlung umbauen, damit ein fehlerhaftes Konto die anderen nicht stoppt.",
+          "hints": [
+            "Was macht eine `TaskGroup` mit den anderen Tasks, wenn einer wirft?",
+            "Welcher Ausnahmetyp verlässt den `async with`-Block?",
+            "Braucht dieser Job wirklich Fail-fast-Verhalten?"
+          ],
+          "goodAnswerOutline": [
+            "Wirft ein Task in einer `asyncio.TaskGroup` (Python 3.11+), bricht die Gruppe die übrigen Tasks ab, wartet auf sie und wirft dann eine `ExceptionGroup` mit allen Fehlern, die keine Abbrüche sind.",
+            "`except ValueError` passt nicht auf eine `ExceptionGroup`, auch wenn sie nur einen `ValueError` enthält. `except* ValueError` (PEP 654, 3.11+) behandelt den passenden Teil der Gruppe und lässt den Rest weiterlaufen.",
+            "Dieser Job braucht Isolation statt Fail-fast. Fangen und protokollieren Sie Fehler in einem Wrapper pro Konto, damit jeder Task zu Ende läuft, oder nutzen Sie `asyncio.gather(..., return_exceptions=True)` und prüfen die Ergebnisse.",
+            "Fangen Sie im Wrapper `Exception`, niemals `BaseException`, damit `CancelledError` weiter durchgereicht wird und Timeouts und Shutdown funktionieren. Halten Sie Fehler mit Konto-ID und Fehlertyp fest, damit ein Retry-Job sie aufgreifen kann."
+          ],
+          "pitfalls": [
+            "Im Wrapper `BaseException` oder ein nacktes `except:` fangen. Damit wird auch der Abbruch verschluckt.",
+            "`except` und `except*` in derselben `try`-Anweisung mischen. Das ist ein Syntaxfehler.",
+            "Den Fehler mit `except*` behandeln und annehmen, die anderen Konten seien fertig geworden. Die Gruppe hatte sie bereits abgebrochen."
+          ],
+          "followUps": [
+            "Wie würden Sie ein Nebenläufigkeitslimit und ein Timeout pro Konto ergänzen?",
+            "Wie würden Sie testen, dass ein fehlschlagendes Konto die anderen nicht stoppt?"
+          ]
+        },
+        "ar": {
+          "title": "خطأ ValueError داخل TaskGroup في asyncio يفلت من عبارة except",
+          "prompt": "يرمي حساب ببيانات خاطئة `ValueError`، لكن التحذير لا يُسجَّل أبدًا وتنهار المهمة كلها مع تتبع يذكر `ExceptionGroup`. اشرح ما يفعله `TaskGroup` عند فشل مهمة، ولماذا تفوت عبارةَ `except` هذه الحالة، وكيف تعيد هيكلة معالجة الأخطاء كي لا يوقف حساب واحد معطوب بقية الحسابات.",
+          "hints": [
+            "ماذا يفعل `TaskGroup` بالمهام الأخرى عندما ترمي إحداها استثناءً؟",
+            "ما نوع الاستثناء الذي يخرج من كتلة `async with`؟",
+            "هل التوقف عند أول فشل هو السلوك الذي تحتاجه هذه المهمة فعلًا؟"
+          ],
+          "goodAnswerOutline": [
+            "عندما ترمي مهمة داخل `asyncio.TaskGroup` (Python 3.11 فأحدث)، تلغي المجموعة المهام المتبقية وتنتظرها، ثم ترمي `ExceptionGroup` يضم كل الأخطاء غير الناتجة عن الإلغاء.",
+            "العبارة `except ValueError` لا تطابق `ExceptionGroup` حتى لو لم يحوِ سوى `ValueError`. أما `except* ValueError` (PEP 654، منذ 3.11) فتعالج الجزء المطابق من المجموعة وتترك الباقي يتابع الانتشار.",
+            "تحتاج هذه المهمة إلى العزل لا إلى التوقف عند أول فشل. التقط الأخطاء وسجّلها داخل دالة مغلِّفة لكل حساب كي تكتمل كل مهمة، أو استخدم `asyncio.gather(..., return_exceptions=True)` وافحص النتائج.",
+            "في الدالة المغلِّفة التقط `Exception` وليس `BaseException` أبدًا، كي يستمر انتشار `CancelledError` وتبقى المهل والإيقاف تعمل. سجّل الإخفاقات مع معرّف الحساب ونوع الخطأ لتلتقطها مهمة إعادة محاولة."
+          ],
+          "pitfalls": [
+            "التقاط `BaseException` أو استخدام `except:` مجردة في الدالة المغلِّفة، مما يبتلع الإلغاء أيضًا.",
+            "الجمع بين `except` و`except*` في عبارة `try` واحدة، وهذا خطأ نحوي.",
+            "معالجة الخطأ بـ `except*` وافتراض أن بقية الحسابات اكتملت. كانت المجموعة قد ألغتها بالفعل."
+          ],
+          "followUps": [
+            "كيف تضيف حدًا للتوازي ومهلة زمنية لكل حساب؟",
+            "كيف تختبر أن فشل حساب واحد لا يوقف الحسابات الأخرى؟"
+          ]
+        },
+        "ru": {
+          "title": "ValueError внутри asyncio TaskGroup проходит мимо блока except",
+          "prompt": "Аккаунт с некорректными данными бросает `ValueError`, но предупреждение не логируется, а вся задача падает с трассировкой, где упоминается `ExceptionGroup`. Объясните, что делает `TaskGroup` при сбое задачи, почему блок `except` его не ловит и как перестроить обработку ошибок, чтобы один плохой аккаунт не останавливал остальные.",
+          "hints": [
+            "Что `TaskGroup` делает с остальными задачами, когда одна бросает исключение?",
+            "Исключение какого типа выходит из блока `async with`?",
+            "Нужна ли этой задаче остановка при первой ошибке?"
+          ],
+          "goodAnswerOutline": [
+            "Когда задача в `asyncio.TaskGroup` (Python 3.11+) бросает исключение, группа отменяет оставшиеся задачи, дожидается их и бросает `ExceptionGroup` со всеми ошибками, кроме отмены.",
+            "`except ValueError` не ловит `ExceptionGroup`, даже если внутри только `ValueError`. `except* ValueError` (PEP 654, 3.11+) обрабатывает подходящую часть группы, а остальное распространяется дальше.",
+            "Этой задаче нужна изоляция, а не остановка при первой ошибке. Ловите и записывайте ошибки в обёртке для каждого аккаунта, чтобы каждая задача доработала, или используйте `asyncio.gather(..., return_exceptions=True)` и разбирайте результаты.",
+            "В обёртке ловите `Exception`, но не `BaseException`, чтобы `CancelledError` распространялся дальше, а таймауты и остановка работали. Записывайте сбои с id аккаунта и типом ошибки, чтобы их подхватила задача повтора."
+          ],
+          "pitfalls": [
+            "Ловить `BaseException` или писать голый `except:` в обёртке, проглатывая и отмену.",
+            "Смешивать `except` и `except*` в одном операторе `try`: это синтаксическая ошибка.",
+            "Обработать ошибку через `except*` и считать, что остальные аккаунты доработали. Группа уже отменила их."
+          ],
+          "followUps": [
+            "Как добавить ограничение параллельности и таймаут для каждого аккаунта?",
+            "Как проверить тестом, что сбой одного аккаунта не останавливает остальные?"
+          ]
+        },
+        "zh": {
+          "title": "asyncio TaskGroup 中的 ValueError 没有被 except 捕获",
+          "prompt": "某个数据有误的账户抛出了 `ValueError`，但警告从未被记录，整个任务崩溃，回溯信息中提到了 `ExceptionGroup`。请解释任务失败时 `TaskGroup` 会做什么、为什么 `except` 子句没捕获到，以及你会如何重构错误处理，让一个坏账户不会拖垮其他账户。",
+          "hints": [
+            "当其中一个任务抛出异常时，`TaskGroup` 会如何处理其他任务？",
+            "从 `async with` 块中抛出的是什么类型的异常？",
+            "这个任务真的需要“快速失败”吗？"
+          ],
+          "goodAnswerOutline": [
+            "当 `asyncio.TaskGroup`（Python 3.11+）中的某个任务抛出异常时，任务组会取消其余任务并等待它们结束，然后抛出一个包含所有非取消类错误的 `ExceptionGroup`。",
+            "`except ValueError` 不会匹配 `ExceptionGroup`，即使其中只有一个 `ValueError`。`except* ValueError`（PEP 654，3.11+）会处理组中匹配的部分，其余部分继续向上传播。",
+            "这个任务需要的是隔离，而不是快速失败。在每个账户的包装函数里捕获并记录错误，让每个任务都能完成；或者使用 `asyncio.gather(..., return_exceptions=True)` 再检查结果。",
+            "包装函数里要捕获 `Exception`，绝不能捕获 `BaseException`，这样 `CancelledError` 才能继续传播，超时和关闭流程才正常。记录失败时带上账户 id 和错误类型，方便重试任务接手。"
+          ],
+          "pitfalls": [
+            "在包装函数里捕获 `BaseException` 或使用裸 `except:`，连取消也一并吞掉了。",
+            "在同一个 `try` 语句中混用 `except` 和 `except*`，这是语法错误。",
+            "用 `except*` 处理了错误，就以为其他账户都已完成。实际上任务组早已取消了它们。"
+          ],
+          "followUps": [
+            "如何加上并发上限和每个账户的超时？",
+            "如何测试一个账户失败不会让其他账户停止？"
+          ]
+        },
+        "ja": {
+          "title": "asyncio の TaskGroup 内の ValueError が except をすり抜ける",
+          "prompt": "不正なデータを持つアカウントが 1 つあり、`ValueError` を送出します。しかし警告はログに出ず、ジョブ全体が `ExceptionGroup` を含むトレースバックとともに落ちます。タスクが失敗したとき `TaskGroup` が何をするか、なぜ `except` 節で捕まえられないのか、そして 1 つの不正なアカウントが他を止めないようにエラー処理をどう組み直すかを説明してください。",
+          "hints": [
+            "あるタスクが例外を送出したとき、`TaskGroup` は他のタスクをどうしますか。",
+            "`async with` ブロックから出てくる例外の型は何ですか。",
+            "このジョブに本当に必要なのは、最初の失敗で止まる動作でしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio.TaskGroup`（Python 3.11 以降）のタスクが例外を送出すると、グループは残りのタスクをキャンセルして終了を待ち、キャンセル以外のすべてのエラーを含む `ExceptionGroup` を送出します。",
+            "`except ValueError` は、中身が `ValueError` だけでも `ExceptionGroup` には一致しません。`except* ValueError`（PEP 654、3.11 以降）はグループの一致する部分を処理し、残りはそのまま伝播させます。",
+            "このジョブに必要なのは、最初の失敗で止まることではなく分離です。アカウントごとのラッパー内でエラーを捕捉して記録し、各タスクを最後まで実行させるか、`asyncio.gather(..., return_exceptions=True)` を使って結果を調べます。",
+            "ラッパーでは `BaseException` ではなく必ず `Exception` を捕捉し、`CancelledError` が伝播し続けてタイムアウトや停止処理が動くようにします。失敗はアカウント ID とエラーの種類とともに記録し、再試行ジョブが拾えるようにします。"
+          ],
+          "pitfalls": [
+            "ラッパーで `BaseException` や裸の `except:` を捕捉し、キャンセルまで握りつぶしてしまう。",
+            "1 つの `try` 文で `except` と `except*` を混ぜる。これは構文エラーです。",
+            "`except*` でエラーを処理し、他のアカウントは完了したと思い込む。グループはすでにそれらをキャンセルしています。"
+          ],
+          "followUps": [
+            "同時実行数の上限とアカウントごとのタイムアウトはどう追加しますか。",
+            "1 つのアカウントの失敗が他を止めないことを、どうテストしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-patch-where-used",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "python",
+        "code": "# billing/invoices.py\nfrom datetime import datetime, timezone\nfrom billing.gateway import charge\n\ndef settle(invoice):\n    if invoice.due < datetime.now(timezone.utc):\n        return charge(invoice.customer_id, invoice.amount_cents)\n    return None\n\n# tests/test_invoices.py\nfrom unittest import mock\nfrom billing import invoices\n\ndef test_settle_charges_overdue(overdue_invoice):\n    with mock.patch(\"billing.gateway.charge\") as fake_charge:\n        invoices.settle(overdue_invoice)\n    fake_charge.assert_called_once()"
+      },
+      "copies": {
+        "en": {
+          "title": "A pytest test that patches charge still calls the real gateway",
+          "prompt": "This test calls the real payment gateway in CI even though it patches `charge`, and it fails at random depending on the date stored in the fixture. Explain both problems and how you would restructure the code or the test with pytest.",
+          "hints": [
+            "After `from billing.gateway import charge`, which namespace does `settle` look `charge` up in?",
+            "What does `settle` compare the due date against, and who controls that value in the test?"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` binds the name `charge` in the `billing.invoices` namespace at import time. Patching `billing.gateway.charge` replaces the attribute on the gateway module, while `settle` still finds the original through `billing.invoices.charge`. Patch where the name is looked up: `mock.patch(\"billing.invoices.charge\")` or `monkeypatch.setattr(invoices, \"charge\", fake)`.",
+            "The test reads the real clock. Make time an input (`now: datetime | None = None` or an injected clock), or freeze it with a library such as `time-machine` or `freezegun`, and build fixtures relative to that fixed time.",
+            "Where it's cheap, pass dependencies explicitly, such as a gateway object, so tests use a simple fake instead of patching module internals. `autospec` makes a fake reject calls with the wrong signature.",
+            "Add a safety net: block real network access during tests (for example with `pytest-socket`), so a missed patch fails loudly instead of charging a card."
+          ],
+          "pitfalls": [
+            "Patching the place a function is defined instead of the place it is looked up.",
+            "Trying `mock.patch(\"datetime.datetime.now\")`, which fails because attributes of built-in types can't be set.",
+            "Asserting only `assert_called_once()` without checking arguments such as the amount in cents."
+          ],
+          "followUps": [
+            "When does heavy mocking make a test worse than an integration test against a sandbox?",
+            "How would you share one fixed clock across many tests with a fixture?"
+          ]
+        },
+        "es": {
+          "title": "Un test de pytest que parchea charge sigue llamando a la pasarela real",
+          "prompt": "Este test llama a la pasarela de pago real en CI aunque parchea `charge`, y falla al azar según la fecha guardada en el fixture. Explica ambos problemas y cómo reestructurarías el código o el test con pytest.",
+          "hints": [
+            "Tras `from billing.gateway import charge`, ¿en qué espacio de nombres busca `settle` a `charge`?",
+            "¿Contra qué compara `settle` la fecha de vencimiento y quién controla ese valor en el test?"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` liga el nombre `charge` en el espacio de nombres `billing.invoices` al importar. Parchear `billing.gateway.charge` cambia el atributo del módulo de la pasarela, pero `settle` encuentra el original vía `billing.invoices.charge`. Parchea donde se busca el nombre: `mock.patch(\"billing.invoices.charge\")` o `monkeypatch.setattr(invoices, \"charge\", fake)`.",
+            "El test lee el reloj real. Convierte el tiempo en una entrada (`now: datetime | None = None` o un reloj inyectado), o congélalo con una librería como `time-machine` o `freezegun`, y construye los fixtures en relación con esa hora fija.",
+            "Donde salga barato, pasa las dependencias explícitamente, como un objeto pasarela, para que los tests usen un fake sencillo en vez de parchear el interior de los módulos. `autospec` hace que el fake rechace llamadas con una firma incorrecta.",
+            "Añade una red de seguridad: bloquea el acceso real a la red durante los tests (por ejemplo con `pytest-socket`), para que un parche olvidado falle de forma visible en lugar de cobrar una tarjeta."
+          ],
+          "pitfalls": [
+            "Parchear el lugar donde se define una función en vez de donde se busca.",
+            "Intentar `mock.patch(\"datetime.datetime.now\")`, que falla porque no se pueden asignar atributos de tipos integrados.",
+            "Comprobar solo `assert_called_once()` sin verificar argumentos como el importe en céntimos."
+          ],
+          "followUps": [
+            "¿Cuándo hace el exceso de mocks que un test sea peor que uno de integración contra un sandbox?",
+            "¿Cómo compartirías un reloj fijo entre muchos tests con un fixture?"
+          ]
+        },
+        "fr": {
+          "title": "Un test pytest qui patche charge appelle quand même la vraie passerelle",
+          "prompt": "Ce test appelle la vraie passerelle de paiement en CI alors qu'il patche `charge`, et il échoue au hasard selon la date stockée dans la fixture. Expliquez les deux problèmes et comment restructurer le code ou le test avec pytest.",
+          "hints": [
+            "Après `from billing.gateway import charge`, dans quel espace de noms `settle` cherche-t-il `charge` ?",
+            "À quoi `settle` compare-t-il la date d'échéance, et qui contrôle cette valeur dans le test ?"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` lie le nom `charge` dans l'espace de noms `billing.invoices` à l'import. Patcher `billing.gateway.charge` remplace l'attribut du module de passerelle, mais `settle` trouve toujours l'original via `billing.invoices.charge`. Patchez là où le nom est recherché : `mock.patch(\"billing.invoices.charge\")` ou `monkeypatch.setattr(invoices, \"charge\", fake)`.",
+            "Le test lit l'horloge réelle. Faites du temps une entrée (`now: datetime | None = None` ou une horloge injectée), ou figez-le avec une bibliothèque comme `time-machine` ou `freezegun`, et construisez les fixtures par rapport à cette heure fixe.",
+            "Quand c'est peu coûteux, passez les dépendances explicitement, par exemple un objet passerelle, pour que les tests utilisent un faux simple au lieu de patcher l'intérieur des modules. `autospec` fait rejeter au faux les appels dont la signature est incorrecte.",
+            "Ajoutez un filet de sécurité : bloquez l'accès réseau réel pendant les tests (par exemple avec `pytest-socket`), pour qu'un patch oublié échoue bruyamment au lieu de débiter une carte."
+          ],
+          "pitfalls": [
+            "Patcher l'endroit où une fonction est définie plutôt que celui où elle est recherchée.",
+            "Essayer `mock.patch(\"datetime.datetime.now\")`, qui échoue car on ne peut pas modifier les attributs des types intégrés.",
+            "Ne vérifier que `assert_called_once()` sans contrôler les arguments, comme le montant en centimes."
+          ],
+          "followUps": [
+            "Quand l'abus de mocks rend-il un test pire qu'un test d'intégration contre un bac à sable ?",
+            "Comment partager une horloge figée entre de nombreux tests avec une fixture ?"
+          ]
+        },
+        "de": {
+          "title": "Ein pytest-Test patcht charge und ruft trotzdem das echte Gateway auf",
+          "prompt": "Dieser Test ruft in der CI das echte Zahlungs-Gateway auf, obwohl er `charge` patcht, und er schlägt je nach Datum in der Fixture zufällig fehl. Erklären Sie beide Probleme und wie Sie Code oder Test mit pytest umbauen würden.",
+          "hints": [
+            "In welchem Namensraum sucht `settle` nach `from billing.gateway import charge` den Namen `charge`?",
+            "Womit vergleicht `settle` das Fälligkeitsdatum, und wer kontrolliert diesen Wert im Test?"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` bindet den Namen `charge` beim Import im Namensraum `billing.invoices`. Ein Patch von `billing.gateway.charge` ändert nur das Gateway-Modul; `settle` findet über `billing.invoices.charge` weiter das Original. Patchen Sie dort, wo der Name nachgeschlagen wird: `mock.patch(\"billing.invoices.charge\")` oder `monkeypatch.setattr(invoices, \"charge\", fake)`.",
+            "Der Test liest die echte Uhr. Machen Sie die Zeit zum Parameter (`now: datetime | None = None` oder eine injizierte Uhr) oder frieren Sie sie mit einer Bibliothek wie `time-machine` oder `freezegun` ein, und bauen Sie Fixtures relativ zu dieser festen Zeit.",
+            "Wo es wenig kostet, übergeben Sie Abhängigkeiten explizit, etwa ein Gateway-Objekt. Dann nutzen Tests ein einfaches Fake, statt Modulinterna zu patchen. Mit `autospec` lehnt ein Fake Aufrufe mit falscher Signatur ab.",
+            "Bauen Sie ein Sicherheitsnetz ein: Blockieren Sie echten Netzwerkzugriff während der Tests (etwa mit `pytest-socket`), damit ein vergessener Patch laut scheitert, statt eine Karte zu belasten."
+          ],
+          "pitfalls": [
+            "Die Stelle patchen, an der eine Funktion definiert ist, statt die, an der sie nachgeschlagen wird.",
+            "`mock.patch(\"datetime.datetime.now\")` versuchen. Das scheitert, weil sich Attribute eingebauter Typen nicht setzen lassen.",
+            "Nur `assert_called_once()` prüfen, ohne Argumente wie den Betrag in Cent zu kontrollieren."
+          ],
+          "followUps": [
+            "Wann macht exzessives Mocken einen Test schlechter als einen Integrationstest gegen eine Sandbox?",
+            "Wie würden Sie eine feste Uhr per Fixture mit vielen Tests teilen?"
+          ]
+        },
+        "ar": {
+          "title": "اختبار pytest يستبدل charge لكنه ما زال يستدعي بوابة الدفع الحقيقية",
+          "prompt": "يستدعي هذا الاختبار بوابة الدفع الحقيقية في CI مع أنه يستبدل `charge` بنسخة وهمية، ويفشل عشوائيًا حسب التاريخ المخزن في الـ fixture. اشرح المشكلتين وكيف تعيد هيكلة الكود أو الاختبار باستخدام pytest.",
+          "hints": [
+            "بعد `from billing.gateway import charge`، في أي نطاق أسماء تبحث `settle` عن `charge`؟",
+            "بماذا تقارن `settle` تاريخ الاستحقاق، ومن يتحكم في تلك القيمة داخل الاختبار؟"
+          ],
+          "goodAnswerOutline": [
+            "تربط العبارة `from billing.gateway import charge` الاسم `charge` في نطاق أسماء `billing.invoices` وقت الاستيراد. استبدال `billing.gateway.charge` يغيّر السمة في وحدة البوابة، بينما تجد `settle` النسخة الأصلية عبر `billing.invoices.charge`. استبدل حيث يُبحث عن الاسم: `mock.patch(\"billing.invoices.charge\")` أو `monkeypatch.setattr(invoices, \"charge\", fake)`.",
+            "يقرأ الاختبار الساعة الحقيقية. اجعل الوقت مُدخلًا (`now: datetime | None = None` أو ساعة تُحقن)، أو جمّده بمكتبة مثل `time-machine` أو `freezegun`، وابنِ الـ fixtures نسبةً إلى ذلك الوقت الثابت.",
+            "حيث تكون التكلفة قليلة، مرّر الاعتماديات صراحةً، مثل كائن البوابة، لتستخدم الاختبارات نسخة وهمية بسيطة بدل العبث بداخل الوحدات. ويجعل `autospec` النسخة الوهمية ترفض الاستدعاءات ذات التوقيع الخاطئ.",
+            "أضف شبكة أمان: امنع الوصول الحقيقي إلى الشبكة أثناء الاختبارات (مثلًا عبر `pytest-socket`)، كي يفشل الاستبدال المنسي بوضوح بدل أن يخصم مبلغًا من بطاقة."
+          ],
+          "pitfalls": [
+            "الاستبدال في موضع تعريف الدالة بدل موضع البحث عنها.",
+            "تجربة `mock.patch(\"datetime.datetime.now\")` التي تفشل لأنه لا يمكن تعيين سمات الأنواع المدمجة.",
+            "الاكتفاء بـ `assert_called_once()` دون فحص المعاملات مثل المبلغ بالسنتات."
+          ],
+          "followUps": [
+            "متى يجعل الإفراط في النسخ الوهمية الاختبار أسوأ من اختبار تكامل على بيئة تجريبية؟",
+            "كيف تشارك ساعة ثابتة واحدة بين اختبارات كثيرة عبر fixture؟"
+          ]
+        },
+        "ru": {
+          "title": "Тест pytest подменяет charge, но всё равно вызывает настоящий шлюз",
+          "prompt": "Этот тест в CI вызывает настоящий платёжный шлюз, хотя подменяет `charge`, и случайно падает в зависимости от даты в фикстуре. Объясните обе проблемы и как перестроить код или тест с pytest.",
+          "hints": [
+            "В каком пространстве имён `settle` ищет `charge` после `from billing.gateway import charge`?",
+            "С чем `settle` сравнивает срок оплаты и кто управляет этим значением в тесте?"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` при импорте связывает имя `charge` в пространстве имён `billing.invoices`. Подмена `billing.gateway.charge` меняет атрибут модуля шлюза, а `settle` по-прежнему находит оригинал через `billing.invoices.charge`. Подменяйте там, где имя ищется: `mock.patch(\"billing.invoices.charge\")` или `monkeypatch.setattr(invoices, \"charge\", fake)`.",
+            "Тест читает реальные часы. Сделайте время входным параметром (`now: datetime | None = None` или внедряемые часы) либо заморозьте его библиотекой вроде `time-machine` или `freezegun`, а фикстуры стройте относительно этого фиксированного времени.",
+            "Где это дёшево, передавайте зависимости явно, например объект шлюза, чтобы тесты использовали простую заглушку, а не подменяли внутренности модулей. `autospec` заставляет заглушку отклонять вызовы с неверной сигнатурой.",
+            "Добавьте страховку: блокируйте реальный доступ к сети в тестах (например, через `pytest-socket`), чтобы пропущенная подмена падала громко, а не списывала деньги с карты."
+          ],
+          "pitfalls": [
+            "Подменять место, где функция определена, а не где её ищут.",
+            "Пробовать `mock.patch(\"datetime.datetime.now\")`: это не работает, потому что атрибуты встроенных типов нельзя переопределять.",
+            "Проверять только `assert_called_once()`, не проверяя аргументы, например сумму в центах."
+          ],
+          "followUps": [
+            "Когда обилие моков делает тест хуже интеграционного теста с песочницей?",
+            "Как через фикстуру разделить одни фиксированные часы между многими тестами?"
+          ]
+        },
+        "zh": {
+          "title": "pytest 测试替换了 charge，却仍调用了真实的支付网关",
+          "prompt": "这个测试明明替换了 `charge`，在 CI 中却仍会调用真实的支付网关，而且会根据 fixture 中存储的日期随机失败。请解释这两个问题，以及你会如何用 pytest 重构代码或测试。",
+          "hints": [
+            "执行 `from billing.gateway import charge` 之后，`settle` 在哪个命名空间里查找 `charge`？",
+            "`settle` 把到期日和什么进行比较？测试中由谁控制这个值？"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` 在导入时把名字 `charge` 绑定到 `billing.invoices` 命名空间。替换 `billing.gateway.charge` 只改了网关模块上的属性，而 `settle` 仍然通过 `billing.invoices.charge` 找到原函数。应在名字被查找的地方替换：`mock.patch(\"billing.invoices.charge\")` 或 `monkeypatch.setattr(invoices, \"charge\", fake)`。",
+            "测试读取的是真实时钟。把时间作为输入（`now: datetime | None = None` 或注入一个时钟），或者用 `time-machine`、`freezegun` 等库冻结时间，并基于这个固定时间构造 fixture。",
+            "在成本不高的地方显式传入依赖（例如一个网关对象），让测试使用简单的假实现，而不是去替换模块内部。`autospec` 会让假对象拒绝签名不正确的调用。",
+            "加一层保险：测试期间禁止真实网络访问（例如使用 `pytest-socket`），这样漏掉的替换会明确报错，而不是真的从银行卡扣款。"
+          ],
+          "pitfalls": [
+            "在函数定义的地方替换，而不是在它被查找的地方替换。",
+            "尝试 `mock.patch(\"datetime.datetime.now\")`，这会失败，因为内置类型的属性无法设置。",
+            "只断言 `assert_called_once()`，却不检查以分为单位的金额等参数。"
+          ],
+          "followUps": [
+            "什么时候大量使用 mock 会让测试不如对接沙箱的集成测试？",
+            "如何通过 fixture 让许多测试共享同一个固定时钟？"
+          ]
+        },
+        "ja": {
+          "title": "charge をパッチした pytest のテストが本物の決済ゲートウェイを呼んでしまう",
+          "prompt": "このテストは `charge` をパッチしているのに、CI で本物の決済ゲートウェイを呼び出し、さらにフィクスチャに保存された日付によってランダムに失敗します。両方の問題を説明し、pytest を使ってコードやテストをどう組み直すかを述べてください。",
+          "hints": [
+            "`from billing.gateway import charge` の後、`settle` はどの名前空間で `charge` を探していますか。",
+            "`settle` は支払期日を何と比べていますか。テストではその値を誰が制御していますか。"
+          ],
+          "goodAnswerOutline": [
+            "`from billing.gateway import charge` は、インポート時に `billing.invoices` の名前空間に `charge` という名前を束縛します。`billing.gateway.charge` をパッチしてもゲートウェイモジュールの属性が置き換わるだけで、`settle` は `billing.invoices.charge` 経由で元の関数を見つけます。名前が参照される場所をパッチします。`mock.patch(\"billing.invoices.charge\")` か `monkeypatch.setattr(invoices, \"charge\", fake)` です。",
+            "テストは実際の時計を読んでいます。時刻を引数にする（`now: datetime | None = None` や注入した時計）か、`time-machine` や `freezegun` などのライブラリで固定し、フィクスチャはその固定時刻を基準に作ります。",
+            "手間が少ない箇所では、ゲートウェイオブジェクトのように依存関係を明示的に渡し、モジュール内部をパッチする代わりに単純なフェイクをテストで使います。`autospec` を使うと、シグネチャの違う呼び出しをフェイクが拒否します。",
+            "安全網も用意します。テスト中は実際のネットワークアクセスを遮断し（たとえば `pytest-socket`）、パッチ漏れがあればカードに請求する前にはっきり失敗するようにします。"
+          ],
+          "pitfalls": [
+            "関数が参照される場所ではなく、定義された場所をパッチする。",
+            "`mock.patch(\"datetime.datetime.now\")` を試す。組み込み型の属性は設定できないため失敗します。",
+            "セント単位の金額などの引数を確認せず、`assert_called_once()` だけを検証する。"
+          ],
+          "followUps": [
+            "モックを多用すると、サンドボックスに対する結合テストより悪いテストになるのはどんなときですか。",
+            "固定した時計を、フィクスチャで多くのテストに共有するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-match-capture-pattern-bug",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "python",
+        "code": "from dataclasses import dataclass\n\n@dataclass\nclass Click:\n    x: int\n    y: int\n\n@dataclass\nclass Key:\n    name: str\n\nESCAPE = \"Escape\"\n\ndef handle(event: object) -> str:\n    match event:\n        case Click(x=0, y=0):\n            return \"corner click\"\n        case Click(x, y):\n            return f\"click at {x},{y}\"\n        case Key(name=ESCAPE):\n            return \"close dialog\"\n        case Key(name=other):\n            return f\"key {other}\"\n        case _:\n            return \"ignored\""
+      },
+      "copies": {
+        "en": {
+          "title": "Why every key press closes the dialog in this match statement",
+          "prompt": "Every key press, including Enter, closes the dialog. Walk through how each `case` matches, find the bug and fix it. Then explain when `match` (Python 3.10+) fits better than an `if`/`elif` chain.",
+          "hints": [
+            "In a pattern, what does a bare name such as `ESCAPE` do?",
+            "How does Python tell a value to compare against from a name to bind?"
+          ],
+          "goodAnswerOutline": [
+            "A bare name in a pattern is a capture pattern: it matches anything and binds it. `Key(name=ESCAPE)` matches every `Key` and assigns the key name to a local `ESCAPE`, so the next case never runs.",
+            "Value patterns need a dotted name: a constant on a class or enum (`case Key(name=Keys.ESCAPE)`), a literal (`case Key(name=\"Escape\")`), or a guard (`case Key(name=n) if n == ESCAPE`).",
+            "`Click(x=0, y=0)` checks the type with `isinstance` and compares attributes to literals. `Click(x, y)` uses positional sub-patterns, which rely on `__match_args__`, generated here by `@dataclass`. Cases run top to bottom and the first match wins; `case _` binds nothing.",
+            "`match` pays off when you branch on the shape of data, such as nested tuples, JSON dicts or class hierarchies, and want to destructure it. For a plain value comparison, a dict lookup or `if` is clearer."
+          ],
+          "pitfalls": [
+            "Expecting a bare constant name to compare by value.",
+            "Putting a general pattern before a specific one, which makes the specific one unreachable.",
+            "Assuming mapping patterns require an exact match. `{\"type\": \"x\"}` also matches dicts with extra keys."
+          ],
+          "followUps": [
+            "How would you match a JSON payload with an optional nested field?",
+            "How can a type checker confirm that a `match` over an enum or union covers every case?"
+          ]
+        },
+        "es": {
+          "title": "Por qué cualquier tecla cierra el diálogo en esta sentencia match",
+          "prompt": "Cualquier tecla, incluida Enter, cierra el diálogo. Recorre cómo coincide cada `case`, encuentra el bug y corrígelo. Después explica cuándo encaja mejor `match` (Python 3.10+) que una cadena de `if`/`elif`.",
+          "hints": [
+            "En un patrón, ¿qué hace un nombre suelto como `ESCAPE`?",
+            "¿Cómo distingue Python un valor con el que comparar de un nombre que hay que asignar?"
+          ],
+          "goodAnswerOutline": [
+            "Un nombre suelto en un patrón es un patrón de captura: coincide con cualquier cosa y la asigna. `Key(name=ESCAPE)` coincide con cualquier `Key` y asigna el nombre de la tecla a una variable local `ESCAPE`, así que el caso siguiente nunca se ejecuta.",
+            "Los patrones de valor necesitan un nombre con punto: una constante de una clase o enum (`case Key(name=Keys.ESCAPE)`), un literal (`case Key(name=\"Escape\")`) o una guarda (`case Key(name=n) if n == ESCAPE`).",
+            "`Click(x=0, y=0)` comprueba el tipo con `isinstance` y compara atributos con literales. `Click(x, y)` usa subpatrones posicionales, que dependen de `__match_args__`, generado aquí por `@dataclass`. Los casos se prueban de arriba abajo y gana la primera coincidencia; `case _` no asigna nada.",
+            "`match` compensa cuando ramificas según la forma de los datos, como tuplas anidadas, dicts de JSON o jerarquías de clases, y quieres desestructurarlos. Para comparar un valor simple, un dict de búsqueda o un `if` es más claro."
+          ],
+          "pitfalls": [
+            "Esperar que un nombre de constante suelto compare por valor.",
+            "Poner un patrón general antes que uno específico, lo que deja inalcanzable el específico.",
+            "Suponer que los patrones de mapeo exigen coincidencia exacta. `{\"type\": \"x\"}` también coincide con dicts que tienen claves de más."
+          ],
+          "followUps": [
+            "¿Cómo harías match de un payload JSON con un campo anidado opcional?",
+            "¿Cómo puede un comprobador de tipos confirmar que un `match` sobre un enum o una unión cubre todos los casos?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi chaque touche ferme la boîte de dialogue dans ce match",
+          "prompt": "Chaque touche, y compris Entrée, ferme la boîte de dialogue. Déroulez la correspondance de chaque `case`, trouvez le bug et corrigez-le. Expliquez ensuite quand `match` (Python 3.10+) convient mieux qu'une chaîne `if`/`elif`.",
+          "hints": [
+            "Dans un motif, que fait un nom isolé comme `ESCAPE` ?",
+            "Comment Python distingue-t-il une valeur à comparer d'un nom à lier ?"
+          ],
+          "goodAnswerOutline": [
+            "Un nom isolé dans un motif est un motif de capture : il correspond à tout et le lie. `Key(name=ESCAPE)` correspond à toute `Key` et affecte le nom de la touche à une variable locale `ESCAPE` ; le cas suivant ne s'exécute jamais.",
+            "Les motifs de valeur exigent un nom pointé : une constante de classe ou d'enum (`case Key(name=Keys.ESCAPE)`), un littéral (`case Key(name=\"Escape\")`) ou une garde (`case Key(name=n) if n == ESCAPE`).",
+            "`Click(x=0, y=0)` vérifie le type avec `isinstance` et compare les attributs à des littéraux. `Click(x, y)` utilise des sous-motifs positionnels, qui reposent sur `__match_args__`, généré ici par `@dataclass`. Les cas sont essayés de haut en bas et le premier qui correspond l'emporte ; `case _` ne lie rien.",
+            "`match` est rentable quand on aiguille selon la forme des données, comme des tuples imbriqués, des dicts JSON ou des hiérarchies de classes, et qu'on veut les déstructurer. Pour une simple comparaison de valeur, un dict de correspondance ou un `if` est plus clair."
+          ],
+          "pitfalls": [
+            "S'attendre à ce qu'un nom de constante isolé compare par valeur.",
+            "Placer un motif général avant un motif spécifique, ce qui rend ce dernier inaccessible.",
+            "Supposer que les motifs de mapping exigent une correspondance exacte. `{\"type\": \"x\"}` correspond aussi à des dicts ayant d'autres clés."
+          ],
+          "followUps": [
+            "Comment faire correspondre une charge JSON avec un champ imbriqué optionnel ?",
+            "Comment un vérificateur de types peut-il confirmer qu'un `match` sur un enum ou une union couvre tous les cas ?"
+          ]
+        },
+        "de": {
+          "title": "Warum in dieser match-Anweisung jeder Tastendruck den Dialog schließt",
+          "prompt": "Jeder Tastendruck, auch Enter, schließt den Dialog. Gehen Sie durch, wie jeder `case` matcht, finden Sie den Bug und beheben Sie ihn. Erklären Sie dann, wann `match` (Python 3.10+) besser passt als eine `if`/`elif`-Kette.",
+          "hints": [
+            "Was bewirkt ein nackter Name wie `ESCAPE` in einem Pattern?",
+            "Wie unterscheidet Python einen Vergleichswert von einem Namen, der gebunden werden soll?"
+          ],
+          "goodAnswerOutline": [
+            "Ein nackter Name in einem Pattern ist ein Capture Pattern: Er passt auf alles und bindet es. `Key(name=ESCAPE)` passt auf jedes `Key` und weist den Tastennamen einer lokalen Variable `ESCAPE` zu; der nächste Fall läuft nie.",
+            "Value Patterns brauchen einen Namen mit Punkt: eine Konstante an einer Klasse oder einem Enum (`case Key(name=Keys.ESCAPE)`), ein Literal (`case Key(name=\"Escape\")`) oder einen Guard (`case Key(name=n) if n == ESCAPE`).",
+            "`Click(x=0, y=0)` prüft den Typ mit `isinstance` und vergleicht Attribute mit Literalen. `Click(x, y)` nutzt positionelle Sub-Patterns, die auf `__match_args__` beruhen, hier von `@dataclass` erzeugt. Die Fälle werden von oben nach unten geprüft, der erste Treffer gewinnt; `case _` bindet nichts.",
+            "`match` lohnt sich, wenn Sie nach der Form der Daten verzweigen, etwa verschachtelte Tupel, JSON-Dicts oder Klassenhierarchien, und sie dabei zerlegen wollen. Für einen einfachen Wertvergleich ist ein Dict-Lookup oder ein `if` klarer."
+          ],
+          "pitfalls": [
+            "Erwarten, dass ein nackter Konstantenname nach Wert vergleicht.",
+            "Ein allgemeines Pattern vor ein spezielles setzen. Das spezielle wird dadurch unerreichbar.",
+            "Annehmen, Mapping Patterns verlangten eine exakte Übereinstimmung. `{\"type\": \"x\"}` passt auch auf Dicts mit zusätzlichen Schlüsseln."
+          ],
+          "followUps": [
+            "Wie würden Sie ein JSON-Payload mit optionalem verschachteltem Feld matchen?",
+            "Wie kann ein Type Checker bestätigen, dass ein `match` über ein Enum oder eine Union alle Fälle abdeckt?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يغلق كل ضغط على مفتاح مربع الحوار في عبارة match هذه",
+          "prompt": "كل ضغطة مفتاح، بما فيها Enter، تغلق مربع الحوار. تتبّع كيف يطابق كل `case`، واعثر على الخلل وأصلحه. ثم اشرح متى يكون `match` (Python 3.10 فأحدث) أنسب من سلسلة `if`/`elif`.",
+          "hints": [
+            "في النمط، ماذا يفعل اسم مجرد مثل `ESCAPE`؟",
+            "كيف يميّز Python بين قيمة للمقارنة واسم يجب ربطه؟"
+          ],
+          "goodAnswerOutline": [
+            "الاسم المجرد في النمط هو نمط التقاط: يطابق أي شيء ويربطه بالاسم. لذا يطابق `Key(name=ESCAPE)` كل `Key` ويُسند اسم المفتاح إلى متغير محلي اسمه `ESCAPE`، فلا تعمل الحالة التالية أبدًا.",
+            "أنماط القيم تحتاج اسمًا منقوطًا: ثابتًا على صنف أو enum (`case Key(name=Keys.ESCAPE)`)، أو قيمة حرفية (`case Key(name=\"Escape\")`)، أو شرطًا حارسًا (`case Key(name=n) if n == ESCAPE`).",
+            "يفحص `Click(x=0, y=0)` النوع بـ `isinstance` ويقارن السمات بقيم حرفية. ويستخدم `Click(x, y)` أنماطًا فرعية موضعية تعتمد على `__match_args__` الذي يولّده `@dataclass` هنا. تُجرَّب الحالات من الأعلى إلى الأسفل ويفوز أول تطابق، و`case _` لا يربط شيئًا.",
+            "يستحق `match` الاستخدام حين تتفرع حسب شكل البيانات، كالصفوف المتداخلة أو قواميس JSON أو تسلسلات الأصناف، وتريد تفكيكها. أما للمقارنة البسيطة بقيمة فقاموس بحث أو `if` أوضح."
+          ],
+          "pitfalls": [
+            "توقع أن اسم ثابت مجردًا يقارن بالقيمة.",
+            "وضع نمط عام قبل نمط محدد، مما يجعل المحدد غير قابل للوصول.",
+            "افتراض أن أنماط القواميس تتطلب تطابقًا تامًا. النمط `{\"type\": \"x\"}` يطابق أيضًا قواميس فيها مفاتيح إضافية."
+          ],
+          "followUps": [
+            "كيف تطابق حمولة JSON فيها حقل متداخل اختياري؟",
+            "كيف يتأكد مدقق الأنواع من أن `match` على enum أو اتحاد يغطي كل الحالات؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему в этом match любая клавиша закрывает диалог",
+          "prompt": "Любое нажатие клавиши, включая Enter, закрывает диалог. Разберите, как срабатывает каждый `case`, найдите ошибку и исправьте её. Затем объясните, когда `match` (Python 3.10+) подходит лучше цепочки `if`/`elif`.",
+          "hints": [
+            "Что делает в шаблоне голое имя вроде `ESCAPE`?",
+            "Как Python отличает значение для сравнения от имени для связывания?"
+          ],
+          "goodAnswerOutline": [
+            "Голое имя в шаблоне является шаблоном захвата: он совпадает с чем угодно и связывает значение с именем. `Key(name=ESCAPE)` совпадает с любым `Key` и записывает имя клавиши в локальную переменную `ESCAPE`, поэтому следующий случай никогда не выполняется.",
+            "Шаблонам значений нужно имя с точкой: константа класса или enum (`case Key(name=Keys.ESCAPE)`), литерал (`case Key(name=\"Escape\")`) или охранное условие (`case Key(name=n) if n == ESCAPE`).",
+            "`Click(x=0, y=0)` проверяет тип через `isinstance` и сравнивает атрибуты с литералами. `Click(x, y)` использует позиционные подшаблоны, которые опираются на `__match_args__`, здесь сгенерированный `@dataclass`. Случаи проверяются сверху вниз, побеждает первое совпадение; `case _` ничего не связывает.",
+            "`match` оправдан, когда ветвление зависит от формы данных, например вложенных кортежей, словарей из JSON или иерархий классов, и их нужно разобрать на части. Для простого сравнения значения понятнее словарь соответствий или `if`."
+          ],
+          "pitfalls": [
+            "Ожидать, что голое имя константы сравнивается по значению.",
+            "Ставить общий шаблон перед частным, из-за чего частный становится недостижимым.",
+            "Считать, что шаблоны словарей требуют точного совпадения. `{\"type\": \"x\"}` совпадает и со словарями с лишними ключами."
+          ],
+          "followUps": [
+            "Как сопоставить JSON-payload с необязательным вложенным полем?",
+            "Как анализатор типов может подтвердить, что `match` по enum или объединению покрывает все случаи?"
+          ]
+        },
+        "zh": {
+          "title": "为什么在这个 match 语句中按任何键都会关闭对话框",
+          "prompt": "按下任何键（包括 Enter）都会关闭对话框。请逐个分析每个 `case` 如何匹配，找出 bug 并修复。然后说明什么时候 `match`（Python 3.10+）比 `if`/`elif` 链更合适。",
+          "hints": [
+            "在模式中，像 `ESCAPE` 这样的裸名字起什么作用？",
+            "Python 如何区分“要比较的值”和“要绑定的名字”？"
+          ],
+          "goodAnswerOutline": [
+            "模式中的裸名字是捕获模式：它匹配任何值并把值绑定到这个名字。`Key(name=ESCAPE)` 会匹配所有 `Key`，并把按键名赋给局部变量 `ESCAPE`，所以下一个分支永远不会执行。",
+            "值模式需要带点的名字：类或枚举上的常量（`case Key(name=Keys.ESCAPE)`）、字面量（`case Key(name=\"Escape\")`），或者守卫条件（`case Key(name=n) if n == ESCAPE`）。",
+            "`Click(x=0, y=0)` 用 `isinstance` 检查类型，并把属性与字面量比较。`Click(x, y)` 使用位置子模式，依赖 `__match_args__`，这里由 `@dataclass` 生成。分支从上到下依次尝试，第一个匹配的胜出；`case _` 不绑定任何名字。",
+            "当你需要按数据的结构分支（如嵌套元组、JSON 字典或类层次结构）并同时解构时，`match` 很有价值。如果只是简单的值比较，用字典查找或 `if` 更清楚。"
+          ],
+          "pitfalls": [
+            "以为裸的常量名会按值比较。",
+            "把通用模式放在具体模式之前，导致具体模式永远无法到达。",
+            "以为映射模式要求完全一致。`{\"type\": \"x\"}` 也会匹配带有额外键的字典。"
+          ],
+          "followUps": [
+            "你会如何匹配一个带有可选嵌套字段的 JSON 负载？",
+            "类型检查器如何确认针对枚举或联合类型的 `match` 覆盖了所有情况？"
+          ]
+        },
+        "ja": {
+          "title": "この match 文でどのキーを押してもダイアログが閉じる理由",
+          "prompt": "Enter を含め、どのキーを押してもダイアログが閉じてしまいます。各 `case` がどうマッチするかをたどってバグを見つけ、修正してください。さらに、`match`（Python 3.10 以降）が `if`/`elif` の連鎖より適しているのはどんな場合かを説明してください。",
+          "hints": [
+            "パターンの中で `ESCAPE` のような裸の名前は何をしますか。",
+            "Python は、比較する値と束縛する名前をどう区別していますか。"
+          ],
+          "goodAnswerOutline": [
+            "パターン中の裸の名前はキャプチャパターンです。何にでもマッチし、その値を名前に束縛します。`Key(name=ESCAPE)` はあらゆる `Key` にマッチし、キー名をローカル変数 `ESCAPE` に代入するので、次のケースは実行されません。",
+            "値パターンにはドット付きの名前が必要です。クラスや enum の定数（`case Key(name=Keys.ESCAPE)`）、リテラル（`case Key(name=\"Escape\")`）、またはガード（`case Key(name=n) if n == ESCAPE`）を使います。",
+            "`Click(x=0, y=0)` は `isinstance` で型を確認し、属性をリテラルと比較します。`Click(x, y)` は位置指定のサブパターンで、ここでは `@dataclass` が生成する `__match_args__` に依存します。ケースは上から順に試され、最初にマッチしたものが選ばれます。`case _` は何も束縛しません。",
+            "`match` が役立つのは、ネストしたタプル、JSON の辞書、クラス階層など、データの形で分岐しつつ分解したい場合です。単純な値の比較なら、辞書による対応表や `if` のほうが明快です。"
+          ],
+          "pitfalls": [
+            "裸の定数名が値で比較されると期待する。",
+            "一般的なパターンを具体的なパターンより前に置き、具体的なほうに到達できなくする。",
+            "マッピングパターンは完全一致が必要だと思い込む。`{\"type\": \"x\"}` は余分なキーを持つ辞書にもマッチします。"
+          ],
+          "followUps": [
+            "省略可能なネストしたフィールドを持つ JSON ペイロードは、どうマッチさせますか。",
+            "enum やユニオンに対する `match` がすべてのケースを網羅していることを、型チェッカーはどう確認できますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

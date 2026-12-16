@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "purpose": "Prompt 65 Forward Deployed Engineer employer evidence. Facts only: titles, role scope in PrepKit words, stated interview stages, dated hashes and an excerpt of 40 words or fewer. No posting body is stored.",
+  "reviewedAt": "2026-12-11T08:56:25Z",
+  "reviewedBy": "PrepKit acquisition agent",
+  "access": [
+    {
+      "host": "api.lever.co",
+      "robotsUrl": "https://api.lever.co/robots.txt",
+      "robotsSha256": "6aa3556bd611889c4480a143bb6186f9d0c5e919c6b4c9901f3a6a8141549a1b",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://www.lever.co/legal/terms-of-service",
+      "termsSha256": "f88c2c99479dfde67fc84a977da83b00d5639728ebc2c2b0a964e9b2308b3c84",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt allows / with Crawl-delay 1. The terms page returned 403 to curl and was read once via WebFetch (no hash): a customer contract last updated 2023-08-25 with no scraping or robots clause. The postings API is the brief-approved factual API. Re-fetched with curl at 2026-12-11T08:41:57Z: customer Terms of Service last updated 2023-08-25; a keyword search (scrap, crawl, spider, robot, automat, data mining, harvest) found no website-access prohibition. Hash is of that response.",
+      "checkedAt": "2026-12-11T08:24:28Z"
+    },
+    {
+      "host": "jobs.lever.co",
+      "robotsUrl": "https://jobs.lever.co/robots.txt",
+      "robotsSha256": "09faf18d25b1e7dc9ced65db7eae6a653e2d19be60434b5ecea2f50ce41a5e36",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://www.lever.co/legal/terms-of-service",
+      "termsSha256": "f88c2c99479dfde67fc84a977da83b00d5639728ebc2c2b0a964e9b2308b3c84",
+      "termsProhibitAutomated": false,
+      "termsNote": "The * group allows / with \"Content-Signal: search=yes,ai-train=no,use=reference\". Named AI crawlers are disallowed, but the generic UA is allowed. Used only for HEAD checks. The lever.co homepage was fetched once to find the terms link. Re-fetched with curl at 2026-12-11T08:41:57Z: customer Terms of Service last updated 2023-08-25; a keyword search (scrap, crawl, spider, robot, automat, data mining, harvest) found no website-access prohibition. Hash is of that response.",
+      "checkedAt": "2026-12-11T08:24:28Z"
+    },
+    {
+      "host": "boards-api.greenhouse.io",
+      "robotsUrl": "https://boards-api.greenhouse.io/robots.txt",
+      "robotsSha256": "0bc35a3bc59e53b4932c848ba1f33890320d2de73fa0c1357555dd79c5629be9",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://www.greenhouse.com/legal",
+      "termsSha256": "1731215b197fdedb240ab68aa2288dce3e481da9f7eee25a51311f9fe0154167",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt disallows only /embed/. The legal centre lists a privacy policy and a customer MSA/DPA, with no website-use terms restricting automated access. The Job Board API is the brief-approved factual API.",
+      "checkedAt": "2026-12-11T08:25:52Z"
+    },
+    {
+      "host": "job-boards.greenhouse.io",
+      "robotsUrl": "https://job-boards.greenhouse.io/robots.txt",
+      "robotsSha256": "17fb1dc3361b057783040fa7f58d72f18707170866d370bd3db6e547bee09058",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://www.greenhouse.com/legal",
+      "termsSha256": "1731215b197fdedb240ab68aa2288dce3e481da9f7eee25a51311f9fe0154167",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt is entirely commented out, so nothing is disallowed. Used only for HEAD checks of posting URLs.",
+      "checkedAt": "2026-12-11T08:24:26Z"
+    },
+    {
+      "host": "api.ashbyhq.com",
+      "robotsUrl": "https://api.ashbyhq.com/robots.txt",
+      "robotsSha256": "d089c8a9fc28e4e50223eb38c9409e362521be9380a37341304fbac7a4cd9e5f",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://www.ashbyhq.com/resources/terms",
+      "termsSha256": "ce16b0e29795dc71c2980eb54c56550a713c2824019fc76c906ce2035fc26787",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt returns HTTP 401 (\"Unauthorized\"), so no robots file exists and the hash is of that body. The terms are customer terms with no scraping, crawling or robots clause. The posting API is the brief-approved factual API.",
+      "checkedAt": "2026-12-11T08:24:27Z"
+    },
+    {
+      "host": "jobs.ashbyhq.com",
+      "robotsUrl": "https://jobs.ashbyhq.com/robots.txt",
+      "robotsSha256": "d3ccab98eafadd5f808f9622b93f8176c2f89845489a5f6a949b9792d6b1431d",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://www.ashbyhq.com/resources/terms",
+      "termsSha256": "ce16b0e29795dc71c2980eb54c56550a713c2824019fc76c906ce2035fc26787",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt disallows /meeting/, /b/ and /api/, so posting pages are allowed. Used only for HEAD checks.",
+      "checkedAt": "2026-12-11T08:24:27Z"
+    },
+    {
+      "host": "elevenlabs.io",
+      "robotsUrl": "https://elevenlabs.io/robots.txt",
+      "robotsSha256": "2f28a399f9d168b81b8e4b13b26038169382b76be961a52714180c3b69fbf74d",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://elevenlabs.io/terms-of-use",
+      "termsSha256": "e3d8ab46b04ed5084b3b9d296056500ecd7eab1b37ae7e97d418c31ade6d6ae4",
+      "termsProhibitAutomated": false,
+      "termsNote": "The * group allows / and disallows /legal/ and others, but not /blog/. A keyword search of the Terms of Use found no scraping, crawling or robots clause.",
+      "checkedAt": "2026-12-11T08:25:56Z"
+    },
+    {
+      "host": "a16z.com",
+      "robotsUrl": "https://a16z.com/robots.txt",
+      "robotsSha256": "3b4dc1046bcbb81268756a4a089b7a85b66d2d77b5bfc0417702274d2c7324cc",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://a16z.com/terms-of-use/",
+      "termsSha256": "7712722a24f31ee587fcc3e12f4397cad680454aadb90c9525ded9f2e88835df",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt has an empty Disallow for *. A keyword search of the terms found no automated-access prohibition.",
+      "checkedAt": "2026-12-11T08:25:56Z"
+    },
+    {
+      "host": "ai.engineer",
+      "robotsUrl": "https://ai.engineer/robots.txt",
+      "robotsSha256": "5e29ea7ae765edd1822dbc8eecfe08889f06c9c16eb0416a7a1d6f6c94693b98",
+      "robotsAllowsPath": true,
+      "termsUrl": "https://ai.engineer/tos",
+      "termsSha256": "9a8e1083aa640596bdd3655f663f979b277e64b1c59a9b2aaad03b81697e67fc",
+      "termsProhibitAutomated": false,
+      "termsNote": "robots.txt allows / with \"Content-Signal: ... use=full\". A keyword search of the ToS found no scraping or robots prohibition.",
+      "checkedAt": "2026-12-11T08:30:44Z"
+    }
+  ],
+  "jobBoards": [
+    {
+      "employer": "Palantir",
+      "api": "api.lever.co",
+      "url": "https://api.lever.co/v0/postings/palantir?mode=json",
+      "retrievedAt": "2026-12-11T08:27:44Z",
+      "rawSha256": "e8c83e7b9d9d2d2172aefd51727c725a3634ed33e69a0861ad404f22d61de706"
+    },
+    {
+      "employer": "OpenAI",
+      "api": "api.ashbyhq.com",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/openai",
+      "retrievedAt": "2026-12-11T08:27:40Z",
+      "rawSha256": "207491556b326e57ffd02c8eb7c53ff2f74fc8dbb0292c1ca2a6cd5aba4559c9"
+    },
+    {
+      "employer": "Anthropic",
+      "api": "boards-api.greenhouse.io",
+      "url": "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs?content=true",
+      "retrievedAt": "2026-12-11T08:27:38Z",
+      "rawSha256": "5a1c7e71143d8530de61d89e6f8a004c5b8e093912c98ffce769f07313c14da7"
+    },
+    {
+      "employer": "Scale AI",
+      "api": "boards-api.greenhouse.io",
+      "url": "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs?content=true",
+      "retrievedAt": "2026-12-11T08:27:38Z",
+      "rawSha256": "1ad0c970ac35b4ae893b74d5af28c347682a252cc54f178948ad9e38e3228fd3"
+    },
+    {
+      "employer": "Ramp",
+      "api": "api.ashbyhq.com",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/ramp",
+      "retrievedAt": "2026-12-11T08:27:40Z",
+      "rawSha256": "4ca93850028f21661aacf4162bc413a0af493d6e8ae845ee4d2d17794de85677"
+    },
+    {
+      "employer": "Cohere",
+      "api": "api.ashbyhq.com",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/cohere",
+      "retrievedAt": "2026-12-11T08:27:40Z",
+      "rawSha256": "71037cf50b4b730ee071e0c73b3b26b03bf97835331b429f9d16466d4199de87"
+    },
+    {
+      "employer": "ElevenLabs",
+      "api": "api.ashbyhq.com",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/elevenlabs",
+      "retrievedAt": "2026-12-11T08:27:40Z",
+      "rawSha256": "465ba74eae5e75bd6afc5972138a84b87883efa7d4e331aadd4a4703615513e8"
+    },
+    {
+      "employer": "Glean",
+      "api": "boards-api.greenhouse.io",
+      "url": "https://boards-api.greenhouse.io/v1/boards/gleanwork/jobs?content=true",
+      "retrievedAt": "2026-12-11T08:27:38Z",
+      "rawSha256": "3ef813bc73d15138893ea2d1fb9816e5309e0f9136996b894760f5e05cbb2280"
+    }
+  ],
+  "facts": [
+    {
+      "employer": "Palantir",
+      "url": "https://jobs.lever.co/palantir/1bb19522-3936-4adc-9ced-c3df8b5900b9",
+      "apiUrl": "https://api.lever.co/v0/postings/palantir?mode=json",
+      "title": "Forward Deployed Software Engineer",
+      "publisher": "Palantir (official job post via api.lever.co)",
+      "sourceDate": "2022-04-22T15:31:39Z",
+      "sourceDateBasis": "posting date field from the official job-board API (Lever createdAt)",
+      "fetchedAt": "2026-12-11T08:27:44Z",
+      "method": "official-api",
+      "passageSha256": "a6918f6e51fe6d717fa64b35a6c32ffdf8de51ae48f2bada3d4ba56f2edcdefb",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: descriptionPlain + each lists[].text + \": \" + lists[].content + additionalPlain HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:44Z; raw payload sha256 e8c83e7b9d9d2d2172aefd51727c725a3634ed33e69a0861ad404f22d61de706.",
+      "roleScope": "Software engineer embedded with customers to understand their hardest problems and architect and build solutions on Palantir platforms using their data and AI.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "We pioneered this unique position, embedding talented engineers directly with our customers to tackle their most pressing challenges head-on."
+    },
+    {
+      "employer": "Palantir",
+      "url": "https://jobs.lever.co/palantir/2e193bdf-e668-49c1-ba32-66cc1aa131a4",
+      "apiUrl": "https://api.lever.co/v0/postings/palantir?mode=json",
+      "title": "Deployment Strategist",
+      "publisher": "Palantir (official job post via api.lever.co)",
+      "sourceDate": "2022-04-22T15:42:59Z",
+      "sourceDateBasis": "posting date field from the official job-board API (Lever createdAt)",
+      "fetchedAt": "2026-12-11T08:27:44Z",
+      "method": "official-api",
+      "passageSha256": "cfca92736dbd0e8cb01cd02e9c478a2057dc7d9ca93e349e7f496e3a3afa6e08",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: descriptionPlain + each lists[].text + \": \" + lists[].content + additionalPlain HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:44Z; raw payload sha256 e8c83e7b9d9d2d2172aefd51727c725a3634ed33e69a0861ad404f22d61de706.",
+      "roleScope": "Non-engineering deployment role that works with engineers and designers inside customer workflows to identify the most important problem and drive the software deployment against it.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "Deployment Strategists are responsible for turning that hunch into reality."
+    },
+    {
+      "employer": "OpenAI",
+      "url": "https://jobs.ashbyhq.com/openai/967f94aa-1706-4dba-ac89-bfbc2c38b688",
+      "apiUrl": "https://api.ashbyhq.com/posting-api/job-board/openai",
+      "title": "Forward Deployed Engineer (FDE) - SF",
+      "publisher": "OpenAI (official job post via api.ashbyhq.com)",
+      "sourceDate": "2026-09-11T20:56:10Z",
+      "sourceDateBasis": "posting date field from the official job-board API (Ashby publishedAt)",
+      "fetchedAt": "2026-12-11T08:27:40Z",
+      "method": "official-api",
+      "passageSha256": "f249a23abd091066e25838834b3224b090b8d53d4c8ac488c5d4019cf67fb730",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: descriptionHtml HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:40Z; raw payload sha256 207491556b326e57ffd02c8eb7c53ff2f74fc8dbb0292c1ca2a6cd5aba4559c9.",
+      "roleScope": "Engineer who leads end-to-end production deployments of OpenAI models with strategic customers, from discovery and scoping through build and rollout, and feeds field learnings back to product and research.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "Forward Deployed Engineers (FDEs) lead complex end-to-end deployments of frontier models in production alongside our most strategic customers."
+    },
+    {
+      "employer": "Anthropic",
+      "url": "https://job-boards.greenhouse.io/anthropic/jobs/5302966008",
+      "apiUrl": "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs?content=true",
+      "title": "Forward Deployed Engineer",
+      "publisher": "Anthropic (official job post via boards-api.greenhouse.io)",
+      "sourceDate": "2026-08-12T16:21:16-04:00",
+      "sourceDateBasis": "posting date field from the official job-board API (Greenhouse first_published)",
+      "fetchedAt": "2026-12-11T08:27:38Z",
+      "method": "official-api",
+      "passageSha256": "bc12d7245d8e5cdadb7c76c25e929bf13458e2a13431b3b514a09e1c2b1eb958",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: content HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:38Z; raw payload sha256 5a1c7e71143d8530de61d89e6f8a004c5b8e093912c98ffce769f07313c14da7.",
+      "roleScope": "Applied AI team engineer who embeds with strategic customers to build and ship production AI applications on Anthropic models, working with post-sales, product and engineering teams.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "The posting states that a candidate AI-usage policy exists (\"Learn about our policy for using AI in our application process\") and links to https://www.anthropic.com/candidate-ai-guidance. The policy text itself was not retrieved (anthropic.com terms), so its rule must render as unknown.",
+      "excerpt": "you will be a Forward Deployed Engineer (FDE) who embeds directly with our most strategic customers to drive transformational AI adoption."
+    },
+    {
+      "employer": "Scale AI",
+      "url": "https://job-boards.greenhouse.io/scaleai/jobs/4481921005",
+      "apiUrl": "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs?content=true",
+      "title": "Forward Deployed Software Engineer, Public Sector",
+      "publisher": "Scale AI (official job post via boards-api.greenhouse.io)",
+      "sourceDate": "2024-10-09T16:46:02-04:00",
+      "sourceDateBasis": "posting date field from the official job-board API (Greenhouse first_published)",
+      "fetchedAt": "2026-12-11T08:27:38Z",
+      "method": "official-api",
+      "passageSha256": "400c34133405df958b1482e385ecdeed5ec0107630d31b06d38f5a890ea07bae",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: content HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:38Z; raw payload sha256 1ad0c970ac35b4ae893b74d5af28c347682a252cc54f178948ad9e38e3228fd3.",
+      "roleScope": "Customer-facing engineer embedded with U.S. government customers to scope problems and own delivery of AI applications from prototype to production, feeding field needs back to the platform.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "you'll embed directly with U.S. government customers, including the Army, Air Force, Joint commands and Intelligence Community, to build and deploy AI applications that support their most critical missions."
+    },
+    {
+      "employer": "Ramp",
+      "url": "https://jobs.ashbyhq.com/ramp/b614563f-3ce6-4dca-b5ba-0e5a6c8bda27",
+      "apiUrl": "https://api.ashbyhq.com/posting-api/job-board/ramp",
+      "title": "Software Engineer, Forward Deployed, AI Solutions",
+      "publisher": "Ramp (official job post via api.ashbyhq.com)",
+      "sourceDate": "2026-07-28T17:56:57Z",
+      "sourceDateBasis": "posting date field from the official job-board API (Ashby publishedAt)",
+      "fetchedAt": "2026-12-11T08:27:40Z",
+      "method": "official-api",
+      "passageSha256": "b5e365d468c1f57ed4927755ababb76a0a1843b6d1202e703dba18e2345871a0",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: descriptionHtml HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:40Z; raw payload sha256 4ca93850028f21661aacf4162bc413a0af493d6e8ae845ee4d2d17794de85677.",
+      "roleScope": "Client-facing software engineer who co-leads customer engagements with a strategist and owns technical discovery, design, prototyping and implementation of AI agents and integrations for finance teams.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "As a software engineer on AI Solutions, you'll co-lead customer engagements with an AI Solutions Strategist"
+    },
+    {
+      "employer": "Cohere",
+      "url": "https://jobs.ashbyhq.com/cohere/2d256112-b336-4539-8133-a0bf7f6698f0",
+      "apiUrl": "https://api.ashbyhq.com/posting-api/job-board/cohere",
+      "title": "Forward Deployed Engineer, Agentic Platform (Europe)",
+      "publisher": "Cohere (official job post via api.ashbyhq.com)",
+      "sourceDate": "2026-05-12T17:55:27Z",
+      "sourceDateBasis": "posting date field from the official job-board API (Ashby publishedAt)",
+      "fetchedAt": "2026-12-11T08:27:40Z",
+      "method": "official-api",
+      "passageSha256": "2aab446d425d034fdeed03551e77b233b7d7617476c7889012e1bf3d37e9e301",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: descriptionHtml HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:40Z; raw payload sha256 71037cf50b4b730ee071e0c73b3b26b03bf97835331b429f9d16466d4199de87.",
+      "roleScope": "Applied-AI software engineer who designs, builds and deploys LLM agent workflows on Cohere's North platform with enterprise customers, from prototype to production.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "We’re looking for Software Engineers with Applied AI experience who can own the design, build, and deployment of agentic workflows powered by Large Language Models (LLMs), from early prototypes to production-grade AI agents"
+    },
+    {
+      "employer": "ElevenLabs",
+      "url": "https://jobs.ashbyhq.com/ElevenLabs/6c4c57c1-ec72-42ba-af3a-eb7aebbde2e6",
+      "apiUrl": "https://api.ashbyhq.com/posting-api/job-board/elevenlabs",
+      "title": "Forward Deployed Engineer - Software Engineer - USA",
+      "publisher": "ElevenLabs (official job post via api.ashbyhq.com)",
+      "sourceDate": "2026-10-14T01:20:28Z",
+      "sourceDateBasis": "posting date field from the official job-board API (Ashby publishedAt)",
+      "fetchedAt": "2026-12-11T08:27:40Z",
+      "method": "official-api",
+      "passageSha256": "db35c0fb97f6788a799b696191e38513bd5198faeb8f70e426f67d9f2ae3f00c",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: descriptionHtml HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:40Z; raw payload sha256 465ba74eae5e75bd6afc5972138a84b87883efa7d4e331aadd4a4703615513e8.",
+      "roleScope": "Engineer embedded with strategic customers to design and build tailored integrations and solutions on ElevenLabs platforms; Deployment Strategists work alongside FDEs on use cases.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "Embedded with our most strategic customers, you’ll get a front-row seat to some of our highest-stakes projects."
+    },
+    {
+      "employer": "ElevenLabs",
+      "url": "https://elevenlabs.io/blog/forward-deployed-engineers",
+      "apiUrl": null,
+      "title": "ElevenLabs — Meet Our Forward Deployed Engineers",
+      "publisher": "ElevenLabs (company blog)",
+      "sourceDate": "2025-11-20T12:00:00Z",
+      "sourceDateBasis": "datePublished in page JSON-LD; page also shows \"Published Nov 20, 2025\"",
+      "fetchedAt": "2026-12-11T08:32:15Z",
+      "method": "curl",
+      "passageSha256": "7170c5a575c719359e2992f51356ef4bd690e0a49f750d13f094ea5403e8d484",
+      "hashBasis": "sha256 of UTF-8 substring of the page text, where page text = raw curl bytes decoded UTF-8, <script|style|noscript|svg|template> blocks and comments removed, tags removed, HTML entities unescaped, whitespace collapsed (scripts/extract.py); substring = first occurrence of START through END inclusive. START='Embedded from day one Our engineers' END='until results are proven.'",
+      "roleScope": "Engineers embed with enterprise customers' technical teams and handle implementation from system design and integration to scaling, change management and compliance, then monitor after launch.",
+      "stagesStated": "not stated",
+      "aiPolicyStated": "not stated",
+      "excerpt": "Our engineers work side-by-side with your technical teams, building directly within your infrastructure."
+    },
+    {
+      "employer": "Glean",
+      "url": "https://job-boards.greenhouse.io/gleanwork/jobs/4651991005",
+      "apiUrl": "https://boards-api.greenhouse.io/v1/boards/gleanwork/jobs?content=true",
+      "title": "Founding Forward Deployed Engineer",
+      "publisher": "Glean (official job post via boards-api.greenhouse.io)",
+      "sourceDate": "2026-01-21T14:55:53-05:00",
+      "sourceDateBasis": "posting date field from the official job-board API (Greenhouse first_published)",
+      "fetchedAt": "2026-12-11T08:27:38Z",
+      "method": "official-api",
+      "passageSha256": "a6b1c8627d5e7b0be32c667a1d4c040c8e25cb4efdd131b2d212d3eaa14c22fe",
+      "hashBasis": "sha256 of UTF-8 plain text of this posting from the official job-board API payload: content HTML-unescaped, <script>/<style> removed, all tags removed, unescaped again, whitespace runs collapsed to one space, trimmed (scripts/bodies.py clean()). API payload retrieved 2026-12-11T08:27:38Z; raw payload sha256 3ef813bc73d15138893ea2d1fb9816e5309e0f9136996b894760f5e05cbb2280.",
+      "roleScope": "Founding member of a forward deployed engineering function who builds and deploys Glean AI solutions with enterprise customers.",
+      "stagesStated": [
+        {
+          "name": "AI-focused exercise or discussion",
+          "format": "exercise or discussion; no further format stated; described as \"brief\"",
+          "durationMinutes": null
+        }
+      ],
+      "aiPolicyStated": "not stated",
+      "excerpt": "As part of the interview process, you'll complete a brief AI-focused exercise or discussion so we can understand how you think about, design, and use AI to drive impact in your role."
+    }
+  ]
+}

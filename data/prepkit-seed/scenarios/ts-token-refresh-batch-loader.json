@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "ts-token-refresh-batch-loader",
+    "mode": "review",
+    "language": "typescript",
+    "difficulty": "medium",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review a token refresh and a batched user loader",
+        "brief": "The web client of a team directory (call it X) calls an API with short-lived access tokens. Refresh tokens rotate: each one works once, and reusing one fails and signs the user out. On page load, dozens of components call accessToken() at the same moment. loadUsers(ids) must fetch users in batches of 50, keep at most 4 batch requests in flight (the API’s per-client limit) and return the users in the order of ids, leaving out ids that no longer exist. A large team has up to 10,000 ids. Review the assistant’s ApiSession class. Point to the lines that are wrong, explain what breaks and for whom, and say how you would fix and test it."
+      },
+      "es": {
+        "title": "Revisa una renovación de tokens y una carga de usuarios por lotes",
+        "brief": "El cliente web de un directorio de equipos (llamémoslo X) llama a una API con tokens de acceso de corta duración. Los tokens de renovación rotan: cada uno sirve una sola vez, y reutilizarlo falla y cierra la sesión del usuario. Al cargar la página, decenas de componentes llaman a accessToken() en el mismo instante. loadUsers(ids) debe pedir los usuarios en lotes de 50, mantener como máximo 4 peticiones de lote en curso (el límite por cliente de la API) y devolver los usuarios en el orden de ids, omitiendo los ids que ya no existen. Un equipo grande tiene hasta 10 000 ids. Revisa la clase ApiSession del asistente. Señala las líneas incorrectas, explica qué falla y a quién afecta, y di cómo lo corregirías y cómo lo probarías."
+      },
+      "fr": {
+        "title": "Relire un renouvellement de jeton et un chargement d’utilisateurs par lots",
+        "brief": "Le client web d’un annuaire d’équipes (appelons-le X) appelle une API avec des jetons d’accès de courte durée. Les jetons de renouvellement tournent : chacun ne sert qu’une fois, et le réutiliser échoue et déconnecte l’utilisateur. Au chargement de la page, des dizaines de composants appellent accessToken() au même moment. loadUsers(ids) doit récupérer les utilisateurs par lots de 50, garder au plus 4 requêtes de lot en cours (la limite par client de l’API) et renvoyer les utilisateurs dans l’ordre de ids, en omettant les ids qui n’existent plus. Une grande équipe compte jusqu’à 10 000 ids. Relisez la classe ApiSession de l’assistant. Indiquez les lignes fautives, expliquez ce qui casse et pour qui, et dites comment vous le corrigeriez et le testeriez."
+      },
+      "de": {
+        "title": "Eine Token-Erneuerung und einen Batch-Loader für Benutzer prüfen",
+        "brief": "Der Web-Client eines Teamverzeichnisses (nennen wir es X) ruft eine API mit kurzlebigen Access-Tokens auf. Refresh-Tokens rotieren: Jedes funktioniert nur einmal, und eine Wiederverwendung schlägt fehl und meldet den Benutzer ab. Beim Laden der Seite rufen Dutzende Komponenten gleichzeitig accessToken() auf. loadUsers(ids) muss Benutzer in Batches zu 50 laden, höchstens 4 Batch-Anfragen gleichzeitig offen halten (das Limit der API pro Client) und die Benutzer in der Reihenfolge von ids zurückgeben, wobei nicht mehr vorhandene ids wegfallen. Ein großes Team hat bis zu 10.000 ids. Prüfen Sie die Klasse ApiSession des Assistenten. Zeigen Sie auf die fehlerhaften Zeilen, erklären Sie, was kaputtgeht und wen es trifft, und sagen Sie, wie Sie es beheben und testen würden."
+      },
+      "ar": {
+        "title": "مراجعة تجديد رمز وصول وتحميل المستخدمين على دفعات",
+        "brief": "يستدعي عميل الويب لدليل فرق (لنسمّه X) واجهة برمجية برموز وصول قصيرة العمر. رموز التجديد دوّارة: كل رمز يعمل مرة واحدة، وإعادة استخدامه تفشل وتُخرج المستخدم من حسابه. عند تحميل الصفحة تستدعي عشرات المكوّنات accessToken() في اللحظة نفسها. يجب أن تجلب loadUsers(ids) المستخدمين على دفعات من 50، وألا يتجاوز عدد طلبات الدفعات الجارية 4 في وقت واحد (وهو حد الواجهة لكل عميل)، وأن تعيد المستخدمين بترتيب ids مع إسقاط المعرّفات التي لم تعد موجودة. قد يصل عدد المعرّفات في فريق كبير إلى 10000. راجع الصنف ApiSession الذي كتبه المساعد. حدّد الأسطر الخاطئة، واشرح ما الذي يتعطل ومن يتأثر به، وقل كيف ستصلحه وتختبره."
+      },
+      "ru": {
+        "title": "Проверка обновления токена и пакетной загрузки пользователей",
+        "brief": "Веб-клиент справочника команд (назовём его X) обращается к API с короткоживущими токенами доступа. Токены обновления ротируются: каждый работает один раз, а повторное использование завершается ошибкой и выходом пользователя из системы. При загрузке страницы десятки компонентов вызывают accessToken() одновременно. loadUsers(ids) должна загружать пользователей пакетами по 50, держать не больше 4 пакетных запросов одновременно (лимит API на клиента) и возвращать пользователей в порядке ids, пропуская ids, которых больше нет. В большой команде до 10 000 ids. Проверьте класс ApiSession, который написал ассистент. Укажите ошибочные строки, объясните, что ломается и для кого, и скажите, как бы вы это исправили и протестировали."
+      },
+      "zh": {
+        "title": "审查令牌刷新和分批加载用户的代码",
+        "brief": "一个团队通讯录（姑且称为 X）的网页客户端使用短期访问令牌调用 API。刷新令牌是轮换的：每个只能用一次，重复使用会失败并让用户退出登录。页面加载时，几十个组件会同时调用 accessToken()。loadUsers(ids) 必须每批 50 个地获取用户，同时进行中的批量请求最多 4 个（这是 API 对每个客户端的限制），并按 ids 的顺序返回用户，已不存在的 id 直接略过。大团队的 id 最多有 10,000 个。请审查助手写的 ApiSession 类：指出有问题的行，说明会出什么问题、影响到谁，并说明你会怎样修复和测试。"
+      },
+      "ja": {
+        "title": "トークン更新とユーザーの一括読み込みをレビューする",
+        "brief": "チーム名簿サービス（仮に X とします）の Web クライアントは、有効期間の短いアクセストークンで API を呼び出します。リフレッシュトークンはローテーション方式で、1 つにつき 1 回しか使えず、再利用すると失敗してユーザーはログアウトされます。ページの読み込み時には、数十のコンポーネントが同時に accessToken() を呼びます。loadUsers(ids) はユーザーを 50 件ずつのバッチで取得し、同時に実行するバッチリクエストを最大 4 件（API のクライアントごとの上限）に抑え、ids の順序でユーザーを返し、もう存在しない id は除外しなければなりません。大きなチームでは id が最大 10,000 件あります。アシスタントが書いた ApiSession クラスをレビューしてください。誤っている行を示し、何が壊れて誰に影響するかを説明し、どう修正してどうテストするかを述べてください。"
+      }
+    },
+    "code": "export interface TokenPair {\n  access: string;\n  refresh: string;\n  expiresAt: number; // epoch milliseconds\n}\n\nexport interface User {\n  id: string;\n  name: string;\n}\n\nexport type RefreshFn = (refreshToken: string) => Promise<TokenPair>;\nexport type FetchUsersFn = (ids: string[], accessToken: string) => Promise<User[]>;\n\nconst BATCH_SIZE = 50;\n\nexport class ApiSession {\n  private tokens: TokenPair;\n  private readonly refreshTokens: RefreshFn;\n  private readonly now: () => number;\n\n  constructor(tokens: TokenPair, refreshTokens: RefreshFn, now: () => number = Date.now) {\n    this.tokens = tokens;\n    this.refreshTokens = refreshTokens;\n    this.now = now;\n  }\n\n  /** A valid access token, refreshed 30 seconds before it expires. */\n  async accessToken(): Promise<string> {\n    if (this.now() >= this.tokens.expiresAt - 30_000) {\n      this.tokens = await this.refreshTokens(this.tokens.refresh);\n    }\n    return this.tokens.access;\n  }\n\n  /** Load users in batches of 50, returned in the order of `ids`. */\n  async loadUsers(ids: string[], fetchUsers: FetchUsersFn): Promise<User[]> {\n    const batches: string[][] = [];\n    for (let i = 0; i < ids.length; i += BATCH_SIZE) {\n      batches.push(ids.slice(i, i + BATCH_SIZE));\n    }\n\n    const fetched: User[] = [];\n    await Promise.all(\n      batches.map(async (batch) => {\n        const users = await fetchUsers(batch, await this.accessToken());\n        fetched.push(...users);\n      }),\n    );\n\n    return ids\n      .map((id) => fetched.find((user) => user.id === id))\n      .filter((user): user is User => user !== undefined);\n  }\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [30, 32],
+        "type": "concurrency",
+        "severity": "high",
+        "why": {
+          "en": "Every caller that arrives while the token is expired starts its own refresh with the same refresh token. Because refresh tokens are single use, the first refresh succeeds and the others fail, so users are signed out on page load whenever the token has just expired. Even without rotation, a slower response can overwrite newer tokens.",
+          "es": "Cada llamada que llega mientras el token está caducado inicia su propia renovación con el mismo token de renovación. Como esos tokens son de un solo uso, la primera renovación funciona y las demás fallan, así que los usuarios pierden la sesión al cargar la página cada vez que el token acaba de caducar. Incluso sin rotación, una respuesta más lenta puede sobrescribir tokens más recientes.",
+          "fr": "Chaque appel qui arrive pendant que le jeton est expiré lance son propre renouvellement avec le même jeton de renouvellement. Comme ces jetons sont à usage unique, le premier renouvellement réussit et les autres échouent : les utilisateurs sont déconnectés au chargement de la page dès que le jeton vient d’expirer. Même sans rotation, une réponse plus lente peut écraser des jetons plus récents.",
+          "de": "Jeder Aufruf, der bei abgelaufenem Token eintrifft, startet eine eigene Erneuerung mit demselben Refresh-Token. Da Refresh-Tokens nur einmal gelten, gelingt die erste Erneuerung und die übrigen scheitern. Benutzer werden also beim Laden der Seite abgemeldet, sobald das Token gerade abgelaufen ist. Selbst ohne Rotation kann eine langsamere Antwort neuere Tokens überschreiben.",
+          "ar": "كل استدعاء يصل والرمز منتهي الصلاحية يبدأ تجديدًا خاصًا به بالرمز نفسه. ولأن رموز التجديد صالحة لمرة واحدة، ينجح التجديد الأول ويفشل الباقي، فيخرج المستخدمون من حساباتهم عند تحميل الصفحة كلما انتهت صلاحية الرمز للتو. وحتى دون التدوير، قد تكتب استجابة أبطأ فوق رموز أحدث.",
+          "ru": "Каждый вызов, пришедший, пока токен просрочен, запускает своё обновление с тем же токеном обновления. Токены одноразовые, поэтому первое обновление проходит, а остальные падают, и пользователи вылетают из системы при загрузке страницы каждый раз, когда токен только что истёк. Даже без ротации более медленный ответ может затереть более новые токены.",
+          "zh": "令牌过期期间到达的每个调用都会用同一个刷新令牌各自发起一次刷新。由于刷新令牌只能用一次，第一次刷新成功，其余全部失败；只要令牌刚刚过期，用户就会在页面加载时被登出。即使没有轮换机制，较慢返回的响应也可能覆盖更新的令牌。",
+          "ja": "トークンの期限切れ中に来た呼び出しは、それぞれ同じリフレッシュトークンで個別に更新を始めます。リフレッシュトークンは 1 回限りなので、最初の更新だけが成功して残りは失敗し、トークンが切れた直後にページを読み込んだユーザーはログアウトされます。ローテーションがなくても、遅れて届いた応答が新しいトークンを上書きすることがあります。"
+        },
+        "fixes": {
+          "en": [
+            "Keep the in-flight refresh promise in a field, let every concurrent caller await it, and clear the field when it settles.",
+            "Serialize refreshes behind a single-flight lock so only one refresh request is sent per expiry."
+          ],
+          "es": [
+            "Guarda en un campo la promesa de la renovación en curso, haz que todas las llamadas concurrentes la esperen y vacía el campo cuando se resuelva.",
+            "Serializa las renovaciones con un bloqueo de vuelo único para que solo se envíe una petición de renovación por caducidad."
+          ],
+          "fr": [
+            "Conservez dans un champ la promesse du renouvellement en cours, faites-la attendre par tous les appels concurrents, et videz le champ quand elle est résolue.",
+            "Sérialisez les renouvellements derrière un verrou à vol unique pour n’envoyer qu’une requête de renouvellement par expiration."
+          ],
+          "de": [
+            "Das laufende Erneuerungs-Promise in einem Feld halten, alle gleichzeitigen Aufrufer darauf warten lassen und das Feld nach dem Abschluss leeren.",
+            "Erneuerungen über eine Single-Flight-Sperre serialisieren, sodass pro Ablauf nur eine Erneuerungsanfrage gesendet wird."
+          ],
+          "ar": [
+            "احتفظ بوعد التجديد الجاري في حقل، واجعل كل الاستدعاءات المتزامنة تنتظره، وأفرغ الحقل عند انتهائه.",
+            "رتّب عمليات التجديد خلف قفل رحلة واحدة حتى لا يُرسل إلا طلب تجديد واحد عند كل انتهاء صلاحية."
+          ],
+          "ru": [
+            "Хранить промис текущего обновления в поле, чтобы все параллельные вызовы ждали его, и очищать поле после завершения.",
+            "Сериализовать обновления через блокировку single-flight, чтобы на одно истечение уходил ровно один запрос обновления."
+          ],
+          "zh": [
+            "把进行中的刷新 Promise 存到一个字段里，让所有并发调用都等待它，结束后再清空该字段。",
+            "用 single-flight 锁把刷新串行化，确保每次过期只发送一个刷新请求。"
+          ],
+          "ja": [
+            "進行中の更新の Promise をフィールドに保持し、同時に来た呼び出しはすべてそれを待つようにして、完了したらフィールドをクリアする。",
+            "single-flight のロックで更新を直列化し、期限切れ 1 回につき更新リクエストを 1 件だけ送る。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [44, 49],
+        "type": "dropped_requirement",
+        "severity": "medium",
+        "why": {
+          "en": "Promise.all starts every batch at once. 10,000 ids become 200 requests at the same moment, far above the limit of 4, so the API rejects most of them with rate-limit errors and large teams see a directory with gaps or a failed load.",
+          "es": "Promise.all lanza todos los lotes a la vez. 10 000 ids se convierten en 200 peticiones simultáneas, muy por encima del límite de 4, así que la API rechaza la mayoría con errores de límite de tasa y los equipos grandes ven un directorio con huecos o una carga fallida.",
+          "fr": "Promise.all lance tous les lots en même temps. 10 000 ids deviennent 200 requêtes simultanées, bien au-delà de la limite de 4 : l’API rejette la plupart avec des erreurs de limitation de débit, et les grandes équipes voient un annuaire incomplet ou un chargement en échec.",
+          "de": "Promise.all startet alle Batches auf einmal. Aus 10.000 ids werden 200 gleichzeitige Anfragen, weit über dem Limit von 4. Die API lehnt die meisten mit Rate-Limit-Fehlern ab, und große Teams sehen ein lückenhaftes Verzeichnis oder einen fehlgeschlagenen Ladevorgang.",
+          "ar": "تبدأ Promise.all كل الدفعات دفعة واحدة. فتتحول 10000 معرّف إلى 200 طلب في اللحظة نفسها، وهو أعلى بكثير من الحد البالغ 4، فترفض الواجهة معظمها بأخطاء تجاوز حد المعدل، وترى الفرق الكبيرة دليلًا ناقصًا أو تحميلًا فاشلًا.",
+          "ru": "Promise.all запускает все пакеты сразу. 10 000 ids превращаются в 200 одновременных запросов, намного больше лимита в 4, поэтому API отклоняет большинство из них с ошибкой превышения лимита, а большие команды видят справочник с пробелами или ошибку загрузки.",
+          "zh": "Promise.all 会一次性启动所有批次。10,000 个 id 会同时变成 200 个请求，远超 4 个的上限，API 会以限流错误拒绝其中大部分，大团队看到的通讯录要么缺人，要么干脆加载失败。",
+          "ja": "Promise.all はすべてのバッチを一度に開始します。10,000 件の id は同時に 200 件のリクエストになり、上限の 4 件を大きく超えるため、API はその多くをレート制限エラーで拒否し、大きなチームでは名簿が欠けたり読み込みに失敗したりします。"
+        },
+        "fixes": {
+          "en": [
+            "Run a fixed pool of 4 workers that each take the next batch from a shared index until none are left.",
+            "Wrap fetchUsers in a concurrency limiter (a semaphore of 4)."
+          ],
+          "es": [
+            "Usa un grupo fijo de 4 trabajadores que tomen el siguiente lote de un índice compartido hasta que no quede ninguno.",
+            "Envuelve fetchUsers en un limitador de concurrencia (un semáforo de 4)."
+          ],
+          "fr": [
+            "Utilisez un groupe fixe de 4 workers qui prennent chacun le lot suivant à partir d’un indice partagé jusqu’à épuisement.",
+            "Enveloppez fetchUsers dans un limiteur de concurrence (un sémaphore de 4)."
+          ],
+          "de": [
+            "Einen festen Pool aus 4 Workern verwenden, die jeweils den nächsten Batch über einen gemeinsamen Index holen, bis keiner mehr übrig ist.",
+            "fetchUsers in einen Nebenläufigkeitsbegrenzer einbetten (ein Semaphor mit 4)."
+          ],
+          "ar": [
+            "شغّل مجموعة ثابتة من 4 عمّال يأخذ كل منهم الدفعة التالية من فهرس مشترك حتى لا يبقى شيء.",
+            "غلّف fetchUsers بمحدِّد للتزامن (إشارة semaphore بسعة 4)."
+          ],
+          "ru": [
+            "Запустить фиксированный пул из 4 воркеров, каждый из которых берёт следующий пакет по общему индексу, пока пакеты не закончатся.",
+            "Обернуть fetchUsers в ограничитель параллелизма (семафор на 4)."
+          ],
+          "zh": [
+            "启动固定的 4 个工作协程，每个都从共享下标中取下一批，直到全部取完。",
+            "给 fetchUsers 加一个并发限制器（容量为 4 的信号量）。"
+          ],
+          "ja": [
+            "4 つのワーカーからなる固定プールを使い、各ワーカーが共有インデックスから次のバッチを取り、なくなるまで続ける。",
+            "fetchUsers を同時実行数の制限（4 のセマフォ）で包む。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [51, 53],
+        "type": "performance",
+        "severity": "medium",
+        "why": {
+          "en": "For each id, find scans the fetched array from the start. With 10,000 ids that is about 50 million comparisons on the browser’s main thread, which can freeze the page for seconds on slower devices, exactly for the largest teams.",
+          "es": "Para cada id, find recorre el array de usuarios desde el principio. Con 10 000 ids son unos 50 millones de comparaciones en el hilo principal del navegador, lo que puede congelar la página durante segundos en dispositivos lentos, justo en los equipos más grandes.",
+          "fr": "Pour chaque id, find parcourt le tableau des utilisateurs depuis le début. Avec 10 000 ids, cela fait environ 50 millions de comparaisons sur le thread principal du navigateur, ce qui peut figer la page pendant plusieurs secondes sur les appareils lents, précisément pour les plus grandes équipes.",
+          "de": "Für jede id durchsucht find das Array der geladenen Benutzer von vorn. Bei 10.000 ids sind das rund 50 Millionen Vergleiche im Hauptthread des Browsers. Auf langsameren Geräten kann die Seite dadurch sekundenlang einfrieren, und zwar gerade bei den größten Teams.",
+          "ar": "لكل معرّف تمسح find مصفوفة المستخدمين من بدايتها. ومع 10000 معرّف يصبح ذلك نحو 50 مليون مقارنة على الخيط الرئيسي للمتصفح، ما قد يجمّد الصفحة لثوانٍ على الأجهزة الأبطأ، وتحديدًا لدى أكبر الفرق.",
+          "ru": "Для каждого id метод find просматривает массив пользователей с начала. При 10 000 ids это около 50 миллионов сравнений в основном потоке браузера, и на медленных устройствах страница может зависнуть на несколько секунд, причём именно у самых больших команд.",
+          "zh": "对每个 id，find 都会从头扫描已获取的用户数组。10,000 个 id 大约需要 5000 万次比较，全部在浏览器主线程上执行，在较慢的设备上可能让页面卡住好几秒，而受影响的恰恰是最大的团队。",
+          "ja": "id ごとに find が取得済みユーザーの配列を先頭から走査します。id が 10,000 件あると、ブラウザのメインスレッド上でおよそ 5,000 万回の比較になり、遅い端末ではページが数秒固まることがあります。影響を受けるのはまさに最大規模のチームです。"
+        },
+        "fixes": {
+          "en": [
+            "Build a Map from user id to user once, then map each id through map.get and drop the misses."
+          ],
+          "es": [
+            "Construye una sola vez un Map de id de usuario a usuario, recorre ids con map.get y descarta los que falten."
+          ],
+          "fr": [
+            "Construisez une seule fois une Map de l’id vers l’utilisateur, puis passez chaque id par map.get et écartez les absents."
+          ],
+          "de": [
+            "Einmal eine Map von Benutzer-id zu Benutzer aufbauen, dann jede id über map.get abbilden und Fehltreffer verwerfen."
+          ],
+          "ar": [
+            "ابنِ مرة واحدة Map من معرّف المستخدم إلى المستخدم، ثم مرّر كل معرّف عبر map.get وأسقط ما لم يُعثر عليه."
+          ],
+          "ru": [
+            "Один раз построить Map из id пользователя в пользователя, затем пройти по ids через map.get и отбросить отсутствующих."
+          ],
+          "zh": [
+            "先一次性构建从用户 id 到用户的 Map，再对每个 id 调用 map.get，并丢弃找不到的项。"
+          ],
+          "ja": [
+            "ユーザー id からユーザーへの Map を一度だけ作り、各 id を map.get で引いて、見つからないものを除外する。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A concurrency test with a fake refresh function that rejects a reused refresh token: three simultaneous accessToken() calls on an expired token make one refresh call and all resolve. It fails on the shipped code.",
+        "A fake fetchUsers that counts requests in flight: loading 500 ids never has more than 4 open at once and returns all 500 users.",
+        "An ordering test where batches resolve out of order and some ids are missing: the result follows the order of ids and leaves the missing ones out.",
+        "A scale check with 10,000 ids that counts comparisons or reads of user.id, so quadratic matching fails in CI instead of depending on a timing benchmark."
+      ],
+      "es": [
+        "Una prueba de concurrencia con una función de renovación falsa que rechaza un token de renovación reutilizado: tres llamadas simultáneas a accessToken() con un token caducado hacen una sola renovación y todas se resuelven. Falla con el código entregado.",
+        "Un fetchUsers falso que cuenta las peticiones en curso: al cargar 500 ids nunca hay más de 4 abiertas a la vez y se devuelven los 500 usuarios.",
+        "Una prueba de orden en la que los lotes se resuelven desordenados y faltan algunos ids: el resultado sigue el orden de ids y omite los que faltan.",
+        "Una comprobación de escala con 10 000 ids que cuenta comparaciones o lecturas de user.id, para que un emparejamiento cuadrático falle en CI sin depender de medir tiempos."
+      ],
+      "fr": [
+        "Un test de concurrence avec une fausse fonction de renouvellement qui rejette un jeton réutilisé : trois appels simultanés à accessToken() avec un jeton expiré ne font qu’un renouvellement et aboutissent tous. Il échoue sur le code livré.",
+        "Un faux fetchUsers qui compte les requêtes en cours : le chargement de 500 ids n’en a jamais plus de 4 ouvertes à la fois et renvoie les 500 utilisateurs.",
+        "Un test d’ordre où les lots se terminent dans le désordre et où certains ids manquent : le résultat suit l’ordre de ids et omet les absents.",
+        "Un contrôle de volume avec 10 000 ids qui compte les comparaisons ou les lectures de user.id, pour qu’une correspondance quadratique échoue en CI sans dépendre d’une mesure de temps."
+      ],
+      "de": [
+        "Ein Nebenläufigkeitstest mit einer gefälschten Erneuerungsfunktion, die ein wiederverwendetes Refresh-Token ablehnt: Drei gleichzeitige Aufrufe von accessToken() bei abgelaufenem Token lösen genau eine Erneuerung aus und werden alle erfüllt. Er schlägt mit dem gelieferten Code fehl.",
+        "Ein gefälschtes fetchUsers, das offene Anfragen zählt: Beim Laden von 500 ids sind nie mehr als 4 gleichzeitig offen, und alle 500 Benutzer kommen zurück.",
+        "Ein Reihenfolgetest, bei dem Batches in anderer Reihenfolge fertig werden und einige ids fehlen: Das Ergebnis folgt der Reihenfolge von ids und lässt fehlende weg.",
+        "Eine Skalierungsprüfung mit 10.000 ids, die Vergleiche oder Lesezugriffe auf user.id zählt, damit quadratisches Zuordnen in CI fehlschlägt, ohne von Zeitmessungen abzuhängen."
+      ],
+      "ar": [
+        "اختبار تزامن بدالة تجديد وهمية ترفض رمز التجديد المعاد استخدامه: ثلاثة استدعاءات متزامنة لـ accessToken() مع رمز منتهي الصلاحية تُجري تجديدًا واحدًا وتنجح كلها. يفشل هذا الاختبار على الشيفرة المسلَّمة.",
+        "دالة fetchUsers وهمية تعدّ الطلبات الجارية: عند تحميل 500 معرّف لا يزيد عدد الطلبات المفتوحة معًا على 4، ويعود المستخدمون الخمسمئة كلهم.",
+        "اختبار ترتيب تنتهي فيه الدفعات بغير ترتيبها وتغيب فيه بعض المعرّفات: تتبع النتيجة ترتيب ids وتُسقط المعرّفات الغائبة.",
+        "فحص حجم بـ 10000 معرّف يعدّ المقارنات أو قراءات user.id، حتى تفشل المطابقة التربيعية في CI دون الاعتماد على قياس الزمن."
+      ],
+      "ru": [
+        "Тест на конкурентность с поддельной функцией обновления, которая отклоняет повторно использованный токен: три одновременных вызова accessToken() с просроченным токеном делают одно обновление, и все завершаются успешно. На присланном коде он падает.",
+        "Поддельная fetchUsers, считающая запросы в работе: при загрузке 500 ids одновременно открыто не больше 4 запросов, и возвращаются все 500 пользователей.",
+        "Тест порядка, в котором пакеты завершаются не по порядку и некоторых ids нет: результат идёт в порядке ids и не содержит отсутствующих.",
+        "Проверка масштаба на 10 000 ids, которая считает сравнения или чтения user.id, чтобы квадратичное сопоставление падало в CI без опоры на замеры времени."
+      ],
+      "zh": [
+        "用一个会拒绝重复使用刷新令牌的假刷新函数做并发测试：令牌过期时同时调用三次 accessToken()，只发起一次刷新，且三次调用都成功。该测试在交付的代码上会失败。",
+        "一个统计进行中请求数的假 fetchUsers：加载 500 个 id 时，同时打开的请求从不超过 4 个，并且返回全部 500 个用户。",
+        "一个顺序测试：各批次乱序完成且部分 id 不存在，结果仍按 ids 的顺序排列并略过缺失的 id。",
+        "一个规模检查：用 10,000 个 id 统计比较次数或 user.id 的读取次数，让平方级的匹配在 CI 中直接失败，而不依赖计时基准。"
+      ],
+      "ja": [
+        "再利用されたリフレッシュトークンを拒否する偽の更新関数を使った並行性テスト。期限切れのトークンで accessToken() を同時に 3 回呼ぶと、更新は 1 回だけ行われ、3 回とも成功する。提出されたコードではこのテストが失敗する。",
+        "実行中のリクエスト数を数える偽の fetchUsers。500 件の id を読み込むとき、同時に開いているリクエストは常に 4 件以下で、500 人全員が返る。",
+        "バッチの完了順がばらばらで、一部の id が存在しない場合の順序テスト。結果は ids の順に並び、存在しない id は含まれない。",
+        "10,000 件の id で比較回数や user.id の読み取り回数を数える規模チェック。時間計測に頼らず、二乗オーダーの照合が CI で失敗するようにする。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "machine-verified"
+  }
+}

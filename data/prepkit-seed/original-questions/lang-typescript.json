@@ -1,0 +1,1045 @@
+{
+  "version": 1,
+  "batch": "lang-typescript",
+  "questions": [
+    {
+      "slug": "typescript-catch-unknown-narrowing",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "typescript",
+        "code": "async function saveDraft(draft: Draft) {\n  try {\n    await api.put(`/drafts/${draft.id}`, draft);\n  } catch (err) {\n    toast.error(err.message);\n    logger.warn(\"save failed\", { status: err.response.status });\n  }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Handle a catch variable typed as unknown under strict mode",
+          "prompt": "After the team turns on `strict` in `tsconfig.json`, this handler stops compiling with `'err' is of type 'unknown'`. A teammate suggests `catch (err: any)`. Explain why TypeScript types the catch variable this way and how you would handle the error safely instead.",
+          "hints": [
+            "What values can JavaScript code actually throw?",
+            "Which checks narrow `unknown` to something with a `message`?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript can throw anything: strings, plain objects, `undefined`. Under `strict`, `useUnknownInCatchVariables` (TypeScript 4.4+) types catch variables as `unknown` so the compiler stops assuming an `Error`.",
+            "Narrow before use. `err instanceof Error` gives you `message`; for HTTP client errors use the library's own type guard, or check the shape with `in` and `typeof`.",
+            "Put the conversion in one helper, such as `toError(value: unknown): Error`, and keep the original value as `cause` (ES2022).",
+            "`catch (err: any)` silences the compiler but keeps the crash: a network failure has no `response`, so `err.response.status` throws inside the catch block. Map known statuses to user-facing text instead of showing raw server messages."
+          ],
+          "pitfalls": [
+            "Writing `catch (err: any)` or a cast just to make the error go away.",
+            "Assuming every rejection is an `Error` with a `response` property.",
+            "Relying on `instanceof Error` for errors created in another realm, such as an iframe or a `vm` context, where the check fails."
+          ],
+          "followUps": [
+            "How would you make a function's expected failures visible in its type without throwing, for example with a result union?",
+            "Can `Promise<T>` declare the type of its rejection?"
+          ]
+        },
+        "es": {
+          "title": "Manejar una variable de catch tipada como unknown en modo estricto",
+          "prompt": "Después de activar `strict` en `tsconfig.json`, este manejador deja de compilar con `'err' is of type 'unknown'`. Un compañero propone `catch (err: any)`. Explica por qué TypeScript tipa así la variable del catch y cómo manejarías el error de forma segura.",
+          "hints": [
+            "¿Qué valores puede lanzar realmente el código JavaScript?",
+            "¿Qué comprobaciones estrechan `unknown` hasta algo que tenga `message`?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript puede lanzar cualquier cosa: strings, objetos planos, `undefined`. Con `strict`, `useUnknownInCatchVariables` (TypeScript 4.4+) tipa las variables del catch como `unknown`, y el compilador deja de suponer un `Error`.",
+            "Estrecha el tipo antes de usarlo. `err instanceof Error` te da `message`; para errores del cliente HTTP usa el type guard de la propia librería o comprueba la forma con `in` y `typeof`.",
+            "Centraliza la conversión en un helper, por ejemplo `toError(value: unknown): Error`, y conserva el valor original como `cause` (ES2022).",
+            "`catch (err: any)` calla al compilador pero mantiene el fallo: un error de red no tiene `response`, así que `err.response.status` lanza dentro del propio catch. Traduce los estados conocidos a textos para el usuario en vez de mostrar mensajes crudos del servidor."
+          ],
+          "pitfalls": [
+            "Escribir `catch (err: any)` o un cast solo para que desaparezca el error.",
+            "Suponer que todo rechazo es un `Error` con propiedad `response`.",
+            "Fiarse de `instanceof Error` con errores creados en otro realm, como un iframe o un contexto de `vm`, donde la comprobación falla."
+          ],
+          "followUps": [
+            "¿Cómo harías visibles en el tipo de una función sus fallos esperados sin lanzar, por ejemplo con una unión de resultado?",
+            "¿Puede `Promise<T>` declarar el tipo de su rechazo?"
+          ]
+        },
+        "fr": {
+          "title": "Gérer une variable de catch typée unknown en mode strict",
+          "prompt": "Après l'activation de `strict` dans `tsconfig.json`, ce gestionnaire ne compile plus : `'err' is of type 'unknown'`. Un collègue propose `catch (err: any)`. Expliquez pourquoi TypeScript type ainsi la variable du catch et comment vous traiteriez l'erreur proprement.",
+          "hints": [
+            "Quelles valeurs du code JavaScript peut-il réellement lever ?",
+            "Quelles vérifications réduisent `unknown` à quelque chose qui possède `message` ?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript peut lever n'importe quoi : chaînes, objets simples, `undefined`. Avec `strict`, `useUnknownInCatchVariables` (TypeScript 4.4+) type les variables de catch en `unknown`, et le compilateur cesse de supposer une `Error`.",
+            "Affinez le type avant usage. `err instanceof Error` donne accès à `message` ; pour les erreurs du client HTTP, utilisez le garde de type de la bibliothèque, ou vérifiez la forme avec `in` et `typeof`.",
+            "Regroupez la conversion dans un helper, par exemple `toError(value: unknown): Error`, en gardant la valeur d'origine dans `cause` (ES2022).",
+            "`catch (err: any)` fait taire le compilateur mais garde le plantage : une panne réseau n'a pas de `response`, donc `err.response.status` lève une exception dans le catch lui-même. Associez les statuts connus à des messages pour l'utilisateur au lieu d'afficher les messages bruts du serveur."
+          ],
+          "pitfalls": [
+            "Écrire `catch (err: any)` ou un cast pour faire disparaître l'erreur.",
+            "Supposer que tout rejet est une `Error` avec une propriété `response`.",
+            "Se fier à `instanceof Error` pour des erreurs créées dans un autre realm, comme une iframe ou un contexte `vm`, où le test échoue."
+          ],
+          "followUps": [
+            "Comment rendriez-vous visibles dans le type d'une fonction ses échecs attendus sans lever d'exception, par exemple avec une union de résultat ?",
+            "`Promise<T>` peut-elle déclarer le type de son rejet ?"
+          ]
+        },
+        "de": {
+          "title": "Eine als unknown typisierte catch-Variable im Strict Mode behandeln",
+          "prompt": "Nachdem das Team `strict` in `tsconfig.json` aktiviert hat, kompiliert dieser Handler nicht mehr: `'err' is of type 'unknown'`. Ein Kollege schlägt `catch (err: any)` vor. Erklären Sie, warum TypeScript die catch-Variable so typisiert und wie Sie den Fehler stattdessen sicher behandeln.",
+          "hints": [
+            "Welche Werte kann JavaScript-Code tatsächlich werfen?",
+            "Welche Prüfungen verengen `unknown` auf etwas mit `message`?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript kann alles werfen: Strings, einfache Objekte, `undefined`. Unter `strict` typisiert `useUnknownInCatchVariables` (TypeScript 4.4+) catch-Variablen als `unknown`, damit der Compiler nicht mehr einen `Error` annimmt.",
+            "Verengen Sie vor der Nutzung. `err instanceof Error` liefert `message`; für Fehler des HTTP-Clients nutzen Sie den Type Guard der Bibliothek oder prüfen die Form mit `in` und `typeof`.",
+            "Bündeln Sie die Umwandlung in einem Helper wie `toError(value: unknown): Error` und behalten Sie den Originalwert als `cause` (ES2022).",
+            "`catch (err: any)` bringt den Compiler zum Schweigen, der Absturz bleibt: Ein Netzwerkfehler hat kein `response`, also wirft `err.response.status` im catch-Block selbst. Bilden Sie bekannte Statuscodes auf Texte für Nutzer ab, statt rohe Servermeldungen anzuzeigen."
+          ],
+          "pitfalls": [
+            "`catch (err: any)` oder einen Cast schreiben, nur damit der Fehler verschwindet.",
+            "Annehmen, jede Ablehnung sei ein `Error` mit einer `response`-Eigenschaft.",
+            "Sich auf `instanceof Error` verlassen, wenn Fehler aus einem anderen Realm stammen, etwa aus einem iframe oder einem `vm`-Kontext. Dort schlägt die Prüfung fehl."
+          ],
+          "followUps": [
+            "Wie würden Sie die erwarteten Fehler einer Funktion ohne Werfen im Typ sichtbar machen, etwa mit einer Result-Union?",
+            "Kann `Promise<T>` den Typ seiner Ablehnung deklarieren?"
+          ]
+        },
+        "ar": {
+          "title": "التعامل مع متغير catch من النوع unknown في الوضع الصارم",
+          "prompt": "بعد أن فعّل الفريق `strict` في `tsconfig.json` توقف هذا المعالج عن الترجمة مع الخطأ `'err' is of type 'unknown'`. يقترح زميل كتابة `catch (err: any)`. اشرح لماذا يعطي TypeScript متغير catch هذا النوع، وكيف تتعامل مع الخطأ بأمان بدلًا من ذلك.",
+          "hints": [
+            "ما القيم التي يمكن لكود JavaScript أن يرميها فعلًا؟",
+            "ما الفحوص التي تضيّق `unknown` إلى شيء يملك `message`؟"
+          ],
+          "goodAnswerOutline": [
+            "يمكن لـ JavaScript رمي أي شيء: نصوص أو كائنات عادية أو `undefined`. مع `strict` يجعل الخيار `useUnknownInCatchVariables` (TypeScript 4.4 فأحدث) نوع متغيرات catch هو `unknown`، فيتوقف المترجم عن افتراض أنها `Error`.",
+            "ضيّق النوع قبل الاستخدام. `err instanceof Error` يتيح لك `message`، ولأخطاء عميل HTTP استخدم دالة حارس النوع التي توفرها المكتبة، أو افحص الشكل بـ `in` و`typeof`.",
+            "اجمع التحويل في دالة مساعدة واحدة مثل `toError(value: unknown): Error`، واحتفظ بالقيمة الأصلية في `cause` (ES2022).",
+            "الكتابة `catch (err: any)` تُسكت المترجم لكنها تُبقي الانهيار: فشل الشبكة لا يحمل `response`، فيرمي `err.response.status` خطأً داخل كتلة catch نفسها. حوّل الحالات المعروفة إلى رسائل مفهومة للمستخدم بدل عرض رسائل الخادم الخام."
+          ],
+          "pitfalls": [
+            "كتابة `catch (err: any)` أو تحويل نوع لمجرد إخفاء الخطأ.",
+            "افتراض أن كل رفض هو `Error` يملك الخاصية `response`.",
+            "الاعتماد على `instanceof Error` مع أخطاء أُنشئت في سياق تنفيذ آخر، مثل iframe أو سياق `vm`، حيث يفشل الفحص."
+          ],
+          "followUps": [
+            "كيف تُظهر الإخفاقات المتوقعة لدالة في نوعها دون رمي استثناءات، مثلًا باتحاد نتائج؟",
+            "هل يستطيع `Promise<T>` أن يعلن نوع الرفض؟"
+          ]
+        },
+        "ru": {
+          "title": "Обработка переменной catch с типом unknown в строгом режиме",
+          "prompt": "После включения `strict` в `tsconfig.json` этот обработчик перестаёт компилироваться: `'err' is of type 'unknown'`. Коллега предлагает `catch (err: any)`. Объясните, почему TypeScript так типизирует переменную catch и как вместо этого безопасно обработать ошибку.",
+          "hints": [
+            "Какие значения на самом деле может выбросить код на JavaScript?",
+            "Какие проверки сужают `unknown` до чего-то со свойством `message`?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript может выбросить что угодно: строки, обычные объекты, `undefined`. При `strict` опция `useUnknownInCatchVariables` (TypeScript 4.4+) задаёт переменным catch тип `unknown`, и компилятор перестаёт предполагать `Error`.",
+            "Сужайте тип перед использованием. `err instanceof Error` даёт доступ к `message`; для ошибок HTTP-клиента используйте type guard из самой библиотеки или проверяйте форму через `in` и `typeof`.",
+            "Соберите преобразование в одном хелпере, например `toError(value: unknown): Error`, сохраняя исходное значение в `cause` (ES2022).",
+            "`catch (err: any)` заглушает компилятор, но падение остаётся: у сетевой ошибки нет `response`, и `err.response.status` бросает исключение прямо в блоке catch. Сопоставляйте известные статусы с понятными пользователю текстами вместо сырых сообщений сервера."
+          ],
+          "pitfalls": [
+            "Писать `catch (err: any)` или приведение типа, лишь бы ошибка исчезла.",
+            "Считать, что любой отказ будет `Error` со свойством `response`.",
+            "Полагаться на `instanceof Error` для ошибок из другого realm, например iframe или контекста `vm`, где проверка не срабатывает."
+          ],
+          "followUps": [
+            "Как сделать ожидаемые сбои функции видимыми в её типе без исключений, например через объединение результатов?",
+            "Может ли `Promise<T>` объявить тип своего отказа?"
+          ]
+        },
+        "zh": {
+          "title": "在严格模式下处理类型为 unknown 的 catch 变量",
+          "prompt": "团队在 `tsconfig.json` 中开启 `strict` 后，这个处理函数编译失败：`'err' is of type 'unknown'`。一位同事建议写成 `catch (err: any)`。请解释 TypeScript 为什么这样为 catch 变量定型，以及你会如何安全地处理这个错误。",
+          "hints": [
+            "JavaScript 代码实际上可以抛出哪些值？",
+            "哪些检查能把 `unknown` 收窄为带有 `message` 的类型？"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript 可以抛出任何值：字符串、普通对象、`undefined`。在 `strict` 下，`useUnknownInCatchVariables`（TypeScript 4.4+）把 catch 变量定为 `unknown`，编译器不再假定它是 `Error`。",
+            "使用前先收窄。`err instanceof Error` 之后可以访问 `message`；HTTP 客户端的错误用库自带的类型守卫，或者用 `in` 和 `typeof` 检查结构。",
+            "把转换逻辑集中到一个辅助函数里，例如 `toError(value: unknown): Error`，并把原始值保存在 `cause`（ES2022）中。",
+            "`catch (err: any)` 让编译器闭嘴，但崩溃依旧：网络故障没有 `response`，于是 `err.response.status` 在 catch 块内部再次抛错。应把已知状态码映射成面向用户的提示，而不是直接展示服务器的原始消息。"
+          ],
+          "pitfalls": [
+            "为了让报错消失而写 `catch (err: any)` 或类型断言。",
+            "假设每个拒绝都是带 `response` 属性的 `Error`。",
+            "对来自其他 realm（如 iframe 或 `vm` 上下文）的错误使用 `instanceof Error`，此时检查会失败。"
+          ],
+          "followUps": [
+            "如何在不抛异常的情况下让函数的预期失败体现在类型中，例如使用结果联合类型？",
+            "`Promise<T>` 能声明它的拒绝类型吗？"
+          ]
+        },
+        "ja": {
+          "title": "strict モードで unknown 型になる catch 変数を扱う",
+          "prompt": "チームが `tsconfig.json` で `strict` を有効にしたところ、このハンドラーが `'err' is of type 'unknown'` でコンパイルできなくなりました。同僚は `catch (err: any)` にしようと提案しています。TypeScript が catch 変数をこう型付けする理由と、代わりにエラーを安全に扱う方法を説明してください。",
+          "hints": [
+            "JavaScript のコードは実際にどんな値を throw できますか。",
+            "`unknown` を `message` を持つ型に絞り込めるのはどんなチェックですか。"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript は文字列、プレーンなオブジェクト、`undefined` など何でも throw できます。`strict` では `useUnknownInCatchVariables`（TypeScript 4.4 以降）により catch 変数が `unknown` になり、コンパイラは `Error` だと決めつけなくなります。",
+            "使う前に絞り込みます。`err instanceof Error` の後なら `message` を使えます。HTTP クライアントのエラーにはライブラリ自身の型ガードを使うか、`in` と `typeof` で形を確かめます。",
+            "変換は `toError(value: unknown): Error` のような 1 つのヘルパーにまとめ、元の値は `cause`（ES2022）に残します。",
+            "`catch (err: any)` はコンパイラを黙らせるだけで、クラッシュは残ります。ネットワーク障害には `response` がないため、`err.response.status` が catch ブロックの中で例外を投げます。サーバーの生のメッセージを見せず、既知のステータスをユーザー向けの文言に対応付けます。"
+          ],
+          "pitfalls": [
+            "エラーを消すためだけに `catch (err: any)` や型アサーションを書く。",
+            "すべての reject が `response` プロパティを持つ `Error` だと思い込む。",
+            "iframe や `vm` コンテキストなど別の realm で作られたエラーに `instanceof Error` を使い、判定が失敗する。"
+          ],
+          "followUps": [
+            "例外を投げずに、関数の想定される失敗を型に表すにはどうしますか。たとえば結果のユニオン型を使う方法です。",
+            "`Promise<T>` は reject の型を宣言できますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-exhaustive-discriminated-union",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "typescript",
+        "code": "type Payment =\n  | { kind: \"card\"; brand: string; last4: string }\n  | { kind: \"bank\"; iban: string }\n  | { kind: \"wallet\"; provider: \"apple\" | \"google\" };\n\nfunction describe(p: Payment): string {\n  switch (p.kind) {\n    case \"card\":\n      return `${p.brand} ending ${p.last4}`;\n    case \"bank\":\n      return `Bank account ${p.iban.slice(-4)}`;\n  }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Make every switch fail to compile when a new union member appears",
+          "prompt": "A product manager has just added the `wallet` payment type. Explain how TypeScript narrows `p` in each `case`, what the compiler reports for this function, and how you would make sure the next new payment kind causes a compile error at every switch that forgets it.",
+          "hints": [
+            "What makes `kind` a discriminant rather than an ordinary property?",
+            "After every known case is handled, what type is left for `p`?"
+          ],
+          "goodAnswerOutline": [
+            "`kind` is a literal property present in every member, so it discriminates: inside `case \"card\"`, `p` is narrowed to the card member and `p.last4` is allowed only there.",
+            "With `strictNullChecks`, this function fails because the `wallet` path falls off the end and `string` doesn't include `undefined` (TS2366). That catches functions with a return type, but not switches that return `void` or whose result is unused.",
+            "Add an exhaustiveness check in `default`: `const unreachable: never = p;`, or call `assertNever(p: never): never`, which throws. A new member makes `p` something other than `never` there, so compilation fails.",
+            "The throwing helper also protects at runtime against data from outside the type system, such as an older API returning an unknown kind. Alternatives: a lookup typed `Record<Payment[\"kind\"], ...>`, or the typescript-eslint `switch-exhaustiveness-check` rule."
+          ],
+          "pitfalls": [
+            "Adding `default: return \"Unknown\"`, which silences the compiler for every future kind.",
+            "Typing the discriminant as a plain `string`, which disables narrowing.",
+            "Casting `p as any` in a branch to reach a field, which hides a modeling mistake."
+          ],
+          "followUps": [
+            "How would you model a payment lifecycle (pending, authorized, captured, refunded) so invalid transitions don't compile?",
+            "How do you check that JSON from an API actually matches this union?"
+          ]
+        },
+        "es": {
+          "title": "Haz que cada switch deje de compilar cuando aparece un nuevo miembro de la unión",
+          "prompt": "Un product manager acaba de añadir el tipo de pago `wallet`. Explica cómo estrecha TypeScript `p` en cada `case`, qué informa el compilador sobre esta función y cómo te asegurarías de que el próximo tipo de pago provoque un error de compilación en cada switch que lo olvide.",
+          "hints": [
+            "¿Qué convierte a `kind` en discriminante en lugar de una propiedad cualquiera?",
+            "Una vez tratados todos los casos conocidos, ¿qué tipo le queda a `p`?"
+          ],
+          "goodAnswerOutline": [
+            "`kind` es una propiedad literal presente en todos los miembros, así que discrimina: dentro de `case \"card\"`, `p` se estrecha al miembro de tarjeta y `p.last4` solo se permite ahí.",
+            "Con `strictNullChecks`, esta función falla porque la ruta de `wallet` llega al final sin devolver y `string` no incluye `undefined` (TS2366). Eso detecta funciones con tipo de retorno, pero no switches que devuelven `void` o cuyo resultado no se usa.",
+            "Añade una comprobación de exhaustividad en `default`: `const unreachable: never = p;`, o llama a `assertNever(p: never): never`, que lanza. Un miembro nuevo hace que `p` deje de ser `never` ahí y la compilación falla.",
+            "El helper que lanza también protege en tiempo de ejecución frente a datos ajenos al sistema de tipos, como una API antigua que devuelve un tipo desconocido. Alternativas: un objeto de búsqueda tipado `Record<Payment[\"kind\"], ...>` o la regla `switch-exhaustiveness-check` de typescript-eslint."
+          ],
+          "pitfalls": [
+            "Añadir `default: return \"Unknown\"`, que silencia al compilador para todos los tipos futuros.",
+            "Tipar el discriminante como `string` genérico, lo que desactiva el estrechamiento.",
+            "Hacer `p as any` en una rama para llegar a un campo, lo que oculta un error de modelado."
+          ],
+          "followUps": [
+            "¿Cómo modelarías el ciclo de vida de un pago (pendiente, autorizado, capturado, reembolsado) para que las transiciones inválidas no compilen?",
+            "¿Cómo compruebas que el JSON de una API coincide de verdad con esta unión?"
+          ]
+        },
+        "fr": {
+          "title": "Faire échouer la compilation de chaque switch quand un membre est ajouté à l'union",
+          "prompt": "Un product manager vient d'ajouter le type de paiement `wallet`. Expliquez comment TypeScript affine `p` dans chaque `case`, ce que le compilateur signale pour cette fonction, et comment garantir que le prochain type de paiement provoque une erreur de compilation dans chaque switch qui l'oublie.",
+          "hints": [
+            "Qu'est-ce qui fait de `kind` un discriminant plutôt qu'une propriété ordinaire ?",
+            "Une fois tous les cas connus traités, quel type reste-t-il pour `p` ?"
+          ],
+          "goodAnswerOutline": [
+            "`kind` est une propriété littérale présente dans chaque membre, elle sert donc de discriminant : dans `case \"card\"`, `p` est affiné en membre carte et `p.last4` n'est permis qu'à cet endroit.",
+            "Avec `strictNullChecks`, la fonction échoue : le chemin `wallet` atteint la fin sans retour et `string` n'inclut pas `undefined` (TS2366). Cela couvre les fonctions avec type de retour, pas les switch qui renvoient `void` ou dont le résultat est ignoré.",
+            "Ajoutez un contrôle d'exhaustivité dans `default` : `const unreachable: never = p;`, ou appelez `assertNever(p: never): never`, qui lève une exception. Un nouveau membre fait que `p` n'y est plus `never`, et la compilation échoue.",
+            "Le helper qui lève protège aussi à l'exécution contre des données venues d'ailleurs, comme une ancienne API qui renvoie un type inconnu. Autres options : une table typée `Record<Payment[\"kind\"], ...>` ou la règle `switch-exhaustiveness-check` de typescript-eslint."
+          ],
+          "pitfalls": [
+            "Ajouter `default: return \"Unknown\"`, qui fait taire le compilateur pour tous les types à venir.",
+            "Typer le discriminant en `string` générique, ce qui désactive l'affinage.",
+            "Écrire `p as any` dans une branche pour atteindre un champ, ce qui masque une erreur de modélisation."
+          ],
+          "followUps": [
+            "Comment modéliseriez-vous le cycle de vie d'un paiement (en attente, autorisé, capturé, remboursé) pour que les transitions invalides ne compilent pas ?",
+            "Comment vérifier que le JSON d'une API correspond vraiment à cette union ?"
+          ]
+        },
+        "de": {
+          "title": "Jeden switch beim Hinzufügen eines Union-Mitglieds zum Compilerfehler machen",
+          "prompt": "Ein Product Manager hat gerade die Zahlungsart `wallet` ergänzt. Erklären Sie, wie TypeScript `p` in jedem `case` verengt, was der Compiler für diese Funktion meldet und wie Sie sicherstellen, dass die nächste neue Zahlungsart in jedem switch, der sie vergisst, einen Compilerfehler auslöst.",
+          "hints": [
+            "Was macht `kind` zu einer Diskriminante statt zu einer gewöhnlichen Eigenschaft?",
+            "Welcher Typ bleibt für `p` übrig, wenn alle bekannten Fälle behandelt sind?"
+          ],
+          "goodAnswerOutline": [
+            "`kind` ist eine Literal-Eigenschaft in jedem Mitglied und dient deshalb als Diskriminante: In `case \"card\"` wird `p` auf das Kartenmitglied verengt, und nur dort ist `p.last4` erlaubt.",
+            "Mit `strictNullChecks` scheitert die Funktion, weil der `wallet`-Pfad ohne Rückgabe endet und `string` kein `undefined` enthält (TS2366). Das erfasst Funktionen mit Rückgabetyp, aber keine switch-Blöcke, die `void` liefern oder deren Ergebnis ungenutzt bleibt.",
+            "Ergänzen Sie in `default` eine Vollständigkeitsprüfung: `const unreachable: never = p;` oder einen Aufruf von `assertNever(p: never): never`, der wirft. Ein neues Mitglied macht `p` dort zu etwas anderem als `never`, und die Kompilierung schlägt fehl.",
+            "Der werfende Helper schützt auch zur Laufzeit vor Daten außerhalb des Typsystems, etwa wenn eine ältere API eine unbekannte Art liefert. Alternativen: eine Lookup-Tabelle vom Typ `Record<Payment[\"kind\"], ...>` oder die typescript-eslint-Regel `switch-exhaustiveness-check`."
+          ],
+          "pitfalls": [
+            "`default: return \"Unknown\"` ergänzen. Das bringt den Compiler für alle künftigen Arten zum Schweigen.",
+            "Die Diskriminante als allgemeinen `string` typisieren, wodurch die Verengung entfällt.",
+            "In einem Zweig `p as any` schreiben, um an ein Feld zu kommen. Das verdeckt einen Modellierungsfehler."
+          ],
+          "followUps": [
+            "Wie würden Sie den Lebenszyklus einer Zahlung (ausstehend, autorisiert, eingezogen, erstattet) so modellieren, dass ungültige Übergänge nicht kompilieren?",
+            "Wie prüfen Sie, dass JSON aus einer API wirklich zu dieser Union passt?"
+          ]
+        },
+        "ar": {
+          "title": "اجعل كل switch يفشل في الترجمة عند إضافة عضو جديد إلى الاتحاد",
+          "prompt": "أضاف مدير منتج للتو نوع الدفع `wallet`. اشرح كيف يضيّق TypeScript نوع `p` في كل `case`، وما الذي يبلّغ عنه المترجم في هذه الدالة، وكيف تضمن أن يتسبب نوع الدفع الجديد التالي في خطأ ترجمة عند كل switch ينساه.",
+          "hints": [
+            "ما الذي يجعل `kind` خاصية مميِّزة لا خاصية عادية؟",
+            "بعد معالجة كل الحالات المعروفة، ما النوع المتبقي لـ `p`؟"
+          ],
+          "goodAnswerOutline": [
+            "`kind` خاصية حرفية موجودة في كل الأعضاء، لذا فهي مميِّزة: داخل `case \"card\"` يضيق `p` إلى عضو البطاقة، ولا يُسمح بـ `p.last4` إلا هناك.",
+            "مع `strictNullChecks` تفشل الدالة لأن مسار `wallet` يصل إلى النهاية دون إرجاع، و`string` لا يشمل `undefined` (TS2366). هذا يكشف الدوال ذات نوع الإرجاع، لكنه لا يكشف switch يُرجع `void` أو لا تُستخدم نتيجته.",
+            "أضف فحص الشمول في `default`: `const unreachable: never = p;` أو استدعِ `assertNever(p: never): never` التي ترمي خطأ. العضو الجديد يجعل `p` هناك شيئًا غير `never` فتفشل الترجمة.",
+            "الدالة التي ترمي تحمي أيضًا وقت التشغيل من بيانات تأتي من خارج نظام الأنواع، كواجهة برمجية قديمة تُرجع نوعًا غير معروف. البدائل: كائن بحث من النوع `Record<Payment[\"kind\"], ...>` أو قاعدة `switch-exhaustiveness-check` في typescript-eslint."
+          ],
+          "pitfalls": [
+            "إضافة `default: return \"Unknown\"` مما يُسكت المترجم عن كل الأنواع المستقبلية.",
+            "جعل نوع الخاصية المميِّزة `string` عامًا، مما يعطّل التضييق.",
+            "كتابة `p as any` في فرع للوصول إلى حقل، مما يخفي خطأً في النمذجة."
+          ],
+          "followUps": [
+            "كيف تنمذج دورة حياة الدفع (معلّق، مُصرَّح، مُحصَّل، مُسترَد) بحيث لا تُترجم الانتقالات غير الصالحة؟",
+            "كيف تتحقق من أن JSON القادم من واجهة برمجية يطابق هذا الاتحاد فعلًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Каждый switch должен перестать компилироваться при новом члене объединения",
+          "prompt": "Продакт-менеджер только что добавил тип оплаты `wallet`. Объясните, как TypeScript сужает `p` в каждом `case`, что компилятор сообщает об этой функции и как добиться, чтобы следующий новый тип оплаты вызывал ошибку компиляции в каждом switch, где его забыли.",
+          "hints": [
+            "Что делает `kind` дискриминантом, а не обычным свойством?",
+            "Какой тип остаётся у `p` после обработки всех известных случаев?"
+          ],
+          "goodAnswerOutline": [
+            "`kind` является литеральным свойством, которое есть во всех членах, поэтому оно различает варианты: внутри `case \"card\"` тип `p` сужается до карты, и `p.last4` доступен только там.",
+            "При `strictNullChecks` функция не компилируется: ветка `wallet` доходит до конца без возврата, а `string` не включает `undefined` (TS2366). Это ловит функции с типом возврата, но не switch, который возвращает `void` или результат которого не используется.",
+            "Добавьте проверку полноты в `default`: `const unreachable: never = p;` или вызов `assertNever(p: never): never`, который бросает исключение. Новый член объединения делает `p` там не `never`, и компиляция падает.",
+            "Бросающий хелпер защищает и во время выполнения от данных извне системы типов, например от старого API, вернувшего неизвестный тип. Альтернативы: таблица соответствий с типом `Record<Payment[\"kind\"], ...>` или правило typescript-eslint `switch-exhaustiveness-check`."
+          ],
+          "pitfalls": [
+            "Добавить `default: return \"Unknown\"`, что заглушает компилятор для всех будущих типов.",
+            "Объявить дискриминант обычным `string`, что отключает сужение.",
+            "Писать `p as any` в ветке, чтобы добраться до поля, и тем самым скрывать ошибку моделирования."
+          ],
+          "followUps": [
+            "Как смоделировать жизненный цикл платежа (ожидает, авторизован, списан, возвращён), чтобы недопустимые переходы не компилировались?",
+            "Как проверить, что JSON из API действительно соответствует этому объединению?"
+          ]
+        },
+        "zh": {
+          "title": "新增联合成员时让每个 switch 都编译失败",
+          "prompt": "产品经理刚刚新增了 `wallet` 支付类型。请解释 TypeScript 如何在每个 `case` 中收窄 `p`、编译器会对这个函数报告什么，以及你会如何确保下一次新增支付类型时，每个遗漏它的 switch 都会编译报错。",
+          "hints": [
+            "是什么让 `kind` 成为判别属性，而不是普通属性？",
+            "处理完所有已知情况后，`p` 还剩下什么类型？"
+          ],
+          "goodAnswerOutline": [
+            "`kind` 是每个成员都有的字面量属性，因此可以用于判别：在 `case \"card\"` 中，`p` 被收窄为卡片成员，只有在这里才能访问 `p.last4`。",
+            "开启 `strictNullChecks` 时，这个函数会报错，因为 `wallet` 分支走到末尾没有返回值，而 `string` 不包含 `undefined`（TS2366）。这能发现有返回类型的函数，但发现不了返回 `void` 或结果未被使用的 switch。",
+            "在 `default` 中加入穷尽检查：`const unreachable: never = p;`，或者调用会抛错的 `assertNever(p: never): never`。新增成员后，`p` 在这里不再是 `never`，编译就会失败。",
+            "会抛错的辅助函数还能在运行时防御类型系统之外的数据，比如旧版 API 返回了未知类型。其他方案：类型为 `Record<Payment[\"kind\"], ...>` 的查找表，或 typescript-eslint 的 `switch-exhaustiveness-check` 规则。"
+          ],
+          "pitfalls": [
+            "加上 `default: return \"Unknown\"`，让编译器对之后所有新类型都保持沉默。",
+            "把判别属性声明为普通 `string`，导致无法收窄。",
+            "在分支里写 `p as any` 去访问某个字段，掩盖了建模错误。"
+          ],
+          "followUps": [
+            "你会如何为支付生命周期（待处理、已授权、已扣款、已退款）建模，让非法的状态转换无法通过编译？",
+            "如何检查 API 返回的 JSON 确实符合这个联合类型？"
+          ]
+        },
+        "ja": {
+          "title": "ユニオンに新しいメンバーが増えたら、すべての switch をコンパイルエラーにする",
+          "prompt": "プロダクトマネージャーが支払い種別 `wallet` を追加しました。TypeScript が各 `case` で `p` をどう絞り込むか、この関数についてコンパイラが何を報告するか、そして次に支払い種別が増えたとき、それを扱い忘れたすべての switch でコンパイルエラーにする方法を説明してください。",
+          "hints": [
+            "`kind` が普通のプロパティではなく判別子になるのはなぜですか。",
+            "既知のケースをすべて処理した後、`p` に残る型は何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "`kind` はすべてのメンバーにあるリテラル型のプロパティなので判別子になります。`case \"card\"` の中では `p` はカードのメンバーに絞り込まれ、`p.last4` はそこでだけ使えます。",
+            "`strictNullChecks` が有効だと、`wallet` の経路が return せずに末尾に達し、`string` は `undefined` を含まないため、この関数はエラーになります（TS2366）。ただし戻り値の型がある関数にしか効かず、`void` を返す switch や結果を使わない switch は見逃します。",
+            "`default` に網羅性チェックを入れます。`const unreachable: never = p;` と書くか、例外を投げる `assertNever(p: never): never` を呼びます。メンバーが増えるとそこで `p` が `never` でなくなり、コンパイルが失敗します。",
+            "例外を投げるヘルパーは、古い API が未知の種別を返すなど、型システムの外から来るデータに対する実行時の防御にもなります。代案は `Record<Payment[\"kind\"], ...>` 型の対応表や、typescript-eslint の `switch-exhaustiveness-check` ルールです。"
+          ],
+          "pitfalls": [
+            "`default: return \"Unknown\"` を足して、今後のすべての種別についてコンパイラを黙らせてしまう。",
+            "判別子を単なる `string` として型付けし、絞り込みが効かなくなる。",
+            "分岐の中で `p as any` を使ってフィールドにアクセスし、モデリングの誤りを隠す。"
+          ],
+          "followUps": [
+            "支払いのライフサイクル（保留、承認済み、売上確定、返金済み）を、不正な遷移がコンパイルできないようにモデリングするにはどうしますか。",
+            "API から来た JSON が本当にこのユニオンに一致するか、どう確かめますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-excess-property-check",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "typescript",
+        "code": "interface RetryOptions {\n  retries?: number;\n  backoffMs?: number;\n}\n\nfunction withRetry(task: () => Promise<void>, opts: RetryOptions) {\n  /* ... */\n}\n\nwithRetry(syncInvoices, { retries: 3, backofMs: 500 }); // error\n\nconst opts = { retries: 3, backofMs: 500 };\nwithRetry(syncInvoices, opts);                         // compiles"
+      },
+      "copies": {
+        "en": {
+          "title": "Why one misspelled option fails to compile and the other doesn't",
+          "prompt": "The first call is rejected because of the misspelled `backofMs`, but the second compiles and silently ignores the backoff. Both pass the same object shape. Explain the rule behind the difference and how you would protect configuration objects from typos like this.",
+          "hints": [
+            "Does TypeScript normally reject an object that has extra properties?",
+            "What is different about an object literal written directly at the call site?"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript typing is structural: a value fits a type if it has compatible properties. Extra properties are normally allowed.",
+            "Excess property checking is a separate rule for fresh object literals assigned straight to a typed target. Nothing else can see an inline literal, so an unknown property is almost certainly a typo.",
+            "Stored in `opts`, the literal loses that freshness. Its inferred type has `retries`, which overlaps with the all-optional (weak) type `RetryOptions`, so the second call compiles.",
+            "Check where the literal is written: annotate it (`const opts: RetryOptions = ...`) or use `satisfies RetryOptions`. Validate configuration that comes from files or the environment at runtime with a schema."
+          ],
+          "pitfalls": [
+            "Concluding that TypeScript checks exact object shapes everywhere.",
+            "Fixing the error with `as RetryOptions`. A type assertion skips the excess property check as well.",
+            "Adding an index signature such as `[key: string]: unknown` to the options type, which turns off the typo check entirely."
+          ],
+          "followUps": [
+            "How would you type options where exactly one of two properties must be set?",
+            "Why doesn't TypeScript offer exact object types?"
+          ]
+        },
+        "es": {
+          "title": "Por qué una opción mal escrita no compila y la otra sí",
+          "prompt": "La primera llamada se rechaza por el `backofMs` mal escrito, pero la segunda compila e ignora en silencio el tiempo de espera. Ambas pasan un objeto con la misma forma. Explica la regla que causa la diferencia y cómo protegerías los objetos de configuración frente a erratas así.",
+          "hints": [
+            "¿Rechaza TypeScript normalmente un objeto con propiedades de más?",
+            "¿Qué tiene de distinto un literal de objeto escrito directamente en la llamada?"
+          ],
+          "goodAnswerOutline": [
+            "El tipado de TypeScript es estructural: un valor encaja en un tipo si tiene propiedades compatibles. Las propiedades extra se permiten normalmente.",
+            "La comprobación de propiedades sobrantes es una regla aparte para literales de objeto recién creados que se asignan directamente a un destino tipado. Nadie más puede ver un literal en línea, así que una propiedad desconocida es casi seguro una errata.",
+            "Al guardarlo en `opts`, el literal pierde esa condición. Su tipo inferido tiene `retries`, que coincide con el tipo débil `RetryOptions` (todo opcional), así que la segunda llamada compila.",
+            "Comprueba donde se escribe el literal: anótalo (`const opts: RetryOptions = ...`) o usa `satisfies RetryOptions`. La configuración que llega de archivos o del entorno se valida en tiempo de ejecución con un esquema."
+          ],
+          "pitfalls": [
+            "Concluir que TypeScript comprueba formas exactas de objetos en todas partes.",
+            "Arreglar el error con `as RetryOptions`. Una aserción de tipo también se salta la comprobación de propiedades sobrantes.",
+            "Añadir una firma de índice como `[key: string]: unknown` al tipo de opciones, lo que desactiva del todo la detección de erratas."
+          ],
+          "followUps": [
+            "¿Cómo tiparías unas opciones en las que debe indicarse exactamente una de dos propiedades?",
+            "¿Por qué TypeScript no ofrece tipos de objeto exactos?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi une option mal orthographiée ne compile pas et l'autre si",
+          "prompt": "Le premier appel est refusé à cause de `backofMs` mal orthographié, mais le second compile et ignore silencieusement le délai. Les deux passent un objet de même forme. Expliquez la règle derrière cette différence et comment protéger les objets de configuration contre ce genre de faute de frappe.",
+          "hints": [
+            "TypeScript rejette-t-il normalement un objet qui a des propriétés en trop ?",
+            "Qu'a de particulier un littéral d'objet écrit directement à l'appel ?"
+          ],
+          "goodAnswerOutline": [
+            "Le typage de TypeScript est structurel : une valeur convient à un type si elle a des propriétés compatibles. Les propriétés supplémentaires sont normalement acceptées.",
+            "La vérification des propriétés en excès est une règle à part pour les littéraux d'objet « frais » affectés directement à une cible typée. Personne d'autre ne voit un littéral écrit en ligne, donc une propriété inconnue est presque sûrement une faute de frappe.",
+            "Une fois stocké dans `opts`, le littéral perd ce statut. Son type inféré contient `retries`, qui recoupe le type faible `RetryOptions` (entièrement optionnel) : le second appel compile.",
+            "Vérifiez là où le littéral est écrit : annotez-le (`const opts: RetryOptions = ...`) ou utilisez `satisfies RetryOptions`. Validez à l'exécution, avec un schéma, la configuration issue de fichiers ou de l'environnement."
+          ],
+          "pitfalls": [
+            "En conclure que TypeScript vérifie partout la forme exacte des objets.",
+            "Corriger l'erreur avec `as RetryOptions`. Une assertion de type saute aussi la vérification des propriétés en excès.",
+            "Ajouter une signature d'index comme `[key: string]: unknown` au type d'options, ce qui supprime toute détection de faute de frappe."
+          ],
+          "followUps": [
+            "Comment typer des options où exactement une propriété sur deux doit être fournie ?",
+            "Pourquoi TypeScript ne propose-t-il pas de types d'objet exacts ?"
+          ]
+        },
+        "de": {
+          "title": "Warum eine vertippte Option nicht kompiliert und die andere schon",
+          "prompt": "Der erste Aufruf wird wegen des vertippten `backofMs` abgelehnt, der zweite kompiliert und ignoriert den Backoff stillschweigend. Beide übergeben ein Objekt derselben Form. Erklären Sie die Regel hinter dem Unterschied und wie Sie Konfigurationsobjekte vor solchen Tippfehlern schützen.",
+          "hints": [
+            "Lehnt TypeScript normalerweise ein Objekt mit zusätzlichen Eigenschaften ab?",
+            "Was ist anders an einem Objektliteral, das direkt beim Aufruf steht?"
+          ],
+          "goodAnswerOutline": [
+            "Die Typisierung in TypeScript ist strukturell: Ein Wert passt zu einem Typ, wenn er kompatible Eigenschaften hat. Zusätzliche Eigenschaften sind normalerweise erlaubt.",
+            "Die Prüfung auf überzählige Eigenschaften ist eine eigene Regel für frische Objektliterale, die direkt einem typisierten Ziel zugewiesen werden. Ein Inline-Literal sieht sonst niemand, eine unbekannte Eigenschaft ist also fast sicher ein Tippfehler.",
+            "In `opts` gespeichert, verliert das Literal diese Frische. Sein abgeleiteter Typ enthält `retries` und überschneidet sich damit mit dem schwachen, komplett optionalen Typ `RetryOptions`. Deshalb kompiliert der zweite Aufruf.",
+            "Prüfen Sie dort, wo das Literal steht: annotieren (`const opts: RetryOptions = ...`) oder `satisfies RetryOptions` verwenden. Konfiguration aus Dateien oder der Umgebung validieren Sie zur Laufzeit mit einem Schema."
+          ],
+          "pitfalls": [
+            "Daraus schließen, TypeScript prüfe überall exakte Objektformen.",
+            "Den Fehler mit `as RetryOptions` beheben. Eine Typzusicherung überspringt auch die Prüfung auf überzählige Eigenschaften.",
+            "Dem Optionstyp eine Indexsignatur wie `[key: string]: unknown` geben. Damit ist die Tippfehlerprüfung komplett abgeschaltet."
+          ],
+          "followUps": [
+            "Wie würden Sie Optionen typisieren, bei denen genau eine von zwei Eigenschaften gesetzt sein muss?",
+            "Warum bietet TypeScript keine exakten Objekttypen?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يفشل خيار مكتوب خطأً في الترجمة بينما يمر الآخر",
+          "prompt": "يُرفض الاستدعاء الأول بسبب الخطأ الإملائي في `backofMs`، لكن الثاني يُترجم ويتجاهل مهلة الانتظار بصمت. كلاهما يمرر كائنًا بالشكل نفسه. اشرح القاعدة وراء هذا الفرق، وكيف تحمي كائنات الإعداد من أخطاء كهذه.",
+          "hints": [
+            "هل يرفض TypeScript عادةً كائنًا يحمل خصائص زائدة؟",
+            "ما المختلف في كائن حرفي مكتوب مباشرةً عند الاستدعاء؟"
+          ],
+          "goodAnswerOutline": [
+            "الأنواع في TypeScript بنيوية: تتوافق القيمة مع النوع إذا كانت خصائصها متوافقة. والخصائص الإضافية مسموحة عادةً.",
+            "فحص الخصائص الزائدة قاعدة منفصلة تخص الكائنات الحرفية الجديدة المُسندة مباشرةً إلى هدف ذي نوع. لا شيء آخر يرى الكائن الحرفي المكتوب في مكانه، لذا فالخاصية غير المعروفة غالبًا خطأ إملائي.",
+            "عند تخزينه في `opts` يفقد الكائن الحرفي هذه الصفة. نوعه المستنتج يحتوي `retries` التي تتقاطع مع النوع الضعيف `RetryOptions` (كل خصائصه اختيارية)، لذا يُترجم الاستدعاء الثاني.",
+            "افحص حيث يُكتب الكائن: أضف نوعًا صريحًا (`const opts: RetryOptions = ...`) أو استخدم `satisfies RetryOptions`. وتحقق وقت التشغيل بمخطط (schema) من الإعدادات القادمة من الملفات أو متغيرات البيئة."
+          ],
+          "pitfalls": [
+            "الاستنتاج بأن TypeScript يفحص الشكل الدقيق للكائنات في كل مكان.",
+            "إصلاح الخطأ بـ `as RetryOptions`. تأكيد النوع يتخطى فحص الخصائص الزائدة أيضًا.",
+            "إضافة توقيع فهرسة مثل `[key: string]: unknown` إلى نوع الخيارات، مما يُلغي فحص الأخطاء الإملائية كليًا."
+          ],
+          "followUps": [
+            "كيف تكتب نوع خيارات يجب أن تُضبط فيه خاصية واحدة فقط من اثنتين؟",
+            "لماذا لا يوفر TypeScript أنواع كائنات دقيقة (exact types)؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему одна опечатка в опции не компилируется, а другая проходит",
+          "prompt": "Первый вызов отклоняется из-за опечатки `backofMs`, а второй компилируется и молча игнорирует задержку. Оба передают объект одной и той же формы. Объясните правило, из-за которого возникает разница, и как защитить объекты конфигурации от таких опечаток.",
+          "hints": [
+            "Отклоняет ли TypeScript обычно объект с лишними свойствами?",
+            "Чем отличается объектный литерал, написанный прямо в месте вызова?"
+          ],
+          "goodAnswerOutline": [
+            "Типизация в TypeScript структурная: значение подходит под тип, если у него совместимые свойства. Лишние свойства обычно разрешены.",
+            "Проверка лишних свойств представляет собой отдельное правило для «свежих» объектных литералов, присваиваемых сразу типизированной цели. Встроенный литерал больше никто не видит, так что неизвестное свойство почти наверняка опечатка.",
+            "После сохранения в `opts` литерал теряет эту «свежесть». Его выведенный тип содержит `retries`, что пересекается со слабым (полностью необязательным) типом `RetryOptions`, поэтому второй вызов компилируется.",
+            "Проверяйте там, где написан литерал: аннотируйте его (`const opts: RetryOptions = ...`) или используйте `satisfies RetryOptions`. Конфигурацию из файлов или окружения проверяйте во время выполнения по схеме."
+          ],
+          "pitfalls": [
+            "Делать вывод, что TypeScript везде проверяет точную форму объектов.",
+            "Исправлять ошибку через `as RetryOptions`. Утверждение типа тоже пропускает проверку лишних свойств.",
+            "Добавлять в тип опций индексную сигнатуру вроде `[key: string]: unknown`, что полностью отключает поиск опечаток."
+          ],
+          "followUps": [
+            "Как типизировать опции, где должно быть задано ровно одно из двух свойств?",
+            "Почему в TypeScript нет точных (exact) объектных типов?"
+          ]
+        },
+        "zh": {
+          "title": "为什么一个拼错的选项无法编译，另一个却可以",
+          "prompt": "第一个调用因为拼错的 `backofMs` 被拒绝，第二个却能编译，并悄悄忽略了退避设置。两次传入的对象结构相同。请解释造成差异的规则，以及你会如何防止配置对象出现这类拼写错误。",
+          "hints": [
+            "TypeScript 通常会拒绝带有多余属性的对象吗？",
+            "直接写在调用处的对象字面量有什么不同？"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript 的类型是结构化的：只要属性兼容，值就符合类型。多余的属性通常是允许的。",
+            "多余属性检查是一条单独的规则，只针对直接赋给有类型目标的“新鲜”对象字面量。内联字面量不会被其他地方看到，所以未知属性几乎一定是拼写错误。",
+            "存进 `opts` 之后，字面量就不再“新鲜”。它的推断类型含有 `retries`，与全部可选的弱类型 `RetryOptions` 有重叠，所以第二个调用能通过编译。",
+            "在写字面量的地方做检查：加类型注解（`const opts: RetryOptions = ...`）或使用 `satisfies RetryOptions`。来自文件或环境变量的配置，在运行时用 schema 校验。"
+          ],
+          "pitfalls": [
+            "由此认为 TypeScript 在所有地方都检查对象的精确结构。",
+            "用 `as RetryOptions` 消除错误。类型断言同样会跳过多余属性检查。",
+            "给选项类型加上 `[key: string]: unknown` 这样的索引签名，彻底关闭了拼写检查。"
+          ],
+          "followUps": [
+            "如何为“两个属性中必须且只能设置一个”的选项定义类型？",
+            "为什么 TypeScript 不提供精确对象类型？"
+          ]
+        },
+        "ja": {
+          "title": "綴りを間違えたオプションが片方だけコンパイルエラーになる理由",
+          "prompt": "1 つ目の呼び出しは綴り違いの `backofMs` のせいで拒否されますが、2 つ目はコンパイルが通り、バックオフ設定は黙って無視されます。どちらも同じ形のオブジェクトを渡しています。この違いを生む規則と、設定オブジェクトをこうした打ち間違いから守る方法を説明してください。",
+          "hints": [
+            "TypeScript は通常、余分なプロパティを持つオブジェクトを拒否しますか。",
+            "呼び出し箇所に直接書いたオブジェクトリテラルは何が違うのでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript の型付けは構造的です。互換性のあるプロパティを持っていれば、その値は型に合います。余分なプロパティは通常許されます。",
+            "余剰プロパティチェックは、型の付いた代入先に直接渡される新しいオブジェクトリテラルだけに適用される別の規則です。その場に書いたリテラルは他から参照されないので、未知のプロパティはほぼ確実に打ち間違いです。",
+            "`opts` に入れた時点で、リテラルはこの扱いを失います。推論された型には `retries` があり、すべて省略可能な弱い型 `RetryOptions` と重なるため、2 つ目の呼び出しはコンパイルが通ります。",
+            "リテラルを書く場所でチェックします。型注釈を付ける（`const opts: RetryOptions = ...`）か、`satisfies RetryOptions` を使います。ファイルや環境変数から来る設定は、実行時にスキーマで検証します。"
+          ],
+          "pitfalls": [
+            "TypeScript はどこでもオブジェクトの形を厳密にチェックすると結論づける。",
+            "`as RetryOptions` でエラーを消す。型アサーションは余剰プロパティチェックも飛ばします。",
+            "オプションの型に `[key: string]: unknown` のようなインデックスシグネチャを足し、打ち間違いの検出を完全に無効にする。"
+          ],
+          "followUps": [
+            "2 つのプロパティのうち、ちょうど 1 つだけを指定させるオプションはどう型付けしますか。",
+            "TypeScript に厳密なオブジェクト型（exact types）がないのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-typed-groupby-keys",
+      "kind": "language",
+      "topicId": "arrays",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "typescript",
+        "code": "interface Order {\n  id: string;\n  status: \"open\" | \"paid\" | \"refunded\";\n  total: number;\n  tags: string[];\n}\n\ndeclare const orders: Order[];\n\nconst byStatus = groupBy(orders, \"status\");\n// byStatus.paid should be Order[] | undefined\n\ngroupBy(orders, \"tags\");   // should not compile\ngroupBy(orders, \"colour\"); // should not compile"
+      },
+      "copies": {
+        "en": {
+          "title": "Type a groupBy helper that only accepts keys with key-like values",
+          "prompt": "Write the signature and a short implementation of `groupBy`, which takes an array of objects and a property name and returns an object mapping each value of that property to the items that have it. A misspelled property must not compile, and neither may a property whose values can't be object keys.",
+          "hints": [
+            "Start with `K extends keyof T` and see what goes wrong with `tags`.",
+            "A mapped type can keep only the keys whose value type matches a condition.",
+            "The compiler may not connect your key filter to `T[K]` in the return type. How can you restate it there?"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` rejects misspelled names and lets the return type refer to `T[K]`, the type of the chosen property.",
+            "`keyof T` alone still accepts `\"tags\"`. Filter the keys with a mapped type: `type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]`, and constrain `K extends KeysMatching<T, PropertyKey>`.",
+            "TypeScript doesn't carry that filter through to `T[K]`, so restate it in the result: `Partial<Record<Extract<T[K], PropertyKey>, T[]>>`. `Partial` is honest, because some statuses may have no orders.",
+            "The implementation is one O(n) pass: read `item[key]`, then `(result[value] ??= []).push(item)`. ES2024 also ships `Object.groupBy`, which takes a callback, and `Map.groupBy`, which keeps non-string keys."
+          ],
+          "pitfalls": [
+            "Typing the key parameter as `string`, which loses both the typo check and the value type.",
+            "Returning `Record<T[K], T[]>` without `Partial`, which claims every group exists and hides `undefined` at call sites.",
+            "Starting with `{}` as the accumulator and casting the result with `as` without checking the cast holds."
+          ],
+          "followUps": [
+            "How would you accept a key function instead of a property name, and type it?",
+            "How does `noUncheckedIndexedAccess` change the call sites?"
+          ]
+        },
+        "es": {
+          "title": "Tipar un helper groupBy que solo acepte claves con valores válidos como clave",
+          "prompt": "Escribe la firma y una implementación breve de `groupBy`, que recibe un array de objetos y el nombre de una propiedad y devuelve un objeto que asigna a cada valor de esa propiedad los elementos que lo tienen. Una propiedad mal escrita no debe compilar, ni tampoco una cuyos valores no puedan ser claves de objeto.",
+          "hints": [
+            "Empieza con `K extends keyof T` y mira qué falla con `tags`.",
+            "Un tipo mapeado puede quedarse solo con las claves cuyo tipo de valor cumple una condición.",
+            "Puede que el compilador no relacione tu filtro de claves con `T[K]` en el tipo de retorno. ¿Cómo puedes repetirlo ahí?"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` rechaza nombres mal escritos y permite que el tipo de retorno use `T[K]`, el tipo de la propiedad elegida.",
+            "`keyof T` por sí solo sigue aceptando `\"tags\"`. Filtra las claves con un tipo mapeado: `type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]`, y restringe `K extends KeysMatching<T, PropertyKey>`.",
+            "TypeScript no traslada ese filtro a `T[K]`, así que repítelo en el resultado: `Partial<Record<Extract<T[K], PropertyKey>, T[]>>`. `Partial` es honesto, porque puede haber estados sin pedidos.",
+            "La implementación es una sola pasada O(n): lee `item[key]` y haz `(result[value] ??= []).push(item)`. ES2024 incluye además `Object.groupBy`, que recibe un callback, y `Map.groupBy`, que admite claves que no son strings."
+          ],
+          "pitfalls": [
+            "Tipar el parámetro de clave como `string`, con lo que se pierden la detección de erratas y el tipo del valor.",
+            "Devolver `Record<T[K], T[]>` sin `Partial`, que afirma que todos los grupos existen y oculta `undefined` en las llamadas.",
+            "Empezar con `{}` como acumulador y hacer un cast con `as` del resultado sin comprobar que es cierto."
+          ],
+          "followUps": [
+            "¿Cómo aceptarías una función de clave en lugar del nombre de una propiedad, y cómo la tiparías?",
+            "¿Cómo cambia `noUncheckedIndexedAccess` el código que llama a la función?"
+          ]
+        },
+        "fr": {
+          "title": "Typer un helper groupBy qui n'accepte que des clés aux valeurs utilisables comme clé",
+          "prompt": "Écrivez la signature et une courte implémentation de `groupBy`, qui prend un tableau d'objets et un nom de propriété et renvoie un objet associant chaque valeur de cette propriété aux éléments qui l'ont. Une propriété mal orthographiée ne doit pas compiler, pas plus qu'une propriété dont les valeurs ne peuvent pas servir de clé d'objet.",
+          "hints": [
+            "Commencez par `K extends keyof T` et regardez ce qui coince avec `tags`.",
+            "Un type mappé peut ne garder que les clés dont le type de valeur remplit une condition.",
+            "Le compilateur peut ne pas relier votre filtre de clés à `T[K]` dans le type de retour. Comment le reformuler à cet endroit ?"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` refuse les noms mal orthographiés et permet au type de retour d'utiliser `T[K]`, le type de la propriété choisie.",
+            "`keyof T` seul accepte encore `\"tags\"`. Filtrez les clés avec un type mappé : `type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]`, puis contraignez `K extends KeysMatching<T, PropertyKey>`.",
+            "TypeScript ne propage pas ce filtre jusqu'à `T[K]` ; reformulez-le dans le résultat : `Partial<Record<Extract<T[K], PropertyKey>, T[]>>`. `Partial` est honnête, car certains statuts peuvent n'avoir aucune commande.",
+            "L'implémentation tient en un seul passage O(n) : lire `item[key]`, puis `(result[value] ??= []).push(item)`. ES2024 fournit aussi `Object.groupBy`, qui prend un callback, et `Map.groupBy`, qui garde des clés non textuelles."
+          ],
+          "pitfalls": [
+            "Typer le paramètre de clé en `string`, ce qui perd à la fois la détection des fautes de frappe et le type de la valeur.",
+            "Renvoyer `Record<T[K], T[]>` sans `Partial`, ce qui affirme que tous les groupes existent et masque `undefined` chez l'appelant.",
+            "Partir de `{}` comme accumulateur et caster le résultat avec `as` sans vérifier que c'est vrai."
+          ],
+          "followUps": [
+            "Comment accepter une fonction de clé plutôt qu'un nom de propriété, et comment la typer ?",
+            "Qu'est-ce que `noUncheckedIndexedAccess` change pour le code appelant ?"
+          ]
+        },
+        "de": {
+          "title": "Einen groupBy-Helper typisieren, der nur Schlüssel mit schlüsseltauglichen Werten annimmt",
+          "prompt": "Schreiben Sie Signatur und eine kurze Implementierung von `groupBy`. Die Funktion nimmt ein Array von Objekten und einen Eigenschaftsnamen und gibt ein Objekt zurück, das jedem Wert dieser Eigenschaft die passenden Elemente zuordnet. Ein vertippter Eigenschaftsname darf nicht kompilieren, ebenso wenig eine Eigenschaft, deren Werte keine Objektschlüssel sein können.",
+          "hints": [
+            "Beginnen Sie mit `K extends keyof T` und sehen Sie, was bei `tags` schiefgeht.",
+            "Ein Mapped Type kann nur die Schlüssel behalten, deren Werttyp eine Bedingung erfüllt.",
+            "Der Compiler verbindet Ihren Schlüsselfilter womöglich nicht mit `T[K]` im Rückgabetyp. Wie können Sie ihn dort erneut ausdrücken?"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` lehnt vertippte Namen ab und erlaubt dem Rückgabetyp, `T[K]` zu verwenden, also den Typ der gewählten Eigenschaft.",
+            "`keyof T` allein akzeptiert weiterhin `\"tags\"`. Filtern Sie die Schlüssel mit einem Mapped Type: `type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]`, und beschränken Sie `K extends KeysMatching<T, PropertyKey>`.",
+            "TypeScript trägt diesen Filter nicht bis `T[K]` weiter, also formulieren Sie ihn im Ergebnis erneut: `Partial<Record<Extract<T[K], PropertyKey>, T[]>>`. `Partial` ist ehrlich, weil manche Status keine Bestellungen haben.",
+            "Die Implementierung ist ein einziger O(n)-Durchlauf: `item[key]` lesen, dann `(result[value] ??= []).push(item)`. ES2024 bringt außerdem `Object.groupBy` mit Callback und `Map.groupBy`, das auch Nicht-String-Schlüssel behält."
+          ],
+          "pitfalls": [
+            "Den Schlüsselparameter als `string` typisieren. Damit gehen Tippfehlerprüfung und Werttyp verloren.",
+            "`Record<T[K], T[]>` ohne `Partial` zurückgeben. Das behauptet, jede Gruppe existiere, und versteckt `undefined` beim Aufrufer.",
+            "Mit `{}` als Akkumulator beginnen und das Ergebnis per `as` casten, ohne zu prüfen, ob der Cast stimmt."
+          ],
+          "followUps": [
+            "Wie würden Sie statt eines Eigenschaftsnamens eine Schlüsselfunktion annehmen und typisieren?",
+            "Was ändert `noUncheckedIndexedAccess` an den Aufrufstellen?"
+          ]
+        },
+        "ar": {
+          "title": "كتابة أنواع دالة groupBy لا تقبل إلا مفاتيح قيمها صالحة كمفاتيح",
+          "prompt": "اكتب توقيع الدالة `groupBy` وتنفيذًا قصيرًا لها. تأخذ الدالة مصفوفة كائنات واسم خاصية، وتُرجع كائنًا يربط كل قيمة لتلك الخاصية بالعناصر التي تحملها. يجب ألا يُترجم اسم خاصية مكتوب خطأً، ولا خاصية لا تصلح قيمها مفاتيح لكائن.",
+          "hints": [
+            "ابدأ بـ `K extends keyof T` وانظر ما الذي يفشل مع `tags`.",
+            "يمكن لنوع مُعيَّن (mapped type) أن يُبقي فقط المفاتيح التي يحقق نوع قيمتها شرطًا.",
+            "قد لا يربط المترجم مرشّح المفاتيح بـ `T[K]` في نوع الإرجاع. كيف تعيد التعبير عنه هناك؟"
+          ],
+          "goodAnswerOutline": [
+            "القيد `K extends keyof T` يرفض الأسماء المكتوبة خطأً ويسمح لنوع الإرجاع باستخدام `T[K]`، أي نوع الخاصية المختارة.",
+            "`keyof T` وحده ما زال يقبل `\"tags\"`. رشّح المفاتيح بنوع مُعيَّن: `type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]`، ثم قيّد `K extends KeysMatching<T, PropertyKey>`.",
+            "لا ينقل TypeScript هذا المرشح إلى `T[K]`، لذا أعد التعبير عنه في النتيجة: `Partial<Record<Extract<T[K], PropertyKey>, T[]>>`. واستخدام `Partial` صادق لأن بعض الحالات قد لا تحوي طلبات.",
+            "التنفيذ تمريرة واحدة بتعقيد O(n): اقرأ `item[key]` ثم `(result[value] ??= []).push(item)`. ويوفر ES2024 أيضًا `Object.groupBy` الذي يأخذ دالة، و`Map.groupBy` الذي يحتفظ بمفاتيح غير نصية."
+          ],
+          "pitfalls": [
+            "جعل نوع معامل المفتاح `string`، فيضيع فحص الأخطاء الإملائية ونوع القيمة معًا.",
+            "إرجاع `Record<T[K], T[]>` دون `Partial`، مما يدّعي وجود كل المجموعات ويخفي `undefined` عند الاستدعاء.",
+            "البدء بـ `{}` كمُجمِّع ثم تحويل النتيجة بـ `as` دون التحقق من صحة التحويل."
+          ],
+          "followUps": [
+            "كيف تقبل دالة مفتاح بدل اسم خاصية، وكيف تكتب نوعها؟",
+            "كيف يغيّر الخيار `noUncheckedIndexedAccess` أماكن الاستدعاء؟"
+          ]
+        },
+        "ru": {
+          "title": "Типизация groupBy, принимающего только ключи со значениями, пригодными как ключ",
+          "prompt": "Напишите сигнатуру и короткую реализацию `groupBy`. Функция принимает массив объектов и имя свойства и возвращает объект, где каждому значению этого свойства соответствуют элементы с таким значением. Свойство с опечаткой не должно компилироваться, как и свойство, значения которого не могут быть ключами объекта.",
+          "hints": [
+            "Начните с `K extends keyof T` и посмотрите, что не так с `tags`.",
+            "Сопоставленный тип (mapped type) может оставить только ключи, тип значения которых удовлетворяет условию.",
+            "Компилятор может не связать ваш фильтр ключей с `T[K]` в типе результата. Как повторить его там?"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` отклоняет имена с опечатками и позволяет типу результата ссылаться на `T[K]`, тип выбранного свойства.",
+            "Один `keyof T` всё ещё принимает `\"tags\"`. Отфильтруйте ключи сопоставленным типом: `type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]` и ограничьте `K extends KeysMatching<T, PropertyKey>`.",
+            "TypeScript не переносит этот фильтр на `T[K]`, поэтому повторите его в результате: `Partial<Record<Extract<T[K], PropertyKey>, T[]>>`. `Partial` честен: у некоторых статусов заказов может не быть.",
+            "Реализация укладывается в один проход O(n): прочитать `item[key]`, затем `(result[value] ??= []).push(item)`. В ES2024 также есть `Object.groupBy` с колбэком и `Map.groupBy`, который сохраняет нестроковые ключи."
+          ],
+          "pitfalls": [
+            "Типизировать параметр ключа как `string`, теряя и проверку опечаток, и тип значения.",
+            "Возвращать `Record<T[K], T[]>` без `Partial`: так тип утверждает, что все группы существуют, и прячет `undefined` от вызывающего кода.",
+            "Начать с `{}` в качестве аккумулятора и привести результат через `as`, не проверив, что это правда."
+          ],
+          "followUps": [
+            "Как принимать функцию-ключ вместо имени свойства и как её типизировать?",
+            "Как `noUncheckedIndexedAccess` меняет места вызова?"
+          ]
+        },
+        "zh": {
+          "title": "为 groupBy 工具函数定义类型，只接受值可作为键的属性",
+          "prompt": "写出 `groupBy` 的类型签名和一个简短实现。它接收一个对象数组和一个属性名，返回一个对象，把该属性的每个取值映射到具有该取值的元素。拼错的属性名不能通过编译，取值不能作为对象键的属性也不能通过。",
+          "hints": [
+            "先写 `K extends keyof T`，看看 `tags` 会出什么问题。",
+            "映射类型可以只保留值类型满足某个条件的键。",
+            "编译器可能不会把你的键过滤条件关联到返回类型里的 `T[K]`。怎样在那里再表达一次？"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` 会拒绝拼错的属性名，并让返回类型可以引用 `T[K]`，即所选属性的类型。",
+            "仅用 `keyof T` 仍然会接受 `\"tags\"`。用映射类型过滤键：`type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]`，再约束 `K extends KeysMatching<T, PropertyKey>`。",
+            "TypeScript 不会把这个过滤条件传递到 `T[K]`，所以要在结果类型里再写一次：`Partial<Record<Extract<T[K], PropertyKey>, T[]>>`。用 `Partial` 是如实描述，因为有些状态可能没有订单。",
+            "实现只需一次 O(n) 遍历：读取 `item[key]`，然后 `(result[value] ??= []).push(item)`。ES2024 也提供了接收回调的 `Object.groupBy`，以及可保留非字符串键的 `Map.groupBy`。"
+          ],
+          "pitfalls": [
+            "把键参数定为 `string`，既失去拼写检查，也丢了值的类型。",
+            "返回不带 `Partial` 的 `Record<T[K], T[]>`，声称每个分组都存在，在调用处隐藏了 `undefined`。",
+            "用 `{}` 作为累加器，最后用 `as` 断言结果类型，却没有确认断言是否成立。"
+          ],
+          "followUps": [
+            "如果改为接收一个取键函数而不是属性名，你会如何定义它的类型？",
+            "`noUncheckedIndexedAccess` 会让调用处发生什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "キーとして使える値を持つプロパティだけを受け付ける groupBy を型付けする",
+          "prompt": "`groupBy` のシグネチャと短い実装を書いてください。オブジェクトの配列とプロパティ名を受け取り、そのプロパティの値ごとに該当する要素をまとめたオブジェクトを返します。綴りを間違えたプロパティも、値がオブジェクトのキーになれないプロパティも、コンパイルエラーにする必要があります。",
+          "hints": [
+            "まず `K extends keyof T` と書き、`tags` で何がまずいか確認しましょう。",
+            "Mapped type を使うと、値の型が条件を満たすキーだけを残せます。",
+            "コンパイラは、キーの絞り込みを戻り値の型の `T[K]` に結び付けてくれないことがあります。そこでもう一度表現するにはどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "`K extends keyof T` は綴り違いの名前を拒否し、戻り値の型で選んだプロパティの型 `T[K]` を参照できるようにします。",
+            "`keyof T` だけでは `\"tags\"` も通ってしまいます。Mapped type でキーを絞り込みます。`type KeysMatching<T, V> = { [P in keyof T]-?: T[P] extends V ? P : never }[keyof T]` とし、`K extends KeysMatching<T, PropertyKey>` で制約します。",
+            "TypeScript はこの絞り込みを `T[K]` まで伝えないので、結果の型で改めて表現します。`Partial<Record<Extract<T[K], PropertyKey>, T[]>>` です。注文が 1 件もないステータスもあり得るので、`Partial` が正直な型です。",
+            "実装は O(n) の 1 パスです。`item[key]` を読み、`(result[value] ??= []).push(item)` とします。ES2024 にはコールバックを受け取る `Object.groupBy` と、文字列以外のキーも保持できる `Map.groupBy` もあります。"
+          ],
+          "pitfalls": [
+            "キーの引数を `string` で型付けし、綴りのチェックと値の型の両方を失う。",
+            "`Partial` なしで `Record<T[K], T[]>` を返し、すべてのグループが存在すると主張して呼び出し側から `undefined` を隠す。",
+            "アキュムレーターを `{}` で始め、本当に正しいか確かめずに結果を `as` でキャストする。"
+          ],
+          "followUps": [
+            "プロパティ名の代わりにキーを返す関数を受け取るなら、どう型付けしますか。",
+            "`noUncheckedIndexedAccess` を有効にすると、呼び出し側はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-distributive-conditional-types",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "typescript",
+        "code": "type Boxed<T> = T extends unknown ? { value: T } : never;\ntype NotBoxed<T> = [T] extends [unknown] ? { value: T } : never;\n\ntype A = Boxed<string | number>;\ntype B = NotBoxed<string | number>;\ntype C = Boxed<never>;\ntype D = NotBoxed<never>;\ntype E = Boxed<boolean>;"
+      },
+      "copies": {
+        "en": {
+          "title": "Resolve five conditional types and explain when they distribute",
+          "prompt": "Without running the compiler, give the resolved types A to E and explain the rule behind each. Then describe a real case where you want distribution and one where it causes a bug.",
+          "hints": [
+            "Look at what sits on the left of `extends` in each helper.",
+            "How many members does the union `never` have?",
+            "What union is `boolean` made of?"
+          ],
+          "goodAnswerOutline": [
+            "A conditional type whose checked type is a bare type parameter distributes over a union: `Boxed<string | number>` becomes `Boxed<string> | Boxed<number>`, so A is `{ value: string } | { value: number }`.",
+            "Wrapping both sides in a tuple, `[T] extends [unknown]`, stops distribution, so B is `{ value: string | number }`.",
+            "`never` is the empty union, and distributing over it produces nothing, so C is `never`. The non-distributive D is `{ value: never }`; `[T] extends [never]` is the usual way to test for `never`. `boolean` is `true | false`, so E is `{ value: false } | { value: true }`.",
+            "Useful: `Exclude` and `Extract` filter unions precisely because they distribute. Harmful: a helper meant to describe the whole union, such as an `IsString<T>` check or a form-state type built from a union of field types, silently splits into pieces."
+          ],
+          "pitfalls": [
+            "Thinking every conditional type distributes. It happens only when the checked type is a bare type parameter at instantiation.",
+            "Expecting `T extends never ? X : Y` to detect `never`. With a bare `T` it yields `never`.",
+            "Forgetting that `boolean` is a union when writing conditional types."
+          ],
+          "followUps": [
+            "How would you write `IsUnion<T>`?",
+            "How does `infer` interact with distribution, for example in an `ElementType<T>` helper?"
+          ]
+        },
+        "es": {
+          "title": "Resuelve cinco tipos condicionales y explica cuándo se distribuyen",
+          "prompt": "Sin ejecutar el compilador, da los tipos resueltos de A a E y explica la regla detrás de cada uno. Después describe un caso real en el que quieras la distribución y otro en el que provoque un bug.",
+          "hints": [
+            "Fíjate en qué hay a la izquierda de `extends` en cada helper.",
+            "¿Cuántos miembros tiene la unión `never`?",
+            "¿De qué unión está hecho `boolean`?"
+          ],
+          "goodAnswerOutline": [
+            "Un tipo condicional cuyo tipo comprobado es un parámetro de tipo desnudo se distribuye sobre una unión: `Boxed<string | number>` pasa a ser `Boxed<string> | Boxed<number>`, así que A es `{ value: string } | { value: number }`.",
+            "Envolver ambos lados en una tupla, `[T] extends [unknown]`, detiene la distribución, así que B es `{ value: string | number }`.",
+            "`never` es la unión vacía y distribuir sobre ella no produce nada, así que C es `never`. El no distributivo D es `{ value: never }`; `[T] extends [never]` es la forma habitual de detectar `never`. `boolean` es `true | false`, así que E es `{ value: false } | { value: true }`.",
+            "Útil: `Exclude` y `Extract` filtran uniones precisamente porque se distribuyen. Dañino: un helper pensado para describir la unión entera, como un `IsString<T>` o un tipo de estado de formulario construido a partir de una unión de tipos de campo, se parte en trozos sin avisar."
+          ],
+          "pitfalls": [
+            "Pensar que todo tipo condicional se distribuye. Solo ocurre cuando el tipo comprobado es un parámetro de tipo desnudo al instanciarse.",
+            "Esperar que `T extends never ? X : Y` detecte `never`. Con un `T` desnudo el resultado es `never`.",
+            "Olvidar que `boolean` es una unión al escribir tipos condicionales."
+          ],
+          "followUps": [
+            "¿Cómo escribirías `IsUnion<T>`?",
+            "¿Cómo interactúa `infer` con la distribución, por ejemplo en un helper `ElementType<T>`?"
+          ]
+        },
+        "fr": {
+          "title": "Résoudre cinq types conditionnels et expliquer quand ils se distribuent",
+          "prompt": "Sans lancer le compilateur, donnez les types résolus de A à E et expliquez la règle derrière chacun. Décrivez ensuite un cas réel où la distribution est voulue et un autre où elle provoque un bug.",
+          "hints": [
+            "Regardez ce qui se trouve à gauche de `extends` dans chaque helper.",
+            "Combien de membres l'union `never` a-t-elle ?",
+            "De quelle union `boolean` est-il fait ?"
+          ],
+          "goodAnswerOutline": [
+            "Un type conditionnel dont le type testé est un paramètre de type nu se distribue sur une union : `Boxed<string | number>` devient `Boxed<string> | Boxed<number>`, donc A vaut `{ value: string } | { value: number }`.",
+            "Envelopper les deux côtés dans un tuple, `[T] extends [unknown]`, arrête la distribution : B vaut `{ value: string | number }`.",
+            "`never` est l'union vide, et distribuer dessus ne produit rien : C vaut `never`. D, non distributif, vaut `{ value: never }` ; `[T] extends [never]` est la manière habituelle de tester `never`. `boolean` vaut `true | false`, donc E vaut `{ value: false } | { value: true }`.",
+            "Utile : `Exclude` et `Extract` filtrent les unions justement parce qu'ils se distribuent. Nuisible : un helper censé décrire l'union entière, comme un test `IsString<T>` ou un type d'état de formulaire bâti sur une union de types de champs, se découpe en morceaux sans prévenir."
+          ],
+          "pitfalls": [
+            "Croire que tout type conditionnel se distribue. Cela n'arrive que si le type testé est un paramètre de type nu à l'instanciation.",
+            "S'attendre à ce que `T extends never ? X : Y` détecte `never`. Avec un `T` nu, le résultat est `never`.",
+            "Oublier que `boolean` est une union en écrivant des types conditionnels."
+          ],
+          "followUps": [
+            "Comment écririez-vous `IsUnion<T>` ?",
+            "Comment `infer` interagit-il avec la distribution, par exemple dans un helper `ElementType<T>` ?"
+          ]
+        },
+        "de": {
+          "title": "Fünf Conditional Types auflösen und erklären, wann sie distribuieren",
+          "prompt": "Geben Sie ohne Compiler die aufgelösten Typen A bis E an und erklären Sie jeweils die Regel. Beschreiben Sie dann einen echten Fall, in dem Sie Distribution wollen, und einen, in dem sie einen Bug verursacht.",
+          "hints": [
+            "Schauen Sie, was in jedem Helper links von `extends` steht.",
+            "Wie viele Mitglieder hat die Union `never`?",
+            "Aus welcher Union besteht `boolean`?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Conditional Type, dessen geprüfter Typ ein nackter Typparameter ist, distribuiert über eine Union: Aus `Boxed<string | number>` wird `Boxed<string> | Boxed<number>`, A ist also `{ value: string } | { value: number }`.",
+            "Packt man beide Seiten in ein Tupel, `[T] extends [unknown]`, endet die Distribution. B ist `{ value: string | number }`.",
+            "`never` ist die leere Union, Distribution darüber erzeugt nichts: C ist `never`. Das nicht distributive D ist `{ value: never }`; mit `[T] extends [never]` prüft man üblicherweise auf `never`. `boolean` ist `true | false`, also ist E `{ value: false } | { value: true }`.",
+            "Nützlich: `Exclude` und `Extract` filtern Unions gerade deshalb, weil sie distribuieren. Schädlich: Ein Helper, der die ganze Union beschreiben soll, etwa eine `IsString<T>`-Prüfung oder ein Formularzustand aus einer Union von Feldtypen, zerfällt unbemerkt in Einzelteile."
+          ],
+          "pitfalls": [
+            "Glauben, jeder Conditional Type distribuiere. Das passiert nur, wenn der geprüfte Typ bei der Instanziierung ein nackter Typparameter ist.",
+            "Erwarten, dass `T extends never ? X : Y` `never` erkennt. Mit nacktem `T` ergibt sich `never`.",
+            "Beim Schreiben von Conditional Types vergessen, dass `boolean` eine Union ist."
+          ],
+          "followUps": [
+            "Wie würden Sie `IsUnion<T>` schreiben?",
+            "Wie wirkt `infer` mit Distribution zusammen, etwa in einem Helper `ElementType<T>`?"
+          ]
+        },
+        "ar": {
+          "title": "حُلّ خمسة أنواع شرطية واشرح متى تتوزع",
+          "prompt": "دون تشغيل المترجم، أعطِ الأنواع المحلولة من A إلى E واشرح القاعدة وراء كل منها. ثم صِف حالة حقيقية تريد فيها التوزيع، وأخرى يسبب فيها خللًا.",
+          "hints": [
+            "انظر إلى ما يقع على يسار `extends` في كل دالة نوع مساعدة.",
+            "كم عضوًا في الاتحاد `never`؟",
+            "من أي اتحاد يتكون `boolean`؟"
+          ],
+          "goodAnswerOutline": [
+            "النوع الشرطي الذي يكون نوعه المفحوص معامل نوع مجرّدًا يتوزع على الاتحاد: يصبح `Boxed<string | number>` هو `Boxed<string> | Boxed<number>`، فيكون A هو `{ value: string } | { value: number }`.",
+            "تغليف الطرفين في صف (tuple) بالشكل `[T] extends [unknown]` يوقف التوزيع، فيكون B هو `{ value: string | number }`.",
+            "`never` هو الاتحاد الفارغ، والتوزيع عليه لا ينتج شيئًا، فيكون C هو `never`. أما D غير الموزَّع فهو `{ value: never }`، والصيغة `[T] extends [never]` هي الطريقة المعتادة لاختبار `never`. و`boolean` هو `true | false`، فيكون E هو `{ value: false } | { value: true }`.",
+            "مفيد: يرشّح `Exclude` و`Extract` الاتحادات لأنهما يتوزعان تحديدًا. ضار: دالة نوع يُقصد بها وصف الاتحاد كاملًا، كفحص `IsString<T>` أو نوع حالة نموذج مبني من اتحاد أنواع الحقول، تتفكك أجزاءً دون أن تلاحظ."
+          ],
+          "pitfalls": [
+            "الظن أن كل نوع شرطي يتوزع. يحدث ذلك فقط حين يكون النوع المفحوص معامل نوع مجرّدًا عند التهيئة.",
+            "توقع أن `T extends never ? X : Y` يكشف `never`. مع `T` مجرّد تكون النتيجة `never`.",
+            "نسيان أن `boolean` اتحاد عند كتابة الأنواع الشرطية."
+          ],
+          "followUps": [
+            "كيف تكتب `IsUnion<T>`؟",
+            "كيف يتفاعل `infer` مع التوزيع، مثلًا في دالة نوع `ElementType<T>`؟"
+          ]
+        },
+        "ru": {
+          "title": "Вычислите пять условных типов и объясните, когда они распределяются",
+          "prompt": "Не запуская компилятор, назовите итоговые типы от A до E и объясните правило для каждого. Затем опишите реальный случай, где распределение нужно, и случай, где оно приводит к багу.",
+          "hints": [
+            "Посмотрите, что стоит слева от `extends` в каждом хелпере.",
+            "Сколько членов у объединения `never`?",
+            "Из какого объединения состоит `boolean`?"
+          ],
+          "goodAnswerOutline": [
+            "Условный тип, у которого проверяемый тип является «голым» параметром типа, распределяется по объединению: `Boxed<string | number>` превращается в `Boxed<string> | Boxed<number>`, значит A равен `{ value: string } | { value: number }`.",
+            "Если обернуть обе стороны в кортеж, `[T] extends [unknown]`, распределение прекращается, и B равен `{ value: string | number }`.",
+            "`never` является пустым объединением, распределение по нему ничего не даёт, поэтому C равен `never`. Нераспределяющий D равен `{ value: never }`; `[T] extends [never]` служит обычной проверкой на `never`. `boolean` равен `true | false`, поэтому E равен `{ value: false } | { value: true }`.",
+            "Полезно: `Exclude` и `Extract` фильтруют объединения именно благодаря распределению. Вредно: хелпер, который должен описывать объединение целиком, например проверка `IsString<T>` или тип состояния формы из объединения типов полей, незаметно распадается на части."
+          ],
+          "pitfalls": [
+            "Считать, что любой условный тип распределяется. Это происходит, только если проверяемый тип при подстановке является голым параметром типа.",
+            "Ожидать, что `T extends never ? X : Y` распознает `never`. С голым `T` результат будет `never`.",
+            "Забывать, что `boolean` является объединением, при написании условных типов."
+          ],
+          "followUps": [
+            "Как написать `IsUnion<T>`?",
+            "Как `infer` взаимодействует с распределением, например в хелпере `ElementType<T>`?"
+          ]
+        },
+        "zh": {
+          "title": "推导五个条件类型并解释何时发生分配",
+          "prompt": "不运行编译器，给出 A 到 E 的最终类型，并解释每个结果背后的规则。然后分别描述一个需要分配行为的真实场景，和一个分配行为导致 bug 的场景。",
+          "hints": [
+            "看看每个辅助类型中 `extends` 左边是什么。",
+            "联合类型 `never` 有几个成员？",
+            "`boolean` 是由哪个联合类型构成的？"
+          ],
+          "goodAnswerOutline": [
+            "当条件类型中被检查的类型是一个裸类型参数时，它会对联合类型进行分配：`Boxed<string | number>` 变成 `Boxed<string> | Boxed<number>`，所以 A 是 `{ value: string } | { value: number }`。",
+            "把两边都包进元组，即 `[T] extends [unknown]`，可以阻止分配，所以 B 是 `{ value: string | number }`。",
+            "`never` 是空联合，对它分配什么也得不到，所以 C 是 `never`。不分配的 D 是 `{ value: never }`；`[T] extends [never]` 是判断 `never` 的常用写法。`boolean` 等于 `true | false`，所以 E 是 `{ value: false } | { value: true }`。",
+            "有用的场景：`Exclude` 和 `Extract` 正是依靠分配来过滤联合类型。有害的场景：本应描述整个联合的辅助类型，比如 `IsString<T>` 判断，或由字段类型联合构建的表单状态类型，会在不知不觉中被拆成多个部分。"
+          ],
+          "pitfalls": [
+            "以为所有条件类型都会分配。只有在实例化时被检查的类型是裸类型参数才会发生。",
+            "期望 `T extends never ? X : Y` 能检测出 `never`。对裸 `T` 来说结果是 `never`。",
+            "编写条件类型时忘了 `boolean` 是一个联合类型。"
+          ],
+          "followUps": [
+            "你会如何编写 `IsUnion<T>`？",
+            "`infer` 与分配行为如何相互作用，例如在 `ElementType<T>` 辅助类型中？"
+          ]
+        },
+        "ja": {
+          "title": "5 つの条件型を解決し、いつ分配されるかを説明する",
+          "prompt": "コンパイラを使わずに A から E の解決後の型を答え、それぞれの規則を説明してください。次に、分配が役に立つ実例と、分配がバグの原因になる実例を 1 つずつ挙げてください。",
+          "hints": [
+            "各ヘルパーで `extends` の左側に何があるかを見てください。",
+            "ユニオン型としての `never` にはメンバーがいくつありますか。",
+            "`boolean` はどんなユニオン型でできていますか。"
+          ],
+          "goodAnswerOutline": [
+            "検査される型が裸の型パラメーターである条件型は、ユニオンに分配されます。`Boxed<string | number>` は `Boxed<string> | Boxed<number>` になるので、A は `{ value: string } | { value: number }` です。",
+            "両辺をタプルで包む `[T] extends [unknown]` にすると分配が止まり、B は `{ value: string | number }` になります。",
+            "`never` は空のユニオンなので、分配しても何も生まれず、C は `never` です。分配しない D は `{ value: never }` です。`never` の判定には `[T] extends [never]` を使うのが定石です。`boolean` は `true | false` なので、E は `{ value: false } | { value: true }` です。",
+            "役に立つ例: `Exclude` や `Extract` は分配されるからこそユニオンを絞り込めます。害になる例: `IsString<T>` の判定や、フィールド型のユニオンから作るフォーム状態の型など、ユニオン全体を表すつもりのヘルパーが、気づかないうちにバラバラに分かれてしまいます。"
+          ],
+          "pitfalls": [
+            "すべての条件型が分配されると考える。分配されるのは、インスタンス化の時点で検査される型が裸の型パラメーターの場合だけです。",
+            "`T extends never ? X : Y` で `never` を判定できると期待する。裸の `T` では結果が `never` になります。",
+            "条件型を書くときに `boolean` がユニオンであることを忘れる。"
+          ],
+          "followUps": [
+            "`IsUnion<T>` はどう書きますか。",
+            "たとえば `ElementType<T>` ヘルパーで、`infer` は分配とどう関わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

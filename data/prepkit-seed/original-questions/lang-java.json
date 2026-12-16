@@ -1,0 +1,627 @@
+{
+  "version": 1,
+  "batch": "lang-java",
+  "questions": [
+    {
+      "slug": "java-virtual-thread-pinning-synchronized",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "java",
+        "code": "// One virtual thread per request (JDK 21)\npublic final class TokenCache {\n    private final Object lock = new Object();\n    private String token;\n\n    public String token() throws IOException {\n        synchronized (lock) {\n            if (token == null || expired(token)) {\n                token = fetchTokenOverHttp(); // blocking call, ~200 ms\n            }\n            return token;\n        }\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Virtual threads stall behind a synchronized token refresh",
+          "prompt": "A service moved to one virtual thread per request on JDK 21. Under load, throughput drops whenever the cached token in the snippet expires, even though the carrier pool is not CPU bound. Explain what is happening, how you would confirm it, and how the answer changes on JDK 24 and later.",
+          "hints": [
+            "Think about what a virtual thread needs in order to unmount from its carrier thread while it waits on I/O.",
+            "On JDK 21, what happens to a virtual thread that blocks while it holds a monitor?",
+            "Look for a JDK Flight Recorder event that reports this condition."
+          ],
+          "goodAnswerOutline": [
+            "On JDK 21 to 23, a virtual thread that blocks inside a synchronized block or method is pinned. It cannot unmount, so it holds its carrier thread for the whole HTTP call.",
+            "The default scheduler has roughly as many carriers as CPU cores, so a few pinned threads waiting on the refresh can stall every other request.",
+            "Confirm it with the JFR event jdk.VirtualThreadPinned, or with a thread dump that shows virtual threads parked while still mounted on carriers.",
+            "On JDK 21, replace the monitor with a java.util.concurrent lock such as ReentrantLock, which lets the virtual thread unmount while it waits. Better still, hold no lock across the network call, for example by running one refresh and sharing its in-flight result.",
+            "JDK 24 (JEP 491) lets virtual threads unmount while blocked in synchronized code, so this case no longer pins. Native frames, such as JNI calls, still pin."
+          ],
+          "pitfalls": [
+            "Raising the carrier pool size and calling it a fix. It hides the symptom while slow I/O keeps holding platform threads.",
+            "Claiming that blocking code is free with virtual threads in every case, without mentioning pinning or the JDK version.",
+            "Pooling virtual threads. They are cheap to create and meant to be used one per task."
+          ],
+          "followUps": [
+            "Many requests now refresh the token at the same moment right after it expires. How would you make sure only one refresh runs?",
+            "Would you keep a per-request ThreadLocal cache with millions of virtual threads? What would you use instead?"
+          ]
+        },
+        "es": {
+          "title": "Hilos virtuales atascados tras una renovación de token con synchronized",
+          "prompt": "Un servicio pasó a usar un hilo virtual por petición en JDK 21. Con carga, el rendimiento cae cada vez que caduca el token en caché del fragmento, aunque el pool de hilos portadores no está limitado por CPU. Explica qué ocurre, cómo lo confirmarías y qué cambia a partir de JDK 24.",
+          "hints": [
+            "Piensa en qué necesita un hilo virtual para desmontarse de su hilo portador mientras espera E/S.",
+            "En JDK 21, ¿qué le pasa a un hilo virtual que se bloquea mientras tiene un monitor?",
+            "Busca un evento de JDK Flight Recorder que informe de esta situación."
+          ],
+          "goodAnswerOutline": [
+            "De JDK 21 a 23, un hilo virtual que se bloquea dentro de un bloque o método synchronized queda fijado (pinned). No puede desmontarse y ocupa su hilo portador durante toda la llamada HTTP.",
+            "El planificador por defecto tiene más o menos tantos portadores como núcleos de CPU, así que unos pocos hilos fijados esperando la renovación frenan todas las demás peticiones.",
+            "Se confirma con el evento JFR jdk.VirtualThreadPinned o con un volcado de hilos que muestre hilos virtuales aparcados que siguen montados en portadores.",
+            "En JDK 21, sustituye el monitor por un lock de java.util.concurrent como ReentrantLock, que deja al hilo virtual desmontarse mientras espera. Mejor aún, no mantengas ningún lock durante la llamada de red; por ejemplo, lanza una sola renovación y comparte su resultado en curso.",
+            "JDK 24 (JEP 491) permite que los hilos virtuales se desmonten aunque estén bloqueados en código synchronized, así que este caso ya no fija el hilo. Los marcos nativos, como las llamadas JNI, siguen fijándolo."
+          ],
+          "pitfalls": [
+            "Aumentar el pool de portadores y darlo por resuelto. Oculta el síntoma y la E/S lenta sigue ocupando hilos de plataforma.",
+            "Afirmar que el código bloqueante no cuesta nada con hilos virtuales en ningún caso, sin mencionar el pinning ni la versión de JDK.",
+            "Meter hilos virtuales en un pool. Son baratos de crear y la idea es usar uno por tarea."
+          ],
+          "followUps": [
+            "Ahora muchas peticiones renuevan el token a la vez justo después de que caduque. ¿Cómo garantizarías que solo se ejecute una renovación?",
+            "¿Mantendrías una caché ThreadLocal por petición con millones de hilos virtuales? ¿Qué usarías en su lugar?"
+          ]
+        },
+        "fr": {
+          "title": "Des threads virtuels bloqués derrière un rafraîchissement de jeton synchronized",
+          "prompt": "Un service est passé à un thread virtuel par requête sur JDK 21. Sous charge, le débit chute chaque fois que le jeton mis en cache dans l'extrait expire, alors que le pool de threads porteurs n'est pas limité par le CPU. Expliquez ce qui se passe, comment vous le confirmeriez et ce qui change à partir de JDK 24.",
+          "hints": [
+            "Réfléchissez à ce dont un thread virtuel a besoin pour se démonter de son thread porteur pendant qu'il attend une E/S.",
+            "Sur JDK 21, que devient un thread virtuel qui se bloque alors qu'il détient un moniteur ?",
+            "Cherchez un événement JDK Flight Recorder qui signale cette situation."
+          ],
+          "goodAnswerOutline": [
+            "De JDK 21 à 23, un thread virtuel qui se bloque dans un bloc ou une méthode synchronized est épinglé (pinned). Il ne peut pas se démonter et occupe son thread porteur pendant tout l'appel HTTP.",
+            "L'ordonnanceur par défaut a à peu près autant de porteurs que de cœurs CPU. Quelques threads épinglés qui attendent le rafraîchissement suffisent à freiner toutes les autres requêtes.",
+            "On le confirme avec l'événement JFR jdk.VirtualThreadPinned, ou avec un thread dump montrant des threads virtuels parqués qui restent montés sur des porteurs.",
+            "Sur JDK 21, remplacez le moniteur par un verrou de java.util.concurrent comme ReentrantLock, qui laisse le thread virtuel se démonter pendant l'attente. Mieux encore, ne gardez aucun verrou pendant l'appel réseau, par exemple en lançant un seul rafraîchissement dont le résultat en cours est partagé.",
+            "JDK 24 (JEP 491) permet aux threads virtuels de se démonter lorsqu'ils sont bloqués dans du code synchronized : ce cas n'épingle plus. Les frames natives, comme les appels JNI, épinglent toujours."
+          ],
+          "pitfalls": [
+            "Agrandir le pool de porteurs et considérer le problème réglé. Cela masque le symptôme, et les E/S lentes occupent toujours des threads de plateforme.",
+            "Affirmer que le code bloquant ne coûte jamais rien avec les threads virtuels, sans parler de l'épinglage ni de la version du JDK.",
+            "Mettre des threads virtuels en pool. Ils coûtent peu à créer et sont prévus pour un thread par tâche."
+          ],
+          "followUps": [
+            "Beaucoup de requêtes rafraîchissent maintenant le jeton au même instant, juste après son expiration. Comment garantir qu'un seul rafraîchissement s'exécute ?",
+            "Garderiez-vous un cache ThreadLocal par requête avec des millions de threads virtuels ? Qu'utiliseriez-vous à la place ?"
+          ]
+        },
+        "de": {
+          "title": "Virtuelle Threads hängen an einer synchronized-Token-Erneuerung fest",
+          "prompt": "Ein Dienst nutzt auf JDK 21 jetzt einen virtuellen Thread pro Anfrage. Unter Last bricht der Durchsatz jedes Mal ein, wenn das gecachte Token im Snippet abläuft, obwohl der Pool der Carrier-Threads nicht CPU-gebunden ist. Erklären Sie, was passiert, wie Sie es nachweisen würden und was sich ab JDK 24 ändert.",
+          "hints": [
+            "Überlegen Sie, was ein virtueller Thread braucht, um sich während des Wartens auf I/O von seinem Carrier-Thread zu lösen.",
+            "Was passiert auf JDK 21 mit einem virtuellen Thread, der blockiert, während er einen Monitor hält?",
+            "Suchen Sie ein JDK-Flight-Recorder-Ereignis, das genau diesen Zustand meldet."
+          ],
+          "goodAnswerOutline": [
+            "Auf JDK 21 bis 23 wird ein virtueller Thread, der in einem synchronized-Block oder einer synchronized-Methode blockiert, gepinnt. Er kann sich nicht lösen und belegt seinen Carrier-Thread für den gesamten HTTP-Aufruf.",
+            "Der Standard-Scheduler hat ungefähr so viele Carrier wie CPU-Kerne. Schon wenige gepinnte Threads, die auf die Erneuerung warten, bremsen alle anderen Anfragen aus.",
+            "Nachweisen lässt sich das mit dem JFR-Ereignis jdk.VirtualThreadPinned oder mit einem Thread-Dump, der geparkte virtuelle Threads zeigt, die noch auf Carriern sitzen.",
+            "Auf JDK 21 ersetzt man den Monitor durch ein Lock aus java.util.concurrent wie ReentrantLock, bei dem sich der virtuelle Thread während des Wartens lösen kann. Besser ist es, während des Netzwerkaufrufs gar kein Lock zu halten, etwa indem nur eine Erneuerung läuft und alle auf deren Ergebnis warten.",
+            "Ab JDK 24 (JEP 491) können sich virtuelle Threads auch dann lösen, wenn sie in synchronized-Code blockieren, daher pinnt dieser Fall nicht mehr. Native Frames, etwa JNI-Aufrufe, pinnen weiterhin."
+          ],
+          "pitfalls": [
+            "Den Carrier-Pool zu vergrößern und das als Lösung zu betrachten. Das verdeckt das Symptom, und langsame I/O belegt weiter Plattform-Threads.",
+            "Zu behaupten, blockierender Code koste mit virtuellen Threads nie etwas, ohne Pinning oder die JDK-Version zu erwähnen.",
+            "Virtuelle Threads in einen Pool zu legen. Sie sind billig zu erzeugen und für einen Thread pro Aufgabe gedacht."
+          ],
+          "followUps": [
+            "Jetzt erneuern viele Anfragen das Token gleichzeitig direkt nach dem Ablauf. Wie stellen Sie sicher, dass nur eine Erneuerung läuft?",
+            "Würden Sie bei Millionen virtueller Threads einen ThreadLocal-Cache pro Anfrage behalten? Was würden Sie stattdessen verwenden?"
+          ]
+        },
+        "ar": {
+          "title": "خيوط افتراضية تتعطل خلف تحديث رمز وصول داخل synchronized",
+          "prompt": "انتقلت خدمة على JDK 21 إلى استخدام خيط افتراضي لكل طلب. تحت الحمل تنخفض الإنتاجية كلما انتهت صلاحية الرمز المخزَّن مؤقتًا في المقتطف، مع أن مجموعة الخيوط الحاملة ليست مقيدة بالمعالج. اشرح ما يحدث، وكيف تتحقق منه، وما الذي يتغير بدءًا من JDK 24.",
+          "hints": [
+            "فكّر فيما يحتاجه الخيط الافتراضي كي ينفصل عن خيطه الحامل أثناء انتظار عمليات الإدخال والإخراج.",
+            "على JDK 21، ماذا يحدث لخيط افتراضي يُحجب وهو يحتفظ بمراقب (monitor)؟",
+            "ابحث عن حدث في JDK Flight Recorder يبلّغ عن هذه الحالة."
+          ],
+          "goodAnswerOutline": [
+            "من JDK 21 حتى 23، يصبح الخيط الافتراضي الذي يُحجب داخل كتلة أو دالة synchronized مثبّتًا (pinned). لا يستطيع الانفصال، فيحجز خيطه الحامل طوال استدعاء HTTP.",
+            "يملك المجدول الافتراضي عددًا من الخيوط الحاملة يقارب عدد أنوية المعالج، لذا تكفي بضعة خيوط مثبّتة تنتظر التحديث لإبطاء كل الطلبات الأخرى.",
+            "يمكن التأكد من ذلك عبر حدث JFR المسمى jdk.VirtualThreadPinned، أو عبر تفريغ للخيوط يُظهر خيوطًا افتراضية متوقفة وهي ما زالت مركّبة على خيوط حاملة.",
+            "على JDK 21، استبدل المراقب بقفل من java.util.concurrent مثل ReentrantLock، فهو يسمح للخيط الافتراضي بالانفصال أثناء الانتظار. والأفضل ألا تحتفظ بأي قفل أثناء استدعاء الشبكة، مثلًا بتشغيل تحديث واحد ومشاركة نتيجته الجارية بين الطلبات.",
+            "يتيح JDK 24 (JEP 491) للخيوط الافتراضية الانفصال وهي محجوبة داخل كود synchronized، فلم تعد هذه الحالة تسبب التثبيت. أما الإطارات الأصلية مثل استدعاءات JNI فما زالت تسببه."
+          ],
+          "pitfalls": [
+            "زيادة حجم مجموعة الخيوط الحاملة واعتبار ذلك حلًا. هذا يخفي العَرَض، وتبقى عمليات الإدخال والإخراج البطيئة تحجز خيوط المنصة.",
+            "الادعاء بأن الكود الحاجب صار بلا تكلفة مع الخيوط الافتراضية في كل الحالات، دون ذكر التثبيت أو إصدار JDK.",
+            "وضع الخيوط الافتراضية في مجموعة مُعاد استخدامها (pool). إنشاؤها رخيص، والمقصود خيط واحد لكل مهمة."
+          ],
+          "followUps": [
+            "صارت طلبات كثيرة تحدّث الرمز في اللحظة نفسها بعد انتهاء صلاحيته. كيف تضمن تشغيل تحديث واحد فقط؟",
+            "هل تُبقي على ذاكرة مؤقتة من نوع ThreadLocal لكل طلب مع ملايين الخيوط الافتراضية؟ وما البديل الذي تستخدمه؟"
+          ]
+        },
+        "ru": {
+          "title": "Виртуальные потоки застревают на обновлении токена внутри synchronized",
+          "prompt": "Сервис на JDK 21 перешёл на модель «один виртуальный поток на запрос». Под нагрузкой пропускная способность падает каждый раз, когда истекает кешированный токен из фрагмента, хотя пул потоков-носителей не упирается в CPU. Объясните, что происходит, как вы это подтвердите и что меняется начиная с JDK 24.",
+          "hints": [
+            "Подумайте, что нужно виртуальному потоку, чтобы отсоединиться от потока-носителя на время ожидания ввода-вывода.",
+            "Что происходит в JDK 21 с виртуальным потоком, который блокируется, удерживая монитор?",
+            "Найдите событие JDK Flight Recorder, которое сообщает именно об этом."
+          ],
+          "goodAnswerOutline": [
+            "В JDK с 21 по 23 виртуальный поток, заблокированный внутри synchronized-блока или метода, закрепляется (pinning). Он не может отсоединиться и занимает поток-носитель на всё время HTTP-вызова.",
+            "У планировщика по умолчанию примерно столько носителей, сколько ядер CPU, поэтому нескольких закреплённых потоков, ждущих обновления, хватает, чтобы затормозить все остальные запросы.",
+            "Подтвердить это можно событием JFR jdk.VirtualThreadPinned или дампом потоков, где видны припаркованные виртуальные потоки, всё ещё сидящие на носителях.",
+            "В JDK 21 замените монитор блокировкой из java.util.concurrent, например ReentrantLock: с ней виртуальный поток отсоединяется на время ожидания. Ещё лучше вообще не держать блокировку во время сетевого вызова, например запускать одно обновление и отдавать его результат всем ожидающим.",
+            "В JDK 24 (JEP 491) виртуальные потоки могут отсоединяться, даже будучи заблокированными в synchronized-коде, так что этот случай больше не закрепляет поток. Нативные фреймы, например вызовы JNI, по-прежнему закрепляют."
+          ],
+          "pitfalls": [
+            "Увеличить пул носителей и считать проблему решённой. Это прячет симптом, а медленный ввод-вывод продолжает занимать платформенные потоки.",
+            "Утверждать, что с виртуальными потоками блокирующий код всегда бесплатен, не упоминая закрепление и версию JDK.",
+            "Складывать виртуальные потоки в пул. Их дёшево создавать, и задуманы они как один поток на задачу."
+          ],
+          "followUps": [
+            "Теперь сразу после истечения токена его одновременно обновляют многие запросы. Как добиться, чтобы выполнялось только одно обновление?",
+            "Оставили бы вы кеш ThreadLocal на каждый запрос при миллионах виртуальных потоков? Что бы вы использовали вместо него?"
+          ]
+        },
+        "zh": {
+          "title": "虚拟线程卡在 synchronized 中的令牌刷新上",
+          "prompt": "某服务在 JDK 21 上改为每个请求一个虚拟线程。高负载时，每当代码片段中缓存的令牌过期，吞吐量就会下降，而载体线程池并没有受 CPU 限制。请解释发生了什么、你会如何确认，以及从 JDK 24 开始情况有何变化。",
+          "hints": [
+            "想一想：虚拟线程在等待 I/O 时，需要满足什么条件才能从载体线程上卸载？",
+            "在 JDK 21 上，持有监视器（monitor）时发生阻塞的虚拟线程会怎样？",
+            "找一找 JDK Flight Recorder 中报告这种情况的事件。"
+          ],
+          "goodAnswerOutline": [
+            "在 JDK 21 到 23 中，在 synchronized 块或方法内阻塞的虚拟线程会被固定（pinned）。它无法卸载，整个 HTTP 调用期间都占着载体线程。",
+            "默认调度器的载体线程数大约等于 CPU 核数，所以只要几个被固定的线程在等待刷新，其他所有请求都会被拖慢。",
+            "可以用 JFR 事件 jdk.VirtualThreadPinned 确认，或者在线程转储中查看仍挂在载体线程上、处于停放状态的虚拟线程。",
+            "在 JDK 21 上，用 java.util.concurrent 中的锁（如 ReentrantLock）替换监视器，这样虚拟线程在等待时可以卸载。更好的做法是网络调用期间完全不持有锁，例如只发起一次刷新，让其他请求共享这次进行中的结果。",
+            "JDK 24（JEP 491）允许虚拟线程在 synchronized 代码中阻塞时卸载，因此这种情况不再导致固定。原生栈帧（例如 JNI 调用）仍然会固定线程。"
+          ],
+          "pitfalls": [
+            "把调大载体线程池当作修复。这只会掩盖症状，慢速 I/O 依然占用平台线程。",
+            "声称有了虚拟线程，阻塞代码在任何情况下都没有代价，却不提固定问题和 JDK 版本。",
+            "对虚拟线程做池化。它们创建成本很低，设计上就是每个任务一个。"
+          ],
+          "followUps": [
+            "现在令牌一过期，就有很多请求同时去刷新它。你如何保证只执行一次刷新？",
+            "在有数百万虚拟线程时，你还会保留按请求的 ThreadLocal 缓存吗？你会改用什么？"
+          ]
+        },
+        "ja": {
+          "title": "synchronized 内のトークン更新で仮想スレッドが詰まる",
+          "prompt": "あるサービスを JDK 21 上で、リクエストごとに仮想スレッドを 1 つ使う構成に移行しました。負荷がかかると、スニペット内のキャッシュ済みトークンが期限切れになるたびにスループットが落ちますが、キャリアスレッドのプールは CPU ボトルネックではありません。何が起きているのか、どう確認するか、JDK 24 以降で何が変わるかを説明してください。",
+          "hints": [
+            "仮想スレッドが I/O を待つ間にキャリアスレッドからアンマウントするには何が必要か考えてみてください。",
+            "JDK 21 で、モニターを保持したままブロックした仮想スレッドはどうなりますか。",
+            "この状態を報告する JDK Flight Recorder のイベントを探してください。"
+          ],
+          "goodAnswerOutline": [
+            "JDK 21 から 23 では、synchronized ブロックやメソッドの中でブロックした仮想スレッドはピン留め（pinning）されます。アンマウントできないため、HTTP 呼び出しの間ずっとキャリアスレッドを占有します。",
+            "デフォルトのスケジューラのキャリア数はおおむね CPU コア数と同じです。更新を待つピン留めスレッドが数本あるだけで、他のすべてのリクエストが遅くなります。",
+            "JFR イベント jdk.VirtualThreadPinned か、キャリアにマウントされたままパークしている仮想スレッドが写ったスレッドダンプで確認できます。",
+            "JDK 21 では、モニターを ReentrantLock など java.util.concurrent のロックに置き換えます。これなら待機中に仮想スレッドがアンマウントできます。さらに良いのは、ネットワーク呼び出しの間はロックを持たないことです。たとえば更新を 1 回だけ実行し、進行中の結果を共有します。",
+            "JDK 24（JEP 491）では synchronized コード内でブロックしても仮想スレッドがアンマウントできるため、このケースではピン留めが起きません。JNI 呼び出しなどのネイティブフレームでは今もピン留めされます。"
+          ],
+          "pitfalls": [
+            "キャリアプールを大きくして解決とすること。症状が隠れるだけで、遅い I/O はプラットフォームスレッドを占有し続けます。",
+            "ピン留めや JDK のバージョンに触れずに、仮想スレッドならブロッキングコードは常にコストゼロだと言い切ること。",
+            "仮想スレッドをプールすること。生成コストが低く、タスクごとに 1 本使う前提で設計されています。"
+          ],
+          "followUps": [
+            "期限切れの直後に多数のリクエストが同時にトークンを更新するようになりました。更新を 1 回だけにするにはどうしますか。",
+            "数百万の仮想スレッドがある状況で、リクエストごとの ThreadLocal キャッシュを使い続けますか。代わりに何を使いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-hashmap-mutated-key-lookup",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "java",
+        "code": "final class Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n    @Override public boolean equals(Object o) {\n        return o instanceof Point p && p.x == x && p.y == y;\n    }\n    @Override public int hashCode() { return Objects.hash(x, y); }\n}\n\nMap<Point, String> labels = new HashMap<>();\nPoint p = new Point(1, 2);\nlabels.put(p, \"start\");\np.x = 5;\nSystem.out.println(labels.get(p));               // ?\nSystem.out.println(labels.get(new Point(1, 2))); // ?\nSystem.out.println(labels.size());               // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "A HashMap entry that no lookup can find",
+          "prompt": "Read the snippet and say what each println prints. Then explain why, and what rules you would set for classes that are used as HashMap keys.",
+          "hints": [
+            "HashMap stores each entry's hash when the entry is inserted. Does it ever recompute it?",
+            "For each lookup, check both the bucket it searches and the equals call it makes."
+          ],
+          "goodAnswerOutline": [
+            "It prints null, null and 1. The entry still exists, but neither lookup can reach it.",
+            "get(p) hashes the mutated key (5, 2), searches a different bucket from the one used at insertion, and finds nothing. Even in the same bucket, the stored hash would not match.",
+            "get(new Point(1, 2)) reaches the right bucket and matches the stored hash, but equals compares it with the stored key object, which is now (5, 2).",
+            "Keys should be immutable, or at least the fields used by equals and hashCode must not change while the object sits in a hash-based collection. A record with final fields is a simple fix."
+          ],
+          "pitfalls": [
+            "Saying the second lookup succeeds because the hash matches. HashMap also calls equals on the stored key.",
+            "Assuming the map rehashes an entry when its key changes. Nothing notifies the map."
+          ],
+          "followUps": [
+            "Would a TreeMap with a comparator on x and y behave any better here?",
+            "How could you catch this kind of bug in a large codebase before it reaches production?"
+          ]
+        },
+        "es": {
+          "title": "Una entrada de HashMap que ninguna búsqueda encuentra",
+          "prompt": "Lee el fragmento y di qué imprime cada println. Después explica por qué y qué reglas pondrías a las clases que se usan como claves de un HashMap.",
+          "hints": [
+            "HashMap guarda el hash de cada entrada al insertarla. ¿Lo vuelve a calcular alguna vez?",
+            "En cada búsqueda, revisa tanto el bucket que consulta como la llamada a equals que hace."
+          ],
+          "goodAnswerOutline": [
+            "Imprime null, null y 1. La entrada sigue existiendo, pero ninguna de las dos búsquedas llega a ella.",
+            "get(p) calcula el hash de la clave modificada (5, 2), busca en un bucket distinto del usado al insertar y no encuentra nada. Incluso en el mismo bucket, el hash guardado no coincidiría.",
+            "get(new Point(1, 2)) llega al bucket correcto y coincide con el hash guardado, pero equals compara con el objeto clave almacenado, que ahora vale (5, 2).",
+            "Las claves deben ser inmutables o, al menos, los campos que usan equals y hashCode no deben cambiar mientras el objeto esté en una colección basada en hash. Un record con campos final lo resuelve de forma sencilla."
+          ],
+          "pitfalls": [
+            "Decir que la segunda búsqueda funciona porque el hash coincide. HashMap también llama a equals sobre la clave guardada.",
+            "Suponer que el mapa recalcula el hash de una entrada cuando cambia su clave. Nadie avisa al mapa."
+          ],
+          "followUps": [
+            "¿Se comportaría mejor aquí un TreeMap con un comparador sobre x e y?",
+            "¿Cómo detectarías este tipo de error en una base de código grande antes de que llegue a producción?"
+          ]
+        },
+        "fr": {
+          "title": "Une entrée de HashMap qu'aucune recherche ne retrouve",
+          "prompt": "Lisez l'extrait et dites ce qu'affiche chaque println. Expliquez ensuite pourquoi, et quelles règles vous imposeriez aux classes utilisées comme clés de HashMap.",
+          "hints": [
+            "HashMap enregistre le hash de chaque entrée au moment de l'insertion. Le recalcule-t-il un jour ?",
+            "Pour chaque recherche, regardez à la fois le bucket parcouru et l'appel à equals effectué."
+          ],
+          "goodAnswerOutline": [
+            "Le code affiche null, null et 1. L'entrée existe toujours, mais aucune des deux recherches ne l'atteint.",
+            "get(p) calcule le hash de la clé modifiée (5, 2), cherche dans un autre bucket que celui de l'insertion et ne trouve rien. Même dans le même bucket, le hash enregistré ne correspondrait pas.",
+            "get(new Point(1, 2)) atteint le bon bucket et correspond au hash enregistré, mais equals compare avec l'objet clé stocké, qui vaut maintenant (5, 2).",
+            "Les clés doivent être immuables, ou du moins les champs utilisés par equals et hashCode ne doivent pas changer tant que l'objet est dans une collection à base de hash. Un record aux champs final règle le problème simplement."
+          ],
+          "pitfalls": [
+            "Dire que la seconde recherche réussit parce que le hash correspond. HashMap appelle aussi equals sur la clé stockée.",
+            "Supposer que la map recalcule le hash d'une entrée quand sa clé change. Rien ne prévient la map."
+          ],
+          "followUps": [
+            "Une TreeMap avec un comparateur sur x et y se comporterait-elle mieux ici ?",
+            "Comment détecter ce type de bug dans une grosse base de code avant la mise en production ?"
+          ]
+        },
+        "de": {
+          "title": "Ein HashMap-Eintrag, den keine Suche mehr findet",
+          "prompt": "Lesen Sie das Snippet und sagen Sie, was jedes println ausgibt. Erklären Sie dann den Grund und welche Regeln Sie für Klassen aufstellen würden, die als HashMap-Schlüssel dienen.",
+          "hints": [
+            "HashMap speichert den Hash jedes Eintrags beim Einfügen. Wird er später jemals neu berechnet?",
+            "Prüfen Sie bei jeder Suche sowohl den durchsuchten Bucket als auch den equals-Aufruf."
+          ],
+          "goodAnswerOutline": [
+            "Ausgegeben werden null, null und 1. Der Eintrag existiert noch, aber keine der beiden Suchen erreicht ihn.",
+            "get(p) hasht den veränderten Schlüssel (5, 2), sucht in einem anderen Bucket als beim Einfügen und findet nichts. Selbst im selben Bucket würde der gespeicherte Hash nicht passen.",
+            "get(new Point(1, 2)) landet im richtigen Bucket und trifft den gespeicherten Hash, aber equals vergleicht mit dem gespeicherten Schlüsselobjekt, das jetzt (5, 2) ist.",
+            "Schlüssel sollten unveränderlich sein. Mindestens dürfen sich die Felder, die equals und hashCode verwenden, nicht ändern, solange das Objekt in einer hashbasierten Collection liegt. Ein Record mit final-Feldern löst das einfach."
+          ],
+          "pitfalls": [
+            "Zu sagen, die zweite Suche gelinge, weil der Hash passt. HashMap ruft zusätzlich equals auf dem gespeicherten Schlüssel auf.",
+            "Anzunehmen, die Map hashe einen Eintrag neu, wenn sich sein Schlüssel ändert. Niemand benachrichtigt die Map."
+          ],
+          "followUps": [
+            "Würde sich eine TreeMap mit einem Comparator auf x und y hier besser verhalten?",
+            "Wie würden Sie solche Fehler in einer großen Codebasis finden, bevor sie in Produktion gehen?"
+          ]
+        },
+        "ar": {
+          "title": "مُدخل في HashMap لا يعثر عليه أي بحث",
+          "prompt": "اقرأ المقتطف وقل ماذا يطبع كل استدعاء println. ثم اشرح السبب، والقواعد التي تضعها للأصناف المستخدمة مفاتيحَ في HashMap.",
+          "hints": [
+            "يخزّن HashMap قيمة التجزئة لكل مُدخل لحظة إدراجه. هل يعيد حسابها لاحقًا؟",
+            "في كل عملية بحث، افحص الدلو (bucket) الذي يبحث فيه واستدعاء equals الذي يجريه."
+          ],
+          "goodAnswerOutline": [
+            "يطبع null ثم null ثم 1. المُدخل ما زال موجودًا، لكن لا يصل إليه أيٌّ من البحثين.",
+            "يحسب get(p) تجزئة المفتاح بعد تعديله (5, 2)، فيبحث في دلو غير الذي استُخدم عند الإدراج ولا يجد شيئًا. وحتى لو كان الدلو نفسه، فلن تتطابق التجزئة المخزَّنة.",
+            "يصل get(new Point(1, 2)) إلى الدلو الصحيح وتتطابق التجزئة المخزَّنة، لكن equals يقارن بكائن المفتاح المخزَّن الذي أصبح الآن (5, 2).",
+            "يجب أن تكون المفاتيح غير قابلة للتعديل، أو على الأقل ألا تتغير الحقول التي يستخدمها equals وhashCode ما دام الكائن داخل مجموعة قائمة على التجزئة. استخدام record بحقول final حل بسيط."
+          ],
+          "pitfalls": [
+            "القول إن البحث الثاني ينجح لأن التجزئة متطابقة. يستدعي HashMap أيضًا equals على المفتاح المخزَّن.",
+            "افتراض أن الخريطة تعيد حساب تجزئة المُدخل عند تغيّر مفتاحه. لا شيء يُبلغ الخريطة بذلك."
+          ],
+          "followUps": [
+            "هل يتصرف TreeMap مع مقارن على x وy بشكل أفضل هنا؟",
+            "كيف تكتشف هذا النوع من الأخطاء في قاعدة كود كبيرة قبل وصوله إلى بيئة الإنتاج؟"
+          ]
+        },
+        "ru": {
+          "title": "Запись в HashMap, которую не находит ни один поиск",
+          "prompt": "Прочитайте фрагмент и скажите, что выведет каждый println. Затем объясните почему и какие правила вы бы ввели для классов, которые служат ключами HashMap.",
+          "hints": [
+            "HashMap запоминает хеш каждой записи в момент вставки. Пересчитывает ли он его потом?",
+            "Для каждого поиска проверьте и корзину (bucket), в которой он ищет, и вызов equals, который он делает."
+          ],
+          "goodAnswerOutline": [
+            "Будет выведено null, null и 1. Запись по-прежнему в карте, но ни один из поисков до неё не добирается.",
+            "get(p) хеширует изменённый ключ (5, 2), ищет в другой корзине, чем при вставке, и ничего не находит. Даже в той же корзине сохранённый хеш бы не совпал.",
+            "get(new Point(1, 2)) попадает в нужную корзину и совпадает с сохранённым хешем, но equals сравнивает с сохранённым объектом-ключом, а он теперь равен (5, 2).",
+            "Ключи должны быть неизменяемыми или хотя бы поля, которые используют equals и hashCode, не должны меняться, пока объект лежит в хеш-коллекции. Простое решение: record с final-полями."
+          ],
+          "pitfalls": [
+            "Говорить, что второй поиск сработает, раз хеш совпал. HashMap ещё вызывает equals для сохранённого ключа.",
+            "Считать, что карта перехеширует запись при изменении ключа. Карту об этом никто не уведомляет."
+          ],
+          "followUps": [
+            "Повёл бы себя лучше TreeMap с компаратором по x и y?",
+            "Как поймать такую ошибку в большой кодовой базе до того, как она попадёт в продакшен?"
+          ]
+        },
+        "zh": {
+          "title": "一个任何查找都找不到的 HashMap 条目",
+          "prompt": "阅读代码片段，说出每个 println 的输出。然后解释原因，并说明你会为用作 HashMap 键的类定下哪些规则。",
+          "hints": [
+            "HashMap 在插入条目时会保存它的哈希值。之后还会重新计算吗？",
+            "对每次查找，分别检查它搜索的是哪个桶，以及它调用 equals 时比较的是什么。"
+          ],
+          "goodAnswerOutline": [
+            "输出是 null、null 和 1。条目仍然在表里，但两次查找都够不到它。",
+            "get(p) 对修改后的键 (5, 2) 计算哈希，查找的桶与插入时不同，因此什么也找不到。即使恰好在同一个桶里，保存的哈希值也对不上。",
+            "get(new Point(1, 2)) 能找到正确的桶，哈希值也匹配，但 equals 比较的是已保存的键对象，而它现在是 (5, 2)。",
+            "键应当不可变，至少 equals 和 hashCode 用到的字段在对象位于哈希集合中时不能改变。用带 final 字段的 record 是简单的解决办法。"
+          ],
+          "pitfalls": [
+            "认为第二次查找因为哈希匹配就会成功。HashMap 还会对已保存的键调用 equals。",
+            "以为键改变后 map 会重新计算条目的哈希。没有任何机制会通知 map。"
+          ],
+          "followUps": [
+            "如果改用基于 x 和 y 比较的 TreeMap，这里的表现会更好吗？",
+            "在大型代码库中，你如何在上线前发现这类缺陷？"
+          ]
+        },
+        "ja": {
+          "title": "どの検索でも見つからない HashMap のエントリー",
+          "prompt": "スニペットを読み、各 println が何を出力するか答えてください。そのうえで理由を説明し、HashMap のキーとして使うクラスにどんなルールを設けるか述べてください。",
+          "hints": [
+            "HashMap はエントリーを挿入した時点でハッシュ値を保存します。後で再計算することはありますか。",
+            "それぞれの検索について、どのバケットを探すかと、equals で何と比較するかを確認してください。"
+          ],
+          "goodAnswerOutline": [
+            "出力は null、null、1 です。エントリーは残っていますが、どちらの検索からも到達できません。",
+            "get(p) は変更後のキー (5, 2) のハッシュを計算するため、挿入時とは別のバケットを探して何も見つけません。仮に同じバケットでも、保存済みのハッシュ値が一致しません。",
+            "get(new Point(1, 2)) は正しいバケットに届き、保存済みのハッシュとも一致しますが、equals の比較相手は保存済みのキーオブジェクトで、それは今 (5, 2) になっています。",
+            "キーは不変にするべきです。少なくとも、equals と hashCode が使うフィールドは、オブジェクトがハッシュ系コレクションに入っている間は変えてはいけません。final フィールドを持つ record にするのが簡単な対策です。"
+          ],
+          "pitfalls": [
+            "ハッシュが一致するので 2 回目の検索は成功すると答えること。HashMap は保存済みのキーに対して equals も呼びます。",
+            "キーが変わればマップがエントリーを再ハッシュすると思い込むこと。マップに変更を知らせる仕組みはありません。"
+          ],
+          "followUps": [
+            "x と y で比較するコンパレーターを使った TreeMap なら、ここでの挙動は良くなりますか。",
+            "大規模なコードベースで、この種のバグを本番に出る前に見つけるにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-gc-collector-choice-p99-latency",
+      "kind": "language",
+      "topicId": "system-design",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "site-reliability-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choosing a garbage collector for a latency-sensitive Java service",
+          "prompt": "An order service on JDK 21 runs with a 24 GB heap and the default collector. Median latency is fine, but p99 jumps to several hundred milliseconds a few times a minute. Walk through how you would confirm that garbage collection is the cause, and how you would decide between tuning the current collector and switching to another one.",
+          "hints": [
+            "Start with evidence. Which logs or recordings show pause times and their causes?",
+            "Which collector is the default on JDK 21, and what pause goal does it aim for?",
+            "Compare what ZGC gives up in exchange for short pauses."
+          ],
+          "goodAnswerOutline": [
+            "Turn on unified GC logging (-Xlog:gc*) or take a JFR recording, then line up pause times with the p99 spikes. Check the pause type (young, mixed or full) and look for humongous allocations or evacuation failures.",
+            "G1 is the default. It aims for a pause goal (MaxGCPauseMillis, 200 ms by default), but full GCs and heavy evacuation work can exceed it. Fix allocation causes first: oversized buffers, humongous objects, or a heap that is too small for the live set.",
+            "ZGC does most of its work concurrently, with pauses typically under a millisecond regardless of heap size. Generational ZGC shipped in JDK 21 behind -XX:+ZGenerational, became the default ZGC mode in JDK 23, and is the only mode from JDK 24.",
+            "The cost is CPU and memory headroom. Concurrent collectors burn extra CPU, and if the application allocates faster than ZGC can reclaim, threads hit allocation stalls.",
+            "Decide with a load test that replays production-like traffic and compares p99, throughput and CPU for each option, changing one setting at a time."
+          ],
+          "pitfalls": [
+            "Switching collectors before confirming that GC pauses line up with the spikes. Lock contention, I/O stalls and other safepoints can look the same from the outside.",
+            "Setting a very low MaxGCPauseMillis and expecting G1 to meet it. It is a goal, and aggressive values can cut throughput.",
+            "Ignoring the allocation rate. Producing less garbage often helps more than any flag."
+          ],
+          "followUps": [
+            "Most of the heap is a large in-memory cache. How does that change your choice?",
+            "How would you size the heap against the container memory limit so the kernel does not kill the JVM?"
+          ]
+        },
+        "es": {
+          "title": "Elegir recolector de basura para un servicio Java sensible a la latencia",
+          "prompt": "Un servicio de pedidos en JDK 21 funciona con un heap de 24 GB y el recolector por defecto. La latencia mediana está bien, pero el p99 sube a varios cientos de milisegundos unas cuantas veces por minuto. Explica cómo confirmarías que la causa es la recolección de basura y cómo decidirías entre ajustar el recolector actual o cambiar a otro.",
+          "hints": [
+            "Empieza por las pruebas. ¿Qué logs o grabaciones muestran las pausas y sus causas?",
+            "¿Cuál es el recolector por defecto en JDK 21 y qué objetivo de pausa persigue?",
+            "Compara qué sacrifica ZGC a cambio de pausas cortas."
+          ],
+          "goodAnswerOutline": [
+            "Activa el logging unificado de GC (-Xlog:gc*) o graba con JFR, y cruza las pausas con los picos de p99. Revisa el tipo de pausa (young, mixed o full) y busca asignaciones humongous o fallos de evacuación.",
+            "G1 es el recolector por defecto. Persigue un objetivo de pausa (MaxGCPauseMillis, 200 ms por defecto), pero un full GC o mucho trabajo de evacuación pueden superarlo. Corrige primero las causas de asignación: buffers sobredimensionados, objetos humongous o un heap demasiado pequeño para los datos vivos.",
+            "ZGC hace casi todo su trabajo de forma concurrente, con pausas normalmente por debajo de un milisegundo sea cual sea el tamaño del heap. ZGC generacional llegó en JDK 21 con -XX:+ZGenerational, pasó a ser el modo por defecto de ZGC en JDK 23 y es el único modo desde JDK 24.",
+            "El precio es CPU y margen de memoria. Los recolectores concurrentes gastan más CPU y, si la aplicación asigna más rápido de lo que ZGC recupera, los hilos sufren bloqueos de asignación (allocation stalls).",
+            "Decide con una prueba de carga que reproduzca tráfico parecido al de producción y compare p99, rendimiento y CPU de cada opción, cambiando un ajuste cada vez."
+          ],
+          "pitfalls": [
+            "Cambiar de recolector antes de confirmar que las pausas coinciden con los picos. La contención de locks, la E/S lenta y otros safepoints se ven igual desde fuera.",
+            "Poner un MaxGCPauseMillis muy bajo y esperar que G1 lo cumpla. Es un objetivo, y valores agresivos pueden reducir el rendimiento.",
+            "Ignorar la tasa de asignación. Generar menos basura suele ayudar más que cualquier flag."
+          ],
+          "followUps": [
+            "La mayor parte del heap es una caché grande en memoria. ¿Cómo cambia eso tu elección?",
+            "¿Cómo dimensionarías el heap frente al límite de memoria del contenedor para que el kernel no mate la JVM?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir un ramasse-miettes pour un service Java sensible à la latence",
+          "prompt": "Un service de commandes sous JDK 21 tourne avec un heap de 24 Go et le collecteur par défaut. La latence médiane est correcte, mais le p99 grimpe à plusieurs centaines de millisecondes quelques fois par minute. Expliquez comment vous confirmeriez que le GC en est la cause, et comment vous choisiriez entre régler le collecteur actuel et en changer.",
+          "hints": [
+            "Commencez par les preuves. Quels logs ou enregistrements montrent les pauses et leurs causes ?",
+            "Quel est le collecteur par défaut sous JDK 21, et quel objectif de pause vise-t-il ?",
+            "Comparez ce que ZGC sacrifie pour obtenir des pauses courtes."
+          ],
+          "goodAnswerOutline": [
+            "Activez le logging GC unifié (-Xlog:gc*) ou faites un enregistrement JFR, puis superposez les pauses aux pics de p99. Regardez le type de pause (young, mixed ou full) et cherchez des allocations humongous ou des échecs d'évacuation.",
+            "G1 est le collecteur par défaut. Il vise un objectif de pause (MaxGCPauseMillis, 200 ms par défaut), mais un full GC ou un gros travail d'évacuation peuvent le dépasser. Corrigez d'abord les causes côté allocation : buffers surdimensionnés, objets humongous, heap trop petit pour les données vivantes.",
+            "ZGC fait l'essentiel de son travail en concurrence, avec des pauses généralement inférieures à la milliseconde quelle que soit la taille du heap. ZGC générationnel est arrivé dans JDK 21 derrière -XX:+ZGenerational, est devenu le mode ZGC par défaut dans JDK 23 et le seul mode depuis JDK 24.",
+            "Le prix à payer est du CPU et de la marge mémoire. Les collecteurs concurrents consomment plus de CPU, et si l'application alloue plus vite que ZGC ne récupère, les threads subissent des blocages d'allocation (allocation stalls).",
+            "Décidez avec un test de charge qui rejoue un trafic proche de la production et compare p99, débit et CPU pour chaque option, en changeant un seul réglage à la fois."
+          ],
+          "pitfalls": [
+            "Changer de collecteur avant d'avoir vérifié que les pauses coïncident avec les pics. Contention de verrous, E/S lentes et autres safepoints se ressemblent vus de l'extérieur.",
+            "Fixer un MaxGCPauseMillis très bas en comptant sur G1 pour le respecter. C'est un objectif, et une valeur agressive peut réduire le débit.",
+            "Ignorer le taux d'allocation. Produire moins de déchets aide souvent plus que n'importe quel flag."
+          ],
+          "followUps": [
+            "L'essentiel du heap est un gros cache en mémoire. En quoi cela change-t-il votre choix ?",
+            "Comment dimensionneriez-vous le heap par rapport à la limite mémoire du conteneur pour que le noyau ne tue pas la JVM ?"
+          ]
+        },
+        "de": {
+          "title": "Den Garbage Collector für einen latenzkritischen Java-Dienst wählen",
+          "prompt": "Ein Bestelldienst auf JDK 21 läuft mit 24 GB Heap und dem Standard-Collector. Die Median-Latenz passt, aber das p99 springt einige Male pro Minute auf mehrere hundert Millisekunden. Beschreiben Sie, wie Sie nachweisen, dass die Garbage Collection die Ursache ist, und wie Sie zwischen dem Tuning des aktuellen Collectors und einem Wechsel entscheiden.",
+          "hints": [
+            "Beginnen Sie mit Belegen. Welche Logs oder Aufzeichnungen zeigen Pausenzeiten und ihre Ursachen?",
+            "Welcher Collector ist auf JDK 21 der Standard, und welches Pausenziel verfolgt er?",
+            "Vergleichen Sie, was ZGC für kurze Pausen aufgibt."
+          ],
+          "goodAnswerOutline": [
+            "Aktivieren Sie Unified GC Logging (-Xlog:gc*) oder eine JFR-Aufzeichnung und legen Sie die Pausen neben die p99-Spitzen. Prüfen Sie den Pausentyp (young, mixed oder full) und achten Sie auf Humongous-Allokationen oder Evacuation Failures.",
+            "G1 ist der Standard. Er verfolgt ein Pausenziel (MaxGCPauseMillis, standardmäßig 200 ms), doch Full GCs und viel Evakuierungsarbeit können es überschreiten. Beheben Sie zuerst Ursachen bei der Allokation: überdimensionierte Puffer, Humongous-Objekte oder einen Heap, der für die Live-Daten zu klein ist.",
+            "ZGC erledigt den Großteil seiner Arbeit nebenläufig, mit Pausen meist unter einer Millisekunde, unabhängig von der Heap-Größe. Generational ZGC kam mit JDK 21 hinter -XX:+ZGenerational, wurde in JDK 23 der Standardmodus von ZGC und ist seit JDK 24 der einzige Modus.",
+            "Der Preis sind CPU und Speicherreserve. Nebenläufige Collector verbrauchen mehr CPU, und wenn die Anwendung schneller alloziert, als ZGC freigibt, geraten Threads in Allocation Stalls.",
+            "Entscheiden Sie per Lasttest, der produktionsnahen Traffic abspielt und p99, Durchsatz und CPU je Option vergleicht. Ändern Sie dabei immer nur eine Einstellung."
+          ],
+          "pitfalls": [
+            "Den Collector zu wechseln, bevor feststeht, dass die Pausen mit den Spitzen zusammenfallen. Lock-Konkurrenz, I/O-Hänger und andere Safepoints sehen von außen gleich aus.",
+            "MaxGCPauseMillis sehr niedrig zu setzen und zu erwarten, dass G1 es einhält. Es ist ein Ziel, und aggressive Werte kosten Durchsatz.",
+            "Die Allokationsrate zu ignorieren. Weniger Garbage hilft oft mehr als jedes Flag."
+          ],
+          "followUps": [
+            "Der Heap besteht größtenteils aus einem großen In-Memory-Cache. Wie ändert das Ihre Wahl?",
+            "Wie dimensionieren Sie den Heap im Verhältnis zum Speicherlimit des Containers, damit der Kernel die JVM nicht beendet?"
+          ]
+        },
+        "ar": {
+          "title": "اختيار جامع البيانات المهملة لخدمة Java حساسة لزمن الاستجابة",
+          "prompt": "تعمل خدمة طلبات على JDK 21 بذاكرة heap حجمها 24 GB والجامع الافتراضي. زمن الاستجابة الوسيط جيد، لكن قيمة p99 تقفز إلى عدة مئات من الملّي ثانية بضع مرات في الدقيقة. اشرح كيف تتأكد من أن جمع البيانات المهملة هو السبب، وكيف تقرر بين ضبط الجامع الحالي أو الانتقال إلى جامع آخر.",
+          "hints": [
+            "ابدأ بالأدلة. ما السجلات أو التسجيلات التي تُظهر أزمنة التوقف وأسبابها؟",
+            "ما الجامع الافتراضي في JDK 21، وما هدف زمن التوقف الذي يسعى إليه؟",
+            "قارن ما يتخلى عنه ZGC مقابل التوقفات القصيرة."
+          ],
+          "goodAnswerOutline": [
+            "فعّل سجلات GC الموحّدة (-Xlog:gc*) أو خذ تسجيلًا عبر JFR، ثم طابق أزمنة التوقف مع قفزات p99. افحص نوع التوقف (young أو mixed أو full) وابحث عن تخصيصات humongous أو حالات فشل الإخلاء.",
+            "G1 هو الافتراضي. يسعى إلى هدف توقف (MaxGCPauseMillis، وقيمته الافتراضية 200 ms)، لكن عمليات full GC والإخلاء الكثيف قد تتجاوزه. عالج أسباب التخصيص أولًا: مخازن مؤقتة ضخمة، أو كائنات humongous، أو heap أصغر من البيانات الحية.",
+            "ينجز ZGC معظم عمله بالتوازي مع التطبيق، وتبقى توقفاته عادةً دون الملّي ثانية مهما كان حجم الـ heap. ظهر ZGC التوليدي في JDK 21 خلف -XX:+ZGenerational، وصار الوضع الافتراضي لـ ZGC في JDK 23، والوضع الوحيد بدءًا من JDK 24.",
+            "الثمن هو المعالج وهامش الذاكرة. تستهلك الجوامع المتزامنة وقت معالج إضافيًا، وإذا خصّص التطبيق الذاكرة أسرع مما يستعيده ZGC تتعطل الخيوط بانتظار التخصيص (allocation stalls).",
+            "قرّر عبر اختبار حمل يعيد تشغيل حركة مشابهة للإنتاج ويقارن p99 والإنتاجية واستهلاك المعالج لكل خيار، مع تغيير إعداد واحد في كل مرة."
+          ],
+          "pitfalls": [
+            "تبديل الجامع قبل التأكد من تزامن التوقفات مع القفزات. تنافس الأقفال وتعطّل الإدخال والإخراج ونقاط safepoint الأخرى تبدو متشابهة من الخارج.",
+            "ضبط MaxGCPauseMillis على قيمة منخفضة جدًا وتوقّع أن يلتزم بها G1. إنها هدف، والقيم المتشددة قد تخفض الإنتاجية.",
+            "تجاهل معدل التخصيص. تقليل البيانات المهملة يفيد غالبًا أكثر من أي إعداد."
+          ],
+          "followUps": [
+            "معظم الـ heap ذاكرة مؤقتة كبيرة داخل الذاكرة. كيف يغيّر ذلك اختيارك؟",
+            "كيف تحدد حجم الـ heap مقارنةً بحد ذاكرة الحاوية حتى لا تُنهي النواة عملية JVM؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор сборщика мусора для Java-сервиса, чувствительного к задержкам",
+          "prompt": "Сервис заказов на JDK 21 работает с кучей 24 ГБ и сборщиком по умолчанию. Медианная задержка в норме, но p99 несколько раз в минуту подскакивает до нескольких сотен миллисекунд. Расскажите, как вы подтвердите, что причина в сборке мусора, и как будете решать, настраивать текущий сборщик или переходить на другой.",
+          "hints": [
+            "Начните с фактов. Какие логи или записи показывают паузы и их причины?",
+            "Какой сборщик используется по умолчанию в JDK 21 и на какую цель по паузам он ориентируется?",
+            "Сравните, чем ZGC платит за короткие паузы."
+          ],
+          "goodAnswerOutline": [
+            "Включите единое логирование GC (-Xlog:gc*) или сделайте запись JFR и сопоставьте паузы со всплесками p99. Посмотрите тип паузы (young, mixed или full) и проверьте, нет ли humongous-аллокаций или ошибок эвакуации.",
+            "G1 используется по умолчанию. Он ориентируется на цель по паузе (MaxGCPauseMillis, по умолчанию 200 мс), но full GC и большой объём эвакуации могут её превысить. Сначала устраните причины на стороне аллокаций: слишком большие буферы, humongous-объекты, куча меньше живого набора данных.",
+            "ZGC выполняет основную работу конкурентно, паузы обычно короче миллисекунды независимо от размера кучи. Поколенческий ZGC появился в JDK 21 под флагом -XX:+ZGenerational, стал режимом ZGC по умолчанию в JDK 23 и единственным режимом с JDK 24.",
+            "Платить приходится процессором и запасом памяти. Конкурентные сборщики тратят больше CPU, а если приложение выделяет память быстрее, чем ZGC её освобождает, потоки упираются в allocation stalls.",
+            "Решение принимайте по нагрузочному тесту с трафиком, близким к продакшену: сравните p99, пропускную способность и CPU для каждого варианта, меняя по одной настройке за раз."
+          ],
+          "pitfalls": [
+            "Менять сборщик, не убедившись, что паузы совпадают со всплесками. Конкуренция за блокировки, зависания ввода-вывода и другие safepoint-паузы снаружи выглядят так же.",
+            "Ставить очень маленький MaxGCPauseMillis и ждать, что G1 его выдержит. Это цель, и агрессивные значения снижают пропускную способность.",
+            "Игнорировать скорость аллокаций. Меньше мусора часто помогает сильнее любого флага."
+          ],
+          "followUps": [
+            "Большую часть кучи занимает крупный кеш в памяти. Как это меняет ваш выбор?",
+            "Как вы подберёте размер кучи относительно лимита памяти контейнера, чтобы ядро не убило JVM?"
+          ]
+        },
+        "zh": {
+          "title": "为对延迟敏感的 Java 服务选择垃圾回收器",
+          "prompt": "一个运行在 JDK 21 上的订单服务使用 24 GB 堆和默认回收器。中位延迟正常，但 p99 每分钟会有几次跳到几百毫秒。请说明你如何确认原因是垃圾回收，以及如何在调优当前回收器和换用其他回收器之间做决定。",
+          "hints": [
+            "先找证据。哪些日志或记录能显示停顿时间及其原因？",
+            "JDK 21 的默认回收器是哪个？它追求的停顿目标是什么？",
+            "比较一下 ZGC 为了短停顿放弃了什么。"
+          ],
+          "goodAnswerOutline": [
+            "开启统一 GC 日志（-Xlog:gc*）或录制 JFR，把停顿时间与 p99 尖峰对齐。查看停顿类型（young、mixed 或 full），并留意 humongous 分配或疏散失败。",
+            "G1 是默认回收器，它以停顿目标为导向（MaxGCPauseMillis，默认 200 ms），但 full GC 和大量疏散工作可能超出这个目标。先解决分配层面的原因：过大的缓冲区、humongous 对象，或者堆小于存活数据。",
+            "ZGC 的大部分工作与应用并发执行，无论堆多大，停顿通常都在一毫秒以内。分代 ZGC 在 JDK 21 中通过 -XX:+ZGenerational 提供，JDK 23 起成为 ZGC 的默认模式，JDK 24 起是唯一模式。",
+            "代价是 CPU 和内存余量。并发回收器会消耗更多 CPU；如果应用分配内存的速度超过 ZGC 的回收速度，线程会遇到分配停顿（allocation stall）。",
+            "用接近生产流量的压测来决定，对每个方案比较 p99、吞吐量和 CPU，每次只改一个设置。"
+          ],
+          "pitfalls": [
+            "还没确认停顿与尖峰重合就更换回收器。锁竞争、I/O 卡顿和其他安全点停顿从外部看都很像。",
+            "把 MaxGCPauseMillis 设得很低，并指望 G1 一定做到。它只是目标，过于激进的值会降低吞吐量。",
+            "忽视分配速率。少产生垃圾往往比任何参数都管用。"
+          ],
+          "followUps": [
+            "堆的大部分是一个大型内存缓存，这会如何改变你的选择？",
+            "你会如何根据容器内存上限确定堆大小，避免 JVM 被内核杀掉？"
+          ]
+        },
+        "ja": {
+          "title": "レイテンシ重視の Java サービスに合う GC を選ぶ",
+          "prompt": "JDK 21 で動く注文サービスが、24 GB のヒープとデフォルトの GC で稼働しています。中央値のレイテンシは問題ありませんが、p99 が 1 分に数回、数百ミリ秒まで跳ね上がります。原因が GC であることをどう確かめるか、そして現在の GC を調整するか別の GC に切り替えるかをどう判断するかを説明してください。",
+          "hints": [
+            "まず証拠を集めます。停止時間とその原因がわかるログや記録は何ですか。",
+            "JDK 21 のデフォルト GC は何で、どんな停止時間の目標を持っていますか。",
+            "ZGC が短い停止時間と引き換えに何を手放しているか比べてください。"
+          ],
+          "goodAnswerOutline": [
+            "統合 GC ロギング（-Xlog:gc*）を有効にするか JFR で記録し、停止時間と p99 のスパイクを突き合わせます。停止の種類（young、mixed、full）を確認し、humongous 割り当てや退避の失敗がないか調べます。",
+            "デフォルトは G1 です。停止時間の目標（MaxGCPauseMillis、デフォルト 200 ms）を目指しますが、full GC や大量の退避処理があると超えることがあります。まず割り当て側の原因を直します。大きすぎるバッファ、humongous オブジェクト、ライブデータに対して小さすぎるヒープなどです。",
+            "ZGC は処理の大半をアプリケーションと並行して行い、ヒープサイズにかかわらず停止時間は通常 1 ミリ秒未満です。世代別 ZGC は JDK 21 で -XX:+ZGenerational により導入され、JDK 23 で ZGC のデフォルトモードになり、JDK 24 以降は唯一のモードです。",
+            "代償は CPU とメモリの余裕です。並行 GC は CPU を多く使い、アプリケーションの割り当て速度が ZGC の回収速度を上回るとスレッドが割り当てストールに陥ります。",
+            "本番に近いトラフィックを流す負荷試験で判断します。選択肢ごとに p99、スループット、CPU を比べ、設定は 1 つずつ変えます。"
+          ],
+          "pitfalls": [
+            "停止とスパイクが一致することを確かめる前に GC を切り替えること。ロック競合、I/O の詰まり、他の理由のセーフポイントも外からは同じように見えます。",
+            "MaxGCPauseMillis をかなり小さくして G1 が守ってくれると期待すること。あくまで目標で、攻めた値はスループットを下げます。",
+            "割り当て速度を無視すること。ゴミを減らすほうが、どのフラグよりも効くことが多いです。"
+          ],
+          "followUps": [
+            "ヒープの大半が大きなインメモリキャッシュだとしたら、選択はどう変わりますか。",
+            "カーネルに JVM を強制終了されないよう、コンテナのメモリ上限に対してヒープサイズをどう決めますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

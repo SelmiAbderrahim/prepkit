@@ -1,0 +1,657 @@
+{
+  "version": 1,
+  "batch": "topic-behavioral-4",
+  "questions": [
+    {
+      "slug": "behavioral-explaining-technical-risk-to-non-engineers",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "data-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Explaining a technical risk to people outside engineering",
+          "prompt": "Tell me about a time you had to explain a technical problem or risk to people without an engineering background, such as product, support or leadership, so they could make a decision. How did you prepare, what did you say, and what did they decide?",
+          "hints": [
+            "Start from the decision they had to make, not from the technology.",
+            "Describe how you put the risk in their terms, such as users affected, cost or dates.",
+            "Say how you checked that they understood."
+          ],
+          "goodAnswerOutline": [
+            "The audience, the decision in front of them, and why the candidate was the one explaining.",
+            "The risk translated into impact, likelihood and options, without jargon.",
+            "The format chosen, such as a short written summary or a diagram, and why it suited that audience.",
+            "The decision taken and whether the explanation held up as events unfolded."
+          ],
+          "pitfalls": [
+            "Using jargon and then blaming the audience for not following.",
+            "Hiding uncertainty to sound confident.",
+            "A story with no decision at the end."
+          ],
+          "followUps": [
+            "How do you communicate a risk when you are not yet sure how big it is?",
+            "What would you write differently next time?"
+          ]
+        },
+        "es": {
+          "title": "Explicar un riesgo técnico a personas ajenas a ingeniería",
+          "prompt": "Cuéntame una ocasión en la que tuviste que explicar un problema o riesgo técnico a personas sin formación de ingeniería, como producto, soporte o dirección, para que pudieran tomar una decisión. ¿Cómo te preparaste, qué les dijiste y qué decidieron?",
+          "hints": [
+            "Parte de la decisión que tenían que tomar, no de la tecnología.",
+            "Describe cómo expresaste el riesgo en sus términos, como usuarios afectados, coste o fechas.",
+            "Explica cómo comprobaste que lo habían entendido."
+          ],
+          "goodAnswerOutline": [
+            "El público, la decisión que tenía delante y por qué era el candidato quien lo explicaba.",
+            "El riesgo traducido a impacto, probabilidad y opciones, sin jerga.",
+            "El formato elegido, como un resumen breve por escrito o un diagrama, y por qué encajaba con ese público.",
+            "La decisión tomada y si la explicación se sostuvo a medida que avanzaron los hechos."
+          ],
+          "pitfalls": [
+            "Usar jerga y luego culpar al público por no seguir la explicación.",
+            "Ocultar la incertidumbre para parecer seguro.",
+            "Una historia que no termina en ninguna decisión."
+          ],
+          "followUps": [
+            "¿Cómo comunicas un riesgo cuando todavía no sabes lo grande que es?",
+            "¿Qué escribirías de otra forma la próxima vez?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer un risque technique à des personnes extérieures à l'ingénierie",
+          "prompt": "Parlez-moi d'une fois où vous avez dû expliquer un problème ou un risque technique à des personnes sans formation d'ingénieur, comme le produit, le support ou la direction, pour qu'elles puissent prendre une décision. Comment vous êtes-vous préparé, qu'avez-vous dit, et qu'ont-elles décidé ?",
+          "hints": [
+            "Partez de la décision qu'elles devaient prendre, pas de la technologie.",
+            "Décrivez comment vous avez traduit le risque dans leurs termes : utilisateurs touchés, coût ou dates.",
+            "Dites comment vous avez vérifié qu'elles avaient compris."
+          ],
+          "goodAnswerOutline": [
+            "Le public, la décision à prendre et la raison pour laquelle c'était au candidat d'expliquer.",
+            "Le risque traduit en impact, probabilité et options, sans jargon.",
+            "Le format choisi, comme une courte synthèse écrite ou un schéma, et pourquoi il convenait à ce public.",
+            "La décision prise et si l'explication a tenu au fil des événements."
+          ],
+          "pitfalls": [
+            "Employer du jargon puis reprocher au public de ne pas suivre.",
+            "Masquer l'incertitude pour paraître sûr de soi.",
+            "Une histoire qui ne débouche sur aucune décision."
+          ],
+          "followUps": [
+            "Comment communiquez-vous un risque dont vous ne connaissez pas encore l'ampleur ?",
+            "Qu'écririez-vous autrement la prochaine fois ?"
+          ]
+        },
+        "de": {
+          "title": "Ein technisches Risiko Menschen außerhalb des Engineerings erklären",
+          "prompt": "Erzählen Sie von einer Situation, in der Sie ein technisches Problem oder Risiko Menschen ohne technischen Hintergrund erklären mussten, etwa Produktmanagement, Support oder Geschäftsführung, damit diese entscheiden konnten. Wie haben Sie sich vorbereitet, was haben Sie gesagt, und wie wurde entschieden?",
+          "hints": [
+            "Gehen Sie von der Entscheidung aus, die anstand, nicht von der Technik.",
+            "Beschreiben Sie, wie Sie das Risiko in deren Begriffe übersetzt haben, etwa betroffene Nutzer, Kosten oder Termine.",
+            "Sagen Sie, wie Sie geprüft haben, ob Sie verstanden wurden."
+          ],
+          "goodAnswerOutline": [
+            "Das Publikum, die anstehende Entscheidung und warum gerade diese Person erklärt hat.",
+            "Das Risiko übersetzt in Auswirkung, Wahrscheinlichkeit und Optionen, ohne Fachjargon.",
+            "Das gewählte Format, etwa eine kurze schriftliche Zusammenfassung oder ein Diagramm, und warum es zum Publikum passte.",
+            "Die getroffene Entscheidung und ob die Erklärung im weiteren Verlauf Bestand hatte."
+          ],
+          "pitfalls": [
+            "Fachjargon verwenden und dann dem Publikum vorwerfen, nicht folgen zu können.",
+            "Unsicherheit verschweigen, um überzeugt zu wirken.",
+            "Eine Geschichte ohne Entscheidung am Ende."
+          ],
+          "followUps": [
+            "Wie kommunizieren Sie ein Risiko, dessen Ausmaß Sie noch nicht kennen?",
+            "Was würden Sie beim nächsten Mal anders schreiben?"
+          ]
+        },
+        "ar": {
+          "title": "شرح خطر تقني لأشخاص من خارج فريق الهندسة",
+          "prompt": "حدّثني عن موقف اضطررت فيه إلى شرح مشكلة أو خطر تقني لأشخاص ليست لديهم خلفية هندسية، مثل فريق المنتج أو الدعم أو الإدارة، ليتمكنوا من اتخاذ قرار. كيف استعددت، وماذا قلت، وماذا قرروا؟",
+          "hints": [
+            "ابدأ من القرار الذي كان عليهم اتخاذه، لا من التقنية.",
+            "صف كيف عبّرت عن الخطر بلغتهم، مثل عدد المستخدمين المتأثرين أو الكلفة أو المواعيد.",
+            "اذكر كيف تأكدت من أنهم فهموا."
+          ],
+          "goodAnswerOutline": [
+            "الجمهور، والقرار المطروح أمامه، ولماذا كان المرشح هو من يشرح.",
+            "ترجمة الخطر إلى أثر واحتمال وخيارات، دون مصطلحات متخصصة.",
+            "الشكل المختار، مثل ملخص مكتوب قصير أو رسم توضيحي، ولماذا يناسب ذلك الجمهور.",
+            "القرار المتخذ، وهل صمد الشرح مع تطور الأحداث."
+          ],
+          "pitfalls": [
+            "استخدام المصطلحات المتخصصة ثم لوم الجمهور على عدم الفهم.",
+            "إخفاء عدم اليقين للظهور بمظهر الواثق.",
+            "قصة لا تنتهي بأي قرار."
+          ],
+          "followUps": [
+            "كيف تتحدث عن خطر لا تعرف حجمه بعد؟",
+            "ما الذي كنت ستكتبه بطريقة مختلفة في المرة القادمة؟"
+          ]
+        },
+        "ru": {
+          "title": "Объяснить технический риск людям не из инженерной команды",
+          "prompt": "Расскажите о случае, когда вам нужно было объяснить техническую проблему или риск людям без инженерного бэкграунда, например продакт-менеджерам, поддержке или руководству, чтобы они могли принять решение. Как вы готовились, что сказали и что они решили?",
+          "hints": [
+            "Отталкивайтесь от решения, которое им предстояло принять, а не от технологии.",
+            "Опишите, как вы перевели риск на их язык: затронутые пользователи, стоимость или сроки.",
+            "Скажите, как вы проверили, что вас поняли."
+          ],
+          "goodAnswerOutline": [
+            "Аудитория, решение, которое ей предстояло, и почему объяснял именно кандидат.",
+            "Риск, переведённый в последствия, вероятность и варианты, без жаргона.",
+            "Выбранный формат, например короткая письменная сводка или схема, и почему он подходил этой аудитории.",
+            "Принятое решение и то, выдержало ли объяснение проверку дальнейшими событиями."
+          ],
+          "pitfalls": [
+            "Говорить на жаргоне, а потом винить аудиторию в непонимании.",
+            "Скрывать неопределённость, чтобы казаться уверенным.",
+            "История, которая не заканчивается никаким решением."
+          ],
+          "followUps": [
+            "Как вы сообщаете о риске, масштаб которого ещё не понятен?",
+            "Что бы вы в следующий раз написали иначе?"
+          ]
+        },
+        "zh": {
+          "title": "向非工程人员解释一项技术风险",
+          "prompt": "请讲一次您需要向没有工程背景的人解释技术问题或风险的经历，例如产品、客服或管理层，以便他们做出决定。您是如何准备的？说了什么？他们最后做了什么决定？",
+          "hints": [
+            "从他们需要做的决定讲起，而不是从技术讲起。",
+            "说明您如何用他们关心的方式表达风险，例如受影响的用户、成本或时间。",
+            "讲讲您是如何确认他们听懂了的。"
+          ],
+          "goodAnswerOutline": [
+            "听众是谁、他们面临什么决定，以及为什么由候选人来解释。",
+            "把风险转化为影响、可能性和可选方案，不用行话。",
+            "所选的形式，例如简短的书面摘要或示意图，以及它为什么适合这些听众。",
+            "最终的决定，以及随着事态发展，这个解释是否站得住。"
+          ],
+          "pitfalls": [
+            "满口行话，然后怪听众听不懂。",
+            "为了显得有把握而隐瞒不确定性。",
+            "故事最后没有任何决定。"
+          ],
+          "followUps": [
+            "当您还不确定风险有多大时，会怎样沟通？",
+            "下次您会在书面材料上做哪些不同的处理？"
+          ]
+        },
+        "ja": {
+          "title": "エンジニア以外の人に技術的なリスクを説明した経験",
+          "prompt": "プロダクト、サポート、経営層など、エンジニアリングの経験がない人が判断を下せるよう、技術的な問題やリスクを説明した経験について話してください。どう準備し、何を伝え、相手はどう判断しましたか？",
+          "hints": [
+            "技術の話からではなく、相手が下すべき判断から始めましょう。",
+            "影響を受けるユーザー、コスト、日程など、相手の言葉でリスクをどう表現したかを説明しましょう。",
+            "相手が理解したことをどう確認したかも話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "相手は誰か、どんな判断が求められていたか、なぜ本人が説明役だったか。",
+            "専門用語を使わず、影響、起こりやすさ、選択肢に置き換えたリスクの説明。",
+            "短い文書の要約や図など選んだ形式と、それがその相手に合っていた理由。",
+            "下された判断と、その後の展開の中でも説明が妥当だったかどうか。"
+          ],
+          "pitfalls": [
+            "専門用語を使ったうえで、理解できない相手のせいにする。",
+            "自信があるように見せるため、不確実な点を隠す。",
+            "最後に何の判断にも至らない話。"
+          ],
+          "followUps": [
+            "リスクの大きさがまだ分からない段階では、どう伝えますか？",
+            "次回は文書のどこを変えて書きますか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-ship-fast-or-pay-down-debt",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "mobile-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Choosing between shipping fast and doing it the safer way",
+          "prompt": "Tell me about a time you had to choose between shipping something quickly and doing it the slower, safer way, for example skipping a data migration, adding a temporary workaround or delaying a launch to fix reliability. What did you weigh, what did you decide, and how did it play out over the following months?",
+          "hints": [
+            "Lay out the options and the risks of each as you saw them at the time.",
+            "Say who else was involved and how the call was made.",
+            "Look back honestly. Was it the right call, and how do you know?"
+          ],
+          "goodAnswerOutline": [
+            "The decision, its stakes and the information available at the time.",
+            "Explicit criteria: user impact, how easily the choice could be reversed, the cost of delay and operational risk.",
+            "Safeguards around the choice, such as a feature flag, a tracked follow-up ticket or a date to remove the workaround.",
+            "The longer-term outcome with evidence, including what the shortcut cost later.",
+            "Reflection that separates the quality of the decision from the luck of the outcome."
+          ],
+          "pitfalls": [
+            "Presenting a choice that had no real downside.",
+            "Judging the decision only by how it turned out.",
+            "Taking on debt with no plan or owner to pay it back."
+          ],
+          "followUps": [
+            "Did the temporary workaround ever get removed?",
+            "How do you decide whether a decision is reversible enough to move fast on?"
+          ]
+        },
+        "es": {
+          "title": "Elegir entre entregar rápido o hacerlo de la forma más segura",
+          "prompt": "Cuéntame una ocasión en la que tuviste que elegir entre entregar algo rápido o hacerlo de la forma más lenta y segura, por ejemplo saltarte una migración de datos, añadir un apaño temporal o retrasar un lanzamiento para mejorar la fiabilidad. ¿Qué sopesaste, qué decidiste y cómo salió en los meses siguientes?",
+          "hints": [
+            "Expón las opciones y los riesgos de cada una tal como los veías entonces.",
+            "Di quién más participó y cómo se tomó la decisión.",
+            "Mira atrás con honestidad. ¿Fue la decisión correcta y cómo lo sabes?"
+          ],
+          "goodAnswerOutline": [
+            "La decisión, lo que estaba en juego y la información disponible en ese momento.",
+            "Criterios explícitos: impacto en usuarios, facilidad para revertir la elección, coste del retraso y riesgo operativo.",
+            "Salvaguardas alrededor de la elección, como un feature flag, una tarea de seguimiento registrada o una fecha para retirar el apaño.",
+            "El resultado a más largo plazo con pruebas, incluido lo que costó después el atajo.",
+            "Una reflexión que separa la calidad de la decisión de la suerte del resultado."
+          ],
+          "pitfalls": [
+            "Presentar una elección que no tenía ningún inconveniente real.",
+            "Juzgar la decisión solo por cómo salió.",
+            "Asumir deuda técnica sin plan ni responsable para saldarla."
+          ],
+          "followUps": [
+            "¿Llegó a retirarse el apaño temporal?",
+            "¿Cómo decides si una decisión es lo bastante reversible como para ir rápido?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre livrer vite et faire les choses plus prudemment",
+          "prompt": "Parlez-moi d'une fois où vous avez dû choisir entre livrer quelque chose rapidement et le faire de façon plus lente mais plus sûre, par exemple sauter une migration de données, ajouter un contournement temporaire ou repousser un lancement pour corriger la fiabilité. Qu'avez-vous mis en balance, qu'avez-vous décidé, et comment cela s'est-il passé dans les mois suivants ?",
+          "hints": [
+            "Présentez les options et leurs risques tels que vous les voyiez à l'époque.",
+            "Dites qui d'autre était impliqué et comment la décision a été prise.",
+            "Regardez en arrière honnêtement. Était-ce le bon choix, et comment le savez-vous ?"
+          ],
+          "goodAnswerOutline": [
+            "La décision, ses enjeux et les informations disponibles à ce moment-là.",
+            "Des critères explicites : impact sur les utilisateurs, facilité à revenir en arrière, coût du retard et risque opérationnel.",
+            "Des garde-fous autour du choix, comme un feature flag, un ticket de suivi ou une date de retrait du contournement.",
+            "Le résultat sur la durée, avec des preuves, y compris ce que le raccourci a coûté ensuite.",
+            "Une réflexion qui distingue la qualité de la décision de la chance dans le résultat."
+          ],
+          "pitfalls": [
+            "Présenter un choix qui n'avait aucun inconvénient réel.",
+            "Juger la décision uniquement à son résultat.",
+            "Contracter une dette technique sans plan ni responsable pour la rembourser."
+          ],
+          "followUps": [
+            "Le contournement temporaire a-t-il fini par être retiré ?",
+            "Comment jugez-vous qu'une décision est assez réversible pour aller vite ?"
+          ]
+        },
+        "de": {
+          "title": "Zwischen schnell liefern und dem sichereren Weg entscheiden",
+          "prompt": "Erzählen Sie von einer Situation, in der Sie zwischen schnellem Liefern und dem langsameren, sichereren Weg wählen mussten, etwa eine Datenmigration auslassen, einen vorübergehenden Workaround einbauen oder einen Launch verschieben, um die Zuverlässigkeit zu verbessern. Was haben Sie abgewogen, wie haben Sie entschieden, und wie hat es sich in den folgenden Monaten entwickelt?",
+          "hints": [
+            "Legen Sie die Optionen und deren Risiken so dar, wie Sie sie damals gesehen haben.",
+            "Sagen Sie, wer noch beteiligt war und wie die Entscheidung zustande kam.",
+            "Schauen Sie ehrlich zurück. War es richtig, und woran machen Sie das fest?"
+          ],
+          "goodAnswerOutline": [
+            "Die Entscheidung, was auf dem Spiel stand und welche Informationen damals vorlagen.",
+            "Ausdrückliche Kriterien: Auswirkung auf Nutzer, wie leicht sich die Wahl rückgängig machen ließ, Kosten der Verzögerung und Betriebsrisiko.",
+            "Absicherungen rund um die Wahl, etwa ein Feature-Flag, ein erfasstes Folgeticket oder ein Datum zum Entfernen des Workarounds.",
+            "Das längerfristige Ergebnis mit Belegen, einschließlich dessen, was die Abkürzung später gekostet hat.",
+            "Eine Rückschau, die die Qualität der Entscheidung vom Glück beim Ergebnis trennt."
+          ],
+          "pitfalls": [
+            "Eine Wahl darstellen, die keinen echten Nachteil hatte.",
+            "Die Entscheidung nur nach ihrem Ausgang beurteilen.",
+            "Technische Schulden aufnehmen, ohne Plan oder Verantwortliche für den Abbau."
+          ],
+          "followUps": [
+            "Wurde der vorübergehende Workaround jemals entfernt?",
+            "Woran erkennen Sie, ob eine Entscheidung umkehrbar genug ist, um schnell zu handeln?"
+          ]
+        },
+        "ar": {
+          "title": "الاختيار بين التسليم السريع والطريق الأكثر أمانًا",
+          "prompt": "حدّثني عن موقف اضطررت فيه إلى الاختيار بين تسليم شيء بسرعة أو تنفيذه بطريقة أبطأ وأكثر أمانًا، مثل تخطي ترحيل بيانات، أو إضافة حل مؤقت، أو تأجيل إطلاق لإصلاح مشكلات الاعتمادية. ما الذي وازنت بينه، وماذا قررت، وكيف سارت الأمور في الأشهر التالية؟",
+          "hints": [
+            "اعرض الخيارات ومخاطر كل منها كما كنت تراها حينها.",
+            "اذكر من شارك أيضًا وكيف اتُّخذ القرار.",
+            "انظر إلى الوراء بصدق. هل كان القرار صائبًا، وكيف تعرف ذلك؟"
+          ],
+          "goodAnswerOutline": [
+            "القرار وما كان على المحك والمعلومات المتاحة وقتها.",
+            "معايير صريحة: الأثر على المستخدمين، وسهولة التراجع عن الاختيار، وكلفة التأخير، والمخاطر التشغيلية.",
+            "ضمانات حول الاختيار، مثل feature flag أو مهمة متابعة مسجلة أو موعد لإزالة الحل المؤقت.",
+            "النتيجة على المدى الأطول مع أدلة، بما في ذلك ما كلّفه الاختصار لاحقًا.",
+            "تأمل يفصل بين جودة القرار وحظ النتيجة."
+          ],
+          "pitfalls": [
+            "عرض خيار لم يكن له أي جانب سلبي حقيقي.",
+            "الحكم على القرار بنتيجته فقط.",
+            "تحمّل دين تقني دون خطة أو مسؤول لسداده."
+          ],
+          "followUps": [
+            "هل أُزيل الحل المؤقت في النهاية؟",
+            "كيف تقرر ما إذا كان القرار قابلًا للتراجع بما يكفي للمضي بسرعة؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор между быстрым релизом и более надёжным путём",
+          "prompt": "Расскажите о случае, когда нужно было выбрать между тем, чтобы выпустить что-то быстро, и тем, чтобы сделать это медленнее, но надёжнее, например пропустить миграцию данных, добавить временный обходной путь или отложить запуск ради надёжности. Что вы взвешивали, что решили и как всё сложилось в следующие месяцы?",
+          "hints": [
+            "Изложите варианты и риски каждого так, как вы их видели тогда.",
+            "Скажите, кто ещё участвовал и как принималось решение.",
+            "Оглянитесь честно. Было ли решение верным и откуда вы это знаете?"
+          ],
+          "goodAnswerOutline": [
+            "Решение, ставки и информация, доступная на тот момент.",
+            "Явные критерии: влияние на пользователей, насколько легко отменить выбор, цена задержки и операционный риск.",
+            "Страховки вокруг выбора: feature flag, заведённая задача на доработку или дата удаления обходного пути.",
+            "Долгосрочный результат с доказательствами, включая то, во что потом обошёлся срезанный угол.",
+            "Размышление, которое отделяет качество решения от везения с результатом."
+          ],
+          "pitfalls": [
+            "Описывать выбор, у которого не было реальных минусов.",
+            "Оценивать решение только по тому, чем всё кончилось.",
+            "Брать технический долг без плана и ответственного за его погашение."
+          ],
+          "followUps": [
+            "Временный обходной путь в итоге убрали?",
+            "Как вы решаете, достаточно ли решение обратимо, чтобы действовать быстро?"
+          ]
+        },
+        "zh": {
+          "title": "在快速交付和更稳妥的做法之间做选择",
+          "prompt": "请讲一次您需要在快速交付和更慢但更稳妥的做法之间做选择的经历，例如跳过一次数据迁移、加一个临时绕行方案，或为了可靠性推迟上线。您权衡了哪些因素？做了什么决定？之后几个月情况如何？",
+          "hints": [
+            "按您当时的认识，列出各个选项及其风险。",
+            "说明还有谁参与，以及决定是怎么做出的。",
+            "诚实地回顾：这个决定对吗？您是怎么知道的？"
+          ],
+          "goodAnswerOutline": [
+            "决定本身、涉及的利害，以及当时掌握的信息。",
+            "明确的判断标准：对用户的影响、选择是否容易撤回、延迟的代价和运维风险。",
+            "围绕选择设置的保障措施，例如 feature flag、登记在案的后续工单，或移除临时方案的日期。",
+            "有证据支撑的长期结果，包括这条捷径后来付出的代价。",
+            "能够区分决策质量和结果运气的反思。"
+          ],
+          "pitfalls": [
+            "讲一个根本没有真正代价的选择。",
+            "只凭结果好坏来评判决定。",
+            "欠下技术债却没有偿还计划，也没有负责人。"
+          ],
+          "followUps": [
+            "那个临时方案最后被移除了吗？",
+            "您如何判断一个决定是否足够可逆，可以快速推进？"
+          ]
+        },
+        "ja": {
+          "title": "早く出すか、より安全なやり方を取るかの判断",
+          "prompt": "早くリリースするか、時間をかけてより安全に進めるかを選ばなければならなかった経験を話してください。たとえばデータ移行を省く、一時的な回避策を入れる、信頼性を直すためにリリースを延期する、といった場面です。何を比較し、どう決め、その後の数か月でどうなりましたか？",
+          "hints": [
+            "当時の見え方で、選択肢とそれぞれのリスクを整理しましょう。",
+            "ほかに誰が関わり、どのように決定したかを話しましょう。",
+            "正直に振り返りましょう。正しい判断だったか、そしてなぜそう言えるのか。"
+          ],
+          "goodAnswerOutline": [
+            "判断の内容、懸かっていたもの、当時手元にあった情報。",
+            "明示的な判断基準。ユーザーへの影響、選択の取り消しやすさ、遅れのコスト、運用リスク。",
+            "feature flag、記録したフォローアップチケット、回避策を外す期日など、選択に付けた安全策。",
+            "近道が後で生んだコストも含めた、根拠のある長期的な結果。",
+            "判断の質と結果の運を分けて考えた振り返り。"
+          ],
+          "pitfalls": [
+            "実質的なデメリットのない選択を話す。",
+            "結果だけで判断の良し悪しを評価する。",
+            "返済の計画も担当者もないまま技術的負債を抱える。"
+          ],
+          "followUps": [
+            "一時的な回避策は最終的に取り除かれましたか？",
+            "素早く進めてよいほど取り消しやすい判断かどうかを、どう見極めていますか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-speaking-up-integrity-inclusion",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "security-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Speaking up when something at work was not right",
+          "prompt": "Tell me about a time you spoke up because something was not right, for example a status report that overstated progress, a security or privacy step being skipped, or a teammate who was regularly talked over or left out of decisions. What did you do, what did it cost you, and what happened?",
+          "hints": [
+            "Pick a situation you were part of, and be accurate about what you knew at the time.",
+            "Describe how you raised it, with whom, and why you chose that route.",
+            "Include the result, even if nothing changed."
+          ],
+          "goodAnswerOutline": [
+            "A specific situation involving honesty, safety, fairness or inclusion, with the stakes stated plainly.",
+            "The candidate's own actions: raising it privately first where that was safe, writing down the facts, using the right channel.",
+            "Respect for the people involved, such as protecting a colleague's privacy or giving credit where it was due.",
+            "The outcome, including any personal cost, and what the candidate learned.",
+            "Habits that came out of it, such as rotating who runs meetings or recording decisions in writing."
+          ],
+          "pitfalls": [
+            "A vague claim about always doing the right thing, with no actual situation.",
+            "Taking credit for someone else's decision to speak up.",
+            "Exaggerating the story to look principled. A small but true example is stronger than an inflated one."
+          ],
+          "followUps": [
+            "What would you have done if raising it privately had not worked?",
+            "How do you make sure quieter teammates are heard in design reviews?"
+          ]
+        },
+        "es": {
+          "title": "Alzar la voz cuando algo en el trabajo no estaba bien",
+          "prompt": "Cuéntame una ocasión en la que hablaste porque algo no estaba bien, por ejemplo un informe de estado que exageraba el avance, un paso de seguridad o privacidad que se estaba saltando, o un compañero al que interrumpían a menudo o dejaban fuera de las decisiones. ¿Qué hiciste, qué te costó y qué pasó?",
+          "hints": [
+            "Elige una situación en la que participaste y sé preciso sobre lo que sabías en ese momento.",
+            "Describe cómo lo planteaste, con quién y por qué elegiste esa vía.",
+            "Incluye el resultado, aunque no cambiara nada."
+          ],
+          "goodAnswerOutline": [
+            "Una situación concreta de honestidad, seguridad, equidad o inclusión, con lo que estaba en juego dicho sin rodeos.",
+            "Las acciones del candidato: plantearlo primero en privado cuando era seguro, dejar los hechos por escrito, usar el canal adecuado.",
+            "Respeto por las personas implicadas, como proteger la privacidad de un compañero o reconocer el mérito de quien lo tenía.",
+            "El resultado, incluido cualquier coste personal, y lo que aprendió.",
+            "Hábitos que surgieron de ello, como rotar quién dirige las reuniones o dejar las decisiones por escrito."
+          ],
+          "pitfalls": [
+            "Una afirmación vaga sobre hacer siempre lo correcto, sin ninguna situación real.",
+            "Atribuirse el mérito de que otra persona se atreviera a hablar.",
+            "Exagerar la historia para parecer íntegro. Un ejemplo pequeño pero cierto pesa más que uno inflado."
+          ],
+          "followUps": [
+            "¿Qué habrías hecho si plantearlo en privado no hubiera funcionado?",
+            "¿Cómo te aseguras de que se escuche a los compañeros más callados en las revisiones de diseño?"
+          ]
+        },
+        "fr": {
+          "title": "Prendre la parole quand quelque chose n'allait pas au travail",
+          "prompt": "Parlez-moi d'une fois où vous avez pris la parole parce que quelque chose n'allait pas, par exemple un rapport d'avancement qui exagérait les progrès, une étape de sécurité ou de confidentialité qu'on sautait, ou un collègue régulièrement coupé ou tenu à l'écart des décisions. Qu'avez-vous fait, qu'est-ce que cela vous a coûté, et que s'est-il passé ?",
+          "hints": [
+            "Choisissez une situation dont vous faisiez partie, et soyez exact sur ce que vous saviez à ce moment-là.",
+            "Décrivez comment vous l'avez soulevé, auprès de qui, et pourquoi vous avez choisi cette voie.",
+            "Donnez le résultat, même si rien n'a changé."
+          ],
+          "goodAnswerOutline": [
+            "Une situation précise touchant à l'honnêteté, la sécurité, l'équité ou l'inclusion, avec les enjeux dits simplement.",
+            "Les actions du candidat : en parler d'abord en privé quand c'était sans risque, consigner les faits par écrit, passer par le bon canal.",
+            "Du respect pour les personnes concernées, comme protéger la vie privée d'un collègue ou rendre le mérite à qui de droit.",
+            "Le résultat, y compris un éventuel coût personnel, et ce que le candidat en a appris.",
+            "Les habitudes qui en sont nées, comme faire tourner l'animation des réunions ou consigner les décisions par écrit."
+          ],
+          "pitfalls": [
+            "Une affirmation vague selon laquelle on agit toujours bien, sans situation réelle.",
+            "S'attribuer le mérite de la prise de parole de quelqu'un d'autre.",
+            "Gonfler l'histoire pour paraître intègre. Un petit exemple vrai vaut mieux qu'un exemple enjolivé."
+          ],
+          "followUps": [
+            "Qu'auriez-vous fait si en parler en privé n'avait pas suffi ?",
+            "Comment veillez-vous à ce que les collègues plus discrets soient entendus en revue de conception ?"
+          ]
+        },
+        "de": {
+          "title": "Etwas ansprechen, das bei der Arbeit nicht in Ordnung war",
+          "prompt": "Erzählen Sie von einer Situation, in der Sie etwas angesprochen haben, weil es nicht in Ordnung war, zum Beispiel ein Statusbericht, der den Fortschritt schönte, ein übersprungener Sicherheits- oder Datenschutzschritt oder ein Teammitglied, das regelmäßig unterbrochen oder bei Entscheidungen übergangen wurde. Was haben Sie getan, was hat es Sie gekostet, und was ist passiert?",
+          "hints": [
+            "Wählen Sie eine Situation, an der Sie beteiligt waren, und bleiben Sie genau bei dem, was Sie damals wussten.",
+            "Beschreiben Sie, wie und bei wem Sie es angesprochen haben und warum Sie diesen Weg gewählt haben.",
+            "Nennen Sie das Ergebnis, auch wenn sich nichts geändert hat."
+          ],
+          "goodAnswerOutline": [
+            "Eine konkrete Situation zu Ehrlichkeit, Sicherheit, Fairness oder Inklusion, mit klar benannter Tragweite.",
+            "Das eigene Vorgehen: zuerst unter vier Augen ansprechen, wo das gefahrlos möglich war, Fakten schriftlich festhalten, den richtigen Kanal nutzen.",
+            "Respekt gegenüber den Beteiligten, etwa die Privatsphäre einer Kollegin schützen oder Verdienste richtig zuordnen.",
+            "Das Ergebnis, einschließlich persönlicher Kosten, und was die Person daraus gelernt hat.",
+            "Gewohnheiten, die daraus entstanden sind, etwa wechselnde Moderation in Meetings oder schriftlich festgehaltene Entscheidungen."
+          ],
+          "pitfalls": [
+            "Eine vage Behauptung, immer das Richtige zu tun, ohne echte Situation.",
+            "Sich den Mut einer anderen Person als eigenes Verdienst anrechnen.",
+            "Die Geschichte aufbauschen, um prinzipientreu zu wirken. Ein kleines, wahres Beispiel überzeugt mehr als ein aufgeblähtes."
+          ],
+          "followUps": [
+            "Was hätten Sie getan, wenn das Gespräch unter vier Augen nichts bewirkt hätte?",
+            "Wie sorgen Sie dafür, dass zurückhaltende Teammitglieder in Design-Reviews gehört werden?"
+          ]
+        },
+        "ar": {
+          "title": "التحدث بصراحة عندما كان هناك أمر غير سليم في العمل",
+          "prompt": "حدّثني عن موقف تحدثت فيه لأن أمرًا ما لم يكن سليمًا، مثل تقرير حالة يبالغ في وصف التقدم، أو خطوة أمان أو خصوصية يجري تخطيها، أو زميل كان يُقاطَع باستمرار أو يُستبعد من القرارات. ماذا فعلت، وماذا كلّفك ذلك، وماذا حدث؟",
+          "hints": [
+            "اختر موقفًا كنت طرفًا فيه، وكن دقيقًا بشأن ما كنت تعرفه حينها.",
+            "صف كيف طرحت الأمر ومع من، ولماذا اخترت هذا الطريق.",
+            "اذكر النتيجة حتى لو لم يتغير شيء."
+          ],
+          "goodAnswerOutline": [
+            "موقف محدد يتعلق بالنزاهة أو الأمان أو الإنصاف أو الشمول، مع ذكر ما كان على المحك بوضوح.",
+            "ما فعله المرشح بنفسه: طرح الأمر على انفراد أولًا حين كان ذلك آمنًا، وتوثيق الوقائع كتابةً، واستخدام القناة المناسبة.",
+            "احترام الأشخاص المعنيين، مثل حماية خصوصية زميل أو نسب الفضل إلى أصحابه.",
+            "النتيجة، بما في ذلك أي كلفة شخصية، وما تعلّمه المرشح.",
+            "عادات نشأت من التجربة، مثل تبادل إدارة الاجتماعات أو توثيق القرارات كتابةً."
+          ],
+          "pitfalls": [
+            "ادعاء عام بفعل الصواب دائمًا دون موقف حقيقي.",
+            "نسب شجاعة شخص آخر في الكلام إلى النفس.",
+            "تضخيم القصة للظهور بمظهر صاحب المبادئ. المثال الصغير الصادق أقوى من المثال المبالغ فيه."
+          ],
+          "followUps": [
+            "ماذا كنت ستفعل لو لم ينجح طرح الأمر على انفراد؟",
+            "كيف تضمن أن يُسمع صوت الزملاء الأكثر هدوءًا في مراجعات التصميم؟"
+          ]
+        },
+        "ru": {
+          "title": "Высказаться, когда на работе что-то было не так",
+          "prompt": "Расскажите о случае, когда вы заговорили, потому что что-то было не так, например отчёт о статусе преувеличивал прогресс, пропускали шаг по безопасности или защите данных, или коллегу постоянно перебивали и не звали к принятию решений. Что вы сделали, чего вам это стоило и что произошло?",
+          "hints": [
+            "Выберите ситуацию, в которой вы участвовали, и точно передайте, что вы знали на тот момент.",
+            "Опишите, как и кому вы об этом сказали и почему выбрали такой путь.",
+            "Назовите результат, даже если ничего не изменилось."
+          ],
+          "goodAnswerOutline": [
+            "Конкретная ситуация, связанная с честностью, безопасностью, справедливостью или инклюзивностью, со ставками, названными прямо.",
+            "Действия кандидата: сначала поговорить наедине, если это было безопасно, зафиксировать факты письменно, использовать правильный канал.",
+            "Уважение к участникам, например защита частной информации коллеги или признание чужих заслуг.",
+            "Результат, включая личную цену, и выводы кандидата.",
+            "Привычки, которые из этого выросли, например ведущий встреч по очереди или письменная фиксация решений."
+          ],
+          "pitfalls": [
+            "Расплывчатое заявление, что всегда поступаешь правильно, без реальной ситуации.",
+            "Присвоить себе заслугу того, что высказался кто-то другой.",
+            "Приукрасить историю, чтобы выглядеть принципиальным. Небольшой, но правдивый пример сильнее раздутого."
+          ],
+          "followUps": [
+            "Что бы вы сделали, если бы разговор наедине не помог?",
+            "Как вы добиваетесь, чтобы на дизайн-ревью слышали и более тихих коллег?"
+          ]
+        },
+        "zh": {
+          "title": "在工作中发现不对劲时站出来发声",
+          "prompt": "请讲一次您因为发现不对劲而站出来发声的经历，例如进度报告夸大了实际进展、某个安全或隐私步骤被跳过，或某位同事经常被打断、被排除在决策之外。您做了什么？付出了什么代价？结果如何？",
+          "hints": [
+            "选一个您亲身参与的情况，准确说明您当时掌握了哪些信息。",
+            "讲清您是如何提出的、向谁提出的，以及为什么选择这种方式。",
+            "说出结果，即使最后什么都没有改变。"
+          ],
+          "goodAnswerOutline": [
+            "一个涉及诚信、安全、公平或包容的具体情况，并直白说明利害关系。",
+            "候选人自己的行动：在安全的前提下先私下沟通、把事实写下来、通过正确的渠道反映。",
+            "对相关人员的尊重，例如保护同事的隐私，或把功劳归于应得的人。",
+            "结果，包括个人付出的代价，以及候选人学到了什么。",
+            "由此形成的习惯，例如轮流主持会议，或把决定记录成文。"
+          ],
+          "pitfalls": [
+            "空泛地说自己总是做正确的事，却没有真实的情境。",
+            "把别人鼓起勇气发声的功劳算在自己头上。",
+            "为了显得有原则而夸大故事。一个小而真实的例子比一个夸大的例子更有说服力。"
+          ],
+          "followUps": [
+            "如果私下沟通没有效果，您会怎么做？",
+            "在设计评审中，您如何确保比较安静的同事也能被听到？"
+          ]
+        },
+        "ja": {
+          "title": "職場で何かがおかしいと感じたときに声を上げた経験",
+          "prompt": "何かがおかしいと感じて声を上げた経験を話してください。たとえば進捗を実際より良く見せた状況報告、省かれていたセキュリティやプライバシーの手順、いつも話を遮られたり意思決定から外されたりしていた同僚などです。何をして、それによって何を失い、どうなりましたか？",
+          "hints": [
+            "自分が当事者だった状況を選び、当時知っていたことを正確に話しましょう。",
+            "誰に、どのように伝えたか、そしてなぜその方法を選んだかを説明しましょう。",
+            "何も変わらなかったとしても、結果を話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "誠実さ、安全、公平性、インクルージョンに関わる具体的な状況と、何が懸かっていたかの率直な説明。",
+            "本人の行動。安全であればまず個別に伝える、事実を文書に残す、適切な窓口を使う。",
+            "同僚のプライバシーを守る、功績を正しい人に帰すなど、関係者への敬意。",
+            "個人として払った代償も含めた結果と、本人が学んだこと。",
+            "会議の進行役を持ち回りにする、決定事項を文書に残すなど、そこから生まれた習慣。"
+          ],
+          "pitfalls": [
+            "実際の状況がなく、いつも正しいことをしているという漠然とした主張。",
+            "ほかの人が勇気を出して声を上げたことを自分の手柄にする。",
+            "信念がある人に見せるために話を誇張する。小さくても本当の例のほうが、誇張した例より説得力があります。"
+          ],
+          "followUps": [
+            "個別に伝えてもうまくいかなかったら、どうしていましたか？",
+            "設計レビューで、控えめな同僚の意見も聞かれるようにどう工夫していますか？"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "batch": "topic-behavioral",
+  "questions": [
+    {
+      "slug": "behavioral-path-to-this-engineering-role",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "mobile-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Walk me through your path to this engineering role",
+          "prompt": "Give me a two-minute walk through your engineering background, then tell me why this particular role is the next step you want. Pick one or two pieces of work you are proud of and explain what you did on them.",
+          "hints": [
+            "Choose two experiences that connect to the role, not your whole history.",
+            "For each one, say what you built or changed and what happened as a result.",
+            "End with a reason for wanting the role that comes from its actual work, not the company's brand."
+          ],
+          "goodAnswerOutline": [
+            "A short timeline that leads somewhere, with dates and durations kept brief.",
+            "One or two concrete projects with the candidate's own contribution, such as a service they designed or a migration they led.",
+            "An outcome for each project, with a number where one exists: latency, adoption, incidents avoided.",
+            "A motivation tied to the role's real work, team or problems, plus what the candidate wants to learn next."
+          ],
+          "pitfalls": [
+            "Reciting the CV line by line and running out of time before the motivation.",
+            "Saying we built everything, so the interviewer cannot tell what the candidate did.",
+            "A motivation that only covers pay, prestige or getting away from a bad job."
+          ],
+          "followUps": [
+            "Which of those projects would you do differently now?",
+            "What kind of work do you want less of in your next role?"
+          ]
+        },
+        "es": {
+          "title": "Cuéntame tu camino hasta este puesto de ingeniería",
+          "prompt": "Resume en unos dos minutos tu trayectoria como ingeniero o ingeniera y luego explica por qué este puesto en concreto es el siguiente paso que buscas. Elige uno o dos trabajos de los que estés orgulloso y explica qué hiciste tú en ellos.",
+          "hints": [
+            "Elige dos experiencias relacionadas con el puesto, no toda tu historia.",
+            "En cada una, di qué construiste o cambiaste y qué resultado tuvo.",
+            "Termina con un motivo para querer el puesto que salga de su trabajo real, no de la marca de la empresa."
+          ],
+          "goodAnswerOutline": [
+            "Una cronología breve que lleva a algún sitio, sin detenerse en fechas.",
+            "Uno o dos proyectos concretos con la aportación propia del candidato, como un servicio que diseñó o una migración que lideró.",
+            "Un resultado por proyecto, con una cifra cuando exista: latencia, adopción, incidentes evitados.",
+            "Una motivación ligada al trabajo, el equipo o los problemas reales del puesto, y lo que quiere aprender a continuación."
+          ],
+          "pitfalls": [
+            "Recitar el CV línea por línea y quedarse sin tiempo antes de llegar a la motivación.",
+            "Decir que lo hicimos todo entre todos, de modo que no se sabe qué hizo el candidato.",
+            "Una motivación que solo habla de sueldo, prestigio o de huir de un mal trabajo."
+          ],
+          "followUps": [
+            "¿Cuál de esos proyectos harías de otra forma hoy?",
+            "¿Qué tipo de trabajo te gustaría hacer menos en tu próximo puesto?"
+          ]
+        },
+        "fr": {
+          "title": "Racontez votre parcours jusqu'à ce poste d'ingénieur",
+          "prompt": "Présentez en deux minutes environ votre parcours d'ingénieur, puis expliquez pourquoi ce poste précis est l'étape suivante que vous visez. Choisissez une ou deux réalisations dont vous êtes fier et expliquez ce que vous y avez fait vous-même.",
+          "hints": [
+            "Choisissez deux expériences liées au poste plutôt que tout votre historique.",
+            "Pour chacune, dites ce que vous avez construit ou changé et ce qui en a résulté.",
+            "Terminez par une raison de vouloir ce poste qui tient à son travail réel, pas à l'image de l'entreprise."
+          ],
+          "goodAnswerOutline": [
+            "Une chronologie courte qui mène quelque part, sans s'attarder sur les dates.",
+            "Un ou deux projets concrets avec la contribution propre du candidat, par exemple un service qu'il a conçu ou une migration qu'il a pilotée.",
+            "Un résultat pour chaque projet, chiffré quand c'est possible : latence, adoption, incidents évités.",
+            "Une motivation liée au travail, à l'équipe ou aux problèmes réels du poste, et ce que le candidat veut apprendre ensuite."
+          ],
+          "pitfalls": [
+            "Réciter le CV ligne par ligne et manquer de temps avant d'arriver à la motivation.",
+            "Dire on a tout construit, si bien que l'interlocuteur ne sait pas ce qu'a fait le candidat.",
+            "Une motivation limitée au salaire, au prestige ou à l'envie de quitter un mauvais poste."
+          ],
+          "followUps": [
+            "Lequel de ces projets feriez-vous autrement aujourd'hui ?",
+            "Quel type de travail aimeriez-vous faire moins dans votre prochain poste ?"
+          ]
+        },
+        "de": {
+          "title": "Ihr Weg zu dieser Engineering-Rolle",
+          "prompt": "Fassen Sie Ihren beruflichen Werdegang als Engineer in etwa zwei Minuten zusammen und erklären Sie dann, warum genau diese Rolle Ihr nächster Schritt sein soll. Wählen Sie ein oder zwei Arbeiten, auf die Sie stolz sind, und beschreiben Sie, was Sie selbst dazu beigetragen haben.",
+          "hints": [
+            "Wählen Sie zwei Erfahrungen, die zur Rolle passen, statt Ihres gesamten Lebenslaufs.",
+            "Sagen Sie bei jeder, was Sie gebaut oder verändert haben und was daraus wurde.",
+            "Schließen Sie mit einem Grund für die Rolle, der aus der eigentlichen Arbeit kommt und nicht aus dem Ruf des Unternehmens."
+          ],
+          "goodAnswerOutline": [
+            "Ein kurzer Werdegang mit erkennbarer Richtung, ohne lange bei Daten zu verweilen.",
+            "Ein oder zwei konkrete Projekte mit dem eigenen Beitrag, etwa ein selbst entworfener Service oder eine geleitete Migration.",
+            "Ein Ergebnis pro Projekt, mit Zahl, wo es eine gibt: Latenz, Nutzung, vermiedene Incidents.",
+            "Eine Motivation, die an Arbeit, Team oder Probleme der Rolle anknüpft, und was die Person als Nächstes lernen will."
+          ],
+          "pitfalls": [
+            "Den Lebenslauf Zeile für Zeile aufsagen, bis keine Zeit mehr für die Motivation bleibt.",
+            "Nur von wir sprechen, sodass unklar bleibt, was die Person selbst getan hat.",
+            "Eine Motivation, die sich nur um Gehalt, Prestige oder die Flucht aus einem schlechten Job dreht."
+          ],
+          "followUps": [
+            "Welches dieser Projekte würden Sie heute anders angehen?",
+            "Welche Art von Arbeit möchten Sie in Ihrer nächsten Rolle weniger machen?"
+          ]
+        },
+        "ar": {
+          "title": "حدّثني عن مسارك حتى وصلت إلى هذا الدور الهندسي",
+          "prompt": "لخّص مسيرتك في هندسة البرمجيات في نحو دقيقتين، ثم اشرح لماذا يمثل هذا الدور تحديدًا الخطوة التالية التي تريدها. اختر عملًا أو عملين تفخر بهما واشرح ما قمت به أنت فيهما.",
+          "hints": [
+            "اختر تجربتين مرتبطتين بالدور بدلًا من سرد تاريخك المهني كاملًا.",
+            "في كل تجربة، اذكر ما بنيته أو غيّرته وما الذي نتج عن ذلك.",
+            "اختم بسبب لرغبتك في الدور نابع من طبيعة العمل نفسه، لا من شهرة الشركة."
+          ],
+          "goodAnswerOutline": [
+            "تسلسل زمني قصير يقود إلى نقطة واضحة، دون إطالة في التواريخ.",
+            "مشروع أو مشروعان محددان مع توضيح مساهمة المرشح الشخصية، مثل خدمة صممها أو عملية ترحيل قادها.",
+            "نتيجة لكل مشروع، مع رقم إن وُجد: زمن الاستجابة، أو حجم الاستخدام، أو الحوادث التي أمكن تفاديها.",
+            "دافع مرتبط بالعمل الفعلي للدور أو الفريق أو المشكلات التي يعالجها، مع ما يريد المرشح تعلّمه بعد ذلك."
+          ],
+          "pitfalls": [
+            "سرد السيرة الذاتية سطرًا سطرًا ونفاد الوقت قبل الوصول إلى الدافع.",
+            "قول بنينا كل شيء معًا، فلا يعرف المحاور ما الذي فعله المرشح بنفسه.",
+            "دافع يقتصر على الراتب أو المكانة أو الهروب من وظيفة سيئة."
+          ],
+          "followUps": [
+            "أيّ هذه المشاريع كنت ستنفذه بطريقة مختلفة اليوم؟",
+            "ما نوع العمل الذي تريد أن تقلل منه في دورك القادم؟"
+          ]
+        },
+        "ru": {
+          "title": "Расскажите, как вы пришли к этой инженерной роли",
+          "prompt": "Минуты за две расскажите о своём инженерном опыте, а затем объясните, почему именно эта роль для вас следующий шаг. Выберите одну-две работы, которыми вы гордитесь, и расскажите, что в них сделали лично вы.",
+          "hints": [
+            "Выберите два опыта, связанных с ролью, а не всю историю карьеры.",
+            "Для каждого скажите, что вы построили или изменили и к чему это привело.",
+            "Закончите причиной, по которой вам нужна эта роль, исходя из самой работы, а не из известности компании."
+          ],
+          "goodAnswerOutline": [
+            "Короткая хронология с понятным направлением, без долгих остановок на датах.",
+            "Один-два конкретных проекта с личным вкладом кандидата, например спроектированный им сервис или миграция, которую он вёл.",
+            "Результат по каждому проекту, с цифрой, если она есть: задержка, охват, предотвращённые инциденты.",
+            "Мотивация, связанная с реальной работой, командой или задачами роли, и то, чему кандидат хочет научиться дальше."
+          ],
+          "pitfalls": [
+            "Пересказывать резюме построчно и не успеть дойти до мотивации.",
+            "Говорить мы всё сделали, так что непонятно, что сделал сам кандидат.",
+            "Мотивация сводится к зарплате, престижу или желанию уйти с плохой работы."
+          ],
+          "followUps": [
+            "Какой из этих проектов вы бы сейчас сделали иначе?",
+            "Какой работы вы хотели бы делать меньше на следующей позиции?"
+          ]
+        },
+        "zh": {
+          "title": "请讲讲您走到这个工程岗位的经历",
+          "prompt": "请用大约两分钟介绍您的工程背景，然后说明为什么这个岗位正是您想迈出的下一步。挑一到两项您引以为豪的工作，讲清楚您本人在其中做了什么。",
+          "hints": [
+            "挑两段与岗位相关的经历，不必讲完整的履历。",
+            "每段经历都说清楚您构建或改变了什么，以及带来了什么结果。",
+            "最后说明想要这个岗位的理由，理由应来自岗位的实际工作，而不是公司名气。"
+          ],
+          "goodAnswerOutline": [
+            "简短、有方向感的时间线，不在日期上花太多时间。",
+            "一到两个具体项目，并讲明候选人自己的贡献，例如自己设计的服务或主导的迁移。",
+            "每个项目都有结果，能量化时给出数字：延迟、使用率、避免的故障。",
+            "与岗位实际工作、团队或问题挂钩的动机，以及接下来想学什么。"
+          ],
+          "pitfalls": [
+            "逐行背简历，还没讲到动机时间就用完了。",
+            "一直说我们做了什么，面试官分不清候选人本人做了什么。",
+            "动机只谈薪资、名气，或者只是想离开一份糟糕的工作。"
+          ],
+          "followUps": [
+            "这些项目中，现在您会换一种做法的是哪一个？",
+            "在下一个岗位上，您希望少做哪类工作？"
+          ]
+        },
+        "ja": {
+          "title": "このエンジニア職に至るまでの経緯を教えてください",
+          "prompt": "これまでのエンジニアとしての経歴を2分ほどで説明し、なぜこの職種が次のステップとしてふさわしいと考えるのかを話してください。誇りに思っている仕事を1つか2つ選び、ご自身が何をしたのかを説明してください。",
+          "hints": [
+            "経歴全体ではなく、この職種につながる経験を2つ選びましょう。",
+            "それぞれについて、何を作ったり変えたりしたのか、その結果どうなったのかを話しましょう。",
+            "最後に、会社の知名度ではなく実際の仕事内容から来る志望理由で締めくくりましょう。"
+          ],
+          "goodAnswerOutline": [
+            "方向性が見える短い時系列。日付の説明に時間をかけすぎない。",
+            "本人の貢献が分かる具体的なプロジェクトが1つか2つ。たとえば自分で設計したサービスや主導した移行作業。",
+            "各プロジェクトの成果。レイテンシ、利用率、防いだ障害など、数字があれば示す。",
+            "職種の実際の仕事、チーム、課題に結びついた動機と、次に学びたいこと。"
+          ],
+          "pitfalls": [
+            "職務経歴書を1行ずつ読み上げ、動機に入る前に時間切れになる。",
+            "私たちがやったという話し方に終始し、本人が何をしたのか分からない。",
+            "動機が給与、知名度、今の職場から離れたいという理由だけになっている。"
+          ],
+          "followUps": [
+            "今やり直すとしたら、どのプロジェクトを違うやり方で進めますか？",
+            "次の職場で減らしたい仕事はどのようなものですか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-star-technical-decision",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Tell a structured story about a technical decision you made",
+          "prompt": "Tell me about a technical decision you made in the last year or two that affected other people, for example choosing a library, a data model or a rollout plan. Use a clear structure so I can follow the situation, your role, what you did and how it turned out.",
+          "hints": [
+            "Keep the situation to two or three sentences. Most of your time belongs to the actions.",
+            "Say I for what you did, and name the alternatives you considered.",
+            "Finish with the result and what you would repeat or change."
+          ],
+          "goodAnswerOutline": [
+            "Situation and task stated briefly: the system, the constraint and what the candidate owned.",
+            "Actions in the first person, including the options compared and why one won.",
+            "A result that can be checked, such as a metric, a ship date or fewer pages for on-call.",
+            "A reflection on what held up and what the candidate would change with hindsight.",
+            "A true story told as it happened. If the honest result was mixed, the answer says so instead of polishing it."
+          ],
+          "pitfalls": [
+            "Spending most of the answer on background and rushing the actions.",
+            "No result, or a result with nothing to back it up.",
+            "Polishing the story until it sounds rehearsed and the real trade-offs disappear."
+          ],
+          "followUps": [
+            "Who disagreed with the decision, and how did you handle that?",
+            "How did you know the decision was working after launch?"
+          ]
+        },
+        "es": {
+          "title": "Cuenta de forma estructurada una decisión técnica que tomaste",
+          "prompt": "Háblame de una decisión técnica que tomaste en el último año o dos y que afectó a otras personas, por ejemplo elegir una biblioteca, un modelo de datos o un plan de despliegue. Usa una estructura clara para que pueda seguir la situación, tu papel, lo que hiciste y cómo salió.",
+          "hints": [
+            "Resume la situación en dos o tres frases. La mayor parte del tiempo es para las acciones.",
+            "Di yo para lo que hiciste tú y menciona las alternativas que consideraste.",
+            "Termina con el resultado y con lo que repetirías o cambiarías."
+          ],
+          "goodAnswerOutline": [
+            "Situación y tarea en pocas palabras: el sistema, la restricción y de qué era responsable el candidato.",
+            "Acciones en primera persona, con las opciones comparadas y por qué ganó una.",
+            "Un resultado comprobable, como una métrica, una fecha de entrega o menos avisos para la guardia.",
+            "Una reflexión sobre qué funcionó y qué cambiaría el candidato visto lo ocurrido.",
+            "Una historia real contada tal como pasó. Si el resultado fue desigual, la respuesta lo dice en lugar de maquillarlo."
+          ],
+          "pitfalls": [
+            "Dedicar casi toda la respuesta al contexto y pasar deprisa por las acciones.",
+            "No dar resultado, o dar uno sin nada que lo respalde.",
+            "Pulir tanto la historia que suena ensayada y desaparecen las concesiones reales."
+          ],
+          "followUps": [
+            "¿Quién no estaba de acuerdo con la decisión y cómo lo gestionaste?",
+            "¿Cómo supiste que la decisión funcionaba después del lanzamiento?"
+          ]
+        },
+        "fr": {
+          "title": "Racontez de façon structurée une décision technique que vous avez prise",
+          "prompt": "Parlez-moi d'une décision technique prise au cours des deux dernières années qui a eu un effet sur d'autres personnes, par exemple le choix d'une bibliothèque, d'un modèle de données ou d'un plan de déploiement. Suivez une structure claire pour que je comprenne la situation, votre rôle, ce que vous avez fait et le résultat.",
+          "hints": [
+            "Décrivez la situation en deux ou trois phrases. L'essentiel du temps revient aux actions.",
+            "Dites je pour ce que vous avez fait et citez les options envisagées.",
+            "Terminez par le résultat et par ce que vous referiez ou changeriez."
+          ],
+          "goodAnswerOutline": [
+            "Situation et mission posées brièvement : le système, la contrainte et ce dont le candidat était responsable.",
+            "Des actions à la première personne, avec les options comparées et la raison du choix.",
+            "Un résultat vérifiable, comme un indicateur, une date de livraison ou moins d'alertes pour l'astreinte.",
+            "Un retour sur ce qui a tenu et sur ce que le candidat changerait avec le recul.",
+            "Une histoire vraie racontée telle qu'elle s'est passée. Si le résultat était mitigé, la réponse le dit au lieu de l'embellir."
+          ],
+          "pitfalls": [
+            "Passer l'essentiel de la réponse sur le contexte et bâcler les actions.",
+            "Aucun résultat, ou un résultat que rien ne vient étayer.",
+            "Lisser l'histoire au point qu'elle sonne récitée et que les vrais compromis disparaissent."
+          ],
+          "followUps": [
+            "Qui n'était pas d'accord avec cette décision, et comment l'avez-vous géré ?",
+            "Comment avez-vous su que la décision fonctionnait après la mise en production ?"
+          ]
+        },
+        "de": {
+          "title": "Eine eigene technische Entscheidung strukturiert erzählen",
+          "prompt": "Erzählen Sie von einer technischen Entscheidung aus den letzten ein bis zwei Jahren, die auch andere betroffen hat, zum Beispiel die Wahl einer Bibliothek, eines Datenmodells oder eines Rollout-Plans. Gehen Sie strukturiert vor, damit ich Situation, Ihre Rolle, Ihr Vorgehen und das Ergebnis nachvollziehen kann.",
+          "hints": [
+            "Fassen Sie die Situation in zwei, drei Sätzen. Der Großteil der Zeit gehört Ihren Handlungen.",
+            "Sagen Sie ich für das, was Sie getan haben, und nennen Sie die geprüften Alternativen.",
+            "Schließen Sie mit dem Ergebnis und damit, was Sie wiederholen oder ändern würden."
+          ],
+          "goodAnswerOutline": [
+            "Situation und Aufgabe kurz umrissen: das System, die Einschränkung und wofür die Person verantwortlich war.",
+            "Handlungen in der ersten Person, mit den verglichenen Optionen und dem Grund für die Wahl.",
+            "Ein überprüfbares Ergebnis, etwa eine Kennzahl, ein Liefertermin oder weniger Alarme in der Rufbereitschaft.",
+            "Eine Rückschau darauf, was sich bewährt hat und was die Person im Nachhinein ändern würde.",
+            "Eine wahre Geschichte, so erzählt, wie sie passiert ist. War das Ergebnis gemischt, sagt die Antwort das offen."
+          ],
+          "pitfalls": [
+            "Fast die ganze Zeit mit Hintergrund verbringen und die Handlungen im Schnelldurchlauf abhandeln.",
+            "Kein Ergebnis, oder eines, das durch nichts belegt ist.",
+            "Die Geschichte so glätten, dass sie einstudiert klingt und die echten Abwägungen verschwinden."
+          ],
+          "followUps": [
+            "Wer war mit der Entscheidung nicht einverstanden, und wie sind Sie damit umgegangen?",
+            "Woran haben Sie nach dem Launch erkannt, dass die Entscheidung funktioniert?"
+          ]
+        },
+        "ar": {
+          "title": "احكِ بطريقة منظمة قصة قرار تقني اتخذته",
+          "prompt": "حدّثني عن قرار تقني اتخذته خلال العام أو العامين الماضيين وأثّر في أشخاص آخرين، مثل اختيار مكتبة أو نموذج بيانات أو خطة نشر. استخدم بنية واضحة حتى أتمكن من متابعة الموقف ودورك وما فعلته وكيف انتهى الأمر.",
+          "hints": [
+            "اختصر الموقف في جملتين أو ثلاث. معظم الوقت مخصص لما قمت به.",
+            "قل أنا عند الحديث عما فعلته، واذكر البدائل التي درستها.",
+            "اختم بالنتيجة وبما كنت ستكرره أو تغيّره."
+          ],
+          "goodAnswerOutline": [
+            "عرض موجز للموقف والمهمة: النظام، والقيد، وما كان المرشح مسؤولًا عنه.",
+            "الإجراءات بصيغة المتكلم، مع الخيارات التي قورنت وسبب اختيار أحدها.",
+            "نتيجة يمكن التحقق منها، مثل مقياس أو موعد تسليم أو انخفاض التنبيهات لفريق المناوبة.",
+            "تأمل فيما صمد من القرار وما كان المرشح سيغيّره بعد أن اتضحت الصورة.",
+            "قصة حقيقية تُروى كما حدثت. إذا كانت النتيجة متفاوتة، تقول الإجابة ذلك بدل تجميلها."
+          ],
+          "pitfalls": [
+            "إنفاق معظم الإجابة على الخلفية والمرور سريعًا على الإجراءات.",
+            "غياب النتيجة، أو ذكر نتيجة لا يدعمها أي دليل.",
+            "تلميع القصة حتى تبدو محفوظة وتختفي الموازنات الحقيقية."
+          ],
+          "followUps": [
+            "من اعترض على القرار، وكيف تعاملت مع ذلك؟",
+            "كيف عرفت بعد الإطلاق أن القرار ناجح؟"
+          ]
+        },
+        "ru": {
+          "title": "Структурный рассказ о вашем техническом решении",
+          "prompt": "Расскажите о техническом решении, которое вы приняли за последний год-два и которое затронуло других людей, например выбор библиотеки, модели данных или плана выкатки. Держитесь понятной структуры, чтобы я мог проследить ситуацию, вашу роль, ваши действия и итог.",
+          "hints": [
+            "Опишите ситуацию в двух-трёх предложениях. Основное время отдайте действиям.",
+            "Говорите я о том, что делали сами, и назовите рассмотренные альтернативы.",
+            "Закончите результатом и тем, что вы повторили бы или изменили."
+          ],
+          "goodAnswerOutline": [
+            "Кратко ситуация и задача: система, ограничение и то, за что отвечал кандидат.",
+            "Действия от первого лица, со сравнёнными вариантами и причиной выбора.",
+            "Проверяемый результат: метрика, дата релиза или меньше алертов для дежурных.",
+            "Размышление о том, что оправдалось и что кандидат изменил бы задним числом.",
+            "Правдивая история, рассказанная так, как всё было. Если итог неоднозначный, ответ так и говорит, а не приукрашивает."
+          ],
+          "pitfalls": [
+            "Потратить почти весь ответ на контекст и скомкать действия.",
+            "Нет результата, или результат ничем не подтверждён.",
+            "Отшлифовать историю так, что она звучит заученной и настоящие компромиссы исчезают."
+          ],
+          "followUps": [
+            "Кто был не согласен с решением и как вы с этим работали?",
+            "Как вы поняли после запуска, что решение работает?"
+          ]
+        },
+        "zh": {
+          "title": "有条理地讲述您做过的一项技术决策",
+          "prompt": "请讲讲您在过去一两年里做出的、影响到其他人的一项技术决策，例如选择某个库、某种数据模型或某个发布方案。请用清晰的结构讲述，让我能跟上当时的情况、您的角色、您做了什么以及最终结果。",
+          "hints": [
+            "背景用两三句话交代即可，大部分时间留给行动。",
+            "讲自己做的事时用我，并说出您考虑过的其他方案。",
+            "最后讲结果，以及您会保留或改变的做法。"
+          ],
+          "goodAnswerOutline": [
+            "简要交代情境和任务：涉及的系统、约束条件以及候选人负责的部分。",
+            "以第一人称讲行动，包括比较过的方案和最终选择的理由。",
+            "可以核实的结果，例如某项指标、上线日期或值班告警的减少。",
+            "反思哪些判断经受住了考验，事后看会改变什么。",
+            "讲述真实发生的事。如果结果好坏参半，就如实说明，而不是加以美化。"
+          ],
+          "pitfalls": [
+            "大部分时间花在背景上，行动部分一笔带过。",
+            "没有结果，或者结果没有任何依据。",
+            "把故事打磨得像背稿，真实的取舍反而看不到了。"
+          ],
+          "followUps": [
+            "谁不同意这个决策？您是怎么处理的？",
+            "上线后您是如何判断这个决策有效的？"
+          ]
+        },
+        "ja": {
+          "title": "自分が下した技術的な判断を構造立てて話す",
+          "prompt": "この1、2年で自分が下し、ほかの人にも影響した技術的な判断について話してください。たとえばライブラリやデータモデルの選定、リリース計画などです。状況、あなたの役割、行動、結果が追えるように、分かりやすい構成で話してください。",
+          "hints": [
+            "状況は2、3文にまとめましょう。時間の大半は行動の説明に使います。",
+            "自分がしたことは私を主語にして話し、検討した別の案も挙げましょう。",
+            "最後に結果と、次も同じようにすること、変えることを話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "状況と課題を簡潔に説明する。対象のシステム、制約、本人の担当範囲。",
+            "一人称で語る行動。比較した選択肢と、その案を選んだ理由。",
+            "確認できる結果。指標、リリース日、オンコールのアラート削減など。",
+            "うまくいった点と、今振り返って変える点についての考察。",
+            "実際に起きたとおりの話であること。結果がまちまちだったなら、取り繕わずにそう話す。"
+          ],
+          "pitfalls": [
+            "背景説明に時間を使いすぎて、行動の部分が駆け足になる。",
+            "結果がない、または結果の裏付けがない。",
+            "話を磨きすぎて暗記した台本のように聞こえ、実際のトレードオフが見えなくなる。"
+          ],
+          "followUps": [
+            "その判断に反対した人はいましたか？どう対応しましたか？",
+            "リリース後、その判断がうまくいっているとどうやって確認しましたか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-cross-team-api-dependency",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "mobile-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Shipping a feature that depended on another team's API",
+          "prompt": "Describe a time you delivered work that depended on another team, such as an API you needed changed or a shared component they owned. How did you coordinate, what did you do when your priorities did not line up, and what was the outcome?",
+          "hints": [
+            "Start with what you needed from them and why it mattered to them, not only to you.",
+            "Describe the specific ways you coordinated, such as a design doc, a shared channel or a contract test.",
+            "Include what you would do earlier next time."
+          ],
+          "goodAnswerOutline": [
+            "The dependency and the deadline, with the candidate's own responsibility made clear.",
+            "Steps the candidate took to make the request easy to accept: a written proposal, an offer to send the pull request themselves, a shared test.",
+            "How they handled the priority mismatch without escalating first or working around the other team.",
+            "The delivered outcome and the state of the working relationship afterwards."
+          ],
+          "pitfalls": [
+            "Casting the other team as the obstacle and themselves as the hero.",
+            "A story where nothing went wrong, so there is no collaboration to show.",
+            "Leaving out what the candidate personally did to unblock the work."
+          ],
+          "followUps": [
+            "What would you have done if they had said no?",
+            "How do you keep a shared contract from breaking later?"
+          ]
+        },
+        "es": {
+          "title": "Entregar una funcionalidad que dependía de la API de otro equipo",
+          "prompt": "Describe una ocasión en la que entregaste un trabajo que dependía de otro equipo, como una API que necesitabas cambiar o un componente compartido que ellos mantenían. ¿Cómo os coordinasteis, qué hiciste cuando vuestras prioridades no coincidían y cuál fue el resultado?",
+          "hints": [
+            "Empieza por lo que necesitabas de ellos y por qué les importaba también a ellos, no solo a ti.",
+            "Describe las formas concretas de coordinación, como un documento de diseño, un canal compartido o una prueba de contrato.",
+            "Incluye lo que harías antes la próxima vez."
+          ],
+          "goodAnswerOutline": [
+            "La dependencia y el plazo, dejando clara la responsabilidad propia del candidato.",
+            "Lo que hizo para que la petición fuera fácil de aceptar: una propuesta por escrito, ofrecerse a enviar el pull request, una prueba compartida.",
+            "Cómo gestionó el choque de prioridades sin escalar de entrada ni saltarse al otro equipo.",
+            "El resultado entregado y cómo quedó la relación de trabajo después."
+          ],
+          "pitfalls": [
+            "Presentar al otro equipo como el obstáculo y a uno mismo como el héroe.",
+            "Una historia en la que nada salió mal, así que no hay colaboración que mostrar.",
+            "Omitir lo que hizo el candidato en persona para desbloquear el trabajo."
+          ],
+          "followUps": [
+            "¿Qué habrías hecho si te hubieran dicho que no?",
+            "¿Cómo evitas que un contrato compartido se rompa más adelante?"
+          ]
+        },
+        "fr": {
+          "title": "Livrer une fonctionnalité qui dépendait de l'API d'une autre équipe",
+          "prompt": "Décrivez une situation où vous avez livré un travail qui dépendait d'une autre équipe, par exemple une API qu'il fallait modifier ou un composant partagé qu'elle maintenait. Comment vous êtes-vous coordonnés, qu'avez-vous fait quand vos priorités divergeaient, et quel a été le résultat ?",
+          "hints": [
+            "Commencez par ce dont vous aviez besoin et par l'intérêt que l'autre équipe y trouvait, pas seulement vous.",
+            "Décrivez les moyens de coordination concrets : document de conception, canal partagé, test de contrat.",
+            "Dites ce que vous feriez plus tôt la prochaine fois."
+          ],
+          "goodAnswerOutline": [
+            "La dépendance et l'échéance, avec la responsabilité propre du candidat clairement posée.",
+            "Ce qu'il a fait pour que la demande soit facile à accepter : une proposition écrite, l'offre d'envoyer lui-même la pull request, un test partagé.",
+            "La manière dont il a géré le décalage de priorités sans escalader d'emblée ni contourner l'autre équipe.",
+            "Le résultat livré et l'état de la relation de travail ensuite."
+          ],
+          "pitfalls": [
+            "Présenter l'autre équipe comme l'obstacle et soi-même comme le héros.",
+            "Une histoire où rien ne s'est mal passé, donc sans collaboration à montrer.",
+            "Passer sous silence ce que le candidat a fait lui-même pour débloquer le travail."
+          ],
+          "followUps": [
+            "Qu'auriez-vous fait si l'autre équipe avait refusé ?",
+            "Comment empêchez-vous un contrat partagé de casser plus tard ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Feature liefern, das von der API eines anderen Teams abhing",
+          "prompt": "Beschreiben Sie eine Situation, in der Ihre Arbeit von einem anderen Team abhing, etwa von einer API, die geändert werden musste, oder von einer gemeinsamen Komponente in dessen Verantwortung. Wie haben Sie sich abgestimmt, was haben Sie getan, als die Prioritäten nicht zusammenpassten, und wie ging es aus?",
+          "hints": [
+            "Beginnen Sie damit, was Sie brauchten und warum es auch für das andere Team wichtig war.",
+            "Beschreiben Sie die konkreten Wege der Abstimmung, etwa ein Designdokument, einen gemeinsamen Kanal oder einen Contract-Test.",
+            "Sagen Sie, was Sie beim nächsten Mal früher tun würden."
+          ],
+          "goodAnswerOutline": [
+            "Die Abhängigkeit und die Frist, wobei die eigene Verantwortung klar wird.",
+            "Was die Person getan hat, damit die Anfrage leicht anzunehmen war: ein schriftlicher Vorschlag, das Angebot, den Pull Request selbst zu schreiben, ein gemeinsamer Test.",
+            "Wie sie mit den unterschiedlichen Prioritäten umging, ohne sofort zu eskalieren oder das andere Team zu umgehen.",
+            "Das gelieferte Ergebnis und wie die Zusammenarbeit danach aussah."
+          ],
+          "pitfalls": [
+            "Das andere Team als Hindernis und sich selbst als Held darstellen.",
+            "Eine Geschichte, in der nichts schiefging, sodass keine Zusammenarbeit sichtbar wird.",
+            "Weglassen, was die Person selbst getan hat, um die Arbeit voranzubringen."
+          ],
+          "followUps": [
+            "Was hätten Sie getan, wenn das andere Team abgelehnt hätte?",
+            "Wie verhindern Sie, dass ein gemeinsamer Vertrag später bricht?"
+          ]
+        },
+        "ar": {
+          "title": "تسليم ميزة تعتمد على واجهة API يملكها فريق آخر",
+          "prompt": "صف موقفًا سلّمت فيه عملًا يعتمد على فريق آخر، مثل واجهة API احتجت إلى تعديلها أو مكوّن مشترك يتولاه ذلك الفريق. كيف نسّقت معهم، وماذا فعلت عندما لم تتوافق أولوياتكم، وما النتيجة؟",
+          "hints": [
+            "ابدأ بما احتجته منهم ولماذا كان مهمًا لهم أيضًا، لا لك وحدك.",
+            "صف طرق التنسيق المحددة، مثل وثيقة تصميم أو قناة مشتركة أو اختبار عقد.",
+            "اذكر ما كنت ستفعله في وقت أبكر في المرة القادمة."
+          ],
+          "goodAnswerOutline": [
+            "الاعتماد والموعد النهائي، مع توضيح مسؤولية المرشح نفسه.",
+            "خطوات اتخذها المرشح ليسهل قبول طلبه: مقترح مكتوب، أو عرض بأن يكتب طلب السحب بنفسه، أو اختبار مشترك.",
+            "كيف تعامل مع تعارض الأولويات دون التصعيد أولًا أو الالتفاف على الفريق الآخر.",
+            "النتيجة المسلَّمة وحال علاقة العمل بعد ذلك."
+          ],
+          "pitfalls": [
+            "تصوير الفريق الآخر عقبةً والمرشح بطلًا.",
+            "قصة لم يحدث فيها أي خلل، فلا يظهر فيها تعاون يُذكر.",
+            "إغفال ما فعله المرشح شخصيًا لإزالة العائق."
+          ],
+          "followUps": [
+            "ماذا كنت ستفعل لو رفضوا طلبك؟",
+            "كيف تمنع العقد المشترك من التعطل لاحقًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Выпуск фичи, зависевшей от API другой команды",
+          "prompt": "Опишите случай, когда ваша работа зависела от другой команды, например от API, который нужно было изменить, или от общего компонента, за который отвечали они. Как вы договаривались, что делали, когда приоритеты не совпадали, и чем всё закончилось?",
+          "hints": [
+            "Начните с того, что вам было нужно и почему это было важно и для них, а не только для вас.",
+            "Опишите конкретные способы координации: дизайн-документ, общий канал, контрактный тест.",
+            "Скажите, что в следующий раз вы сделали бы раньше."
+          ],
+          "goodAnswerOutline": [
+            "Зависимость и срок, с понятной личной ответственностью кандидата.",
+            "Что кандидат сделал, чтобы запрос было легко принять: письменное предложение, готовность самому прислать pull request, общий тест.",
+            "Как он справился с расхождением приоритетов, не начиная с эскалации и не действуя в обход другой команды.",
+            "Итоговый результат и то, какими стали рабочие отношения."
+          ],
+          "pitfalls": [
+            "Изображать другую команду препятствием, а себя героем.",
+            "История, в которой ничего не пошло не так, поэтому сотрудничества в ней не видно.",
+            "Умолчать о том, что кандидат сделал лично, чтобы снять блокировку."
+          ],
+          "followUps": [
+            "Что бы вы сделали, если бы они отказали?",
+            "Как вы не даёте общему контракту сломаться в будущем?"
+          ]
+        },
+        "zh": {
+          "title": "交付一个依赖其他团队 API 的功能",
+          "prompt": "请讲一次您交付的工作依赖另一个团队的经历，例如需要对方修改某个 API，或依赖对方维护的共享组件。您是如何协调的？双方优先级不一致时您做了什么？结果如何？",
+          "hints": [
+            "先说明您需要对方提供什么，以及这件事为什么对对方也有意义，而不只是对您。",
+            "讲出具体的协调方式，例如设计文档、共享频道或契约测试。",
+            "说说下次您会提前做哪些事。"
+          ],
+          "goodAnswerOutline": [
+            "依赖关系和截止时间，并讲清候选人自己负责的部分。",
+            "候选人为让对方容易接受请求所做的事：书面方案、主动提出自己提交 pull request、共享测试。",
+            "在优先级冲突时如何处理，而不是一上来就升级或绕过对方团队。",
+            "最终交付的结果，以及之后双方的合作关系。"
+          ],
+          "pitfalls": [
+            "把对方团队说成障碍，把自己说成英雄。",
+            "故事里一切顺利，看不出任何协作。",
+            "没有讲候选人本人为推进工作做了什么。"
+          ],
+          "followUps": [
+            "如果对方拒绝了，您会怎么做？",
+            "您如何防止共享契约日后被破坏？"
+          ]
+        },
+        "ja": {
+          "title": "他チームの API に依存する機能をリリースした経験",
+          "prompt": "他チームに依存する仕事をやり遂げた経験を話してください。たとえば変更が必要な API や、そのチームが管理する共通コンポーネントです。どのように調整し、優先度が合わなかったときに何をして、結果はどうなりましたか？",
+          "hints": [
+            "相手に何が必要だったか、そしてそれが自分だけでなく相手にとってなぜ重要だったかから話しましょう。",
+            "設計ドキュメント、共有チャンネル、コントラクトテストなど、具体的な調整方法を説明しましょう。",
+            "次回はもっと早くやることも話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "依存関係と期限。本人の担当範囲が明確になっている。",
+            "依頼を受け入れてもらいやすくするための行動。提案書を書く、自分で pull request を出すと申し出る、共通のテストを用意するなど。",
+            "優先度のずれに対し、いきなりエスカレーションしたり相手チームを迂回したりせずに対処した方法。",
+            "最終的な成果と、その後の協力関係。"
+          ],
+          "pitfalls": [
+            "相手チームを障害、自分をヒーローとして描く。",
+            "何も問題が起きなかった話で、協働の様子が見えない。",
+            "作業を前に進めるために本人が何をしたかが抜けている。"
+          ],
+          "followUps": [
+            "相手に断られていたら、どうしていましたか？",
+            "共有された契約が後で壊れないよう、どう守っていますか？"
+          ]
+        }
+      }
+    }
+  ]
+}

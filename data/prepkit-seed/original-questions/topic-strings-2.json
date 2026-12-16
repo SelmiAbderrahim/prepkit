@@ -1,0 +1,835 @@
+{
+  "version": 1,
+  "batch": "topic-strings-2",
+  "questions": [
+    {
+      "slug": "strings-utf8-byte-limit-truncation",
+      "kind": "coding",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "data-engineer", "full-stack-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Truncate a UTF-8 preview to a byte limit without breaking characters",
+          "prompt": "A notification service stores message previews in a column limited to 64 bytes of UTF-8, and the storage layer rejects invalid UTF-8. Given a valid UTF-8 byte sequence and a limit N, return the longest prefix that is at most N bytes and is still valid UTF-8. You may not decode the whole input into characters first.",
+          "hints": [
+            "If the input already fits, you are done. Otherwise, look at the byte at position N.",
+            "In UTF-8, continuation bytes have a fixed bit pattern that marks them as the middle of a character."
+          ],
+          "goodAnswerOutline": [
+            "If the input length is at most N, return it unchanged.",
+            "Otherwise put the cut at index N. While the byte at the cut is a continuation byte (bit pattern 10xxxxxx, that is (b & 0xC0) == 0x80), move the cut one step left. Return bytes [0, cut).",
+            "This works because the byte at the cut is then the first byte of a character, so everything before it is made of whole characters. Valid input needs at most 3 steps back, since a UTF-8 character is at most 4 bytes.",
+            "Time is O(1) apart from any copy, and extra space is O(1) if you return a slice.",
+            "A byte-valid cut can still split what a user sees as one character, such as an emoji with a skin-tone modifier or a letter plus a combining accent. Cutting at grapheme cluster boundaries needs the Unicode segmentation rules (UAX #29)."
+          ],
+          "pitfalls": [
+            "Cutting at exactly N bytes and hoping the database or client copes with a broken trailing character.",
+            "Converting to a string and keeping N characters, which can exceed N bytes because one character can take up to 4 bytes.",
+            "Testing only with ASCII, where every cut is valid and the bug never shows up."
+          ],
+          "followUps": [
+            "Product wants an ellipsis added when the preview is truncated, still within 64 bytes. What changes?",
+            "How would you avoid cutting an emoji sequence in half, and what library support would you look for?"
+          ]
+        },
+        "es": {
+          "title": "Recortar una vista previa UTF-8 a un límite de bytes sin romper caracteres",
+          "prompt": "Un servicio de notificaciones guarda las vistas previas de los mensajes en una columna limitada a 64 bytes de UTF-8, y la capa de almacenamiento rechaza el UTF-8 no válido. Dada una secuencia de bytes UTF-8 válida y un límite N, devuelve el prefijo más largo que ocupe como máximo N bytes y siga siendo UTF-8 válido. No puedes decodificar antes toda la entrada a caracteres.",
+          "hints": [
+            "Si la entrada ya cabe, has terminado. Si no, mira el byte de la posición N.",
+            "En UTF-8, los bytes de continuación tienen un patrón de bits fijo que los marca como parte central de un carácter."
+          ],
+          "goodAnswerOutline": [
+            "Si la longitud de la entrada es como máximo N, devolverla sin cambios.",
+            "Si no, situar el corte en el índice N. Mientras el byte del corte sea de continuación (patrón 10xxxxxx, es decir, (b & 0xC0) == 0x80), mover el corte una posición a la izquierda. Devolver los bytes [0, cut).",
+            "Funciona porque el byte del corte pasa a ser el primero de un carácter, así que todo lo anterior son caracteres completos. Con una entrada válida bastan como mucho 3 pasos atrás, ya que un carácter UTF-8 ocupa como máximo 4 bytes.",
+            "El tiempo es O(1) sin contar la copia, y el espacio adicional es O(1) si devuelves un slice.",
+            "Un corte válido en bytes aún puede partir lo que el usuario percibe como un carácter, como un emoji con modificador de tono de piel o una letra con un acento combinado. Cortar en límites de clúster de grafemas requiere las reglas de segmentación de Unicode (UAX #29)."
+          ],
+          "pitfalls": [
+            "Cortar exactamente en N bytes y esperar que la base de datos o el cliente se las arreglen con un carácter final roto.",
+            "Convertir a cadena y quedarse con N caracteres, lo que puede superar N bytes porque un carácter ocupa hasta 4 bytes.",
+            "Probar solo con ASCII, donde cualquier corte es válido y el error nunca aparece."
+          ],
+          "followUps": [
+            "Producto quiere añadir puntos suspensivos cuando se recorta la vista previa, sin pasar de 64 bytes. ¿Qué cambia?",
+            "¿Cómo evitarías partir por la mitad una secuencia de emoji y qué soporte de biblioteca buscarías?"
+          ]
+        },
+        "fr": {
+          "title": "Tronquer un aperçu UTF-8 à une limite d’octets sans casser de caractère",
+          "prompt": "Un service de notifications stocke les aperçus de messages dans une colonne limitée à 64 octets d’UTF-8, et la couche de stockage refuse l’UTF-8 invalide. À partir d’une suite d’octets UTF-8 valide et d’une limite N, renvoyez le plus long préfixe qui fait au plus N octets et reste de l’UTF-8 valide. Vous ne pouvez pas décoder toute l’entrée en caractères au préalable.",
+          "hints": [
+            "Si l’entrée tient déjà, c’est terminé. Sinon, regardez l’octet à la position N.",
+            "En UTF-8, les octets de continuation ont un motif de bits fixe qui les signale comme le milieu d’un caractère."
+          ],
+          "goodAnswerOutline": [
+            "Si la longueur de l’entrée est au plus N, la renvoyer telle quelle.",
+            "Sinon, placer la coupure à l’indice N. Tant que l’octet à la coupure est un octet de continuation (motif 10xxxxxx, soit (b & 0xC0) == 0x80), reculer la coupure d’une position. Renvoyer les octets [0, cut).",
+            "Cela fonctionne parce que l’octet à la coupure est alors le premier d’un caractère : tout ce qui précède est formé de caractères complets. Une entrée valide demande au plus 3 pas en arrière, car un caractère UTF-8 fait au plus 4 octets.",
+            "Le temps est O(1) hors copie, et l’espace supplémentaire est O(1) si l’on renvoie une tranche.",
+            "Une coupure valide au niveau des octets peut encore séparer ce que l’utilisateur voit comme un seul caractère, par exemple un emoji avec modificateur de teinte de peau ou une lettre suivie d’un accent combinant. Couper aux frontières de graphèmes exige les règles de segmentation Unicode (UAX #29)."
+          ],
+          "pitfalls": [
+            "Couper à exactement N octets en espérant que la base de données ou le client gèrent un caractère final cassé.",
+            "Convertir en chaîne et garder N caractères, ce qui peut dépasser N octets puisqu’un caractère occupe jusqu’à 4 octets.",
+            "Tester uniquement avec de l’ASCII, où toute coupure est valide et où le bug n’apparaît jamais."
+          ],
+          "followUps": [
+            "Le produit veut ajouter des points de suspension quand l’aperçu est tronqué, toujours dans 64 octets. Qu’est-ce qui change ?",
+            "Comment éviteriez-vous de couper une séquence d’emoji en deux, et quel support de bibliothèque chercheriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Eine UTF-8-Vorschau auf ein Bytelimit kürzen, ohne Zeichen zu zerbrechen",
+          "prompt": "Ein Benachrichtigungsdienst speichert Nachrichtenvorschauen in einer Spalte, die auf 64 Byte UTF-8 begrenzt ist, und die Speicherschicht lehnt ungültiges UTF-8 ab. Gegeben sind eine gültige UTF-8-Bytefolge und ein Limit N. Geben Sie das längste Präfix zurück, das höchstens N Byte lang und weiterhin gültiges UTF-8 ist. Sie dürfen die Eingabe vorher nicht vollständig in Zeichen dekodieren.",
+          "hints": [
+            "Passt die Eingabe bereits, sind Sie fertig. Andernfalls sehen Sie sich das Byte an Position N an.",
+            "In UTF-8 haben Folgebytes ein festes Bitmuster, das sie als Mitte eines Zeichens kennzeichnet."
+          ],
+          "goodAnswerOutline": [
+            "Ist die Eingabe höchstens N Byte lang, sie unverändert zurückgeben.",
+            "Andernfalls den Schnitt bei Index N ansetzen. Solange das Byte am Schnitt ein Folgebyte ist (Bitmuster 10xxxxxx, also (b & 0xC0) == 0x80), den Schnitt um eine Position nach links verschieben. Die Bytes [0, cut) zurückgeben.",
+            "Das funktioniert, weil das Byte am Schnitt dann das erste Byte eines Zeichens ist und alles davor aus vollständigen Zeichen besteht. Bei gültiger Eingabe sind höchstens 3 Schritte zurück nötig, da ein UTF-8-Zeichen höchstens 4 Byte lang ist.",
+            "Die Laufzeit ist O(1) ohne Kopie, der Zusatzspeicher O(1), wenn Sie einen Slice zurückgeben.",
+            "Ein bytegültiger Schnitt kann trotzdem trennen, was Nutzer als ein Zeichen sehen, etwa ein Emoji mit Hautton-Modifikator oder einen Buchstaben mit kombinierendem Akzent. Schnitte an Graphem-Cluster-Grenzen erfordern die Unicode-Segmentierungsregeln (UAX #29)."
+          ],
+          "pitfalls": [
+            "Genau bei N Byte schneiden und hoffen, dass Datenbank oder Client mit einem kaputten letzten Zeichen klarkommen.",
+            "In einen String umwandeln und N Zeichen behalten, was mehr als N Byte ergeben kann, weil ein Zeichen bis zu 4 Byte belegt.",
+            "Nur mit ASCII testen, wo jeder Schnitt gültig ist und der Fehler nie auftritt."
+          ],
+          "followUps": [
+            "Das Produktteam möchte ein Auslassungszeichen anhängen, wenn die Vorschau gekürzt wird, weiterhin innerhalb von 64 Byte. Was ändert sich?",
+            "Wie würden Sie verhindern, dass eine Emoji-Sequenz halbiert wird, und welche Bibliotheksunterstützung würden Sie suchen?"
+          ]
+        },
+        "ar": {
+          "title": "اقتطاع معاينة UTF-8 إلى حد بايتات دون كسر المحارف",
+          "prompt": "تخزّن خدمة إشعارات معاينات الرسائل في عمود محدود بـ 64 بايت من UTF-8، وترفض طبقة التخزين أي UTF-8 غير صالح. إذا أُعطيت سلسلة بايتات UTF-8 صالحة وحدًا N، فأعد أطول بادئة لا تتجاوز N بايت وتبقى UTF-8 صالحًا. لا يُسمح لك بفك ترميز المدخل كله إلى محارف أولًا.",
+          "hints": [
+            "إذا كان المدخل يتسع أصلًا فقد انتهيت. وإلا فانظر إلى البايت عند الموضع N.",
+            "في UTF-8 لبايتات المتابعة نمط بتات ثابت يدل على أنها في وسط محرف."
+          ],
+          "goodAnswerOutline": [
+            "إذا كان طول المدخل N أو أقل يُعاد كما هو.",
+            "وإلا يوضع موضع القطع عند الفهرس N. وما دام البايت عند موضع القطع بايت متابعة (النمط 10xxxxxx، أي (b & 0xC0) == 0x80) يُنقل القطع خطوة إلى اليسار. ثم تُعاد البايتات [0, cut).",
+            "ينجح ذلك لأن البايت عند موضع القطع يصبح أول بايت في محرف، فكل ما قبله محارف كاملة. ولا يحتاج المدخل الصالح إلى أكثر من 3 خطوات للخلف، لأن محرف UTF-8 لا يتجاوز 4 بايتات.",
+            "الزمن O(1) دون احتساب النسخ، والمساحة الإضافية O(1) إذا أُعيدت شريحة.",
+            "القطع الصالح على مستوى البايت قد يفصل مع ذلك ما يراه المستخدم محرفًا واحدًا، مثل رمز تعبيري مع معدِّل لون البشرة أو حرف مع علامة تشكيل مركّبة. القطع عند حدود عناقيد الحروف (grapheme clusters) يتطلب قواعد التقسيم في Unicode ‏(UAX #29)."
+          ],
+          "pitfalls": [
+            "القطع عند N بايت تمامًا على أمل أن تتعامل قاعدة البيانات أو العميل مع محرف أخير مكسور.",
+            "التحويل إلى سلسلة نصية والاحتفاظ بـ N محرف، وهو ما قد يتجاوز N بايت لأن المحرف الواحد قد يشغل حتى 4 بايتات.",
+            "الاختبار بنصوص ASCII فقط، حيث يكون كل قطع صالحًا فلا يظهر الخطأ أبدًا."
+          ],
+          "followUps": [
+            "يريد فريق المنتج إضافة علامة حذف (…) عند اقتطاع المعاينة مع البقاء ضمن 64 بايت. ما الذي يتغير؟",
+            "كيف تتجنب قطع تسلسل رموز تعبيرية في منتصفه، وما الدعم الذي تبحث عنه في المكتبات؟"
+          ]
+        },
+        "ru": {
+          "title": "Обрезка превью в UTF-8 до лимита байтов без разрыва символов",
+          "prompt": "Сервис уведомлений хранит превью сообщений в столбце, ограниченном 64 байтами UTF-8, а слой хранения отклоняет некорректный UTF-8. Дана корректная последовательность байтов UTF-8 и лимит N. Верните самый длинный префикс, который занимает не больше N байтов и остаётся корректным UTF-8. Предварительно декодировать весь ввод в символы нельзя.",
+          "hints": [
+            "Если ввод уже помещается, задача решена. Иначе посмотрите на байт в позиции N.",
+            "В UTF-8 байты продолжения имеют фиксированный битовый шаблон, который отмечает их как середину символа."
+          ],
+          "goodAnswerOutline": [
+            "Если длина ввода не больше N, вернуть его без изменений.",
+            "Иначе поставить точку разреза на индекс N. Пока байт в точке разреза является байтом продолжения (шаблон 10xxxxxx, то есть (b & 0xC0) == 0x80), сдвигать разрез на одну позицию влево. Вернуть байты [0, cut).",
+            "Это работает, потому что байт в точке разреза становится первым байтом символа, а всё до него состоит из целых символов. Для корректного ввода нужно не больше 3 шагов назад, так как символ UTF-8 занимает не больше 4 байтов.",
+            "Время O(1) без учёта копирования, дополнительная память O(1), если вернуть срез.",
+            "Разрез, корректный на уровне байтов, всё равно может разделить то, что пользователь видит как один символ, например эмодзи с модификатором тона кожи или букву с комбинируемым диакритическим знаком. Резать по границам графемных кластеров позволяют правила сегментации Unicode (UAX #29)."
+          ],
+          "pitfalls": [
+            "Резать ровно по N байтам в надежде, что база данных или клиент справятся с битым последним символом.",
+            "Преобразовать в строку и оставить N символов, что может превысить N байтов, ведь символ занимает до 4 байтов.",
+            "Тестировать только на ASCII, где любой разрез корректен и ошибка не проявляется."
+          ],
+          "followUps": [
+            "Продукт хочет добавлять многоточие при обрезке превью, по-прежнему в пределах 64 байтов. Что изменится?",
+            "Как не разрезать пополам последовательность эмодзи и какую поддержку в библиотеках вы бы искали?"
+          ]
+        },
+        "zh": {
+          "title": "按字节上限截断 UTF-8 预览而不破坏字符",
+          "prompt": "某通知服务把消息预览存放在一个上限为 64 字节 UTF-8 的列中，存储层会拒绝无效的 UTF-8。给定一个有效的 UTF-8 字节序列和上限 N，返回不超过 N 字节且仍是有效 UTF-8 的最长前缀。不允许先把整个输入解码成字符。",
+          "hints": [
+            "如果输入本来就放得下，直接返回。否则看看位置 N 上的字节。",
+            "在 UTF-8 中，后续字节有固定的位模式，表明它们处于某个字符的中间。"
+          ],
+          "goodAnswerOutline": [
+            "如果输入长度不超过 N，原样返回。",
+            "否则把切点放在下标 N。只要切点处的字节是后续字节（位模式 10xxxxxx，即 (b & 0xC0) == 0x80），就把切点左移一位。返回字节 [0, cut)。",
+            "这样做之所以正确，是因为切点处的字节此时是某个字符的首字节，之前的内容都是完整字符。有效输入最多只需后退 3 步，因为一个 UTF-8 字符最多 4 个字节。",
+            "不计复制时时间为 O(1)；如果返回切片，额外空间也是 O(1)。",
+            "字节层面合法的切点仍可能拆开用户眼中的一个字符，例如带肤色修饰符的表情符号，或字母加组合重音符。要在字素簇边界处截断，需要使用 Unicode 分段规则（UAX #29）。"
+          ],
+          "pitfalls": [
+            "直接在第 N 个字节处截断，指望数据库或客户端能处理末尾的残缺字符。",
+            "先转成字符串再保留 N 个字符，这可能超过 N 字节，因为一个字符最多占 4 个字节。",
+            "只用 ASCII 测试，此时任何切点都合法，问题永远不会暴露。"
+          ],
+          "followUps": [
+            "产品希望在预览被截断时加上省略号，并且仍不超过 64 字节。需要改什么？",
+            "如何避免把一个表情符号序列切成两半？你会寻找哪些库支持？"
+          ]
+        },
+        "ja": {
+          "title": "文字を壊さずに UTF-8 のプレビューをバイト数の上限で切り詰める",
+          "prompt": "ある通知サービスは、メッセージのプレビューを UTF-8 で 64 バイトまでの列に保存しており、ストレージ層は不正な UTF-8 を拒否します。正しい UTF-8 のバイト列と上限 N が与えられたとき、N バイト以下で、なおかつ正しい UTF-8 である最長の接頭辞を返してください。入力全体を先に文字へデコードしてはいけません。",
+          "hints": [
+            "入力がすでに収まっていれば終わりです。そうでなければ、位置 N のバイトを見てみましょう。",
+            "UTF-8 の継続バイトには、文字の途中であることを示す決まったビットパターンがあります。"
+          ],
+          "goodAnswerOutline": [
+            "入力の長さが N 以下なら、そのまま返します。",
+            "そうでなければ切断位置を N に置きます。切断位置のバイトが継続バイト（ビットパターン 10xxxxxx、つまり (b & 0xC0) == 0x80）である間は、切断位置を 1 つ左へ動かします。そしてバイト [0, cut) を返します。",
+            "こうすると切断位置のバイトはある文字の先頭バイトになり、それより前はすべて完全な文字だけになります。UTF-8 の 1 文字は最大 4 バイトなので、正しい入力なら戻るのは最大 3 ステップです。",
+            "コピーを除けば時間は O(1) で、スライスを返すなら追加メモリも O(1) です。",
+            "バイト単位で正しい切断でも、肌の色の修飾子付きの絵文字や、結合アクセント付きの文字のように、利用者には 1 文字に見えるものを分断することがあります。書記素クラスタの境界で切るには Unicode のテキスト分割規則（UAX #29）が必要です。"
+          ],
+          "pitfalls": [
+            "ちょうど N バイトで切り、末尾の壊れた文字はデータベースやクライアントが何とかしてくれると期待する。",
+            "文字列に変換して N 文字を残し、1 文字が最大 4 バイトになるため N バイトを超えてしまう。",
+            "ASCII だけでテストし、どこで切っても正しいためバグが一度も表に出ない。"
+          ],
+          "followUps": [
+            "プレビューを切り詰めたときに、64 バイト以内のまま省略記号を付けたいという要望があります。何が変わりますか？",
+            "絵文字のシーケンスを途中で切らないようにするにはどうしますか？また、どんなライブラリのサポートを探しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "strings-repeated-concatenation-cost",
+      "kind": "concept",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "frontend-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Why building a string with += in a loop can be quadratic",
+          "prompt": "A report generator builds a large CSV export by appending one line at a time with result = result + line inside a loop. It is fast in tests but slow on real exports with hundreds of thousands of rows. Explain why this pattern can take quadratic time, why it is sometimes fast anyway, and what you would change.",
+          "hints": [
+            "Think about what happens in memory when a string cannot be modified in place.",
+            "Add up the number of characters copied across all iterations."
+          ],
+          "goodAnswerOutline": [
+            "In languages with immutable strings, such as Java, C#, Python and JavaScript, each concatenation can allocate a new string and copy both parts. Appending n lines of similar length copies about 1 + 2 + ... + n line lengths, which is O(n^2) characters.",
+            "Some runtimes hide this in common cases. CPython can sometimes resize a string in place when nothing else references it, and JavaScript engines such as V8 represent concatenations as rope-like strings that are flattened later. These are implementation details, not guarantees.",
+            "Use an append-friendly buffer instead: StringBuilder in Java and C#, a list of parts joined with ''.join in Python, an array plus join or a stream writer in JavaScript. Amortized appends make the total O(total length).",
+            "For exports this large, streaming rows to the response or file is often better than building one string at all, because it also caps peak memory."
+          ],
+          "pitfalls": [
+            "Claiming concatenation is always O(1) because a benchmark on small input looked fast.",
+            "Switching to a builder but calling toString on it inside the loop, which brings the copying back."
+          ],
+          "followUps": [
+            "How would you confirm with a profiler that concatenation is the bottleneck, rather than I/O or row formatting?",
+            "What changes if lines arrive from a database cursor and the client downloads the export over a slow connection?"
+          ]
+        },
+        "es": {
+          "title": "Por qué construir una cadena con += en un bucle puede ser cuadrático",
+          "prompt": "Un generador de informes crea una exportación CSV grande añadiendo una línea cada vez con result = result + line dentro de un bucle. En las pruebas va rápido, pero con exportaciones reales de cientos de miles de filas es lento. Explica por qué este patrón puede tardar un tiempo cuadrático, por qué a veces es rápido de todos modos y qué cambiarías.",
+          "hints": [
+            "Piensa en lo que ocurre en memoria cuando una cadena no se puede modificar en su sitio.",
+            "Suma cuántos caracteres se copian a lo largo de todas las iteraciones."
+          ],
+          "goodAnswerOutline": [
+            "En lenguajes con cadenas inmutables, como Java, C#, Python y JavaScript, cada concatenación puede reservar una cadena nueva y copiar ambas partes. Añadir n líneas de longitud parecida copia unas 1 + 2 + ... + n longitudes de línea, es decir, O(n^2) caracteres.",
+            "Algunos entornos lo ocultan en casos comunes. CPython a veces puede redimensionar una cadena en su sitio cuando nada más la referencia, y motores de JavaScript como V8 representan las concatenaciones como cadenas tipo rope que se aplanan después. Son detalles de implementación, no garantías.",
+            "Usar un búfer pensado para añadir: StringBuilder en Java y C#, una lista de partes unida con ''.join en Python, un array con join o un escritor de flujo en JavaScript. Con inserciones amortizadas el total queda en O(longitud total).",
+            "Con exportaciones de este tamaño, enviar las filas en streaming a la respuesta o al archivo suele ser mejor que construir una sola cadena, porque además limita el pico de memoria."
+          ],
+          "pitfalls": [
+            "Afirmar que la concatenación siempre es O(1) porque un benchmark con entradas pequeñas parecía rápido.",
+            "Pasar a un builder pero llamar a toString dentro del bucle, con lo que vuelven las copias."
+          ],
+          "followUps": [
+            "¿Cómo confirmarías con un profiler que el cuello de botella es la concatenación y no la E/S o el formateo de filas?",
+            "¿Qué cambia si las líneas llegan de un cursor de base de datos y el cliente descarga la exportación con una conexión lenta?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi construire une chaîne avec += dans une boucle peut être quadratique",
+          "prompt": "Un générateur de rapports produit un gros export CSV en ajoutant une ligne à la fois avec result = result + line dans une boucle. C’est rapide en test mais lent sur de vrais exports de plusieurs centaines de milliers de lignes. Expliquez pourquoi ce schéma peut prendre un temps quadratique, pourquoi il est parfois rapide malgré tout, et ce que vous changeriez.",
+          "hints": [
+            "Pensez à ce qui se passe en mémoire quand une chaîne ne peut pas être modifiée sur place.",
+            "Additionnez le nombre de caractères copiés sur toutes les itérations."
+          ],
+          "goodAnswerOutline": [
+            "Dans les langages à chaînes immuables, comme Java, C#, Python et JavaScript, chaque concaténation peut allouer une nouvelle chaîne et copier les deux parties. Ajouter n lignes de longueur voisine copie environ 1 + 2 + ... + n longueurs de ligne, soit O(n^2) caractères.",
+            "Certains environnements masquent ce coût dans les cas courants. CPython peut parfois agrandir une chaîne sur place quand rien d’autre ne la référence, et des moteurs JavaScript comme V8 représentent les concaténations par des chaînes de type rope aplaties plus tard. Ce sont des détails d’implémentation, pas des garanties.",
+            "Utiliser un tampon adapté aux ajouts : StringBuilder en Java et C#, une liste de morceaux réunie avec ''.join en Python, un tableau avec join ou un writer de flux en JavaScript. Avec des ajouts amortis, le total devient O(longueur totale).",
+            "Pour des exports de cette taille, diffuser les lignes vers la réponse ou le fichier vaut souvent mieux que construire une seule chaîne, car cela limite aussi le pic de mémoire."
+          ],
+          "pitfalls": [
+            "Affirmer que la concaténation est toujours O(1) parce qu’un benchmark sur une petite entrée semblait rapide.",
+            "Passer à un builder mais appeler toString dessus dans la boucle, ce qui réintroduit les copies."
+          ],
+          "followUps": [
+            "Comment confirmeriez-vous avec un profileur que la concaténation est le goulot d’étranglement, et non les E/S ou le formatage des lignes ?",
+            "Qu’est-ce qui change si les lignes viennent d’un curseur de base de données et que le client télécharge l’export sur une connexion lente ?"
+          ]
+        },
+        "de": {
+          "title": "Warum String-Aufbau mit += in einer Schleife quadratisch werden kann",
+          "prompt": "Ein Berichtsgenerator erstellt einen großen CSV-Export, indem er in einer Schleife mit result = result + line Zeile für Zeile anhängt. In Tests ist das schnell, bei echten Exporten mit Hunderttausenden Zeilen aber langsam. Erklären Sie, warum dieses Muster quadratische Zeit brauchen kann, warum es manchmal trotzdem schnell ist und was Sie ändern würden.",
+          "hints": [
+            "Überlegen Sie, was im Speicher passiert, wenn ein String nicht an Ort und Stelle geändert werden kann.",
+            "Zählen Sie zusammen, wie viele Zeichen über alle Iterationen kopiert werden."
+          ],
+          "goodAnswerOutline": [
+            "In Sprachen mit unveränderlichen Strings wie Java, C#, Python und JavaScript kann jede Verkettung einen neuen String anlegen und beide Teile kopieren. Werden n ähnlich lange Zeilen angehängt, kopiert das etwa 1 + 2 + ... + n Zeilenlängen, also O(n^2) Zeichen.",
+            "Manche Laufzeitumgebungen verbergen das in häufigen Fällen. CPython kann einen String manchmal an Ort und Stelle vergrößern, wenn nichts anderes auf ihn verweist, und JavaScript-Engines wie V8 stellen Verkettungen als Rope-artige Strings dar, die später zusammengeführt werden. Das sind Implementierungsdetails, keine Garantien.",
+            "Stattdessen einen Puffer für Anhänge nutzen: StringBuilder in Java und C#, eine Liste von Teilen mit ''.join in Python, ein Array mit join oder einen Stream-Writer in JavaScript. Amortisierte Anhänge ergeben insgesamt O(Gesamtlänge).",
+            "Bei so großen Exporten ist es oft besser, die Zeilen direkt in die Antwort oder Datei zu streamen, statt überhaupt einen String zu bauen, weil das auch den Spitzenspeicher begrenzt."
+          ],
+          "pitfalls": [
+            "Behaupten, Verkettung sei immer O(1), weil ein Benchmark mit kleiner Eingabe schnell aussah.",
+            "Auf einen Builder umsteigen, aber in der Schleife toString aufrufen, wodurch das Kopieren zurückkehrt."
+          ],
+          "followUps": [
+            "Wie würden Sie mit einem Profiler bestätigen, dass die Verkettung der Engpass ist und nicht I/O oder die Zeilenformatierung?",
+            "Was ändert sich, wenn die Zeilen aus einem Datenbank-Cursor kommen und der Client den Export über eine langsame Verbindung lädt?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا قد يصبح بناء سلسلة نصية باستخدام += داخل حلقة تربيعيًا",
+          "prompt": "يبني مولّد تقارير ملف تصدير CSV كبيرًا بإضافة سطر في كل مرة عبر result = result + line داخل حلقة. الأداء سريع في الاختبارات لكنه بطيء في عمليات التصدير الحقيقية التي تضم مئات آلاف الصفوف. اشرح لماذا قد يستغرق هذا النمط زمنًا تربيعيًا، ولماذا يكون سريعًا أحيانًا رغم ذلك، وما الذي ستغيّره.",
+          "hints": [
+            "فكّر فيما يحدث في الذاكرة عندما لا يمكن تعديل السلسلة النصية في مكانها.",
+            "اجمع عدد المحارف التي تُنسخ عبر كل التكرارات."
+          ],
+          "goodAnswerOutline": [
+            "في اللغات ذات السلاسل غير القابلة للتعديل، مثل Java وC# وPython وJavaScript، قد يحجز كل دمج سلسلة جديدة وينسخ الجزأين. إضافة n سطر متقاربة الطول تنسخ نحو 1 + 2 + ... + n من أطوال الأسطر، أي O(n^2) محرف.",
+            "بعض بيئات التشغيل تُخفي ذلك في الحالات الشائعة: قد يوسّع CPython السلسلة في مكانها أحيانًا إذا لم يكن هناك مرجع آخر إليها، ومحركات JavaScript مثل V8 تمثّل الدمج بسلاسل شبيهة بالحبل (rope) تُسطَّح لاحقًا. هذه تفاصيل تنفيذ وليست ضمانات.",
+            "الحل استخدام مخزن مناسب للإضافة: StringBuilder في Java وC#، وقائمة أجزاء تُجمع بـ ''.join في Python، ومصفوفة مع join أو كاتب تدفق في JavaScript. مع الإضافة بتكلفة مستهلكة ثابتة يصبح الإجمالي O(الطول الكلي).",
+            "في عمليات تصدير بهذا الحجم، يكون بث الصفوف مباشرة إلى الاستجابة أو الملف أفضل غالبًا من بناء سلسلة واحدة أصلًا، لأنه يحدّ أيضًا من ذروة استهلاك الذاكرة."
+          ],
+          "pitfalls": [
+            "الادعاء بأن الدمج دائمًا O(1) لأن قياس أداء على مدخل صغير بدا سريعًا.",
+            "الانتقال إلى builder ثم استدعاء toString عليه داخل الحلقة، فيعود النسخ من جديد."
+          ],
+          "followUps": [
+            "كيف تتأكد باستخدام أداة تحليل أداء (profiler) أن الدمج هو عنق الزجاجة وليس الإدخال والإخراج أو تنسيق الصفوف؟",
+            "ما الذي يتغير إذا كانت الأسطر تصل من مؤشر قاعدة بيانات وكان العميل يُنزّل الملف عبر اتصال بطيء؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему сборка строки через += в цикле может быть квадратичной",
+          "prompt": "Генератор отчётов собирает большой CSV-экспорт, добавляя по одной строке через result = result + line внутри цикла. В тестах это быстро, а на реальных выгрузках в сотни тысяч строк медленно. Объясните, почему такой приём может занимать квадратичное время, почему иногда он всё же быстрый и что бы вы изменили.",
+          "hints": [
+            "Подумайте, что происходит в памяти, если строку нельзя изменить на месте.",
+            "Сложите, сколько символов копируется за все итерации."
+          ],
+          "goodAnswerOutline": [
+            "В языках с неизменяемыми строками, таких как Java, C#, Python и JavaScript, каждая конкатенация может выделять новую строку и копировать обе части. Добавление n строк похожей длины копирует примерно 1 + 2 + ... + n длин строк, то есть O(n^2) символов.",
+            "Некоторые среды выполнения скрывают это в частых случаях. CPython иногда может расширить строку на месте, если на неё больше никто не ссылается, а движки JavaScript вроде V8 представляют конкатенации как строки-верёвки (rope), которые выравниваются позже. Это детали реализации, а не гарантии.",
+            "Использовать буфер, рассчитанный на добавление: StringBuilder в Java и C#, список частей и ''.join в Python, массив с join или потоковый writer в JavaScript. Амортизированные добавления дают в сумме O(общей длины).",
+            "Для выгрузок такого размера часто лучше потоково писать строки в ответ или файл, чем вообще собирать одну строку: это ещё и ограничивает пиковое потребление памяти."
+          ],
+          "pitfalls": [
+            "Утверждать, что конкатенация всегда O(1), потому что бенчмарк на маленьких данных выглядел быстрым.",
+            "Перейти на builder, но вызывать toString внутри цикла, из-за чего копирование возвращается."
+          ],
+          "followUps": [
+            "Как с помощью профилировщика подтвердить, что узкое место именно конкатенация, а не ввод-вывод или форматирование строк?",
+            "Что изменится, если строки приходят из курсора базы данных, а клиент скачивает выгрузку по медленному соединению?"
+          ]
+        },
+        "zh": {
+          "title": "为什么在循环中用 += 拼接字符串可能是平方级的",
+          "prompt": "某报表生成器在循环中用 result = result + line 一次追加一行，构建一个很大的 CSV 导出文件。测试时很快，但在包含几十万行的真实导出中却很慢。请解释为什么这种写法可能需要平方级时间，为什么有时又很快，以及你会怎么改。",
+          "hints": [
+            "想想当字符串不能原地修改时，内存里发生了什么。",
+            "把所有迭代中被复制的字符数加起来。"
+          ],
+          "goodAnswerOutline": [
+            "在字符串不可变的语言中（如 Java、C#、Python 和 JavaScript），每次拼接都可能分配一个新字符串并复制两部分。追加 n 行长度相近的内容，大约要复制 1 + 2 + ... + n 个行长，也就是 O(n^2) 个字符。",
+            "一些运行时会在常见情况下掩盖这一点：当没有其他引用时，CPython 有时能原地扩展字符串；V8 等 JavaScript 引擎会把拼接表示为类似 rope 的字符串，之后再展平。这些都是实现细节，不是保证。",
+            "改用适合追加的缓冲区：Java 和 C# 用 StringBuilder，Python 把片段放进列表再用 ''.join，JavaScript 用数组加 join 或流式写入器。均摊追加让总开销变为 O(总长度)。",
+            "对于这么大的导出，把行直接流式写入响应或文件，往往比构建一个完整字符串更好，因为这样还能限制内存峰值。"
+          ],
+          "pitfalls": [
+            "因为小数据量的基准测试看起来很快，就断言字符串拼接总是 O(1)。",
+            "改用 builder 后却在循环内调用 toString，复制问题又回来了。"
+          ],
+          "followUps": [
+            "你会如何用性能分析器确认瓶颈是字符串拼接，而不是 I/O 或行格式化？",
+            "如果行数据来自数据库游标，而客户端通过慢速连接下载导出文件，情况会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "ループ内で += を使った文字列の組み立てが 2 乗時間になりうる理由",
+          "prompt": "あるレポート生成機能は、ループ内で result = result + line により 1 行ずつ追加して大きな CSV エクスポートを作ります。テストでは速いのに、数十万行ある実際のエクスポートでは遅くなります。このパターンがなぜ 2 乗時間になりうるのか、それでもなぜ速いことがあるのか、そして何を変えるかを説明してください。",
+          "hints": [
+            "文字列をその場で変更できない場合、メモリ上で何が起きるかを考えてみましょう。",
+            "すべての反復でコピーされる文字数を合計してみましょう。"
+          ],
+          "goodAnswerOutline": [
+            "Java、C#、Python、JavaScript のように文字列がイミュータブルな言語では、連結のたびに新しい文字列を確保して両方をコピーすることがあります。同程度の長さの行を n 行追加すると、およそ 1 + 2 + ... + n 行分、つまり O(n^2) 文字をコピーします。",
+            "よくあるケースではランタイムがこれを隠すことがあります。CPython は他に参照がなければ文字列をその場で拡張できる場合があり、V8 などの JavaScript エンジンは連結を rope 風の文字列として表し、後で平坦化します。いずれも実装の詳細であり、保証ではありません。",
+            "追加に向いたバッファを使います。Java と C# では StringBuilder、Python では部品をリストに集めて ''.join、JavaScript では配列と join やストリームライターです。ならし計算量で追加できるので、全体は O(総文字数) になります。",
+            "これほど大きなエクスポートなら、1 つの文字列を作るより行をレスポンスやファイルへストリーミングする方がよいことが多く、ピークのメモリ使用量も抑えられます。"
+          ],
+          "pitfalls": [
+            "小さな入力でのベンチマークが速かったことを根拠に、連結は常に O(1) だと主張する。",
+            "builder に切り替えたのに、ループ内で toString を呼んでしまい、コピーが復活する。"
+          ],
+          "followUps": [
+            "ボトルネックが I/O や行のフォーマットではなく連結であることを、プロファイラでどう確認しますか？",
+            "行がデータベースのカーソルから届き、クライアントが低速な回線でエクスポートをダウンロードする場合、何が変わりますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "strings-case-insensitive-unicode-usernames",
+      "kind": "concept",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Case-insensitive username matching that survives Unicode",
+          "prompt": "A sign-up form must reject a username that matches an existing one when case is ignored. The current code compares a.toLowerCase() == b.toLowerCase(). Users in several countries report that names they consider identical are accepted twice, and on one deployment two names that look different are treated as equal. Explain what can go wrong and how you would compare usernames instead.",
+          "hints": [
+            "Some letters change length when their case changes, and some lowercase mappings depend on the language.",
+            "Two strings can look identical yet contain different sequences of code points."
+          ],
+          "goodAnswerOutline": [
+            "Lowercasing is not case folding. Unicode defines case folding for caseless matching. Full case folding maps German 'ß' to 'ss', so 'STRASSE' and 'straße' match, while plain lowercasing leaves them different.",
+            "Locale-sensitive mappings break assumptions. With Turkish rules, uppercase 'I' lowercases to dotless 'ı' and 'i' uppercases to 'İ'. Code that uses the default locale behaves differently on a server configured for Turkish, which explains the deployment-specific bug. Use locale-independent operations for identifiers, for example Locale.ROOT in Java.",
+            "Normalize before comparing: 'é' can be one precomposed code point or 'e' followed by a combining accent. Apply NFC, or NFKC if compatibility characters such as full-width letters should match, then fold case.",
+            "Store the canonical form next to the display name and put a unique index on the canonical column, so the database enforces the rule and two concurrent sign-ups cannot both get through.",
+            "Lookalike characters, such as Cyrillic 'а' and Latin 'a', are a separate problem. Confusable detection (Unicode TS #39) handles them; case folding does not."
+          ],
+          "pitfalls": [
+            "Assuming that lowercasing both sides gives a correct caseless comparison in every language.",
+            "Normalizing on insert but not on lookup, so the comparison runs on different forms.",
+            "Checking for an existing name in application code without a unique constraint, which leaves a race between two sign-ups."
+          ],
+          "followUps": [
+            "Which Unicode standard or library function would you use in your main language, and what does it guarantee?",
+            "How would you migrate an existing table that already holds names that collide under the new rule?"
+          ]
+        },
+        "es": {
+          "title": "Comparar nombres de usuario sin distinguir mayúsculas y que resista Unicode",
+          "prompt": "Un formulario de registro debe rechazar un nombre de usuario que coincida con uno existente sin tener en cuenta mayúsculas y minúsculas. El código actual compara a.toLowerCase() == b.toLowerCase(). Usuarios de varios países informan de que se aceptan dos veces nombres que consideran idénticos, y en un despliegue concreto dos nombres que se ven distintos se tratan como iguales. Explica qué puede fallar y cómo compararías los nombres de usuario.",
+          "hints": [
+            "Algunas letras cambian de longitud al cambiar de mayúscula a minúscula, y algunas conversiones a minúsculas dependen del idioma.",
+            "Dos cadenas pueden verse idénticas y contener secuencias de puntos de código distintas."
+          ],
+          "goodAnswerOutline": [
+            "Pasar a minúsculas no es lo mismo que el plegado de mayúsculas (case folding). Unicode define el plegado para comparaciones sin distinción de caso. El plegado completo convierte la 'ß' alemana en 'ss', de modo que 'STRASSE' y 'straße' coinciden, mientras que pasar a minúsculas sin más las deja distintas.",
+            "Las conversiones que dependen del idioma rompen supuestos. En turco, la 'I' mayúscula pasa a 'ı' sin punto y la 'i' pasa a 'İ'. El código que usa la configuración regional por defecto cambia de comportamiento en un servidor configurado en turco, lo que explica ese despliegue. Para identificadores, usa operaciones independientes de la región, como Locale.ROOT en Java.",
+            "Normalizar antes de comparar: 'é' puede ser un único punto de código precompuesto o una 'e' seguida de un acento combinado. Aplicar NFC, o NFKC si deben coincidir caracteres de compatibilidad como las letras de ancho completo, y después plegar el caso.",
+            "Guardar la forma canónica junto al nombre visible y crear un índice único sobre la columna canónica, para que la base de datos imponga la regla y dos registros simultáneos no puedan colarse.",
+            "Los caracteres que se parecen, como la 'а' cirílica y la 'a' latina, son otro problema. Los resuelve la detección de confusables (Unicode TS #39), no el plegado de mayúsculas."
+          ],
+          "pitfalls": [
+            "Suponer que pasar ambos lados a minúsculas da una comparación correcta en todos los idiomas.",
+            "Normalizar al insertar pero no al buscar, con lo que se comparan formas distintas.",
+            "Comprobar si el nombre existe en el código de la aplicación sin una restricción única, lo que deja una condición de carrera entre dos registros."
+          ],
+          "followUps": [
+            "¿Qué estándar de Unicode o función de biblioteca usarías en tu lenguaje principal y qué garantiza?",
+            "¿Cómo migrarías una tabla existente que ya contiene nombres que colisionan con la nueva regla?"
+          ]
+        },
+        "fr": {
+          "title": "Comparer des noms d’utilisateur sans tenir compte de la casse, Unicode compris",
+          "prompt": "Un formulaire d’inscription doit refuser un nom d’utilisateur qui correspond à un nom existant sans tenir compte de la casse. Le code actuel compare a.toLowerCase() == b.toLowerCase(). Des utilisateurs de plusieurs pays signalent que des noms qu’ils jugent identiques sont acceptés deux fois, et sur un déploiement précis deux noms d’apparence différente sont considérés comme égaux. Expliquez ce qui peut mal tourner et comment vous compareriez les noms d’utilisateur.",
+          "hints": [
+            "Certaines lettres changent de longueur quand leur casse change, et certaines conversions en minuscules dépendent de la langue.",
+            "Deux chaînes peuvent s’afficher à l’identique tout en contenant des suites de points de code différentes."
+          ],
+          "goodAnswerOutline": [
+            "Mettre en minuscules n’est pas faire un pliage de casse (case folding). Unicode définit le pliage de casse pour les comparaisons insensibles à la casse. Le pliage complet transforme le 'ß' allemand en 'ss', si bien que 'STRASSE' et 'straße' correspondent, alors qu’une simple mise en minuscules les laisse différents.",
+            "Les conversions dépendantes de la locale cassent des hypothèses. En turc, le 'I' majuscule devient 'ı' sans point et le 'i' devient 'İ' en majuscule. Un code qui utilise la locale par défaut change de comportement sur un serveur configuré en turc, d’où le bug de ce déploiement. Pour des identifiants, utilisez des opérations indépendantes de la locale, comme Locale.ROOT en Java.",
+            "Normaliser avant de comparer : 'é' peut être un point de code précomposé ou un 'e' suivi d’un accent combinant. Appliquer NFC, ou NFKC si des caractères de compatibilité comme les lettres pleine largeur doivent correspondre, puis plier la casse.",
+            "Stocker la forme canonique à côté du nom affiché et poser un index unique sur la colonne canonique, pour que la base de données impose la règle et que deux inscriptions simultanées ne passent pas toutes les deux.",
+            "Les caractères qui se ressemblent, comme le 'а' cyrillique et le 'a' latin, posent un autre problème. La détection des confusables (Unicode TS #39) s’en charge, pas le pliage de casse."
+          ],
+          "pitfalls": [
+            "Supposer que mettre les deux côtés en minuscules donne une comparaison correcte dans toutes les langues.",
+            "Normaliser à l’insertion mais pas à la recherche, si bien que la comparaison porte sur des formes différentes.",
+            "Vérifier l’existence du nom dans le code applicatif sans contrainte d’unicité, ce qui laisse une concurrence entre deux inscriptions."
+          ],
+          "followUps": [
+            "Quelle norme Unicode ou quelle fonction de bibliothèque utiliseriez-vous dans votre langage principal, et que garantit-elle ?",
+            "Comment migreriez-vous une table existante qui contient déjà des noms en collision selon la nouvelle règle ?"
+          ]
+        },
+        "de": {
+          "title": "Benutzernamen ohne Groß-/Kleinschreibung vergleichen, auch mit Unicode",
+          "prompt": "Ein Registrierungsformular muss einen Benutzernamen ablehnen, der ohne Beachtung der Groß- und Kleinschreibung einem vorhandenen entspricht. Der aktuelle Code vergleicht a.toLowerCase() == b.toLowerCase(). Nutzer aus mehreren Ländern melden, dass Namen, die sie für identisch halten, zweimal angenommen werden, und auf einem bestimmten Deployment gelten zwei unterschiedlich aussehende Namen als gleich. Erklären Sie, was schiefgehen kann und wie Sie Benutzernamen stattdessen vergleichen würden.",
+          "hints": [
+            "Manche Buchstaben ändern ihre Länge, wenn sich ihre Schreibweise ändert, und manche Kleinschreibungen hängen von der Sprache ab.",
+            "Zwei Strings können gleich aussehen und trotzdem unterschiedliche Codepoint-Folgen enthalten."
+          ],
+          "goodAnswerOutline": [
+            "Kleinschreibung ist nicht Case Folding. Unicode definiert Case Folding für Vergleiche ohne Groß-/Kleinschreibung. Vollständiges Case Folding bildet das deutsche 'ß' auf 'ss' ab, sodass 'STRASSE' und 'straße' übereinstimmen, während reine Kleinschreibung sie unterschiedlich lässt.",
+            "Locale-abhängige Abbildungen brechen Annahmen. Nach türkischen Regeln wird das große 'I' zum punktlosen 'ı' und das kleine 'i' zum großen 'İ'. Code mit der Standard-Locale verhält sich auf einem türkisch konfigurierten Server anders, was den Fehler auf diesem Deployment erklärt. Für Bezeichner locale-unabhängige Operationen verwenden, etwa Locale.ROOT in Java.",
+            "Vor dem Vergleich normalisieren: 'é' kann ein vorkomponierter Codepoint oder 'e' plus kombinierender Akzent sein. NFC anwenden, oder NFKC, wenn Kompatibilitätszeichen wie Vollbreite-Buchstaben übereinstimmen sollen, und danach Case Folding.",
+            "Die kanonische Form neben dem Anzeigenamen speichern und einen Unique-Index auf die kanonische Spalte legen. So erzwingt die Datenbank die Regel, und zwei gleichzeitige Registrierungen kommen nicht beide durch.",
+            "Verwechselbare Zeichen wie das kyrillische 'а' und das lateinische 'a' sind ein eigenes Problem. Dafür gibt es die Erkennung von Confusables (Unicode TS #39), nicht Case Folding."
+          ],
+          "pitfalls": [
+            "Annehmen, dass Kleinschreibung beider Seiten in jeder Sprache einen korrekten Vergleich ergibt.",
+            "Beim Einfügen normalisieren, beim Nachschlagen aber nicht, sodass unterschiedliche Formen verglichen werden.",
+            "Im Anwendungscode auf vorhandene Namen prüfen, ohne Unique-Constraint, was eine Race Condition zwischen zwei Registrierungen zulässt."
+          ],
+          "followUps": [
+            "Welchen Unicode-Standard oder welche Bibliotheksfunktion würden Sie in Ihrer Hauptsprache verwenden, und was garantiert sie?",
+            "Wie würden Sie eine bestehende Tabelle migrieren, die bereits Namen enthält, die nach der neuen Regel kollidieren?"
+          ]
+        },
+        "ar": {
+          "title": "مطابقة أسماء المستخدمين دون حساسية لحالة الأحرف بما يصمد أمام Unicode",
+          "prompt": "يجب أن يرفض نموذج التسجيل اسم مستخدم يطابق اسمًا موجودًا عند تجاهل حالة الأحرف. يقارن الكود الحالي a.toLowerCase() == b.toLowerCase(). يُبلغ مستخدمون من عدة دول أن أسماء يرونها متطابقة تُقبل مرتين، وفي بيئة نشر واحدة يُعامَل اسمان مختلفان في الشكل على أنهما متساويان. اشرح ما الذي قد يسوء وكيف ستقارن أسماء المستخدمين بدلًا من ذلك.",
+          "hints": [
+            "بعض الأحرف يتغير طولها عند تغيير حالتها، وبعض تحويلات الأحرف الصغيرة تعتمد على اللغة.",
+            "قد تبدو سلسلتان متطابقتين بينما تحتويان على تسلسلين مختلفين من نقاط الترميز."
+          ],
+          "goodAnswerOutline": [
+            "التحويل إلى أحرف صغيرة ليس طيّ حالة الأحرف (case folding). يعرّف Unicode طيّ الحالة للمطابقة غير الحساسة للحالة. الطيّ الكامل يحوّل الحرف الألماني 'ß' إلى 'ss'، فيتطابق 'STRASSE' و'straße'، بينما يُبقيهما التحويل البسيط إلى أحرف صغيرة مختلفين.",
+            "التحويلات المعتمدة على الإعدادات المحلية تكسر الافتراضات. وفق قواعد التركية يصبح 'I' الكبير 'ı' بلا نقطة، ويصبح 'i' الصغير 'İ' عند تكبيره. الكود الذي يستخدم الإعداد المحلي الافتراضي يتصرف بشكل مختلف على خادم مضبوط على التركية، وهذا يفسّر خطأ تلك البيئة. استخدم للمعرّفات عمليات مستقلة عن الإعداد المحلي، مثل Locale.ROOT في Java.",
+            "التوحيد (normalization) قبل المقارنة: قد يكون 'é' نقطة ترميز واحدة مركّبة مسبقًا أو 'e' يليه علامة تشكيل مركّبة. طبّق NFC، أو NFKC إذا كان يجب أن تتطابق محارف التوافق مثل الأحرف كاملة العرض، ثم اطوِ الحالة.",
+            "تخزين الصيغة القياسية بجانب اسم العرض ووضع فهرس فريد على عمود الصيغة القياسية، حتى تفرض قاعدة البيانات القاعدة ولا ينجح تسجيلان متزامنان معًا.",
+            "المحارف المتشابهة شكلًا، مثل 'а' السيريلية و'a' اللاتينية، مشكلة منفصلة تعالجها آلية كشف المحارف الملتبسة (Unicode TS #39)، لا طيّ الحالة."
+          ],
+          "pitfalls": [
+            "افتراض أن تحويل الطرفين إلى أحرف صغيرة يعطي مقارنة صحيحة في كل اللغات.",
+            "التوحيد عند الإدراج دون التوحيد عند البحث، فتجري المقارنة بين صيغ مختلفة.",
+            "التحقق من وجود الاسم في كود التطبيق دون قيد تفرّد، مما يترك سباقًا بين عمليتي تسجيل."
+          ],
+          "followUps": [
+            "ما معيار Unicode أو دالة المكتبة التي ستستخدمها في لغتك الأساسية، وما الذي تضمنه؟",
+            "كيف تُرحّل جدولًا قائمًا يحتوي بالفعل على أسماء تتصادم وفق القاعدة الجديدة؟"
+          ]
+        },
+        "ru": {
+          "title": "Сравнение имён пользователей без учёта регистра, которое выдерживает Unicode",
+          "prompt": "Форма регистрации должна отклонять имя пользователя, совпадающее с существующим без учёта регистра. Текущий код сравнивает a.toLowerCase() == b.toLowerCase(). Пользователи из нескольких стран сообщают, что имена, которые они считают одинаковыми, принимаются дважды, а в одном окружении два внешне разных имени считаются равными. Объясните, что может пойти не так и как вы бы сравнивали имена пользователей.",
+          "hints": [
+            "Некоторые буквы меняют длину при смене регистра, а некоторые преобразования в нижний регистр зависят от языка.",
+            "Две строки могут выглядеть одинаково, но состоять из разных последовательностей кодовых точек."
+          ],
+          "goodAnswerOutline": [
+            "Перевод в нижний регистр не равен свёртке регистра (case folding). Unicode определяет свёртку регистра для сравнения без учёта регистра. Полная свёртка превращает немецкую 'ß' в 'ss', поэтому 'STRASSE' и 'straße' совпадают, а простой перевод в нижний регистр оставляет их разными.",
+            "Преобразования, зависящие от локали, ломают ожидания. По турецким правилам заглавная 'I' становится 'ı' без точки, а строчная 'i' в верхнем регистре становится 'İ'. Код с локалью по умолчанию ведёт себя иначе на сервере с турецкой локалью, что и объясняет ошибку в одном окружении. Для идентификаторов используйте операции, не зависящие от локали, например Locale.ROOT в Java.",
+            "Нормализовать перед сравнением: 'é' может быть одной составной кодовой точкой или буквой 'e' с комбинируемым акцентом. Применить NFC или NFKC, если должны совпадать символы совместимости вроде полноширинных букв, а затем свернуть регистр.",
+            "Хранить каноническую форму рядом с отображаемым именем и создать уникальный индекс по канонической колонке, чтобы правило обеспечивала база данных и две одновременные регистрации не прошли обе.",
+            "Похожие символы, например кириллическая 'а' и латинская 'a', — отдельная проблема. Её решает обнаружение визуально смешиваемых символов (Unicode TS #39), а не свёртка регистра."
+          ],
+          "pitfalls": [
+            "Считать, что перевод обеих строк в нижний регистр даёт корректное сравнение для любого языка.",
+            "Нормализовать при вставке, но не при поиске, из-за чего сравниваются разные формы.",
+            "Проверять наличие имени в коде приложения без ограничения уникальности, что оставляет гонку между двумя регистрациями."
+          ],
+          "followUps": [
+            "Какой стандарт Unicode или функцию библиотеки вы бы использовали в своём основном языке и что она гарантирует?",
+            "Как мигрировать существующую таблицу, в которой уже есть имена, совпадающие по новому правилу?"
+          ]
+        },
+        "zh": {
+          "title": "能经受 Unicode 考验的用户名大小写不敏感匹配",
+          "prompt": "注册表单在忽略大小写的情况下，如果用户名与已有用户名相同，就必须拒绝。当前代码比较的是 a.toLowerCase() == b.toLowerCase()。多个国家的用户反馈，他们认为相同的名字被接受了两次；而在某个部署环境中，两个看起来不同的名字却被当成了相同。请解释可能出了什么问题，以及你会怎样比较用户名。",
+          "hints": [
+            "有些字母在改变大小写时长度会变，有些小写映射取决于语言。",
+            "两个字符串可能看起来一模一样，却包含不同的码位序列。"
+          ],
+          "goodAnswerOutline": [
+            "转成小写不等于大小写折叠（case folding）。Unicode 为不区分大小写的匹配定义了大小写折叠。完整折叠会把德语的 'ß' 映射为 'ss'，于是 'STRASSE' 和 'straße' 匹配，而简单转小写后两者仍不相同。",
+            "依赖区域设置的映射会打破假设。按土耳其语规则，大写 'I' 转小写是无点的 'ı'，小写 'i' 转大写是 'İ'。使用默认区域设置的代码在配置为土耳其语的服务器上行为不同，这正好解释了那个部署环境中的问题。处理标识符时应使用与区域无关的操作，例如 Java 中的 Locale.ROOT。",
+            "比较前先做规范化：'é' 可能是一个预组合码位，也可能是 'e' 加一个组合重音符。应用 NFC；如果全角字母等兼容字符也应匹配，就用 NFKC，然后再做大小写折叠。",
+            "在显示名旁边存储规范形式，并在规范列上建唯一索引，由数据库强制执行规则，这样两个并发注册不会同时成功。",
+            "外形相似的字符，例如西里尔字母 'а' 和拉丁字母 'a'，是另一个问题，需要用易混淆字符检测（Unicode TS #39）来处理，大小写折叠解决不了。"
+          ],
+          "pitfalls": [
+            "以为两边都转小写就能在所有语言中正确地忽略大小写比较。",
+            "插入时做了规范化，查询时却没有，导致比较的是不同形式。",
+            "只在应用代码中检查名字是否存在而没有唯一约束，两个注册之间会出现竞态。"
+          ],
+          "followUps": [
+            "在你的主要编程语言中，你会使用哪个 Unicode 标准或库函数？它能保证什么？",
+            "如果现有表中已经有按新规则会冲突的名字，你会如何迁移？"
+          ]
+        },
+        "ja": {
+          "title": "Unicode でも破綻しない、大文字小文字を区別しないユーザー名の照合",
+          "prompt": "登録フォームでは、大文字小文字を無視して既存のユーザー名と一致する名前を拒否する必要があります。現在のコードは a.toLowerCase() == b.toLowerCase() で比較しています。複数の国の利用者から、同一だと思う名前が二重に受け付けられたという報告があり、ある環境では見た目の異なる 2 つの名前が同じと扱われています。何が問題になりうるか、そして代わりにユーザー名をどう比較するかを説明してください。",
+          "hints": [
+            "大文字小文字を変えると長さが変わる文字や、言語によって小文字への変換が異なる文字があります。",
+            "見た目が同じ 2 つの文字列でも、コードポイントの並びが異なることがあります。"
+          ],
+          "goodAnswerOutline": [
+            "小文字化はケースフォールディングではありません。Unicode は大文字小文字を区別しない照合のためにケースフォールディングを定義しています。完全なケースフォールディングではドイツ語の 'ß' が 'ss' になるので 'STRASSE' と 'straße' が一致しますが、単なる小文字化では別物のままです。",
+            "ロケール依存の変換は前提を崩します。トルコ語の規則では大文字の 'I' は点のない 'ı' に、小文字の 'i' は大文字にすると 'İ' になります。既定のロケールを使うコードはトルコ語設定のサーバーで挙動が変わり、これが特定環境のバグの説明になります。識別子にはロケールに依存しない操作（Java の Locale.ROOT など）を使います。",
+            "比較の前に正規化します。'é' は合成済みの 1 コードポイントの場合も、'e' と結合アクセントの組み合わせの場合もあります。NFC を、全角文字などの互換文字も一致させたいなら NFKC を適用し、そのあとでケースフォールディングします。",
+            "表示名と並べて正規形を保存し、正規形の列に一意インデックスを張ります。こうすればデータベースがルールを強制し、同時に行われた 2 件の登録が両方通ることはありません。",
+            "キリル文字の 'а' とラテン文字の 'a' のような紛らわしい文字は別の問題です。これは混同可能文字の検出（Unicode TS #39）で扱い、ケースフォールディングでは解決しません。"
+          ],
+          "pitfalls": [
+            "両方を小文字にすれば、どの言語でも正しく大文字小文字を無視して比較できると考える。",
+            "挿入時には正規化するのに検索時にはせず、異なる形どうしを比較してしまう。",
+            "一意制約なしにアプリケーションコードだけで既存の名前を確認し、2 件の登録の間で競合状態が残る。"
+          ],
+          "followUps": [
+            "普段使う言語では、どの Unicode 規格やライブラリ関数を使いますか？それは何を保証しますか？",
+            "新しいルールで衝突する名前がすでに入っている既存テーブルを、どのように移行しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "strings-route-pattern-segment-wildcards",
+      "kind": "coding",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Match API gateway paths against segment wildcard patterns",
+          "prompt": "An API gateway routes requests with path patterns. A pattern is a list of '/'-separated segments: a literal segment must match exactly, '*' matches exactly one segment, and '**' matches zero or more whole segments. For example, '/files/**/raw' matches '/files/raw' and '/files/a/b/raw' but not '/files/a/rawdata'. Write a function that decides whether a path matches a pattern. A pattern can contain several '**' segments.",
+          "hints": [
+            "Split both the pattern and the path into segment lists first, so you compare segments rather than characters.",
+            "With one '**' you could try every possible length. With several, define a subproblem over a position in the pattern and a position in the path.",
+            "match(i, j) depends only on match(i + 1, j), match(i + 1, j + 1) and match(i, j + 1). Which transition belongs to which segment type?"
+          ],
+          "goodAnswerOutline": [
+            "Split on '/' and decide how to treat empty segments from leading or trailing slashes and from '//'. Apply the same rule to patterns and paths.",
+            "Define M[i][j] as whether pattern segments from i match path segments from j. Base case: M[p][s] is true, and M[i][s] is true only if every remaining pattern segment is '**'.",
+            "Transitions: a literal matches when the segments are equal and M[i + 1][j + 1] holds; '*' accepts any segment and needs M[i + 1][j + 1]; '**' is M[i + 1][j] (match zero segments) or M[i][j + 1] (take one more segment).",
+            "Fill the table bottom-up or memoize. Time is O(p * s) and space O(p * s), or O(s) when you keep one row. Collapse consecutive '**' segments first, since they behave like one.",
+            "A greedy two-pointer version that remembers the most recent '**' and backtracks to it also works, in O(p * s) worst-case time and O(1) extra space. A strong answer explains why backtracking only to the latest '**' is enough.",
+            "Edge cases: the pattern '/**' matches every path including '/', a path with fewer segments than the pattern's literals, and a trailing '**' after a literal."
+          ],
+          "pitfalls": [
+            "Turning the pattern into a regex by replacing '**' with '.*', which lets a match end partway through a segment, as in '/files/a/rawdata'.",
+            "Plain recursion without memoization, which becomes exponential with several '**' segments.",
+            "Letting '*' match an empty segment, so '/users/*/posts' matches '/users//posts'."
+          ],
+          "followUps": [
+            "The gateway has 2,000 patterns and must find the most specific match for each request. How would you organize the patterns?",
+            "How would you add named parameters such as '/users/{id}' and return the captured values?"
+          ]
+        },
+        "es": {
+          "title": "Comprobar rutas de un API gateway contra patrones con comodines por segmento",
+          "prompt": "Un API gateway enruta las peticiones con patrones de ruta. Un patrón es una lista de segmentos separados por '/': un segmento literal debe coincidir exactamente, '*' coincide con exactamente un segmento y '**' coincide con cero o más segmentos completos. Por ejemplo, '/files/**/raw' coincide con '/files/raw' y '/files/a/b/raw', pero no con '/files/a/rawdata'. Escribe una función que decida si una ruta coincide con un patrón. Un patrón puede contener varios segmentos '**'.",
+          "hints": [
+            "Divide primero el patrón y la ruta en listas de segmentos para comparar segmentos y no caracteres.",
+            "Con un solo '**' podrías probar todas las longitudes posibles. Con varios, define un subproblema sobre una posición del patrón y una posición de la ruta.",
+            "match(i, j) depende solo de match(i + 1, j), match(i + 1, j + 1) y match(i, j + 1). ¿Qué transición corresponde a cada tipo de segmento?"
+          ],
+          "goodAnswerOutline": [
+            "Dividir por '/' y decidir qué hacer con los segmentos vacíos de barras iniciales, finales o '//'. Aplicar la misma regla a patrones y rutas.",
+            "Definir M[i][j] como si los segmentos del patrón desde i coinciden con los de la ruta desde j. Caso base: M[p][s] es verdadero, y M[i][s] solo lo es si todos los segmentos restantes del patrón son '**'.",
+            "Transiciones: un literal coincide si los segmentos son iguales y se cumple M[i + 1][j + 1]; '*' acepta cualquier segmento y necesita M[i + 1][j + 1]; '**' es M[i + 1][j] (cero segmentos) o M[i][j + 1] (consumir un segmento más).",
+            "Rellenar la tabla de abajo arriba o memoizar. El tiempo es O(p * s) y el espacio O(p * s), u O(s) si se guarda una sola fila. Conviene fusionar antes los '**' consecutivos, que se comportan como uno.",
+            "Una versión voraz con dos punteros que recuerda el último '**' y retrocede hasta él también funciona, con O(p * s) en el peor caso y O(1) de espacio adicional. Una buena respuesta explica por qué basta con retroceder solo al '**' más reciente.",
+            "Casos límite: el patrón '/**' coincide con cualquier ruta, incluida '/'; una ruta con menos segmentos que literales tiene el patrón; y un '**' final tras un literal."
+          ],
+          "pitfalls": [
+            "Convertir el patrón en una regex sustituyendo '**' por '.*', lo que permite que una coincidencia termine a mitad de un segmento, como en '/files/a/rawdata'.",
+            "Recursión simple sin memoización, que se vuelve exponencial con varios '**'.",
+            "Dejar que '*' coincida con un segmento vacío, de modo que '/users/*/posts' coincide con '/users//posts'."
+          ],
+          "followUps": [
+            "El gateway tiene 2.000 patrones y debe encontrar la coincidencia más específica para cada petición. ¿Cómo organizarías los patrones?",
+            "¿Cómo añadirías parámetros con nombre, como '/users/{id}', y devolverías los valores capturados?"
+          ]
+        },
+        "fr": {
+          "title": "Faire correspondre des chemins de passerelle d’API à des motifs à jokers par segment",
+          "prompt": "Une passerelle d’API achemine les requêtes à l’aide de motifs de chemin. Un motif est une liste de segments séparés par '/' : un segment littéral doit correspondre exactement, '*' correspond à exactement un segment et '**' à zéro segment entier ou plus. Par exemple, '/files/**/raw' correspond à '/files/raw' et à '/files/a/b/raw', mais pas à '/files/a/rawdata'. Écrivez une fonction qui détermine si un chemin correspond à un motif. Un motif peut contenir plusieurs segments '**'.",
+          "hints": [
+            "Découpez d’abord le motif et le chemin en listes de segments, pour comparer des segments et non des caractères.",
+            "Avec un seul '**', on pourrait essayer toutes les longueurs possibles. Avec plusieurs, définissez un sous-problème sur une position dans le motif et une position dans le chemin.",
+            "match(i, j) ne dépend que de match(i + 1, j), match(i + 1, j + 1) et match(i, j + 1). Quelle transition correspond à quel type de segment ?"
+          ],
+          "goodAnswerOutline": [
+            "Découper sur '/' et décider du traitement des segments vides issus des barres initiales, finales ou de '//'. Appliquer la même règle aux motifs et aux chemins.",
+            "Définir M[i][j] : les segments du motif à partir de i correspondent-ils aux segments du chemin à partir de j ? Cas de base : M[p][s] est vrai, et M[i][s] n’est vrai que si tous les segments restants du motif sont '**'.",
+            "Transitions : un littéral correspond si les segments sont égaux et si M[i + 1][j + 1] est vrai ; '*' accepte n’importe quel segment et exige M[i + 1][j + 1] ; '**' vaut M[i + 1][j] (zéro segment) ou M[i][j + 1] (un segment de plus).",
+            "Remplir la table de bas en haut ou mémoïser. Le temps est O(p * s) et l’espace O(p * s), ou O(s) en ne gardant qu’une ligne. Fusionner d’abord les '**' consécutifs, qui se comportent comme un seul.",
+            "Une version gloutonne à deux pointeurs qui retient le dernier '**' et y revient fonctionne aussi, en O(p * s) dans le pire cas et O(1) d’espace supplémentaire. Une bonne réponse explique pourquoi revenir au seul '**' le plus récent suffit.",
+            "Cas limites : le motif '/**' correspond à tout chemin, y compris '/' ; un chemin qui a moins de segments que le motif n’a de littéraux ; un '**' final après un littéral."
+          ],
+          "pitfalls": [
+            "Transformer le motif en regex en remplaçant '**' par '.*', ce qui laisse une correspondance s’arrêter au milieu d’un segment, comme dans '/files/a/rawdata'.",
+            "Une récursion simple sans mémoïsation, qui devient exponentielle avec plusieurs '**'.",
+            "Laisser '*' correspondre à un segment vide, si bien que '/users/*/posts' correspond à '/users//posts'."
+          ],
+          "followUps": [
+            "La passerelle a 2 000 motifs et doit trouver la correspondance la plus spécifique pour chaque requête. Comment organiseriez-vous les motifs ?",
+            "Comment ajouteriez-vous des paramètres nommés comme '/users/{id}' en renvoyant les valeurs capturées ?"
+          ]
+        },
+        "de": {
+          "title": "API-Gateway-Pfade gegen Muster mit Segment-Platzhaltern prüfen",
+          "prompt": "Ein API-Gateway routet Anfragen anhand von Pfadmustern. Ein Muster ist eine Liste durch '/' getrennter Segmente: Ein literales Segment muss exakt übereinstimmen, '*' passt auf genau ein Segment und '**' auf null oder mehr ganze Segmente. Zum Beispiel passt '/files/**/raw' auf '/files/raw' und '/files/a/b/raw', aber nicht auf '/files/a/rawdata'. Schreiben Sie eine Funktion, die entscheidet, ob ein Pfad zu einem Muster passt. Ein Muster kann mehrere '**'-Segmente enthalten.",
+          "hints": [
+            "Zerlegen Sie Muster und Pfad zuerst in Segmentlisten, damit Sie Segmente statt Zeichen vergleichen.",
+            "Bei einem einzigen '**' könnten Sie jede mögliche Länge ausprobieren. Bei mehreren definieren Sie ein Teilproblem über eine Position im Muster und eine Position im Pfad.",
+            "match(i, j) hängt nur von match(i + 1, j), match(i + 1, j + 1) und match(i, j + 1) ab. Welcher Übergang gehört zu welchem Segmenttyp?"
+          ],
+          "goodAnswerOutline": [
+            "An '/' trennen und festlegen, wie leere Segmente aus führenden oder abschließenden Schrägstrichen und aus '//' behandelt werden. Dieselbe Regel auf Muster und Pfade anwenden.",
+            "M[i][j] definieren: Passen die Mustersegmente ab i auf die Pfadsegmente ab j? Basisfall: M[p][s] ist wahr, M[i][s] nur dann, wenn alle restlichen Mustersegmente '**' sind.",
+            "Übergänge: Ein Literal passt, wenn die Segmente gleich sind und M[i + 1][j + 1] gilt; '*' akzeptiert jedes Segment und braucht M[i + 1][j + 1]; '**' ist M[i + 1][j] (null Segmente) oder M[i][j + 1] (ein weiteres Segment aufnehmen).",
+            "Die Tabelle von unten nach oben füllen oder memoisieren. Laufzeit O(p * s), Speicher O(p * s) oder O(s) mit nur einer Zeile. Aufeinanderfolgende '**' vorher zusammenfassen, da sie sich wie eines verhalten.",
+            "Eine gierige Variante mit zwei Zeigern, die sich das letzte '**' merkt und dorthin zurückspringt, funktioniert ebenfalls, mit O(p * s) im schlechtesten Fall und O(1) Zusatzspeicher. Eine starke Antwort erklärt, warum das Zurückspringen nur zum letzten '**' genügt.",
+            "Randfälle: Das Muster '/**' passt auf jeden Pfad einschließlich '/', ein Pfad mit weniger Segmenten als das Muster Literale hat, und ein abschließendes '**' nach einem Literal."
+          ],
+          "pitfalls": [
+            "Das Muster in eine Regex umwandeln und '**' durch '.*' ersetzen, wodurch ein Treffer mitten in einem Segment enden kann, wie bei '/files/a/rawdata'.",
+            "Einfache Rekursion ohne Memoisierung, die bei mehreren '**' exponentiell wird.",
+            "'*' auf ein leeres Segment passen lassen, sodass '/users/*/posts' auf '/users//posts' passt."
+          ],
+          "followUps": [
+            "Das Gateway hat 2.000 Muster und muss für jede Anfrage den spezifischsten Treffer finden. Wie würden Sie die Muster organisieren?",
+            "Wie würden Sie benannte Parameter wie '/users/{id}' ergänzen und die erfassten Werte zurückgeben?"
+          ]
+        },
+        "ar": {
+          "title": "مطابقة مسارات بوابة API مع أنماط تحتوي محارف بدل على مستوى المقاطع",
+          "prompt": "توجّه بوابة API الطلبات باستخدام أنماط مسارات. النمط قائمة مقاطع تفصل بينها '/': المقطع الحرفي يجب أن يطابق تمامًا، و'*' يطابق مقطعًا واحدًا بالضبط، و'**' يطابق صفرًا أو أكثر من المقاطع الكاملة. مثال: '/files/**/raw' يطابق '/files/raw' و'/files/a/b/raw' لكنه لا يطابق '/files/a/rawdata'. اكتب دالة تقرر ما إذا كان المسار يطابق النمط. قد يحتوي النمط على عدة مقاطع '**'.",
+          "hints": [
+            "قسّم النمط والمسار أولًا إلى قوائم مقاطع، حتى تقارن مقاطع لا محارف.",
+            "مع '**' واحد يمكنك تجربة كل الأطوال الممكنة. ومع عدة '**' عرّف مسألة فرعية على موضع في النمط وموضع في المسار.",
+            "تعتمد match(i, j) فقط على match(i + 1, j) وmatch(i + 1, j + 1) وmatch(i, j + 1). أي انتقال يخص أي نوع من المقاطع؟"
+          ],
+          "goodAnswerOutline": [
+            "التقسيم عند '/' وتحديد طريقة التعامل مع المقاطع الفارغة الناتجة عن الشرطة المائلة في البداية أو النهاية أو '//'، وتطبيق القاعدة نفسها على الأنماط والمسارات.",
+            "تعريف M[i][j] بأنه: هل تطابق مقاطع النمط ابتداءً من i مقاطع المسار ابتداءً من j؟ الحالة الأساسية: M[p][s] صحيحة، وM[i][s] صحيحة فقط إذا كانت كل المقاطع المتبقية في النمط '**'.",
+            "الانتقالات: المقطع الحرفي يطابق إذا تساوى المقطعان وتحققت M[i + 1][j + 1]؛ و'*' يقبل أي مقطع ويتطلب M[i + 1][j + 1]؛ و'**' هو M[i + 1][j] (صفر مقاطع) أو M[i][j + 1] (أخذ مقطع إضافي).",
+            "ملء الجدول من الأسفل إلى الأعلى أو استخدام الحفظ (memoization). الزمن O(p * s) والمساحة O(p * s)، أو O(s) بالاحتفاظ بصف واحد. يُستحسن دمج '**' المتتالية أولًا لأنها تتصرف كواحدة.",
+            "تعمل أيضًا نسخة جشعة بمؤشرين تتذكر آخر '**' وترجع إليه، بزمن O(p * s) في أسوأ الحالات ومساحة إضافية O(1). الإجابة القوية تشرح لماذا يكفي الرجوع إلى آخر '**' فقط.",
+            "الحالات الحدية: النمط '/**' يطابق كل مسار بما فيه '/'، ومسار عدد مقاطعه أقل من عدد المقاطع الحرفية في النمط، و'**' في النهاية بعد مقطع حرفي."
+          ],
+          "pitfalls": [
+            "تحويل النمط إلى تعبير نمطي باستبدال '**' بـ '.*'، مما يسمح بأن ينتهي التطابق في منتصف مقطع كما في '/files/a/rawdata'.",
+            "استخدام العودية البسيطة دون حفظ النتائج، فتصبح أسية مع وجود عدة '**'.",
+            "السماح لـ '*' بمطابقة مقطع فارغ، فيطابق '/users/*/posts' المسار '/users//posts'."
+          ],
+          "followUps": [
+            "لدى البوابة 2,000 نمط ويجب أن تجد أكثر نمط تحديدًا لكل طلب. كيف تنظّم الأنماط؟",
+            "كيف تضيف معاملات مسماة مثل '/users/{id}' وتعيد القيم الملتقطة؟"
+          ]
+        },
+        "ru": {
+          "title": "Сопоставление путей API-шлюза с шаблонами, где подстановки работают по сегментам",
+          "prompt": "API-шлюз маршрутизирует запросы по шаблонам путей. Шаблон — это список сегментов, разделённых '/': литеральный сегмент должен совпадать точно, '*' совпадает ровно с одним сегментом, а '**' — с нулём или более целых сегментов. Например, '/files/**/raw' совпадает с '/files/raw' и '/files/a/b/raw', но не с '/files/a/rawdata'. Напишите функцию, которая определяет, подходит ли путь под шаблон. В шаблоне может быть несколько сегментов '**'.",
+          "hints": [
+            "Сначала разбейте шаблон и путь на списки сегментов, чтобы сравнивать сегменты, а не символы.",
+            "С одним '**' можно перебрать все возможные длины. С несколькими определите подзадачу по позиции в шаблоне и позиции в пути.",
+            "match(i, j) зависит только от match(i + 1, j), match(i + 1, j + 1) и match(i, j + 1). Какой переход относится к какому типу сегмента?"
+          ],
+          "goodAnswerOutline": [
+            "Разбить по '/' и решить, что делать с пустыми сегментами от начального или конечного слеша и от '//'. Применять одно и то же правило к шаблонам и путям.",
+            "Определить M[i][j]: совпадают ли сегменты шаблона начиная с i с сегментами пути начиная с j. База: M[p][s] истинно, а M[i][s] истинно, только если все оставшиеся сегменты шаблона равны '**'.",
+            "Переходы: литерал совпадает, если сегменты равны и M[i + 1][j + 1] истинно; '*' принимает любой сегмент и требует M[i + 1][j + 1]; '**' — это M[i + 1][j] (ноль сегментов) или M[i][j + 1] (забрать ещё один сегмент).",
+            "Заполнить таблицу снизу вверх или мемоизировать. Время O(p * s), память O(p * s) или O(s), если хранить одну строку. Подряд идущие '**' стоит заранее склеить: они ведут себя как один.",
+            "Работает и жадный вариант с двумя указателями, который помнит последний '**' и откатывается к нему: O(p * s) в худшем случае и O(1) дополнительной памяти. Сильный ответ объясняет, почему достаточно откатываться только к последнему '**'.",
+            "Граничные случаи: шаблон '/**' совпадает с любым путём, включая '/'; путь, в котором сегментов меньше, чем литералов в шаблоне; завершающий '**' после литерала."
+          ],
+          "pitfalls": [
+            "Превратить шаблон в регулярное выражение, заменив '**' на '.*', из-за чего совпадение может закончиться посреди сегмента, как в '/files/a/rawdata'.",
+            "Простая рекурсия без мемоизации, которая становится экспоненциальной при нескольких '**'.",
+            "Разрешить '*' совпадать с пустым сегментом, из-за чего '/users/*/posts' совпадает с '/users//posts'."
+          ],
+          "followUps": [
+            "У шлюза 2000 шаблонов, и для каждого запроса нужно найти самый специфичный. Как бы вы организовали шаблоны?",
+            "Как добавить именованные параметры вроде '/users/{id}' и возвращать захваченные значения?"
+          ]
+        },
+        "zh": {
+          "title": "用按路径段生效的通配符模式匹配 API 网关路径",
+          "prompt": "某 API 网关通过路径模式路由请求。模式是一组以 '/' 分隔的路径段：字面量段必须完全一致，'*' 恰好匹配一个段，'**' 匹配零个或多个完整的段。例如，'/files/**/raw' 能匹配 '/files/raw' 和 '/files/a/b/raw'，但不能匹配 '/files/a/rawdata'。请编写一个函数，判断路径是否匹配模式。一个模式中可以包含多个 '**' 段。",
+          "hints": [
+            "先把模式和路径都拆成段列表，比较的是段而不是字符。",
+            "只有一个 '**' 时可以尝试所有可能的长度。有多个时，定义一个以模式位置和路径位置为参数的子问题。",
+            "match(i, j) 只依赖 match(i + 1, j)、match(i + 1, j + 1) 和 match(i, j + 1)。哪种转移对应哪种段类型？"
+          ],
+          "goodAnswerOutline": [
+            "按 '/' 拆分，并确定如何处理开头或结尾斜杠以及 '//' 产生的空段。模式和路径使用同一规则。",
+            "定义 M[i][j] 为：模式从第 i 段起是否匹配路径从第 j 段起的部分。基本情况：M[p][s] 为真；只有当模式剩余的段全是 '**' 时，M[i][s] 才为真。",
+            "转移：字面量段在两段相等且 M[i + 1][j + 1] 为真时匹配；'*' 接受任意一段，需要 M[i + 1][j + 1]；'**' 为 M[i + 1][j]（匹配零段）或 M[i][j + 1]（再吃掉一段）。",
+            "自底向上填表或记忆化。时间 O(p * s)，空间 O(p * s)，只保留一行时为 O(s)。先合并连续的 '**'，它们的效果与一个相同。",
+            "也可以用贪心的双指针做法：记住最近一个 '**' 的位置并回溯到那里，最坏时间 O(p * s)，额外空间 O(1)。好的回答会解释为什么只回溯到最近的 '**' 就足够了。",
+            "边界情况：模式 '/**' 匹配所有路径，包括 '/'；路径段数少于模式中的字面量段数；字面量之后结尾的 '**'。"
+          ],
+          "pitfalls": [
+            "把 '**' 替换成 '.*' 转成正则，使匹配可能在某个段的中间结束，例如 '/files/a/rawdata'。",
+            "使用不带记忆化的朴素递归，在有多个 '**' 时变成指数级。",
+            "允许 '*' 匹配空段，导致 '/users/*/posts' 匹配了 '/users//posts'。"
+          ],
+          "followUps": [
+            "网关有 2,000 个模式，需要为每个请求找到最具体的匹配。你会如何组织这些模式？",
+            "如何支持 '/users/{id}' 这样的命名参数，并返回捕获到的值？"
+          ]
+        },
+        "ja": {
+          "title": "セグメント単位のワイルドカードパターンで API ゲートウェイのパスを照合する",
+          "prompt": "ある API ゲートウェイは、パスパターンでリクエストをルーティングします。パターンは '/' 区切りのセグメントのリストで、リテラルのセグメントは完全一致、'*' はちょうど 1 セグメント、'**' は 0 個以上の完全なセグメントにマッチします。たとえば '/files/**/raw' は '/files/raw' と '/files/a/b/raw' にマッチしますが、'/files/a/rawdata' にはマッチしません。パスがパターンにマッチするかを判定する関数を書いてください。パターンには '**' が複数含まれることがあります。",
+          "hints": [
+            "まずパターンとパスの両方をセグメントのリストに分け、文字ではなくセグメントを比較しましょう。",
+            "'**' が 1 つなら、ありうる長さをすべて試せます。複数ある場合は、パターン内の位置とパス内の位置を引数とする部分問題を定義します。",
+            "match(i, j) は match(i + 1, j)、match(i + 1, j + 1)、match(i, j + 1) だけに依存します。どの遷移がどの種類のセグメントに対応するでしょうか？"
+          ],
+          "goodAnswerOutline": [
+            "'/' で分割し、先頭や末尾のスラッシュ、'//' から生じる空のセグメントの扱いを決めます。パターンとパスには同じ規則を適用します。",
+            "M[i][j] を、パターンの i 番目以降のセグメントがパスの j 番目以降にマッチするかどうかと定義します。基底は M[p][s] が真で、M[i][s] は残りのパターンがすべて '**' のときだけ真です。",
+            "遷移は次のとおりです。リテラルはセグメントが等しく M[i + 1][j + 1] が真ならマッチします。'*' は任意の 1 セグメントを受け入れ、M[i + 1][j + 1] が必要です。'**' は M[i + 1][j]（0 セグメント）または M[i][j + 1]（もう 1 セグメント消費）です。",
+            "表をボトムアップで埋めるかメモ化します。時間は O(p * s)、空間は O(p * s) で、1 行だけ保持すれば O(s) です。連続する '**' は 1 つと同じ働きなので、先にまとめておきます。",
+            "直近の '**' の位置を覚えておき、そこへ戻る貪欲な 2 ポインタ版も使えます。最悪 O(p * s) 時間、追加メモリ O(1) です。優れた回答では、なぜ直近の '**' に戻るだけで十分なのかを説明します。",
+            "境界ケースとして、'/**' は '/' を含むすべてのパスにマッチすること、パターンのリテラル数よりセグメントが少ないパス、リテラルの後ろにある末尾の '**' を挙げます。"
+          ],
+          "pitfalls": [
+            "'**' を '.*' に置き換えて正規表現に変換し、'/files/a/rawdata' のようにセグメントの途中でマッチが終わるのを許してしまう。",
+            "メモ化なしの単純な再帰で、'**' が複数あると指数時間になる。",
+            "'*' が空のセグメントにマッチするのを許し、'/users/*/posts' が '/users//posts' にマッチしてしまう。"
+          ],
+          "followUps": [
+            "ゲートウェイには 2,000 個のパターンがあり、各リクエストに対して最も具体的なマッチを見つける必要があります。パターンをどう整理しますか？",
+            "'/users/{id}' のような名前付きパラメータを追加し、取り出した値を返すにはどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

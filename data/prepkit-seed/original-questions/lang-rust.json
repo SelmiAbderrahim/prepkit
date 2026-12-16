@@ -1,0 +1,1019 @@
+{
+  "version": 1,
+  "batch": "lang-rust",
+  "questions": [
+    {
+      "slug": "rust-vec-borrow-then-push",
+      "kind": "language",
+      "topicId": "arrays",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "rust",
+        "code": "fn main() {\n    let mut scores = vec![70, 85, 92];\n    let best = scores.iter().max().unwrap();\n    scores.push(100);\n    println!(\"best so far: {best}\");\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why Rust rejects pushing to a Vec while holding a reference into it",
+          "prompt": "This program does not compile. Explain the error the borrow checker reports, the real bug that the rule prevents, and two different ways to fix the code.",
+          "hints": [
+            "What type is best, and what does it point into?",
+            "What can push do to the vector's heap buffer?"
+          ],
+          "goodAnswerOutline": [
+            "best is a shared reference into the vector's buffer. push needs &mut scores while that shared borrow is still alive, because best is used afterwards, so the compiler reports E0502.",
+            "The rule prevents a real bug: push may reallocate the buffer, which would leave best pointing at freed memory. The equivalent C++ code compiles and has undefined behavior.",
+            "Fix one: copy the value out with let best = *scores.iter().max().unwrap();. i32 is Copy, so no borrow remains.",
+            "Fix two: move the println! before the push. Since non-lexical lifetimes (Rust 2018), a borrow ends at its last use, not at the end of the block.",
+            "For elements that are not Copy, clone the one value you need or store its index instead of a reference."
+          ],
+          "pitfalls": [
+            "Cloning the whole vector to make the error go away.",
+            "Saying the borrow lasts until the closing brace. With non-lexical lifetimes it ends at the last use."
+          ],
+          "followUps": [
+            "Why does pushing inside a for x in &scores loop fail for the same reason?",
+            "When would you keep indices into a Vec instead of references?"
+          ]
+        },
+        "es": {
+          "title": "Por qué Rust rechaza hacer push en un Vec mientras hay una referencia a él",
+          "prompt": "Este programa no compila. Explica el error que da el borrow checker, el fallo real que evita esa regla y dos formas distintas de corregir el código.",
+          "hints": [
+            "¿De qué tipo es best y a dónde apunta?",
+            "¿Qué puede hacer push con el búfer del vector en el heap?"
+          ],
+          "goodAnswerOutline": [
+            "best es una referencia compartida al búfer del vector. push necesita &mut scores mientras ese préstamo compartido sigue vivo, porque best se usa después, así que el compilador da el error E0502.",
+            "La regla evita un fallo real: push puede reubicar el búfer y dejar a best apuntando a memoria liberada. El código equivalente en C++ compila y tiene comportamiento indefinido.",
+            "Primera solución: copiar el valor con let best = *scores.iter().max().unwrap();. i32 es Copy, así que no queda ningún préstamo.",
+            "Segunda solución: mover el println! antes del push. Desde los non-lexical lifetimes (Rust 2018), un préstamo termina en su último uso y no al final del bloque.",
+            "Si los elementos no son Copy, clona solo el valor que necesitas o guarda su índice en lugar de una referencia."
+          ],
+          "pitfalls": [
+            "Clonar el vector entero para que desaparezca el error.",
+            "Decir que el préstamo dura hasta la llave de cierre. Con non-lexical lifetimes termina en el último uso."
+          ],
+          "followUps": [
+            "¿Por qué hacer push dentro de un bucle for x in &scores falla por el mismo motivo?",
+            "¿Cuándo guardarías índices de un Vec en lugar de referencias?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi Rust refuse un push sur un Vec tant qu'une référence vers lui existe",
+          "prompt": "Ce programme ne compile pas. Expliquez l'erreur signalée par le borrow checker, le vrai bogue que cette règle empêche et deux façons différentes de corriger le code.",
+          "hints": [
+            "Quel est le type de best, et vers quoi pointe-t-il ?",
+            "Que peut faire push au tampon du vecteur sur le tas ?"
+          ],
+          "goodAnswerOutline": [
+            "best est une référence partagée vers le tampon du vecteur. push a besoin de &mut scores alors que cet emprunt partagé est encore vivant, puisque best est utilisé ensuite : le compilateur signale E0502.",
+            "La règle empêche un vrai bogue : push peut réallouer le tampon et laisser best pointer vers de la mémoire libérée. Le code équivalent en C++ compile et a un comportement indéfini.",
+            "Première correction : copier la valeur avec let best = *scores.iter().max().unwrap();. i32 est Copy, il ne reste donc aucun emprunt.",
+            "Seconde correction : placer le println! avant le push. Depuis les non-lexical lifetimes (Rust 2018), un emprunt se termine à sa dernière utilisation et non à la fin du bloc.",
+            "Pour des éléments qui ne sont pas Copy, clonez la seule valeur utile ou conservez son indice plutôt qu'une référence."
+          ],
+          "pitfalls": [
+            "Cloner tout le vecteur pour faire disparaître l'erreur.",
+            "Affirmer que l'emprunt dure jusqu'à l'accolade fermante. Avec les non-lexical lifetimes, il s'arrête à la dernière utilisation."
+          ],
+          "followUps": [
+            "Pourquoi un push dans une boucle for x in &scores échoue-t-il pour la même raison ?",
+            "Quand garderiez-vous des indices dans un Vec plutôt que des références ?"
+          ]
+        },
+        "de": {
+          "title": "Warum Rust ein push auf einen Vec ablehnt, solange eine Referenz hineinzeigt",
+          "prompt": "Dieses Programm kompiliert nicht. Erklären Sie den Fehler des Borrow Checkers, den echten Bug, den die Regel verhindert, und zwei verschiedene Wege, den Code zu korrigieren.",
+          "hints": [
+            "Welchen Typ hat best, und worauf zeigt es?",
+            "Was kann push mit dem Heap-Puffer des Vektors tun?"
+          ],
+          "goodAnswerOutline": [
+            "best ist eine geteilte Referenz in den Puffer des Vektors. push braucht &mut scores, während diese geteilte Ausleihe noch lebt, weil best danach verwendet wird. Der Compiler meldet deshalb E0502.",
+            "Die Regel verhindert einen echten Bug: push kann den Puffer neu allozieren, dann zeigt best auf freigegebenen Speicher. Der entsprechende C++-Code kompiliert und hat undefiniertes Verhalten.",
+            "Lösung eins: den Wert herauskopieren mit let best = *scores.iter().max().unwrap();. i32 ist Copy, also bleibt keine Ausleihe bestehen.",
+            "Lösung zwei: println! vor das push setzen. Seit den Non-Lexical Lifetimes (Rust 2018) endet eine Ausleihe bei ihrer letzten Verwendung, nicht am Blockende.",
+            "Bei Elementen, die nicht Copy sind, nur den benötigten Wert klonen oder seinen Index statt einer Referenz speichern."
+          ],
+          "pitfalls": [
+            "Den ganzen Vektor klonen, damit der Fehler verschwindet.",
+            "Behaupten, die Ausleihe gelte bis zur schließenden Klammer. Mit Non-Lexical Lifetimes endet sie bei der letzten Verwendung."
+          ],
+          "followUps": [
+            "Warum scheitert ein push innerhalb einer Schleife for x in &scores aus demselben Grund?",
+            "Wann würden Sie Indizes in einen Vec statt Referenzen speichern?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يرفض Rust تنفيذ push على Vec مع وجود مرجع إليه",
+          "prompt": "هذا البرنامج لا يُترجم. اشرح الخطأ الذي يبلّغ عنه الـ borrow checker، والخلل الحقيقي الذي تمنعه هذه القاعدة، وطريقتين مختلفتين لإصلاح الشيفرة.",
+          "hints": [
+            "ما نوع best، وإلى أين يشير؟",
+            "ماذا يمكن أن تفعل push بالمخزن المؤقت للمتجه في الـ heap؟"
+          ],
+          "goodAnswerOutline": [
+            "best مرجع مشترك داخل المخزن المؤقت للمتجه. تحتاج push إلى &mut scores بينما الاستعارة المشتركة ما زالت حية لأن best يُستخدم بعدها، فيبلّغ المترجم عن الخطأ E0502.",
+            "تمنع القاعدة خللًا حقيقيًا: قد تعيد push حجز المخزن المؤقت فيبقى best مشيرًا إلى ذاكرة محررة. الشيفرة المكافئة في C++ تُترجم ولها سلوك غير معرّف.",
+            "الحل الأول: نسخ القيمة باستخدام let best = *scores.iter().max().unwrap();. النوع i32 من نوع Copy، فلا تبقى أي استعارة.",
+            "الحل الثاني: نقل println! إلى ما قبل push. منذ non-lexical lifetimes (Rust 2018) تنتهي الاستعارة عند آخر استخدام لها لا عند نهاية الكتلة.",
+            "إذا لم تكن العناصر من نوع Copy، فانسخ (clone) القيمة التي تحتاجها فقط أو احفظ فهرسها بدلًا من مرجع."
+          ],
+          "pitfalls": [
+            "نسخ المتجه بأكمله لإخفاء الخطأ.",
+            "القول إن الاستعارة تستمر حتى القوس المغلق. مع non-lexical lifetimes تنتهي عند آخر استخدام."
+          ],
+          "followUps": [
+            "لماذا يفشل تنفيذ push داخل حلقة for x in &scores للسبب نفسه؟",
+            "متى تحتفظ بفهارس داخل Vec بدلًا من المراجع؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему Rust запрещает push в Vec, пока на него есть ссылка",
+          "prompt": "Эта программа не компилируется. Объясните ошибку borrow checker, реальную ошибку, которую предотвращает это правило, и два разных способа исправить код.",
+          "hints": [
+            "Какой тип у best и куда он указывает?",
+            "Что push может сделать с буфером вектора в куче?"
+          ],
+          "goodAnswerOutline": [
+            "best является разделяемой ссылкой в буфер вектора. push требует &mut scores, пока это заимствование ещё живо, ведь best используется дальше, поэтому компилятор выдаёт E0502.",
+            "Правило предотвращает настоящую ошибку: push может перевыделить буфер, и best будет указывать на освобождённую память. Аналогичный код на C++ компилируется и приводит к неопределённому поведению.",
+            "Первое исправление: скопировать значение через let best = *scores.iter().max().unwrap();. i32 реализует Copy, поэтому заимствования не остаётся.",
+            "Второе исправление: перенести println! до push. Начиная с non-lexical lifetimes (Rust 2018) заимствование заканчивается на последнем использовании, а не в конце блока.",
+            "Если элементы не Copy, клонируйте только нужное значение или храните индекс вместо ссылки."
+          ],
+          "pitfalls": [
+            "Клонировать весь вектор, чтобы ошибка исчезла.",
+            "Говорить, что заимствование длится до закрывающей скобки. С non-lexical lifetimes оно заканчивается на последнем использовании."
+          ],
+          "followUps": [
+            "Почему push внутри цикла for x in &scores не компилируется по той же причине?",
+            "Когда вы бы хранили индексы в Vec вместо ссылок?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 Rust 不允许在持有 Vec 引用时调用 push",
+          "prompt": "这段程序无法编译。请解释 borrow checker 报告的错误、这条规则防止的真实 bug，以及两种不同的修复方法。",
+          "hints": [
+            "best 是什么类型？它指向哪里？",
+            "push 可能会对向量在堆上的缓冲区做什么？"
+          ],
+          "goodAnswerOutline": [
+            "best 是指向向量缓冲区的共享引用。由于 best 在之后还要使用，这个共享借用仍然有效，而 push 需要 &mut scores，所以编译器报 E0502。",
+            "这条规则防止了一个真实的 bug：push 可能重新分配缓冲区，使 best 指向已释放的内存。等价的 C++ 代码可以编译，但属于未定义行为。",
+            "修复一：用 let best = *scores.iter().max().unwrap(); 把值复制出来。i32 实现了 Copy，因此不再保留借用。",
+            "修复二：把 println! 移到 push 之前。从 non-lexical lifetimes（Rust 2018）开始，借用在最后一次使用处结束，而不是在代码块末尾。",
+            "如果元素没有实现 Copy，只克隆需要的那个值，或者保存索引而不是引用。"
+          ],
+          "pitfalls": [
+            "为了消除错误而克隆整个向量。",
+            "认为借用持续到右花括号。有了 non-lexical lifetimes，它在最后一次使用处就结束了。"
+          ],
+          "followUps": [
+            "为什么在 for x in &scores 循环中调用 push 会因为同样的原因失败？",
+            "什么情况下你会保存 Vec 的索引而不是引用？"
+          ]
+        },
+        "ja": {
+          "title": "Vec への参照を持ったまま push すると Rust が拒否する理由",
+          "prompt": "このプログラムはコンパイルできません。borrow checker が出すエラーの内容、このルールが防いでいる本当のバグ、そしてコードを直す 2 つの異なる方法を説明してください。",
+          "hints": [
+            "best の型は何で、どこを指していますか。",
+            "push はベクターのヒープ上のバッファーに何をする可能性がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "best はベクターのバッファーを指す共有参照です。best はこの後も使われるので共有借用はまだ生きており、そこで push が &mut scores を必要とするため、コンパイラーは E0502 を報告します。",
+            "このルールは実際のバグを防ぎます。push がバッファーを再確保すると、best は解放済みのメモリーを指すことになります。同等の C++ コードはコンパイルでき、未定義動作になります。",
+            "修正 1: let best = *scores.iter().max().unwrap(); で値をコピーする。i32 は Copy なので借用は残りません。",
+            "修正 2: println! を push の前に移す。non-lexical lifetimes（Rust 2018）以降、借用はブロックの終わりではなく最後の使用箇所で終わります。",
+            "要素が Copy でない場合は、必要な値だけを clone するか、参照ではなくインデックスを保持します。"
+          ],
+          "pitfalls": [
+            "エラーを消すためにベクター全体を clone する。",
+            "借用が閉じ波括弧まで続くと説明する。non-lexical lifetimes では最後の使用箇所で終わります。"
+          ],
+          "followUps": [
+            "for x in &scores のループ内で push すると同じ理由で失敗するのはなぜですか。",
+            "参照ではなく Vec のインデックスを保持するのはどんなときですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-str-vs-string-parameters",
+      "kind": "language",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choosing between &str and String in a Rust function signature",
+          "prompt": "A teammate wrote fn greet(name: String) -> String, and every caller now writes greet(user.name.clone()). Explain the difference between String and &str, which signature you would choose instead, and when taking a String by value is the right call.",
+          "hints": [
+            "Which of the two owns its bytes, and which only points at bytes owned elsewhere?",
+            "Does greet need to keep the name after it returns?"
+          ],
+          "goodAnswerOutline": [
+            "String owns a growable heap buffer of UTF-8 bytes. &str is a borrowed pointer and length into UTF-8 bytes owned by something else: a String, a literal or part of a larger buffer.",
+            "A function that only reads the text should take &str. Callers can pass &user.name through deref coercion, and literals work directly, so the clone disappears.",
+            "Take String by value when the function stores or returns the string it was given. The caller can then move ownership in without an extra allocation.",
+            "impl AsRef<str> or impl Into<String> widen what callers can pass. Cow<'_, str> suits functions that usually return their input unchanged but sometimes need to allocate.",
+            "str is indexed by byte ranges. Slicing in the middle of a multi-byte character panics, and s[0] does not compile."
+          ],
+          "pitfalls": [
+            "Using &String as a parameter type, which forces callers to have a String even when they hold a literal or a slice.",
+            "Treating the clone as harmless. Each one is a heap allocation and a copy."
+          ],
+          "followUps": [
+            "How would you return a substring of the input without allocating, and what does that do to the signature?",
+            "When is Box<str> or Arc<str> a better struct field than String?"
+          ]
+        },
+        "es": {
+          "title": "Elegir entre &str y String en la firma de una función de Rust",
+          "prompt": "Un compañero escribió fn greet(name: String) -> String y ahora todos los llamadores escriben greet(user.name.clone()). Explica la diferencia entre String y &str, qué firma elegirías y cuándo tiene sentido recibir un String por valor.",
+          "hints": [
+            "¿Cuál de los dos es dueño de sus bytes y cuál solo apunta a bytes de otro?",
+            "¿Necesita greet conservar el nombre después de retornar?"
+          ],
+          "goodAnswerOutline": [
+            "String es dueño de un búfer UTF-8 en el heap que puede crecer. &str es un puntero prestado más una longitud sobre bytes UTF-8 que pertenecen a otro: un String, un literal o parte de un búfer mayor.",
+            "Una función que solo lee el texto debería recibir &str. Los llamadores pueden pasar &user.name gracias a la deref coercion, y los literales funcionan directamente, así que el clone desaparece.",
+            "Recibe String por valor cuando la función guarda o devuelve la cadena recibida. Así el llamador transfiere la propiedad sin una asignación extra.",
+            "impl AsRef<str> o impl Into<String> amplían lo que se puede pasar. Cow<'_, str> encaja en funciones que casi siempre devuelven su entrada sin cambios pero a veces necesitan reservar memoria.",
+            "str se indexa por rangos de bytes. Cortar en mitad de un carácter multibyte provoca un panic, y s[0] no compila."
+          ],
+          "pitfalls": [
+            "Usar &String como tipo de parámetro, lo que obliga a los llamadores a tener un String aunque tengan un literal o un slice.",
+            "Considerar inofensivo el clone. Cada uno es una asignación en el heap y una copia."
+          ],
+          "followUps": [
+            "¿Cómo devolverías una subcadena de la entrada sin reservar memoria y qué implica eso para la firma?",
+            "¿Cuándo es Box<str> o Arc<str> mejor campo de struct que String?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre &str et String dans la signature d'une fonction Rust",
+          "prompt": "Un collègue a écrit fn greet(name: String) -> String, et chaque appelant écrit désormais greet(user.name.clone()). Expliquez la différence entre String et &str, quelle signature vous choisiriez et quand prendre un String par valeur est le bon choix.",
+          "hints": [
+            "Lequel des deux possède ses octets, et lequel pointe seulement vers des octets possédés ailleurs ?",
+            "greet a-t-elle besoin de garder le nom après son retour ?"
+          ],
+          "goodAnswerOutline": [
+            "String possède un tampon UTF-8 extensible sur le tas. &str est un pointeur emprunté accompagné d'une longueur, vers des octets UTF-8 possédés par autre chose : un String, un littéral ou une partie d'un tampon plus grand.",
+            "Une fonction qui ne fait que lire le texte doit prendre &str. Les appelants peuvent passer &user.name grâce à la deref coercion et les littéraux fonctionnent directement : le clone disparaît.",
+            "Prenez String par valeur quand la fonction stocke ou renvoie la chaîne reçue. L'appelant peut alors transférer la propriété sans allocation supplémentaire.",
+            "impl AsRef<str> ou impl Into<String> élargissent ce que l'on peut passer. Cow<'_, str> convient aux fonctions qui renvoient le plus souvent leur entrée inchangée mais doivent parfois allouer.",
+            "str s'indexe par plages d'octets. Couper au milieu d'un caractère multioctet provoque un panic, et s[0] ne compile pas."
+          ],
+          "pitfalls": [
+            "Utiliser &String comme type de paramètre, ce qui oblige l'appelant à avoir un String même s'il tient un littéral ou une tranche.",
+            "Juger le clone anodin. Chacun est une allocation sur le tas suivie d'une copie."
+          ],
+          "followUps": [
+            "Comment renverriez-vous une sous-chaîne de l'entrée sans allouer, et qu'est-ce que cela change à la signature ?",
+            "Quand Box<str> ou Arc<str> est-il un meilleur champ de struct que String ?"
+          ]
+        },
+        "de": {
+          "title": "Zwischen &str und String in einer Rust-Funktionssignatur wählen",
+          "prompt": "Ein Kollege hat fn greet(name: String) -> String geschrieben, und jetzt ruft jeder greet(user.name.clone()) auf. Erklären Sie den Unterschied zwischen String und &str, welche Signatur Sie stattdessen wählen würden und wann es richtig ist, einen String als Wert zu übernehmen.",
+          "hints": [
+            "Wem gehören die Bytes, und wer zeigt nur auf Bytes, die jemand anderem gehören?",
+            "Muss greet den Namen nach der Rückkehr noch behalten?"
+          ],
+          "goodAnswerOutline": [
+            "String besitzt einen wachsenden UTF-8-Puffer auf dem Heap. &str ist ein geliehener Zeiger mit Länge auf UTF-8-Bytes, die etwas anderem gehören: einem String, einem Literal oder einem Teil eines größeren Puffers.",
+            "Eine Funktion, die den Text nur liest, sollte &str nehmen. Aufrufer können dank Deref Coercion &user.name übergeben, Literale funktionieren direkt, und das clone entfällt.",
+            "String als Wert passt, wenn die Funktion den übergebenen String speichert oder zurückgibt. Der Aufrufer kann den Besitz dann ohne zusätzliche Allokation übergeben.",
+            "impl AsRef<str> oder impl Into<String> erweitern, was Aufrufer übergeben können. Cow<'_, str> passt zu Funktionen, die ihre Eingabe meist unverändert zurückgeben, aber manchmal allozieren müssen.",
+            "str wird über Byte-Bereiche indiziert. Ein Schnitt mitten in einem Mehrbyte-Zeichen löst eine Panic aus, und s[0] kompiliert nicht."
+          ],
+          "pitfalls": [
+            "&String als Parametertyp verwenden. Das zwingt Aufrufer zu einem String, auch wenn sie ein Literal oder einen Slice haben.",
+            "Das clone für harmlos halten. Jedes davon ist eine Heap-Allokation plus Kopie."
+          ],
+          "followUps": [
+            "Wie würden Sie einen Teilstring der Eingabe ohne Allokation zurückgeben, und was bedeutet das für die Signatur?",
+            "Wann ist Box<str> oder Arc<str> ein besseres Struct-Feld als String?"
+          ]
+        },
+        "ar": {
+          "title": "الاختيار بين &str و String في توقيع دالة بلغة Rust",
+          "prompt": "كتب زميل fn greet(name: String) -> String، وأصبح كل مستدعٍ يكتب greet(user.name.clone()). اشرح الفرق بين String و &str، وأي توقيع ستختار بدلًا منه، ومتى يكون أخذ String بالقيمة هو الخيار الصحيح.",
+          "hints": [
+            "أيهما يملك بايتاته، وأيهما يشير فقط إلى بايتات يملكها غيره؟",
+            "هل تحتاج greet إلى الاحتفاظ بالاسم بعد أن تعود؟"
+          ],
+          "goodAnswerOutline": [
+            "يملك String مخزنًا مؤقتًا قابلًا للنمو من بايتات UTF-8 في الـ heap. أما &str فهو مؤشر مستعار مع طول يشير إلى بايتات UTF-8 يملكها شيء آخر: String أو قيمة حرفية أو جزء من مخزن أكبر.",
+            "الدالة التي تقرأ النص فقط يجب أن تأخذ &str. يمكن للمستدعين تمرير &user.name بفضل deref coercion، والقيم الحرفية تعمل مباشرة، فيختفي الـ clone.",
+            "خذ String بالقيمة عندما تخزّن الدالة السلسلة التي استلمتها أو تعيدها. عندها ينقل المستدعي الملكية دون حجز إضافي.",
+            "يوسّع impl AsRef<str> أو impl Into<String> ما يمكن تمريره. ويناسب Cow<'_, str> الدوال التي تعيد مدخلها دون تغيير غالبًا لكنها تحتاج أحيانًا إلى حجز ذاكرة.",
+            "يُفهرَس str بنطاقات من البايتات. القطع في منتصف حرف متعدد البايتات يسبب panic، و s[0] لا يُترجم."
+          ],
+          "pitfalls": [
+            "استخدام &String نوعًا للمعامل، مما يجبر المستدعين على امتلاك String حتى لو كان لديهم قيمة حرفية أو شريحة.",
+            "اعتبار الـ clone غير مكلف. كل واحد منها حجز في الـ heap ثم نسخ."
+          ],
+          "followUps": [
+            "كيف تعيد جزءًا من المدخل دون حجز ذاكرة، وما أثر ذلك على التوقيع؟",
+            "متى يكون Box<str> أو Arc<str> حقلًا أفضل من String داخل struct؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор между &str и String в сигнатуре функции на Rust",
+          "prompt": "Коллега написал fn greet(name: String) -> String, и теперь все вызывающие пишут greet(user.name.clone()). Объясните разницу между String и &str, какую сигнатуру вы бы выбрали и когда принимать String по значению правильно.",
+          "hints": [
+            "Кто из них владеет своими байтами, а кто лишь указывает на чужие?",
+            "Нужно ли greet хранить имя после возврата?"
+          ],
+          "goodAnswerOutline": [
+            "String владеет расширяемым буфером UTF-8 в куче. &str представляет собой заимствованный указатель с длиной на байты UTF-8, которыми владеет кто-то другой: String, литерал или часть большего буфера.",
+            "Функция, которая только читает текст, должна принимать &str. Вызывающие могут передать &user.name благодаря deref coercion, литералы подходят напрямую, и clone исчезает.",
+            "Принимайте String по значению, если функция сохраняет или возвращает полученную строку. Тогда вызывающий передаёт владение без лишнего выделения памяти.",
+            "impl AsRef<str> или impl Into<String> расширяют набор допустимых аргументов. Cow<'_, str> подходит функциям, которые обычно возвращают вход без изменений, но иногда должны выделить память.",
+            "str индексируется диапазонами байтов. Срез посередине многобайтового символа вызывает panic, а s[0] не компилируется."
+          ],
+          "pitfalls": [
+            "Использовать &String как тип параметра: вызывающему тогда нужен String, даже если у него литерал или срез.",
+            "Считать clone безобидным. Каждый вызов означает выделение в куче и копирование."
+          ],
+          "followUps": [
+            "Как вернуть подстроку входа без выделения памяти и что это меняет в сигнатуре?",
+            "Когда Box<str> или Arc<str> лучше подходит как поле структуры, чем String?"
+          ]
+        },
+        "zh": {
+          "title": "在 Rust 函数签名中选择 &str 还是 String",
+          "prompt": "一位同事写了 fn greet(name: String) -> String，结果每个调用方都写成 greet(user.name.clone())。请解释 String 和 &str 的区别、你会改用什么签名，以及什么时候按值接收 String 才是正确选择。",
+          "hints": [
+            "两者中谁拥有自己的字节，谁只是指向别人拥有的字节？",
+            "greet 返回后还需要保留这个名字吗？"
+          ],
+          "goodAnswerOutline": [
+            "String 拥有堆上可增长的 UTF-8 缓冲区。&str 是借来的指针加长度，指向由别处拥有的 UTF-8 字节，可能是某个 String、字面量或更大缓冲区的一部分。",
+            "只读取文本的函数应接收 &str。借助 deref coercion，调用方可以传 &user.name，字面量也能直接传入，clone 就不需要了。",
+            "当函数要保存或返回传入的字符串时，按值接收 String。这样调用方可以直接转移所有权，无需额外分配。",
+            "impl AsRef<str> 或 impl Into<String> 能放宽可接受的参数类型。Cow<'_, str> 适合大多数时候原样返回输入、偶尔才需要分配的函数。",
+            "str 按字节范围索引。在多字节字符中间切片会 panic，而 s[0] 根本无法编译。"
+          ],
+          "pitfalls": [
+            "把 &String 用作参数类型，迫使调用方必须持有 String，即使他们手里只有字面量或切片。",
+            "以为 clone 没什么代价。每次 clone 都是一次堆分配加一次复制。"
+          ],
+          "followUps": [
+            "如何在不分配内存的情况下返回输入的子串？这会如何影响签名？",
+            "什么情况下 Box<str> 或 Arc<str> 比 String 更适合作为结构体字段？"
+          ]
+        },
+        "ja": {
+          "title": "Rust の関数シグネチャで &str と String のどちらを選ぶか",
+          "prompt": "同僚が fn greet(name: String) -> String と書いたため、呼び出し側はみな greet(user.name.clone()) と書いています。String と &str の違い、代わりにどのシグネチャを選ぶか、そして String を値で受け取るのが正しいのはどんなときかを説明してください。",
+          "hints": [
+            "どちらが自分のバイト列を所有し、どちらが他者のバイト列を指しているだけですか。",
+            "greet は戻った後も名前を保持する必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "String はヒープ上の伸長可能な UTF-8 バッファーを所有します。&str は、String やリテラル、大きなバッファーの一部など、別のものが所有する UTF-8 バイト列を指す借用ポインターと長さです。",
+            "テキストを読むだけの関数は &str を受け取るべきです。deref coercion のおかげで呼び出し側は &user.name を渡せ、リテラルもそのまま渡せるので clone は不要になります。",
+            "受け取った文字列を関数が保存したり返したりするなら、String を値で受け取ります。呼び出し側は追加の確保なしに所有権をムーブできます。",
+            "impl AsRef<str> や impl Into<String> を使うと渡せる型が広がります。Cow<'_, str> は、たいていは入力をそのまま返し、ときどき確保が必要になる関数に向いています。",
+            "str はバイト範囲でインデックスします。マルチバイト文字の途中で切ると panic し、s[0] はコンパイルできません。"
+          ],
+          "pitfalls": [
+            "引数の型を &String にして、リテラルやスライスしか持たない呼び出し側にも String を要求してしまう。",
+            "clone を無害だと考える。1 回ごとにヒープ確保とコピーが発生します。"
+          ],
+          "followUps": [
+            "確保なしで入力の部分文字列を返すにはどうしますか。それはシグネチャにどう影響しますか。",
+            "構造体のフィールドとして、String より Box<str> や Arc<str> が適しているのはどんなときですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-question-mark-error-conversion",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "rust",
+        "code": "#[derive(Debug)]\nenum ConfigError {\n    Io(std::io::Error),\n    Parse(std::num::ParseIntError),\n}\n\nfn read_port(path: &str) -> Result<u16, ConfigError> {\n    let text = std::fs::read_to_string(path)?;\n    let port = text.trim().parse::<u16>()?;\n    Ok(port)\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Making the question-mark operator work with a custom Rust error enum",
+          "prompt": "read_port does not compile. Explain what the ? operator does, what is missing here, and how you would design error handling differently for a library crate and for a command-line application.",
+          "hints": [
+            "Desugar the first ? by hand. What conversion happens to the error?",
+            "Which trait would let the compiler turn a std::io::Error into a ConfigError?"
+          ],
+          "goodAnswerOutline": [
+            "On a Result, ? unwraps an Ok value, or returns early with Err(From::from(e)) on an error. The conversion goes through the From trait.",
+            "There are no From<std::io::Error> or From<ParseIntError> impls for ConfigError, so both ? expressions fail to compile. Write the impls by hand or derive them with #[from] from the thiserror crate.",
+            "A library usually exposes a concrete error enum so callers can match on variants. It implements Display and std::error::Error and returns the cause from source() so the chain survives.",
+            "An application often uses anyhow::Result and adds context such as .context(\"reading config\"), because it mostly reports errors instead of matching on them.",
+            "Keep panics and unwrap for bugs and broken invariants, not for expected failures such as a missing file."
+          ],
+          "pitfalls": [
+            "Converting every error into a String, which loses the source chain and the ability to match.",
+            "Exposing anyhow::Error from a library's public API, which pushes downcasting onto callers.",
+            "Calling unwrap() in library code because the error type was inconvenient."
+          ],
+          "followUps": [
+            "How does ? work with Option, and how do you mix Option and Result in one function?",
+            "How would you attach the file path to the io::Error without losing the original error?"
+          ]
+        },
+        "es": {
+          "title": "Hacer que el operador de interrogación funcione con un enum de error propio en Rust",
+          "prompt": "read_port no compila. Explica qué hace el operador ?, qué falta aquí y cómo diseñarías el manejo de errores de forma distinta para una crate de biblioteca y para una aplicación de línea de comandos.",
+          "hints": [
+            "Desazucara a mano el primer ?. ¿Qué conversión sufre el error?",
+            "¿Qué trait permitiría al compilador convertir un std::io::Error en un ConfigError?"
+          ],
+          "goodAnswerOutline": [
+            "Sobre un Result, ? extrae el valor Ok o retorna antes con Err(From::from(e)) si hay error. La conversión pasa por el trait From.",
+            "ConfigError no tiene implementaciones From<std::io::Error> ni From<ParseIntError>, así que ninguna de las dos expresiones ? compila. Escríbelas a mano o derívalas con #[from] de la crate thiserror.",
+            "Una biblioteca suele exponer un enum de error concreto para que los llamadores puedan hacer match sobre las variantes. Implementa Display y std::error::Error y devuelve la causa en source() para conservar la cadena.",
+            "Una aplicación suele usar anyhow::Result y añadir contexto como .context(\"reading config\"), porque sobre todo informa de errores en lugar de hacer match con ellos.",
+            "Reserva los panic y unwrap para bugs e invariantes rotos, no para fallos esperables como un archivo que no existe."
+          ],
+          "pitfalls": [
+            "Convertir todos los errores en String, con lo que se pierde la cadena de causas y la posibilidad de hacer match.",
+            "Exponer anyhow::Error en la API pública de una biblioteca, lo que obliga a los llamadores a hacer downcasting.",
+            "Llamar a unwrap() en código de biblioteca porque el tipo de error resultaba incómodo."
+          ],
+          "followUps": [
+            "¿Cómo funciona ? con Option y cómo combinas Option y Result en una misma función?",
+            "¿Cómo añadirías la ruta del archivo al io::Error sin perder el error original?"
+          ]
+        },
+        "fr": {
+          "title": "Faire fonctionner l'opérateur point d'interrogation avec une enum d'erreur Rust personnalisée",
+          "prompt": "read_port ne compile pas. Expliquez ce que fait l'opérateur ?, ce qui manque ici, et comment vous concevriez la gestion d'erreurs différemment pour une crate de bibliothèque et pour une application en ligne de commande.",
+          "hints": [
+            "Développez à la main le premier ?. Quelle conversion l'erreur subit-elle ?",
+            "Quel trait permettrait au compilateur de transformer un std::io::Error en ConfigError ?"
+          ],
+          "goodAnswerOutline": [
+            "Sur un Result, ? extrait la valeur Ok, ou retourne immédiatement Err(From::from(e)) en cas d'erreur. La conversion passe par le trait From.",
+            "ConfigError n'a pas d'implémentation From<std::io::Error> ni From<ParseIntError>, donc les deux expressions ? échouent. Écrivez-les à la main ou dérivez-les avec #[from] de la crate thiserror.",
+            "Une bibliothèque expose en général une enum d'erreur concrète pour que les appelants puissent faire un match sur les variantes. Elle implémente Display et std::error::Error et renvoie la cause via source() pour préserver la chaîne.",
+            "Une application utilise souvent anyhow::Result et ajoute du contexte comme .context(\"reading config\"), car elle signale surtout les erreurs au lieu de les filtrer par variante.",
+            "Réservez panic et unwrap aux bogues et aux invariants rompus, pas aux échecs attendus comme un fichier absent."
+          ],
+          "pitfalls": [
+            "Convertir toutes les erreurs en String, ce qui perd la chaîne de causes et la possibilité de faire un match.",
+            "Exposer anyhow::Error dans l'API publique d'une bibliothèque, ce qui impose le downcasting aux appelants.",
+            "Appeler unwrap() dans du code de bibliothèque parce que le type d'erreur était peu pratique."
+          ],
+          "followUps": [
+            "Comment ? fonctionne-t-il avec Option, et comment combiner Option et Result dans une même fonction ?",
+            "Comment ajouteriez-vous le chemin du fichier à l'io::Error sans perdre l'erreur d'origine ?"
+          ]
+        },
+        "de": {
+          "title": "Den Fragezeichen-Operator mit einem eigenen Rust-Fehler-Enum nutzbar machen",
+          "prompt": "read_port kompiliert nicht. Erklären Sie, was der Operator ? tut, was hier fehlt und wie Sie die Fehlerbehandlung für eine Library-Crate anders gestalten würden als für eine Kommandozeilenanwendung.",
+          "hints": [
+            "Schreiben Sie das erste ? von Hand aus. Welche Umwandlung erfährt der Fehler?",
+            "Welcher Trait würde es dem Compiler erlauben, einen std::io::Error in einen ConfigError umzuwandeln?"
+          ],
+          "goodAnswerOutline": [
+            "Bei einem Result entpackt ? den Ok-Wert oder kehrt bei einem Fehler früh mit Err(From::from(e)) zurück. Die Umwandlung läuft über den Trait From.",
+            "Für ConfigError gibt es keine Implementierungen von From<std::io::Error> oder From<ParseIntError>, deshalb kompilieren beide ?-Ausdrücke nicht. Schreiben Sie sie von Hand oder leiten Sie sie mit #[from] aus der Crate thiserror ab.",
+            "Eine Library stellt meist ein konkretes Fehler-Enum bereit, damit Aufrufer per match auf Varianten reagieren können. Sie implementiert Display und std::error::Error und liefert die Ursache über source(), damit die Kette erhalten bleibt.",
+            "Eine Anwendung nutzt oft anyhow::Result und ergänzt Kontext wie .context(\"reading config\"), weil sie Fehler meist nur meldet, statt sie zu unterscheiden.",
+            "panic und unwrap für Bugs und verletzte Invarianten reservieren, nicht für erwartbare Fehler wie eine fehlende Datei."
+          ],
+          "pitfalls": [
+            "Jeden Fehler in einen String umwandeln, wodurch die Ursachenkette und das Matching verloren gehen.",
+            "anyhow::Error in der öffentlichen API einer Library anbieten, sodass Aufrufer downcasten müssen.",
+            "In Library-Code unwrap() aufrufen, weil der Fehlertyp unbequem war."
+          ],
+          "followUps": [
+            "Wie funktioniert ? mit Option, und wie kombinieren Sie Option und Result in einer Funktion?",
+            "Wie würden Sie den Dateipfad an den io::Error anhängen, ohne den ursprünglichen Fehler zu verlieren?"
+          ]
+        },
+        "ar": {
+          "title": "جعل عامل علامة الاستفهام يعمل مع enum أخطاء مخصص في Rust",
+          "prompt": "الدالة read_port لا تُترجم. اشرح ما يفعله العامل ?، وما الناقص هنا، وكيف ستصمم معالجة الأخطاء بشكل مختلف لـ crate مكتبة ولتطبيق سطر أوامر.",
+          "hints": [
+            "فكّ أول ? يدويًا. ما التحويل الذي يمر به الخطأ؟",
+            "أي trait سيسمح للمترجم بتحويل std::io::Error إلى ConfigError؟"
+          ],
+          "goodAnswerOutline": [
+            "مع Result يستخرج ? قيمة Ok، أو يعود مبكرًا بـ Err(From::from(e)) عند الخطأ. ويتم التحويل عبر الـ trait المسمى From.",
+            "لا توجد لـ ConfigError تطبيقات From<std::io::Error> أو From<ParseIntError>، لذلك لا يُترجم أي من تعبيري ?. اكتبها يدويًا أو اشتقها باستخدام #[from] من crate المسماة thiserror.",
+            "تعرض المكتبة عادةً enum أخطاء محددًا كي يطابق المستدعون على المتغيرات. وتطبّق Display و std::error::Error وتعيد السبب من source() حتى تبقى السلسلة محفوظة.",
+            "يستخدم التطبيق غالبًا anyhow::Result ويضيف سياقًا مثل .context(\"reading config\")، لأنه يبلّغ عن الأخطاء في الغالب ولا يطابق عليها.",
+            "احتفظ بـ panic و unwrap للأخطاء البرمجية والثوابت المكسورة، لا للإخفاقات المتوقعة مثل ملف غير موجود."
+          ],
+          "pitfalls": [
+            "تحويل كل خطأ إلى String، مما يُضيع سلسلة الأسباب وإمكانية المطابقة.",
+            "عرض anyhow::Error في الواجهة العامة لمكتبة، مما يفرض على المستدعين عملية downcasting.",
+            "استدعاء unwrap() في شيفرة مكتبة لأن نوع الخطأ كان مزعجًا."
+          ],
+          "followUps": [
+            "كيف يعمل ? مع Option، وكيف تجمع بين Option و Result في دالة واحدة؟",
+            "كيف تضيف مسار الملف إلى io::Error دون أن تفقد الخطأ الأصلي؟"
+          ]
+        },
+        "ru": {
+          "title": "Как заставить оператор вопросительного знака работать с собственным enum ошибок в Rust",
+          "prompt": "read_port не компилируется. Объясните, что делает оператор ?, чего здесь не хватает и как бы вы по-разному спроектировали обработку ошибок для библиотечного crate и для консольного приложения.",
+          "hints": [
+            "Раскройте первый ? вручную. Какое преобразование проходит ошибка?",
+            "Какой трейт позволил бы компилятору превратить std::io::Error в ConfigError?"
+          ],
+          "goodAnswerOutline": [
+            "Для Result оператор ? достаёт значение Ok или при ошибке досрочно возвращает Err(From::from(e)). Преобразование идёт через трейт From.",
+            "Для ConfigError нет реализаций From<std::io::Error> и From<ParseIntError>, поэтому оба выражения с ? не компилируются. Напишите их вручную или выведите через #[from] из crate thiserror.",
+            "Библиотека обычно отдаёт конкретный enum ошибок, чтобы вызывающий код мог сопоставлять варианты через match. Она реализует Display и std::error::Error и возвращает причину из source(), чтобы цепочка сохранялась.",
+            "Приложение часто использует anyhow::Result и добавляет контекст вроде .context(\"reading config\"), потому что в основном сообщает об ошибках, а не разбирает их.",
+            "Оставьте panic и unwrap для багов и нарушенных инвариантов, а не для ожидаемых сбоев вроде отсутствующего файла."
+          ],
+          "pitfalls": [
+            "Превращать каждую ошибку в String, теряя цепочку причин и возможность match.",
+            "Отдавать anyhow::Error в публичном API библиотеки, перекладывая downcasting на вызывающих.",
+            "Вызывать unwrap() в коде библиотеки, потому что тип ошибки показался неудобным."
+          ],
+          "followUps": [
+            "Как ? работает с Option и как сочетать Option и Result в одной функции?",
+            "Как добавить путь к файлу в io::Error, не потеряв исходную ошибку?"
+          ]
+        },
+        "zh": {
+          "title": "让问号运算符配合自定义的 Rust 错误枚举工作",
+          "prompt": "read_port 无法编译。请解释 ? 运算符做了什么、这里缺少了什么，以及你会如何分别为库 crate 和命令行应用设计不同的错误处理方式。",
+          "hints": [
+            "手动展开第一个 ?，错误经历了怎样的转换？",
+            "哪个 trait 能让编译器把 std::io::Error 转成 ConfigError？"
+          ],
+          "goodAnswerOutline": [
+            "对 Result 使用 ? 时，若为 Ok 就取出值，若为错误就提前返回 Err(From::from(e))。转换通过 From trait 完成。",
+            "ConfigError 没有实现 From<std::io::Error> 和 From<ParseIntError>，所以两处 ? 都无法编译。可以手写实现，或用 thiserror crate 的 #[from] 自动派生。",
+            "库通常暴露具体的错误枚举，让调用方可以对变体做 match。它实现 Display 和 std::error::Error，并通过 source() 返回底层原因，保留错误链。",
+            "应用程序常用 anyhow::Result，并用 .context(\"reading config\") 之类的方式补充上下文，因为应用多数时候只是报告错误，而不是对错误做匹配。",
+            "panic 和 unwrap 只留给 bug 和被破坏的不变量，不要用于文件不存在这类可预期的失败。"
+          ],
+          "pitfalls": [
+            "把所有错误都转成 String，丢掉了原因链和匹配能力。",
+            "在库的公开 API 中暴露 anyhow::Error，迫使调用方做 downcast。",
+            "因为错误类型用起来麻烦，就在库代码里调用 unwrap()。"
+          ],
+          "followUps": [
+            "? 如何作用于 Option？在同一个函数里如何混用 Option 和 Result？",
+            "如何在不丢失原始错误的前提下，把文件路径附加到 io::Error 上？"
+          ]
+        },
+        "ja": {
+          "title": "独自の Rust エラー enum で疑問符演算子を使えるようにする",
+          "prompt": "read_port はコンパイルできません。? 演算子が何をするか、ここに何が足りないか、そしてライブラリ crate とコマンドラインアプリケーションでエラー処理の設計をどう変えるかを説明してください。",
+          "hints": [
+            "最初の ? を手で展開してください。エラーはどんな変換を受けますか。",
+            "std::io::Error を ConfigError に変換できるようにする trait はどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "Result に対する ? は、Ok なら値を取り出し、エラーなら Err(From::from(e)) で早期リターンします。変換は From trait を通じて行われます。",
+            "ConfigError には From<std::io::Error> と From<ParseIntError> の実装がないので、2 つの ? はどちらもコンパイルできません。手で実装するか、thiserror crate の #[from] で導出します。",
+            "ライブラリは通常、呼び出し側がバリアントで match できるよう具体的なエラー enum を公開します。Display と std::error::Error を実装し、source() で原因を返してチェーンを保ちます。",
+            "アプリケーションでは anyhow::Result を使い、.context(\"reading config\") のように文脈を足すことがよくあります。エラーを match で分岐するより、報告することが主だからです。",
+            "panic と unwrap はバグや壊れた不変条件のために取っておき、ファイルがないといった想定内の失敗には使いません。"
+          ],
+          "pitfalls": [
+            "すべてのエラーを String に変換し、原因のチェーンと match の手段を失う。",
+            "ライブラリの公開 API で anyhow::Error を返し、呼び出し側にダウンキャストを強いる。",
+            "エラー型が扱いにくいという理由でライブラリコードに unwrap() を書く。"
+          ],
+          "followUps": [
+            "? は Option ではどう動きますか。1 つの関数で Option と Result を混ぜるにはどうしますか。",
+            "元のエラーを失わずに、io::Error にファイルパスを添えるにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-elided-lifetime-tokenizer",
+      "kind": "language",
+      "topicId": "strings",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "rust",
+        "code": "struct Tokenizer<'a> {\n    src: &'a str,\n    pos: usize,\n}\n\nimpl<'a> Tokenizer<'a> {\n    fn next_token(&mut self) -> Option<&str> {\n        let src = self.src;\n        let rest = &src[self.pos..];\n        let start = rest.find(|c: char| !c.is_whitespace())?;\n        let rest = &rest[start..];\n        let len = rest.find(char::is_whitespace).unwrap_or(rest.len());\n        self.pos += start + len;\n        Some(&rest[..len])\n    }\n}\n\nfn main() {\n    let mut t = Tokenizer { src: \"let x = 1\", pos: 0 };\n    let first = t.next_token();\n    let second = t.next_token();\n    println!(\"{first:?} {second:?}\");\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Fixing an elided lifetime that ties Rust tokens to the tokenizer borrow",
+          "prompt": "main fails with \"cannot borrow t as mutable more than once at a time\", even though every token is just a slice of the source string. Explain which lifetime the elided signature gives the returned &str, why that rejects main, and how you would change the signature.",
+          "hints": [
+            "Write out the lifetimes that elision fills in for next_token.",
+            "Does the returned slice point into the Tokenizer value or into the source text?"
+          ],
+          "goodAnswerOutline": [
+            "When &mut self is an input, elision gives the output the lifetime of that borrow: fn next_token<'s>(&'s mut self) -> Option<&'s str>.",
+            "first therefore keeps t mutably borrowed for as long as first is used. The second call needs another &mut t while that borrow is alive, so main is rejected.",
+            "The slice really points into the source text, which lives for 'a. Declaring -> Option<&'a str> states that, and the two tokens can coexist.",
+            "The body already copies the &'a str out of self (let src = self.src) before slicing, so the result derives from 'a rather than from the borrow of self, and the new signature compiles.",
+            "This is the same shape as implementing Iterator with type Item = &'a str. Iterator::next takes &mut self, but its Item type is not tied to that borrow."
+          ],
+          "pitfalls": [
+            "Adding 'static or converting tokens to String just to silence the error.",
+            "Thinking lifetime annotations change how long data lives. They only describe relationships that the compiler checks."
+          ],
+          "followUps": [
+            "Could Tokenizer implement Iterator, and what would its Item type be?",
+            "What changes if Tokenizer owns a String instead of borrowing a &str?"
+          ]
+        },
+        "es": {
+          "title": "Corregir un lifetime elidido que ata los tokens de Rust al préstamo del tokenizador",
+          "prompt": "main falla con \"cannot borrow t as mutable more than once at a time\", aunque cada token es solo un slice de la cadena de origen. Explica qué lifetime da la firma elidida al &str devuelto, por qué eso rechaza main y cómo cambiarías la firma.",
+          "hints": [
+            "Escribe los lifetimes que la elisión rellena para next_token.",
+            "¿El slice devuelto apunta dentro del Tokenizer o dentro del texto de origen?"
+          ],
+          "goodAnswerOutline": [
+            "Cuando &mut self es una entrada, la elisión da a la salida el lifetime de ese préstamo: fn next_token<'s>(&'s mut self) -> Option<&'s str>.",
+            "Por eso first mantiene t prestado de forma mutable mientras se use first. La segunda llamada necesita otro &mut t con ese préstamo vivo, así que main se rechaza.",
+            "En realidad el slice apunta al texto de origen, que vive durante 'a. Declarar -> Option<&'a str> lo expresa, y los dos tokens pueden coexistir.",
+            "El cuerpo ya copia el &'a str fuera de self (let src = self.src) antes de cortar, así que el resultado deriva de 'a y no del préstamo de self, y la nueva firma compila.",
+            "Es la misma forma que implementar Iterator con type Item = &'a str. Iterator::next recibe &mut self, pero su tipo Item no está atado a ese préstamo."
+          ],
+          "pitfalls": [
+            "Añadir 'static o convertir los tokens a String solo para acallar el error.",
+            "Pensar que las anotaciones de lifetime cambian cuánto vive un dato. Solo describen relaciones que el compilador comprueba."
+          ],
+          "followUps": [
+            "¿Podría Tokenizer implementar Iterator y cuál sería su tipo Item?",
+            "¿Qué cambia si Tokenizer es dueño de un String en lugar de tomar prestado un &str?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger une durée de vie élidée qui lie les jetons Rust à l'emprunt du tokenizer",
+          "prompt": "main échoue avec \"cannot borrow t as mutable more than once at a time\", alors que chaque jeton n'est qu'une tranche de la chaîne source. Expliquez quelle durée de vie la signature élidée donne au &str renvoyé, pourquoi cela fait échouer main, et comment vous modifieriez la signature.",
+          "hints": [
+            "Écrivez les durées de vie que l'élision ajoute pour next_token.",
+            "La tranche renvoyée pointe-t-elle dans le Tokenizer ou dans le texte source ?"
+          ],
+          "goodAnswerOutline": [
+            "Quand &mut self est une entrée, l'élision donne à la sortie la durée de vie de cet emprunt : fn next_token<'s>(&'s mut self) -> Option<&'s str>.",
+            "first garde donc t emprunté de façon mutable tant que first est utilisé. Le second appel exige un autre &mut t pendant cet emprunt, et main est rejeté.",
+            "En réalité la tranche pointe dans le texte source, qui vit pendant 'a. Déclarer -> Option<&'a str> l'exprime, et les deux jetons peuvent coexister.",
+            "Le corps copie déjà le &'a str hors de self (let src = self.src) avant de découper : le résultat dérive de 'a et non de l'emprunt de self, et la nouvelle signature compile.",
+            "C'est la même forme qu'une implémentation d'Iterator avec type Item = &'a str. Iterator::next prend &mut self, mais son type Item n'est pas lié à cet emprunt."
+          ],
+          "pitfalls": [
+            "Ajouter 'static ou convertir les jetons en String pour faire taire l'erreur.",
+            "Croire que les annotations de durée de vie changent la durée de vie des données. Elles décrivent seulement des relations que le compilateur vérifie."
+          ],
+          "followUps": [
+            "Tokenizer pourrait-il implémenter Iterator, et quel serait son type Item ?",
+            "Qu'est-ce qui change si Tokenizer possède un String au lieu d'emprunter un &str ?"
+          ]
+        },
+        "de": {
+          "title": "Eine elidierte Lifetime korrigieren, die Rust-Tokens an die Tokenizer-Ausleihe bindet",
+          "prompt": "main scheitert mit \"cannot borrow t as mutable more than once at a time\", obwohl jedes Token nur ein Slice des Quelltexts ist. Erklären Sie, welche Lifetime die elidierte Signatur dem zurückgegebenen &str gibt, warum main dadurch abgelehnt wird und wie Sie die Signatur ändern würden.",
+          "hints": [
+            "Schreiben Sie die Lifetimes aus, die die Elision für next_token ergänzt.",
+            "Zeigt der zurückgegebene Slice in den Tokenizer oder in den Quelltext?"
+          ],
+          "goodAnswerOutline": [
+            "Ist &mut self eine Eingabe, gibt die Elision der Ausgabe die Lifetime dieser Ausleihe: fn next_token<'s>(&'s mut self) -> Option<&'s str>.",
+            "first hält t deshalb veränderlich ausgeliehen, solange first verwendet wird. Der zweite Aufruf braucht ein weiteres &mut t, während diese Ausleihe lebt, also wird main abgelehnt.",
+            "Tatsächlich zeigt der Slice in den Quelltext, der für 'a lebt. Die Deklaration -> Option<&'a str> drückt das aus, und beide Tokens können nebeneinander existieren.",
+            "Der Rumpf kopiert den &'a str bereits vor dem Schneiden aus self heraus (let src = self.src). Das Ergebnis stammt also von 'a statt von der Ausleihe von self, und die neue Signatur kompiliert.",
+            "Das entspricht einer Iterator-Implementierung mit type Item = &'a str. Iterator::next nimmt &mut self, aber der Typ Item ist nicht an diese Ausleihe gebunden."
+          ],
+          "pitfalls": [
+            "'static ergänzen oder Tokens in String umwandeln, nur damit der Fehler verschwindet.",
+            "Glauben, Lifetime-Annotationen änderten, wie lange Daten leben. Sie beschreiben nur Beziehungen, die der Compiler prüft."
+          ],
+          "followUps": [
+            "Könnte Tokenizer Iterator implementieren, und welchen Item-Typ hätte er?",
+            "Was ändert sich, wenn Tokenizer einen String besitzt, statt einen &str auszuleihen?"
+          ]
+        },
+        "ar": {
+          "title": "إصلاح عمر (lifetime) محذوف يربط رموز Rust باستعارة المحلل",
+          "prompt": "تفشل main برسالة \"cannot borrow t as mutable more than once at a time\"، مع أن كل رمز مجرد شريحة من النص المصدر. اشرح أي lifetime يعطيه التوقيع المحذوف للـ &str المُعاد، ولماذا يؤدي ذلك إلى رفض main، وكيف ستغيّر التوقيع.",
+          "hints": [
+            "اكتب صراحةً الـ lifetimes التي يملؤها الحذف (elision) لـ next_token.",
+            "هل تشير الشريحة المُعادة إلى داخل قيمة Tokenizer أم إلى النص المصدر؟"
+          ],
+          "goodAnswerOutline": [
+            "عندما يكون &mut self مدخلًا، يعطي الحذف المخرج lifetime تلك الاستعارة: fn next_token<'s>(&'s mut self) -> Option<&'s str>.",
+            "لذلك يُبقي first المتغير t مستعارًا استعارة قابلة للتعديل ما دام first مستخدمًا. يحتاج الاستدعاء الثاني إلى &mut t آخر أثناء حياة تلك الاستعارة، فتُرفض main.",
+            "الشريحة في الحقيقة تشير إلى النص المصدر الذي يعيش طوال 'a. التصريح بـ -> Option<&'a str> يعبّر عن ذلك، فيمكن للرمزين التعايش.",
+            "جسم الدالة ينسخ أصلًا الـ &'a str من self (let src = self.src) قبل القطع، فتُشتق النتيجة من 'a لا من استعارة self، ويُترجم التوقيع الجديد.",
+            "هذا هو الشكل نفسه لتطبيق Iterator مع type Item = &'a str. تأخذ Iterator::next المعامل &mut self، لكن نوع Item غير مرتبط بتلك الاستعارة."
+          ],
+          "pitfalls": [
+            "إضافة 'static أو تحويل الرموز إلى String لإسكات الخطأ فقط.",
+            "الظن أن تعليقات الـ lifetime تغيّر مدة بقاء البيانات. هي تصف فقط علاقات يتحقق منها المترجم."
+          ],
+          "followUps": [
+            "هل يمكن لـ Tokenizer أن يطبّق Iterator، وما نوع Item عندها؟",
+            "ما الذي يتغير إذا امتلك Tokenizer قيمة String بدلًا من استعارة &str؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправить выведенное время жизни, которое привязывает токены Rust к заимствованию токенизатора",
+          "prompt": "main падает с ошибкой \"cannot borrow t as mutable more than once at a time\", хотя каждый токен представляет собой просто срез исходной строки. Объясните, какое время жизни выведенная сигнатура даёт возвращаемому &str, почему из-за этого main отклоняется и как бы вы изменили сигнатуру.",
+          "hints": [
+            "Выпишите времена жизни, которые elision подставляет для next_token.",
+            "Возвращаемый срез указывает внутрь Tokenizer или в исходный текст?"
+          ],
+          "goodAnswerOutline": [
+            "Если среди входов есть &mut self, elision даёт выходу время жизни этого заимствования: fn next_token<'s>(&'s mut self) -> Option<&'s str>.",
+            "Поэтому first держит t изменяемо заимствованным, пока first используется. Второму вызову нужен ещё один &mut t при живом заимствовании, и main отклоняется.",
+            "На самом деле срез указывает в исходный текст, который живёт 'a. Объявление -> Option<&'a str> выражает это, и два токена могут существовать одновременно.",
+            "Тело уже копирует &'a str из self (let src = self.src) перед нарезкой, поэтому результат происходит от 'a, а не от заимствования self, и новая сигнатура компилируется.",
+            "Это та же форма, что и реализация Iterator с type Item = &'a str. Iterator::next принимает &mut self, но тип Item не привязан к этому заимствованию."
+          ],
+          "pitfalls": [
+            "Добавить 'static или превращать токены в String только ради того, чтобы ошибка исчезла.",
+            "Думать, что аннотации времени жизни меняют то, сколько живут данные. Они лишь описывают отношения, которые проверяет компилятор."
+          ],
+          "followUps": [
+            "Может ли Tokenizer реализовать Iterator и каким будет тип Item?",
+            "Что изменится, если Tokenizer будет владеть String, а не заимствовать &str?"
+          ]
+        },
+        "zh": {
+          "title": "修复把 Rust 词元绑定到分词器借用上的省略生命周期",
+          "prompt": "main 编译失败，报错 \"cannot borrow t as mutable more than once at a time\"，可是每个词元不过是源字符串的一个切片。请解释省略后的签名给返回的 &str 赋予了哪个生命周期、为什么这会导致 main 被拒绝，以及你会如何修改签名。",
+          "hints": [
+            "把生命周期省略规则为 next_token 补上的生命周期完整写出来。",
+            "返回的切片指向 Tokenizer 本身，还是指向源文本？"
+          ],
+          "goodAnswerOutline": [
+            "当输入中有 &mut self 时，省略规则会让输出使用这次借用的生命周期：fn next_token<'s>(&'s mut self) -> Option<&'s str>。",
+            "因此只要 first 还在使用，t 就一直处于可变借用状态。第二次调用在这个借用仍然有效时需要另一个 &mut t，于是 main 被拒绝。",
+            "切片实际指向的是源文本，它在 'a 期间一直有效。把返回类型声明为 -> Option<&'a str> 就表达了这一点，两个词元可以同时存在。",
+            "函数体在切片之前已经把 &'a str 从 self 中复制出来（let src = self.src），所以结果来源于 'a，而不是 self 的借用，新签名可以通过编译。",
+            "这与用 type Item = &'a str 实现 Iterator 是同一种结构。Iterator::next 接收 &mut self，但 Item 类型并不绑定到这次借用上。"
+          ],
+          "pitfalls": [
+            "为了消除错误而加上 'static，或把词元转换成 String。",
+            "以为生命周期标注会改变数据实际存活的时间。它们只是描述编译器要检查的关系。"
+          ],
+          "followUps": [
+            "Tokenizer 能否实现 Iterator？它的 Item 类型会是什么？",
+            "如果 Tokenizer 拥有一个 String 而不是借用 &str，会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "Rust のトークンをトークナイザーの借用に縛ってしまう省略ライフタイムを直す",
+          "prompt": "main は \"cannot borrow t as mutable more than once at a time\" でコンパイルに失敗します。どのトークンも元の文字列のスライスにすぎないのにです。省略されたシグネチャが戻り値の &str にどのライフタイムを与えるのか、それがなぜ main を拒否させるのか、シグネチャをどう変えるかを説明してください。",
+          "hints": [
+            "next_token に対してライフタイム省略規則が補うライフタイムを書き出してください。",
+            "返されるスライスは Tokenizer の中を指していますか、それとも元のテキストを指していますか。"
+          ],
+          "goodAnswerOutline": [
+            "入力に &mut self があると、省略規則は出力にその借用のライフタイムを与えます。fn next_token<'s>(&'s mut self) -> Option<&'s str> です。",
+            "そのため first を使っている間、t は可変借用されたままです。その借用が生きている間に 2 回目の呼び出しが別の &mut t を必要とするので、main は拒否されます。",
+            "実際にはスライスは 'a の間生きている元のテキストを指しています。-> Option<&'a str> と宣言すればそれを表現でき、2 つのトークンが共存できます。",
+            "本体はスライスを作る前に &'a str を self からコピーしている（let src = self.src）ので、結果は self の借用ではなく 'a に由来し、新しいシグネチャでコンパイルできます。",
+            "これは type Item = &'a str で Iterator を実装するのと同じ形です。Iterator::next は &mut self を取りますが、Item 型はその借用に縛られていません。"
+          ],
+          "pitfalls": [
+            "エラーを黙らせるためだけに 'static を付けたり、トークンを String に変換したりする。",
+            "ライフタイム注釈がデータの生存期間を変えると考える。注釈はコンパイラーが検査する関係を記述するだけです。"
+          ],
+          "followUps": [
+            "Tokenizer は Iterator を実装できますか。その場合 Item 型は何になりますか。",
+            "Tokenizer が &str を借用する代わりに String を所有すると、何が変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-send-sync-rc-across-threads",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "rust",
+        "code": "use std::rc::Rc;\nuse std::thread;\n\nfn main() {\n    let config = Rc::new(vec![\"a\".to_string(), \"b\".to_string()]);\n    let handles: Vec<_> = (0..2)\n        .map(|_| {\n            let config = Rc::clone(&config);\n            thread::spawn(move || println!(\"{}\", config.len()))\n        })\n        .collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why an Rc cannot cross a thread boundary in Rust, and what Send and Sync mean",
+          "prompt": "This program is rejected with \"Rc<Vec<String>> cannot be sent between threads safely\". Explain what Send and Sync mean, why Rc is not Send, how you would fix the code, and what changes if the threads also need to modify the shared data.",
+          "hints": [
+            "What does Rc::clone change inside the shared allocation?",
+            "What bounds does thread::spawn put on the closure it receives?"
+          ],
+          "goodAnswerOutline": [
+            "T: Send means a value of T can be moved to another thread. T: Sync means &T can be shared between threads; T is Sync exactly when &T is Send.",
+            "thread::spawn requires a Send + 'static closure. Rc updates its reference count without atomic instructions, so two threads cloning or dropping the same Rc would race on the count. Rc is neither Send nor Sync.",
+            "Use Arc, whose count uses atomic operations. Arc<T> is Send and Sync when T is Send and Sync.",
+            "To mutate shared data, wrap it in Arc<Mutex<T>> or Arc<RwLock<T>>. RefCell is Send when T is, but it is not Sync, so Arc<RefCell<T>> cannot be shared across threads.",
+            "Since Rust 1.63, std::thread::scope lets threads borrow local data directly when they all finish inside the scope, so no Arc is needed.",
+            "Send and Sync are auto traits derived from a type's fields. Implementing them by hand requires unsafe and a real argument that the type is thread safe."
+          ],
+          "pitfalls": [
+            "Replacing Rc with Arc and then trying to mutate through the Arc directly.",
+            "Writing unsafe impl Send to make the error go away."
+          ],
+          "followUps": [
+            "Why is std::sync::MutexGuard not Send?",
+            "When would you use a channel instead of shared state behind a mutex?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un Rc no puede cruzar entre hilos en Rust y qué significan Send y Sync",
+          "prompt": "Este programa se rechaza con \"Rc<Vec<String>> cannot be sent between threads safely\". Explica qué significan Send y Sync, por qué Rc no es Send, cómo corregirías el código y qué cambia si los hilos también necesitan modificar los datos compartidos.",
+          "hints": [
+            "¿Qué cambia Rc::clone dentro de la asignación compartida?",
+            "¿Qué restricciones impone thread::spawn al closure que recibe?"
+          ],
+          "goodAnswerOutline": [
+            "T: Send significa que un valor de T puede moverse a otro hilo. T: Sync significa que &T puede compartirse entre hilos; T es Sync exactamente cuando &T es Send.",
+            "thread::spawn exige un closure Send + 'static. Rc actualiza su contador de referencias sin instrucciones atómicas, así que dos hilos clonando o liberando el mismo Rc competirían por el contador. Rc no es ni Send ni Sync.",
+            "Usa Arc, cuyo contador emplea operaciones atómicas. Arc<T> es Send y Sync cuando T es Send y Sync.",
+            "Para modificar datos compartidos, envuélvelos en Arc<Mutex<T>> o Arc<RwLock<T>>. RefCell es Send si T lo es, pero no es Sync, así que Arc<RefCell<T>> no puede compartirse entre hilos.",
+            "Desde Rust 1.63, std::thread::scope permite que los hilos tomen prestados datos locales directamente si todos terminan dentro del scope, sin necesidad de Arc.",
+            "Send y Sync son auto traits que se deducen de los campos de un tipo. Implementarlos a mano requiere unsafe y un argumento real de que el tipo es seguro entre hilos."
+          ],
+          "pitfalls": [
+            "Cambiar Rc por Arc e intentar después modificar directamente a través del Arc.",
+            "Escribir unsafe impl Send para que desaparezca el error."
+          ],
+          "followUps": [
+            "¿Por qué std::sync::MutexGuard no es Send?",
+            "¿Cuándo usarías un canal en lugar de estado compartido protegido por un mutex?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un Rc ne peut pas passer d'un thread à l'autre en Rust, et ce que signifient Send et Sync",
+          "prompt": "Ce programme est rejeté avec \"Rc<Vec<String>> cannot be sent between threads safely\". Expliquez ce que signifient Send et Sync, pourquoi Rc n'est pas Send, comment vous corrigeriez le code et ce qui change si les threads doivent aussi modifier les données partagées.",
+          "hints": [
+            "Que modifie Rc::clone dans l'allocation partagée ?",
+            "Quelles contraintes thread::spawn impose-t-il à la closure qu'il reçoit ?"
+          ],
+          "goodAnswerOutline": [
+            "T: Send signifie qu'une valeur de T peut être déplacée vers un autre thread. T: Sync signifie que &T peut être partagé entre threads ; T est Sync exactement quand &T est Send.",
+            "thread::spawn exige une closure Send + 'static. Rc met à jour son compteur de références sans instructions atomiques : deux threads qui clonent ou libèrent le même Rc se disputeraient le compteur. Rc n'est ni Send ni Sync.",
+            "Utilisez Arc, dont le compteur repose sur des opérations atomiques. Arc<T> est Send et Sync quand T est Send et Sync.",
+            "Pour modifier des données partagées, enveloppez-les dans Arc<Mutex<T>> ou Arc<RwLock<T>>. RefCell est Send si T l'est, mais pas Sync : Arc<RefCell<T>> ne peut donc pas être partagé entre threads.",
+            "Depuis Rust 1.63, std::thread::scope permet aux threads d'emprunter directement des données locales s'ils se terminent tous dans le scope, sans Arc.",
+            "Send et Sync sont des auto traits déduits des champs d'un type. Les implémenter à la main exige unsafe et un vrai raisonnement prouvant que le type est sûr entre threads."
+          ],
+          "pitfalls": [
+            "Remplacer Rc par Arc puis essayer de modifier directement à travers l'Arc.",
+            "Écrire unsafe impl Send pour faire disparaître l'erreur."
+          ],
+          "followUps": [
+            "Pourquoi std::sync::MutexGuard n'est-il pas Send ?",
+            "Quand utiliseriez-vous un canal plutôt qu'un état partagé derrière un mutex ?"
+          ]
+        },
+        "de": {
+          "title": "Warum ein Rc in Rust keine Thread-Grenze überqueren darf und was Send und Sync bedeuten",
+          "prompt": "Dieses Programm wird mit \"Rc<Vec<String>> cannot be sent between threads safely\" abgelehnt. Erklären Sie, was Send und Sync bedeuten, warum Rc nicht Send ist, wie Sie den Code korrigieren würden und was sich ändert, wenn die Threads die geteilten Daten auch verändern müssen.",
+          "hints": [
+            "Was ändert Rc::clone in der geteilten Allokation?",
+            "Welche Schranken setzt thread::spawn für die übergebene Closure?"
+          ],
+          "goodAnswerOutline": [
+            "T: Send heißt, ein Wert vom Typ T darf in einen anderen Thread verschoben werden. T: Sync heißt, &T darf zwischen Threads geteilt werden; T ist genau dann Sync, wenn &T Send ist.",
+            "thread::spawn verlangt eine Closure, die Send + 'static ist. Rc aktualisiert seinen Referenzzähler ohne atomare Befehle, zwei Threads, die dasselbe Rc klonen oder freigeben, würden also um den Zähler konkurrieren. Rc ist weder Send noch Sync.",
+            "Arc verwenden, dessen Zähler atomare Operationen nutzt. Arc<T> ist Send und Sync, wenn T Send und Sync ist.",
+            "Um geteilte Daten zu verändern, sie in Arc<Mutex<T>> oder Arc<RwLock<T>> verpacken. RefCell ist Send, wenn T es ist, aber nicht Sync, daher lässt sich Arc<RefCell<T>> nicht zwischen Threads teilen.",
+            "Seit Rust 1.63 erlaubt std::thread::scope Threads, lokale Daten direkt auszuleihen, wenn alle innerhalb des Scopes enden. Dann ist kein Arc nötig.",
+            "Send und Sync sind Auto-Traits, die sich aus den Feldern eines Typs ergeben. Sie von Hand zu implementieren erfordert unsafe und eine echte Begründung, dass der Typ threadsicher ist."
+          ],
+          "pitfalls": [
+            "Rc durch Arc ersetzen und dann versuchen, direkt über den Arc zu verändern.",
+            "unsafe impl Send schreiben, damit der Fehler verschwindet."
+          ],
+          "followUps": [
+            "Warum ist std::sync::MutexGuard nicht Send?",
+            "Wann würden Sie einen Channel statt geteiltem Zustand hinter einem Mutex verwenden?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا لا يستطيع Rc عبور حدود الخيوط في Rust، وما معنى Send و Sync",
+          "prompt": "يُرفض هذا البرنامج برسالة \"Rc<Vec<String>> cannot be sent between threads safely\". اشرح معنى Send و Sync، ولماذا لا يكون Rc من نوع Send، وكيف ستصلح الشيفرة، وما الذي يتغير إذا احتاجت الخيوط أيضًا إلى تعديل البيانات المشتركة.",
+          "hints": [
+            "ما الذي يغيّره Rc::clone داخل الذاكرة المشتركة المحجوزة؟",
+            "ما القيود التي يفرضها thread::spawn على الـ closure التي يستلمها؟"
+          ],
+          "goodAnswerOutline": [
+            "T: Send تعني أن قيمة من النوع T يمكن نقلها إلى خيط آخر. و T: Sync تعني أن &T يمكن مشاركته بين الخيوط؛ ويكون T من نوع Sync تمامًا عندما يكون &T من نوع Send.",
+            "يتطلب thread::spawn أن تكون الـ closure من نوع Send + 'static. يحدّث Rc عدّاد المراجع دون تعليمات ذرية، فإذا نسخ خيطان الـ Rc نفسه أو حرّراه فسيتسابقان على العدّاد. لذلك Rc ليس Send ولا Sync.",
+            "استخدم Arc لأن عدّاده يعتمد على عمليات ذرية. يكون Arc<T> من نوع Send و Sync عندما يكون T كذلك.",
+            "لتعديل البيانات المشتركة غلّفها في Arc<Mutex<T>> أو Arc<RwLock<T>>. يكون RefCell من نوع Send إذا كان T كذلك، لكنه ليس Sync، لذا لا يمكن مشاركة Arc<RefCell<T>> بين الخيوط.",
+            "منذ Rust 1.63 يتيح std::thread::scope للخيوط استعارة البيانات المحلية مباشرة إذا انتهت كلها داخل النطاق، دون حاجة إلى Arc.",
+            "Send و Sync من نوع auto traits تُستنتج من حقول النوع. تطبيقهما يدويًا يتطلب unsafe وحجة حقيقية على أن النوع آمن بين الخيوط."
+          ],
+          "pitfalls": [
+            "استبدال Rc بـ Arc ثم محاولة التعديل مباشرة عبر الـ Arc.",
+            "كتابة unsafe impl Send لإخفاء الخطأ."
+          ],
+          "followUps": [
+            "لماذا لا يكون std::sync::MutexGuard من نوع Send؟",
+            "متى تستخدم قناة (channel) بدلًا من حالة مشتركة خلف mutex؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему Rc в Rust нельзя передать в другой поток и что означают Send и Sync",
+          "prompt": "Эта программа отклоняется с сообщением \"Rc<Vec<String>> cannot be sent between threads safely\". Объясните, что значат Send и Sync, почему Rc не Send, как исправить код и что изменится, если потокам нужно ещё и изменять общие данные.",
+          "hints": [
+            "Что Rc::clone меняет внутри общей выделенной памяти?",
+            "Какие ограничения thread::spawn накладывает на переданное замыкание?"
+          ],
+          "goodAnswerOutline": [
+            "T: Send означает, что значение T можно переместить в другой поток. T: Sync означает, что &T можно разделять между потоками; T является Sync ровно тогда, когда &T является Send.",
+            "thread::spawn требует замыкание Send + 'static. Rc обновляет счётчик ссылок без атомарных инструкций, поэтому два потока, клонирующие или освобождающие один Rc, устроят гонку на счётчике. Rc не Send и не Sync.",
+            "Используйте Arc: его счётчик работает на атомарных операциях. Arc<T> является Send и Sync, если T является Send и Sync.",
+            "Чтобы изменять общие данные, оберните их в Arc<Mutex<T>> или Arc<RwLock<T>>. RefCell является Send, если T Send, но не Sync, поэтому Arc<RefCell<T>> нельзя разделять между потоками.",
+            "Начиная с Rust 1.63, std::thread::scope позволяет потокам напрямую заимствовать локальные данные, если все они завершаются внутри scope, и Arc не нужен.",
+            "Send и Sync являются auto-трейтами, которые выводятся из полей типа. Реализация вручную требует unsafe и настоящего обоснования, что тип потокобезопасен."
+          ],
+          "pitfalls": [
+            "Заменить Rc на Arc и затем пытаться изменять данные напрямую через Arc.",
+            "Написать unsafe impl Send, чтобы ошибка исчезла."
+          ],
+          "followUps": [
+            "Почему std::sync::MutexGuard не реализует Send?",
+            "Когда вы бы выбрали канал вместо общего состояния за мьютексом?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 Rust 中的 Rc 不能跨线程传递，以及 Send 和 Sync 的含义",
+          "prompt": "这段程序被拒绝编译，报错 \"Rc<Vec<String>> cannot be sent between threads safely\"。请解释 Send 和 Sync 的含义、Rc 为什么不是 Send、你会如何修复代码，以及如果线程还需要修改共享数据会有什么变化。",
+          "hints": [
+            "Rc::clone 会修改共享内存块里的什么？",
+            "thread::spawn 对传入的闭包有哪些约束？"
+          ],
+          "goodAnswerOutline": [
+            "T: Send 表示 T 的值可以移动到另一个线程。T: Sync 表示 &T 可以在线程之间共享；当且仅当 &T 是 Send 时，T 才是 Sync。",
+            "thread::spawn 要求闭包满足 Send + 'static。Rc 更新引用计数时不使用原子指令，两个线程同时克隆或释放同一个 Rc 会在计数上产生竞争。所以 Rc 既不是 Send 也不是 Sync。",
+            "改用 Arc，它的计数使用原子操作。当 T 是 Send 且 Sync 时，Arc<T> 也是 Send 和 Sync。",
+            "要修改共享数据，就把它包在 Arc<Mutex<T>> 或 Arc<RwLock<T>> 中。T 是 Send 时 RefCell 也是 Send，但它不是 Sync，所以 Arc<RefCell<T>> 不能在线程间共享。",
+            "从 Rust 1.63 起，std::thread::scope 允许线程直接借用局部数据，只要它们都在作用域内结束，这时不需要 Arc。",
+            "Send 和 Sync 是根据类型的字段自动推导的 auto trait。手动实现需要 unsafe，并且要有确凿的理由证明该类型是线程安全的。"
+          ],
+          "pitfalls": [
+            "把 Rc 换成 Arc 后，试图直接通过 Arc 修改数据。",
+            "写 unsafe impl Send 来消除错误。"
+          ],
+          "followUps": [
+            "为什么 std::sync::MutexGuard 不是 Send？",
+            "什么时候你会用通道代替由互斥锁保护的共享状态？"
+          ]
+        },
+        "ja": {
+          "title": "Rust の Rc がスレッド境界を越えられない理由と Send・Sync の意味",
+          "prompt": "このプログラムは \"Rc<Vec<String>> cannot be sent between threads safely\" で拒否されます。Send と Sync の意味、Rc が Send でない理由、コードの直し方、そしてスレッドが共有データを変更する必要もある場合に何が変わるかを説明してください。",
+          "hints": [
+            "Rc::clone は共有された領域の中の何を変更しますか。",
+            "thread::spawn は受け取るクロージャーにどんな境界を課しますか。"
+          ],
+          "goodAnswerOutline": [
+            "T: Send は T の値を別スレッドへムーブできることを意味します。T: Sync は &T をスレッド間で共有できることを意味し、&T が Send のときに限り T は Sync です。",
+            "thread::spawn は Send + 'static なクロージャーを要求します。Rc は参照カウントをアトミック命令なしで更新するため、2 つのスレッドが同じ Rc を clone したり drop したりするとカウントで競合します。Rc は Send でも Sync でもありません。",
+            "カウントにアトミック操作を使う Arc に置き換えます。T が Send かつ Sync なら、Arc<T> も Send かつ Sync です。",
+            "共有データを変更するには Arc<Mutex<T>> か Arc<RwLock<T>> で包みます。RefCell は T が Send なら Send ですが Sync ではないため、Arc<RefCell<T>> はスレッド間で共有できません。",
+            "Rust 1.63 以降、std::thread::scope を使えば、すべてのスレッドがスコープ内で終わる限りローカルデータを直接借用でき、Arc は不要です。",
+            "Send と Sync は型のフィールドから自動的に導かれる auto trait です。手で実装するには unsafe と、その型がスレッドセーフだという確かな根拠が必要です。"
+          ],
+          "pitfalls": [
+            "Rc を Arc に置き換えた後、Arc 越しに直接変更しようとする。",
+            "エラーを消すために unsafe impl Send を書く。"
+          ],
+          "followUps": [
+            "std::sync::MutexGuard が Send でないのはなぜですか。",
+            "mutex で守る共有状態ではなくチャネルを使うのはどんなときですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

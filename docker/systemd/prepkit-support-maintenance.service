@@ -1,0 +1,12 @@
+[Unit]
+Description=Process PrepKit support email retries and ticket maintenance
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/lib/prepkit/support-current
+ExecStart=/usr/bin/docker compose -f docker/compose/docker-compose.prod.yml --env-file /var/www/prepkit.dev/.env --profile tools run --rm --no-deps support-maintenance
+TimeoutStartSec=240
+TimeoutStopSec=30

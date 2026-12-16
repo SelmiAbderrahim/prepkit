@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "batch": "topic-databases-2",
+  "questions": [
+    {
+      "slug": "db-normalize-or-snapshot-order-data",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Decide which product and customer data to copy into order records",
+          "prompt": "You are designing tables for an online shop. An order has line items, a customer and a shipping address. One teammate wants order_items to store only product_id and orders to store only customer_id and address_id, to keep the schema normalized. Another wants to copy the product name, unit price and full shipping address into each order. Which data should be copied and which should be referenced? Use this example to explain the trade-offs between normalization and denormalization.",
+          "hints": [
+            "What should happen to last year's order when a product's price changes next month?",
+            "Separate facts about the moment of purchase from facts about the current state of something."
+          ],
+          "goodAnswerOutline": [
+            "Normalization stores each fact once, which avoids update anomalies: change a customer's email in one place and every reader sees the new value. Writes stay simple and data stays consistent, at the cost of joins when reading.",
+            "An order is a historical record. The unit price, product name, tax and shipping address at purchase time describe that moment, so copying them into the order is correct modeling, not redundancy. Pointing at the live product row would change old invoices whenever a price changes.",
+            "Data that must stay current, such as the customer's login email or the product's stock level, should be referenced by key and not copied, because a copy would go stale.",
+            "Denormalizing only for read speed, for example keeping an order count on the customers table, is a separate choice. It saves a query but needs a way to keep the copy in sync, such as an update in the same transaction, and a way to rebuild it if it drifts.",
+            "Keep the foreign keys as well as the snapshot (product_id, customer_id), so reports can still join to the live records while invoices show what was true at purchase."
+          ],
+          "pitfalls": [
+            "Treating normalization as a rule to apply everywhere, and losing historical accuracy on invoices.",
+            "Copying data for speed with no plan to keep the copies consistent."
+          ],
+          "followUps": [
+            "A customer wants to change the shipping address on an order that has not shipped yet. How does your model handle that?"
+          ]
+        },
+        "es": {
+          "title": "Decide qué datos de producto y cliente copiar en los pedidos",
+          "prompt": "Estás diseñando las tablas de una tienda online. Un pedido tiene líneas, un cliente y una dirección de envío. Un compañero quiere que order_items guarde solo product_id y que orders guarde solo customer_id y address_id, para mantener el esquema normalizado. Otro quiere copiar en cada pedido el nombre del producto, el precio unitario y la dirección de envío completa. ¿Qué datos deben copiarse y cuáles referenciarse? Usa el ejemplo para explicar los compromisos entre normalizar y desnormalizar.",
+          "hints": [
+            "¿Qué debería pasarle al pedido del año pasado si el precio de un producto cambia el mes que viene?",
+            "Separa los hechos sobre el momento de la compra de los hechos sobre el estado actual de algo."
+          ],
+          "goodAnswerOutline": [
+            "Normalizar guarda cada dato una sola vez y evita anomalías de actualización: cambias el correo de un cliente en un sitio y todos ven el valor nuevo. Las escrituras son simples y los datos coherentes, a cambio de joins al leer.",
+            "Un pedido es un registro histórico. El precio unitario, el nombre del producto, los impuestos y la dirección en el momento de la compra describen ese momento, así que copiarlos en el pedido es modelar bien, no redundancia. Apuntar a la fila viva del producto cambiaría facturas antiguas cada vez que cambie un precio.",
+            "Lo que debe estar siempre al día, como el correo de acceso del cliente o el stock del producto, se referencia por clave y no se copia, porque la copia quedaría desactualizada.",
+            "Desnormalizar solo para leer más rápido, por ejemplo guardar el número de pedidos en la tabla de clientes, es otra decisión. Ahorra una consulta, pero exige mantener la copia sincronizada, por ejemplo actualizándola en la misma transacción, y poder reconstruirla si se desvía.",
+            "Conserva también las claves foráneas junto a la instantánea (product_id, customer_id), para que los informes puedan unirse a los registros vivos mientras la factura muestra lo que era cierto al comprar."
+          ],
+          "pitfalls": [
+            "Tratar la normalización como una regla universal y perder la exactitud histórica de las facturas.",
+            "Copiar datos por velocidad sin ningún plan para mantener las copias coherentes."
+          ],
+          "followUps": [
+            "Un cliente quiere cambiar la dirección de envío de un pedido que aún no ha salido. ¿Cómo lo resuelve tu modelo?"
+          ]
+        },
+        "fr": {
+          "title": "Décider quelles données produit et client copier dans les commandes",
+          "prompt": "Vous concevez les tables d’une boutique en ligne. Une commande a des lignes, un client et une adresse de livraison. Un collègue veut que order_items ne stocke que product_id et que orders ne stocke que customer_id et address_id, pour garder un schéma normalisé. Un autre veut copier dans chaque commande le nom du produit, le prix unitaire et l’adresse de livraison complète. Quelles données faut-il copier, et lesquelles référencer ? Servez-vous de cet exemple pour expliquer les compromis entre normalisation et dénormalisation.",
+          "hints": [
+            "Que doit devenir la commande de l’an dernier si le prix d’un produit change le mois prochain ?",
+            "Distinguez les faits qui décrivent le moment de l’achat de ceux qui décrivent l’état actuel de quelque chose."
+          ],
+          "goodAnswerOutline": [
+            "La normalisation stocke chaque fait une seule fois et évite les anomalies de mise à jour : on change l’e-mail d’un client à un seul endroit et tous les lecteurs voient la nouvelle valeur. Les écritures restent simples et les données cohérentes, au prix de jointures à la lecture.",
+            "Une commande est un document historique. Le prix unitaire, le nom du produit, les taxes et l’adresse au moment de l’achat décrivent ce moment : les copier dans la commande relève d’une bonne modélisation, pas de la redondance. Pointer vers la ligne produit vivante modifierait d’anciennes factures à chaque changement de prix.",
+            "Ce qui doit rester à jour, comme l’e-mail de connexion du client ou le stock du produit, se référence par clé et ne se copie pas, sinon la copie devient obsolète.",
+            "Dénormaliser uniquement pour accélérer la lecture, par exemple garder un nombre de commandes dans la table clients, est un autre choix. On économise une requête, mais il faut garder la copie synchronisée, par exemple dans la même transaction, et pouvoir la reconstruire si elle dérive.",
+            "Gardez aussi les clés étrangères à côté de l’instantané (product_id, customer_id), pour que les rapports puissent joindre les données vivantes pendant que la facture montre ce qui était vrai à l’achat."
+          ],
+          "pitfalls": [
+            "Appliquer la normalisation partout comme une règle et perdre l’exactitude historique des factures.",
+            "Copier des données pour la vitesse sans aucun plan pour garder les copies cohérentes."
+          ],
+          "followUps": [
+            "Un client veut changer l’adresse de livraison d’une commande pas encore expédiée. Comment votre modèle gère-t-il ce cas ?"
+          ]
+        },
+        "de": {
+          "title": "Entscheiden, welche Produkt- und Kundendaten in Bestellungen kopiert werden",
+          "prompt": "Sie entwerfen die Tabellen eines Onlineshops. Eine Bestellung hat Positionen, einen Kunden und eine Lieferadresse. Ein Kollege möchte, dass order_items nur product_id und orders nur customer_id und address_id speichert, damit das Schema normalisiert bleibt. Eine andere Kollegin will Produktname, Stückpreis und die vollständige Lieferadresse in jede Bestellung kopieren. Welche Daten sollten kopiert und welche referenziert werden? Erklären Sie an diesem Beispiel die Abwägungen zwischen Normalisierung und Denormalisierung.",
+          "hints": [
+            "Was soll mit der Bestellung vom letzten Jahr passieren, wenn sich ein Produktpreis nächsten Monat ändert?",
+            "Trennen Sie Fakten über den Kaufzeitpunkt von Fakten über den aktuellen Zustand."
+          ],
+          "goodAnswerOutline": [
+            "Normalisierung speichert jede Tatsache einmal und vermeidet Update-Anomalien: Die E-Mail eines Kunden wird an einer Stelle geändert, und alle Leser sehen den neuen Wert. Schreibvorgänge bleiben einfach und die Daten konsistent, dafür braucht das Lesen Joins.",
+            "Eine Bestellung ist ein historischer Beleg. Stückpreis, Produktname, Steuer und Lieferadresse zum Kaufzeitpunkt beschreiben diesen Moment; sie in die Bestellung zu kopieren ist korrekte Modellierung, keine Redundanz. Ein Verweis auf die aktuelle Produktzeile würde alte Rechnungen bei jeder Preisänderung verändern.",
+            "Was aktuell bleiben muss, etwa die Login-E-Mail des Kunden oder der Lagerbestand, wird per Schlüssel referenziert und nicht kopiert, weil eine Kopie veralten würde.",
+            "Denormalisierung nur für schnellere Lesezugriffe, etwa eine Bestellanzahl in der Kundentabelle, ist eine eigene Entscheidung. Sie spart eine Abfrage, braucht aber einen Weg, die Kopie synchron zu halten, etwa in derselben Transaktion, und einen Weg, sie bei Abweichungen neu aufzubauen.",
+            "Die Fremdschlüssel (product_id, customer_id) neben dem Snapshot behalten, damit Berichte die aktuellen Datensätze joinen können, während die Rechnung zeigt, was beim Kauf galt."
+          ],
+          "pitfalls": [
+            "Normalisierung als Regel für alles behandeln und dabei die historische Genauigkeit von Rechnungen verlieren.",
+            "Daten der Geschwindigkeit wegen kopieren, ohne Plan, wie die Kopien konsistent bleiben."
+          ],
+          "followUps": [
+            "Ein Kunde möchte die Lieferadresse einer noch nicht versandten Bestellung ändern. Wie geht Ihr Modell damit um?"
+          ]
+        },
+        "ar": {
+          "title": "حدّد بيانات المنتج والعميل التي تُنسخ إلى سجلات الطلبات",
+          "prompt": "تصمم جداول متجر إلكتروني. للطلب بنود وعميل وعنوان شحن. يريد زميل أن يخزن order_items معرّف المنتج product_id فقط، وأن يخزن orders المعرّفين customer_id وaddress_id فقط، ليبقى المخطط موحّدًا (normalized). ويريد زميل آخر نسخ اسم المنتج وسعر الوحدة وعنوان الشحن كاملًا في كل طلب. أي البيانات يجب نسخها وأيها يُشار إليها بمرجع؟ استخدم هذا المثال لشرح المفاضلة بين التطبيع (normalization) وكسر التطبيع (denormalization).",
+          "hints": [
+            "ماذا يجب أن يحدث لطلب العام الماضي إذا تغيّر سعر المنتج الشهر القادم؟",
+            "افصل بين الحقائق التي تصف لحظة الشراء والحقائق التي تصف الحالة الراهنة لشيء ما."
+          ],
+          "goodAnswerOutline": [
+            "التطبيع يخزن كل معلومة مرة واحدة ويمنع شذوذ التحديث: تغيّر بريد العميل في مكان واحد فيرى الجميع القيمة الجديدة. تبقى الكتابة بسيطة والبيانات متسقة، مقابل الحاجة إلى عمليات join عند القراءة.",
+            "الطلب سجل تاريخي. سعر الوحدة واسم المنتج والضريبة وعنوان الشحن وقت الشراء تصف تلك اللحظة، فنسخها في الطلب نمذجة صحيحة لا تكرار. أما الإشارة إلى صف المنتج الحالي فستغيّر الفواتير القديمة كلما تغيّر السعر.",
+            "البيانات التي يجب أن تبقى محدّثة، مثل بريد الدخول للعميل أو مخزون المنتج، يُشار إليها بالمفتاح ولا تُنسخ، لأن النسخة ستصبح قديمة.",
+            "كسر التطبيع لأجل سرعة القراءة فقط، مثل حفظ عدد الطلبات في جدول العملاء، قرار منفصل. يوفر استعلامًا لكنه يحتاج إلى طريقة لإبقاء النسخة متزامنة، كالتحديث في المعاملة نفسها، وطريقة لإعادة بنائها إذا انحرفت.",
+            "احتفظ بالمفاتيح الخارجية (product_id وcustomer_id) إلى جانب اللقطة، كي تربط التقارير بالسجلات الحالية بينما تعرض الفاتورة ما كان صحيحًا وقت الشراء."
+          ],
+          "pitfalls": [
+            "التعامل مع التطبيع قاعدةً تُطبق في كل مكان، فتضيع الدقة التاريخية للفواتير.",
+            "نسخ البيانات لأجل السرعة دون أي خطة لإبقاء النسخ متسقة."
+          ],
+          "followUps": [
+            "يريد عميل تغيير عنوان الشحن لطلب لم يُشحن بعد. كيف يتعامل نموذجك مع ذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Решите, какие данные о товаре и клиенте копировать в заказы",
+          "prompt": "Вы проектируете таблицы интернет-магазина. У заказа есть позиции, клиент и адрес доставки. Один коллега хочет хранить в order_items только product_id, а в orders только customer_id и address_id, чтобы схема оставалась нормализованной. Другой предлагает копировать в каждый заказ название товара, цену за единицу и полный адрес доставки. Какие данные копировать, а на какие ссылаться? На этом примере объясните компромиссы между нормализацией и денормализацией.",
+          "hints": [
+            "Что должно случиться с прошлогодним заказом, если цена товара изменится в следующем месяце?",
+            "Отделите факты о моменте покупки от фактов о текущем состоянии чего-либо."
+          ],
+          "goodAnswerOutline": [
+            "Нормализация хранит каждый факт один раз и избавляет от аномалий обновления: меняете почту клиента в одном месте, и все читатели видят новое значение. Запись проста, данные согласованы, но при чтении нужны соединения.",
+            "Заказ это историческая запись. Цена за единицу, название товара, налог и адрес на момент покупки описывают этот момент, поэтому их копирование в заказ правильное моделирование, а не избыточность. Ссылка на текущую строку товара меняла бы старые счета при каждом изменении цены.",
+            "То, что должно оставаться актуальным, например почта для входа или остаток товара на складе, нужно хранить по ссылке, а не копировать, иначе копия устареет.",
+            "Денормализация ради скорости чтения, например счётчик заказов в таблице клиентов, это отдельное решение. Она экономит запрос, но требует способа держать копию в синхронизации, скажем обновлением в той же транзакции, и способа пересобрать её при расхождении.",
+            "Сохраняйте и внешние ключи (product_id, customer_id) рядом со снимком, чтобы отчёты могли соединяться с актуальными записями, а счёт показывал то, что было верно в момент покупки."
+          ],
+          "pitfalls": [
+            "Применять нормализацию везде как правило и терять историческую точность счетов.",
+            "Копировать данные ради скорости без плана, как держать копии согласованными."
+          ],
+          "followUps": [
+            "Клиент хочет изменить адрес доставки заказа, который ещё не отправлен. Как это укладывается в вашу модель?"
+          ]
+        },
+        "zh": {
+          "title": "决定哪些商品和客户数据应复制到订单记录中",
+          "prompt": "你正在为一家网店设计数据表。一个订单包含若干明细、一个客户和一个收货地址。一位同事希望 order_items 只存 product_id，orders 只存 customer_id 和 address_id，以保持范式化。另一位同事想把商品名称、单价和完整收货地址复制到每个订单里。哪些数据应该复制，哪些应该引用？请用这个例子说明范式化与反范式化之间的取舍。",
+          "hints": [
+            "如果下个月商品调价，去年的订单应该怎样？",
+            "把描述“购买那一刻”的事实，和描述“某物当前状态”的事实分开。"
+          ],
+          "goodAnswerOutline": [
+            "范式化让每条事实只存一次，避免更新异常：客户邮箱只需在一个地方修改，所有读取方都能看到新值。写入简单、数据一致，代价是读取时需要 join。",
+            "订单是历史记录。下单时的单价、商品名称、税费和收货地址描述的是那一刻，把它们复制到订单中是正确的建模，而不是冗余。如果直接引用当前商品行，每次调价都会改动旧发票。",
+            "需要保持最新的数据，如客户的登录邮箱或商品库存，应通过键引用，而不是复制，否则副本会过时。",
+            "单纯为了读取速度而反范式化，例如在客户表里保存订单数量，是另一回事。它省掉一次查询，但需要有办法保持副本同步（比如在同一事务中更新），以及在数据偏差时重建它。",
+            "在快照之外也保留外键（product_id、customer_id），这样报表仍可关联到最新记录，而发票展示的是下单时的真实情况。"
+          ],
+          "pitfalls": [
+            "把范式化当成处处适用的规则，导致发票失去历史准确性。",
+            "为了速度复制数据，却没有任何保持副本一致的方案。"
+          ],
+          "followUps": [
+            "客户想修改一个尚未发货订单的收货地址。你的模型如何处理？"
+          ]
+        },
+        "ja": {
+          "title": "注文レコードにコピーすべき商品・顧客データを判断する",
+          "prompt": "オンラインショップのテーブルを設計しています。注文には明細、顧客、配送先住所があります。ある同僚は、正規化を保つために order_items には product_id だけ、orders には customer_id と address_id だけを持たせたいと考えています。別の同僚は、商品名、単価、配送先住所全体を各注文にコピーしたいと考えています。どのデータをコピーし、どのデータを参照にすべきでしょうか。この例を使って、正規化と非正規化のトレードオフを説明してください。",
+          "hints": [
+            "来月商品の価格が変わったら、去年の注文はどうなるべきでしょうか。",
+            "購入した時点についての事実と、何かの現在の状態についての事実を分けて考えましょう。"
+          ],
+          "goodAnswerOutline": [
+            "正規化は各事実を 1 か所にだけ保存し、更新時の不整合を防ぎます。顧客のメールアドレスを 1 か所で変えれば、すべての読み手に新しい値が見えます。書き込みは単純でデータは一貫しますが、読み取りには結合が必要です。",
+            "注文は履歴の記録です。購入時点の単価、商品名、税、配送先住所はその瞬間を表すものなので、注文にコピーするのは冗長ではなく正しいモデリングです。現在の商品行を参照すると、価格が変わるたびに過去の請求書まで変わってしまいます。",
+            "顧客のログイン用メールアドレスや商品の在庫数のように最新であるべきデータは、コピーせずキーで参照します。コピーすると古くなるからです。",
+            "読み取りを速くするためだけの非正規化、たとえば顧客テーブルに注文数を持たせることは別の判断です。クエリを 1 つ減らせますが、同じトランザクションで更新するなどしてコピーを同期させる方法と、ずれたときに作り直す方法が必要です。",
+            "スナップショットと一緒に外部キー（product_id、customer_id）も残しておけば、レポートは現在のレコードと結合でき、請求書には購入時点の内容を表示できます。"
+          ],
+          "pitfalls": [
+            "正規化をどこにでも当てはめるルールとして扱い、請求書の履歴としての正確さを失う。",
+            "コピーを一貫させる計画もないまま、速度のためにデータをコピーする。"
+          ],
+          "followUps": [
+            "まだ発送していない注文の配送先住所を顧客が変えたいと言っています。あなたのモデルではどう扱いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "db-replica-lag-read-your-writes",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Fix stale profile pages caused by read replica lag",
+          "prompt": "Your app sends writes to a PostgreSQL primary and most reads to two asynchronous read replicas. Users report that after saving their profile and being redirected to the profile page, they sometimes see the old values, and a refresh a second later shows the new ones. Explain why this happens and describe at least two ways to fix it, including what each one costs.",
+          "hints": [
+            "Where did the write go, and where did the next read go?",
+            "The user needs to see their own change right away. Other users can tolerate a short delay.",
+            "After a write, the primary knows its WAL position. Can a replica tell you how far it has replayed?"
+          ],
+          "goodAnswerOutline": [
+            "Asynchronous replicas replay the primary's WAL with a delay, usually milliseconds but sometimes seconds under load. The read after the redirect hit a replica that had not yet applied the update, which breaks read-your-writes consistency.",
+            "Simple fix: send a user's reads to the primary for a short window after they write, tracked with a timestamp in the session or a cookie. It is cheap to build, but it adds load to the primary and the window length is a guess.",
+            "Precise fix: after the write, store the primary's WAL position from pg_current_wal_lsn() in the session. Before reading from a replica, compare it with pg_last_wal_replay_lsn() on that replica; if the replica is behind, wait briefly, try another replica or read from the primary.",
+            "Other options: synchronous_commit = remote_apply makes commits wait until synchronous standbys have applied the change, which gives read-your-writes on those standbys at the cost of slower writes and blocked commits if a standby is down. Or return the saved data in the write response so the page does not need to read it again.",
+            "Also monitor replica lag, for example with pg_stat_replication on the primary, and take a replica out of the read pool when it falls too far behind."
+          ],
+          "pitfalls": [
+            "Blaming the browser cache without checking which database served the stale read.",
+            "Sending every read to the primary, which removes the reason for having replicas.",
+            "Turning on synchronous replication without planning for writes when a standby is unavailable."
+          ],
+          "followUps": [
+            "A user saves on their phone and then opens the profile on a laptop. Does your fix still work?"
+          ]
+        },
+        "es": {
+          "title": "Corrige perfiles desactualizados por el retraso de las réplicas de lectura",
+          "prompt": "Tu app envía las escrituras a un primario de PostgreSQL y la mayoría de lecturas a dos réplicas asíncronas. Los usuarios cuentan que, tras guardar su perfil y ser redirigidos a la página del perfil, a veces ven los valores antiguos, y al recargar un segundo después aparecen los nuevos. Explica por qué pasa y describe al menos dos formas de arreglarlo, con lo que cuesta cada una.",
+          "hints": [
+            "¿Adónde fue la escritura y adónde fue la lectura siguiente?",
+            "El usuario necesita ver su propio cambio enseguida. Los demás pueden tolerar un pequeño retraso.",
+            "Tras una escritura, el primario conoce su posición en el WAL. ¿Puede una réplica decirte hasta dónde ha reproducido?"
+          ],
+          "goodAnswerOutline": [
+            "Las réplicas asíncronas reproducen el WAL del primario con retraso, normalmente milisegundos, pero a veces segundos bajo carga. La lectura tras la redirección llegó a una réplica que aún no había aplicado el cambio, lo que rompe la consistencia de leer tus propias escrituras.",
+            "Solución sencilla: enviar las lecturas de un usuario al primario durante una ventana corta tras escribir, registrada con una marca de tiempo en la sesión o una cookie. Es barata de hacer, pero carga más el primario y la duración de la ventana es una suposición.",
+            "Solución precisa: tras escribir, guardar en la sesión la posición del WAL del primario con pg_current_wal_lsn(). Antes de leer de una réplica, compararla con pg_last_wal_replay_lsn() en esa réplica; si va por detrás, esperar un poco, probar otra réplica o leer del primario.",
+            "Otras opciones: synchronous_commit = remote_apply hace que las confirmaciones esperen a que las réplicas síncronas apliquen el cambio, lo que garantiza leer tus escrituras en ellas a cambio de escrituras más lentas y bloqueadas si una réplica cae. O devolver los datos guardados en la respuesta de escritura para no tener que releerlos.",
+            "Además, vigilar el retraso de las réplicas, por ejemplo con pg_stat_replication en el primario, y sacar del grupo de lectura una réplica que se quede demasiado atrás."
+          ],
+          "pitfalls": [
+            "Culpar a la caché del navegador sin comprobar qué base de datos sirvió la lectura antigua.",
+            "Mandar todas las lecturas al primario, lo que elimina la razón de tener réplicas.",
+            "Activar la replicación síncrona sin prever qué pasa con las escrituras cuando una réplica no está disponible."
+          ],
+          "followUps": [
+            "Un usuario guarda desde el móvil y luego abre el perfil en el portátil. ¿Sigue funcionando tu solución?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger des pages de profil obsolètes dues au retard des réplicas",
+          "prompt": "Votre application envoie les écritures à un primaire PostgreSQL et la plupart des lectures à deux réplicas asynchrones. Des utilisateurs signalent qu’après avoir enregistré leur profil et été redirigés vers la page du profil, ils voient parfois les anciennes valeurs, alors qu’un rafraîchissement une seconde plus tard montre les nouvelles. Expliquez pourquoi, et décrivez au moins deux façons de corriger le problème, avec le coût de chacune.",
+          "hints": [
+            "Où est partie l’écriture, et où est partie la lecture suivante ?",
+            "L’utilisateur doit voir sa propre modification tout de suite. Les autres peuvent tolérer un léger délai.",
+            "Après une écriture, le primaire connaît sa position dans le WAL. Un réplica peut-il dire jusqu’où il a rejoué ?"
+          ],
+          "goodAnswerOutline": [
+            "Les réplicas asynchrones rejouent le WAL du primaire avec un délai, souvent de quelques millisecondes mais parfois de quelques secondes sous charge. La lecture après la redirection a touché un réplica qui n’avait pas encore appliqué la mise à jour, ce qui casse la cohérence « lire ses propres écritures ».",
+            "Correction simple : envoyer les lectures d’un utilisateur au primaire pendant une courte fenêtre après une écriture, repérée par un horodatage en session ou en cookie. C’est peu coûteux à construire, mais cela charge le primaire et la durée de la fenêtre reste une estimation.",
+            "Correction précise : après l’écriture, garder en session la position WAL du primaire via pg_current_wal_lsn(). Avant de lire sur un réplica, la comparer à pg_last_wal_replay_lsn() sur ce réplica ; s’il est en retard, attendre un peu, essayer un autre réplica ou lire sur le primaire.",
+            "Autres options : synchronous_commit = remote_apply fait attendre chaque commit jusqu’à ce que les standbys synchrones aient appliqué le changement, ce qui garantit la lecture de ses écritures sur ceux-ci, au prix d’écritures plus lentes et bloquées si un standby tombe. Ou renvoyer les données enregistrées dans la réponse d’écriture pour éviter de les relire.",
+            "Surveillez aussi le retard des réplicas, par exemple avec pg_stat_replication sur le primaire, et retirez du pool de lecture un réplica trop en retard."
+          ],
+          "pitfalls": [
+            "Accuser le cache du navigateur sans vérifier quelle base a servi la lecture obsolète.",
+            "Envoyer toutes les lectures au primaire, ce qui supprime la raison d’avoir des réplicas.",
+            "Activer la réplication synchrone sans prévoir ce que deviennent les écritures quand un standby est indisponible."
+          ],
+          "followUps": [
+            "Un utilisateur enregistre depuis son téléphone puis ouvre son profil sur un portable. Votre correction fonctionne-t-elle encore ?"
+          ]
+        },
+        "de": {
+          "title": "Veraltete Profilseiten durch Replikationsverzögerung beheben",
+          "prompt": "Ihre App schickt Schreibzugriffe an einen PostgreSQL-Primary und die meisten Lesezugriffe an zwei asynchrone Read Replicas. Nutzer melden, dass sie nach dem Speichern ihres Profils und der Weiterleitung zur Profilseite manchmal die alten Werte sehen; ein Neuladen eine Sekunde später zeigt die neuen. Erklären Sie, warum das passiert, und beschreiben Sie mindestens zwei Lösungen samt ihren Kosten.",
+          "hints": [
+            "Wohin ging der Schreibzugriff, und wohin ging der nächste Lesezugriff?",
+            "Der Nutzer muss seine eigene Änderung sofort sehen. Andere Nutzer verkraften eine kurze Verzögerung.",
+            "Nach einem Schreibvorgang kennt der Primary seine WAL-Position. Kann eine Replica sagen, wie weit sie abgespielt hat?"
+          ],
+          "goodAnswerOutline": [
+            "Asynchrone Replicas spielen das WAL des Primary mit Verzögerung ab, meist Millisekunden, unter Last aber auch Sekunden. Der Lesezugriff nach der Weiterleitung landete auf einer Replica, die das Update noch nicht angewendet hatte. Damit ist Read-your-writes-Konsistenz verletzt.",
+            "Einfache Lösung: Lesezugriffe eines Nutzers für ein kurzes Zeitfenster nach dem Schreiben an den Primary schicken, festgehalten per Zeitstempel in Session oder Cookie. Das ist schnell gebaut, belastet aber den Primary, und die Fensterlänge ist geschätzt.",
+            "Genaue Lösung: Nach dem Schreiben die WAL-Position des Primary aus pg_current_wal_lsn() in der Session speichern. Vor dem Lesen von einer Replica mit pg_last_wal_replay_lsn() dort vergleichen; hängt sie hinterher, kurz warten, eine andere Replica versuchen oder vom Primary lesen.",
+            "Weitere Optionen: synchronous_commit = remote_apply lässt Commits warten, bis synchrone Standbys die Änderung angewendet haben. Das sichert Read-your-writes auf diesen Standbys, kostet aber Schreiblatenz und blockiert Commits, wenn ein Standby ausfällt. Oder die gespeicherten Daten in der Schreibantwort zurückgeben, damit die Seite sie nicht erneut lesen muss.",
+            "Außerdem die Replikationsverzögerung überwachen, etwa mit pg_stat_replication auf dem Primary, und eine zu weit zurückliegende Replica aus dem Lese-Pool nehmen."
+          ],
+          "pitfalls": [
+            "Den Browser-Cache beschuldigen, ohne zu prüfen, welche Datenbank den veralteten Lesezugriff bedient hat.",
+            "Alle Lesezugriffe an den Primary schicken und damit den Sinn der Replicas aufheben.",
+            "Synchrone Replikation einschalten, ohne zu planen, was mit Schreibzugriffen passiert, wenn ein Standby nicht verfügbar ist."
+          ],
+          "followUps": [
+            "Ein Nutzer speichert am Handy und öffnet das Profil dann am Laptop. Funktioniert Ihre Lösung noch?"
+          ]
+        },
+        "ar": {
+          "title": "أصلح صفحات الملف الشخصي القديمة الناتجة عن تأخر نسخ القراءة",
+          "prompt": "يرسل تطبيقك عمليات الكتابة إلى خادم PostgreSQL أساسي، ومعظم عمليات القراءة إلى نسختي قراءة غير متزامنتين. يشتكي المستخدمون من أنهم بعد حفظ ملفهم الشخصي وإعادة توجيههم إلى صفحته يرون أحيانًا القيم القديمة، ثم تظهر الجديدة عند التحديث بعد ثانية. اشرح سبب ذلك، وصف طريقتين على الأقل لإصلاحه مع كلفة كل منهما.",
+          "hints": [
+            "إلى أين ذهبت الكتابة، وإلى أين ذهبت القراءة التالية؟",
+            "يحتاج المستخدم إلى رؤية تغييره فورًا، أما الآخرون فيتحملون تأخيرًا قصيرًا.",
+            "بعد الكتابة يعرف الخادم الأساسي موقعه في WAL. هل تستطيع النسخة أن تخبرك إلى أين وصلت في إعادة التشغيل؟"
+          ],
+          "goodAnswerOutline": [
+            "تعيد النسخ غير المتزامنة تشغيل WAL الخاص بالخادم الأساسي بتأخير، عادة ملي ثوانٍ وأحيانًا ثوانٍ تحت الضغط. القراءة بعد إعادة التوجيه وصلت إلى نسخة لم تطبق التحديث بعد، وهذا يكسر اتساق «قراءة ما كتبتَه».",
+            "حل بسيط: توجيه قراءات المستخدم إلى الخادم الأساسي لفترة قصيرة بعد الكتابة، تُتتبع بطابع زمني في الجلسة أو ملف تعريف الارتباط. بناؤه رخيص، لكنه يزيد حمل الخادم الأساسي، وطول الفترة تخمين.",
+            "حل دقيق: بعد الكتابة يُحفظ موقع WAL للخادم الأساسي من pg_current_wal_lsn() في الجلسة. وقبل القراءة من نسخة يُقارَن بقيمة pg_last_wal_replay_lsn() عليها، فإن كانت متأخرة ننتظر قليلًا أو نجرب نسخة أخرى أو نقرأ من الخادم الأساسي.",
+            "خيارات أخرى: synchronous_commit = remote_apply يجعل الاعتماد ينتظر حتى تطبق النسخ المتزامنة التغيير، فتُضمن قراءة ما كتبتَه عليها مقابل كتابة أبطأ وتوقف الاعتماد إذا تعطلت نسخة. أو إعادة البيانات المحفوظة في استجابة الكتابة كي لا تحتاج الصفحة إلى قراءتها مجددًا.",
+            "وراقب أيضًا تأخر النسخ، مثلًا عبر pg_stat_replication على الخادم الأساسي، وأخرج النسخة من مجموعة القراءة إذا تأخرت كثيرًا."
+          ],
+          "pitfalls": [
+            "إلقاء اللوم على ذاكرة المتصفح دون التحقق من قاعدة البيانات التي خدمت القراءة القديمة.",
+            "إرسال كل القراءات إلى الخادم الأساسي، فيضيع سبب وجود النسخ.",
+            "تفعيل النسخ المتزامن دون التخطيط لما يحدث للكتابات عندما تكون نسخة احتياطية غير متاحة."
+          ],
+          "followUps": [
+            "حفظ مستخدم من هاتفه ثم فتح ملفه على الحاسوب المحمول. هل يظل حلك يعمل؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправьте устаревший профиль из-за отставания реплик чтения",
+          "prompt": "Ваше приложение отправляет записи на основной сервер PostgreSQL, а большинство чтений на две асинхронные реплики. Пользователи жалуются: после сохранения профиля и перенаправления на его страницу они иногда видят старые значения, а обновление страницы через секунду показывает новые. Объясните, почему так происходит, и опишите минимум два способа исправить это вместе с их ценой.",
+          "hints": [
+            "Куда ушла запись и куда ушло следующее чтение?",
+            "Пользователю нужно сразу увидеть своё изменение. Остальные переживут небольшую задержку.",
+            "После записи основной сервер знает свою позицию в WAL. Может ли реплика сказать, до какого места она дошла?"
+          ],
+          "goodAnswerOutline": [
+            "Асинхронные реплики проигрывают WAL основного сервера с задержкой, обычно в миллисекунды, но под нагрузкой и в секунды. Чтение после перенаправления попало на реплику, которая ещё не применила обновление, и нарушилась согласованность «читаю свои записи».",
+            "Простое решение: в течение короткого окна после записи отправлять чтения пользователя на основной сервер, отмечая время в сессии или cookie. Это дёшево сделать, но нагружает основной сервер, а длина окна подбирается наугад.",
+            "Точное решение: после записи сохранить в сессии позицию WAL основного сервера из pg_current_wal_lsn(). Перед чтением с реплики сравнить её с pg_last_wal_replay_lsn() на этой реплике; если реплика отстаёт, немного подождать, попробовать другую или читать с основного.",
+            "Другие варианты: synchronous_commit = remote_apply заставляет коммит ждать, пока синхронные standby применят изменение. Это даёт чтение своих записей на них ценой более медленной записи и блокировки коммитов при падении standby. Либо возвращать сохранённые данные в ответе на запись, чтобы странице не пришлось читать их заново.",
+            "Кроме того, следить за отставанием реплик, например через pg_stat_replication на основном сервере, и выводить сильно отставшую реплику из пула чтения."
+          ],
+          "pitfalls": [
+            "Винить кэш браузера, не проверив, какая база отдала устаревшие данные.",
+            "Отправлять все чтения на основной сервер и тем самым лишать смысла реплики.",
+            "Включить синхронную репликацию, не продумав, что будет с записью при недоступном standby."
+          ],
+          "followUps": [
+            "Пользователь сохранил профиль с телефона, а потом открыл его на ноутбуке. Ваше решение всё ещё работает?"
+          ]
+        },
+        "zh": {
+          "title": "修复读副本延迟导致的个人资料页显示旧数据",
+          "prompt": "你的应用把写操作发往 PostgreSQL 主库，大部分读操作发往两个异步只读副本。用户反馈，保存个人资料并被重定向到资料页后，有时看到的还是旧值，一秒后刷新才显示新值。请解释原因，并至少给出两种修复方法，说明各自的代价。",
+          "hints": [
+            "写操作去了哪里，紧接着的读操作又去了哪里？",
+            "用户需要立刻看到自己的修改，其他用户可以容忍短暂延迟。",
+            "写入后主库知道自己的 WAL 位置。副本能告诉你它已经回放到哪里了吗？"
+          ],
+          "goodAnswerOutline": [
+            "异步副本回放主库 WAL 时有延迟，通常是毫秒级，高负载下可能达到秒级。重定向后的读请求落到了一个还没应用这次更新的副本上，破坏了“读己之写”一致性。",
+            "简单方案：用户写入后的一小段时间内，把该用户的读请求发往主库，用会话或 cookie 中的时间戳来跟踪。实现成本低，但会增加主库负载，时间窗口的长短也只能靠估计。",
+            "精确方案：写入后把主库的 WAL 位置（pg_current_wal_lsn()）存入会话。从副本读取前，与该副本上的 pg_last_wal_replay_lsn() 比较；如果副本落后，就稍等片刻、换一个副本，或改读主库。",
+            "其他选择：设置 synchronous_commit = remote_apply，提交会等到同步备库应用变更后才返回，从而在这些备库上保证读己之写，代价是写入变慢，且备库宕机时提交会被阻塞。也可以在写接口的响应中直接返回保存后的数据，页面无需再读一次。",
+            "此外还要监控副本延迟，例如在主库上查看 pg_stat_replication，并把落后太多的副本移出读池。"
+          ],
+          "pitfalls": [
+            "怪罪浏览器缓存，却没检查是哪个数据库返回了旧数据。",
+            "把所有读请求都发往主库，副本也就失去了意义。",
+            "开启同步复制，却没考虑备库不可用时写入会怎样。"
+          ],
+          "followUps": [
+            "用户在手机上保存后，又在笔记本上打开资料页。你的方案还有效吗？"
+          ]
+        },
+        "ja": {
+          "title": "リードレプリカの遅延で古いプロフィールが表示される問題を直す",
+          "prompt": "あなたのアプリは書き込みを PostgreSQL のプライマリに、読み取りの大半を 2 台の非同期リードレプリカに送っています。ユーザーから、プロフィールを保存してプロフィールページにリダイレクトされると、ときどき古い値が表示され、1 秒後に再読み込みすると新しい値になるという報告がありました。なぜ起きるのかを説明し、それぞれのコストも含めて少なくとも 2 つの修正方法を述べてください。",
+          "hints": [
+            "書き込みはどこへ行き、次の読み取りはどこへ行きましたか。",
+            "ユーザーは自分の変更をすぐ見る必要があります。他のユーザーは少しの遅れなら許容できます。",
+            "書き込み後、プライマリは自分の WAL の位置を知っています。レプリカはどこまで再生したかを教えてくれるでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "非同期レプリカはプライマリの WAL を遅れて再生します。通常はミリ秒単位ですが、高負荷時には秒単位になることもあります。リダイレクト後の読み取りがまだ更新を適用していないレプリカに当たり、read-your-writes の一貫性が崩れました。",
+            "簡単な修正：書き込み後の短い時間だけ、そのユーザーの読み取りをプライマリに送ります。セッションか cookie のタイムスタンプで管理します。作るのは簡単ですが、プライマリの負荷が増え、時間の長さは推測に頼ります。",
+            "正確な修正：書き込み後に pg_current_wal_lsn() でプライマリの WAL 位置をセッションに保存します。レプリカから読む前にそのレプリカの pg_last_wal_replay_lsn() と比べ、遅れていれば少し待つか、別のレプリカを試すか、プライマリから読みます。",
+            "その他の選択肢：synchronous_commit = remote_apply にすると、同期スタンバイが変更を適用するまでコミットが待つので、そのスタンバイでは read-your-writes が保証されます。ただし書き込みは遅くなり、スタンバイが落ちるとコミットが止まります。あるいは書き込みのレスポンスで保存後のデータを返し、ページで読み直さないようにします。",
+            "あわせて、プライマリの pg_stat_replication などでレプリカの遅延を監視し、遅れすぎたレプリカは読み取りプールから外します。"
+          ],
+          "pitfalls": [
+            "どのデータベースが古いデータを返したかを確認せずに、ブラウザのキャッシュのせいにする。",
+            "すべての読み取りをプライマリに送り、レプリカを持つ意味をなくす。",
+            "スタンバイが使えないときの書き込みを考えずに同期レプリケーションを有効にする。"
+          ],
+          "followUps": [
+            "ユーザーがスマートフォンで保存し、その後ノートパソコンでプロフィールを開きました。あなたの修正はまだ有効ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

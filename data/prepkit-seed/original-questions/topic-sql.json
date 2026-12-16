@@ -1,0 +1,1794 @@
+{
+  "version": 1,
+  "batch": "topic-sql",
+  "questions": [
+    {
+      "slug": "sql-multi-tenant-saas-data-model",
+      "kind": "system_design",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "full-stack-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Data model for a multi-tenant project tracking SaaS",
+          "prompt": "You're designing the database for a project tracking product sold to companies. Each customer company (a tenant) has users, projects, tasks and comments. Most tenants have fewer than 50 users, but a few enterprise tenants have thousands and want their data isolated. Tenants occasionally ask for a full export or permanent deletion of their data. Design the data model and the tenancy approach. Cover how tenant data is separated, what the keys and indexes look like, how you stop one tenant from reading another tenant's rows, and how the design copes with one very large tenant.",
+          "hints": [
+            "There are three common layouts: shared tables with a tenant column, a schema per tenant, and a database per tenant. What does each cost in operations and migrations?",
+            "Think about the bug where a query forgets its tenant filter. What can the database do to catch it?",
+            "Look at the shape of your most frequent queries. Which column should come first in composite indexes?"
+          ],
+          "goodAnswerOutline": [
+            "Compares tenancy models. Shared tables with tenant_id are cheapest to run and migrate. A schema or database per tenant gives stronger isolation and easier per-tenant restore but multiplies migrations and connections. A common answer is shared by default, with the option to move large tenants to a dedicated database.",
+            "Every tenant-owned table carries tenant_id NOT NULL. Unique constraints include it, such as (tenant_id, project_id), and foreign keys reference the tenant-qualified key, so a task cannot point at another tenant's project.",
+            "Indexes lead with tenant_id because almost every query filters by tenant, for example (tenant_id, project_id, status) for task lists.",
+            "Defense in depth against leaks: the data access layer always applies the tenant filter, the database adds row-level security where available (for example PostgreSQL policies that read the tenant from a session setting), and tests deliberately try cross-tenant reads.",
+            "Large tenants: watch for noisy neighbors and skewed statistics, consider partitioning by tenant_id or moving the tenant to its own database, and route requests through a tenant directory that records where each tenant lives.",
+            "Export and deletion are straightforward when every row has tenant_id. Deletion must also cover backups, search indexes and file storage, with a documented retention window."
+          ],
+          "pitfalls": [
+            "Treating hard-to-guess IDs as the only safeguard and assuming nobody can reach another tenant's rows.",
+            "Choosing a database per tenant for thousands of small tenants without counting the cost of migrations and connection pools.",
+            "Leaving tenant_id off child tables such as comments and relying on joins to reach the tenant, which makes filtering and deletion error-prone."
+          ],
+          "followUps": [
+            "How would you move one enterprise tenant from the shared database to its own with minimal downtime?",
+            "How do you run a schema migration safely when tenants live in different databases?",
+            "Where would cross-tenant reporting for your own analytics team run?"
+          ]
+        },
+        "es": {
+          "title": "Modelo de datos para un SaaS multiinquilino de seguimiento de proyectos",
+          "prompt": "Estás diseñando la base de datos de un producto de seguimiento de proyectos que se vende a empresas. Cada empresa cliente (un inquilino o tenant) tiene usuarios, proyectos, tareas y comentarios. La mayoría tiene menos de 50 usuarios, pero algunos inquilinos corporativos tienen miles y quieren sus datos aislados. De vez en cuando un inquilino pide una exportación completa o el borrado definitivo de sus datos. Diseña el modelo de datos y el enfoque multiinquilino. Explica cómo se separan los datos de cada inquilino, cómo son las claves y los índices, cómo impides que un inquilino lea filas de otro y cómo se adapta el diseño a un inquilino muy grande.",
+          "hints": [
+            "Hay tres esquemas habituales: tablas compartidas con una columna de inquilino, un esquema por inquilino y una base de datos por inquilino. ¿Qué cuesta cada uno en operación y migraciones?",
+            "Piensa en el fallo en el que una consulta olvida el filtro de inquilino. ¿Qué puede hacer la base de datos para detectarlo?",
+            "Fíjate en la forma de tus consultas más frecuentes. ¿Qué columna debería ir primero en los índices compuestos?"
+          ],
+          "goodAnswerOutline": [
+            "Compara los modelos. Las tablas compartidas con tenant_id son las más baratas de operar y migrar. Un esquema o una base de datos por inquilino da más aislamiento y facilita restaurar un inquilino, pero multiplica migraciones y conexiones. Una respuesta habitual es compartir por defecto y poder mover los inquilinos grandes a una base dedicada.",
+            "Toda tabla con datos de un inquilino lleva tenant_id NOT NULL. Las restricciones únicas lo incluyen, como (tenant_id, project_id), y las claves foráneas apuntan a la clave calificada por inquilino, de modo que una tarea no puede apuntar al proyecto de otro inquilino.",
+            "Los índices empiezan por tenant_id porque casi todas las consultas filtran por inquilino, por ejemplo (tenant_id, project_id, status) para listar tareas.",
+            "Defensa en profundidad contra fugas: la capa de acceso a datos aplica siempre el filtro de inquilino, la base de datos añade seguridad a nivel de fila cuando existe (por ejemplo políticas de PostgreSQL que leen el inquilino de un ajuste de sesión) y hay pruebas que intentan a propósito lecturas cruzadas.",
+            "Inquilinos grandes: vigila el efecto vecino ruidoso y las estadísticas sesgadas, plantea particionar por tenant_id o mover el inquilino a su propia base, y enruta las peticiones mediante un directorio que registra dónde vive cada inquilino.",
+            "Exportar y borrar es sencillo cuando cada fila tiene tenant_id. El borrado también debe cubrir copias de seguridad, índices de búsqueda y almacenamiento de archivos, con un plazo de retención documentado."
+          ],
+          "pitfalls": [
+            "Confiar solo en identificadores difíciles de adivinar y dar por hecho que nadie llegará a las filas de otro inquilino.",
+            "Elegir una base de datos por inquilino para miles de inquilinos pequeños sin contar el coste de migraciones y pools de conexiones.",
+            "Omitir tenant_id en tablas hijas como los comentarios y depender de joins para llegar al inquilino, lo que hace propensos a errores el filtrado y el borrado."
+          ],
+          "followUps": [
+            "¿Cómo trasladarías un inquilino corporativo de la base compartida a la suya propia con el mínimo tiempo de inactividad?",
+            "¿Cómo ejecutas una migración de esquema con seguridad cuando los inquilinos viven en bases de datos distintas?",
+            "¿Dónde se ejecutarían los informes entre inquilinos para tu propio equipo de analítica?"
+          ]
+        },
+        "fr": {
+          "title": "Modèle de données d’un SaaS multilocataire de suivi de projets",
+          "prompt": "Vous concevez la base de données d’un outil de suivi de projets vendu à des entreprises. Chaque entreprise cliente (un locataire, ou tenant) a des utilisateurs, des projets, des tâches et des commentaires. La plupart des locataires ont moins de 50 utilisateurs, mais quelques grands comptes en ont des milliers et veulent que leurs données soient isolées. Les locataires demandent parfois un export complet ou la suppression définitive de leurs données. Concevez le modèle de données et l’approche multilocataire. Expliquez comment les données sont séparées, à quoi ressemblent les clés et les index, comment vous empêchez un locataire de lire les lignes d’un autre, et comment la conception tient face à un très gros locataire.",
+          "hints": [
+            "Il existe trois organisations courantes : des tables partagées avec une colonne de locataire, un schéma par locataire, une base par locataire. Que coûte chacune en exploitation et en migrations ?",
+            "Pensez au bug où une requête oublie son filtre de locataire. Que peut faire la base de données pour l’attraper ?",
+            "Regardez la forme de vos requêtes les plus fréquentes. Quelle colonne doit venir en premier dans les index composites ?"
+          ],
+          "goodAnswerOutline": [
+            "Compare les modèles. Des tables partagées avec tenant_id sont les moins chères à exploiter et à migrer. Un schéma ou une base par locataire isole mieux et facilite la restauration d’un locataire, mais multiplie migrations et connexions. Une réponse fréquente : partagé par défaut, avec la possibilité de déplacer les gros locataires vers une base dédiée.",
+            "Chaque table appartenant à un locataire porte tenant_id NOT NULL. Les contraintes d’unicité l’incluent, comme (tenant_id, project_id), et les clés étrangères référencent la clé qualifiée par le locataire, pour qu’une tâche ne puisse pas pointer vers le projet d’un autre locataire.",
+            "Les index commencent par tenant_id, car presque toutes les requêtes filtrent par locataire, par exemple (tenant_id, project_id, status) pour les listes de tâches.",
+            "Défense en profondeur contre les fuites : la couche d’accès aux données applique toujours le filtre de locataire, la base ajoute la sécurité au niveau des lignes quand elle existe (par exemple des politiques PostgreSQL qui lisent le locataire dans un paramètre de session), et des tests tentent volontairement des lectures croisées.",
+            "Gros locataires : surveillez l’effet du voisin bruyant et les statistiques déséquilibrées, envisagez un partitionnement par tenant_id ou le passage du locataire sur sa propre base, et routez les requêtes via un annuaire qui indique où vit chaque locataire.",
+            "L’export et la suppression sont simples quand chaque ligne porte tenant_id. La suppression doit aussi couvrir les sauvegardes, les index de recherche et le stockage de fichiers, avec une durée de conservation documentée."
+          ],
+          "pitfalls": [
+            "Compter uniquement sur des identifiants difficiles à deviner en supposant que personne n’atteindra les lignes d’un autre locataire.",
+            "Choisir une base par locataire pour des milliers de petits locataires sans chiffrer le coût des migrations et des pools de connexions.",
+            "Omettre tenant_id dans les tables enfants comme les commentaires et passer par des jointures pour retrouver le locataire, ce qui rend filtrage et suppression fragiles."
+          ],
+          "followUps": [
+            "Comment déplaceriez-vous un grand compte de la base partagée vers sa propre base avec un temps d’arrêt minimal ?",
+            "Comment exécutez-vous une migration de schéma en toute sécurité quand les locataires vivent dans des bases différentes ?",
+            "Où tourneraient les rapports multi-locataires de votre propre équipe d’analyse ?"
+          ]
+        },
+        "de": {
+          "title": "Datenmodell für ein mandantenfähiges SaaS zur Projektverfolgung",
+          "prompt": "Sie entwerfen die Datenbank für ein Projektverfolgungsprodukt, das an Unternehmen verkauft wird. Jedes Kundenunternehmen (ein Mandant) hat Benutzer, Projekte, Aufgaben und Kommentare. Die meisten Mandanten haben weniger als 50 Benutzer, einige Großkunden aber Tausende, und diese wollen ihre Daten isoliert wissen. Gelegentlich verlangen Mandanten einen vollständigen Export oder die endgültige Löschung ihrer Daten. Entwerfen Sie Datenmodell und Mandantenansatz. Erklären Sie, wie Mandantendaten getrennt werden, wie Schlüssel und Indizes aussehen, wie Sie verhindern, dass ein Mandant Zeilen eines anderen liest, und wie der Entwurf mit einem sehr großen Mandanten umgeht.",
+          "hints": [
+            "Es gibt drei übliche Aufteilungen: gemeinsame Tabellen mit Mandantenspalte, ein Schema pro Mandant und eine Datenbank pro Mandant. Was kostet jede davon im Betrieb und bei Migrationen?",
+            "Denken Sie an den Fehler, bei dem eine Abfrage den Mandantenfilter vergisst. Was kann die Datenbank tun, um das abzufangen?",
+            "Betrachten Sie Ihre häufigsten Abfragen. Welche Spalte sollte in zusammengesetzten Indizes vorne stehen?"
+          ],
+          "goodAnswerOutline": [
+            "Vergleicht die Modelle. Gemeinsame Tabellen mit tenant_id sind im Betrieb und bei Migrationen am günstigsten. Ein Schema oder eine Datenbank pro Mandant isoliert stärker und erleichtert das Wiederherstellen einzelner Mandanten, vervielfacht aber Migrationen und Verbindungen. Üblich ist: standardmäßig gemeinsam, mit der Option, große Mandanten in eine eigene Datenbank zu verschieben.",
+            "Jede mandanteneigene Tabelle hat tenant_id NOT NULL. Eindeutigkeitsbedingungen enthalten die Spalte, etwa (tenant_id, project_id), und Fremdschlüssel verweisen auf den mandantenqualifizierten Schlüssel, sodass eine Aufgabe nicht auf das Projekt eines anderen Mandanten zeigen kann.",
+            "Indizes beginnen mit tenant_id, weil fast jede Abfrage nach Mandant filtert, zum Beispiel (tenant_id, project_id, status) für Aufgabenlisten.",
+            "Mehrere Schutzschichten gegen Datenlecks: Die Datenzugriffsschicht setzt immer den Mandantenfilter, die Datenbank ergänzt Row-Level Security, wo verfügbar (etwa PostgreSQL-Policies, die den Mandanten aus einer Sitzungseinstellung lesen), und Tests versuchen gezielt mandantenübergreifende Lesezugriffe.",
+            "Große Mandanten: auf laute Nachbarn und verzerrte Statistiken achten, Partitionierung nach tenant_id oder einen Umzug in eine eigene Datenbank erwägen und Anfragen über ein Mandantenverzeichnis leiten, das festhält, wo jeder Mandant liegt.",
+            "Export und Löschung sind einfach, wenn jede Zeile tenant_id trägt. Die Löschung muss auch Backups, Suchindizes und Dateispeicher abdecken, mit einer dokumentierten Aufbewahrungsfrist."
+          ],
+          "pitfalls": [
+            "Schwer zu erratende IDs als einzigen Schutz betrachten und annehmen, niemand komme an die Zeilen eines anderen Mandanten.",
+            "Für Tausende kleine Mandanten je eine Datenbank wählen, ohne die Kosten für Migrationen und Connection-Pools zu bedenken.",
+            "tenant_id in Kindtabellen wie Kommentaren weglassen und den Mandanten nur über Joins erreichen, was Filter und Löschung fehleranfällig macht."
+          ],
+          "followUps": [
+            "Wie würden Sie einen Großkunden mit minimaler Ausfallzeit aus der gemeinsamen Datenbank in eine eigene verschieben?",
+            "Wie führen Sie eine Schemamigration sicher aus, wenn Mandanten in verschiedenen Datenbanken liegen?",
+            "Wo würden mandantenübergreifende Auswertungen für Ihr eigenes Analyseteam laufen?"
+          ]
+        },
+        "ar": {
+          "title": "نموذج البيانات لخدمة SaaS متعددة المستأجرين لتتبع المشاريع",
+          "prompt": "أنت تصمم قاعدة البيانات لمنتج تتبع مشاريع يُباع للشركات. لكل شركة عميلة (مستأجر أو tenant) مستخدمون ومشاريع ومهام وتعليقات. لدى معظم المستأجرين أقل من 50 مستخدمًا، لكن بعض عملاء المؤسسات لديهم الآلاف ويريدون عزل بياناتهم. ويطلب المستأجرون أحيانًا تصديرًا كاملًا لبياناتهم أو حذفها نهائيًا. صمّم نموذج البيانات ونهج تعدد المستأجرين. اشرح كيف تُفصل بيانات المستأجرين، وكيف تبدو المفاتيح والفهارس، وكيف تمنع مستأجرًا من قراءة صفوف مستأجر آخر، وكيف يتعامل التصميم مع مستأجر كبير جدًا.",
+          "hints": [
+            "هناك ثلاثة تخطيطات شائعة: جداول مشتركة مع عمود للمستأجر، ومخطط (schema) لكل مستأجر، وقاعدة بيانات لكل مستأجر. ما تكلفة كل منها في التشغيل والترحيلات؟",
+            "فكّر في الخطأ الذي ينسى فيه استعلامٌ مرشّح المستأجر. ماذا تستطيع قاعدة البيانات أن تفعل لاكتشافه؟",
+            "انظر إلى شكل أكثر استعلاماتك تكرارًا. أي عمود يجب أن يأتي أولًا في الفهارس المركبة؟"
+          ],
+          "goodAnswerOutline": [
+            "يقارن بين النماذج. الجداول المشتركة مع tenant_id هي الأرخص تشغيلًا وترحيلًا. والمخطط أو قاعدة البيانات لكل مستأجر يمنح عزلًا أقوى ويسهّل استعادة مستأجر واحد، لكنه يضاعف الترحيلات والاتصالات. والإجابة الشائعة: مشترك افتراضيًا مع إمكانية نقل المستأجرين الكبار إلى قاعدة بيانات مخصصة.",
+            "كل جدول يملكه مستأجر يحمل tenant_id NOT NULL. تتضمنه قيود التفرّد مثل (tenant_id, project_id)، وتشير المفاتيح الأجنبية إلى المفتاح المقيَّد بالمستأجر، فلا يمكن لمهمة أن تشير إلى مشروع مستأجر آخر.",
+            "تبدأ الفهارس بـ tenant_id لأن كل استعلام تقريبًا يرشّح حسب المستأجر، مثل (tenant_id, project_id, status) لقوائم المهام.",
+            "دفاع متعدد الطبقات ضد التسريب: طبقة الوصول إلى البيانات تطبّق مرشّح المستأجر دائمًا، وتضيف قاعدة البيانات أمانًا على مستوى الصف حيث يتوفر (مثل سياسات PostgreSQL التي تقرأ المستأجر من إعداد الجلسة)، واختبارات تحاول عمدًا القراءة عبر المستأجرين.",
+            "المستأجرون الكبار: راقب أثر الجار المزعج والإحصاءات المنحرفة، وفكّر في التقسيم حسب tenant_id أو نقل المستأجر إلى قاعدة بيانات خاصة، ووجّه الطلبات عبر دليل مستأجرين يسجّل مكان كل مستأجر.",
+            "التصدير والحذف سهلان حين يحمل كل صف tenant_id. ويجب أن يشمل الحذف أيضًا النسخ الاحتياطية وفهارس البحث وتخزين الملفات، مع مدة احتفاظ موثّقة."
+          ],
+          "pitfalls": [
+            "الاعتماد على معرّفات يصعب تخمينها كحماية وحيدة وافتراض أن أحدًا لن يصل إلى صفوف مستأجر آخر.",
+            "اختيار قاعدة بيانات لكل مستأجر لآلاف المستأجرين الصغار دون حساب تكلفة الترحيلات ومجمّعات الاتصالات.",
+            "إغفال tenant_id في الجداول الفرعية كالتعليقات والاعتماد على الربط (joins) للوصول إلى المستأجر، مما يجعل الترشيح والحذف عرضة للأخطاء."
+          ],
+          "followUps": [
+            "كيف تنقل أحد عملاء المؤسسات من القاعدة المشتركة إلى قاعدة خاصة به بأقل توقف ممكن؟",
+            "كيف تنفّذ ترحيل مخطط بأمان عندما يكون المستأجرون في قواعد بيانات مختلفة؟",
+            "أين ستعمل التقارير العابرة للمستأجرين الخاصة بفريق التحليلات لديك؟"
+          ]
+        },
+        "ru": {
+          "title": "Модель данных для мультитенантного SaaS по учёту проектов",
+          "prompt": "Вы проектируете базу данных для сервиса учёта проектов, который продаётся компаниям. У каждой компании-клиента (тенанта) есть пользователи, проекты, задачи и комментарии. У большинства тенантов меньше 50 пользователей, но у нескольких корпоративных клиентов их тысячи, и они хотят изоляции данных. Иногда тенанты просят полную выгрузку или безвозвратное удаление своих данных. Спроектируйте модель данных и подход к мультитенантности. Расскажите, как разделяются данные тенантов, как выглядят ключи и индексы, как вы не даёте одному тенанту читать строки другого и как дизайн справляется с одним очень крупным тенантом.",
+          "hints": [
+            "Есть три распространённые схемы: общие таблицы с колонкой тенанта, отдельная схема на тенанта и отдельная база на тенанта. Чего каждая стоит в эксплуатации и миграциях?",
+            "Подумайте об ошибке, когда запрос забывает фильтр по тенанту. Что может сделать база данных, чтобы это поймать?",
+            "Посмотрите на самые частые запросы. Какая колонка должна идти первой в составных индексах?"
+          ],
+          "goodAnswerOutline": [
+            "Сравнивает модели. Общие таблицы с tenant_id дешевле всего в эксплуатации и миграциях. Схема или база на тенанта даёт более сильную изоляцию и упрощает восстановление одного тенанта, но умножает миграции и соединения. Частый ответ: общие таблицы по умолчанию с возможностью вынести крупных тенантов в отдельную базу.",
+            "В каждой таблице с данными тенанта есть tenant_id NOT NULL. Ограничения уникальности включают его, например (tenant_id, project_id), а внешние ключи ссылаются на ключ с тенантом, поэтому задача не может указывать на проект другого тенанта.",
+            "Индексы начинаются с tenant_id, потому что почти каждый запрос фильтрует по тенанту, например (tenant_id, project_id, status) для списков задач.",
+            "Эшелонированная защита от утечек: слой доступа к данным всегда применяет фильтр по тенанту, база добавляет защиту на уровне строк, где она есть (например, политики PostgreSQL, читающие тенанта из параметра сессии), а тесты намеренно пытаются читать чужие данные.",
+            "Крупные тенанты: следите за проблемой шумного соседа и перекошенной статистикой, рассмотрите партиционирование по tenant_id или перенос тенанта в отдельную базу, а запросы маршрутизируйте через справочник, где записано, где живёт каждый тенант.",
+            "Выгрузка и удаление просты, когда в каждой строке есть tenant_id. Удаление должно охватывать и резервные копии, поисковые индексы и файловое хранилище, с задокументированным сроком хранения."
+          ],
+          "pitfalls": [
+            "Полагаться только на трудноугадываемые идентификаторы и считать, что до строк другого тенанта никто не доберётся.",
+            "Выбрать отдельную базу на тенанта для тысяч мелких клиентов, не посчитав стоимость миграций и пулов соединений.",
+            "Не добавить tenant_id в дочерние таблицы, например комментарии, и добираться до тенанта через join, из-за чего фильтрация и удаление становятся источником ошибок."
+          ],
+          "followUps": [
+            "Как перенести одного корпоративного тенанта из общей базы в отдельную с минимальным простоем?",
+            "Как безопасно выполнить миграцию схемы, если тенанты живут в разных базах?",
+            "Где будет выполняться межтенантная отчётность для вашей собственной команды аналитики?"
+          ]
+        },
+        "zh": {
+          "title": "多租户项目管理 SaaS 的数据模型",
+          "prompt": "你正在为一款面向企业销售的项目管理产品设计数据库。每个客户公司（即一个租户）都有用户、项目、任务和评论。大多数租户的用户少于 50 人，但少数企业租户有数千名用户，并要求数据隔离。租户偶尔会要求完整导出或永久删除自己的数据。请设计数据模型和多租户方案。说明租户数据如何隔离、键和索引是什么样子、如何防止一个租户读到另一个租户的数据行，以及设计如何应对一个特别大的租户。",
+          "hints": [
+            "常见的布局有三种：共享表加租户列、每个租户一个 schema、每个租户一个数据库。它们在运维和迁移上的成本各是多少？",
+            "设想某个查询忘了加租户过滤条件。数据库能做什么来发现这个问题？",
+            "看看你最常见的查询长什么样。复合索引的第一列应该是哪一列？"
+          ],
+          "goodAnswerOutline": [
+            "比较几种租户模型。带 tenant_id 的共享表运维和迁移成本最低；每租户一个 schema 或数据库隔离更强、便于单独恢复某个租户，但迁移和连接数成倍增加。常见做法是默认共享，并保留把大租户迁到独立数据库的能力。",
+            "每张属于租户的表都有 tenant_id NOT NULL。唯一约束包含它，例如 (tenant_id, project_id)；外键引用带租户的键，使任务无法指向其他租户的项目。",
+            "索引以 tenant_id 开头，因为几乎所有查询都按租户过滤，例如任务列表用 (tenant_id, project_id, status)。",
+            "多层防护防止数据泄露：数据访问层始终加上租户过滤；数据库在支持时启用行级安全（例如从会话设置中读取租户的 PostgreSQL 策略）；再用测试刻意尝试跨租户读取。",
+            "大租户：留意吵闹邻居问题和统计信息倾斜，考虑按 tenant_id 分区或把该租户迁到独立数据库，并通过记录每个租户所在位置的租户目录来路由请求。",
+            "每行都有 tenant_id 时，导出和删除都很直接。删除还必须覆盖备份、搜索索引和文件存储，并有书面记录的保留期限。"
+          ],
+          "pitfalls": [
+            "把难以猜测的 ID 当作唯一防线，认为没人能碰到其他租户的数据行。",
+            "给数千个小租户每个都建一个数据库，却没算迁移和连接池的成本。",
+            "子表（例如评论）不带 tenant_id，靠 join 才能找到租户，导致过滤和删除很容易出错。"
+          ],
+          "followUps": [
+            "如何在停机时间最短的情况下，把一个企业租户从共享数据库迁到独立数据库？",
+            "租户分布在不同数据库时，如何安全地执行 schema 迁移？",
+            "你们自己的分析团队需要跨租户报表，这些查询应该在哪里运行？"
+          ]
+        },
+        "ja": {
+          "title": "マルチテナントのプロジェクト管理 SaaS のデータモデル",
+          "prompt": "企業向けに販売するプロジェクト管理製品のデータベースを設計しています。顧客企業（テナント）ごとに、ユーザー、プロジェクト、タスク、コメントがあります。ほとんどのテナントはユーザー数50人未満ですが、数社の大企業テナントは数千人規模で、データの分離を求めています。テナントからは、データの全件エクスポートや完全削除をときどき求められます。データモデルとテナント分離の方式を設計してください。テナントのデータをどう分けるか、キーとインデックスの形、あるテナントが別のテナントの行を読めないようにする方法、そして非常に大きなテナントにどう対応するかを説明してください。",
+          "hints": [
+            "よくある構成は3つです。テナント列を持つ共有テーブル、テナントごとのスキーマ、テナントごとのデータベース。それぞれ運用とマイグレーションにどんなコストがかかりますか。",
+            "クエリがテナントの絞り込みを忘れるバグを考えてください。データベース側でそれを捕まえるには何ができますか。",
+            "最も頻繁なクエリの形を見てください。複合インデックスの先頭にはどの列を置くべきでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "方式を比較します。tenant_id を持つ共有テーブルは運用とマイグレーションが最も安価です。テナントごとのスキーマやデータベースは分離が強く、テナント単位の復元も容易ですが、マイグレーションと接続数が何倍にもなります。よくある答えは、既定では共有にし、大きなテナントを専用データベースへ移せるようにしておく方式です。",
+            "テナントが所有するすべてのテーブルに tenant_id NOT NULL を持たせます。一意制約には (tenant_id, project_id) のように tenant_id を含め、外部キーはテナント付きのキーを参照させます。これでタスクが別テナントのプロジェクトを指すことはできません。",
+            "ほぼすべてのクエリがテナントで絞り込むので、インデックスは tenant_id から始めます。たとえばタスク一覧なら (tenant_id, project_id, status) です。",
+            "漏えいへの多層防御：データアクセス層が常にテナントの絞り込みを適用し、データベースでは使える場合に行レベルセキュリティ（たとえばセッション設定からテナントを読む PostgreSQL のポリシー）を加え、テストでテナントをまたぐ読み取りを意図的に試します。",
+            "大きなテナント：ノイジーネイバーや統計の偏りに注意し、tenant_id によるパーティション分割や専用データベースへの移動を検討します。リクエストは、各テナントの所在を記録するテナントディレクトリを通じてルーティングします。",
+            "すべての行に tenant_id があれば、エクスポートも削除も単純です。削除はバックアップ、検索インデックス、ファイルストレージにも及ぶ必要があり、保持期間を文書化しておきます。"
+          ],
+          "pitfalls": [
+            "推測しにくい ID だけを防御策にして、誰も別テナントの行には届かないと思い込むこと。",
+            "数千の小さなテナントにそれぞれデータベースを割り当て、マイグレーションや接続プールのコストを見積もらないこと。",
+            "コメントなどの子テーブルに tenant_id を持たせず、join でテナントにたどり着く設計にして、絞り込みと削除をミスしやすくすること。"
+          ],
+          "followUps": [
+            "大企業テナント1社を、共有データベースから専用データベースへ最小限の停止時間で移すにはどうしますか。",
+            "テナントが別々のデータベースにある場合、スキーマのマイグレーションを安全に実行するにはどうしますか。",
+            "自社の分析チームが使うテナント横断のレポートは、どこで実行しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-top-customers-net-revenue-per-month",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["data-engineer", "backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "-- Amounts are integer cents. One row per order.\nCREATE TABLE orders (\n  order_id     BIGINT PRIMARY KEY,\n  customer_id  BIGINT NOT NULL,\n  ordered_at   TIMESTAMP NOT NULL,   -- stored in UTC\n  amount_cents BIGINT NOT NULL,\n  status       VARCHAR(20) NOT NULL  -- 'paid', 'pending' or 'cancelled'\n);\n\n-- A refund belongs to one paid order and may be partial.\n-- An order can have several refunds.\nCREATE TABLE refunds (\n  refund_id    BIGINT PRIMARY KEY,\n  order_id     BIGINT NOT NULL REFERENCES orders (order_id),\n  refunded_at  TIMESTAMP NOT NULL,   -- stored in UTC\n  amount_cents BIGINT NOT NULL\n);\n"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Top three customers by net revenue in each month",
+          "prompt": "Using the orders and refunds tables shown, the finance team wants a report of the three customers with the highest net revenue in each calendar month of 2026. Net revenue means paid orders minus their refunds. Finance closes its books in the company's local time zone, which is not UTC. Write the query, or describe it clause by clause, and explain the decisions you made about refunds, ties and months with fewer than three paying customers.",
+          "hints": [
+            "Before ranking anything, build one row per customer per month with the net amount. What does joining refunds do to order amounts if you aren't careful?",
+            "Decide which month a refund belongs to: the month of the original order or the month the refund happened. Ask finance, then state your choice.",
+            "To pick the top N within each group, rank rows inside a partition per month. The ranking function you choose decides how ties behave."
+          ],
+          "goodAnswerOutline": [
+            "Aggregates refunds per order first (a subquery or CTE that sums refunds by order_id), then left joins that to paid orders. Joining raw refunds directly repeats the order amount once per refund when an order has several.",
+            "Converts ordered_at from UTC to the finance time zone before truncating to a month. Function names differ by engine (AT TIME ZONE and date_trunc in PostgreSQL, CONVERT_TZ and DATE_FORMAT in MySQL), but the order is the same: convert, then truncate.",
+            "Filters to 2026 with a half-open range whose bounds are the local year start and end converted to UTC, so the filter can still use an index on ordered_at. Then groups by month and customer_id and ranks within each month by net revenue, highest first.",
+            "Ties: ROW_NUMBER returns exactly three rows but breaks ties arbitrarily unless you add a tiebreaker such as customer_id. RANK or DENSE_RANK can return more than three. The answer states which one finance wants.",
+            "Months with fewer than three paying customers simply return fewer rows. Customers whose net revenue is zero or negative after refunds are excluded or flagged, following the rule finance picks.",
+            "For performance, an index on ordered_at (or on status and ordered_at) supports the date filter, and refunds needs an index on order_id."
+          ],
+          "pitfalls": [
+            "Joining orders to refunds before aggregating, which counts an order's amount once per refund.",
+            "Truncating UTC timestamps to months, which moves late-evening orders on the last day of a month into the next month or the reverse.",
+            "Filtering with BETWEEN and an end value like 2026-12-31, which drops everything after midnight on the last day.",
+            "Choosing a ranking function without saying what happens to ties."
+          ],
+          "followUps": [
+            "Finance now wants each customer's share of that month's total revenue next to their rank. How would you add it?",
+            "This report runs on a table with a billion orders. What would you precompute?"
+          ]
+        },
+        "es": {
+          "title": "Los tres clientes con más ingresos netos de cada mes",
+          "prompt": "Con las tablas orders y refunds que se muestran, el equipo de finanzas quiere un informe con los tres clientes de mayores ingresos netos en cada mes natural de 2026. Los ingresos netos son los pedidos pagados menos sus reembolsos. Finanzas cierra los meses en la zona horaria local de la empresa, que no es UTC. Escribe la consulta, o descríbela cláusula por cláusula, y explica qué decidiste sobre los reembolsos, los empates y los meses con menos de tres clientes que pagan.",
+          "hints": [
+            "Antes de ordenar nada, construye una fila por cliente y mes con el importe neto. ¿Qué les pasa a los importes de los pedidos al unir los reembolsos si no tienes cuidado?",
+            "Decide a qué mes pertenece un reembolso: al del pedido original o al mes en que se hizo el reembolso. Pregunta a finanzas y deja clara tu elección.",
+            "Para elegir los N primeros de cada grupo, ordena las filas dentro de una partición por mes. La función de ranking que elijas decide cómo se tratan los empates."
+          ],
+          "goodAnswerOutline": [
+            "Agrega primero los reembolsos por pedido (una subconsulta o CTE que suma los reembolsos por order_id) y luego hace un left join con los pedidos pagados. Unir los reembolsos sin agregar repite el importe del pedido una vez por reembolso cuando hay varios.",
+            "Convierte ordered_at de UTC a la zona horaria de finanzas antes de truncar al mes. Los nombres de las funciones cambian según el motor (AT TIME ZONE y date_trunc en PostgreSQL, CONVERT_TZ y DATE_FORMAT en MySQL), pero el orden es el mismo: convertir y después truncar.",
+            "Filtra 2026 con un rango semiabierto cuyos límites son el inicio y el fin del año local convertidos a UTC, para que el filtro pueda seguir usando un índice sobre ordered_at. Después agrupa por mes y customer_id y ordena dentro de cada mes por ingresos netos de mayor a menor.",
+            "Empates: ROW_NUMBER devuelve exactamente tres filas, pero resuelve los empates de forma arbitraria si no añades un desempate como customer_id. RANK o DENSE_RANK pueden devolver más de tres. La respuesta dice cuál quiere finanzas.",
+            "Los meses con menos de tres clientes que pagan devuelven simplemente menos filas. Los clientes con ingresos netos cero o negativos tras los reembolsos se excluyen o se marcan, según la regla que elija finanzas.",
+            "Para el rendimiento, un índice sobre ordered_at (o sobre status y ordered_at) sirve al filtro de fechas, y refunds necesita un índice sobre order_id."
+          ],
+          "pitfalls": [
+            "Unir orders con refunds antes de agregar, lo que cuenta el importe del pedido una vez por reembolso.",
+            "Truncar al mes las marcas de tiempo en UTC, lo que pasa pedidos de la última noche del mes al mes siguiente o al revés.",
+            "Filtrar con BETWEEN y un final como 2026-12-31, lo que deja fuera todo lo posterior a la medianoche del último día.",
+            "Elegir una función de ranking sin decir qué pasa con los empates."
+          ],
+          "followUps": [
+            "Finanzas quiere ahora, junto al puesto de cada cliente, su porcentaje de los ingresos totales del mes. ¿Cómo lo añadirías?",
+            "Este informe se ejecuta sobre una tabla con mil millones de pedidos. ¿Qué precalcularías?"
+          ]
+        },
+        "fr": {
+          "title": "Les trois meilleurs clients en chiffre d’affaires net de chaque mois",
+          "prompt": "À partir des tables orders et refunds présentées, l’équipe finance veut un rapport des trois clients au chiffre d’affaires net le plus élevé pour chaque mois civil de 2026. Le chiffre d’affaires net correspond aux commandes payées moins leurs remboursements. La finance clôture ses mois dans le fuseau horaire local de l’entreprise, qui n’est pas UTC. Écrivez la requête, ou décrivez-la clause par clause, et expliquez vos choix concernant les remboursements, les ex aequo et les mois comptant moins de trois clients payants.",
+          "hints": [
+            "Avant tout classement, construisez une ligne par client et par mois avec le montant net. Que devient le montant des commandes quand on joint les remboursements sans précaution ?",
+            "Décidez à quel mois appartient un remboursement : celui de la commande d’origine ou celui du remboursement. Posez la question à la finance, puis annoncez votre choix.",
+            "Pour garder les N premiers de chaque groupe, classez les lignes dans une partition par mois. La fonction de classement choisie détermine le traitement des ex aequo."
+          ],
+          "goodAnswerOutline": [
+            "Agrège d’abord les remboursements par commande (une sous-requête ou une CTE qui somme les remboursements par order_id), puis fait une jointure externe gauche avec les commandes payées. Joindre les remboursements bruts répète le montant de la commande autant de fois qu’il y a de remboursements.",
+            "Convertit ordered_at d’UTC vers le fuseau de la finance avant de tronquer au mois. Les fonctions diffèrent selon le moteur (AT TIME ZONE et date_trunc dans PostgreSQL, CONVERT_TZ et DATE_FORMAT dans MySQL), mais l’ordre reste le même : convertir, puis tronquer.",
+            "Filtre 2026 avec un intervalle semi-ouvert dont les bornes sont le début et la fin de l’année locale convertis en UTC, pour que le filtre puisse encore utiliser un index sur ordered_at. Regroupe ensuite par mois et customer_id, puis classe dans chaque mois par chiffre d’affaires net décroissant.",
+            "Ex aequo : ROW_NUMBER renvoie exactement trois lignes mais tranche arbitrairement sans critère de départage comme customer_id. RANK ou DENSE_RANK peuvent renvoyer plus de trois lignes. La réponse précise ce que veut la finance.",
+            "Les mois avec moins de trois clients payants renvoient simplement moins de lignes. Les clients dont le net est nul ou négatif après remboursements sont exclus ou signalés, selon la règle choisie par la finance.",
+            "Côté performances, un index sur ordered_at (ou sur status et ordered_at) sert le filtre de dates, et refunds a besoin d’un index sur order_id."
+          ],
+          "pitfalls": [
+            "Joindre orders et refunds avant d’agréger, ce qui compte le montant d’une commande une fois par remboursement.",
+            "Tronquer au mois des horodatages UTC, ce qui fait basculer des commandes du dernier soir du mois dans le mois suivant, ou l’inverse.",
+            "Filtrer avec BETWEEN et une borne comme 2026-12-31, ce qui écarte tout ce qui suit minuit le dernier jour.",
+            "Choisir une fonction de classement sans dire ce qu’il advient des ex aequo."
+          ],
+          "followUps": [
+            "La finance veut maintenant, à côté du rang, la part de chaque client dans le chiffre d’affaires total du mois. Comment l’ajouteriez-vous ?",
+            "Ce rapport tourne sur une table d’un milliard de commandes. Que précalculeriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Die drei umsatzstärksten Kunden nach Nettoumsatz pro Monat",
+          "prompt": "Mit den gezeigten Tabellen orders und refunds möchte die Finanzabteilung einen Bericht über die drei Kunden mit dem höchsten Nettoumsatz in jedem Kalendermonat 2026. Nettoumsatz bedeutet bezahlte Bestellungen abzüglich ihrer Erstattungen. Die Finanzabteilung schließt die Monate in der lokalen Zeitzone des Unternehmens ab, nicht in UTC. Schreiben Sie die Abfrage oder beschreiben Sie sie Klausel für Klausel, und erklären Sie Ihre Entscheidungen zu Erstattungen, Gleichständen und Monaten mit weniger als drei zahlenden Kunden.",
+          "hints": [
+            "Bauen Sie vor jeder Rangfolge eine Zeile pro Kunde und Monat mit dem Nettobetrag. Was passiert mit den Bestellbeträgen, wenn Sie Erstattungen unbedacht joinen?",
+            "Legen Sie fest, zu welchem Monat eine Erstattung gehört: zum Monat der ursprünglichen Bestellung oder zum Monat der Erstattung. Fragen Sie die Finanzabteilung und nennen Sie Ihre Wahl.",
+            "Um die Top N je Gruppe zu wählen, ordnen Sie die Zeilen innerhalb einer Partition pro Monat. Die gewählte Rangfunktion bestimmt, wie Gleichstände behandelt werden."
+          ],
+          "goodAnswerOutline": [
+            "Fasst Erstattungen zuerst pro Bestellung zusammen (Unterabfrage oder CTE, die Erstattungen nach order_id summiert) und verknüpft das per Left Join mit bezahlten Bestellungen. Ein Join auf die rohen Erstattungen wiederholt den Bestellbetrag einmal pro Erstattung, wenn es mehrere gibt.",
+            "Wandelt ordered_at von UTC in die Zeitzone der Finanzabteilung um, bevor auf den Monat gekürzt wird. Die Funktionsnamen unterscheiden sich je nach Datenbank (AT TIME ZONE und date_trunc in PostgreSQL, CONVERT_TZ und DATE_FORMAT in MySQL), die Reihenfolge bleibt gleich: erst umrechnen, dann kürzen.",
+            "Filtert 2026 mit einem halboffenen Intervall, dessen Grenzen Anfang und Ende des lokalen Jahres in UTC umgerechnet sind, damit der Filter weiter einen Index auf ordered_at nutzen kann. Danach Gruppierung nach Monat und customer_id und Rangfolge innerhalb jedes Monats nach Nettoumsatz absteigend.",
+            "Gleichstände: ROW_NUMBER liefert genau drei Zeilen, entscheidet Gleichstände aber willkürlich, solange kein Tiebreaker wie customer_id ergänzt wird. RANK oder DENSE_RANK können mehr als drei Zeilen liefern. Die Antwort nennt, was die Finanzabteilung möchte.",
+            "Monate mit weniger als drei zahlenden Kunden liefern einfach weniger Zeilen. Kunden mit einem Nettoumsatz von null oder darunter werden nach der von der Finanzabteilung gewählten Regel ausgeschlossen oder markiert.",
+            "Für die Performance unterstützt ein Index auf ordered_at (oder auf status und ordered_at) den Datumsfilter, und refunds braucht einen Index auf order_id."
+          ],
+          "pitfalls": [
+            "orders und refunds vor dem Aggregieren joinen, sodass der Bestellbetrag einmal pro Erstattung gezählt wird.",
+            "UTC-Zeitstempel auf Monate kürzen, wodurch Bestellungen vom späten Abend des Monatsletzten in den Folgemonat rutschen oder umgekehrt.",
+            "Mit BETWEEN und einem Ende wie 2026-12-31 filtern, was alles nach Mitternacht am letzten Tag verwirft.",
+            "Eine Rangfunktion wählen, ohne zu sagen, was mit Gleichständen passiert."
+          ],
+          "followUps": [
+            "Die Finanzabteilung möchte neben dem Rang auch den Anteil jedes Kunden am Gesamtumsatz des Monats sehen. Wie ergänzen Sie das?",
+            "Der Bericht läuft auf einer Tabelle mit einer Milliarde Bestellungen. Was würden Sie vorab berechnen?"
+          ]
+        },
+        "ar": {
+          "title": "أعلى ثلاثة عملاء من حيث صافي الإيراد في كل شهر",
+          "prompt": "باستخدام الجدولين orders وrefunds المعروضين، يريد فريق المالية تقريرًا بالعملاء الثلاثة أصحاب أعلى صافي إيراد في كل شهر تقويمي من عام 2026. صافي الإيراد هو الطلبات المدفوعة مطروحًا منها مبالغ استردادها. يُقفل فريق المالية الأشهر بالمنطقة الزمنية المحلية للشركة، وهي ليست UTC. اكتب الاستعلام، أو صفه جملةً جملة، واشرح القرارات التي اتخذتها بشأن المبالغ المستردة والتعادل والأشهر التي يقل فيها عدد العملاء الدافعين عن ثلاثة.",
+          "hints": [
+            "قبل أي ترتيب، ابنِ صفًا واحدًا لكل عميل في كل شهر بالمبلغ الصافي. ماذا يحدث لمبالغ الطلبات عند ربط جدول الاسترداد دون انتباه؟",
+            "قرّر إلى أي شهر ينتمي الاسترداد: شهر الطلب الأصلي أم شهر حدوث الاسترداد. اسأل فريق المالية ثم صرّح باختيارك.",
+            "لاختيار أعلى N في كل مجموعة، رتّب الصفوف داخل تقسيم (partition) لكل شهر. ودالة الترتيب التي تختارها تحدد كيفية التعامل مع التعادل."
+          ],
+          "goodAnswerOutline": [
+            "يجمّع المبالغ المستردة لكل طلب أولًا (استعلام فرعي أو CTE يجمع الاستردادات حسب order_id)، ثم يربطها بالطلبات المدفوعة عبر left join. ربط الاستردادات الخام مباشرة يكرر مبلغ الطلب مرة لكل استرداد عندما يكون للطلب أكثر من استرداد.",
+            "يحوّل ordered_at من UTC إلى المنطقة الزمنية للمالية قبل الاقتطاع إلى الشهر. تختلف أسماء الدوال حسب المحرك (AT TIME ZONE وdate_trunc في PostgreSQL، وCONVERT_TZ وDATE_FORMAT في MySQL)، لكن الترتيب واحد: التحويل ثم الاقتطاع.",
+            "يرشّح عام 2026 بنطاق نصف مفتوح حدّاه بداية السنة المحلية ونهايتها محوّلتين إلى UTC، حتى يظل المرشّح قادرًا على استخدام فهرس على ordered_at. ثم يجمّع حسب الشهر وcustomer_id ويرتّب داخل كل شهر حسب صافي الإيراد تنازليًا.",
+            "التعادل: تعيد ROW_NUMBER ثلاثة صفوف بالضبط لكنها تحسم التعادل عشوائيًا ما لم تُضف معيار فصل مثل customer_id. وقد تعيد RANK أو DENSE_RANK أكثر من ثلاثة. وتوضح الإجابة أيها يريده فريق المالية.",
+            "الأشهر التي فيها أقل من ثلاثة عملاء دافعين تعيد ببساطة صفوفًا أقل. أما العملاء الذين يصبح صافي إيرادهم صفرًا أو سالبًا بعد الاسترداد فيُستبعدون أو يُميَّزون، وفق القاعدة التي يختارها فريق المالية.",
+            "للأداء، يدعم فهرسٌ على ordered_at (أو على status وordered_at) مرشّح التاريخ، ويحتاج جدول refunds إلى فهرس على order_id."
+          ],
+          "pitfalls": [
+            "ربط orders مع refunds قبل التجميع، فيُحسب مبلغ الطلب مرة لكل استرداد.",
+            "اقتطاع الطوابع الزمنية بتوقيت UTC إلى الشهر، فتنتقل طلبات مساء اليوم الأخير من الشهر إلى الشهر التالي أو العكس.",
+            "الترشيح باستخدام BETWEEN مع نهاية مثل 2026-12-31، مما يُسقط كل ما بعد منتصف ليل اليوم الأخير.",
+            "اختيار دالة ترتيب دون توضيح ما يحدث عند التعادل."
+          ],
+          "followUps": [
+            "يريد فريق المالية الآن، بجانب ترتيب كل عميل، حصته من إجمالي إيراد ذلك الشهر. كيف تضيف ذلك؟",
+            "يعمل هذا التقرير على جدول فيه مليار طلب. ما الذي ستحسبه مسبقًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Три клиента с наибольшей чистой выручкой в каждом месяце",
+          "prompt": "По показанным таблицам orders и refunds финансовый отдел хочет отчёт о трёх клиентах с наибольшей чистой выручкой в каждом календарном месяце 2026 года. Чистая выручка означает оплаченные заказы минус возвраты по ним. Финансы закрывают месяц в местном часовом поясе компании, а не в UTC. Напишите запрос или опишите его по частям и объясните, какие решения вы приняли насчёт возвратов, равенства значений и месяцев, где платящих клиентов меньше трёх.",
+          "hints": [
+            "Прежде чем ранжировать, получите по одной строке на клиента и месяц с чистой суммой. Что происходит с суммами заказов, если неосторожно присоединить возвраты?",
+            "Решите, к какому месяцу относится возврат: к месяцу исходного заказа или к месяцу самого возврата. Спросите финансы и явно назовите свой выбор.",
+            "Чтобы выбрать первые N в каждой группе, ранжируйте строки внутри разбиения по месяцу. От выбранной функции ранжирования зависит, как обрабатываются равные значения."
+          ],
+          "goodAnswerOutline": [
+            "Сначала агрегирует возвраты по заказу (подзапрос или CTE с суммой возвратов по order_id), затем делает left join с оплаченными заказами. Если присоединить сырые возвраты, сумма заказа повторится столько раз, сколько у него возвратов.",
+            "Переводит ordered_at из UTC в часовой пояс финансов и только потом усекает до месяца. Названия функций зависят от СУБД (AT TIME ZONE и date_trunc в PostgreSQL, CONVERT_TZ и DATE_FORMAT в MySQL), но порядок один: сначала перевод, потом усечение.",
+            "Фильтрует 2026 год полуоткрытым интервалом, границами которого служат начало и конец местного года, переведённые в UTC, чтобы фильтр мог использовать индекс по ordered_at. Затем группирует по месяцу и customer_id и ранжирует внутри каждого месяца по убыванию чистой выручки.",
+            "Равные значения: ROW_NUMBER возвращает ровно три строки, но разрешает равенство произвольно, если не добавить дополнительный ключ сортировки вроде customer_id. RANK или DENSE_RANK могут вернуть больше трёх строк. В ответе сказано, что нужно финансам.",
+            "Месяцы, где платящих клиентов меньше трёх, просто возвращают меньше строк. Клиенты с нулевой или отрицательной чистой выручкой после возвратов исключаются или помечаются по правилу, которое выберут финансы.",
+            "Для производительности индекс по ordered_at (или по status и ordered_at) поддерживает фильтр по дате, а таблице refunds нужен индекс по order_id."
+          ],
+          "pitfalls": [
+            "Соединять orders и refunds до агрегации, из-за чего сумма заказа считается по разу на каждый возврат.",
+            "Усекать до месяца метки времени в UTC, из-за чего заказы позднего вечера последнего дня месяца попадают в следующий месяц или наоборот.",
+            "Фильтровать через BETWEEN с концом вроде 2026-12-31 и терять всё, что было после полуночи последнего дня.",
+            "Выбрать функцию ранжирования и не сказать, что будет с равными значениями."
+          ],
+          "followUps": [
+            "Теперь финансы хотят рядом с местом клиента видеть его долю в общей выручке месяца. Как вы это добавите?",
+            "Отчёт строится по таблице с миллиардом заказов. Что бы вы рассчитали заранее?"
+          ]
+        },
+        "zh": {
+          "title": "每月净收入排名前三的客户",
+          "prompt": "财务团队希望基于上面的 orders 和 refunds 表，出一份报表：列出 2026 年每个自然月净收入最高的三位客户。净收入指已支付订单金额减去对应的退款。财务按公司所在地的本地时区结账，而不是 UTC。请写出查询，或逐个子句描述它，并说明你在退款归属、并列名次以及付费客户不足三人的月份上做了哪些决定。",
+          "hints": [
+            "在排名之前，先得到每位客户每个月一行、带净额的数据。如果不小心直接关联退款表，订单金额会发生什么？",
+            "确定退款归属于哪个月：原订单所在月，还是退款发生的月份。先问财务，再明确说明你的选择。",
+            "要在每组中选前 N 名，就在按月划分的分区内对行排名。你选用的排名函数决定了并列时的行为。"
+          ],
+          "goodAnswerOutline": [
+            "先按订单汇总退款（用子查询或 CTE 按 order_id 求和），再与已支付订单做 left join。直接关联原始退款行，会在一个订单有多笔退款时把订单金额重复计算多次。",
+            "先把 ordered_at 从 UTC 转换到财务所用时区，再截断到月份。不同数据库的函数名不同（PostgreSQL 用 AT TIME ZONE 和 date_trunc，MySQL 用 CONVERT_TZ 和 DATE_FORMAT），但顺序一致：先转换，后截断。",
+            "用半开区间筛选 2026 年，区间边界是本地年份的起止时间换算成 UTC 后的值，这样筛选仍能利用 ordered_at 上的索引。然后按月份和 customer_id 分组，在每个月内按净收入从高到低排名。",
+            "并列：ROW_NUMBER 恰好返回三行，但若不加 customer_id 之类的决胜字段，并列时的取舍是任意的；RANK 或 DENSE_RANK 可能返回超过三行。回答中要说明财务想要哪一种。",
+            "付费客户不足三人的月份，直接返回较少的行即可。退款后净收入为零或为负的客户，按财务选定的规则排除或标记。",
+            "性能方面，ordered_at 上的索引（或 status 加 ordered_at 的组合索引）支撑日期筛选，refunds 表需要 order_id 上的索引。"
+          ],
+          "pitfalls": [
+            "在汇总之前就关联 orders 和 refunds，导致订单金额按退款笔数被重复计算。",
+            "直接把 UTC 时间戳截断到月份，使月末最后一晚的订单被算进下个月，或者反过来。",
+            "用 BETWEEN 加 2026-12-31 这样的上界筛选，漏掉最后一天午夜之后的所有数据。",
+            "选了排名函数，却没说明并列时会怎样。"
+          ],
+          "followUps": [
+            "财务现在希望在排名旁边显示每位客户占当月总收入的比例。你会如何加上？",
+            "这份报表要跑在有十亿条订单的表上。你会预先计算哪些内容？"
+          ]
+        },
+        "ja": {
+          "title": "月ごとに純売上の上位3顧客を求める",
+          "prompt": "上の orders テーブルと refunds テーブルを使い、財務チームは2026年の各暦月について純売上が最も多い顧客3人のレポートを求めています。純売上とは、支払い済みの注文から、その注文の返金を差し引いた額です。財務は UTC ではなく、会社の現地タイムゾーンで月を締めます。クエリを書くか、句ごとに説明してください。また、返金、同順位、支払い顧客が3人未満の月について、どう判断したかを説明してください。",
+          "hints": [
+            "順位付けの前に、顧客ごと・月ごとに1行で純額を持つデータを作ってください。返金を不用意に結合すると、注文金額はどうなりますか。",
+            "返金をどの月に計上するかを決めてください。元の注文の月か、返金が発生した月か。財務に確認し、選んだ方針を明示します。",
+            "各グループの上位 N 件を選ぶには、月ごとのパーティション内で行に順位を付けます。どの順位関数を選ぶかで同順位の扱いが決まります。"
+          ],
+          "goodAnswerOutline": [
+            "まず注文ごとに返金を集計し（order_id ごとに返金を合計するサブクエリか CTE）、それを支払い済みの注文に left join します。返金の生データを直接結合すると、複数の返金がある注文の金額が返金の件数分だけ重複します。",
+            "月に切り詰める前に、ordered_at を UTC から財務のタイムゾーンに変換します。関数名はデータベースによって異なりますが（PostgreSQL なら AT TIME ZONE と date_trunc、MySQL なら CONVERT_TZ と DATE_FORMAT）、変換してから切り詰めるという順序は同じです。",
+            "2026年の絞り込みには、現地時間の年初と年末を UTC に変換した値を境界とする半開区間を使います。こうすれば ordered_at のインデックスを引き続き使えます。その後、月と customer_id でグループ化し、月ごとに純売上の大きい順に順位を付けます。",
+            "同順位：ROW_NUMBER はちょうど3行を返しますが、customer_id のようなタイブレーカーを加えない限り、同順位の扱いは任意になります。RANK や DENSE_RANK は3行を超えることがあります。回答では財務がどちらを望むかを明示します。",
+            "支払い顧客が3人未満の月は、単に返る行が少なくなります。返金後の純売上がゼロ以下の顧客は、財務が決めたルールに従って除外するか印を付けます。",
+            "性能面では、ordered_at（または status と ordered_at）のインデックスが日付の絞り込みを支え、refunds には order_id のインデックスが必要です。"
+          ],
+          "pitfalls": [
+            "集計前に orders と refunds を結合し、注文金額を返金の件数分だけ数えてしまうこと。",
+            "UTC のタイムスタンプをそのまま月に切り詰め、月末最終日の夜の注文が翌月に入る（またはその逆になる）こと。",
+            "BETWEEN と 2026-12-31 のような終端で絞り込み、最終日の0時以降のデータを落とすこと。",
+            "順位関数を選んでも、同順位がどうなるかを説明しないこと。"
+          ],
+          "followUps": [
+            "財務は、順位の横にその月の総売上に占める各顧客の割合も表示したいと言っています。どう追加しますか。",
+            "このレポートは10億件の注文があるテーブルで実行されます。何を事前計算しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-dedupe-mobile-analytics-events",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["data-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE raw_events (\n  ingest_id   BIGINT PRIMARY KEY,     -- assigned by the collector\n  event_id    VARCHAR(36),            -- client UUID; NULL from app versions before 4.2\n  user_id     BIGINT NOT NULL,\n  event_name  VARCHAR(100) NOT NULL,\n  client_ts   TIMESTAMP NOT NULL,     -- device clock, UTC\n  received_at TIMESTAMP NOT NULL,     -- collector clock, UTC\n  payload     TEXT NOT NULL\n);\n"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Deduplicating mobile analytics events delivered more than once",
+          "prompt": "A mobile app sends analytics events to a collector that writes them into raw_events. Delivery is at least once: when the network drops, the app retries, so the same event can arrive several times with the same event_id and a later received_at. Older app versions don't send an event_id at all, and their retries show up as rows with the same user, event name, client timestamp and payload. Write a query that produces a clean events table with one row per real event, and describe how you would stop duplicates from building up in the first place.",
+          "hints": [
+            "Handle the two populations separately: rows with an event_id and rows without one. What defines a duplicate in each?",
+            "For each group of duplicates you need to keep exactly one row. Which row, and how do you make that choice deterministic?",
+            "Think about where deduplication happens: once in a batch query, or on every insert. What does the database offer to reject a second copy?"
+          ],
+          "goodAnswerOutline": [
+            "Defines identity. For rows with an event_id, that ID (optionally scoped by user_id) is the key. For legacy rows, a fingerprint of user_id, event_name, client_ts and payload, accepting that two truly identical events would collapse into one.",
+            "Builds a dedup_key with CASE or COALESCE: the event_id when present, otherwise a hash of the fingerprint columns, prefixed so the two kinds of key can never collide. Hash function names differ by engine, so the answer names the one it assumes.",
+            "Keeps the earliest delivery per key with ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) and filters to row number 1. The ingest_id tiebreaker makes reruns return the same rows.",
+            "Prevents growth with a unique constraint on the key in the clean table and an insert that skips conflicts (INSERT ... ON CONFLICT DO NOTHING in PostgreSQL, MERGE or INSERT IGNORE elsewhere), which makes the load idempotent.",
+            "Controls cost by deduplicating only a recent window of raw data incrementally and partitioning raw_events by received_at, with a periodic wider check for retries that arrive later than the window."
+          ],
+          "pitfalls": [
+            "Using SELECT DISTINCT on all columns, which keeps retries because received_at and ingest_id differ.",
+            "Picking an arbitrary row per group without an ORDER BY, so reruns produce different results.",
+            "Trusting client_ts for ordering, even though device clocks drift and users can change them.",
+            "Ignoring rows with a NULL event_id, which silently drops or double counts legacy traffic."
+          ],
+          "followUps": [
+            "How would you measure the duplicate rate per app version and alert when it spikes?",
+            "What changes if the clean table lives in a warehouse that does not enforce unique constraints?"
+          ]
+        },
+        "es": {
+          "title": "Eliminar duplicados de eventos de analítica móvil entregados más de una vez",
+          "prompt": "Una app móvil envía eventos de analítica a un colector que los escribe en raw_events. La entrega es al menos una vez: cuando se cae la red, la app reintenta, así que el mismo evento puede llegar varias veces con el mismo event_id y un received_at posterior. Las versiones antiguas de la app no envían event_id, y sus reintentos aparecen como filas con el mismo usuario, nombre de evento, marca de tiempo del cliente y payload. Escribe una consulta que genere una tabla de eventos limpia con una fila por evento real, y describe cómo evitarías que los duplicados se acumulen desde el principio.",
+          "hints": [
+            "Trata por separado las dos poblaciones: filas con event_id y filas sin él. ¿Qué define un duplicado en cada caso?",
+            "En cada grupo de duplicados debes quedarte exactamente con una fila. ¿Con cuál, y cómo haces que la elección sea determinista?",
+            "Piensa dónde ocurre la deduplicación: una vez en una consulta por lotes o en cada inserción. ¿Qué ofrece la base de datos para rechazar una segunda copia?"
+          ],
+          "goodAnswerOutline": [
+            "Define la identidad. En las filas con event_id, ese ID (opcionalmente acotado por user_id) es la clave. En las filas antiguas, una huella de user_id, event_name, client_ts y payload, aceptando que dos eventos realmente idénticos se fusionarían en uno.",
+            "Construye una dedup_key con CASE o COALESCE: el event_id si existe y, si no, un hash de las columnas de la huella, con un prefijo para que los dos tipos de clave nunca choquen. Los nombres de las funciones hash cambian según el motor, así que la respuesta dice cuál supone.",
+            "Conserva la primera entrega de cada clave con ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) y filtra el número de fila 1. El desempate por ingest_id hace que las repeticiones devuelvan las mismas filas.",
+            "Evita el crecimiento con una restricción única sobre la clave en la tabla limpia y una inserción que omite conflictos (INSERT ... ON CONFLICT DO NOTHING en PostgreSQL, MERGE o INSERT IGNORE en otros motores), lo que hace idempotente la carga.",
+            "Controla el coste deduplicando de forma incremental solo una ventana reciente de datos brutos y particionando raw_events por received_at, con una revisión periódica más amplia para reintentos que llegan después de la ventana."
+          ],
+          "pitfalls": [
+            "Usar SELECT DISTINCT sobre todas las columnas, que conserva los reintentos porque received_at e ingest_id cambian.",
+            "Tomar una fila arbitraria por grupo sin ORDER BY, de modo que cada ejecución da un resultado distinto.",
+            "Fiarse de client_ts para ordenar, aunque los relojes de los dispositivos se desvían y los usuarios pueden cambiarlos.",
+            "Ignorar las filas con event_id NULL, lo que descarta o cuenta dos veces el tráfico antiguo sin avisar."
+          ],
+          "followUps": [
+            "¿Cómo medirías la tasa de duplicados por versión de la app y alertarías cuando se dispare?",
+            "¿Qué cambia si la tabla limpia vive en un data warehouse que no hace cumplir las restricciones únicas?"
+          ]
+        },
+        "fr": {
+          "title": "Dédoublonner des événements analytiques mobiles livrés plusieurs fois",
+          "prompt": "Une application mobile envoie des événements analytiques à un collecteur qui les écrit dans raw_events. La livraison est « au moins une fois » : quand le réseau coupe, l’application réessaie, et un même événement peut donc arriver plusieurs fois avec le même event_id et un received_at plus tardif. Les anciennes versions de l’application n’envoient pas d’event_id, et leurs nouvelles tentatives apparaissent comme des lignes avec le même utilisateur, le même nom d’événement, le même horodatage client et le même payload. Écrivez une requête qui produit une table d’événements propre, avec une ligne par événement réel, et décrivez comment vous empêcheriez les doublons de s’accumuler dès le départ.",
+          "hints": [
+            "Traitez séparément les deux populations : les lignes avec event_id et celles sans. Qu’est-ce qui définit un doublon dans chaque cas ?",
+            "Pour chaque groupe de doublons, il faut garder exactement une ligne. Laquelle, et comment rendre ce choix déterministe ?",
+            "Où se fait le dédoublonnage : une fois dans une requête batch, ou à chaque insertion ? Que propose la base de données pour refuser une deuxième copie ?"
+          ],
+          "goodAnswerOutline": [
+            "Définit l’identité. Pour les lignes avec event_id, cet identifiant (éventuellement associé à user_id) est la clé. Pour les lignes anciennes, une empreinte de user_id, event_name, client_ts et payload, en acceptant que deux événements réellement identiques fusionnent.",
+            "Construit une dedup_key avec CASE ou COALESCE : l’event_id s’il existe, sinon un hachage des colonnes de l’empreinte, avec un préfixe pour que les deux types de clé ne se percutent jamais. Les fonctions de hachage varient selon le moteur ; la réponse précise celle qu’elle suppose.",
+            "Garde la première livraison de chaque clé avec ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) et filtre sur le numéro 1. Le départage par ingest_id garantit que chaque réexécution renvoie les mêmes lignes.",
+            "Empêche l’accumulation avec une contrainte d’unicité sur la clé dans la table propre et une insertion qui ignore les conflits (INSERT ... ON CONFLICT DO NOTHING dans PostgreSQL, MERGE ou INSERT IGNORE ailleurs), ce qui rend le chargement idempotent.",
+            "Maîtrise le coût en dédoublonnant de façon incrémentale une fenêtre récente des données brutes et en partitionnant raw_events par received_at, avec une vérification périodique plus large pour les tentatives arrivées après la fenêtre."
+          ],
+          "pitfalls": [
+            "Faire un SELECT DISTINCT sur toutes les colonnes, qui garde les nouvelles tentatives puisque received_at et ingest_id diffèrent.",
+            "Prendre une ligne arbitraire par groupe sans ORDER BY, si bien que chaque exécution donne un résultat différent.",
+            "Se fier à client_ts pour ordonner, alors que les horloges des appareils dérivent et que les utilisateurs peuvent les modifier.",
+            "Ignorer les lignes dont event_id est NULL, ce qui écarte ou compte deux fois le trafic ancien sans bruit."
+          ],
+          "followUps": [
+            "Comment mesureriez-vous le taux de doublons par version de l’application, avec une alerte en cas de pic ?",
+            "Qu’est-ce qui change si la table propre vit dans un entrepôt de données qui n’applique pas les contraintes d’unicité ?"
+          ]
+        },
+        "de": {
+          "title": "Mehrfach zugestellte Analytics-Ereignisse einer Mobile-App deduplizieren",
+          "prompt": "Eine Mobile-App sendet Analytics-Ereignisse an einen Collector, der sie in raw_events schreibt. Die Zustellung erfolgt mindestens einmal: Bricht das Netz ab, versucht es die App erneut, sodass dasselbe Ereignis mehrfach mit derselben event_id und einem späteren received_at ankommen kann. Ältere App-Versionen senden gar keine event_id, und ihre Wiederholungen erscheinen als Zeilen mit gleichem Benutzer, gleichem Ereignisnamen, gleichem Client-Zeitstempel und gleichem Payload. Schreiben Sie eine Abfrage, die eine bereinigte Ereignistabelle mit einer Zeile pro echtem Ereignis erzeugt, und beschreiben Sie, wie Sie verhindern, dass sich Duplikate überhaupt erst ansammeln.",
+          "hints": [
+            "Behandeln Sie die beiden Gruppen getrennt: Zeilen mit event_id und Zeilen ohne. Was macht jeweils ein Duplikat aus?",
+            "Aus jeder Duplikatgruppe soll genau eine Zeile bleiben. Welche, und wie machen Sie die Auswahl deterministisch?",
+            "Überlegen Sie, wo dedupliziert wird: einmal in einer Batch-Abfrage oder bei jedem Insert. Was bietet die Datenbank, um eine zweite Kopie abzuweisen?"
+          ],
+          "goodAnswerOutline": [
+            "Definiert die Identität. Bei Zeilen mit event_id ist diese ID (optional zusammen mit user_id) der Schlüssel. Bei Altzeilen ein Fingerabdruck aus user_id, event_name, client_ts und payload, wobei zwei wirklich identische Ereignisse zu einem verschmelzen.",
+            "Bildet einen dedup_key mit CASE oder COALESCE: die event_id, falls vorhanden, sonst einen Hash der Fingerabdruckspalten, mit Präfix, damit die beiden Schlüsselarten nie kollidieren. Hashfunktionen heißen je nach Datenbank anders, daher nennt die Antwort die angenommene.",
+            "Behält pro Schlüssel die früheste Zustellung mit ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) und filtert auf Zeilennummer 1. Der Tiebreaker ingest_id sorgt dafür, dass Wiederholungsläufe dieselben Zeilen liefern.",
+            "Verhindert Wachstum mit einer Eindeutigkeitsbedingung auf dem Schlüssel in der bereinigten Tabelle und einem Insert, der Konflikte überspringt (INSERT ... ON CONFLICT DO NOTHING in PostgreSQL, MERGE oder INSERT IGNORE anderswo). Damit ist das Laden idempotent.",
+            "Begrenzt die Kosten, indem nur ein aktuelles Fenster der Rohdaten inkrementell dedupliziert und raw_events nach received_at partitioniert wird, mit einer regelmäßigen breiteren Prüfung für Wiederholungen, die nach dem Fenster eintreffen."
+          ],
+          "pitfalls": [
+            "SELECT DISTINCT über alle Spalten verwenden, was Wiederholungen behält, weil received_at und ingest_id abweichen.",
+            "Pro Gruppe eine beliebige Zeile ohne ORDER BY nehmen, sodass jeder Lauf ein anderes Ergebnis liefert.",
+            "Für die Reihenfolge client_ts vertrauen, obwohl Geräteuhren abweichen und Benutzer sie umstellen können.",
+            "Zeilen mit event_id NULL ignorieren, wodurch Alt-Traffic stillschweigend verloren geht oder doppelt zählt."
+          ],
+          "followUps": [
+            "Wie würden Sie die Duplikatrate pro App-Version messen und bei einem Anstieg alarmieren?",
+            "Was ändert sich, wenn die bereinigte Tabelle in einem Data Warehouse liegt, das Eindeutigkeitsbedingungen nicht durchsetzt?"
+          ]
+        },
+        "ar": {
+          "title": "إزالة تكرار أحداث التحليلات في تطبيق جوال حين تصل أكثر من مرة",
+          "prompt": "يرسل تطبيق جوال أحداث التحليلات إلى مُجمِّع يكتبها في الجدول raw_events. التسليم يتم مرة واحدة على الأقل: عند انقطاع الشبكة يعيد التطبيق المحاولة، فقد يصل الحدث نفسه عدة مرات بالـ event_id نفسه وقيمة received_at أحدث. الإصدارات القديمة من التطبيق لا ترسل event_id أصلًا، وتظهر محاولاتها المعادة كصفوف لها المستخدم نفسه واسم الحدث نفسه والطابع الزمني نفسه من جهاز العميل والحمولة (payload) نفسها. اكتب استعلامًا ينتج جدول أحداث نظيفًا فيه صف واحد لكل حدث حقيقي، وصِف كيف ستمنع تراكم التكرارات من الأساس.",
+          "hints": [
+            "تعامل مع المجموعتين كلٌّ على حدة: الصفوف التي لها event_id والتي ليس لها. ما الذي يعرّف التكرار في كل منهما؟",
+            "في كل مجموعة مكررة يجب أن تُبقي صفًا واحدًا بالضبط. أي صف، وكيف تجعل الاختيار حتميًا؟",
+            "فكّر أين تحدث إزالة التكرار: مرة واحدة في استعلام دفعي، أم عند كل إدراج؟ ماذا تقدم قاعدة البيانات لرفض النسخة الثانية؟"
+          ],
+          "goodAnswerOutline": [
+            "يعرّف الهوية. في الصفوف التي لها event_id يكون هذا المعرّف هو المفتاح (ويمكن قرنه بـ user_id). وفي الصفوف القديمة تُستخدم بصمة من user_id وevent_name وclient_ts وpayload، مع قبول أن حدثين متطابقين فعلًا سيندمجان في واحد.",
+            "يبني dedup_key باستخدام CASE أو COALESCE: الـ event_id إن وُجد، وإلا تجزئة (hash) لأعمدة البصمة، مع بادئة تمنع تصادم نوعي المفتاح. تختلف أسماء دوال التجزئة حسب المحرك، لذا تذكر الإجابة الدالة التي تفترضها.",
+            "يُبقي أول تسليم لكل مفتاح باستخدام ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) ويرشّح على الصف رقم 1. ويضمن الفصل بـ ingest_id أن إعادة التشغيل تعيد الصفوف نفسها.",
+            "يمنع التراكم بقيد تفرّد على المفتاح في الجدول النظيف وإدراج يتخطى التعارضات (INSERT ... ON CONFLICT DO NOTHING في PostgreSQL، وMERGE أو INSERT IGNORE في غيره)، فيصبح التحميل متساوي الأثر (idempotent).",
+            "يضبط التكلفة بإزالة التكرار تدريجيًا لنافذة حديثة فقط من البيانات الخام، وتقسيم raw_events حسب received_at، مع فحص دوري أوسع للمحاولات التي تصل بعد انتهاء النافذة."
+          ],
+          "pitfalls": [
+            "استخدام SELECT DISTINCT على كل الأعمدة، فتبقى المحاولات المعادة لأن received_at وingest_id مختلفان.",
+            "اختيار صف عشوائي لكل مجموعة دون ORDER BY، فتعطي كل عملية تشغيل نتيجة مختلفة.",
+            "الاعتماد على client_ts في الترتيب، مع أن ساعات الأجهزة تنحرف ويستطيع المستخدمون تغييرها.",
+            "تجاهل الصفوف التي قيمة event_id فيها NULL، مما يُسقط حركة الإصدارات القديمة أو يحسبها مرتين دون أن يلاحظ أحد."
+          ],
+          "followUps": [
+            "كيف تقيس نسبة التكرار لكل إصدار من التطبيق وتطلق تنبيهًا عند ارتفاعها المفاجئ؟",
+            "ما الذي يتغير إذا كان الجدول النظيف في مستودع بيانات لا يفرض قيود التفرّد؟"
+          ]
+        },
+        "ru": {
+          "title": "Дедупликация аналитических событий мобильного приложения, доставленных несколько раз",
+          "prompt": "Мобильное приложение отправляет аналитические события в коллектор, который пишет их в raw_events. Доставка «как минимум один раз»: при обрыве сети приложение повторяет отправку, поэтому одно событие может прийти несколько раз с тем же event_id и более поздним received_at. Старые версии приложения вообще не отправляют event_id, и их повторы выглядят как строки с тем же пользователем, именем события, временем на клиенте и payload. Напишите запрос, который строит чистую таблицу событий с одной строкой на каждое реальное событие, и расскажите, как не дать дубликатам накапливаться с самого начала.",
+          "hints": [
+            "Обработайте две группы отдельно: строки с event_id и строки без него. Что считается дубликатом в каждой?",
+            "Из каждой группы дубликатов нужно оставить ровно одну строку. Какую, и как сделать выбор детерминированным?",
+            "Подумайте, где происходит дедупликация: один раз в пакетном запросе или при каждой вставке. Что предлагает база данных, чтобы отвергнуть вторую копию?"
+          ],
+          "goodAnswerOutline": [
+            "Определяет идентичность. Для строк с event_id ключом служит этот идентификатор (при желании вместе с user_id). Для старых строк используется отпечаток из user_id, event_name, client_ts и payload, с оговоркой, что два действительно одинаковых события сольются в одно.",
+            "Строит dedup_key через CASE или COALESCE: event_id, если он есть, иначе хеш столбцов отпечатка с префиксом, чтобы два вида ключей не могли совпасть. Названия хеш-функций зависят от СУБД, поэтому в ответе указано, какая подразумевается.",
+            "Оставляет самую раннюю доставку для каждого ключа через ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) и фильтрует строку номер 1. Дополнительная сортировка по ingest_id гарантирует, что повторный запуск вернёт те же строки.",
+            "Не даёт таблице расти за счёт уникального ограничения на ключ в чистой таблице и вставки, которая пропускает конфликты (INSERT ... ON CONFLICT DO NOTHING в PostgreSQL, MERGE или INSERT IGNORE в других СУБД). Так загрузка становится идемпотентной.",
+            "Ограничивает стоимость: инкрементально дедуплицирует только недавнее окно сырых данных и партиционирует raw_events по received_at, а для повторов, пришедших позже окна, периодически запускает более широкую проверку."
+          ],
+          "pitfalls": [
+            "Использовать SELECT DISTINCT по всем столбцам, что оставляет повторы, ведь received_at и ingest_id различаются.",
+            "Брать произвольную строку из группы без ORDER BY, из-за чего каждый запуск даёт разный результат.",
+            "Доверять client_ts при упорядочивании, хотя часы устройств уходят, а пользователи могут их менять.",
+            "Игнорировать строки с event_id, равным NULL, и молча терять или дважды считать трафик старых версий."
+          ],
+          "followUps": [
+            "Как бы вы измеряли долю дубликатов по версиям приложения и поднимали тревогу при её скачке?",
+            "Что изменится, если чистая таблица находится в хранилище данных, которое не проверяет уникальные ограничения?"
+          ]
+        },
+        "zh": {
+          "title": "对重复投递的移动端分析事件去重",
+          "prompt": "一个移动应用把分析事件发送到采集服务，由采集服务写入 raw_events。投递语义是至少一次：网络中断时应用会重试，因此同一事件可能带着相同的 event_id 和更晚的 received_at 到达多次。旧版本应用根本不发送 event_id，它们的重试表现为用户、事件名、客户端时间戳和 payload 都相同的多行。请写一个查询，生成一张每个真实事件只有一行的干净事件表，并说明你如何从源头防止重复数据不断累积。",
+          "hints": [
+            "把两类数据分开处理：有 event_id 的行和没有 event_id 的行。各自如何判定重复？",
+            "每组重复数据只能保留一行。保留哪一行？如何让选择结果是确定的？",
+            "想想去重发生在哪里：在批处理查询中做一次，还是每次插入时都做？数据库提供了什么手段来拒绝第二份副本？"
+          ],
+          "goodAnswerOutline": [
+            "定义事件身份。有 event_id 的行，以该 ID 为键（可以再限定 user_id）。旧版本的行，用 user_id、event_name、client_ts 和 payload 组成指纹，并接受两个真正完全相同的事件会被合并为一个。",
+            "用 CASE 或 COALESCE 构造 dedup_key：有 event_id 时取 event_id，否则取指纹列的哈希，并加上前缀，确保两类键永远不会冲突。哈希函数名因数据库而异，回答中应说明假设使用的是哪一个。",
+            "用 ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) 为每个键保留最早的一次投递，并筛选行号为 1 的行。以 ingest_id 作为决胜字段，保证每次重跑都返回相同的行。",
+            "在干净表上对键建立唯一约束，并使用跳过冲突的插入（PostgreSQL 用 INSERT ... ON CONFLICT DO NOTHING，其他数据库用 MERGE 或 INSERT IGNORE），从而阻止重复累积，使加载过程幂等。",
+            "控制成本：只对最近一个时间窗口内的原始数据做增量去重，并按 received_at 对 raw_events 分区；对于窗口之后才到达的重试，定期执行范围更大的检查。"
+          ],
+          "pitfalls": [
+            "对所有列使用 SELECT DISTINCT，由于 received_at 和 ingest_id 不同，重试数据仍被保留。",
+            "不加 ORDER BY 就在每组中任取一行，导致每次运行结果不同。",
+            "依赖 client_ts 排序，而设备时钟会漂移，用户也能手动修改。",
+            "忽略 event_id 为 NULL 的行，悄无声息地丢掉或重复计算旧版本的流量。"
+          ],
+          "followUps": [
+            "你会如何按应用版本统计重复率，并在突增时告警？",
+            "如果干净表位于一个不强制执行唯一约束的数据仓库中，方案要怎么改？"
+          ]
+        },
+        "ja": {
+          "title": "複数回届くモバイルアプリの分析イベントを重複排除する",
+          "prompt": "あるモバイルアプリは分析イベントをコレクターに送り、コレクターがそれを raw_events に書き込みます。配信は少なくとも1回の保証です。ネットワークが切れるとアプリが再送するため、同じイベントが同じ event_id と後の received_at で何度も届くことがあります。古いバージョンのアプリは event_id をまったく送らず、その再送はユーザー、イベント名、クライアントのタイムスタンプ、payload が同じ行として現れます。実際のイベント1件につき1行となるクリーンなイベントテーブルを作るクエリを書いてください。また、そもそも重複が溜まらないようにする方法も説明してください。",
+          "hints": [
+            "event_id がある行とない行の2つの集団を分けて扱ってください。それぞれで何をもって重複とみなしますか。",
+            "重複グループごとにちょうど1行を残す必要があります。どの行を残し、その選択をどう決定的にしますか。",
+            "重複排除をどこで行うか考えてください。バッチクエリで1回か、挿入のたびか。2つ目のコピーを拒否するためにデータベースは何を提供していますか。"
+          ],
+          "goodAnswerOutline": [
+            "同一性を定義します。event_id がある行はその ID（必要なら user_id と組み合わせて）をキーにします。古い行は user_id、event_name、client_ts、payload から作る指紋を使い、本当に同一の2イベントは1件にまとまることを受け入れます。",
+            "CASE か COALESCE で dedup_key を作ります。event_id があればそれを、なければ指紋列のハッシュを使い、2種類のキーが衝突しないよう接頭辞を付けます。ハッシュ関数名はデータベースごとに異なるため、どれを前提にしているかを明示します。",
+            "ROW_NUMBER() OVER (PARTITION BY dedup_key ORDER BY received_at, ingest_id) でキーごとに最も早い配信を残し、行番号1だけに絞ります。ingest_id をタイブレーカーにすることで、再実行しても同じ行が返ります。",
+            "クリーンなテーブルのキーに一意制約を付け、衝突を無視する挿入（PostgreSQL なら INSERT ... ON CONFLICT DO NOTHING、他では MERGE や INSERT IGNORE）を使って重複の蓄積を防ぎます。これでロードがべき等になります。",
+            "コストを抑えるため、直近の時間枠の生データだけを増分で重複排除し、raw_events を received_at でパーティション分割します。時間枠より後に届いた再送には、定期的に範囲を広げたチェックを行います。"
+          ],
+          "pitfalls": [
+            "全列に SELECT DISTINCT を使うこと。received_at と ingest_id が異なるため、再送が残ります。",
+            "ORDER BY なしでグループごとに任意の1行を選び、実行のたびに結果が変わること。",
+            "端末の時計はずれるうえ利用者が変更もできるのに、client_ts を並び順の根拠にすること。",
+            "event_id が NULL の行を無視し、古いバージョンのトラフィックを黙って落としたり二重に数えたりすること。"
+          ],
+          "followUps": [
+            "アプリのバージョンごとに重複率を測り、急増したときに警告を出すにはどうしますか。",
+            "クリーンなテーブルが一意制約を強制しないデータウェアハウスにある場合、何が変わりますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-scd-type-2-customer-tier-history",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["data-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Tracking customer tier history with a type 2 slowly changing dimension",
+          "prompt": "A retailer's data warehouse has a customer dimension with loyalty tier (bronze, silver or gold) and home region. Today the nightly load overwrites both columns, so last year's revenue by tier is reported using each customer's current tier, which finance says is wrong. They want revenue reported by the tier and region a customer had when each purchase happened, while still being able to report by current tier. Design the dimension table, the nightly load that maintains it, and the join from the sales fact table.",
+          "hints": [
+            "Overwriting loses history. What if each change created a new row instead, with dates saying when that row was true?",
+            "If a customer has several rows, the fact table needs to know which one applied. Should a fact row store the customer's business ID or something more specific?",
+            "The nightly load compares incoming data with the current row. Which changes should create a new version, and which can be updated in place?"
+          ],
+          "goodAnswerOutline": [
+            "A type 2 dimension: one row per version with a surrogate key (customer_sk), the business key (customer_id), tier, region, valid_from, valid_to and an is_current flag. The open row gets a far-future valid_to (or NULL), and intervals are half open so versions never overlap.",
+            "Fact rows store the customer_sk of the version whose interval contains the sale time, looked up when the fact is loaded. Reports then join on customer_sk with no date logic, and history stays fixed.",
+            "Current-tier reporting joins facts to the dimension through customer_id and filters to is_current, or uses a separate current view. Both questions are answered from the same table.",
+            "Nightly load: compare staged source rows with current rows by business key. When a tracked column changes, close the current row (set valid_to, clear is_current) and insert a new version. Untracked columns, such as a name typo fix, are updated in place (type 1). Run the whole step in one transaction or one MERGE.",
+            "Late-arriving facts and backdated changes need rules: look up the version by event time, not load time, and decide whether a backdated tier change splits an existing interval. Constraints or tests check one current row per customer and no overlapping intervals.",
+            "Mentions growth: the dimension gains a row per change, so attributes that change daily, such as a points balance, belong in a fact or snapshot table rather than the type 2 dimension."
+          ],
+          "pitfalls": [
+            "Storing only customer_id on the fact table and joining with a date BETWEEN in every report, which is slow and easy to get wrong.",
+            "Using inclusive end dates, so a sale on the day of a change matches two versions.",
+            "Versioning every column, including ones that change constantly, which bloats the dimension.",
+            "Inserting a new version without closing the old one, which leaves two current rows for one customer."
+          ],
+          "followUps": [
+            "A tier change dated three months ago arrives today. Walk through what your load does.",
+            "How would you test the nightly load before it runs against production data?"
+          ]
+        },
+        "es": {
+          "title": "Historial del nivel de cliente con una dimensión lentamente cambiante de tipo 2",
+          "prompt": "El data warehouse de un minorista tiene una dimensión de clientes con nivel de fidelidad (bronce, plata u oro) y región de residencia. Hoy la carga nocturna sobrescribe ambas columnas, así que los ingresos del año pasado por nivel se calculan con el nivel actual de cada cliente, y finanzas dice que eso está mal. Quieren los ingresos según el nivel y la región que tenía el cliente cuando hizo cada compra, sin perder la posibilidad de informar por nivel actual. Diseña la tabla de dimensión, la carga nocturna que la mantiene y el join desde la tabla de hechos de ventas.",
+          "hints": [
+            "Sobrescribir borra la historia. ¿Y si cada cambio creara una fila nueva, con fechas que indiquen cuándo era cierta?",
+            "Si un cliente tiene varias filas, la tabla de hechos necesita saber cuál aplicaba. ¿Una fila de hechos debe guardar el ID de negocio del cliente o algo más específico?",
+            "La carga nocturna compara los datos entrantes con la fila actual. ¿Qué cambios deben crear una versión nueva y cuáles pueden actualizarse en el sitio?"
+          ],
+          "goodAnswerOutline": [
+            "Una dimensión de tipo 2: una fila por versión con una clave sustituta (customer_sk), la clave de negocio (customer_id), nivel, región, valid_from, valid_to y un indicador is_current. La fila abierta tiene un valid_to en un futuro lejano (o NULL), y los intervalos son semiabiertos para que las versiones nunca se solapen.",
+            "Las filas de hechos guardan el customer_sk de la versión cuyo intervalo contiene la hora de la venta, buscado al cargar el hecho. Los informes hacen join por customer_sk sin lógica de fechas, y la historia queda fija.",
+            "Para el nivel actual, se unen los hechos con la dimensión por customer_id filtrando is_current, o se usa una vista aparte con la versión actual. Ambas preguntas se responden con la misma tabla.",
+            "Carga nocturna: comparar las filas de origen preparadas con las actuales por clave de negocio. Si cambia una columna con seguimiento, se cierra la fila actual (se fija valid_to y se desactiva is_current) y se inserta una versión nueva. Las columnas sin seguimiento, como corregir una errata en el nombre, se actualizan en el sitio (tipo 1). Todo el paso va en una transacción o un único MERGE.",
+            "Los hechos que llegan tarde y los cambios con fecha retroactiva necesitan reglas: buscar la versión por hora del evento, no por hora de carga, y decidir si un cambio de nivel retroactivo parte un intervalo existente. Restricciones o pruebas verifican una sola fila actual por cliente y ningún solapamiento.",
+            "Menciona el crecimiento: la dimensión gana una fila por cambio, así que los atributos que cambian a diario, como un saldo de puntos, van en una tabla de hechos o de instantáneas y no en la dimensión de tipo 2."
+          ],
+          "pitfalls": [
+            "Guardar solo customer_id en la tabla de hechos y unir con un BETWEEN de fechas en cada informe, lo que es lento y fácil de hacer mal.",
+            "Usar fechas de fin inclusivas, de modo que una venta del día del cambio coincide con dos versiones.",
+            "Versionar todas las columnas, incluso las que cambian sin parar, lo que infla la dimensión.",
+            "Insertar una versión nueva sin cerrar la anterior, lo que deja dos filas actuales para un mismo cliente."
+          ],
+          "followUps": [
+            "Hoy llega un cambio de nivel con fecha de hace tres meses. Explica paso a paso qué hace tu carga.",
+            "¿Cómo probarías la carga nocturna antes de ejecutarla contra datos de producción?"
+          ]
+        },
+        "fr": {
+          "title": "Historiser le niveau de fidélité client avec une dimension à évolution lente de type 2",
+          "prompt": "L’entrepôt de données d’un distributeur contient une dimension client avec le niveau de fidélité (bronze, argent ou or) et la région de résidence. Aujourd’hui, le chargement nocturne écrase ces deux colonnes : le chiffre d’affaires de l’an dernier par niveau est donc calculé avec le niveau actuel de chaque client, ce que la finance juge faux. Elle veut le chiffre d’affaires selon le niveau et la région qu’avait le client au moment de chaque achat, tout en pouvant encore raisonner sur le niveau actuel. Concevez la table de dimension, le chargement nocturne qui l’entretient et la jointure depuis la table de faits des ventes.",
+          "hints": [
+            "Écraser fait perdre l’historique. Et si chaque changement créait une nouvelle ligne, avec des dates indiquant quand elle était vraie ?",
+            "Si un client a plusieurs lignes, la table de faits doit savoir laquelle s’appliquait. Une ligne de faits doit-elle stocker l’identifiant métier du client ou quelque chose de plus précis ?",
+            "Le chargement nocturne compare les données entrantes à la ligne courante. Quels changements doivent créer une nouvelle version, et lesquels peuvent être mis à jour sur place ?"
+          ],
+          "goodAnswerOutline": [
+            "Une dimension de type 2 : une ligne par version avec une clé de substitution (customer_sk), la clé métier (customer_id), le niveau, la région, valid_from, valid_to et un indicateur is_current. La ligne ouverte reçoit un valid_to très lointain (ou NULL), et les intervalles sont semi-ouverts pour que les versions ne se chevauchent jamais.",
+            "Les lignes de faits stockent le customer_sk de la version dont l’intervalle contient l’heure de la vente, recherché au chargement du fait. Les rapports joignent alors sur customer_sk sans logique de dates, et l’historique reste figé.",
+            "Pour le niveau actuel, on joint les faits à la dimension via customer_id en filtrant sur is_current, ou on passe par une vue séparée. Les deux questions trouvent réponse dans la même table.",
+            "Chargement nocturne : comparer les lignes source préparées aux lignes courantes par clé métier. Si une colonne suivie change, fermer la ligne courante (renseigner valid_to, désactiver is_current) et insérer une nouvelle version. Les colonnes non suivies, comme la correction d’une faute dans un nom, sont mises à jour sur place (type 1). L’étape entière tient dans une transaction ou un seul MERGE.",
+            "Les faits tardifs et les changements rétroactifs exigent des règles : chercher la version selon l’heure de l’événement, pas celle du chargement, et décider si un changement de niveau rétroactif scinde un intervalle existant. Des contraintes ou des tests vérifient une seule ligne courante par client et l’absence de chevauchement.",
+            "Évoque la croissance : la dimension gagne une ligne par changement, donc les attributs qui changent chaque jour, comme un solde de points, vont dans une table de faits ou d’instantanés plutôt que dans la dimension de type 2."
+          ],
+          "pitfalls": [
+            "Ne stocker que customer_id dans la table de faits et joindre avec un BETWEEN sur les dates dans chaque rapport, ce qui est lent et facile à rater.",
+            "Utiliser des dates de fin inclusives, si bien qu’une vente du jour du changement correspond à deux versions.",
+            "Versionner toutes les colonnes, y compris celles qui changent sans cesse, ce qui fait gonfler la dimension.",
+            "Insérer une nouvelle version sans fermer l’ancienne, ce qui laisse deux lignes courantes pour un même client."
+          ],
+          "followUps": [
+            "Un changement de niveau daté d’il y a trois mois arrive aujourd’hui. Décrivez ce que fait votre chargement.",
+            "Comment testeriez-vous le chargement nocturne avant de le lancer sur les données de production ?"
+          ]
+        },
+        "de": {
+          "title": "Die Historie der Kundenstufe mit einer Slowly Changing Dimension vom Typ 2 abbilden",
+          "prompt": "Das Data Warehouse eines Händlers hat eine Kundendimension mit Treuestufe (Bronze, Silber oder Gold) und Heimatregion. Derzeit überschreibt der nächtliche Ladeprozess beide Spalten, sodass der Vorjahresumsatz nach Stufe mit der aktuellen Stufe jedes Kunden berichtet wird. Die Finanzabteilung hält das für falsch. Sie möchte den Umsatz nach der Stufe und Region, die ein Kunde zum Zeitpunkt jedes Kaufs hatte, und trotzdem weiterhin nach aktueller Stufe auswerten können. Entwerfen Sie die Dimensionstabelle, den nächtlichen Ladeprozess, der sie pflegt, und den Join aus der Umsatz-Faktentabelle.",
+          "hints": [
+            "Überschreiben vernichtet die Historie. Was wäre, wenn jede Änderung stattdessen eine neue Zeile erzeugt, mit Datumsangaben, wann sie galt?",
+            "Hat ein Kunde mehrere Zeilen, muss die Faktentabelle wissen, welche galt. Sollte eine Faktenzeile die fachliche Kunden-ID speichern oder etwas Genaueres?",
+            "Der nächtliche Ladeprozess vergleicht eingehende Daten mit der aktuellen Zeile. Welche Änderungen erzeugen eine neue Version, welche dürfen direkt überschrieben werden?"
+          ],
+          "goodAnswerOutline": [
+            "Eine Typ-2-Dimension: eine Zeile pro Version mit Surrogatschlüssel (customer_sk), fachlichem Schlüssel (customer_id), Stufe, Region, valid_from, valid_to und einem Flag is_current. Die offene Zeile bekommt ein weit in der Zukunft liegendes valid_to (oder NULL), und die Intervalle sind halboffen, damit sich Versionen nie überlappen.",
+            "Faktenzeilen speichern den customer_sk der Version, deren Intervall den Verkaufszeitpunkt enthält, ermittelt beim Laden des Fakts. Berichte joinen dann über customer_sk ohne Datumslogik, und die Historie bleibt fest.",
+            "Für die aktuelle Stufe werden Fakten über customer_id mit der Dimension verknüpft und auf is_current gefiltert, oder man nutzt eine eigene View mit der aktuellen Version. Beide Fragen lassen sich aus derselben Tabelle beantworten.",
+            "Nächtliches Laden: Quellzeilen per fachlichem Schlüssel mit den aktuellen Zeilen vergleichen. Ändert sich eine historisierte Spalte, die aktuelle Zeile schließen (valid_to setzen, is_current zurücksetzen) und eine neue Version einfügen. Nicht historisierte Spalten, etwa ein Tippfehler im Namen, direkt überschreiben (Typ 1). Alles in einer Transaktion oder einem MERGE.",
+            "Verspätete Fakten und rückdatierte Änderungen brauchen Regeln: die Version nach Ereigniszeit statt Ladezeit suchen und festlegen, ob eine rückdatierte Stufenänderung ein bestehendes Intervall teilt. Constraints oder Tests sichern genau eine aktuelle Zeile pro Kunde und keine Überlappungen.",
+            "Spricht das Wachstum an: Die Dimension bekommt pro Änderung eine Zeile. Täglich wechselnde Attribute wie ein Punktestand gehören daher in eine Fakten- oder Snapshot-Tabelle, nicht in die Typ-2-Dimension."
+          ],
+          "pitfalls": [
+            "Nur customer_id in der Faktentabelle speichern und in jedem Bericht mit einem Datums-BETWEEN joinen, was langsam und fehleranfällig ist.",
+            "Inklusive Enddaten verwenden, sodass ein Verkauf am Tag der Änderung zu zwei Versionen passt.",
+            "Jede Spalte versionieren, auch ständig wechselnde, wodurch die Dimension aufbläht.",
+            "Eine neue Version einfügen, ohne die alte zu schließen, sodass ein Kunde zwei aktuelle Zeilen hat."
+          ],
+          "followUps": [
+            "Heute trifft eine Stufenänderung ein, die drei Monate zurückdatiert ist. Was macht Ihr Ladeprozess Schritt für Schritt?",
+            "Wie würden Sie den nächtlichen Ladeprozess testen, bevor er auf Produktionsdaten läuft?"
+          ]
+        },
+        "ar": {
+          "title": "تتبّع تاريخ فئة العميل باستخدام بُعد متغيّر ببطء من النوع الثاني",
+          "prompt": "يحتوي مستودع بيانات لدى تاجر تجزئة على بُعد العملاء فيه فئة الولاء (برونزية أو فضية أو ذهبية) ومنطقة السكن. حاليًا يكتب التحميل الليلي فوق العمودين، فيُحسب إيراد العام الماضي حسب الفئة باستخدام الفئة الحالية لكل عميل، ويقول فريق المالية إن هذا خطأ. يريدون الإيراد حسب الفئة والمنطقة اللتين كانتا للعميل وقت كل عملية شراء، مع الإبقاء على إمكانية إعداد التقارير حسب الفئة الحالية. صمّم جدول البُعد، والتحميل الليلي الذي يحدّثه، والربط (join) من جدول حقائق المبيعات.",
+          "hints": [
+            "الكتابة فوق القيم تُضيّع التاريخ. ماذا لو أنشأ كل تغيير صفًا جديدًا بدلًا من ذلك، مع تواريخ توضح متى كان هذا الصف صحيحًا؟",
+            "إذا كان للعميل عدة صفوف، فجدول الحقائق يحتاج إلى معرفة أيها كان ساريًا. هل يخزّن صف الحقائق معرّف العميل التجاري أم شيئًا أدق؟",
+            "يقارن التحميل الليلي البيانات الواردة بالصف الحالي. أي التغييرات يجب أن تُنشئ إصدارًا جديدًا، وأيها يمكن تحديثه في مكانه؟"
+          ],
+          "goodAnswerOutline": [
+            "بُعد من النوع الثاني: صف لكل إصدار بمفتاح بديل (customer_sk)، والمفتاح التجاري (customer_id)، والفئة، والمنطقة، وvalid_from، وvalid_to، وعلَم is_current. يأخذ الصف المفتوح valid_to في مستقبل بعيد (أو NULL)، وتكون الفترات نصف مفتوحة كي لا تتداخل الإصدارات أبدًا.",
+            "تخزّن صفوف الحقائق قيمة customer_sk للإصدار الذي تحتوي فترته على وقت البيع، ويُبحث عنه عند تحميل الحقيقة. بعدها تربط التقارير عبر customer_sk دون أي منطق للتواريخ، ويبقى التاريخ ثابتًا.",
+            "لتقارير الفئة الحالية تُربط الحقائق بالبُعد عبر customer_id مع الترشيح على is_current، أو يُستخدم عرض (view) منفصل للإصدار الحالي. وكلا السؤالين يُجاب عنهما من الجدول نفسه.",
+            "التحميل الليلي: مقارنة صفوف المصدر المجهّزة بالصفوف الحالية حسب المفتاح التجاري. إذا تغيّر عمود متتبَّع، يُغلق الصف الحالي (تعيين valid_to وإلغاء is_current) ويُدرج إصدار جديد. أما الأعمدة غير المتتبَّعة، مثل تصحيح خطأ إملائي في الاسم، فتُحدَّث في مكانها (النوع الأول). وتُنفَّذ الخطوة كلها في معاملة واحدة أو أمر MERGE واحد.",
+            "الحقائق المتأخرة والتغييرات بأثر رجعي تحتاج إلى قواعد: البحث عن الإصدار بوقت الحدث لا بوقت التحميل، وتحديد ما إذا كان تغيير الفئة بأثر رجعي يقسم فترة قائمة. وتتحقق القيود أو الاختبارات من وجود صف حالي واحد لكل عميل وعدم تداخل الفترات.",
+            "يذكر النمو: يزداد البُعد صفًا مع كل تغيير، لذا تنتمي الخصائص التي تتغير يوميًا، مثل رصيد النقاط، إلى جدول حقائق أو لقطات لا إلى بُعد النوع الثاني."
+          ],
+          "pitfalls": [
+            "تخزين customer_id وحده في جدول الحقائق والربط بشرط BETWEEN على التواريخ في كل تقرير، وهذا بطيء ويسهل الخطأ فيه.",
+            "استخدام تواريخ نهاية شاملة، فتطابق عمليةُ بيع في يوم التغيير إصدارين.",
+            "إنشاء إصدارات لكل الأعمدة، حتى التي تتغير باستمرار، مما يضخّم البُعد.",
+            "إدراج إصدار جديد دون إغلاق القديم، فيبقى للعميل الواحد صفان حاليان."
+          ],
+          "followUps": [
+            "وصل اليوم تغيير فئة بتاريخ يعود إلى ثلاثة أشهر. اشرح خطوة بخطوة ما يفعله التحميل لديك.",
+            "كيف ستختبر التحميل الليلي قبل تشغيله على بيانات الإنتاج؟"
+          ]
+        },
+        "ru": {
+          "title": "История уровня клиента с помощью медленно меняющегося измерения типа 2",
+          "prompt": "В хранилище данных розничной сети есть измерение клиентов с уровнем лояльности (бронзовый, серебряный или золотой) и регионом проживания. Сейчас ночная загрузка перезаписывает оба столбца, поэтому выручка прошлого года по уровням считается по текущему уровню каждого клиента, и финансы говорят, что это неверно. Им нужна выручка по уровню и региону, которые были у клиента в момент каждой покупки, но с сохранением возможности строить отчёты по текущему уровню. Спроектируйте таблицу измерения, ночную загрузку, которая её поддерживает, и соединение с таблицей фактов продаж.",
+          "hints": [
+            "Перезапись уничтожает историю. Что если каждое изменение создаёт новую строку с датами, когда она была верна?",
+            "Если у клиента несколько строк, таблица фактов должна знать, какая из них действовала. Должна ли строка факта хранить бизнес-идентификатор клиента или что-то более точное?",
+            "Ночная загрузка сравнивает входящие данные с текущей строкой. Какие изменения создают новую версию, а какие можно обновить на месте?"
+          ],
+          "goodAnswerOutline": [
+            "Измерение типа 2: одна строка на версию с суррогатным ключом (customer_sk), бизнес-ключом (customer_id), уровнем, регионом, valid_from, valid_to и флагом is_current. Открытая строка получает valid_to в далёком будущем (или NULL), а интервалы полуоткрыты, чтобы версии никогда не пересекались.",
+            "Строки фактов хранят customer_sk той версии, интервал которой содержит время продажи; его находят при загрузке факта. Тогда отчёты соединяются по customer_sk без логики дат, и история остаётся неизменной.",
+            "Для отчётов по текущему уровню факты соединяются с измерением через customer_id с фильтром по is_current, либо используется отдельное представление текущих версий. На оба вопроса отвечает одна и та же таблица.",
+            "Ночная загрузка: сравнить подготовленные строки источника с текущими по бизнес-ключу. Если изменился отслеживаемый столбец, закрыть текущую строку (заполнить valid_to, снять is_current) и вставить новую версию. Неотслеживаемые столбцы, например исправленную опечатку в имени, обновить на месте (тип 1). Весь шаг выполняется в одной транзакции или одним MERGE.",
+            "Для запоздавших фактов и изменений задним числом нужны правила: искать версию по времени события, а не загрузки, и решить, разбивает ли изменение уровня задним числом существующий интервал. Ограничения или тесты проверяют, что у клиента одна текущая строка и интервалы не пересекаются.",
+            "Упоминает рост: измерение получает строку на каждое изменение, поэтому атрибуты, которые меняются ежедневно, например баланс баллов, место в таблице фактов или снимков, а не в измерении типа 2."
+          ],
+          "pitfalls": [
+            "Хранить в таблице фактов только customer_id и в каждом отчёте соединять через BETWEEN по датам, что медленно и чревато ошибками.",
+            "Использовать включительные даты окончания, из-за чего продажа в день изменения совпадает с двумя версиями.",
+            "Версионировать все столбцы, включая постоянно меняющиеся, и раздувать измерение.",
+            "Вставить новую версию, не закрыв старую, и получить две текущие строки у одного клиента."
+          ],
+          "followUps": [
+            "Сегодня пришло изменение уровня, датированное тремя месяцами ранее. Опишите по шагам, что сделает ваша загрузка.",
+            "Как бы вы протестировали ночную загрузку до запуска на производственных данных?"
+          ]
+        },
+        "zh": {
+          "title": "用第 2 类缓慢变化维记录客户等级的历史",
+          "prompt": "某零售商的数据仓库里有一个客户维度，包含会员等级（铜、银或金）和所在地区。目前每晚的加载会直接覆盖这两列，因此去年按等级统计的收入用的是每位客户的当前等级，财务认为这是错的。他们希望按客户在每次购买时所处的等级和地区来统计收入，同时仍然能按当前等级出报表。请设计维度表、维护它的夜间加载流程，以及从销售事实表出发的关联方式。",
+          "hints": [
+            "覆盖会丢失历史。如果每次变化都新建一行，并用日期标明这一行何时有效，会怎样？",
+            "一位客户有多行时，事实表需要知道哪一行当时有效。事实行应该存客户的业务 ID，还是更具体的东西？",
+            "夜间加载会把新数据与当前行比较。哪些变化应该产生新版本，哪些可以原地更新？"
+          ],
+          "goodAnswerOutline": [
+            "第 2 类维度：每个版本一行，包含代理键（customer_sk）、业务键（customer_id）、等级、地区、valid_from、valid_to 以及 is_current 标志。当前开放的那一行使用一个遥远的未来日期（或 NULL）作为 valid_to，区间采用半开形式，确保版本之间不会重叠。",
+            "事实行存储其销售时间所落入区间的那个版本的 customer_sk，在加载事实时查找得到。之后报表只需按 customer_sk 关联，无需任何日期逻辑，历史也保持固定。",
+            "按当前等级出报表时，通过 customer_id 把事实关联到维度并筛选 is_current，或使用单独的当前版本视图。两类问题都能用同一张表回答。",
+            "夜间加载：按业务键比较暂存的源数据与当前行。若被跟踪的列发生变化，就关闭当前行（设置 valid_to、清除 is_current）并插入新版本。不跟踪的列（例如修正姓名中的错别字）直接原地更新（第 1 类）。整个步骤放在一个事务或一条 MERGE 中完成。",
+            "迟到的事实和追溯生效的变更需要规则：按事件时间而不是加载时间查找版本，并决定追溯的等级变更是否要拆分已有区间。用约束或测试保证每位客户只有一行当前记录且区间不重叠。",
+            "提到增长问题：每次变化维度都会多一行，因此每天都在变的属性（例如积分余额）应放在事实表或快照表中，而不是第 2 类维度里。"
+          ],
+          "pitfalls": [
+            "事实表只存 customer_id，每份报表都用日期 BETWEEN 去关联，既慢又容易出错。",
+            "使用包含式的结束日期，导致变更当天的销售同时匹配两个版本。",
+            "对所有列都做版本化，包括频繁变化的列，使维度表急剧膨胀。",
+            "插入新版本时没有关闭旧版本，导致同一客户有两行当前记录。"
+          ],
+          "followUps": [
+            "今天收到一条日期在三个月前的等级变更。请逐步说明你的加载流程会怎么处理。",
+            "在夜间加载对生产数据运行之前，你会如何测试它？"
+          ]
+        },
+        "ja": {
+          "title": "タイプ2の緩やかに変化するディメンションで顧客ランクの履歴を残す",
+          "prompt": "ある小売企業のデータウェアハウスには、会員ランク（ブロンズ、シルバー、ゴールド）と居住地域を持つ顧客ディメンションがあります。現在は夜間ロードで両方の列を上書きしているため、昨年のランク別売上が各顧客の現在のランクで集計されており、財務はこれが誤りだと指摘しています。財務が求めているのは、購入時点で顧客が属していたランクと地域による売上で、現在のランクでの集計も引き続き必要です。ディメンションテーブル、それを維持する夜間ロード、そして売上ファクトテーブルからの結合を設計してください。",
+          "hints": [
+            "上書きすると履歴が消えます。代わりに変更のたびに新しい行を作り、その行がいつ有効だったかを日付で示したらどうでしょうか。",
+            "顧客に複数の行がある場合、ファクトテーブルはどの行が当時有効だったかを知る必要があります。ファクト行には顧客の業務 ID を持たせるべきでしょうか、それとももっと具体的なものでしょうか。",
+            "夜間ロードは受け取ったデータを現在の行と比較します。どの変更で新しいバージョンを作り、どの変更はその場で更新してよいでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "タイプ2のディメンション：バージョンごとに1行とし、代理キー（customer_sk）、業務キー（customer_id）、ランク、地域、valid_from、valid_to、is_current フラグを持たせます。現在有効な行の valid_to は遠い未来の日付（または NULL）にし、区間は半開区間としてバージョン同士が重ならないようにします。",
+            "ファクト行には、売上時刻を区間に含むバージョンの customer_sk を、ファクトのロード時に引いて格納します。レポートは日付ロジックなしで customer_sk で結合でき、履歴は固定されます。",
+            "現在のランクで集計するときは、customer_id でファクトとディメンションを結合して is_current で絞り込むか、現在版だけのビューを別に用意します。どちらの問いにも同じテーブルで答えられます。",
+            "夜間ロード：準備したソース行と現在の行を業務キーで比較します。追跡対象の列が変わったら現在の行を閉じ（valid_to を設定し is_current を外す）、新しいバージョンを挿入します。名前の誤字修正のような追跡対象外の列はその場で更新します（タイプ1）。この手順全体を1つのトランザクションか1つの MERGE で実行します。",
+            "遅れて届くファクトや遡及的な変更にはルールが必要です。ロード時刻ではなくイベント時刻でバージョンを引き、遡及的なランク変更で既存の区間を分割するかどうかを決めます。制約かテストで、顧客ごとに現在行が1つだけであることと区間が重ならないことを確認します。",
+            "増加についても触れます。ディメンションは変更のたびに1行増えるので、ポイント残高のように毎日変わる属性は、タイプ2のディメンションではなくファクトテーブルかスナップショットテーブルに置きます。"
+          ],
+          "pitfalls": [
+            "ファクトテーブルに customer_id だけを持たせ、レポートのたびに日付の BETWEEN で結合すること。遅く、間違えやすくなります。",
+            "終了日を両端を含む形で持ち、変更当日の売上が2つのバージョンに一致してしまうこと。",
+            "頻繁に変わる列も含めてすべての列をバージョン管理し、ディメンションを肥大化させること。",
+            "古いバージョンを閉じずに新しいバージョンを挿入し、1人の顧客に現在行が2つ残ること。"
+          ],
+          "followUps": [
+            "3か月前の日付のランク変更が今日届きました。ロード処理が何をするか順を追って説明してください。",
+            "本番データで実行する前に、夜間ロードをどうテストしますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-longest-workout-streak-gaps-islands",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["data-engineer", "backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE workouts (\n  workout_id BIGINT PRIMARY KEY,\n  user_id    BIGINT NOT NULL,\n  started_at TIMESTAMP NOT NULL,     -- UTC\n  user_tz    VARCHAR(64) NOT NULL    -- IANA zone at workout time, e.g. 'Europe/Berlin'\n);\n"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Each user's longest streak of consecutive workout days",
+          "prompt": "A fitness app records every workout in the workouts table. A user can log several workouts on the same day, or none for weeks. The product team is adding a streak badge, so they need each user's longest run of consecutive calendar days with at least one workout, counted in the time zone stored with each workout, along with the first and last date of that run. Write the query, or walk through it step by step, and explain how it handles several workouts on one day and ties between equally long streaks.",
+          "hints": [
+            "First reduce the data to one row per user per local calendar day. Repeated days will break the next step.",
+            "Number each user's active days in date order. What do you notice if you subtract that number, in days, from the date itself?",
+            "Once every day in a streak shares a group label, the rest is ordinary grouping and ranking."
+          ],
+          "goodAnswerOutline": [
+            "Converts started_at to a local date using the stored time zone, then selects DISTINCT user_id and local_date so that several workouts on one day count once.",
+            "Assigns ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) and subtracts that many days from local_date. Consecutive days produce the same anchor date, so the anchor identifies each streak (each island).",
+            "Groups by user_id and anchor to get each streak's start (MIN), end (MAX) and length (COUNT), then ranks streaks per user by length descending with a tiebreaker, such as the most recent end date, and keeps the first.",
+            "Names the engine-specific parts: time zone conversion and date arithmetic differ (date minus integer in PostgreSQL, DATEADD in SQL Server, DATE_SUB in MySQL), but the island technique is the same everywhere.",
+            "Mentions an alternative: compare each day with the previous one using LAG, flag a new streak when the gap is more than one day, and use a running SUM of the flags as the group ID."
+          ],
+          "pitfalls": [
+            "Skipping the distinct-days step, so two workouts on one day break the row-number trick.",
+            "Grouping by UTC date, which splits or merges streaks for users far from UTC.",
+            "Ranking without a tiebreaker and returning two rows for a user with two equally long streaks when the badge needs one."
+          ],
+          "followUps": [
+            "The product team wants to allow one rest day without breaking a streak. How does the query change?",
+            "How would you maintain each user's current streak incrementally instead of recomputing it from all history?"
+          ]
+        },
+        "es": {
+          "title": "La racha más larga de días consecutivos de entrenamiento de cada usuario",
+          "prompt": "Una app de fitness registra cada entrenamiento en la tabla workouts. Un usuario puede registrar varios entrenamientos el mismo día o ninguno durante semanas. El equipo de producto va a añadir una insignia de racha, así que necesita la racha más larga de días naturales consecutivos con al menos un entrenamiento de cada usuario, contados en la zona horaria guardada con cada entrenamiento, junto con la primera y la última fecha de esa racha. Escribe la consulta, o explícala paso a paso, y explica cómo trata varios entrenamientos en un día y los empates entre rachas igual de largas.",
+          "hints": [
+            "Reduce primero los datos a una fila por usuario y día natural local. Los días repetidos estropearán el paso siguiente.",
+            "Numera los días activos de cada usuario por orden de fecha. ¿Qué observas si restas ese número, en días, a la propia fecha?",
+            "Cuando todos los días de una racha comparten una etiqueta de grupo, lo que queda es agrupar y ordenar como siempre."
+          ],
+          "goodAnswerOutline": [
+            "Convierte started_at a fecha local con la zona horaria guardada y selecciona DISTINCT user_id y local_date para que varios entrenamientos en un día cuenten una sola vez.",
+            "Asigna ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) y resta esa cantidad de días a local_date. Los días consecutivos producen la misma fecha ancla, así que el ancla identifica cada racha (cada isla).",
+            "Agrupa por user_id y ancla para obtener el inicio (MIN), el final (MAX) y la longitud (COUNT) de cada racha, ordena las rachas de cada usuario por longitud descendente con un desempate, como la fecha de fin más reciente, y se queda con la primera.",
+            "Señala las partes que dependen del motor: la conversión de zona horaria y la aritmética de fechas cambian (fecha menos entero en PostgreSQL, DATEADD en SQL Server, DATE_SUB en MySQL), pero la técnica de islas es la misma en todos.",
+            "Menciona una alternativa: comparar cada día con el anterior mediante LAG, marcar una racha nueva cuando el hueco es mayor de un día y usar una SUM acumulada de esas marcas como identificador de grupo."
+          ],
+          "pitfalls": [
+            "Saltarse el paso de días distintos, de modo que dos entrenamientos en un día rompen el truco del número de fila.",
+            "Agrupar por fecha UTC, lo que parte o une rachas de usuarios alejados de UTC.",
+            "Ordenar sin desempate y devolver dos filas para un usuario con dos rachas igual de largas cuando la insignia necesita una."
+          ],
+          "followUps": [
+            "Producto quiere permitir un día de descanso sin romper la racha. ¿Cómo cambia la consulta?",
+            "¿Cómo mantendrías la racha actual de cada usuario de forma incremental en lugar de recalcularla con todo el historial?"
+          ]
+        },
+        "fr": {
+          "title": "La plus longue série de jours d’entraînement consécutifs de chaque utilisateur",
+          "prompt": "Une application de fitness enregistre chaque séance dans la table workouts. Un utilisateur peut enregistrer plusieurs séances le même jour, ou aucune pendant des semaines. L’équipe produit ajoute un badge de série : elle a besoin, pour chaque utilisateur, de la plus longue suite de jours civils consécutifs comptant au moins une séance, calculée dans le fuseau horaire enregistré avec chaque séance, ainsi que de la première et de la dernière date de cette suite. Écrivez la requête, ou décrivez-la étape par étape, et expliquez comment elle traite plusieurs séances le même jour et les égalités entre séries de même longueur.",
+          "hints": [
+            "Réduisez d’abord les données à une ligne par utilisateur et par jour civil local. Les jours en double casseront l’étape suivante.",
+            "Numérotez les jours actifs de chaque utilisateur par ordre de date. Que remarquez-vous si vous soustrayez ce numéro, en jours, de la date elle-même ?",
+            "Une fois que tous les jours d’une série partagent une même étiquette de groupe, il ne reste qu’un regroupement et un classement ordinaires."
+          ],
+          "goodAnswerOutline": [
+            "Convertit started_at en date locale avec le fuseau enregistré, puis sélectionne DISTINCT user_id et local_date pour que plusieurs séances un même jour ne comptent qu’une fois.",
+            "Attribue ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) et retranche ce nombre de jours à local_date. Des jours consécutifs donnent la même date d’ancrage, qui identifie donc chaque série (chaque îlot).",
+            "Regroupe par user_id et ancrage pour obtenir le début (MIN), la fin (MAX) et la longueur (COUNT) de chaque série, classe les séries de chaque utilisateur par longueur décroissante avec un critère de départage, comme la date de fin la plus récente, et garde la première.",
+            "Signale ce qui dépend du moteur : la conversion de fuseau et l’arithmétique de dates diffèrent (date moins entier dans PostgreSQL, DATEADD dans SQL Server, DATE_SUB dans MySQL), mais la technique des îlots est partout la même.",
+            "Mentionne une variante : comparer chaque jour au précédent avec LAG, marquer une nouvelle série quand l’écart dépasse un jour, et utiliser une SUM cumulée de ces marques comme identifiant de groupe."
+          ],
+          "pitfalls": [
+            "Sauter l’étape des jours distincts : deux séances le même jour cassent l’astuce du numéro de ligne.",
+            "Regrouper par date UTC, ce qui coupe ou fusionne les séries des utilisateurs éloignés d’UTC.",
+            "Classer sans départage et renvoyer deux lignes pour un utilisateur ayant deux séries de même longueur, alors que le badge n’en veut qu’une."
+          ],
+          "followUps": [
+            "L’équipe produit veut tolérer un jour de repos sans casser la série. Comment la requête change-t-elle ?",
+            "Comment maintiendriez-vous la série en cours de chaque utilisateur de façon incrémentale, sans tout recalculer depuis l’historique ?"
+          ]
+        },
+        "de": {
+          "title": "Die längste Serie aufeinanderfolgender Trainingstage pro Benutzer",
+          "prompt": "Eine Fitness-App speichert jedes Training in der Tabelle workouts. Ein Benutzer kann mehrere Trainings am selben Tag eintragen oder wochenlang keines. Das Produktteam führt ein Serien-Abzeichen ein und braucht daher für jeden Benutzer die längste Folge aufeinanderfolgender Kalendertage mit mindestens einem Training, gezählt in der Zeitzone, die mit jedem Training gespeichert ist, dazu das erste und letzte Datum dieser Folge. Schreiben Sie die Abfrage oder erklären Sie sie Schritt für Schritt, und erläutern Sie, wie sie mehrere Trainings an einem Tag und Gleichstände zwischen gleich langen Serien behandelt.",
+          "hints": [
+            "Reduzieren Sie die Daten zuerst auf eine Zeile pro Benutzer und lokalem Kalendertag. Doppelte Tage stören den nächsten Schritt.",
+            "Nummerieren Sie die aktiven Tage jedes Benutzers in Datumsreihenfolge. Was fällt auf, wenn Sie diese Zahl in Tagen vom Datum selbst abziehen?",
+            "Sobald alle Tage einer Serie dasselbe Gruppenmerkmal tragen, bleibt nur gewöhnliches Gruppieren und Ranken."
+          ],
+          "goodAnswerOutline": [
+            "Wandelt started_at mit der gespeicherten Zeitzone in ein lokales Datum um und wählt DISTINCT user_id und local_date, damit mehrere Trainings an einem Tag nur einmal zählen.",
+            "Vergibt ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) und zieht so viele Tage von local_date ab. Aufeinanderfolgende Tage ergeben dasselbe Ankerdatum, das daher jede Serie (jede Insel) kennzeichnet.",
+            "Gruppiert nach user_id und Anker, um Beginn (MIN), Ende (MAX) und Länge (COUNT) jeder Serie zu erhalten, rankt die Serien pro Benutzer nach Länge absteigend mit einem Tiebreaker wie dem jüngsten Enddatum und behält die erste.",
+            "Benennt die datenbankspezifischen Teile: Zeitzonenumrechnung und Datumsarithmetik unterscheiden sich (Datum minus Ganzzahl in PostgreSQL, DATEADD in SQL Server, DATE_SUB in MySQL), die Insel-Technik ist aber überall gleich.",
+            "Nennt eine Alternative: jeden Tag per LAG mit dem vorherigen vergleichen, eine neue Serie markieren, wenn die Lücke größer als ein Tag ist, und eine laufende SUM dieser Markierungen als Gruppen-ID verwenden."
+          ],
+          "pitfalls": [
+            "Den Schritt mit eindeutigen Tagen auslassen, sodass zwei Trainings an einem Tag den Zeilennummern-Trick brechen.",
+            "Nach UTC-Datum gruppieren, wodurch Serien von Benutzern fern von UTC zerfallen oder verschmelzen.",
+            "Ohne Tiebreaker ranken und für einen Benutzer mit zwei gleich langen Serien zwei Zeilen liefern, obwohl das Abzeichen eine braucht."
+          ],
+          "followUps": [
+            "Das Produktteam möchte einen Ruhetag erlauben, ohne dass die Serie reißt. Wie ändert sich die Abfrage?",
+            "Wie würden Sie die aktuelle Serie jedes Benutzers inkrementell pflegen, statt sie aus der gesamten Historie neu zu berechnen?"
+          ]
+        },
+        "ar": {
+          "title": "أطول سلسلة أيام تمرين متتالية لكل مستخدم",
+          "prompt": "يسجّل تطبيق للياقة البدنية كل تمرين في الجدول workouts. قد يسجّل المستخدم عدة تمارين في اليوم نفسه، أو لا شيء لأسابيع. يضيف فريق المنتج شارة للسلاسل، لذا يحتاج إلى أطول سلسلة من الأيام التقويمية المتتالية التي فيها تمرين واحد على الأقل لكل مستخدم، محسوبة بالمنطقة الزمنية المخزّنة مع كل تمرين، مع أول تاريخ وآخر تاريخ في تلك السلسلة. اكتب الاستعلام، أو اشرحه خطوة بخطوة، ووضّح كيف يتعامل مع عدة تمارين في يوم واحد ومع التعادل بين سلاسل متساوية الطول.",
+          "hints": [
+            "اختصر البيانات أولًا إلى صف واحد لكل مستخدم في كل يوم تقويمي محلي. الأيام المكررة ستُفسد الخطوة التالية.",
+            "رقّم الأيام النشطة لكل مستخدم بترتيب التاريخ. ماذا تلاحظ إذا طرحت هذا الرقم، بالأيام، من التاريخ نفسه؟",
+            "بعد أن تتشارك كل أيام السلسلة وسم مجموعة واحدًا، يصبح الباقي تجميعًا وترتيبًا عاديين."
+          ],
+          "goodAnswerOutline": [
+            "يحوّل started_at إلى تاريخ محلي باستخدام المنطقة الزمنية المخزّنة، ثم يختار DISTINCT user_id وlocal_date حتى تُحسب التمارين المتعددة في يوم واحد مرة واحدة.",
+            "يعيّن ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) ويطرح هذا العدد من الأيام من local_date. الأيام المتتالية تعطي تاريخ ارتكاز واحدًا، فيحدد هذا التاريخ كل سلسلة (كل جزيرة).",
+            "يجمّع حسب user_id وتاريخ الارتكاز ليحصل على بداية كل سلسلة (MIN) ونهايتها (MAX) وطولها (COUNT)، ثم يرتّب سلاسل كل مستخدم حسب الطول تنازليًا مع معيار فصل مثل أحدث تاريخ نهاية، ويُبقي الأولى.",
+            "يسمّي الأجزاء التي تعتمد على المحرك: تحويل المنطقة الزمنية وحساب التواريخ يختلفان (تاريخ ناقص عدد صحيح في PostgreSQL، وDATEADD في SQL Server، وDATE_SUB في MySQL)، لكن تقنية الجزر واحدة في كل مكان.",
+            "يذكر بديلًا: مقارنة كل يوم بسابقه باستخدام LAG، ووسم بداية سلسلة جديدة عندما تزيد الفجوة على يوم، واستخدام مجموع تراكمي (SUM) لهذه الوسوم كمعرّف للمجموعة."
+          ],
+          "pitfalls": [
+            "تخطي خطوة الأيام المميزة، فيُفسد تمرينان في يوم واحد حيلة رقم الصف.",
+            "التجميع حسب تاريخ UTC، مما يقسم السلاسل أو يدمجها للمستخدمين البعيدين عن UTC.",
+            "الترتيب دون معيار فصل وإعادة صفين لمستخدم لديه سلسلتان متساويتان في الطول بينما تحتاج الشارة إلى صف واحد."
+          ],
+          "followUps": [
+            "يريد فريق المنتج السماح بيوم راحة واحد دون كسر السلسلة. كيف يتغير الاستعلام؟",
+            "كيف تحافظ على السلسلة الحالية لكل مستخدم تدريجيًا بدل إعادة حسابها من التاريخ الكامل؟"
+          ]
+        },
+        "ru": {
+          "title": "Самая длинная серия дней тренировок подряд для каждого пользователя",
+          "prompt": "Фитнес-приложение записывает каждую тренировку в таблицу workouts. Пользователь может отметить несколько тренировок в один день или не тренироваться неделями. Продуктовая команда добавляет значок за серии, поэтому ей нужна для каждого пользователя самая длинная последовательность календарных дней подряд, в каждый из которых была хотя бы одна тренировка, с подсчётом в часовом поясе, сохранённом вместе с каждой тренировкой, а также первая и последняя дата этой серии. Напишите запрос или разберите его по шагам и объясните, как он обрабатывает несколько тренировок в один день и равенство между одинаково длинными сериями.",
+          "hints": [
+            "Сначала сведите данные к одной строке на пользователя и локальный календарный день. Повторяющиеся дни сломают следующий шаг.",
+            "Пронумеруйте активные дни каждого пользователя по порядку дат. Что вы заметите, если вычесть этот номер в днях из самой даты?",
+            "Когда у всех дней серии есть общая метка группы, остаётся обычная группировка и ранжирование."
+          ],
+          "goodAnswerOutline": [
+            "Переводит started_at в локальную дату по сохранённому часовому поясу и выбирает DISTINCT user_id и local_date, чтобы несколько тренировок в один день считались один раз.",
+            "Назначает ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) и вычитает столько дней из local_date. Дни подряд дают одну и ту же опорную дату, поэтому она и обозначает каждую серию (каждый остров).",
+            "Группирует по user_id и опорной дате, получая начало (MIN), конец (MAX) и длину (COUNT) каждой серии, затем ранжирует серии пользователя по убыванию длины с дополнительным критерием, например самой поздней датой окончания, и оставляет первую.",
+            "Называет части, зависящие от СУБД: перевод часовых поясов и арифметика дат различаются (дата минус целое в PostgreSQL, DATEADD в SQL Server, DATE_SUB в MySQL), но техника островов везде одна.",
+            "Упоминает альтернативу: сравнивать каждый день с предыдущим через LAG, отмечать начало новой серии, если разрыв больше одного дня, и использовать накопительную SUM этих отметок как идентификатор группы."
+          ],
+          "pitfalls": [
+            "Пропустить шаг с уникальными днями, и тогда две тренировки в один день ломают трюк с номером строки.",
+            "Группировать по дате в UTC, из-за чего серии пользователей, далёких от UTC, разрываются или склеиваются.",
+            "Ранжировать без дополнительного критерия и возвращать две строки для пользователя с двумя одинаково длинными сериями, хотя значку нужна одна."
+          ],
+          "followUps": [
+            "Продуктовая команда хочет разрешить один день отдыха без разрыва серии. Как изменится запрос?",
+            "Как бы вы поддерживали текущую серию каждого пользователя инкрементально, а не пересчитывали её по всей истории?"
+          ]
+        },
+        "zh": {
+          "title": "每位用户连续训练天数的最长纪录",
+          "prompt": "一款健身应用把每次训练记录在 workouts 表中。用户可能一天记录多次训练，也可能几周都不训练。产品团队要加一个连续打卡徽章，因此需要每位用户最长的一段连续自然日（每天至少一次训练），按每条训练记录中保存的时区计算，并给出这段连续期的起止日期。请写出查询，或分步讲解，并说明它如何处理同一天多次训练，以及多段同样长的连续期并列的情况。",
+          "hints": [
+            "先把数据压缩成每位用户每个本地自然日一行。重复的日期会破坏下一步。",
+            "按日期顺序给每位用户的活跃日编号。如果用日期本身减去这个编号（按天计），你会发现什么？",
+            "一旦同一段连续期里的每一天都带上相同的分组标签，剩下的就是普通的分组和排名。"
+          ],
+          "goodAnswerOutline": [
+            "用保存的时区把 started_at 转换成本地日期，再对 user_id 和 local_date 做 DISTINCT，使同一天的多次训练只算一次。",
+            "使用 ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) 编号，并从 local_date 中减去相应天数。连续的日期会得到相同的锚点日期，因此锚点标识了每一段连续期（每个“岛”）。",
+            "按 user_id 和锚点分组，得到每段连续期的开始（MIN）、结束（MAX）和长度（COUNT），再在每位用户内按长度降序排名，并用最近的结束日期等字段决胜，取第一名。",
+            "指出与数据库相关的部分：时区转换和日期运算各有不同（PostgreSQL 用日期减整数，SQL Server 用 DATEADD，MySQL 用 DATE_SUB），但岛屿技巧在各处都一样。",
+            "提到另一种做法：用 LAG 把每天与前一天比较，间隔超过一天时标记新连续期开始，再对标记做累计 SUM，作为分组 ID。"
+          ],
+          "pitfalls": [
+            "跳过按天去重这一步，导致同一天两次训练破坏行号技巧。",
+            "按 UTC 日期分组，使远离 UTC 的用户的连续期被拆开或错误合并。",
+            "排名时不加决胜条件，导致拥有两段同样长连续期的用户返回两行，而徽章只需要一行。"
+          ],
+          "followUps": [
+            "产品团队希望允许休息一天而不中断连续纪录。查询要怎么改？",
+            "如何增量维护每位用户当前的连续天数，而不是每次都基于全部历史重新计算？"
+          ]
+        },
+        "ja": {
+          "title": "ユーザーごとのトレーニング連続日数の最長記録",
+          "prompt": "あるフィットネスアプリでは、すべてのトレーニングを workouts テーブルに記録しています。ユーザーは同じ日に複数回記録することも、何週間も記録しないこともあります。プロダクトチームは連続記録のバッジを追加するため、ユーザーごとに、トレーニングが1回以上ある暦日が連続した最長の期間を求めたいと考えています。日付は各トレーニングに保存されたタイムゾーンで数え、その期間の最初と最後の日付も必要です。クエリを書くか、手順を追って説明してください。あわせて、同じ日の複数回のトレーニングと、同じ長さの連続期間が並んだ場合の扱いも説明してください。",
+          "hints": [
+            "まずデータを、ユーザーごと・現地の暦日ごとに1行にまとめてください。日付が重複していると次の手順が崩れます。",
+            "ユーザーごとの活動日に日付順で番号を振ってください。その番号を日数として日付から引くと、何に気付きますか。",
+            "連続期間のすべての日が同じグループのラベルを共有すれば、あとは普通のグループ化と順位付けです。"
+          ],
+          "goodAnswerOutline": [
+            "保存されたタイムゾーンで started_at を現地の日付に変換し、user_id と local_date を DISTINCT で選んで、同じ日の複数回のトレーニングを1回として数えます。",
+            "ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY local_date) で番号を振り、その日数を local_date から引きます。連続した日は同じ基準日になるので、基準日が各連続期間（各アイランド）を表します。",
+            "user_id と基準日でグループ化し、各連続期間の開始（MIN）、終了（MAX）、長さ（COUNT）を求めます。そのうえでユーザーごとに長さの降順で順位を付け、最も新しい終了日などをタイブレーカーにして先頭を残します。",
+            "データベースに依存する部分を明示します。タイムゾーン変換と日付演算は異なります（PostgreSQL は日付から整数を引く、SQL Server は DATEADD、MySQL は DATE_SUB）が、アイランドの手法自体はどこでも同じです。",
+            "別解にも触れます。LAG で各日を前日と比べ、間隔が1日を超えたら新しい連続期間の印を付け、その印の累積 SUM をグループ ID として使います。"
+          ],
+          "pitfalls": [
+            "日付の重複除去を飛ばし、同じ日の2回のトレーニングで行番号の手法が崩れること。",
+            "UTC の日付でグループ化し、UTC から離れた地域のユーザーの連続期間を分断したり結合したりすること。",
+            "タイブレーカーなしで順位を付け、バッジには1行で足りるのに、同じ長さの連続期間を2つ持つユーザーに2行を返すこと。"
+          ],
+          "followUps": [
+            "プロダクトチームは、1日休んでも連続記録が途切れないようにしたいと考えています。クエリはどう変わりますか。",
+            "全履歴から毎回計算し直すのではなく、各ユーザーの現在の連続日数を増分で維持するにはどうしますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-audit-trail-billing-account-edits",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "full-stack-engineer",
+        "security-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Designing an audit trail for edits to billing accounts",
+          "prompt": "Support agents and automated jobs can edit billing accounts: the billing email, tax ID, payment terms and credit limit. After a dispute, the company needs to answer who changed an account, what the old and new values were, when it happened and why. Auditors also want to see what an account looked like on any past date. Design the tables for this audit trail, explain how its rows get written, and show how you would query an account's state as of a given date.",
+          "hints": [
+            "Choose between one row per changed field and one row per change event with before and after snapshots. What does each make easy to query?",
+            "Think about where the audit row gets written: in the application, in a database trigger, or from a change data stream. Which of these can be skipped by accident?",
+            "Answering \"what did it look like on date X\" gets easier if you think of each version as valid between two timestamps."
+          ],
+          "goodAnswerOutline": [
+            "An append-only account_changes table: change_id, account_id, changed_at, actor_type (agent, job or customer), actor_id, reason, a request or correlation ID, and before and after values, either as typed columns or as a JSON document of the changed fields.",
+            "The audit row is written in the same transaction as the account update, by a trigger or by the data access layer, so no committed change exists without its audit row. Context such as actor and reason is passed in, for example through a session variable that the trigger reads.",
+            "Immutability: the application's database role can insert audit rows but not update or delete them. If tamper evidence is required, chain row hashes or ship rows to write-once storage.",
+            "Point-in-time query: take the latest change for the account with changed_at at or before the target time and read its after snapshot. With field-level rows, take the latest value per field. A versions table with valid_from and valid_to turns this into a simple range lookup.",
+            "An index on (account_id, changed_at) supports history views. The log holds personal data such as emails and tax IDs, so access is restricted and erasure requests follow a documented policy."
+          ],
+          "pitfalls": [
+            "Writing audit rows from the application after the commit, so a crash between the two steps leaves an unaudited change.",
+            "Recording only the new value, which forces you to replay the whole history to see what changed.",
+            "Granting the application's database user UPDATE or DELETE on the audit table.",
+            "Relying on a trigger alone, which captures the database user but not which agent clicked the button or why."
+          ],
+          "followUps": [
+            "How would you show a diff of the last ten changes to an account in the support tool?",
+            "The audit table reaches hundreds of millions of rows. How do you keep queries fast and storage under control?"
+          ]
+        },
+        "es": {
+          "title": "Diseñar un registro de auditoría para los cambios en cuentas de facturación",
+          "prompt": "Los agentes de soporte y algunas tareas automáticas pueden editar cuentas de facturación: el correo de facturación, el NIF o identificador fiscal, las condiciones de pago y el límite de crédito. Tras una disputa, la empresa necesita saber quién cambió una cuenta, cuáles eran los valores anterior y nuevo, cuándo ocurrió y por qué. Los auditores también quieren ver cómo era una cuenta en cualquier fecha pasada. Diseña las tablas de este registro de auditoría, explica cómo se escriben sus filas y muestra cómo consultarías el estado de una cuenta en una fecha dada.",
+          "hints": [
+            "Elige entre una fila por campo modificado y una fila por evento de cambio con instantáneas de antes y después. ¿Qué facilita consultar cada opción?",
+            "Piensa dónde se escribe la fila de auditoría: en la aplicación, en un trigger de la base de datos o a partir de un flujo de captura de cambios. ¿Cuál de ellos puede saltarse por accidente?",
+            "Responder «cómo era en la fecha X» es más fácil si piensas en cada versión como válida entre dos marcas de tiempo."
+          ],
+          "goodAnswerOutline": [
+            "Una tabla account_changes de solo inserción: change_id, account_id, changed_at, actor_type (agente, tarea o cliente), actor_id, motivo, un ID de petición o de correlación, y los valores de antes y después, en columnas tipadas o como documento JSON con los campos cambiados.",
+            "La fila de auditoría se escribe en la misma transacción que la actualización de la cuenta, con un trigger o desde la capa de acceso a datos, de modo que no existe ningún cambio confirmado sin su fila. El contexto, como el actor y el motivo, se pasa por ejemplo mediante una variable de sesión que lee el trigger.",
+            "Inmutabilidad: el rol de base de datos de la aplicación puede insertar filas de auditoría pero no actualizarlas ni borrarlas. Si se exige evidencia de manipulación, se encadenan hashes de filas o se envían a un almacenamiento de escritura única.",
+            "Consulta a una fecha: tomar el último cambio de la cuenta con changed_at igual o anterior al momento buscado y leer su instantánea posterior. Con filas por campo, tomar el último valor de cada campo. Una tabla de versiones con valid_from y valid_to lo convierte en una simple búsqueda por rango.",
+            "Un índice sobre (account_id, changed_at) sirve a las vistas de historial. El registro contiene datos personales como correos e identificadores fiscales, así que el acceso está restringido y las solicitudes de borrado siguen una política documentada."
+          ],
+          "pitfalls": [
+            "Escribir las filas de auditoría desde la aplicación después del commit, de modo que un fallo entre ambos pasos deja un cambio sin auditar.",
+            "Registrar solo el valor nuevo, lo que obliga a reproducir todo el historial para saber qué cambió.",
+            "Dar al usuario de base de datos de la aplicación permisos UPDATE o DELETE sobre la tabla de auditoría.",
+            "Confiar solo en un trigger, que registra el usuario de base de datos pero no qué agente pulsó el botón ni por qué."
+          ],
+          "followUps": [
+            "¿Cómo mostrarías en la herramienta de soporte las diferencias de los diez últimos cambios de una cuenta?",
+            "La tabla de auditoría llega a cientos de millones de filas. ¿Cómo mantienes las consultas rápidas y el almacenamiento bajo control?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir une piste d’audit pour les modifications de comptes de facturation",
+          "prompt": "Des agents du support et des tâches automatiques peuvent modifier les comptes de facturation : l’e-mail de facturation, le numéro fiscal, les conditions de paiement et la limite de crédit. Après un litige, l’entreprise doit pouvoir dire qui a modifié un compte, quelles étaient l’ancienne et la nouvelle valeur, quand et pourquoi. Les auditeurs veulent aussi voir à quoi ressemblait un compte à n’importe quelle date passée. Concevez les tables de cette piste d’audit, expliquez comment ses lignes sont écrites, et montrez comment interroger l’état d’un compte à une date donnée.",
+          "hints": [
+            "Choisissez entre une ligne par champ modifié et une ligne par événement de modification avec des instantanés avant et après. Qu’est-ce que chaque option rend facile à interroger ?",
+            "Où la ligne d’audit est-elle écrite : dans l’application, dans un trigger de la base, ou à partir d’un flux de capture des changements ? Lequel peut être contourné par accident ?",
+            "Répondre à « à quoi ressemblait-il à la date X » devient plus simple si chaque version est vue comme valable entre deux horodatages."
+          ],
+          "goodAnswerOutline": [
+            "Une table account_changes en ajout seul : change_id, account_id, changed_at, actor_type (agent, tâche ou client), actor_id, motif, un identifiant de requête ou de corrélation, et les valeurs avant et après, en colonnes typées ou sous forme de document JSON des champs modifiés.",
+            "La ligne d’audit est écrite dans la même transaction que la mise à jour du compte, par un trigger ou par la couche d’accès aux données, si bien qu’aucune modification validée n’existe sans sa ligne. Le contexte, comme l’acteur et le motif, est transmis par exemple via une variable de session lue par le trigger.",
+            "Immuabilité : le rôle de base de données de l’application peut insérer des lignes d’audit mais ni les modifier ni les supprimer. Si une preuve d’intégrité est exigée, on chaîne les hachages des lignes ou on les envoie vers un stockage en écriture unique.",
+            "Requête à une date : prendre la dernière modification du compte dont changed_at est antérieur ou égal à l’instant visé et lire son instantané « après ». Avec des lignes par champ, prendre la dernière valeur de chaque champ. Une table de versions avec valid_from et valid_to transforme cela en simple recherche par intervalle.",
+            "Un index sur (account_id, changed_at) sert les vues d’historique. Le journal contient des données personnelles, comme des e-mails et des numéros fiscaux : l’accès est donc restreint et les demandes d’effacement suivent une politique documentée."
+          ],
+          "pitfalls": [
+            "Écrire les lignes d’audit depuis l’application après le commit : un plantage entre les deux étapes laisse une modification non tracée.",
+            "N’enregistrer que la nouvelle valeur, ce qui oblige à rejouer tout l’historique pour savoir ce qui a changé.",
+            "Accorder à l’utilisateur de base de l’application les droits UPDATE ou DELETE sur la table d’audit.",
+            "Se reposer uniquement sur un trigger, qui capture l’utilisateur de la base mais pas l’agent qui a cliqué ni la raison."
+          ],
+          "followUps": [
+            "Comment afficheriez-vous dans l’outil du support les différences des dix dernières modifications d’un compte ?",
+            "La table d’audit atteint des centaines de millions de lignes. Comment gardez-vous des requêtes rapides et un stockage maîtrisé ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Audit-Trail für Änderungen an Abrechnungskonten entwerfen",
+          "prompt": "Support-Mitarbeitende und automatische Jobs können Abrechnungskonten bearbeiten: die Rechnungs-E-Mail, die Steuernummer, die Zahlungsbedingungen und das Kreditlimit. Nach einem Streitfall muss das Unternehmen beantworten können, wer ein Konto geändert hat, welche alten und neuen Werte es gab, wann das geschah und warum. Prüfer möchten außerdem sehen, wie ein Konto an einem beliebigen vergangenen Datum aussah. Entwerfen Sie die Tabellen für diesen Audit-Trail, erklären Sie, wie seine Zeilen geschrieben werden, und zeigen Sie, wie Sie den Stand eines Kontos zu einem bestimmten Zeitpunkt abfragen würden.",
+          "hints": [
+            "Wählen Sie zwischen einer Zeile pro geändertem Feld und einer Zeile pro Änderungsereignis mit Vorher- und Nachher-Snapshot. Was lässt sich mit welcher Variante leicht abfragen?",
+            "Überlegen Sie, wo die Audit-Zeile geschrieben wird: in der Anwendung, in einem Datenbank-Trigger oder aus einem Change-Data-Stream. Welcher Weg lässt sich versehentlich umgehen?",
+            "Die Frage „Wie sah es am Datum X aus?“ wird einfacher, wenn jede Version als gültig zwischen zwei Zeitstempeln betrachtet wird."
+          ],
+          "goodAnswerOutline": [
+            "Eine nur anfügbare Tabelle account_changes: change_id, account_id, changed_at, actor_type (Mitarbeitende, Job oder Kunde), actor_id, Grund, eine Request- oder Korrelations-ID sowie Vorher- und Nachher-Werte, als typisierte Spalten oder als JSON-Dokument der geänderten Felder.",
+            "Die Audit-Zeile entsteht in derselben Transaktion wie die Kontoänderung, per Trigger oder in der Datenzugriffsschicht. So gibt es keine festgeschriebene Änderung ohne Audit-Zeile. Kontext wie Akteur und Grund wird übergeben, etwa über eine Sitzungsvariable, die der Trigger liest.",
+            "Unveränderlichkeit: Die Datenbankrolle der Anwendung darf Audit-Zeilen einfügen, aber weder ändern noch löschen. Ist Manipulationsnachweis gefordert, werden Zeilen-Hashes verkettet oder die Zeilen in einen Write-once-Speicher übertragen.",
+            "Stichtagsabfrage: die letzte Änderung des Kontos mit changed_at zum oder vor dem Zielzeitpunkt nehmen und ihren Nachher-Snapshot lesen. Bei Zeilen pro Feld den letzten Wert je Feld nehmen. Eine Versionstabelle mit valid_from und valid_to macht daraus eine einfache Bereichsabfrage.",
+            "Ein Index auf (account_id, changed_at) unterstützt Verlaufsansichten. Das Protokoll enthält personenbezogene Daten wie E-Mails und Steuernummern, daher ist der Zugriff beschränkt und Löschanfragen folgen einer dokumentierten Richtlinie."
+          ],
+          "pitfalls": [
+            "Audit-Zeilen nach dem Commit aus der Anwendung schreiben, sodass ein Absturz zwischen beiden Schritten eine ungeprüfte Änderung hinterlässt.",
+            "Nur den neuen Wert speichern, wodurch man die gesamte Historie nachspielen muss, um zu sehen, was sich geändert hat.",
+            "Dem Datenbankbenutzer der Anwendung UPDATE- oder DELETE-Rechte auf die Audit-Tabelle geben.",
+            "Sich allein auf einen Trigger verlassen, der den Datenbankbenutzer erfasst, aber nicht, welche Person den Button geklickt hat und warum."
+          ],
+          "followUps": [
+            "Wie würden Sie im Support-Tool einen Vergleich der letzten zehn Änderungen eines Kontos anzeigen?",
+            "Die Audit-Tabelle erreicht Hunderte Millionen Zeilen. Wie halten Sie Abfragen schnell und den Speicherbedarf im Griff?"
+          ]
+        },
+        "ar": {
+          "title": "تصميم سجل تدقيق لتعديلات حسابات الفوترة",
+          "prompt": "يستطيع موظفو الدعم ومهام آلية تعديل حسابات الفوترة: بريد الفوترة، والرقم الضريبي، وشروط الدفع، وحد الائتمان. بعد نزاع ما، تحتاج الشركة إلى معرفة من غيّر الحساب، وما القيم القديمة والجديدة، ومتى حدث ذلك، ولماذا. ويريد المدققون أيضًا رؤية حالة الحساب في أي تاريخ سابق. صمّم جداول سجل التدقيق هذا، واشرح كيف تُكتب صفوفه، ووضّح كيف ستستعلم عن حالة حساب في تاريخ معيّن.",
+          "hints": [
+            "اختر بين صف لكل حقل تغيّر وصف لكل حدث تغيير مع لقطتين قبل التغيير وبعده. ما الذي يسهّل كل خيار الاستعلام عنه؟",
+            "فكّر أين يُكتب صف التدقيق: في التطبيق، أم في مشغّل (trigger) في قاعدة البيانات، أم من تدفق التقاط التغييرات. أيها يمكن تجاوزه عن غير قصد؟",
+            "تصبح الإجابة عن سؤال \"كيف كان الحساب في التاريخ X\" أسهل إذا اعتبرت كل إصدار ساريًا بين طابعين زمنيين."
+          ],
+          "goodAnswerOutline": [
+            "جدول account_changes يقبل الإضافة فقط: change_id وaccount_id وchanged_at وactor_type (موظف أو مهمة آلية أو عميل) وactor_id والسبب ومعرّف الطلب أو الارتباط، والقيم قبل التغيير وبعده إما كأعمدة محددة النوع أو كمستند JSON للحقول المتغيرة.",
+            "يُكتب صف التدقيق في المعاملة نفسها التي يُحدَّث فيها الحساب، عبر مشغّل أو عبر طبقة الوصول إلى البيانات، فلا يوجد تغيير مثبّت دون صف تدقيقه. ويُمرَّر السياق مثل المنفّذ والسبب، مثلًا عبر متغير جلسة يقرؤه المشغّل.",
+            "عدم القابلية للتعديل: يستطيع دور قاعدة البيانات الخاص بالتطبيق إدراج صفوف التدقيق لكن لا يستطيع تعديلها أو حذفها. وإذا لزم إثبات عدم العبث، تُسلسَل تجزئات الصفوف أو تُرسل الصفوف إلى تخزين يُكتب مرة واحدة.",
+            "الاستعلام في نقطة زمنية: خذ آخر تغيير للحساب قيمة changed_at فيه عند الوقت المطلوب أو قبله، واقرأ لقطة ما بعد التغيير. ومع صفوف على مستوى الحقل، خذ آخر قيمة لكل حقل. أما جدول إصدارات فيه valid_from وvalid_to فيحوّل ذلك إلى بحث بسيط ضمن نطاق.",
+            "يدعم فهرسٌ على (account_id, changed_at) عروض السجل التاريخي. ويحتوي السجل على بيانات شخصية مثل عناوين البريد والأرقام الضريبية، لذا يكون الوصول مقيّدًا وتتبع طلبات المحو سياسة موثّقة."
+          ],
+          "pitfalls": [
+            "كتابة صفوف التدقيق من التطبيق بعد تثبيت المعاملة، فيترك عطلٌ بين الخطوتين تغييرًا غير مدقَّق.",
+            "تسجيل القيمة الجديدة فقط، مما يُجبرك على إعادة تشغيل التاريخ كله لمعرفة ما تغيّر.",
+            "منح مستخدم قاعدة البيانات الخاص بالتطبيق صلاحيتي UPDATE أو DELETE على جدول التدقيق.",
+            "الاعتماد على مشغّل وحده، فهو يسجّل مستخدم قاعدة البيانات لكنه لا يسجّل أي موظف ضغط الزر ولا السبب."
+          ],
+          "followUps": [
+            "كيف تعرض في أداة الدعم الفروق بين آخر عشرة تغييرات على حساب ما؟",
+            "وصل جدول التدقيق إلى مئات الملايين من الصفوف. كيف تُبقي الاستعلامات سريعة والتخزين تحت السيطرة؟"
+          ]
+        },
+        "ru": {
+          "title": "Проектирование журнала аудита для изменений платёжных аккаунтов",
+          "prompt": "Сотрудники поддержки и автоматические задачи могут менять платёжные аккаунты: адрес для счетов, налоговый номер, условия оплаты и кредитный лимит. После спора компании нужно ответить, кто изменил аккаунт, какими были старые и новые значения, когда это произошло и почему. Аудиторы также хотят видеть, как выглядел аккаунт на любую прошлую дату. Спроектируйте таблицы для журнала аудита, объясните, как в него записываются строки, и покажите, как запросить состояние аккаунта на заданную дату.",
+          "hints": [
+            "Выберите между строкой на каждое изменённое поле и строкой на событие изменения со снимками «до» и «после». Какие запросы упрощает каждый вариант?",
+            "Подумайте, где записывается строка аудита: в приложении, в триггере базы данных или из потока изменений. Какой из путей можно случайно обойти?",
+            "Ответить на вопрос «как он выглядел на дату X» проще, если считать каждую версию действующей между двумя метками времени."
+          ],
+          "goodAnswerOutline": [
+            "Таблица account_changes только для добавления: change_id, account_id, changed_at, actor_type (сотрудник, задача или клиент), actor_id, причина, идентификатор запроса или корреляции и значения «до» и «после», в виде типизированных столбцов или JSON-документа с изменёнными полями.",
+            "Строка аудита пишется в той же транзакции, что и изменение аккаунта, триггером или слоем доступа к данным, поэтому не бывает зафиксированного изменения без записи в журнале. Контекст вроде исполнителя и причины передаётся, например, через переменную сессии, которую читает триггер.",
+            "Неизменяемость: роль приложения в базе может вставлять строки аудита, но не изменять и не удалять их. Если нужна защита от подделки, хеши строк связываются в цепочку или строки отправляются в хранилище с однократной записью.",
+            "Запрос на момент времени: взять последнее изменение аккаунта с changed_at не позже нужного момента и прочитать его снимок «после». При построчном хранении полей взять последнее значение каждого поля. Таблица версий с valid_from и valid_to превращает это в простой поиск по диапазону.",
+            "Индекс по (account_id, changed_at) поддерживает просмотр истории. В журнале есть персональные данные, например адреса почты и налоговые номера, поэтому доступ ограничен, а запросы на удаление обрабатываются по задокументированной политике."
+          ],
+          "pitfalls": [
+            "Записывать строки аудита из приложения после коммита, так что сбой между шагами оставляет изменение без аудита.",
+            "Сохранять только новое значение, из-за чего приходится проигрывать всю историю, чтобы понять, что изменилось.",
+            "Выдать пользователю базы данных приложения права UPDATE или DELETE на таблицу аудита.",
+            "Полагаться только на триггер, который видит пользователя базы данных, но не знает, какой сотрудник нажал кнопку и зачем."
+          ],
+          "followUps": [
+            "Как бы вы показали в инструменте поддержки разницу между последними десятью изменениями аккаунта?",
+            "Таблица аудита дошла до сотен миллионов строк. Как сохранить скорость запросов и держать объём хранилища под контролем?"
+          ]
+        },
+        "zh": {
+          "title": "为计费账户的修改设计审计日志",
+          "prompt": "客服人员和自动任务都可以修改计费账户：账单邮箱、税号、付款条件和信用额度。发生纠纷后，公司需要说清楚是谁改了账户、旧值和新值分别是什么、何时修改以及原因。审计人员还希望看到账户在过去任意日期的状态。请设计这套审计日志的表结构，说明审计行是如何写入的，并展示如何查询某个账户在指定日期的状态。",
+          "hints": [
+            "在“每个被修改的字段一行”和“每次修改事件一行并带修改前后快照”之间做选择。两种方案各自让哪些查询变得容易？",
+            "想想审计行在哪里写入：应用程序中、数据库触发器中，还是来自变更数据流。哪一种可能被不小心绕过？",
+            "如果把每个版本看作在两个时间戳之间有效，回答“它在 X 日期是什么样子”就容易得多。"
+          ],
+          "goodAnswerOutline": [
+            "一张只追加的 account_changes 表：change_id、account_id、changed_at、actor_type（客服、自动任务或客户）、actor_id、原因、请求 ID 或关联 ID，以及修改前后的值，可以用有类型的列，也可以用记录变更字段的 JSON 文档。",
+            "审计行与账户更新在同一事务中写入，可由触发器或数据访问层完成，因此不存在没有审计行的已提交修改。操作者、原因等上下文需要传入，例如通过触发器读取的会话变量。",
+            "不可变性：应用的数据库角色只能插入审计行，不能更新或删除。如果需要防篡改证明，可以对行做哈希链，或把行同步到一次写入的存储中。",
+            "时间点查询：取该账户 changed_at 不晚于目标时间的最近一次修改，读取其修改后快照。若按字段存储，则取每个字段的最新值。带 valid_from 和 valid_to 的版本表能把它变成简单的范围查找。",
+            "(account_id, changed_at) 上的索引支撑历史视图。日志中包含邮箱、税号等个人数据，因此访问受限，删除请求按书面策略处理。"
+          ],
+          "pitfalls": [
+            "在提交之后由应用写审计行，两步之间一旦崩溃，就会留下没有审计记录的修改。",
+            "只记录新值，想知道改了什么就必须回放全部历史。",
+            "给应用的数据库用户授予审计表的 UPDATE 或 DELETE 权限。",
+            "只依赖触发器：它能记录数据库用户，却记录不了是哪位客服点了按钮、为什么点。"
+          ],
+          "followUps": [
+            "你会如何在客服工具中展示某账户最近十次修改的差异？",
+            "审计表达到数亿行。你如何保持查询速度并控制存储成本？"
+          ]
+        },
+        "ja": {
+          "title": "請求アカウントの変更に対する監査証跡を設計する",
+          "prompt": "サポート担当者と自動ジョブは、請求アカウントの請求先メール、税番号、支払条件、与信限度額を編集できます。紛争が起きたとき、会社は誰がアカウントを変更したのか、変更前と変更後の値、いつ、なぜ変更されたのかに答えられなければなりません。監査人は、過去の任意の日付でアカウントがどうなっていたかも確認したいと考えています。この監査証跡のテーブルを設計し、行がどう書き込まれるかを説明し、指定した日付時点のアカウントの状態をどう問い合わせるかを示してください。",
+          "hints": [
+            "変更されたフィールドごとに1行にするか、変更イベントごとに1行として変更前後のスナップショットを持つかを選んでください。それぞれ、どんな問い合わせが簡単になりますか。",
+            "監査行をどこで書き込むか考えてください。アプリケーションか、データベースのトリガーか、変更データのストリームか。うっかり迂回されうるのはどれでしょうか。",
+            "各バージョンを2つのタイムスタンプの間で有効なものと考えると、「日付 X の時点でどうだったか」に答えやすくなります。"
+          ],
+          "goodAnswerOutline": [
+            "追記専用の account_changes テーブル：change_id、account_id、changed_at、actor_type（担当者、ジョブ、顧客）、actor_id、理由、リクエスト ID か相関 ID、そして変更前後の値です。値は型付きの列にするか、変更されたフィールドの JSON ドキュメントにします。",
+            "監査行はアカウント更新と同じトランザクションで、トリガーかデータアクセス層によって書き込みます。これで、監査行のないコミット済みの変更は存在しなくなります。操作者や理由などの文脈は、たとえばトリガーが読むセッション変数で渡します。",
+            "不変性：アプリケーションのデータベースロールは監査行を挿入できますが、更新や削除はできません。改ざんの証拠が必要なら、行のハッシュを連鎖させるか、書き込み1回限りのストレージに送ります。",
+            "時点を指定した問い合わせ：対象時刻以前で changed_at が最も新しい変更を取り、その変更後スナップショットを読みます。フィールド単位の行なら、フィールドごとに最新の値を取ります。valid_from と valid_to を持つバージョンテーブルにすれば、単純な範囲検索になります。",
+            "(account_id, changed_at) のインデックスで履歴画面を支えます。ログにはメールアドレスや税番号などの個人データが含まれるため、アクセスを制限し、削除依頼は文書化された方針に従って扱います。"
+          ],
+          "pitfalls": [
+            "コミット後にアプリケーションから監査行を書き込み、その間にクラッシュすると監査されない変更が残ること。",
+            "新しい値だけを記録し、何が変わったかを知るために履歴全体を再生しなければならなくなること。",
+            "アプリケーションのデータベースユーザーに監査テーブルの UPDATE や DELETE 権限を与えること。",
+            "トリガーだけに頼ること。データベースのユーザーは記録できても、どの担当者がボタンを押したのか、なぜなのかは記録できません。"
+          ],
+          "followUps": [
+            "サポートツールで、あるアカウントの直近10件の変更の差分をどう表示しますか。",
+            "監査テーブルが数億行に達しました。問い合わせの速さを保ち、ストレージを抑えるにはどうしますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-choosing-primary-keys-marketplace",
+      "kind": "concept",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "full-stack-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Choosing primary keys for a marketplace's sellers and orders",
+          "prompt": "You're designing tables for an online marketplace. Sellers sign up with an email address and a tax number, buyers place orders, and order numbers appear in URLs and on receipts. Next year the company plans to run separate databases per region and merge their data into one warehouse. For the sellers and orders tables, explain how you would choose the primary keys: natural or surrogate, auto-increment integers or UUIDs, and what you would expose to customers.",
+          "hints": [
+            "Ask whether the natural candidates, email and tax number, can ever change or be reused.",
+            "Think about the regional merge. What happens if two databases both have an order with ID 1000?",
+            "Consider what a sequential number in a URL tells a competitor or a curious user."
+          ],
+          "goodAnswerOutline": [
+            "Prefers a surrogate key for sellers, because email addresses and tax numbers can change, be mistyped or be shared, and a key referenced by many foreign keys should stay stable. The natural candidates still get UNIQUE constraints.",
+            "Auto-increment integers are compact and index friendly, but they collide when regional databases are merged and reveal volume if exposed. Random UUIDv4 values avoid collisions but scatter inserts across a B-tree index. Time-ordered IDs such as UUIDv7 or ULID keep inserts mostly sequential.",
+            "Separates the internal key from the public identifier: an order can use a bigint or UUIDv7 internally and show a separate, non-sequential order number on receipts and in URLs.",
+            "Mentions storage: where the engine supports it, store UUIDs in a native UUID or 16-byte binary type rather than a 36-character string."
+          ],
+          "pitfalls": [
+            "Using email as the primary key and then having to update it in every referencing table.",
+            "Exposing auto-increment order IDs in URLs, which leaks order volume and invites guessing other people's orders.",
+            "Claiming UUIDs cost nothing, without mentioning index size and insert locality."
+          ],
+          "followUps": [
+            "How would you migrate an existing table from integer IDs to UUIDs without downtime?",
+            "When would a composite primary key be the right choice?"
+          ]
+        },
+        "es": {
+          "title": "Elegir las claves primarias de vendedores y pedidos en un marketplace",
+          "prompt": "Estás diseñando las tablas de un marketplace en línea. Los vendedores se registran con un correo electrónico y un número fiscal, los compradores hacen pedidos y los números de pedido aparecen en URL y recibos. El año que viene la empresa quiere tener bases de datos separadas por región y fusionar sus datos en un único data warehouse. Para las tablas de vendedores y pedidos, explica cómo elegirías las claves primarias: naturales o sustitutas, enteros autoincrementales o UUID, y qué expondrías a los clientes.",
+          "hints": [
+            "Pregúntate si los candidatos naturales, el correo y el número fiscal, pueden cambiar o reutilizarse alguna vez.",
+            "Piensa en la fusión regional. ¿Qué pasa si dos bases de datos tienen un pedido con ID 1000?",
+            "Considera qué le revela un número secuencial en una URL a un competidor o a un usuario curioso."
+          ],
+          "goodAnswerOutline": [
+            "Prefiere una clave sustituta para los vendedores, porque el correo y el número fiscal pueden cambiar, escribirse mal o compartirse, y una clave referenciada por muchas claves foráneas debe ser estable. Los candidatos naturales siguen teniendo restricciones UNIQUE.",
+            "Los enteros autoincrementales son compactos y van bien en los índices, pero chocan al fusionar bases regionales y revelan volumen si se exponen. Los UUIDv4 aleatorios evitan choques pero dispersan las inserciones por un índice B-tree. Los ID ordenados por tiempo, como UUIDv7 o ULID, mantienen las inserciones casi secuenciales.",
+            "Separa la clave interna del identificador público: un pedido puede usar internamente un bigint o un UUIDv7 y mostrar en recibos y URL un número de pedido distinto y no secuencial.",
+            "Menciona el almacenamiento: cuando el motor lo permite, los UUID se guardan en un tipo UUID nativo o binario de 16 bytes, no en una cadena de 36 caracteres."
+          ],
+          "pitfalls": [
+            "Usar el correo como clave primaria y tener que actualizarlo después en todas las tablas que lo referencian.",
+            "Exponer en URL los ID autoincrementales de pedidos, lo que filtra el volumen de pedidos e invita a adivinar pedidos ajenos.",
+            "Afirmar que los UUID no tienen coste, sin mencionar el tamaño del índice ni la localidad de las inserciones."
+          ],
+          "followUps": [
+            "¿Cómo migrarías una tabla existente de ID enteros a UUID sin tiempo de inactividad?",
+            "¿Cuándo sería una clave primaria compuesta la elección correcta?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir les clés primaires des vendeurs et des commandes d’une place de marché",
+          "prompt": "Vous concevez les tables d’une place de marché en ligne. Les vendeurs s’inscrivent avec une adresse e-mail et un numéro fiscal, les acheteurs passent des commandes, et les numéros de commande apparaissent dans les URL et sur les reçus. L’an prochain, l’entreprise prévoit des bases de données séparées par région, dont les données seront fusionnées dans un seul entrepôt. Pour les tables des vendeurs et des commandes, expliquez comment vous choisiriez les clés primaires : naturelles ou de substitution, entiers auto-incrémentés ou UUID, et ce que vous exposeriez aux clients.",
+          "hints": [
+            "Demandez-vous si les candidates naturelles, l’e-mail et le numéro fiscal, peuvent un jour changer ou être réutilisées.",
+            "Pensez à la fusion régionale. Que se passe-t-il si deux bases ont chacune une commande d’identifiant 1000 ?",
+            "Réfléchissez à ce qu’un numéro séquentiel dans une URL révèle à un concurrent ou à un utilisateur curieux."
+          ],
+          "goodAnswerOutline": [
+            "Préfère une clé de substitution pour les vendeurs, car l’e-mail et le numéro fiscal peuvent changer, être mal saisis ou partagés, et une clé référencée par de nombreuses clés étrangères doit rester stable. Les candidates naturelles gardent des contraintes UNIQUE.",
+            "Les entiers auto-incrémentés sont compacts et adaptés aux index, mais ils entrent en collision lors de la fusion des bases régionales et révèlent les volumes s’ils sont exposés. Les UUIDv4 aléatoires évitent les collisions mais dispersent les insertions dans un index B-tree. Des identifiants ordonnés dans le temps, comme UUIDv7 ou ULID, gardent des insertions presque séquentielles.",
+            "Sépare la clé interne de l’identifiant public : une commande peut utiliser en interne un bigint ou un UUIDv7 et afficher sur les reçus et dans les URL un numéro de commande distinct et non séquentiel.",
+            "Évoque le stockage : quand le moteur le permet, stocker les UUID dans un type UUID natif ou binaire de 16 octets plutôt que dans une chaîne de 36 caractères."
+          ],
+          "pitfalls": [
+            "Utiliser l’e-mail comme clé primaire, puis devoir le mettre à jour dans toutes les tables qui le référencent.",
+            "Exposer dans les URL des identifiants de commande auto-incrémentés, ce qui dévoile le volume de commandes et invite à deviner celles des autres.",
+            "Affirmer que les UUID ne coûtent rien, sans parler de la taille des index ni de la localité des insertions."
+          ],
+          "followUps": [
+            "Comment migreriez-vous une table existante d’identifiants entiers vers des UUID sans interruption de service ?",
+            "Dans quels cas une clé primaire composite serait-elle le bon choix ?"
+          ]
+        },
+        "de": {
+          "title": "Primärschlüssel für Verkäufer und Bestellungen eines Marktplatzes wählen",
+          "prompt": "Sie entwerfen die Tabellen eines Online-Marktplatzes. Verkäufer registrieren sich mit E-Mail-Adresse und Steuernummer, Käufer geben Bestellungen auf, und Bestellnummern erscheinen in URLs und auf Belegen. Im nächsten Jahr will das Unternehmen getrennte Datenbanken pro Region betreiben und deren Daten in einem Data Warehouse zusammenführen. Erklären Sie für die Tabellen der Verkäufer und Bestellungen, wie Sie die Primärschlüssel wählen würden: natürlich oder Surrogat, Auto-Increment-Ganzzahlen oder UUIDs, und was Sie Kunden gegenüber sichtbar machen.",
+          "hints": [
+            "Fragen Sie, ob die natürlichen Kandidaten, E-Mail-Adresse und Steuernummer, sich je ändern oder wiederverwendet werden können.",
+            "Denken Sie an die Zusammenführung der Regionen. Was passiert, wenn zwei Datenbanken jeweils eine Bestellung mit der ID 1000 haben?",
+            "Überlegen Sie, was eine fortlaufende Nummer in einer URL einem Wettbewerber oder neugierigen Nutzer verrät."
+          ],
+          "goodAnswerOutline": [
+            "Bevorzugt für Verkäufer einen Surrogatschlüssel, weil sich E-Mail-Adresse und Steuernummer ändern, falsch eingegeben oder geteilt werden können und ein von vielen Fremdschlüsseln referenzierter Schlüssel stabil bleiben sollte. Die natürlichen Kandidaten erhalten trotzdem UNIQUE-Constraints.",
+            "Auto-Increment-Ganzzahlen sind kompakt und indexfreundlich, kollidieren aber beim Zusammenführen regionaler Datenbanken und verraten Mengen, wenn sie sichtbar sind. Zufällige UUIDv4 vermeiden Kollisionen, verteilen Inserts aber über den ganzen B-Baum-Index. Zeitlich geordnete IDs wie UUIDv7 oder ULID halten Inserts weitgehend sequenziell.",
+            "Trennt den internen Schlüssel von der öffentlichen Kennung: Eine Bestellung kann intern einen bigint oder eine UUIDv7 nutzen und auf Belegen und in URLs eine separate, nicht fortlaufende Bestellnummer zeigen.",
+            "Spricht die Speicherung an: Wo die Datenbank es unterstützt, UUIDs in einem nativen UUID-Typ oder als 16-Byte-Binärwert speichern statt als 36 Zeichen langen String."
+          ],
+          "pitfalls": [
+            "Die E-Mail-Adresse als Primärschlüssel nehmen und sie später in jeder referenzierenden Tabelle ändern müssen.",
+            "Auto-Increment-Bestell-IDs in URLs zeigen, was das Bestellvolumen verrät und zum Erraten fremder Bestellungen einlädt.",
+            "Behaupten, UUIDs kosteten nichts, ohne Indexgröße und Einfügelokalität zu erwähnen."
+          ],
+          "followUps": [
+            "Wie würden Sie eine bestehende Tabelle ohne Ausfallzeit von Ganzzahl-IDs auf UUIDs umstellen?",
+            "Wann wäre ein zusammengesetzter Primärschlüssel die richtige Wahl?"
+          ]
+        },
+        "ar": {
+          "title": "اختيار المفاتيح الأساسية للبائعين والطلبات في سوق إلكتروني",
+          "prompt": "أنت تصمم جداول سوق إلكتروني. يسجّل البائعون ببريد إلكتروني ورقم ضريبي، ويقدّم المشترون الطلبات، وتظهر أرقام الطلبات في عناوين URL وعلى الإيصالات. في العام القادم تخطط الشركة لتشغيل قواعد بيانات منفصلة لكل منطقة ودمج بياناتها في مستودع بيانات واحد. اشرح كيف ستختار المفاتيح الأساسية لجدولي البائعين والطلبات: طبيعية أم بديلة، وأعداد صحيحة متزايدة تلقائيًا أم UUID، وما الذي ستعرضه على العملاء.",
+          "hints": [
+            "اسأل هل يمكن أن يتغيّر المرشحان الطبيعيان، البريد والرقم الضريبي، أو يُعاد استخدامهما يومًا ما.",
+            "فكّر في دمج المناطق. ماذا يحدث إذا كان في قاعدتي بيانات طلب يحمل المعرّف 1000؟",
+            "فكّر فيما يكشفه رقم متسلسل في عنوان URL لمنافس أو لمستخدم فضولي."
+          ],
+          "goodAnswerOutline": [
+            "يفضّل مفتاحًا بديلًا للبائعين، لأن البريد والرقم الضريبي قد يتغيران أو يُدخلان خطأً أو يُشتركان، والمفتاح الذي تشير إليه مفاتيح أجنبية كثيرة يجب أن يبقى ثابتًا. ومع ذلك يحصل المرشحان الطبيعيان على قيود UNIQUE.",
+            "الأعداد الصحيحة المتزايدة تلقائيًا مدمجة ومناسبة للفهارس، لكنها تتصادم عند دمج قواعد بيانات المناطق وتكشف حجم النشاط إذا عُرضت. أما UUIDv4 العشوائية فتتجنب التصادم لكنها تبعثر الإدراجات في فهرس B-tree. والمعرّفات المرتبة زمنيًا مثل UUIDv7 أو ULID تُبقي الإدراجات متسلسلة في الغالب.",
+            "يفصل المفتاح الداخلي عن المعرّف العام: يمكن للطلب أن يستخدم داخليًا bigint أو UUIDv7، ويعرض على الإيصالات وفي عناوين URL رقم طلب منفصلًا وغير متسلسل.",
+            "يذكر التخزين: حيث يدعم المحرك ذلك، تُخزَّن قيم UUID في نوع UUID أصلي أو نوع ثنائي من 16 بايت، لا في سلسلة من 36 حرفًا."
+          ],
+          "pitfalls": [
+            "استخدام البريد الإلكتروني مفتاحًا أساسيًا ثم الاضطرار إلى تحديثه في كل جدول يشير إليه.",
+            "عرض معرّفات الطلبات المتزايدة تلقائيًا في عناوين URL، مما يكشف حجم الطلبات ويغري بتخمين طلبات الآخرين.",
+            "الادعاء بأن UUID بلا تكلفة، دون ذكر حجم الفهرس وموضعية الإدراج."
+          ],
+          "followUps": [
+            "كيف تنقل جدولًا قائمًا من معرّفات صحيحة إلى UUID دون توقف الخدمة؟",
+            "متى يكون المفتاح الأساسي المركّب هو الخيار الصحيح؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор первичных ключей для продавцов и заказов маркетплейса",
+          "prompt": "Вы проектируете таблицы онлайн-маркетплейса. Продавцы регистрируются по адресу электронной почты и налоговому номеру, покупатели оформляют заказы, а номера заказов видны в URL и в чеках. В следующем году компания планирует завести отдельные базы данных для регионов и сливать их данные в одно хранилище. Для таблиц продавцов и заказов объясните, как бы вы выбрали первичные ключи: естественные или суррогатные, автоинкрементные целые или UUID, и что показывать клиентам.",
+          "hints": [
+            "Спросите себя, могут ли естественные кандидаты, почта и налоговый номер, когда-нибудь измениться или использоваться повторно.",
+            "Подумайте о слиянии регионов. Что будет, если в двух базах есть заказ с ID 1000?",
+            "Подумайте, что последовательный номер в URL расскажет конкуренту или любопытному пользователю."
+          ],
+          "goodAnswerOutline": [
+            "Предпочитает суррогатный ключ для продавцов, потому что почта и налоговый номер могут меняться, вводиться с ошибкой или совпадать у разных людей, а ключ, на который ссылается много внешних ключей, должен быть стабильным. На естественные кандидаты всё равно ставятся ограничения UNIQUE.",
+            "Автоинкрементные целые компактны и удобны для индексов, но конфликтуют при слиянии региональных баз и выдают объёмы, если их показывать. Случайные UUIDv4 избавляют от конфликтов, но разбрасывают вставки по B-дереву индекса. Упорядоченные по времени идентификаторы, такие как UUIDv7 или ULID, сохраняют вставки почти последовательными.",
+            "Разделяет внутренний ключ и публичный идентификатор: заказ может внутри использовать bigint или UUIDv7, а в чеках и URL показывать отдельный непоследовательный номер заказа.",
+            "Упоминает хранение: где СУБД это поддерживает, UUID хранят в нативном типе UUID или в 16-байтовом двоичном поле, а не в строке из 36 символов."
+          ],
+          "pitfalls": [
+            "Сделать почту первичным ключом, а потом обновлять её во всех ссылающихся таблицах.",
+            "Показывать автоинкрементные ID заказов в URL, раскрывая объём заказов и провоцируя подбор чужих заказов.",
+            "Утверждать, что UUID ничего не стоят, не упомянув размер индекса и локальность вставок."
+          ],
+          "followUps": [
+            "Как перевести существующую таблицу с целочисленных ID на UUID без простоя?",
+            "Когда составной первичный ключ будет правильным выбором?"
+          ]
+        },
+        "zh": {
+          "title": "为电商平台的卖家和订单选择主键",
+          "prompt": "你在为一个在线交易平台设计表结构。卖家用邮箱和税号注册，买家下订单，订单号会出现在 URL 和收据上。明年公司计划按地区运行独立的数据库，再把数据合并到同一个数据仓库。针对卖家表和订单表，请说明你会如何选择主键：自然键还是代理键，自增整数还是 UUID，以及向客户暴露什么。",
+          "hints": [
+            "问问自己：邮箱和税号这些自然候选键，是否可能变化或被重复使用？",
+            "想想地区数据合并。如果两个数据库里都有 ID 为 1000 的订单，会发生什么？",
+            "考虑 URL 中的连续编号会向竞争对手或好奇的用户透露什么。"
+          ],
+          "goodAnswerOutline": [
+            "卖家表倾向使用代理键，因为邮箱和税号可能变更、录入错误或被多人共用，而被大量外键引用的键应当保持稳定。自然候选键仍然加上 UNIQUE 约束。",
+            "自增整数紧凑、对索引友好，但合并地区数据库时会冲突，暴露出去还会泄露业务量。随机的 UUIDv4 避免冲突，却让插入分散在 B-tree 索引各处。UUIDv7 或 ULID 这类按时间排序的 ID 能让插入基本保持顺序。",
+            "把内部键和公开标识分开：订单内部可以用 bigint 或 UUIDv7，在收据和 URL 上展示一个独立的、非连续的订单号。",
+            "提到存储：在数据库支持时，把 UUID 存成原生 UUID 类型或 16 字节二进制，而不是 36 个字符的字符串。"
+          ],
+          "pitfalls": [
+            "用邮箱做主键，之后不得不在所有引用它的表中更新。",
+            "在 URL 中暴露自增订单 ID，既泄露订单量，又诱使别人猜测他人的订单。",
+            "声称 UUID 没有代价，却不提索引大小和插入局部性。"
+          ],
+          "followUps": [
+            "如何在不停机的情况下把现有表从整数 ID 迁移到 UUID？",
+            "什么情况下复合主键才是正确的选择？"
+          ]
+        },
+        "ja": {
+          "title": "マーケットプレイスの出品者と注文の主キーを選ぶ",
+          "prompt": "オンラインマーケットプレイスのテーブルを設計しています。出品者はメールアドレスと税番号で登録し、購入者は注文を行い、注文番号は URL や領収書に表示されます。来年、会社は地域ごとに別々のデータベースを運用し、そのデータを1つのデータウェアハウスに統合する予定です。出品者テーブルと注文テーブルについて、主キーをどう選ぶかを説明してください。自然キーか代理キーか、自動採番の整数か UUID か、そして顧客に何を見せるかを含めてください。",
+          "hints": [
+            "自然キーの候補であるメールアドレスと税番号が、変わったり再利用されたりする可能性はないか考えてください。",
+            "地域データの統合を考えてください。2つのデータベースの両方に ID 1000 の注文があったらどうなりますか。",
+            "URL に含まれる連番が、競合他社や好奇心旺盛な利用者に何を教えてしまうか考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "出品者には代理キーを選びます。メールアドレスや税番号は変わることも、入力ミスや共有もありえ、多くの外部キーから参照されるキーは安定している必要があるからです。自然キーの候補には引き続き UNIQUE 制約を付けます。",
+            "自動採番の整数はコンパクトでインデックスにも優しいものの、地域データベースを統合すると衝突し、公開すれば取引量が分かってしまいます。ランダムな UUIDv4 は衝突を避けますが、挿入が B-tree インデックス全体に散らばります。UUIDv7 や ULID のような時間順の ID なら、挿入はほぼ連続になります。",
+            "内部キーと公開用の識別子を分けます。注文は内部では bigint や UUIDv7 を使い、領収書や URL には別の連番でない注文番号を表示します。",
+            "保存形式にも触れます。データベースが対応していれば、UUID は36文字の文字列ではなく、ネイティブの UUID 型か16バイトのバイナリ型で保存します。"
+          ],
+          "pitfalls": [
+            "メールアドレスを主キーにして、後から参照しているすべてのテーブルで更新が必要になること。",
+            "自動採番の注文 ID を URL に出し、注文量を漏らしたり、他人の注文を推測されたりすること。",
+            "インデックスのサイズや挿入の局所性に触れず、UUID にはコストがないと言うこと。"
+          ],
+          "followUps": [
+            "既存のテーブルを、停止時間なしで整数 ID から UUID に移行するにはどうしますか。",
+            "複合主キーが正しい選択になるのはどんな場合ですか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "sql-soft-delete-tradeoffs-shared-documents",
+      "kind": "concept",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Soft deletes in a shared-documents app: when they help and when they hurt",
+          "prompt": "A shared-documents app lets users delete documents and folders, and support wants to restore anything deleted in the last 30 days. A teammate proposes adding a deleted_at column to every table and filtering it out in queries. Discuss the trade-offs of this soft-delete approach. Cover what it does to unique constraints, foreign keys and queries, how it interacts with requests to erase personal data, and which alternatives you would consider.",
+          "hints": [
+            "Imagine a user deletes a folder named Reports and then creates a new one with the same name. What does a unique constraint on (owner_id, name) do?",
+            "Count how many queries need the deleted_at filter. What happens the first time someone forgets it?",
+            "\"Restore within 30 days\" and \"erase on request\" pull in opposite directions. How do you satisfy both?"
+          ],
+          "goodAnswerOutline": [
+            "Benefits: easy undo within the restore window, no cascading deletes during normal use, and a history that support can look at.",
+            "Unique constraints break because deleted rows still count. Fixes depend on the engine: a partial unique index with WHERE deleted_at IS NULL (PostgreSQL, SQLite; SQL Server calls it a filtered index), or in MySQL a generated column that is NULL for deleted rows, included in the unique key.",
+            "Every read must filter out deleted rows, including joins and reports. Views, a default scope in the data access layer or row-level security reduce the risk, but ad hoc queries will still get it wrong sometimes.",
+            "Foreign keys stay valid, so a child row can point at a soft-deleted parent. Deleting or restoring a folder must handle its documents explicitly.",
+            "Soft delete is not erasure. A purge job hard deletes rows after 30 days and on erasure requests, and backups need their own expiry. Alternatives include moving deleted rows to an archive table or keeping an event history, so the live tables stay clean."
+          ],
+          "pitfalls": [
+            "Treating a soft delete as a compliant deletion of personal data.",
+            "Adding deleted_at to every table by default, including tables where nobody needs a restore.",
+            "Forgetting that tables and indexes keep growing with rows nobody reads."
+          ],
+          "followUps": [
+            "How would you implement the 30-day purge so it doesn't lock large tables?",
+            "Would you soft delete user accounts themselves? What changes for login and email uniqueness?"
+          ]
+        },
+        "es": {
+          "title": "Borrado lógico en una app de documentos compartidos: cuándo ayuda y cuándo perjudica",
+          "prompt": "Una app de documentos compartidos permite borrar documentos y carpetas, y soporte quiere poder restaurar cualquier cosa borrada en los últimos 30 días. Un compañero propone añadir una columna deleted_at a todas las tablas y filtrarla en las consultas. Analiza las ventajas e inconvenientes de este borrado lógico. Explica qué provoca en las restricciones únicas, las claves foráneas y las consultas, cómo encaja con las solicitudes de supresión de datos personales y qué alternativas considerarías.",
+          "hints": [
+            "Imagina que un usuario borra una carpeta llamada Informes y luego crea otra con el mismo nombre. ¿Qué hace una restricción única sobre (owner_id, name)?",
+            "Cuenta cuántas consultas necesitan el filtro de deleted_at. ¿Qué pasa la primera vez que alguien lo olvida?",
+            "«Restaurar durante 30 días» y «suprimir a petición» tiran en direcciones opuestas. ¿Cómo cumples ambas?"
+          ],
+          "goodAnswerOutline": [
+            "Ventajas: deshacer es fácil dentro del plazo de restauración, no hay borrados en cascada durante el uso normal y soporte dispone de un historial que consultar.",
+            "Las restricciones únicas fallan porque las filas borradas siguen contando. La solución depende del motor: un índice único parcial con WHERE deleted_at IS NULL (PostgreSQL, SQLite; SQL Server lo llama índice filtrado) o, en MySQL, una columna generada que vale NULL en las filas borradas e incluida en la clave única.",
+            "Toda lectura debe excluir las filas borradas, incluidos joins e informes. Las vistas, un ámbito por defecto en la capa de acceso a datos o la seguridad a nivel de fila reducen el riesgo, pero las consultas improvisadas seguirán fallando a veces.",
+            "Las claves foráneas siguen siendo válidas, así que una fila hija puede apuntar a un padre borrado lógicamente. Borrar o restaurar una carpeta obliga a tratar sus documentos de forma explícita.",
+            "El borrado lógico no es una supresión. Una tarea de purga borra físicamente las filas pasados 30 días y ante solicitudes de supresión, y las copias de seguridad necesitan su propia caducidad. Las alternativas incluyen mover las filas borradas a una tabla de archivo o mantener un historial de eventos, para que las tablas activas queden limpias."
+          ],
+          "pitfalls": [
+            "Tratar un borrado lógico como una supresión de datos personales conforme a la normativa.",
+            "Añadir deleted_at a todas las tablas por defecto, incluso donde nadie necesita restaurar.",
+            "Olvidar que tablas e índices siguen creciendo con filas que nadie lee."
+          ],
+          "followUps": [
+            "¿Cómo implementarías la purga de 30 días para que no bloquee tablas grandes?",
+            "¿Aplicarías borrado lógico a las propias cuentas de usuario? ¿Qué cambia para el inicio de sesión y la unicidad del correo?"
+          ]
+        },
+        "fr": {
+          "title": "La suppression logique dans une application de documents partagés : quand elle aide et quand elle nuit",
+          "prompt": "Une application de documents partagés permet de supprimer des documents et des dossiers, et le support veut pouvoir restaurer tout ce qui a été supprimé dans les 30 derniers jours. Un collègue propose d’ajouter une colonne deleted_at à toutes les tables et de la filtrer dans les requêtes. Analysez les avantages et les inconvénients de cette suppression logique. Expliquez ses effets sur les contraintes d’unicité, les clés étrangères et les requêtes, son articulation avec les demandes d’effacement de données personnelles, et les alternatives que vous envisageriez.",
+          "hints": [
+            "Imaginez qu’un utilisateur supprime un dossier nommé Rapports puis en crée un autre du même nom. Que fait une contrainte d’unicité sur (owner_id, name) ?",
+            "Comptez combien de requêtes ont besoin du filtre sur deleted_at. Que se passe-t-il la première fois que quelqu’un l’oublie ?",
+            "« Restaurer pendant 30 jours » et « effacer sur demande » tirent dans des directions opposées. Comment satisfaire les deux ?"
+          ],
+          "goodAnswerOutline": [
+            "Avantages : annulation facile pendant la période de restauration, pas de suppressions en cascade en usage normal, et un historique consultable par le support.",
+            "Les contraintes d’unicité cassent, car les lignes supprimées comptent toujours. La correction dépend du moteur : un index unique partiel avec WHERE deleted_at IS NULL (PostgreSQL, SQLite ; SQL Server parle d’index filtré), ou dans MySQL une colonne générée valant NULL pour les lignes supprimées et incluse dans la clé unique.",
+            "Chaque lecture doit exclure les lignes supprimées, jointures et rapports compris. Des vues, une portée par défaut dans la couche d’accès aux données ou la sécurité au niveau des lignes réduisent le risque, mais les requêtes ponctuelles se tromperont encore parfois.",
+            "Les clés étrangères restent valides : une ligne enfant peut donc pointer vers un parent supprimé logiquement. Supprimer ou restaurer un dossier impose de traiter ses documents explicitement.",
+            "La suppression logique n’est pas un effacement. Une tâche de purge supprime physiquement les lignes après 30 jours et sur demande d’effacement, et les sauvegardes ont besoin de leur propre expiration. Parmi les alternatives : déplacer les lignes supprimées vers une table d’archive ou conserver un historique d’événements, pour garder des tables actives propres."
+          ],
+          "pitfalls": [
+            "Considérer une suppression logique comme un effacement conforme des données personnelles.",
+            "Ajouter deleted_at à toutes les tables par défaut, y compris là où personne n’a besoin de restaurer.",
+            "Oublier que les tables et les index continuent de grossir avec des lignes que personne ne lit."
+          ],
+          "followUps": [
+            "Comment implémenteriez-vous la purge à 30 jours sans verrouiller de grandes tables ?",
+            "Appliqueriez-vous la suppression logique aux comptes utilisateurs eux-mêmes ? Qu’est-ce qui change pour la connexion et l’unicité de l’e-mail ?"
+          ]
+        },
+        "de": {
+          "title": "Soft Deletes in einer App für geteilte Dokumente: wann sie helfen und wann sie schaden",
+          "prompt": "Eine App für geteilte Dokumente erlaubt das Löschen von Dokumenten und Ordnern, und der Support möchte alles wiederherstellen können, was in den letzten 30 Tagen gelöscht wurde. Ein Kollege schlägt vor, jeder Tabelle eine Spalte deleted_at hinzuzufügen und sie in Abfragen herauszufiltern. Diskutieren Sie Vor- und Nachteile dieses Soft-Delete-Ansatzes. Gehen Sie darauf ein, was er mit Eindeutigkeitsbedingungen, Fremdschlüsseln und Abfragen macht, wie er mit Anträgen auf Löschung personenbezogener Daten zusammenspielt und welche Alternativen Sie erwägen würden.",
+          "hints": [
+            "Ein Benutzer löscht einen Ordner namens Berichte und legt dann einen neuen mit demselben Namen an. Was macht eine Eindeutigkeitsbedingung auf (owner_id, name)?",
+            "Zählen Sie, wie viele Abfragen den Filter auf deleted_at brauchen. Was passiert, wenn ihn jemand zum ersten Mal vergisst?",
+            "„30 Tage wiederherstellbar“ und „auf Antrag löschen“ ziehen in entgegengesetzte Richtungen. Wie erfüllen Sie beides?"
+          ],
+          "goodAnswerOutline": [
+            "Vorteile: einfaches Rückgängigmachen innerhalb der Frist, keine kaskadierenden Löschungen im Normalbetrieb und ein Verlauf, den der Support einsehen kann.",
+            "Eindeutigkeitsbedingungen brechen, weil gelöschte Zeilen weiter zählen. Die Lösung hängt von der Datenbank ab: ein partieller eindeutiger Index mit WHERE deleted_at IS NULL (PostgreSQL, SQLite; in SQL Server gefilterter Index genannt) oder in MySQL eine generierte Spalte, die für gelöschte Zeilen NULL ist und im eindeutigen Schlüssel steht.",
+            "Jeder Lesezugriff muss gelöschte Zeilen ausfiltern, auch in Joins und Berichten. Views, ein Standardfilter in der Datenzugriffsschicht oder Row-Level Security senken das Risiko, doch Ad-hoc-Abfragen werden trotzdem manchmal danebenliegen.",
+            "Fremdschlüssel bleiben gültig, sodass eine Kindzeile auf einen soft-gelöschten Elternteil zeigen kann. Beim Löschen oder Wiederherstellen eines Ordners müssen seine Dokumente ausdrücklich mitbehandelt werden.",
+            "Soft Delete ist keine Löschung im Sinne des Datenschutzes. Ein Bereinigungsjob löscht Zeilen nach 30 Tagen und auf Antrag endgültig, und Backups brauchen ein eigenes Ablaufdatum. Alternativen sind das Verschieben gelöschter Zeilen in eine Archivtabelle oder eine Ereignishistorie, damit die aktiven Tabellen sauber bleiben."
+          ],
+          "pitfalls": [
+            "Ein Soft Delete als datenschutzkonforme Löschung personenbezogener Daten betrachten.",
+            "deleted_at standardmäßig jeder Tabelle hinzufügen, auch dort, wo niemand eine Wiederherstellung braucht.",
+            "Vergessen, dass Tabellen und Indizes mit Zeilen weiterwachsen, die niemand liest."
+          ],
+          "followUps": [
+            "Wie würden Sie die 30-Tage-Bereinigung umsetzen, ohne große Tabellen zu sperren?",
+            "Würden Sie Benutzerkonten selbst soft-löschen? Was ändert sich für die Anmeldung und die Eindeutigkeit der E-Mail-Adresse?"
+          ]
+        },
+        "ar": {
+          "title": "الحذف المنطقي في تطبيق مستندات مشتركة: متى يفيد ومتى يضر",
+          "prompt": "يتيح تطبيق للمستندات المشتركة حذف المستندات والمجلدات، ويريد فريق الدعم استعادة أي شيء حُذف خلال آخر 30 يومًا. يقترح زميل إضافة عمود deleted_at إلى كل جدول واستبعاد الصفوف المحذوفة في الاستعلامات. ناقش مزايا هذا الحذف المنطقي (soft delete) وعيوبه. تناول أثره على قيود التفرّد والمفاتيح الأجنبية والاستعلامات، وكيف يتعامل مع طلبات محو البيانات الشخصية، والبدائل التي قد تفكر فيها.",
+          "hints": [
+            "تخيّل أن مستخدمًا حذف مجلدًا اسمه التقارير ثم أنشأ مجلدًا جديدًا بالاسم نفسه. ماذا يفعل قيد التفرّد على (owner_id, name)؟",
+            "عُدّ الاستعلامات التي تحتاج إلى مرشّح deleted_at. ماذا يحدث في أول مرة ينساه فيها أحد؟",
+            "\"الاستعادة خلال 30 يومًا\" و\"المحو عند الطلب\" يدفعان في اتجاهين متعاكسين. كيف تلبّي الاثنين؟"
+          ],
+          "goodAnswerOutline": [
+            "المزايا: تراجع سهل خلال مهلة الاستعادة، وعدم وجود حذف متتالٍ (cascade) أثناء الاستخدام العادي، وسجل تاريخي يستطيع فريق الدعم الرجوع إليه.",
+            "تنكسر قيود التفرّد لأن الصفوف المحذوفة ما زالت تُحتسب. ويعتمد الحل على المحرك: فهرس تفرّد جزئي مع WHERE deleted_at IS NULL (في PostgreSQL وSQLite، ويسميه SQL Server الفهرس المرشَّح)، أو في MySQL عمود مولَّد قيمته NULL للصفوف المحذوفة ويدخل في المفتاح الفريد.",
+            "يجب أن تستبعد كل قراءة الصفوف المحذوفة، بما في ذلك عمليات الربط والتقارير. تقلل العروض (views) أو النطاق الافتراضي في طبقة الوصول إلى البيانات أو الأمان على مستوى الصف من المخاطرة، لكن الاستعلامات المرتجلة ستخطئ أحيانًا رغم ذلك.",
+            "تبقى المفاتيح الأجنبية صالحة، فقد يشير صف فرعي إلى صف أب محذوف منطقيًا. ويجب أن يتعامل حذف المجلد أو استعادته مع مستنداته بشكل صريح.",
+            "الحذف المنطقي ليس محوًا. تحذف مهمة تنظيف الصفوف حذفًا فعليًا بعد 30 يومًا وعند طلبات المحو، وتحتاج النسخ الاحتياطية إلى انتهاء صلاحية خاص بها. ومن البدائل نقل الصفوف المحذوفة إلى جدول أرشيف أو الاحتفاظ بسجل أحداث، فتبقى الجداول الحية نظيفة."
+          ],
+          "pitfalls": [
+            "اعتبار الحذف المنطقي محوًا للبيانات الشخصية متوافقًا مع المتطلبات.",
+            "إضافة deleted_at إلى كل جدول افتراضيًا، حتى الجداول التي لا يحتاج أحد إلى استعادة بياناتها.",
+            "نسيان أن الجداول والفهارس تستمر في النمو بصفوف لا يقرؤها أحد."
+          ],
+          "followUps": [
+            "كيف تنفّذ مهمة التنظيف بعد 30 يومًا دون قفل الجداول الكبيرة؟",
+            "هل ستطبّق الحذف المنطقي على حسابات المستخدمين نفسها؟ ما الذي يتغير بالنسبة لتسجيل الدخول وتفرّد البريد الإلكتروني؟"
+          ]
+        },
+        "ru": {
+          "title": "Мягкое удаление в приложении для общих документов: когда помогает, а когда мешает",
+          "prompt": "Приложение для общих документов позволяет удалять документы и папки, а поддержка хочет восстанавливать всё, что удалено за последние 30 дней. Коллега предлагает добавить столбец deleted_at во все таблицы и отфильтровывать удалённое в запросах. Обсудите плюсы и минусы такого мягкого удаления. Расскажите, что оно делает с ограничениями уникальности, внешними ключами и запросами, как сочетается с запросами на удаление персональных данных и какие альтернативы вы бы рассмотрели.",
+          "hints": [
+            "Представьте, что пользователь удалил папку «Отчёты», а затем создал новую с тем же именем. Что сделает ограничение уникальности на (owner_id, name)?",
+            "Посчитайте, сколько запросов нуждаются в фильтре по deleted_at. Что случится, когда кто-то впервые его забудет?",
+            "«Восстановить в течение 30 дней» и «удалить по запросу» тянут в разные стороны. Как выполнить оба требования?"
+          ],
+          "goodAnswerOutline": [
+            "Плюсы: лёгкая отмена в пределах срока восстановления, отсутствие каскадных удалений при обычной работе и история, которую может посмотреть поддержка.",
+            "Ограничения уникальности ломаются, потому что удалённые строки продолжают учитываться. Решение зависит от СУБД: частичный уникальный индекс с WHERE deleted_at IS NULL (PostgreSQL, SQLite; в SQL Server он называется фильтрованным индексом) или в MySQL генерируемый столбец, равный NULL для удалённых строк и входящий в уникальный ключ.",
+            "Каждое чтение должно исключать удалённые строки, включая соединения и отчёты. Представления, фильтр по умолчанию в слое доступа к данным или защита на уровне строк снижают риск, но разовые запросы всё равно иногда будут ошибаться.",
+            "Внешние ключи остаются валидными, поэтому дочерняя строка может ссылаться на мягко удалённого родителя. Удаление или восстановление папки должно явно обрабатывать её документы.",
+            "Мягкое удаление не равно стиранию данных. Задача очистки физически удаляет строки через 30 дней и по запросам на удаление, а для резервных копий нужен свой срок хранения. Альтернативы: переносить удалённые строки в архивную таблицу или вести историю событий, чтобы рабочие таблицы оставались чистыми."
+          ],
+          "pitfalls": [
+            "Считать мягкое удаление законным стиранием персональных данных.",
+            "Добавлять deleted_at во все таблицы по умолчанию, даже туда, где восстановление никому не нужно.",
+            "Забывать, что таблицы и индексы продолжают расти за счёт строк, которые никто не читает."
+          ],
+          "followUps": [
+            "Как реализовать очистку через 30 дней так, чтобы она не блокировала большие таблицы?",
+            "Стали бы вы мягко удалять сами учётные записи пользователей? Что изменится для входа и уникальности почты?"
+          ]
+        },
+        "zh": {
+          "title": "共享文档应用中的软删除：何时有帮助，何时有害",
+          "prompt": "一个共享文档应用允许用户删除文档和文件夹，客服希望能恢复最近 30 天内删除的任何内容。一位同事提议给每张表加一个 deleted_at 列，并在查询中把已删除的行过滤掉。请讨论这种软删除方案的利弊。说明它对唯一约束、外键和查询的影响，它与个人数据删除请求如何相互作用，以及你会考虑哪些替代方案。",
+          "hints": [
+            "设想用户删除了名为“报告”的文件夹，又新建了一个同名文件夹。(owner_id, name) 上的唯一约束会怎样？",
+            "数一数有多少查询需要 deleted_at 过滤条件。第一次有人忘了加时会发生什么？",
+            "“30 天内可恢复”和“应要求删除”方向相反。你如何同时满足两者？"
+          ],
+          "goodAnswerOutline": [
+            "好处：在恢复期内撤销很容易，日常使用中没有级联删除，客服也有历史记录可查。",
+            "唯一约束会失效，因为已删除的行仍然参与判断。修复方式因数据库而异：使用带 WHERE deleted_at IS NULL 的部分唯一索引（PostgreSQL、SQLite；SQL Server 称为筛选索引），或在 MySQL 中使用一个对已删除行取 NULL 的生成列，并把它纳入唯一键。",
+            "所有读取都必须排除已删除的行，包括 join 和报表。视图、数据访问层的默认作用域或行级安全可以降低风险，但临时查询仍会不时出错。",
+            "外键依然有效，因此子行可能指向已被软删除的父行。删除或恢复文件夹时，必须显式处理其中的文档。",
+            "软删除并不等于擦除。需要一个清理任务在 30 天后以及收到删除请求时做物理删除，备份也需要各自的过期策略。替代方案包括把已删除的行移到归档表，或保留事件历史，让在线表保持干净。"
+          ],
+          "pitfalls": [
+            "把软删除当作合规的个人数据删除。",
+            "默认给每张表都加 deleted_at，包括根本没人需要恢复的表。",
+            "忘了表和索引会因为没人读取的行而持续膨胀。"
+          ],
+          "followUps": [
+            "你会如何实现 30 天清理任务，避免锁住大表？",
+            "你会对用户账户本身做软删除吗？登录和邮箱唯一性会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "共有ドキュメントアプリの論理削除：役立つときと害になるとき",
+          "prompt": "ある共有ドキュメントアプリでは、ユーザーがドキュメントやフォルダーを削除でき、サポートは過去30日以内に削除されたものを何でも復元したいと考えています。同僚は、すべてのテーブルに deleted_at 列を追加し、クエリで削除済みの行を除外する案を出しました。この論理削除の長所と短所を議論してください。一意制約、外部キー、クエリへの影響、個人データの消去依頼との関係、そして検討する代替案を含めてください。",
+          "hints": [
+            "ユーザーが「レポート」という名前のフォルダーを削除し、同じ名前で新しいフォルダーを作ったとします。(owner_id, name) の一意制約はどう働きますか。",
+            "deleted_at の絞り込みが必要なクエリがいくつあるか数えてください。誰かが初めてそれを忘れたら何が起きますか。",
+            "「30日以内なら復元できる」と「依頼があれば消去する」は逆方向を向いています。両方を満たすにはどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "長所：復元期間内なら簡単に元に戻せること、通常の利用でカスケード削除が起きないこと、サポートが参照できる履歴が残ることです。",
+            "削除済みの行も数に入るため、一意制約が機能しなくなります。対処はデータベースによって異なり、WHERE deleted_at IS NULL を付けた部分一意インデックス（PostgreSQL、SQLite。SQL Server ではフィルター選択されたインデックス）、MySQL なら削除済みの行で NULL になる生成列を一意キーに含める方法があります。",
+            "すべての読み取りで、join やレポートも含めて削除済みの行を除外しなければなりません。ビュー、データアクセス層の既定スコープ、行レベルセキュリティでリスクは下がりますが、その場限りのクエリはそれでもときどき間違えます。",
+            "外部キーは有効なままなので、子の行が論理削除された親を指すことがあります。フォルダーを削除・復元するときは、その中のドキュメントを明示的に扱う必要があります。",
+            "論理削除は消去ではありません。パージジョブが30日後と消去依頼の際に行を物理削除し、バックアップにも独自の有効期限が必要です。代替案としては、削除した行をアーカイブテーブルに移す方法や、イベント履歴を残してアクティブなテーブルをきれいに保つ方法があります。"
+          ],
+          "pitfalls": [
+            "論理削除を、規制に沿った個人データの削除とみなすこと。",
+            "誰も復元を必要としないテーブルも含め、既定ですべてのテーブルに deleted_at を追加すること。",
+            "誰も読まない行でテーブルとインデックスが増え続けることを忘れること。"
+          ],
+          "followUps": [
+            "大きなテーブルをロックせずに30日経過後のパージを実装するにはどうしますか。",
+            "ユーザーアカウント自体も論理削除しますか。ログインとメールアドレスの一意性について何が変わりますか。"
+          ]
+        }
+      }
+    }
+  ]
+}

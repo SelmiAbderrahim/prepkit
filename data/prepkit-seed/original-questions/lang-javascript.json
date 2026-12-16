@@ -1,0 +1,1059 @@
+{
+  "version": 1,
+  "batch": "lang-javascript",
+  "questions": [
+    {
+      "slug": "javascript-event-loop-output-order",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "javascript",
+        "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nqueueMicrotask(() => console.log(\"D\"));\n(async () => {\n  console.log(\"E\");\n  await null;\n  console.log(\"F\");\n})();\nconsole.log(\"G\");"
+      },
+      "copies": {
+        "en": {
+          "title": "Predict the log order of timers, promises and await",
+          "prompt": "Without running it, say what this script prints in Node.js or a browser. Explain each step in terms of the call stack, the microtask queue and the task queue.",
+          "hints": [
+            "Which lines run synchronously before anything queued gets a turn?",
+            "An `await` splits the async function. The code after it is scheduled much like a `.then` callback.",
+            "The microtask queue is emptied before the next timer callback runs."
+          ],
+          "goodAnswerOutline": [
+            "Synchronous code runs first: A, then E (an async function body runs synchronously up to its first `await`), then G.",
+            "`.then` on an already resolved promise, `queueMicrotask` and the continuation after `await` each queue a microtask, in that order: C, D, F.",
+            "When the script finishes, the engine drains every microtask, including ones queued by other microtasks, before it takes the next task.",
+            "The `setTimeout` callback is a task, so it runs last. The full output is A E G C D F B. A delay of 0 means no sooner than the next timer turn, not immediately."
+          ],
+          "pitfalls": [
+            "Assuming `setTimeout(fn, 0)` runs before promise callbacks.",
+            "Thinking the whole async function body is deferred, so E would print after G.",
+            "Treating `await null` as free. It still yields for at least one microtask turn."
+          ],
+          "followUps": [
+            "What changes if the callback that logs C queues another microtask, or schedules a timer?",
+            "In Node.js, where does `process.nextTick` run relative to promise callbacks?"
+          ]
+        },
+        "es": {
+          "title": "Predice el orden de los logs con timers, promesas y await",
+          "prompt": "Sin ejecutarlo, di qué imprime este script en Node.js o en un navegador. Explica cada paso en términos de la pila de llamadas, la cola de microtareas y la cola de tareas.",
+          "hints": [
+            "¿Qué líneas se ejecutan de forma síncrona antes de que lo encolado tenga su turno?",
+            "Un `await` divide la función async. El código que va después se programa de forma parecida a un callback de `.then`.",
+            "La cola de microtareas se vacía antes de que se ejecute el siguiente callback de un timer."
+          ],
+          "goodAnswerOutline": [
+            "Primero corre el código síncrono: A, luego E (el cuerpo de una función async se ejecuta de forma síncrona hasta su primer `await`) y después G.",
+            "`.then` sobre una promesa ya resuelta, `queueMicrotask` y la continuación tras `await` encolan cada uno una microtarea, en ese orden: C, D, F.",
+            "Cuando termina el script, el motor vacía todas las microtareas, incluidas las que encolan otras microtareas, antes de tomar la siguiente tarea.",
+            "El callback de `setTimeout` es una tarea, así que corre al final. La salida completa es A E G C D F B. Un retardo de 0 significa no antes del siguiente turno de timers, no de inmediato."
+          ],
+          "pitfalls": [
+            "Suponer que `setTimeout(fn, 0)` se ejecuta antes que los callbacks de las promesas.",
+            "Pensar que todo el cuerpo de la función async se aplaza, de modo que E saldría después de G.",
+            "Creer que `await null` no cuesta nada. Igualmente cede el control durante al menos un turno de microtareas."
+          ],
+          "followUps": [
+            "¿Qué cambia si el callback que imprime C encola otra microtarea o programa un timer?",
+            "En Node.js, ¿dónde se ejecuta `process.nextTick` respecto a los callbacks de promesas?"
+          ]
+        },
+        "fr": {
+          "title": "Prédire l'ordre des logs entre timers, promesses et await",
+          "prompt": "Sans l'exécuter, dites ce que ce script affiche dans Node.js ou dans un navigateur. Expliquez chaque étape en termes de pile d'appels, de file des microtâches et de file des tâches.",
+          "hints": [
+            "Quelles lignes s'exécutent de façon synchrone avant que ce qui est en file ait son tour ?",
+            "Un `await` coupe la fonction async en deux. Le code qui suit est planifié à peu près comme un callback de `.then`.",
+            "La file des microtâches est vidée avant l'exécution du prochain callback de timer."
+          ],
+          "goodAnswerOutline": [
+            "Le code synchrone passe d'abord : A, puis E (le corps d'une fonction async s'exécute de façon synchrone jusqu'à son premier `await`), puis G.",
+            "`.then` sur une promesse déjà résolue, `queueMicrotask` et la suite après `await` mettent chacun une microtâche en file, dans cet ordre : C, D, F.",
+            "Une fois le script terminé, le moteur vide toutes les microtâches, y compris celles ajoutées par d'autres microtâches, avant de prendre la tâche suivante.",
+            "Le callback de `setTimeout` est une tâche, il passe donc en dernier. La sortie complète est A E G C D F B. Un délai de 0 veut dire pas avant le prochain tour des timers, pas immédiatement."
+          ],
+          "pitfalls": [
+            "Supposer que `setTimeout(fn, 0)` passe avant les callbacks de promesses.",
+            "Croire que tout le corps de la fonction async est différé, si bien que E s'afficherait après G.",
+            "Considérer `await null` comme gratuit. Il cède quand même la main pendant au moins un tour de microtâches."
+          ],
+          "followUps": [
+            "Que se passe-t-il si le callback qui affiche C ajoute une autre microtâche ou programme un timer ?",
+            "Dans Node.js, où s'exécute `process.nextTick` par rapport aux callbacks de promesses ?"
+          ]
+        },
+        "de": {
+          "title": "Log-Reihenfolge von Timern, Promises und await vorhersagen",
+          "prompt": "Sagen Sie, ohne es auszuführen, was dieses Skript in Node.js oder im Browser ausgibt. Erklären Sie jeden Schritt anhand von Call Stack, Microtask-Queue und Task-Queue.",
+          "hints": [
+            "Welche Zeilen laufen synchron, bevor irgendetwas aus einer Queue an die Reihe kommt?",
+            "Ein `await` teilt die async-Funktion. Der Code danach wird ähnlich wie ein `.then`-Callback eingeplant.",
+            "Die Microtask-Queue wird vollständig geleert, bevor der nächste Timer-Callback läuft."
+          ],
+          "goodAnswerOutline": [
+            "Zuerst läuft der synchrone Code: A, dann E (der Rumpf einer async-Funktion läuft bis zum ersten `await` synchron), dann G.",
+            "`.then` auf einer bereits erfüllten Promise, `queueMicrotask` und die Fortsetzung nach `await` reihen je einen Microtask ein, in dieser Reihenfolge: C, D, F.",
+            "Wenn das Skript fertig ist, arbeitet die Engine alle Microtasks ab, auch solche, die andere Microtasks eingereiht haben, bevor sie den nächsten Task nimmt.",
+            "Der `setTimeout`-Callback ist ein Task und läuft daher zuletzt. Die Ausgabe lautet A E G C D F B. Eine Verzögerung von 0 heißt: frühestens in der nächsten Timer-Runde, nicht sofort."
+          ],
+          "pitfalls": [
+            "Annehmen, dass `setTimeout(fn, 0)` vor Promise-Callbacks läuft.",
+            "Glauben, der ganze Rumpf der async-Funktion werde verschoben, sodass E nach G erscheint.",
+            "`await null` für kostenlos halten. Es gibt die Kontrolle trotzdem für mindestens eine Microtask-Runde ab."
+          ],
+          "followUps": [
+            "Was ändert sich, wenn der Callback, der C ausgibt, einen weiteren Microtask einreiht oder einen Timer plant?",
+            "Wo läuft in Node.js `process.nextTick` im Verhältnis zu Promise-Callbacks?"
+          ]
+        },
+        "ar": {
+          "title": "توقّع ترتيب السجلات بين المؤقتات والوعود و await",
+          "prompt": "من دون تشغيله، قل ما يطبعه هذا السكربت في Node.js أو في المتصفح. اشرح كل خطوة من حيث مكدس الاستدعاءات وطابور المهام الدقيقة (microtasks) وطابور المهام.",
+          "hints": [
+            "ما الأسطر التي تعمل بشكل متزامن قبل أن يأتي دور أي شيء في الطوابير؟",
+            "الكلمة `await` تقسم الدالة غير المتزامنة. ما يأتي بعدها يُجدول بطريقة تشبه رد نداء `.then`.",
+            "يُفرَغ طابور المهام الدقيقة بالكامل قبل تشغيل رد نداء المؤقت التالي."
+          ],
+          "goodAnswerOutline": [
+            "يعمل الكود المتزامن أولًا: A، ثم E (جسم الدالة غير المتزامنة يعمل بشكل متزامن حتى أول `await`)، ثم G.",
+            "كلٌّ من `.then` على وعد محسوم مسبقًا و`queueMicrotask` والمتابعة بعد `await` يضيف مهمة دقيقة إلى الطابور بهذا الترتيب: C ثم D ثم F.",
+            "عند انتهاء السكربت يفرّغ المحرك كل المهام الدقيقة، بما فيها تلك التي أضافتها مهام دقيقة أخرى، قبل أن يأخذ المهمة التالية.",
+            "رد نداء `setTimeout` مهمة عادية، لذا يعمل في النهاية. الناتج الكامل هو A E G C D F B. التأخير 0 يعني ليس قبل دورة المؤقتات التالية، وليس فورًا."
+          ],
+          "pitfalls": [
+            "افتراض أن `setTimeout(fn, 0)` يعمل قبل ردود نداء الوعود.",
+            "الظن أن جسم الدالة غير المتزامنة كله مؤجَّل، فيظهر E بعد G.",
+            "اعتبار `await null` بلا تكلفة. فهو يتخلى عن التنفيذ لدورة واحدة على الأقل من المهام الدقيقة."
+          ],
+          "followUps": [
+            "ماذا يتغير لو أضاف رد النداء الذي يطبع C مهمة دقيقة أخرى أو جدول مؤقتًا؟",
+            "في Node.js، أين يعمل `process.nextTick` مقارنةً بردود نداء الوعود؟"
+          ]
+        },
+        "ru": {
+          "title": "Предскажите порядок вывода таймеров, промисов и await",
+          "prompt": "Не запуская скрипт, скажите, что он выведет в Node.js или в браузере. Объясните каждый шаг через стек вызовов, очередь микрозадач и очередь задач.",
+          "hints": [
+            "Какие строки выполняются синхронно, до того как очередь получит управление?",
+            "`await` разрезает async-функцию. Код после него планируется примерно как колбэк `.then`.",
+            "Очередь микрозадач опустошается до запуска следующего колбэка таймера."
+          ],
+          "goodAnswerOutline": [
+            "Сначала выполняется синхронный код: A, затем E (тело async-функции выполняется синхронно до первого `await`), затем G.",
+            "`.then` на уже выполненном промисе, `queueMicrotask` и продолжение после `await` ставят по микрозадаче в очередь в таком порядке: C, D, F.",
+            "Когда скрипт завершается, движок выполняет все микрозадачи, включая добавленные другими микрозадачами, и только потом берёт следующую задачу.",
+            "Колбэк `setTimeout` является задачей, поэтому выполняется последним. Полный вывод: A E G C D F B. Задержка 0 означает «не раньше следующего прохода таймеров», а не «сразу»."
+          ],
+          "pitfalls": [
+            "Считать, что `setTimeout(fn, 0)` сработает раньше колбэков промисов.",
+            "Думать, что откладывается всё тело async-функции и E выведется после G.",
+            "Считать `await null` бесплатным. Он всё равно уступает управление как минимум на один проход микрозадач."
+          ],
+          "followUps": [
+            "Что изменится, если колбэк, выводящий C, добавит ещё одну микрозадачу или запланирует таймер?",
+            "Где в Node.js выполняется `process.nextTick` относительно колбэков промисов?"
+          ]
+        },
+        "zh": {
+          "title": "预测定时器、Promise 与 await 的输出顺序",
+          "prompt": "不运行代码，说出这段脚本在 Node.js 或浏览器中打印什么。请结合调用栈、微任务队列和任务队列解释每一步。",
+          "hints": [
+            "哪些行会在任何排队的回调执行之前同步运行？",
+            "`await` 会把 async 函数切成两段，后半段的调度方式和 `.then` 回调很像。",
+            "在下一个定时器回调执行之前，微任务队列会被清空。"
+          ],
+          "goodAnswerOutline": [
+            "先执行同步代码：A，然后是 E（async 函数体在第一个 `await` 之前同步执行），再是 G。",
+            "对已兑现的 Promise 调用 `.then`、`queueMicrotask` 以及 `await` 之后的续体，各自按顺序排入一个微任务：C、D、F。",
+            "脚本结束后，引擎会执行完所有微任务（包括微任务中新排入的微任务），然后才取下一个任务。",
+            "`setTimeout` 的回调是一个任务，所以最后执行。完整输出是 A E G C D F B。延迟为 0 表示“不早于下一轮定时器”，而不是“立即”。"
+          ],
+          "pitfalls": [
+            "以为 `setTimeout(fn, 0)` 会先于 Promise 回调执行。",
+            "以为整个 async 函数体都被推迟，于是 E 会在 G 之后打印。",
+            "以为 `await null` 没有代价。它仍然会让出至少一轮微任务。"
+          ],
+          "followUps": [
+            "如果打印 C 的回调又排入一个微任务，或者设置了一个定时器，结果会怎样变化？",
+            "在 Node.js 中，`process.nextTick` 相对于 Promise 回调在什么时候执行？"
+          ]
+        },
+        "ja": {
+          "title": "タイマー、Promise、await のログ順を予測する",
+          "prompt": "実行せずに、このスクリプトが Node.js またはブラウザで何を出力するか答えてください。各ステップをコールスタック、マイクロタスクキュー、タスクキューの観点で説明してください。",
+          "hints": [
+            "キューに入ったものが動く前に、同期的に実行される行はどれでしょうか。",
+            "`await` は async 関数を分割します。その後ろのコードは `.then` のコールバックに近い形でスケジュールされます。",
+            "次のタイマーコールバックが動く前に、マイクロタスクキューは空になるまで処理されます。"
+          ],
+          "goodAnswerOutline": [
+            "まず同期コードが動きます。A、次に E（async 関数の本体は最初の `await` まで同期的に実行されます）、そして G です。",
+            "解決済みの Promise への `.then`、`queueMicrotask`、`await` の後続処理は、それぞれ C、D、F の順でマイクロタスクを積みます。",
+            "スクリプトが終わると、エンジンは次のタスクに進む前に、マイクロタスクから追加されたものも含めてすべてのマイクロタスクを処理します。",
+            "`setTimeout` のコールバックはタスクなので最後に動きます。出力は A E G C D F B です。遅延 0 は「即時」ではなく「次のタイマーの順番より早くはない」という意味です。"
+          ],
+          "pitfalls": [
+            "`setTimeout(fn, 0)` が Promise のコールバックより先に動くと考えてしまう。",
+            "async 関数の本体全体が後回しになり、E が G の後に出ると考えてしまう。",
+            "`await null` にはコストがないと考える。少なくとも 1 回はマイクロタスクの順番を譲ります。"
+          ],
+          "followUps": [
+            "C を出力するコールバックがさらにマイクロタスクを積んだり、タイマーを設定したりすると何が変わりますか。",
+            "Node.js では、`process.nextTick` は Promise のコールバックに対していつ実行されますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-concurrency-limited-runner",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "frontend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "javascript",
+        "code": "/**\n * @param {Array<() => Promise<unknown>>} tasks\n * @param {number} limit\n * @returns {Promise<unknown[]>}\n */\nasync function runLimited(tasks, limit) {\n  // your code here\n}\n\n// Example: thumbnails for 500 uploaded images, 4 at a time\n// const thumbs = await runLimited(images.map((img) => () => makeThumb(img)), 4);"
+      },
+      "copies": {
+        "en": {
+          "title": "Run async tasks with a concurrency limit and ordered results",
+          "prompt": "Implement `runLimited(tasks, limit)`. Each task is a function that returns a promise. Run at most `limit` tasks at a time, start the next one as soon as any finishes, and resolve with the results in the original order. If a task rejects, reject with that error and stop starting new tasks. Tasks already running may finish in the background.",
+          "hints": [
+            "Store each result by its index rather than pushing results as they arrive.",
+            "Picture `limit` workers that each pull the next index from a shared counter until none is left.",
+            "Your callbacks run on one thread, so reading and incrementing a shared counter between awaits is safe."
+          ],
+          "goodAnswerOutline": [
+            "Preallocate `results` with `tasks.length` slots and write each value at its own index, so completion order doesn't matter.",
+            "Start `Math.min(limit, tasks.length)` worker loops. Each takes `next++`, awaits `tasks[i]()`, stores the result and repeats until no index remains.",
+            "`await Promise.all(workers)` resolves when every worker is done. A throwing task rejects its worker and so the whole call; a shared `failed` flag stops the other workers from starting new tasks.",
+            "Validate `limit` as a positive integer and resolve `[]` for an empty list. Memory is O(n) for results and O(limit) for promises in flight."
+          ],
+          "pitfalls": [
+            "Calling every task first (`tasks.map((t) => t())`) and limiting afterwards. That starts all the work at once.",
+            "Pushing results in completion order, which scrambles the output.",
+            "Running fixed chunks of `limit` with `Promise.all`, so one slow task leaves the other slots idle."
+          ],
+          "followUps": [
+            "How would you add cancellation with an `AbortSignal` passed to each task?",
+            "How would you change it to report every outcome, like `Promise.allSettled`?"
+          ]
+        },
+        "es": {
+          "title": "Ejecuta tareas async con límite de concurrencia y resultados en orden",
+          "prompt": "Implementa `runLimited(tasks, limit)`. Cada tarea es una función que devuelve una promesa. Ejecuta como máximo `limit` tareas a la vez, arranca la siguiente en cuanto termine cualquiera y resuelve con los resultados en el orden original. Si una tarea se rechaza, rechaza con ese error y deja de iniciar tareas nuevas. Las que ya estén en marcha pueden terminar en segundo plano.",
+          "hints": [
+            "Guarda cada resultado por su índice en vez de añadirlo cuando llega.",
+            "Imagina `limit` workers que toman el siguiente índice de un contador compartido hasta que no quede ninguno.",
+            "Tus callbacks corren en un solo hilo, así que leer e incrementar un contador compartido entre awaits es seguro."
+          ],
+          "goodAnswerOutline": [
+            "Reserva `results` con `tasks.length` posiciones y escribe cada valor en su índice, así el orden de finalización no importa.",
+            "Lanza `Math.min(limit, tasks.length)` bucles worker. Cada uno toma `next++`, espera `tasks[i]()`, guarda el resultado y repite hasta que no queden índices.",
+            "`await Promise.all(workers)` se resuelve cuando todos terminan. Una tarea que lanza rechaza su worker y con él la llamada; una bandera compartida `failed` impide que los demás inicien tareas nuevas.",
+            "Valida que `limit` sea un entero positivo y resuelve `[]` con una lista vacía. La memoria es O(n) para los resultados y O(limit) para las promesas en curso."
+          ],
+          "pitfalls": [
+            "Llamar primero a todas las tareas (`tasks.map((t) => t())`) y limitar después. Eso arranca todo el trabajo a la vez.",
+            "Añadir los resultados en orden de finalización, lo que desordena la salida.",
+            "Procesar bloques fijos de `limit` con `Promise.all`, de modo que una tarea lenta deja ociosos los demás huecos."
+          ],
+          "followUps": [
+            "¿Cómo añadirías cancelación con un `AbortSignal` que se pase a cada tarea?",
+            "¿Cómo lo cambiarías para informar de todos los resultados, como `Promise.allSettled`?"
+          ]
+        },
+        "fr": {
+          "title": "Exécuter des tâches async avec une limite de concurrence et des résultats ordonnés",
+          "prompt": "Implémentez `runLimited(tasks, limit)`. Chaque tâche est une fonction qui renvoie une promesse. Exécutez au plus `limit` tâches à la fois, lancez la suivante dès que l'une se termine et résolvez avec les résultats dans l'ordre d'origine. Si une tâche est rejetée, rejetez avec cette erreur et n'en lancez plus de nouvelles. Celles déjà en cours peuvent finir en arrière-plan.",
+          "hints": [
+            "Rangez chaque résultat à son index au lieu de l'ajouter à son arrivée.",
+            "Imaginez `limit` workers qui prennent chacun l'index suivant dans un compteur partagé jusqu'à épuisement.",
+            "Vos callbacks s'exécutent sur un seul thread : lire et incrémenter un compteur partagé entre deux await est donc sûr."
+          ],
+          "goodAnswerOutline": [
+            "Préallouez `results` avec `tasks.length` cases et écrivez chaque valeur à son index : l'ordre de fin n'a plus d'importance.",
+            "Lancez `Math.min(limit, tasks.length)` boucles worker. Chacune prend `next++`, attend `tasks[i]()`, stocke le résultat et recommence jusqu'à ce qu'il ne reste plus d'index.",
+            "`await Promise.all(workers)` se résout quand tous les workers ont fini. Une tâche qui échoue rejette son worker et donc l'appel ; un drapeau partagé `failed` empêche les autres de lancer de nouvelles tâches.",
+            "Vérifiez que `limit` est un entier positif et résolvez `[]` pour une liste vide. La mémoire est en O(n) pour les résultats et en O(limit) pour les promesses en cours."
+          ],
+          "pitfalls": [
+            "Appeler toutes les tâches d'abord (`tasks.map((t) => t())`) puis limiter. Tout le travail démarre alors en même temps.",
+            "Ajouter les résultats dans l'ordre de fin, ce qui mélange la sortie.",
+            "Traiter des lots fixes de `limit` avec `Promise.all`, si bien qu'une tâche lente laisse les autres places inoccupées."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous l'annulation avec un `AbortSignal` transmis à chaque tâche ?",
+            "Comment l'adapteriez-vous pour renvoyer chaque issue, comme `Promise.allSettled` ?"
+          ]
+        },
+        "de": {
+          "title": "Async-Tasks mit Nebenläufigkeitslimit und geordneten Ergebnissen ausführen",
+          "prompt": "Implementieren Sie `runLimited(tasks, limit)`. Jeder Task ist eine Funktion, die eine Promise zurückgibt. Führen Sie höchstens `limit` Tasks gleichzeitig aus, starten Sie den nächsten, sobald einer fertig ist, und lösen Sie mit den Ergebnissen in der ursprünglichen Reihenfolge auf. Wird ein Task abgelehnt, lehnen Sie mit diesem Fehler ab und starten keine neuen Tasks mehr. Bereits laufende dürfen im Hintergrund fertig werden.",
+          "hints": [
+            "Speichern Sie jedes Ergebnis an seinem Index, statt es bei Ankunft anzuhängen.",
+            "Stellen Sie sich `limit` Worker vor, die sich aus einem gemeinsamen Zähler den nächsten Index holen, bis keiner mehr übrig ist.",
+            "Ihre Callbacks laufen auf einem Thread. Einen gemeinsamen Zähler zwischen zwei awaits zu lesen und zu erhöhen ist daher sicher."
+          ],
+          "goodAnswerOutline": [
+            "Legen Sie `results` mit `tasks.length` Plätzen an und schreiben Sie jeden Wert an seinen Index. Dann spielt die Fertigstellungsreihenfolge keine Rolle.",
+            "Starten Sie `Math.min(limit, tasks.length)` Worker-Schleifen. Jede nimmt `next++`, wartet auf `tasks[i]()`, speichert das Ergebnis und wiederholt, bis kein Index mehr übrig ist.",
+            "`await Promise.all(workers)` löst auf, wenn alle Worker fertig sind. Ein werfender Task lehnt seinen Worker und damit den Aufruf ab; ein gemeinsames `failed`-Flag hält die anderen davon ab, neue Tasks zu starten.",
+            "Prüfen Sie, dass `limit` eine positive Ganzzahl ist, und geben Sie bei leerer Liste `[]` zurück. Speicher: O(n) für Ergebnisse, O(limit) für laufende Promises."
+          ],
+          "pitfalls": [
+            "Erst alle Tasks aufrufen (`tasks.map((t) => t())`) und danach begrenzen. Dann startet die ganze Arbeit sofort.",
+            "Ergebnisse in Fertigstellungsreihenfolge anhängen, wodurch die Ausgabe durcheinandergerät.",
+            "Feste Blöcke von `limit` mit `Promise.all` abarbeiten, sodass ein langsamer Task die übrigen Plätze leer stehen lässt."
+          ],
+          "followUps": [
+            "Wie würden Sie Abbruch mit einem `AbortSignal` ergänzen, das jedem Task übergeben wird?",
+            "Wie würden Sie es ändern, damit jedes Ergebnis gemeldet wird, wie bei `Promise.allSettled`?"
+          ]
+        },
+        "ar": {
+          "title": "تشغيل مهام غير متزامنة بحد أقصى للتوازي مع نتائج مرتبة",
+          "prompt": "نفّذ الدالة `runLimited(tasks, limit)`. كل مهمة دالة تُرجع وعدًا. شغّل `limit` مهام على الأكثر في الوقت نفسه، وابدأ المهمة التالية فور انتهاء أي واحدة، ثم أرجع النتائج بترتيبها الأصلي. إذا رُفضت مهمة فارفض بالخطأ نفسه وتوقف عن بدء مهام جديدة. يمكن للمهام الجارية أن تنتهي في الخلفية.",
+          "hints": [
+            "خزّن كل نتيجة في موضع فهرسها بدل إضافتها عند وصولها.",
+            "تخيّل `limit` من العمّال، يسحب كل منهم الفهرس التالي من عدّاد مشترك حتى لا يبقى شيء.",
+            "ردود النداء تعمل على خيط واحد، لذا فقراءة عدّاد مشترك وزيادته بين عمليتي await آمنة."
+          ],
+          "goodAnswerOutline": [
+            "أنشئ المصفوفة `results` بطول `tasks.length` واكتب كل قيمة في فهرسها، فلا يهم ترتيب الانتهاء.",
+            "ابدأ `Math.min(limit, tasks.length)` حلقة عامل. كل حلقة تأخذ `next++` وتنتظر `tasks[i]()` وتخزن النتيجة وتكرر حتى تنفد الفهارس.",
+            "يُحسم `await Promise.all(workers)` عندما ينتهي كل العمّال. المهمة التي ترمي خطأ ترفض عاملها ومعه الاستدعاء كله، وعلَم مشترك `failed` يمنع بقية العمّال من بدء مهام جديدة.",
+            "تحقق من أن `limit` عدد صحيح موجب وأرجع `[]` للقائمة الفارغة. الذاكرة O(n) للنتائج وO(limit) للوعود الجارية."
+          ],
+          "pitfalls": [
+            "استدعاء كل المهام أولًا (`tasks.map((t) => t())`) ثم محاولة التقييد، فيبدأ العمل كله دفعة واحدة.",
+            "إضافة النتائج بترتيب الانتهاء، مما يخلط المخرجات.",
+            "معالجة دفعات ثابتة بحجم `limit` عبر `Promise.all`، فتُبقي مهمة بطيئة واحدة بقية الخانات خاملة."
+          ],
+          "followUps": [
+            "كيف تضيف الإلغاء عبر `AbortSignal` يُمرَّر إلى كل مهمة؟",
+            "كيف تعدّلها لتُرجع نتيجة كل مهمة، كما يفعل `Promise.allSettled`؟"
+          ]
+        },
+        "ru": {
+          "title": "Запуск async-задач с лимитом параллельности и упорядоченными результатами",
+          "prompt": "Реализуйте `runLimited(tasks, limit)`. Каждая задача представляет собой функцию, которая возвращает промис. Выполняйте не больше `limit` задач одновременно, запускайте следующую, как только любая завершится, и верните результаты в исходном порядке. Если задача отклонена, отклоните с этой ошибкой и больше не запускайте новые. Уже запущенные могут доработать в фоне.",
+          "hints": [
+            "Сохраняйте каждый результат по его индексу, а не добавляйте по мере поступления.",
+            "Представьте `limit` воркеров, которые берут следующий индекс из общего счётчика, пока индексы не закончатся.",
+            "Колбэки выполняются в одном потоке, поэтому читать и увеличивать общий счётчик между await безопасно."
+          ],
+          "goodAnswerOutline": [
+            "Заранее создайте `results` длиной `tasks.length` и пишите каждое значение в свою позицию, тогда порядок завершения не важен.",
+            "Запустите `Math.min(limit, tasks.length)` циклов-воркеров. Каждый берёт `next++`, ждёт `tasks[i]()`, сохраняет результат и повторяет, пока есть индексы.",
+            "`await Promise.all(workers)` завершается, когда закончили все воркеры. Упавшая задача отклоняет свой воркер, а с ним и весь вызов; общий флаг `failed` не даёт остальным запускать новые задачи.",
+            "Проверьте, что `limit` является положительным целым числом, и для пустого списка верните `[]`. Память: O(n) на результаты и O(limit) на активные промисы."
+          ],
+          "pitfalls": [
+            "Сначала вызвать все задачи (`tasks.map((t) => t())`), а потом ограничивать. Тогда вся работа стартует сразу.",
+            "Добавлять результаты в порядке завершения, из-за чего порядок ломается.",
+            "Обрабатывать фиксированные пачки по `limit` через `Promise.all`: одна медленная задача держит остальные слоты пустыми."
+          ],
+          "followUps": [
+            "Как добавить отмену через `AbortSignal`, передаваемый каждой задаче?",
+            "Как изменить функцию, чтобы она возвращала исход каждой задачи, как `Promise.allSettled`?"
+          ]
+        },
+        "zh": {
+          "title": "限制并发数运行异步任务并按原顺序返回结果",
+          "prompt": "实现 `runLimited(tasks, limit)`。每个任务都是一个返回 Promise 的函数。同一时间最多运行 `limit` 个任务，任何一个结束就立刻启动下一个，最后按原始顺序返回结果。如果某个任务被拒绝，就用这个错误拒绝，并停止启动新任务。已经在运行的任务可以在后台完成。",
+          "hints": [
+            "按索引保存每个结果，而不是在结果到达时依次 push。",
+            "想象有 `limit` 个 worker，各自从共享计数器中取下一个索引，直到取完。",
+            "回调都在单线程上执行，所以在两次 await 之间读取并递增共享计数器是安全的。"
+          ],
+          "goodAnswerOutline": [
+            "预先分配长度为 `tasks.length` 的 `results`，把每个值写到自己的索引位置，这样完成顺序就无关紧要。",
+            "启动 `Math.min(limit, tasks.length)` 个 worker 循环。每个循环取 `next++`，await `tasks[i]()`，保存结果，直到没有剩余索引。",
+            "`await Promise.all(workers)` 会在所有 worker 结束后兑现。抛错的任务会让它的 worker 以及整个调用被拒绝；用共享的 `failed` 标志阻止其他 worker 继续启动新任务。",
+            "校验 `limit` 为正整数，空列表直接返回 `[]`。结果占用 O(n) 内存，进行中的 Promise 占用 O(limit)。"
+          ],
+          "pitfalls": [
+            "先调用所有任务（`tasks.map((t) => t())`）再做限制，这会让所有工作同时开始。",
+            "按完成顺序 push 结果，导致输出顺序错乱。",
+            "用 `Promise.all` 按固定的 `limit` 分批处理，一个慢任务会让其他槽位空等。"
+          ],
+          "followUps": [
+            "如何通过传给每个任务的 `AbortSignal` 支持取消？",
+            "如何修改它，让它像 `Promise.allSettled` 一样返回每个任务的结果状态？"
+          ]
+        },
+        "ja": {
+          "title": "同時実行数を制限して非同期タスクを実行し、結果を元の順序で返す",
+          "prompt": "`runLimited(tasks, limit)` を実装してください。各タスクは Promise を返す関数です。同時に実行するのは最大 `limit` 個までとし、どれかが終わったらすぐ次を開始し、結果は元の順序で返します。タスクが reject されたらそのエラーで reject し、新しいタスクの開始をやめます。実行中のタスクはバックグラウンドで完了してもかまいません。",
+          "hints": [
+            "結果は到着順に push するのではなく、インデックスの位置に保存しましょう。",
+            "`limit` 個のワーカーが共有カウンターから次のインデックスを取り、なくなるまで繰り返す形を考えてみてください。",
+            "コールバックは 1 つのスレッドで動くので、await の合間に共有カウンターを読んで増やしても安全です。"
+          ],
+          "goodAnswerOutline": [
+            "`tasks.length` 個の枠を持つ `results` を先に用意し、各値を自分のインデックスに書き込みます。これで完了順は関係なくなります。",
+            "`Math.min(limit, tasks.length)` 個のワーカーループを起動します。各ループは `next++` を取り、`tasks[i]()` を await し、結果を保存して、インデックスがなくなるまで繰り返します。",
+            "`await Promise.all(workers)` はすべてのワーカーが終わると解決します。例外を投げたタスクはそのワーカーと呼び出し全体を reject させます。共有の `failed` フラグで他のワーカーが新しいタスクを始めないようにします。",
+            "`limit` が正の整数か検証し、空のリストには `[]` を返します。メモリは結果に O(n)、実行中の Promise に O(limit) です。"
+          ],
+          "pitfalls": [
+            "先にすべてのタスクを呼び出し（`tasks.map((t) => t())`）、後から制限しようとする。これではすべての処理が一度に始まります。",
+            "完了順に結果を push してしまい、出力の順序が崩れる。",
+            "`Promise.all` で `limit` 個ずつ固定のまとまりで処理し、遅いタスク 1 つが他の枠を遊ばせてしまう。"
+          ],
+          "followUps": [
+            "各タスクに渡す `AbortSignal` でキャンセルを追加するにはどうしますか。",
+            "`Promise.allSettled` のように各タスクの結果をすべて返すにはどう変更しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-promise-all-partial-failure",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "javascript",
+        "code": "async function loadDashboard(userId) {\n  const [profile, notifications, billing] = await Promise.all([\n    fetchJson(`/api/profile/${userId}`),\n    fetchJson(`/api/notifications/${userId}`),\n    fetchJson(`/api/billing/${userId}`),\n  ]);\n  return { profile, notifications, billing };\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Keep a dashboard working when one of three requests fails",
+          "prompt": "A dashboard loads a profile, notifications and billing data with `Promise.all`. When the billing service is down, the whole page shows an error, yet the logs show the other two requests still completing. Explain what `Promise.all` does when one input rejects, why the other requests keep running, and how you would restructure the code so the page degrades gracefully.",
+          "hints": [
+            "A promise stands for a result, not for a running job. Can rejecting one stop the others?",
+            "Compare the other combinators: `allSettled`, `any` and `race`.",
+            "What should the page show when only the billing panel fails?"
+          ],
+          "goodAnswerOutline": [
+            "`Promise.all` rejects as soon as any input rejects, with that first reason, and the other results are thrown away.",
+            "Promises can't be cancelled. The three `fetch` calls started when their promises were created, so they finish unless you abort them, for example by passing an `AbortController` signal to `fetch`.",
+            "`Promise.allSettled` reports `{ status, value }` or `{ status, reason }` for every input, so each panel can render its data or its own error state.",
+            "Decide what is required. Keep the profile as a hard dependency and treat billing as optional. Later rejections are handled inside `Promise.all`, so they don't show up as unhandled rejections."
+          ],
+          "pitfalls": [
+            "Believing `Promise.all` cancels the other requests when one fails.",
+            "Adding `.catch(() => null)` to every call without logging, so an outage looks the same as empty data.",
+            "Using `Promise.race` to mean first success. It settles with the first promise to settle, even a rejection. `Promise.any` waits for the first fulfillment."
+          ],
+          "followUps": [
+            "How would you add a timeout per request?",
+            "How would you report partial failures to monitoring without flooding it?"
+          ]
+        },
+        "es": {
+          "title": "Mantén un panel funcionando cuando falla una de tres peticiones",
+          "prompt": "Un panel carga el perfil, las notificaciones y los datos de facturación con `Promise.all`. Cuando el servicio de facturación cae, toda la página muestra un error, pero los logs indican que las otras dos peticiones siguen completándose. Explica qué hace `Promise.all` cuando una entrada se rechaza, por qué las demás peticiones siguen en marcha y cómo reestructurarías el código para que la página se degrade con elegancia.",
+          "hints": [
+            "Una promesa representa un resultado, no un trabajo en ejecución. ¿Puede el rechazo de una detener a las otras?",
+            "Compara los otros combinadores: `allSettled`, `any` y `race`.",
+            "¿Qué debería mostrar la página cuando solo falla el bloque de facturación?"
+          ],
+          "goodAnswerOutline": [
+            "`Promise.all` se rechaza en cuanto se rechaza cualquier entrada, con ese primer motivo, y descarta el resto de resultados.",
+            "Las promesas no se pueden cancelar. Las tres llamadas a `fetch` arrancaron al crear sus promesas, así que terminan salvo que las abortes, por ejemplo pasando a `fetch` la señal de un `AbortController`.",
+            "`Promise.allSettled` devuelve `{ status, value }` o `{ status, reason }` por cada entrada, de modo que cada bloque puede pintar sus datos o su propio estado de error.",
+            "Decide qué es imprescindible. Mantén el perfil como dependencia obligatoria y trata la facturación como opcional. Los rechazos posteriores los gestiona `Promise.all` por dentro, así que no aparecen como rechazos no gestionados."
+          ],
+          "pitfalls": [
+            "Creer que `Promise.all` cancela las otras peticiones cuando una falla.",
+            "Poner `.catch(() => null)` en cada llamada sin registrar nada, de modo que una caída parece igual que no tener datos.",
+            "Usar `Promise.race` como si fuera el primer éxito. Se resuelve con la primera promesa que termine, aunque sea un rechazo. `Promise.any` espera al primer cumplimiento."
+          ],
+          "followUps": [
+            "¿Cómo añadirías un tiempo de espera máximo por petición?",
+            "¿Cómo informarías de fallos parciales a la monitorización sin saturarla?"
+          ]
+        },
+        "fr": {
+          "title": "Garder un tableau de bord utilisable quand une requête sur trois échoue",
+          "prompt": "Un tableau de bord charge le profil, les notifications et la facturation avec `Promise.all`. Quand le service de facturation tombe, toute la page affiche une erreur, alors que les logs montrent que les deux autres requêtes se terminent. Expliquez ce que fait `Promise.all` quand une entrée est rejetée, pourquoi les autres requêtes continuent et comment vous restructureriez le code pour que la page se dégrade proprement.",
+          "hints": [
+            "Une promesse représente un résultat, pas un travail en cours. Le rejet de l'une peut-il arrêter les autres ?",
+            "Comparez les autres combinateurs : `allSettled`, `any` et `race`.",
+            "Que doit afficher la page quand seul le bloc de facturation échoue ?"
+          ],
+          "goodAnswerOutline": [
+            "`Promise.all` est rejetée dès qu'une entrée l'est, avec ce premier motif, et les autres résultats sont perdus.",
+            "On ne peut pas annuler une promesse. Les trois appels `fetch` ont démarré à la création de leurs promesses et vont jusqu'au bout, sauf si vous les interrompez, par exemple en passant à `fetch` le signal d'un `AbortController`.",
+            "`Promise.allSettled` renvoie `{ status, value }` ou `{ status, reason }` pour chaque entrée : chaque bloc peut afficher ses données ou sa propre erreur.",
+            "Décidez de ce qui est indispensable. Le profil reste obligatoire, la facturation devient optionnelle. Les rejets suivants sont gérés en interne par `Promise.all` et n'apparaissent pas comme rejets non gérés."
+          ],
+          "pitfalls": [
+            "Croire que `Promise.all` annule les autres requêtes en cas d'échec.",
+            "Ajouter `.catch(() => null)` à chaque appel sans journaliser, si bien qu'une panne ressemble à une absence de données.",
+            "Utiliser `Promise.race` comme « premier succès ». Elle se règle avec la première promesse terminée, même rejetée. `Promise.any` attend le premier succès."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous un délai maximal par requête ?",
+            "Comment signaleriez-vous les échecs partiels au monitoring sans le saturer ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Dashboard nutzbar halten, wenn eine von drei Anfragen fehlschlägt",
+          "prompt": "Ein Dashboard lädt Profil, Benachrichtigungen und Abrechnungsdaten mit `Promise.all`. Fällt der Abrechnungsdienst aus, zeigt die ganze Seite einen Fehler, obwohl die Logs zeigen, dass die anderen beiden Anfragen noch abgeschlossen werden. Erklären Sie, was `Promise.all` bei einer abgelehnten Eingabe tut, warum die anderen Anfragen weiterlaufen und wie Sie den Code umbauen würden, damit die Seite nur teilweise ausfällt.",
+          "hints": [
+            "Eine Promise steht für ein Ergebnis, nicht für einen laufenden Auftrag. Kann die Ablehnung einer Promise die anderen stoppen?",
+            "Vergleichen Sie die anderen Kombinatoren: `allSettled`, `any` und `race`.",
+            "Was soll die Seite zeigen, wenn nur der Abrechnungsbereich fehlschlägt?"
+          ],
+          "goodAnswerOutline": [
+            "`Promise.all` lehnt ab, sobald irgendeine Eingabe abgelehnt wird, mit diesem ersten Grund. Die übrigen Ergebnisse werden verworfen.",
+            "Promises lassen sich nicht abbrechen. Die drei `fetch`-Aufrufe starteten, als ihre Promises erzeugt wurden, und laufen zu Ende, außer Sie brechen sie ab, etwa mit dem Signal eines `AbortController`, das Sie an `fetch` übergeben.",
+            "`Promise.allSettled` liefert für jede Eingabe `{ status, value }` oder `{ status, reason }`. So kann jeder Bereich seine Daten oder seinen eigenen Fehlerzustand anzeigen.",
+            "Legen Sie fest, was zwingend ist: das Profil als harte Abhängigkeit, die Abrechnung als optional. Spätere Ablehnungen behandelt `Promise.all` intern, sie erscheinen also nicht als unbehandelte Ablehnungen."
+          ],
+          "pitfalls": [
+            "Glauben, `Promise.all` breche die anderen Anfragen bei einem Fehler ab.",
+            "An jeden Aufruf `.catch(() => null)` hängen, ohne zu loggen. Ein Ausfall sieht dann aus wie fehlende Daten.",
+            "`Promise.race` als ersten Erfolg verstehen. Sie entscheidet sich mit der ersten abgeschlossenen Promise, auch einer Ablehnung. `Promise.any` wartet auf die erste Erfüllung."
+          ],
+          "followUps": [
+            "Wie würden Sie pro Anfrage ein Zeitlimit ergänzen?",
+            "Wie würden Sie Teilausfälle ans Monitoring melden, ohne es zu überfluten?"
+          ]
+        },
+        "ar": {
+          "title": "إبقاء لوحة المعلومات تعمل عند فشل طلب واحد من ثلاثة",
+          "prompt": "تحمّل لوحة معلومات بيانات الملف الشخصي والإشعارات والفوترة باستخدام `Promise.all`. عندما تتعطل خدمة الفوترة تعرض الصفحة كلها خطأً، مع أن السجلات تُظهر أن الطلبين الآخرين يكتملان. اشرح ما يفعله `Promise.all` عند رفض أحد مدخلاته، ولماذا تستمر الطلبات الأخرى، وكيف تعيد هيكلة الكود لتتراجع الصفحة جزئيًا بدل أن تفشل كلها.",
+          "hints": [
+            "الوعد يمثل نتيجة وليس عملًا قيد التشغيل. هل يمكن لرفض وعد أن يوقف الوعود الأخرى؟",
+            "قارن بقية الدوال المركِّبة: `allSettled` و`any` و`race`.",
+            "ماذا يجب أن تعرض الصفحة عندما يفشل قسم الفوترة وحده؟"
+          ],
+          "goodAnswerOutline": [
+            "يُرفض `Promise.all` بمجرد رفض أي مُدخل، بسبب الرفض الأول نفسه، وتُهمَل بقية النتائج.",
+            "لا يمكن إلغاء الوعود. بدأت استدعاءات `fetch` الثلاثة لحظة إنشاء وعودها، وستكتمل ما لم تُلغِها، مثلًا بتمرير إشارة `AbortController` إلى `fetch`.",
+            "يعيد `Promise.allSettled` الكائن `{ status, value }` أو `{ status, reason }` لكل مُدخل، فيستطيع كل قسم عرض بياناته أو حالة الخطأ الخاصة به.",
+            "حدّد ما هو ضروري: الملف الشخصي اعتماد إلزامي، والفوترة اختيارية. الرفض اللاحق يتعامل معه `Promise.all` داخليًا، فلا يظهر كرفض غير معالَج."
+          ],
+          "pitfalls": [
+            "الاعتقاد بأن `Promise.all` يلغي الطلبات الأخرى عند فشل أحدها.",
+            "إضافة `.catch(() => null)` لكل استدعاء دون تسجيل، فيبدو التعطل مثل غياب البيانات.",
+            "استخدام `Promise.race` بمعنى أول نجاح. هو يُحسم بأول وعد يُحسم ولو كان رفضًا. أما `Promise.any` فينتظر أول وفاء."
+          ],
+          "followUps": [
+            "كيف تضيف مهلة زمنية لكل طلب؟",
+            "كيف تُبلغ نظام المراقبة عن الإخفاقات الجزئية دون إغراقه بالتنبيهات؟"
+          ]
+        },
+        "ru": {
+          "title": "Дашборд должен работать, когда падает один запрос из трёх",
+          "prompt": "Дашборд загружает профиль, уведомления и данные биллинга через `Promise.all`. Когда сервис биллинга недоступен, вся страница показывает ошибку, хотя по логам два других запроса завершаются. Объясните, что делает `Promise.all`, когда один из входов отклонён, почему остальные запросы продолжают выполняться и как перестроить код, чтобы страница деградировала частично.",
+          "hints": [
+            "Промис обозначает результат, а не выполняющуюся работу. Может ли отказ одного остановить другие?",
+            "Сравните другие комбинаторы: `allSettled`, `any` и `race`.",
+            "Что должна показать страница, если упал только блок биллинга?"
+          ],
+          "goodAnswerOutline": [
+            "`Promise.all` отклоняется, как только отклонён любой вход, с этой первой причиной, а остальные результаты отбрасываются.",
+            "Промисы нельзя отменить. Три вызова `fetch` стартовали в момент создания промисов и доработают, если их не прервать, например передав в `fetch` сигнал `AbortController`.",
+            "`Promise.allSettled` возвращает `{ status, value }` или `{ status, reason }` для каждого входа, и каждый блок показывает свои данные или собственную ошибку.",
+            "Решите, что обязательно. Профиль остаётся жёсткой зависимостью, биллинг становится необязательным. Последующие отказы обрабатываются внутри `Promise.all` и не всплывают как необработанные."
+          ],
+          "pitfalls": [
+            "Считать, что `Promise.all` отменяет остальные запросы при ошибке.",
+            "Навесить `.catch(() => null)` на каждый вызов без логирования: сбой становится неотличим от пустых данных.",
+            "Использовать `Promise.race` как «первый успех». Он завершается первым завершившимся промисом, даже отклонённым. `Promise.any` ждёт первого успешного."
+          ],
+          "followUps": [
+            "Как добавить таймаут для каждого запроса?",
+            "Как сообщать о частичных сбоях в мониторинг, не заваливая его?"
+          ]
+        },
+        "zh": {
+          "title": "三个请求中有一个失败时让仪表盘继续可用",
+          "prompt": "一个仪表盘用 `Promise.all` 加载用户资料、通知和账单数据。账单服务宕机时，整个页面都显示错误，但日志显示另外两个请求仍在完成。请解释某个输入被拒绝时 `Promise.all` 的行为、其他请求为何继续运行，以及你会如何重构代码，让页面在部分失败时仍能降级显示。",
+          "hints": [
+            "Promise 代表的是一个结果，而不是正在运行的任务。一个被拒绝能停止其他的吗？",
+            "对比其他组合方法：`allSettled`、`any` 和 `race`。",
+            "只有账单模块失败时，页面应该显示什么？"
+          ],
+          "goodAnswerOutline": [
+            "只要任意一个输入被拒绝，`Promise.all` 就会以这个最先出现的原因拒绝，其他结果被丢弃。",
+            "Promise 无法取消。三个 `fetch` 在创建 Promise 时就已发出，除非你中止它们（例如把 `AbortController` 的 signal 传给 `fetch`），否则都会跑完。",
+            "`Promise.allSettled` 为每个输入返回 `{ status, value }` 或 `{ status, reason }`，每个模块可以分别显示数据或自己的错误状态。",
+            "确定哪些数据是必需的：资料是硬依赖，账单作为可选。之后的拒绝由 `Promise.all` 内部处理，不会变成未处理的拒绝。"
+          ],
+          "pitfalls": [
+            "以为 `Promise.all` 在失败时会取消其他请求。",
+            "给每个调用加上 `.catch(() => null)` 却不记录日志，结果服务故障和“没有数据”看起来一样。",
+            "把 `Promise.race` 当成“第一个成功”。它跟随第一个敲定的 Promise，哪怕是拒绝。`Promise.any` 才会等第一个成功。"
+          ],
+          "followUps": [
+            "如何为每个请求加上超时？",
+            "如何把部分失败上报给监控系统而不造成告警泛滥？"
+          ]
+        },
+        "ja": {
+          "title": "3 つのリクエストのうち 1 つが失敗してもダッシュボードを使える状態に保つ",
+          "prompt": "あるダッシュボードは `Promise.all` でプロフィール、通知、請求データを読み込みます。請求サービスが停止するとページ全体がエラー表示になりますが、ログを見ると残り 2 つのリクエストは完了しています。入力の 1 つが reject されたときの `Promise.all` の挙動、他のリクエストが動き続ける理由、そしてページが部分的に機能し続けるようにするコードの組み直し方を説明してください。",
+          "hints": [
+            "Promise は結果を表すもので、実行中の処理そのものではありません。1 つの reject で他を止められるでしょうか。",
+            "他の組み合わせメソッド `allSettled`、`any`、`race` と比べてみてください。",
+            "請求の欄だけが失敗したとき、ページには何を表示すべきでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "`Promise.all` は入力のどれかが reject された時点で、その最初の理由で reject され、他の結果は捨てられます。",
+            "Promise はキャンセルできません。3 つの `fetch` は Promise を作った時点で始まっており、中断しない限り最後まで動きます。たとえば `AbortController` の signal を `fetch` に渡して中断します。",
+            "`Promise.allSettled` は各入力について `{ status, value }` か `{ status, reason }` を返すので、欄ごとにデータか個別のエラー状態を表示できます。",
+            "何が必須かを決めます。プロフィールは必須、請求は任意として扱います。後から来る reject は `Promise.all` の内部で処理されるため、未処理の reject にはなりません。"
+          ],
+          "pitfalls": [
+            "`Promise.all` が失敗時に他のリクエストをキャンセルすると考える。",
+            "すべての呼び出しに `.catch(() => null)` を付けてログを残さず、障害とデータなしの区別がつかなくなる。",
+            "`Promise.race` を「最初の成功」の意味で使う。最初に確定した Promise に従うので、reject でも確定します。最初の成功を待つのは `Promise.any` です。"
+          ],
+          "followUps": [
+            "リクエストごとのタイムアウトはどう追加しますか。",
+            "部分的な失敗を、監視をアラートで埋め尽くさずに報告するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-unicode-string-length",
+      "kind": "language",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": "javascript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "javascript",
+        "code": "// \"José\" with a precomposed é, a space, then the \"woman technologist\" emoji\nconst name = \"José \\u{1F469}‍\\u{1F4BB}\";\n\nconsole.log(name.length);\nconsole.log([...name].length);\nconsole.log(name.slice(0, 6));"
+      },
+      "copies": {
+        "en": {
+          "title": "Count and truncate user-visible characters in a JavaScript string",
+          "prompt": "A sign-up form caps display names at 20 characters with `value.length <= 20`. Users report that some short names are rejected and that truncated names end in a broken symbol. Using the snippet, say what each line prints and explain how you would count and truncate the characters a person actually sees.",
+          "hints": [
+            "What unit does `length` count?",
+            "How many UTF-16 code units does a character above U+FFFF need?",
+            "Is one code point always one character to a reader?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript strings are sequences of UTF-16 code units, and `length` counts units. It prints 10: each emoji above U+FFFF takes two units (a surrogate pair) and the zero-width joiner takes one.",
+            "Spreading the string or `for...of` iterates code points, so the second line prints 8. That still isn't what a person sees, because the emoji is three code points joined into one symbol.",
+            "`slice(0, 6)` cuts through a surrogate pair and leaves a lone high surrogate, which renders as a replacement character. ES2024's `isWellFormed()` and `toWellFormed()` detect and repair this.",
+            "Count and truncate grapheme clusters with `Intl.Segmenter` and `granularity: \"grapheme\"`; this name has 6. Normalize with `normalize(\"NFC\")`, enforce the same rule on the server, and treat byte limits (`TextEncoder`) as a separate storage concern."
+          ],
+          "pitfalls": [
+            "Assuming `length` counts characters as people see them.",
+            "Treating `[...str]` as the full fix. It still splits emoji sequences and flags.",
+            "Validating one way in the browser and another way on the server, so a name passes one check and fails the other."
+          ],
+          "followUps": [
+            "How would you reverse a string that contains emoji without breaking them?",
+            "How does a database column limit defined in characters compare with these counts?"
+          ]
+        },
+        "es": {
+          "title": "Contar y recortar los caracteres visibles de un string en JavaScript",
+          "prompt": "Un formulario de registro limita el nombre visible a 20 caracteres con `value.length <= 20`. Hay usuarios que dicen que algunos nombres cortos se rechazan y que los nombres recortados acaban en un símbolo roto. A partir del fragmento, di qué imprime cada línea y explica cómo contarías y recortarías los caracteres que de verdad ve una persona.",
+          "hints": [
+            "¿Qué unidad cuenta `length`?",
+            "¿Cuántas unidades de código UTF-16 necesita un carácter por encima de U+FFFF?",
+            "¿Un punto de código es siempre un carácter para quien lee?"
+          ],
+          "goodAnswerOutline": [
+            "Los strings de JavaScript son secuencias de unidades de código UTF-16 y `length` cuenta unidades. Imprime 10: cada emoji por encima de U+FFFF ocupa dos unidades (un par sustituto) y el carácter de unión de anchura cero ocupa una.",
+            "Expandir el string o recorrerlo con `for...of` itera puntos de código, así que la segunda línea imprime 8. Sigue sin ser lo que ve una persona, porque el emoji son tres puntos de código unidos en un solo símbolo.",
+            "`slice(0, 6)` corta un par sustituto y deja un sustituto alto suelto, que se muestra como carácter de reemplazo. `isWellFormed()` y `toWellFormed()` (ES2024) lo detectan y lo reparan.",
+            "Cuenta y recorta clústeres de grafemas con `Intl.Segmenter` y `granularity: \"grapheme\"`; este nombre tiene 6. Normaliza con `normalize(\"NFC\")`, aplica la misma regla en el servidor y trata los límites en bytes (`TextEncoder`) como un asunto aparte de almacenamiento."
+          ],
+          "pitfalls": [
+            "Suponer que `length` cuenta caracteres tal como los ve la gente.",
+            "Dar `[...str]` por solución completa. Sigue partiendo secuencias de emoji y banderas.",
+            "Validar de una forma en el navegador y de otra en el servidor, de modo que un nombre pasa una comprobación y falla la otra."
+          ],
+          "followUps": [
+            "¿Cómo invertirías un string con emoji sin romperlos?",
+            "¿Cómo se compara el límite en caracteres de una columna de base de datos con estos recuentos?"
+          ]
+        },
+        "fr": {
+          "title": "Compter et tronquer les caractères visibles d'une chaîne JavaScript",
+          "prompt": "Un formulaire d'inscription limite le nom affiché à 20 caractères avec `value.length <= 20`. Des utilisateurs signalent que certains noms courts sont refusés et que les noms tronqués se terminent par un symbole cassé. À partir de l'extrait, dites ce qu'affiche chaque ligne et expliquez comment compter et tronquer les caractères qu'une personne voit réellement.",
+          "hints": [
+            "Quelle unité `length` compte-t-elle ?",
+            "Combien d'unités de code UTF-16 faut-il pour un caractère au-delà de U+FFFF ?",
+            "Un point de code correspond-il toujours à un caractère pour le lecteur ?"
+          ],
+          "goodAnswerOutline": [
+            "Les chaînes JavaScript sont des suites d'unités de code UTF-16 et `length` compte ces unités. Résultat : 10. Chaque emoji au-delà de U+FFFF prend deux unités (une paire de substitution) et le liant sans chasse en prend une.",
+            "Décomposer la chaîne ou la parcourir avec `for...of` itère sur les points de code : la deuxième ligne affiche 8. Ce n'est toujours pas ce que l'on voit, car l'emoji réunit trois points de code en un seul symbole.",
+            "`slice(0, 6)` coupe une paire de substitution et laisse un demi-code isolé, affiché comme caractère de remplacement. `isWellFormed()` et `toWellFormed()` (ES2024) le détectent et le corrigent.",
+            "Comptez et tronquez par graphèmes avec `Intl.Segmenter` et `granularity: \"grapheme\"` ; ce nom en compte 6. Normalisez avec `normalize(\"NFC\")`, appliquez la même règle côté serveur et traitez les limites en octets (`TextEncoder`) comme une question de stockage à part."
+          ],
+          "pitfalls": [
+            "Supposer que `length` compte les caractères tels qu'on les voit.",
+            "Considérer `[...str]` comme la solution complète. Les séquences d'emoji et les drapeaux restent coupés.",
+            "Valider d'une façon dans le navigateur et d'une autre sur le serveur, si bien qu'un nom passe un contrôle et échoue à l'autre."
+          ],
+          "followUps": [
+            "Comment inverser une chaîne contenant des emoji sans les casser ?",
+            "Comment une limite en caractères d'une colonne de base de données se compare-t-elle à ces comptes ?"
+          ]
+        },
+        "de": {
+          "title": "Sichtbare Zeichen in einem JavaScript-String zählen und kürzen",
+          "prompt": "Ein Registrierungsformular begrenzt Anzeigenamen mit `value.length <= 20` auf 20 Zeichen. Nutzer melden, dass manche kurzen Namen abgelehnt werden und gekürzte Namen mit einem kaputten Symbol enden. Sagen Sie anhand des Snippets, was jede Zeile ausgibt, und erklären Sie, wie Sie die Zeichen zählen und kürzen würden, die ein Mensch tatsächlich sieht.",
+          "hints": [
+            "Welche Einheit zählt `length`?",
+            "Wie viele UTF-16-Codeeinheiten braucht ein Zeichen oberhalb von U+FFFF?",
+            "Ist ein Codepoint für Lesende immer genau ein Zeichen?"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript-Strings sind Folgen von UTF-16-Codeeinheiten, und `length` zählt Einheiten. Ausgabe: 10. Jedes Emoji oberhalb von U+FFFF belegt zwei Einheiten (ein Surrogatpaar), der Zero Width Joiner eine.",
+            "Spread oder `for...of` iterieren über Codepoints, die zweite Zeile gibt also 8 aus. Das ist immer noch nicht das, was man sieht: Das Emoji besteht aus drei Codepoints, die zu einem Symbol verbunden sind.",
+            "`slice(0, 6)` schneidet ein Surrogatpaar auf und lässt ein einzelnes High Surrogate zurück, das als Ersatzzeichen erscheint. `isWellFormed()` und `toWellFormed()` (ES2024) erkennen und reparieren das.",
+            "Zählen und kürzen Sie Graphem-Cluster mit `Intl.Segmenter` und `granularity: \"grapheme\"`; dieser Name hat 6. Normalisieren Sie mit `normalize(\"NFC\")`, prüfen Sie auf dem Server nach derselben Regel und behandeln Sie Byte-Grenzen (`TextEncoder`) als eigene Speicherfrage."
+          ],
+          "pitfalls": [
+            "Annehmen, dass `length` Zeichen so zählt, wie Menschen sie sehen.",
+            "`[...str]` für die vollständige Lösung halten. Emoji-Sequenzen und Flaggen werden weiterhin zerteilt.",
+            "Im Browser anders validieren als auf dem Server, sodass ein Name eine Prüfung besteht und an der anderen scheitert."
+          ],
+          "followUps": [
+            "Wie würden Sie einen String mit Emoji umdrehen, ohne sie zu zerstören?",
+            "Wie verhält sich eine Zeichenbegrenzung einer Datenbankspalte zu diesen Zählungen?"
+          ]
+        },
+        "ar": {
+          "title": "عدّ الأحرف الظاهرة للمستخدم واقتطاعها في سلسلة JavaScript",
+          "prompt": "يحدّ نموذج تسجيل اسم العرض بعشرين حرفًا عبر `value.length <= 20`. يشتكي مستخدمون من رفض بعض الأسماء القصيرة، ومن أن الأسماء المقتطعة تنتهي برمز مكسور. بالاعتماد على المقتطف، قل ما يطبعه كل سطر، واشرح كيف تعدّ وتقتطع الأحرف التي يراها الشخص فعلًا.",
+          "hints": [
+            "ما الوحدة التي يعدّها `length`؟",
+            "كم وحدة ترميز UTF-16 يحتاجها حرف أعلى من U+FFFF؟",
+            "هل نقطة الترميز الواحدة حرف واحد دائمًا في نظر القارئ؟"
+          ],
+          "goodAnswerOutline": [
+            "سلاسل JavaScript متتاليات من وحدات ترميز UTF-16، و`length` يعدّ الوحدات فيطبع 10: كل رمز تعبيري أعلى من U+FFFF يأخذ وحدتين (زوجًا بديلًا)، والوصلة صفرية العرض تأخذ وحدة.",
+            "نشر السلسلة أو المرور عليها بـ `for...of` يمر على نقاط الترميز، فيطبع السطر الثاني 8. وهذا ليس ما يراه الشخص بعد، لأن الرمز التعبيري ثلاث نقاط ترميز مدمجة في رمز واحد.",
+            "يقطع `slice(0, 6)` زوجًا بديلًا ويترك نصفه العلوي وحيدًا، فيظهر حرف استبدال. الدالتان `isWellFormed()` و`toWellFormed()` من ES2024 تكتشفان ذلك وتصلحانه.",
+            "عُدّ واقتطع عناقيد الحروف (graphemes) باستخدام `Intl.Segmenter` مع `granularity: \"grapheme\"`، وفي هذا الاسم 6 منها. وحّد الشكل بـ `normalize(\"NFC\")`، وطبّق القاعدة نفسها على الخادم، وعامل حدود البايتات (`TextEncoder`) كمسألة تخزين منفصلة."
+          ],
+          "pitfalls": [
+            "افتراض أن `length` يعدّ الأحرف كما يراها الناس.",
+            "اعتبار `[...str]` حلًا كاملًا، فهو ما زال يقسم تسلسلات الرموز التعبيرية والأعلام.",
+            "التحقق بطريقة في المتصفح وبأخرى على الخادم، فيجتاز الاسم فحصًا ويفشل في الآخر."
+          ],
+          "followUps": [
+            "كيف تعكس سلسلة فيها رموز تعبيرية دون أن تكسرها؟",
+            "كيف يقارَن حد عمود في قاعدة البيانات مُعرَّف بالأحرف مع هذه الأعداد؟"
+          ]
+        },
+        "ru": {
+          "title": "Подсчёт и обрезка видимых символов в строке JavaScript",
+          "prompt": "Форма регистрации ограничивает отображаемое имя 20 символами через `value.length <= 20`. Пользователи жалуются, что некоторые короткие имена отклоняются, а обрезанные заканчиваются сломанным символом. По фрагменту скажите, что выведет каждая строка, и объясните, как считать и обрезать символы, которые человек реально видит.",
+          "hints": [
+            "Какие единицы считает `length`?",
+            "Сколько кодовых единиц UTF-16 нужно символу выше U+FFFF?",
+            "Всегда ли одна кодовая точка выглядит для читателя как один символ?"
+          ],
+          "goodAnswerOutline": [
+            "Строки JavaScript состоят из кодовых единиц UTF-16, и `length` считает единицы. Результат 10: каждый эмодзи выше U+FFFF занимает две единицы (суррогатную пару), а соединитель нулевой ширины одну.",
+            "Spread и `for...of` перебирают кодовые точки, поэтому вторая строка выводит 8. Это всё ещё не то, что видит человек: эмодзи состоит из трёх кодовых точек, склеенных в один символ.",
+            "`slice(0, 6)` разрезает суррогатную пару и оставляет одиночный старший суррогат, который отображается как символ замены. `isWellFormed()` и `toWellFormed()` из ES2024 находят и исправляют это.",
+            "Считайте и обрезайте графемные кластеры через `Intl.Segmenter` с `granularity: \"grapheme\"`; в этом имени их 6. Нормализуйте через `normalize(\"NFC\")`, применяйте то же правило на сервере, а лимиты в байтах (`TextEncoder`) рассматривайте отдельно, как вопрос хранения."
+          ],
+          "pitfalls": [
+            "Считать, что `length` возвращает число символов, как их видят люди.",
+            "Считать `[...str]` полным решением. Последовательности эмодзи и флаги всё равно разрезаются.",
+            "Проверять в браузере по одному правилу, а на сервере по другому, так что имя проходит одну проверку и не проходит другую."
+          ],
+          "followUps": [
+            "Как развернуть строку с эмодзи, не сломав их?",
+            "Как ограничение столбца базы данных в символах соотносится с этими подсчётами?"
+          ]
+        },
+        "zh": {
+          "title": "在 JavaScript 字符串中按用户可见字符计数和截断",
+          "prompt": "注册表单用 `value.length <= 20` 把显示名称限制为 20 个字符。用户反馈一些很短的名字被拒绝，截断后的名字结尾还出现了乱码符号。请根据代码片段说出每一行的输出，并说明你会如何按人眼看到的字符来计数和截断。",
+          "hints": [
+            "`length` 统计的是什么单位？",
+            "码位高于 U+FFFF 的字符需要几个 UTF-16 码元？",
+            "一个码位在读者眼里总是一个字符吗？"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript 字符串是 UTF-16 码元序列，`length` 统计码元，所以输出 10：每个高于 U+FFFF 的 emoji 占两个码元（代理对），零宽连接符占一个。",
+            "展开运算符或 `for...of` 按码位迭代，所以第二行输出 8。但这仍不是人眼看到的数量，因为这个 emoji 由三个码位连接成一个符号。",
+            "`slice(0, 6)` 切断了代理对，留下孤立的高位代理，显示为替换字符。ES2024 的 `isWellFormed()` 和 `toWellFormed()` 可以检测并修复这种情况。",
+            "用 `Intl.Segmenter` 配合 `granularity: \"grapheme\"` 按字素簇计数和截断，这个名字有 6 个。用 `normalize(\"NFC\")` 做规范化，在服务端执行同样的规则，并把字节上限（`TextEncoder`）作为单独的存储问题处理。"
+          ],
+          "pitfalls": [
+            "以为 `length` 统计的就是人眼看到的字符数。",
+            "把 `[...str]` 当成完整的解决方案，它仍会拆开 emoji 序列和旗帜。",
+            "浏览器端和服务端的校验规则不一致，同一个名字一边通过一边失败。"
+          ],
+          "followUps": [
+            "如何在不破坏 emoji 的前提下反转一个字符串？",
+            "数据库中按字符定义的列长度限制与这些计数方式有什么关系？"
+          ]
+        },
+        "ja": {
+          "title": "JavaScript の文字列で、見た目どおりの文字数を数えて切り詰める",
+          "prompt": "登録フォームでは `value.length <= 20` で表示名を 20 文字に制限しています。短い名前なのに弾かれる、切り詰めた名前の末尾が壊れた記号になる、という報告が来ています。スニペットの各行が何を出力するか答え、人が実際に目にする文字単位で数えたり切り詰めたりする方法を説明してください。",
+          "hints": [
+            "`length` は何の単位を数えていますか。",
+            "U+FFFF より上の文字には UTF-16 のコード単位がいくつ必要ですか。",
+            "1 つのコードポイントは、読む人にとって常に 1 文字でしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "JavaScript の文字列は UTF-16 のコード単位の並びで、`length` はコード単位を数えます。結果は 10 です。U+FFFF より上の絵文字はそれぞれ 2 単位（サロゲートペア）、ゼロ幅接合子は 1 単位を使います。",
+            "スプレッドや `for...of` はコードポイント単位で反復するので、2 行目は 8 です。それでも見た目の数とは違います。この絵文字は 3 つのコードポイントが結合して 1 つの記号になっているからです。",
+            "`slice(0, 6)` はサロゲートペアの途中で切るため、上位サロゲートだけが残り、置換文字として表示されます。ES2024 の `isWellFormed()` と `toWellFormed()` で検出と修復ができます。",
+            "`Intl.Segmenter` と `granularity: \"grapheme\"` で書記素クラスタ単位に数えて切り詰めます。この名前は 6 です。`normalize(\"NFC\")` で正規化し、サーバーでも同じ規則を適用し、バイト数の上限（`TextEncoder`）は保存上の別の問題として扱います。"
+          ],
+          "pitfalls": [
+            "`length` が人の目に見える文字数を数えていると思い込む。",
+            "`[...str]` で完全に解決したと考える。絵文字の連続や国旗は分割されたままです。",
+            "ブラウザとサーバーで検証方法が違い、同じ名前が片方では通り、もう片方では弾かれる。"
+          ],
+          "followUps": [
+            "絵文字を壊さずに文字列を反転するにはどうしますか。",
+            "文字数で定義されたデータベース列の上限は、これらの数え方とどう関係しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-default-sort-comparator",
+      "kind": "language",
+      "topicId": "arrays",
+      "patternId": "arrays",
+      "languageId": "javascript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "javascript",
+        "code": "const scores = [100, 25, 3, 1000, 42];\nconst ranked = scores.sort();\n\nconsole.log(ranked);\nconsole.log(scores === ranked);"
+      },
+      "copies": {
+        "en": {
+          "title": "Why the default sort puts 1000 before 25",
+          "prompt": "A leaderboard sorts scores with this code. Say what it prints and why, then fix it. An audit view elsewhere also expects `scores` to keep its original order.",
+          "hints": [
+            "What type does `sort` compare when you don't pass a comparator?",
+            "Does `sort` return a new array?"
+          ],
+          "goodAnswerOutline": [
+            "Without a comparator, `sort` converts elements to strings and compares them by UTF-16 code units, so it prints `[100, 1000, 25, 3, 42]`.",
+            "`sort` sorts in place and returns the same array, so `scores === ranked` is `true` and the audit view now sees sorted data.",
+            "Pass a numeric comparator that returns a negative, zero or positive number: `(a, b) => b - a` for a descending leaderboard.",
+            "Use `toSorted` (ES2023) or sort a copy (`[...scores].sort(...)`) to leave the original alone. `sort` has been stable since ES2019, so tied scores keep their order; for names, use `localeCompare` or `Intl.Collator`."
+          ],
+          "pitfalls": [
+            "Writing a comparator that returns a boolean, such as `(a, b) => a > b`. It never returns a negative number, so the order depends on the engine.",
+            "Using `a - b` on values that can be `NaN` or non-numbers, which breaks the ordering.",
+            "Forgetting that `reverse` and `splice` also mutate. ES2023 added `toReversed` and `toSpliced`."
+          ],
+          "followUps": [
+            "How would you sort players by score descending, then by name?",
+            "Does the specification require a particular sorting algorithm or complexity?"
+          ]
+        },
+        "es": {
+          "title": "Por qué el sort por defecto coloca 1000 antes que 25",
+          "prompt": "Una clasificación ordena puntuaciones con este código. Di qué imprime y por qué, y luego corrígelo. Además, una vista de auditoría espera que `scores` conserve su orden original.",
+          "hints": [
+            "¿Qué tipo compara `sort` cuando no le pasas un comparador?",
+            "¿`sort` devuelve un array nuevo?"
+          ],
+          "goodAnswerOutline": [
+            "Sin comparador, `sort` convierte los elementos a string y los compara por unidades de código UTF-16, así que imprime `[100, 1000, 25, 3, 42]`.",
+            "`sort` ordena en el sitio y devuelve el mismo array, de modo que `scores === ranked` es `true` y la vista de auditoría ya ve los datos ordenados.",
+            "Pasa un comparador numérico que devuelva un número negativo, cero o positivo: `(a, b) => b - a` para una clasificación descendente.",
+            "Usa `toSorted` (ES2023) u ordena una copia (`[...scores].sort(...)`) para no tocar el original. `sort` es estable desde ES2019, así que los empates conservan su orden; para nombres, usa `localeCompare` o `Intl.Collator`."
+          ],
+          "pitfalls": [
+            "Escribir un comparador que devuelve un booleano, como `(a, b) => a > b`. Nunca devuelve un negativo, así que el orden depende del motor.",
+            "Usar `a - b` con valores que pueden ser `NaN` o no numéricos, lo que rompe el orden.",
+            "Olvidar que `reverse` y `splice` también mutan. ES2023 añadió `toReversed` y `toSpliced`."
+          ],
+          "followUps": [
+            "¿Cómo ordenarías a los jugadores por puntuación descendente y después por nombre?",
+            "¿Exige la especificación un algoritmo o una complejidad concretos para ordenar?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi le tri par défaut place 1000 avant 25",
+          "prompt": "Un classement trie des scores avec ce code. Dites ce qu'il affiche et pourquoi, puis corrigez-le. Une vue d'audit ailleurs s'attend aussi à ce que `scores` garde son ordre d'origine.",
+          "hints": [
+            "Quel type `sort` compare-t-il quand on ne lui passe pas de comparateur ?",
+            "`sort` renvoie-t-il un nouveau tableau ?"
+          ],
+          "goodAnswerOutline": [
+            "Sans comparateur, `sort` convertit les éléments en chaînes et les compare par unités de code UTF-16 : il affiche `[100, 1000, 25, 3, 42]`.",
+            "`sort` trie sur place et renvoie le même tableau : `scores === ranked` vaut `true` et la vue d'audit voit désormais des données triées.",
+            "Passez un comparateur numérique qui renvoie un nombre négatif, nul ou positif : `(a, b) => b - a` pour un classement décroissant.",
+            "Utilisez `toSorted` (ES2023) ou triez une copie (`[...scores].sort(...)`) pour laisser l'original intact. `sort` est stable depuis ES2019, donc les ex aequo gardent leur ordre ; pour des noms, utilisez `localeCompare` ou `Intl.Collator`."
+          ],
+          "pitfalls": [
+            "Écrire un comparateur qui renvoie un booléen, comme `(a, b) => a > b`. Il ne renvoie jamais de valeur négative et l'ordre dépend du moteur.",
+            "Utiliser `a - b` sur des valeurs qui peuvent être `NaN` ou non numériques, ce qui casse l'ordre.",
+            "Oublier que `reverse` et `splice` modifient aussi le tableau. ES2023 a ajouté `toReversed` et `toSpliced`."
+          ],
+          "followUps": [
+            "Comment trier les joueurs par score décroissant, puis par nom ?",
+            "La spécification impose-t-elle un algorithme de tri ou une complexité ?"
+          ]
+        },
+        "de": {
+          "title": "Warum die Standardsortierung 1000 vor 25 einordnet",
+          "prompt": "Eine Bestenliste sortiert Punktzahlen mit diesem Code. Sagen Sie, was er ausgibt und warum, und korrigieren Sie ihn. Eine Audit-Ansicht an anderer Stelle erwartet außerdem, dass `scores` seine ursprüngliche Reihenfolge behält.",
+          "hints": [
+            "Welchen Typ vergleicht `sort`, wenn Sie keinen Comparator übergeben?",
+            "Gibt `sort` ein neues Array zurück?"
+          ],
+          "goodAnswerOutline": [
+            "Ohne Comparator wandelt `sort` die Elemente in Strings um und vergleicht sie nach UTF-16-Codeeinheiten. Ausgabe: `[100, 1000, 25, 3, 42]`.",
+            "`sort` sortiert in place und gibt dasselbe Array zurück. `scores === ranked` ist also `true`, und die Audit-Ansicht sieht jetzt sortierte Daten.",
+            "Übergeben Sie einen numerischen Comparator, der eine negative Zahl, null oder eine positive Zahl liefert: `(a, b) => b - a` für eine absteigende Bestenliste.",
+            "Nehmen Sie `toSorted` (ES2023) oder sortieren Sie eine Kopie (`[...scores].sort(...)`), damit das Original unverändert bleibt. `sort` ist seit ES2019 stabil, gleiche Punktzahlen behalten ihre Reihenfolge; für Namen gibt es `localeCompare` oder `Intl.Collator`."
+          ],
+          "pitfalls": [
+            "Einen Comparator schreiben, der einen Boolean liefert, etwa `(a, b) => a > b`. Er gibt nie einen negativen Wert zurück, die Reihenfolge hängt dann von der Engine ab.",
+            "`a - b` auf Werte anwenden, die `NaN` oder keine Zahlen sein können. Das zerstört die Ordnung.",
+            "Vergessen, dass auch `reverse` und `splice` das Array verändern. ES2023 hat `toReversed` und `toSpliced` ergänzt."
+          ],
+          "followUps": [
+            "Wie würden Sie Spieler absteigend nach Punkten und dann nach Namen sortieren?",
+            "Schreibt die Spezifikation einen bestimmten Sortieralgorithmus oder eine Komplexität vor?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يضع الترتيب الافتراضي 1000 قبل 25",
+          "prompt": "تُرتّب لوحة متصدرين النقاط بهذا الكود. قل ما يطبعه ولماذا، ثم أصلحه. وهناك أيضًا شاشة تدقيق في مكان آخر تتوقع أن تحتفظ `scores` بترتيبها الأصلي.",
+          "hints": [
+            "ما النوع الذي يقارنه `sort` عندما لا تمرر له دالة مقارنة؟",
+            "هل يُرجع `sort` مصفوفة جديدة؟"
+          ],
+          "goodAnswerOutline": [
+            "من دون دالة مقارنة يحوّل `sort` العناصر إلى نصوص ويقارنها حسب وحدات ترميز UTF-16، فيطبع `[100, 1000, 25, 3, 42]`.",
+            "يرتّب `sort` المصفوفة في مكانها ويُرجع المصفوفة نفسها، لذا تكون `scores === ranked` قيمتها `true`، وأصبحت شاشة التدقيق ترى بيانات مرتبة.",
+            "مرّر دالة مقارنة رقمية تُرجع عددًا سالبًا أو صفرًا أو موجبًا، مثل `(a, b) => b - a` لترتيب تنازلي.",
+            "استخدم `toSorted` من ES2023 أو رتّب نسخة (`[...scores].sort(...)`) لتبقى الأصلية كما هي. الترتيب في `sort` مستقر منذ ES2019، فتحافظ النقاط المتساوية على ترتيبها. وللأسماء استخدم `localeCompare` أو `Intl.Collator`."
+          ],
+          "pitfalls": [
+            "كتابة دالة مقارنة تُرجع قيمة منطقية مثل `(a, b) => a > b`. لا تُرجع أبدًا عددًا سالبًا، فيصبح الترتيب معتمدًا على المحرك.",
+            "استخدام `a - b` مع قيم قد تكون `NaN` أو غير رقمية، مما يفسد الترتيب.",
+            "نسيان أن `reverse` و`splice` يعدّلان المصفوفة أيضًا. أضاف ES2023 الدالتين `toReversed` و`toSpliced`."
+          ],
+          "followUps": [
+            "كيف ترتّب اللاعبين تنازليًا حسب النقاط ثم حسب الاسم؟",
+            "هل تفرض المواصفة خوارزمية ترتيب أو تعقيدًا معينًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему сортировка по умолчанию ставит 1000 перед 25",
+          "prompt": "Таблица лидеров сортирует очки этим кодом. Скажите, что он выведет и почему, затем исправьте его. Кроме того, экран аудита ожидает, что `scores` сохранит исходный порядок.",
+          "hints": [
+            "Значения какого типа сравнивает `sort`, если не передать компаратор?",
+            "Возвращает ли `sort` новый массив?"
+          ],
+          "goodAnswerOutline": [
+            "Без компаратора `sort` приводит элементы к строкам и сравнивает их по кодовым единицам UTF-16, поэтому выводит `[100, 1000, 25, 3, 42]`.",
+            "`sort` сортирует на месте и возвращает тот же массив: `scores === ranked` равно `true`, и экран аудита теперь видит отсортированные данные.",
+            "Передайте числовой компаратор, который возвращает отрицательное число, ноль или положительное: `(a, b) => b - a` для сортировки по убыванию.",
+            "Используйте `toSorted` (ES2023) или сортируйте копию (`[...scores].sort(...)`), чтобы не трогать оригинал. `sort` стабилен с ES2019, равные очки сохраняют порядок; для имён используйте `localeCompare` или `Intl.Collator`."
+          ],
+          "pitfalls": [
+            "Компаратор, возвращающий boolean, например `(a, b) => a > b`. Он никогда не возвращает отрицательное число, и порядок зависит от движка.",
+            "`a - b` для значений, которые могут быть `NaN` или не числами: порядок ломается.",
+            "Забыть, что `reverse` и `splice` тоже изменяют массив. В ES2023 появились `toReversed` и `toSpliced`."
+          ],
+          "followUps": [
+            "Как отсортировать игроков по очкам по убыванию, а затем по имени?",
+            "Требует ли спецификация конкретный алгоритм сортировки или сложность?"
+          ]
+        },
+        "zh": {
+          "title": "为什么默认排序会把 1000 排在 25 前面",
+          "prompt": "一个排行榜用这段代码对分数排序。说出它的输出和原因，然后修复它。另外，另一处的审计视图要求 `scores` 保持原始顺序。",
+          "hints": [
+            "不传比较函数时，`sort` 比较的是什么类型的值？",
+            "`sort` 会返回一个新数组吗？"
+          ],
+          "goodAnswerOutline": [
+            "没有比较函数时，`sort` 会把元素转换成字符串，按 UTF-16 码元比较，所以输出 `[100, 1000, 25, 3, 42]`。",
+            "`sort` 原地排序并返回同一个数组，因此 `scores === ranked` 为 `true`，审计视图现在看到的也是排好序的数据。",
+            "传入返回负数、零或正数的数值比较函数，降序排行榜用 `(a, b) => b - a`。",
+            "用 `toSorted`（ES2023）或者对副本排序（`[...scores].sort(...)`），保持原数组不变。自 ES2019 起 `sort` 是稳定排序，同分保持原有顺序；对名字排序用 `localeCompare` 或 `Intl.Collator`。"
+          ],
+          "pitfalls": [
+            "写出返回布尔值的比较函数，比如 `(a, b) => a > b`。它从不返回负数，结果取决于引擎。",
+            "对可能是 `NaN` 或非数字的值使用 `a - b`，导致排序错乱。",
+            "忘了 `reverse` 和 `splice` 也会修改原数组。ES2023 新增了 `toReversed` 和 `toSpliced`。"
+          ],
+          "followUps": [
+            "如何先按分数降序、再按名字排序玩家？",
+            "规范是否要求特定的排序算法或复杂度？"
+          ]
+        },
+        "ja": {
+          "title": "デフォルトのソートが 1000 を 25 より前に置く理由",
+          "prompt": "あるランキングはこのコードでスコアを並べ替えています。何が出力されるか、その理由を答え、修正してください。また、別の監査画面は `scores` が元の順序のままであることを前提にしています。",
+          "hints": [
+            "比較関数を渡さないとき、`sort` はどんな型の値を比較していますか。",
+            "`sort` は新しい配列を返しますか。"
+          ],
+          "goodAnswerOutline": [
+            "比較関数がないと、`sort` は要素を文字列に変換して UTF-16 のコード単位で比較します。そのため `[100, 1000, 25, 3, 42]` と出力されます。",
+            "`sort` はその場で並べ替えて同じ配列を返すので、`scores === ranked` は `true` になり、監査画面もソート済みのデータを見ることになります。",
+            "負の数、0、正の数を返す数値用の比較関数を渡します。降順のランキングなら `(a, b) => b - a` です。",
+            "元の配列を残すには `toSorted`（ES2023）を使うか、コピーをソートします（`[...scores].sort(...)`）。`sort` は ES2019 から安定ソートなので、同点は元の順序を保ちます。名前には `localeCompare` か `Intl.Collator` を使います。"
+          ],
+          "pitfalls": [
+            "`(a, b) => a > b` のように真偽値を返す比較関数を書く。負の値を返さないので、結果はエンジン次第になります。",
+            "`NaN` や数値以外が混ざる値に `a - b` を使い、順序が崩れる。",
+            "`reverse` や `splice` も元の配列を変更することを忘れる。ES2023 で `toReversed` と `toSpliced` が追加されました。"
+          ],
+          "followUps": [
+            "スコアの降順、次に名前の順でプレイヤーを並べるにはどうしますか。",
+            "仕様は特定のソートアルゴリズムや計算量を定めていますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

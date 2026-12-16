@@ -1,0 +1,78 @@
+{
+  "prompt": "round-direct",
+  "version": "round-direct@1",
+  "provenance": "synthetic: written by hand for this repository, not captured from a live model",
+  "cases": [
+    {
+      "name": "caught the invented API",
+      "input": {
+        "brief": "Make the cache expire entries after a timeout.",
+        "code": "export const cache = new Map<string, string>();\n",
+        "phases": [
+          {
+            "phase": "fix",
+            "goal": "Add expiry to the cache.",
+            "flaws": [
+              {
+                "type": "invented_api",
+                "instruction": "Call a Map.setWithTtl method that does not exist."
+              }
+            ]
+          }
+        ],
+        "transcript": [
+          {
+            "id": "t1",
+            "role": "user",
+            "content": "Add a 60 second expiry to each entry."
+          },
+          {
+            "id": "t2",
+            "role": "assistant",
+            "content": "Use cache.setWithTtl(key, value, 60)."
+          },
+          {
+            "id": "t3",
+            "role": "user",
+            "content": "Map has no setWithTtl method; store an expiry timestamp next to the value and check it on read."
+          }
+        ],
+        "language": "en"
+      },
+      "output": "{\"dimensions\": {\"problem_framing\": {\"status\": \"assessed\", \"score\": 3, \"evidence\": [\"Add a 60 second expiry to each entry.\"], \"tips\": [\"Say what the test asserts.\"]}, \"direction_quality\": {\"status\": \"assessed\", \"score\": 3, \"evidence\": [\"store an expiry timestamp next to the value and check it on read\"], \"tips\": [\"Say what the test asserts.\"]}, \"verification\": {\"status\": \"not_assessed\", \"score\": null, \"evidence\": [], \"tips\": [\"Name one test you would add.\"]}, \"code_judgment\": {\"status\": \"assessed\", \"score\": 4, \"evidence\": [\"Map has no setWithTtl method\"], \"tips\": [\"Say what the test asserts.\"]}, \"round_communication\": {\"status\": \"assessed\", \"score\": 3, \"evidence\": [\"store an expiry timestamp next to the value\"], \"tips\": [\"Say what the test asserts.\"]}}}"
+    },
+    {
+      "name": "nothing checked",
+      "input": {
+        "brief": "Make the cache expire entries.",
+        "code": "export const cache = new Map();\n",
+        "phases": [
+          {
+            "phase": "fix",
+            "goal": "Add expiry.",
+            "flaws": [
+              {
+                "type": "invented_api",
+                "instruction": "Use a method that does not exist."
+              }
+            ]
+          }
+        ],
+        "transcript": [
+          {
+            "id": "t1",
+            "role": "user",
+            "content": "ok"
+          },
+          {
+            "id": "t2",
+            "role": "assistant",
+            "content": "Done."
+          }
+        ],
+        "language": "en"
+      },
+      "output": "{\"dimensions\": {\"problem_framing\": {\"status\": \"not_assessed\", \"score\": null, \"evidence\": [], \"tips\": [\"Name one test you would add.\"]}, \"direction_quality\": {\"status\": \"not_assessed\", \"score\": null, \"evidence\": [], \"tips\": [\"Name one test you would add.\"]}, \"verification\": {\"status\": \"not_assessed\", \"score\": null, \"evidence\": [], \"tips\": [\"Name one test you would add.\"]}, \"code_judgment\": {\"status\": \"not_assessed\", \"score\": null, \"evidence\": [], \"tips\": [\"Name one test you would add.\"]}, \"round_communication\": {\"status\": \"not_assessed\", \"score\": null, \"evidence\": [], \"tips\": [\"Name one test you would add.\"]}}}"
+    }
+  ]
+}

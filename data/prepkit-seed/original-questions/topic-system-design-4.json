@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "batch": "topic-system-design-4",
+  "questions": [
+    {
+      "slug": "marketplace-search-autocomplete-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "frontend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design search autocomplete for an online marketplace",
+          "prompt": "An online marketplace with 50 million listings wants suggestions under its search box. As the user types, the box should show up to 8 suggestions within 100 milliseconds end to end, ranked by how often people search for them, and trending searches should appear within about an hour. At peak the site receives 20,000 suggestion requests per second, and it is available in several languages. Design the autocomplete system, from collecting search data to returning suggestions.",
+          "hints": [
+            "Suggestions come from what people search for, not from the listings themselves. What pipeline turns search logs into candidate phrases?",
+            "A prefix lookup must be very fast. What structure answers 'top 8 for this prefix' without scanning?",
+            "Think about how much work the client can save: debouncing, caching and cancelling requests that are no longer needed."
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 20,000 requests per second, 100 ms end to end so the server gets perhaps 20 to 30 ms, top 8 by popularity per prefix, hourly freshness, suggestions per language, and filtering of offensive or private queries. A few million distinct phrases per language fit in memory.",
+            "API: GET /suggest?q=prefix&lang=xx returns a short JSON list. Responses for short prefixes are very cacheable at the CDN and in the browser, keyed by normalized prefix and language.",
+            "Data pipeline: search logs stream into an aggregation job that counts normalized queries over a time window with decay, drops rare phrases (which also protects privacy), applies a blocklist and publishes a new suggestion index every hour.",
+            "Serving structure: a trie or sorted prefix index where each node stores its precomputed top suggestions, so a lookup costs the length of the prefix instead of a subtree scan. The index is built offline and loaded into memory on stateless nodes, which switch to a new version atomically.",
+            "Scaling and client: replicate the whole index for each language on every node, or shard by leading characters if it grows. Clients debounce typing by roughly 100 to 150 ms, cancel in-flight requests when the user keeps typing, and filter locally when a shorter prefix already returned fewer than 8 results.",
+            "Trade-offs and failures: hourly rebuilds miss minute-level spikes unless a small real-time layer is merged in. If serving nodes fail, the box shows nothing and search still works. Personalized suggestions are more relevant but reduce cache hits."
+          ],
+          "pitfalls": [
+            "Running a LIKE 'prefix%' query against the listings database on every keystroke.",
+            "Computing the top suggestions at request time by walking the whole subtree under a one-letter prefix.",
+            "Showing raw user queries without a frequency threshold or blocklist, which can surface offensive or personal text."
+          ],
+          "followUps": [
+            "How would you handle typos, so that a misspelled product name still gets the right suggestions?"
+          ]
+        },
+        "es": {
+          "title": "Diseña el autocompletado de búsqueda de un marketplace en línea",
+          "prompt": "Un marketplace en línea con 50 millones de anuncios quiere sugerencias bajo su caja de búsqueda. Mientras el usuario escribe, la caja debe mostrar hasta 8 sugerencias en menos de 100 milisegundos de extremo a extremo, ordenadas por la frecuencia con que la gente las busca, y las búsquedas en tendencia deben aparecer en una hora más o menos. En el pico llegan 20.000 peticiones de sugerencias por segundo y el sitio está en varios idiomas. Diseña el sistema de autocompletado, desde la recogida de datos de búsqueda hasta la respuesta.",
+          "hints": [
+            "Las sugerencias salen de lo que la gente busca, no de los anuncios. ¿Qué flujo convierte los logs de búsqueda en frases candidatas?",
+            "La búsqueda por prefijo tiene que ser muy rápida. ¿Qué estructura responde «las 8 mejores para este prefijo» sin recorrer nada?",
+            "Piensa en cuánto trabajo puede ahorrar el cliente: debounce, caché y cancelar peticiones que ya no hacen falta."
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 20.000 peticiones por segundo, 100 ms de extremo a extremo, así que el servidor tiene quizá 20 o 30 ms, las 8 más populares por prefijo, frescura horaria, sugerencias por idioma y filtrado de consultas ofensivas o privadas. Unos millones de frases distintas por idioma caben en memoria.",
+            "API: GET /suggest?q=prefix&lang=xx devuelve una lista JSON corta. Las respuestas para prefijos cortos se cachean muy bien en la CDN y en el navegador, con clave por prefijo normalizado e idioma.",
+            "Flujo de datos: los logs de búsqueda llegan a un trabajo de agregación que cuenta consultas normalizadas en una ventana temporal con decaimiento, descarta frases raras (lo que también protege la privacidad), aplica una lista de bloqueo y publica un índice nuevo cada hora.",
+            "Estructura de servicio: un trie o índice de prefijos ordenado en el que cada nodo guarda sus mejores sugerencias precalculadas, de modo que una búsqueda cuesta la longitud del prefijo y no un recorrido del subárbol. El índice se construye offline y se carga en memoria en nodos sin estado, que cambian de versión de forma atómica.",
+            "Escalado y cliente: replicar el índice completo de cada idioma en todos los nodos, o repartirlo por primeros caracteres si crece. El cliente aplica un debounce de unos 100 a 150 ms, cancela peticiones en curso si el usuario sigue escribiendo y filtra en local cuando un prefijo más corto ya devolvió menos de 8 resultados.",
+            "Compromisos y fallos: reconstruir cada hora no capta picos de minutos salvo que se mezcle una pequeña capa en tiempo real. Si fallan los nodos, la caja no muestra nada y la búsqueda sigue funcionando. Personalizar mejora la relevancia pero reduce los aciertos de caché."
+          ],
+          "pitfalls": [
+            "Lanzar un LIKE 'prefix%' contra la base de datos de anuncios en cada pulsación.",
+            "Calcular las mejores sugerencias en el momento recorriendo todo el subárbol de un prefijo de una letra.",
+            "Mostrar consultas de usuarios en bruto sin umbral de frecuencia ni lista de bloqueo, lo que puede sacar texto ofensivo o personal."
+          ],
+          "followUps": [
+            "¿Cómo tratarías las erratas, para que un nombre de producto mal escrito siga dando buenas sugerencias?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir l’autocomplétion de recherche d’une place de marché en ligne",
+          "prompt": "Une place de marché en ligne de 50 millions d’annonces veut des suggestions sous sa barre de recherche. Pendant la frappe, la barre doit afficher jusqu’à 8 suggestions en moins de 100 millisecondes de bout en bout, classées selon la fréquence de recherche, et les recherches en vogue doivent apparaître en une heure environ. Au pic, le site reçoit 20 000 requêtes de suggestion par seconde, et il existe en plusieurs langues. Concevez le système d’autocomplétion, de la collecte des données de recherche jusqu’au renvoi des suggestions.",
+          "hints": [
+            "Les suggestions viennent de ce que les gens cherchent, pas des annonces elles-mêmes. Quelle chaîne transforme les journaux de recherche en phrases candidates ?",
+            "La recherche par préfixe doit être très rapide. Quelle structure répond à « les 8 meilleures pour ce préfixe » sans parcours ?",
+            "Pensez au travail que le client peut éviter : debounce, cache et annulation des requêtes devenues inutiles."
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 20 000 requêtes par seconde, 100 ms de bout en bout donc peut-être 20 à 30 ms côté serveur, les 8 plus populaires par préfixe, fraîcheur horaire, suggestions par langue et filtrage des requêtes choquantes ou privées. Quelques millions de phrases distinctes par langue tiennent en mémoire.",
+            "API : GET /suggest?q=prefix&lang=xx renvoie une courte liste JSON. Les réponses aux préfixes courts se mettent très bien en cache au CDN et dans le navigateur, avec une clé par préfixe normalisé et langue.",
+            "Chaîne de données : les journaux de recherche alimentent un job d’agrégation qui compte les requêtes normalisées sur une fenêtre temporelle avec décroissance, écarte les phrases rares (ce qui protège aussi la vie privée), applique une liste de blocage et publie un nouvel index chaque heure.",
+            "Structure de service : un trie ou un index de préfixes trié où chaque nœud stocke ses meilleures suggestions précalculées, si bien qu’une recherche coûte la longueur du préfixe et non un parcours de sous-arbre. L’index est construit hors ligne et chargé en mémoire sur des nœuds sans état, qui basculent de version de façon atomique.",
+            "Montée en charge et client : répliquer l’index complet de chaque langue sur tous les nœuds, ou le répartir par premiers caractères s’il grossit. Le client applique un debounce d’environ 100 à 150 ms, annule les requêtes en cours si l’utilisateur continue à taper et filtre localement quand un préfixe plus court a déjà renvoyé moins de 8 résultats.",
+            "Compromis et pannes : une reconstruction horaire rate les pics de quelques minutes sauf si l’on fusionne une petite couche temps réel. Si les nœuds tombent, la barre n’affiche rien et la recherche fonctionne toujours. La personnalisation améliore la pertinence mais réduit le taux de cache."
+          ],
+          "pitfalls": [
+            "Lancer une requête LIKE 'prefix%' sur la base des annonces à chaque frappe.",
+            "Calculer les meilleures suggestions à la demande en parcourant tout le sous-arbre d’un préfixe d’une lettre.",
+            "Afficher les requêtes brutes des utilisateurs sans seuil de fréquence ni liste de blocage, au risque de montrer du texte choquant ou personnel."
+          ],
+          "followUps": [
+            "Comment géreriez-vous les fautes de frappe, pour qu’un nom de produit mal orthographié donne quand même les bonnes suggestions ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Suchvervollständigung für einen Online-Marktplatz entwerfen",
+          "prompt": "Ein Online-Marktplatz mit 50 Millionen Angeboten möchte Vorschläge unter seinem Suchfeld anzeigen. Während der Eingabe sollen bis zu 8 Vorschläge innerhalb von 100 Millisekunden Ende-zu-Ende erscheinen, sortiert danach, wie oft Menschen danach suchen, und aktuelle Trends sollen nach etwa einer Stunde auftauchen. In der Spitze kommen 20.000 Vorschlagsanfragen pro Sekunde, und die Seite gibt es in mehreren Sprachen. Entwerfen Sie das Autovervollständigungssystem von der Sammlung der Suchdaten bis zur Rückgabe der Vorschläge.",
+          "hints": [
+            "Vorschläge stammen aus dem, wonach Menschen suchen, nicht aus den Angeboten selbst. Welche Pipeline macht aus Suchlogs Kandidatenphrasen?",
+            "Ein Präfix-Lookup muss sehr schnell sein. Welche Struktur beantwortet „die besten 8 für dieses Präfix“ ohne Durchsuchen?",
+            "Überlegen Sie, wie viel Arbeit der Client sparen kann: Debouncing, Caching und das Abbrechen überflüssiger Anfragen."
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 20.000 Anfragen pro Sekunde, 100 ms Ende-zu-Ende, also vielleicht 20 bis 30 ms für den Server, die 8 beliebtesten pro Präfix, stündliche Aktualität, Vorschläge pro Sprache und Filter für anstößige oder private Anfragen. Einige Millionen Phrasen pro Sprache passen in den Speicher.",
+            "API: GET /suggest?q=prefix&lang=xx liefert eine kurze JSON-Liste. Antworten auf kurze Präfixe lassen sich im CDN und im Browser sehr gut cachen, mit normalisiertem Präfix und Sprache als Schlüssel.",
+            "Datenpipeline: Suchlogs fließen in einen Aggregationsjob, der normalisierte Anfragen in einem Zeitfenster mit Abklingen zählt, seltene Phrasen verwirft (das schützt auch die Privatsphäre), eine Sperrliste anwendet und stündlich einen neuen Vorschlagsindex veröffentlicht.",
+            "Auslieferung: ein Trie oder sortierter Präfixindex, dessen Knoten ihre besten Vorschläge vorberechnet speichern, sodass ein Lookup die Präfixlänge kostet statt eines Teilbaum-Scans. Der Index wird offline gebaut, in zustandslose Knoten geladen und dort atomar gegen eine neue Version getauscht.",
+            "Skalierung und Client: den ganzen Index pro Sprache auf jeden Knoten replizieren oder bei Wachstum nach Anfangszeichen sharden. Clients entprellen die Eingabe um etwa 100 bis 150 ms, brechen laufende Anfragen beim Weitertippen ab und filtern lokal, wenn ein kürzeres Präfix schon weniger als 8 Treffer lieferte.",
+            "Abwägungen und Fehler: Stündliche Neubauten verpassen Spitzen im Minutenbereich, außer man mischt eine kleine Echtzeitschicht hinzu. Fallen Knoten aus, zeigt das Feld nichts an, die Suche funktioniert weiter. Personalisierung verbessert die Relevanz, senkt aber die Cache-Trefferquote."
+          ],
+          "pitfalls": [
+            "Bei jedem Tastendruck eine LIKE-'prefix%'-Abfrage gegen die Angebotsdatenbank ausführen.",
+            "Die besten Vorschläge zur Anfragezeit berechnen, indem man den ganzen Teilbaum unter einem Ein-Buchstaben-Präfix durchläuft.",
+            "Rohe Nutzeranfragen ohne Häufigkeitsschwelle oder Sperrliste anzeigen, wodurch anstößiger oder persönlicher Text erscheinen kann."
+          ],
+          "followUps": [
+            "Wie gehen Sie mit Tippfehlern um, damit ein falsch geschriebener Produktname trotzdem passende Vorschläge liefert?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم الإكمال التلقائي للبحث في سوق إلكترونية",
+          "prompt": "تريد سوق إلكترونية فيها 50 مليون إعلان عرض اقتراحات أسفل مربع البحث. أثناء الكتابة يجب أن يعرض المربع حتى 8 اقتراحات خلال 100 ملي ثانية من البداية إلى النهاية، مرتبة حسب عدد مرات البحث عنها، وأن تظهر عمليات البحث الرائجة خلال ساعة تقريبًا. يستقبل الموقع في الذروة 20,000 طلب اقتراح في الثانية، وهو متاح بعدة لغات. صمّم نظام الإكمال التلقائي من جمع بيانات البحث حتى إعادة الاقتراحات.",
+          "hints": [
+            "الاقتراحات تأتي مما يبحث عنه الناس لا من الإعلانات نفسها. أي مسار بيانات يحوّل سجلات البحث إلى عبارات مرشحة؟",
+            "يجب أن يكون البحث بالبادئة سريعًا جدًا. أي بنية تجيب عن «أفضل 8 لهذه البادئة» دون مسح؟",
+            "فكّر في مقدار العمل الذي يوفره العميل: التأخير المتعمد (debounce)، والتخزين المؤقت، وإلغاء الطلبات التي لم تعد لازمة."
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 20,000 طلب في الثانية، و100 ملي ثانية من البداية إلى النهاية فيبقى للخادم ربما 20 إلى 30 ملي ثانية، وأشهر 8 لكل بادئة، وتحديث كل ساعة، واقتراحات لكل لغة، وتصفية الاستعلامات المسيئة أو الخاصة. بضعة ملايين عبارة لكل لغة تتسع لها الذاكرة.",
+            "الواجهة: GET /suggest?q=prefix&lang=xx تعيد قائمة JSON قصيرة. ردود البادئات القصيرة قابلة جدًا للتخزين المؤقت في CDN والمتصفح، بمفتاح من البادئة الموحَّدة واللغة.",
+            "مسار البيانات: تتدفق سجلات البحث إلى مهمة تجميع تعدّ الاستعلامات الموحَّدة ضمن نافذة زمنية مع تناقص الوزن، وتحذف العبارات النادرة (مما يحمي الخصوصية أيضًا)، وتطبق قائمة حظر، وتنشر فهرس اقتراحات جديدًا كل ساعة.",
+            "بنية التقديم: trie أو فهرس بادئات مرتب تخزن فيه كل عقدة أفضل اقتراحاتها محسوبة مسبقًا، فتكون كلفة البحث بطول البادئة لا بمسح شجرة فرعية. يُبنى الفهرس خارج الخط ويُحمَّل في ذاكرة عقد عديمة الحالة تنتقل إلى الإصدار الجديد ذريًا.",
+            "التوسع والعميل: نسخ الفهرس الكامل لكل لغة على كل عقدة، أو تقسيمه حسب الأحرف الأولى إذا كبر. يؤخر العميل الطلبات نحو 100 إلى 150 ملي ثانية أثناء الكتابة، ويلغي الطلبات الجارية إذا تابع المستخدم الكتابة، ويصفّي محليًا عندما تكون بادئة أقصر قد أعادت أقل من 8 نتائج.",
+            "المفاضلات والفشل: إعادة البناء كل ساعة تفوّت القفزات التي تدوم دقائق ما لم تُدمج طبقة صغيرة فورية. إذا تعطلت العقد لا يعرض المربع شيئًا ويبقى البحث يعمل. التخصيص يحسّن الملاءمة لكنه يقلل إصابات التخزين المؤقت."
+          ],
+          "pitfalls": [
+            "تنفيذ استعلام LIKE 'prefix%' على قاعدة بيانات الإعلانات مع كل ضغطة مفتاح.",
+            "حساب أفضل الاقتراحات وقت الطلب بالمرور على الشجرة الفرعية كلها تحت بادئة من حرف واحد.",
+            "عرض استعلامات المستخدمين الخام دون حد أدنى للتكرار أو قائمة حظر، فقد يظهر نص مسيء أو شخصي."
+          ],
+          "followUps": [
+            "كيف تتعامل مع الأخطاء الإملائية، بحيث يحصل اسم منتج مكتوب خطأ على الاقتراحات الصحيحة؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте автодополнение поиска для онлайн-маркетплейса",
+          "prompt": "Онлайн-маркетплейс с 50 миллионами объявлений хочет показывать подсказки под строкой поиска. Пока пользователь печатает, строка должна показывать до 8 подсказок за 100 миллисекунд от начала до конца, упорядоченных по тому, как часто их ищут, а трендовые запросы должны появляться примерно в течение часа. В пике приходит 20 000 запросов подсказок в секунду, сайт работает на нескольких языках. Спроектируйте систему автодополнения от сбора поисковых данных до выдачи подсказок.",
+          "hints": [
+            "Подсказки берутся из того, что люди ищут, а не из самих объявлений. Какой конвейер превращает поисковые логи в фразы-кандидаты?",
+            "Поиск по префиксу должен быть очень быстрым. Какая структура отвечает на «лучшие 8 для этого префикса» без перебора?",
+            "Подумайте, сколько работы может сэкономить клиент: debounce, кэш и отмена запросов, которые уже не нужны."
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 20 000 запросов в секунду, 100 мс от начала до конца, значит серверу остаётся от 20 до 30 мс, 8 самых популярных на префикс, обновление раз в час, подсказки по языкам и фильтрация оскорбительных или личных запросов. Несколько миллионов разных фраз на язык помещаются в памяти.",
+            "API: GET /suggest?q=prefix&lang=xx возвращает короткий JSON-список. Ответы на короткие префиксы отлично кэшируются в CDN и браузере по ключу из нормализованного префикса и языка.",
+            "Конвейер данных: поисковые логи поступают в задачу агрегации, которая считает нормализованные запросы в окне с затуханием, отбрасывает редкие фразы (это заодно защищает приватность), применяет стоп-лист и раз в час публикует новый индекс подсказок.",
+            "Структура выдачи: trie или отсортированный индекс префиксов, где каждый узел хранит заранее посчитанные лучшие подсказки, поэтому поиск стоит длину префикса, а не обход поддерева. Индекс строится офлайн, загружается в память узлов без состояния, и они атомарно переключаются на новую версию.",
+            "Масштабирование и клиент: реплицировать весь индекс языка на каждый узел или шардировать по первым символам, если он вырастет. Клиент делает debounce примерно на 100-150 мс, отменяет запросы в полёте, если пользователь продолжает печатать, и фильтрует локально, когда более короткий префикс уже вернул меньше 8 вариантов.",
+            "Компромиссы и отказы: ежечасная пересборка пропускает всплески длиной в минуты, если не подмешать небольшой слой реального времени. Если узлы упали, строка просто ничего не показывает, а поиск работает. Персонализация повышает релевантность, но снижает попадания в кэш."
+          ],
+          "pitfalls": [
+            "Выполнять LIKE 'prefix%' по базе объявлений на каждое нажатие клавиши.",
+            "Считать лучшие подсказки в момент запроса, обходя всё поддерево под префиксом из одной буквы.",
+            "Показывать сырые запросы пользователей без порога частоты и стоп-листа, из-за чего может всплыть оскорбительный или личный текст."
+          ],
+          "followUps": [
+            "Как обрабатывать опечатки, чтобы неправильно написанное название товара всё равно давало верные подсказки?"
+          ]
+        },
+        "zh": {
+          "title": "为在线交易平台设计搜索自动补全",
+          "prompt": "一个拥有 5,000 万条商品信息的在线交易平台，想在搜索框下方显示建议。用户输入时，搜索框要在端到端 100 毫秒内显示最多 8 条建议，按大家搜索它们的频率排序，热门搜索应在大约一小时内出现。高峰时每秒有 20,000 次建议请求，网站支持多种语言。请设计自动补全系统，范围从收集搜索数据到返回建议。",
+          "hints": [
+            "建议来自人们搜索的内容，而不是商品信息本身。什么样的数据管道能把搜索日志变成候选短语？",
+            "前缀查询必须非常快。什么结构能不经扫描就回答“这个前缀的前 8 名”？",
+            "想想客户端能省掉多少工作：防抖、缓存，以及取消已经不需要的请求。"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：每秒 20,000 次请求，端到端 100 毫秒，留给服务端的大概只有 20 到 30 毫秒；每个前缀返回最热门的 8 条，每小时更新，按语言区分建议，并过滤冒犯性或涉及隐私的查询。每种语言几百万条不同短语可以放进内存。",
+            "API：GET /suggest?q=prefix&lang=xx 返回一个简短的 JSON 列表。短前缀的响应非常适合在 CDN 和浏览器缓存，以规范化后的前缀和语言作为键。",
+            "数据管道：搜索日志流入聚合任务，在带衰减的时间窗口内统计规范化后的查询，丢弃低频短语（同时保护隐私），应用屏蔽词表，每小时发布新的建议索引。",
+            "服务结构：使用 trie 或有序前缀索引，每个节点保存预先算好的热门建议，查询代价取决于前缀长度，而不是遍历子树。索引离线构建，加载到无状态节点的内存中，节点以原子方式切换到新版本。",
+            "扩展与客户端：每个节点保存每种语言的完整索引副本；索引变大时按首字符分片。客户端对输入做约 100 到 150 毫秒的防抖，用户继续输入时取消进行中的请求；如果较短前缀已返回不足 8 条结果，就在本地过滤。",
+            "取舍与故障：每小时重建会错过分钟级的突发热点，除非再合并一个小型实时层。服务节点故障时，搜索框不显示建议，搜索本身照常可用。个性化建议更相关，但会降低缓存命中率。"
+          ],
+          "pitfalls": [
+            "每次按键都对商品数据库执行 LIKE 'prefix%' 查询。",
+            "请求时遍历单个字母前缀下的整棵子树来计算热门建议。",
+            "直接展示用户的原始查询，不设频率门槛也不用屏蔽词表，可能暴露冒犯性或个人信息。"
+          ],
+          "followUps": ["如何处理拼写错误，让拼错的商品名也能得到正确的建议？"]
+        },
+        "ja": {
+          "title": "オンラインマーケットプレイスの検索オートコンプリートを設計する",
+          "prompt": "5,000 万件の出品があるオンラインマーケットプレイスが、検索ボックスの下に候補を出したいと考えています。入力中、エンドツーエンド 100 ミリ秒以内に最大 8 件の候補を、検索される頻度の順に表示し、話題の検索語は 1 時間ほどで反映したいとします。ピーク時の候補リクエストは毎秒 20,000 件で、サイトは複数の言語に対応しています。検索データの収集から候補を返すまでのオートコンプリートの仕組みを設計してください。",
+          "hints": [
+            "候補は出品そのものではなく、人々が検索した内容から作ります。検索ログを候補フレーズに変えるパイプラインはどうなりますか。",
+            "前方一致の検索はとても速くなければなりません。走査せずに「このプレフィックスの上位 8 件」に答えられる構造は何ですか。",
+            "クライアント側で減らせる処理を考えましょう。デバウンス、キャッシュ、不要になったリクエストのキャンセルなどです。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：毎秒 20,000 リクエスト、エンドツーエンド 100 ミリ秒なのでサーバーの持ち時間は 20〜30 ミリ秒程度、プレフィックスごとに人気上位 8 件、1 時間ごとの更新、言語別の候補、不快な語や個人的な語のフィルタリング。言語ごとに数百万の異なるフレーズならメモリに載ります。",
+            "API：GET /suggest?q=prefix&lang=xx が短い JSON のリストを返します。短いプレフィックスの応答は、正規化したプレフィックスと言語をキーにして CDN とブラウザで非常によくキャッシュできます。",
+            "データパイプライン：検索ログを集計ジョブに流し、減衰付きの時間ウィンドウで正規化済みクエリを数え、まれなフレーズを捨て（プライバシー保護にもなります）、ブロックリストを適用し、1 時間ごとに新しい候補インデックスを公開します。",
+            "配信の構造：各ノードが上位候補を事前計算して持つ trie またはソート済みのプレフィックスインデックスを使い、検索コストを部分木の走査ではなくプレフィックスの長さに抑えます。インデックスはオフラインで作ってステートレスなノードのメモリに載せ、新しい版へアトミックに切り替えます。",
+            "スケーリングとクライアント：言語ごとのインデックス全体を各ノードに複製し、大きくなったら先頭文字でシャードします。クライアントは入力を 100〜150 ミリ秒ほどデバウンスし、入力が続いたら実行中のリクエストを取り消し、短いプレフィックスの結果が 8 件未満ならローカルで絞り込みます。",
+            "トレードオフと障害：1 時間ごとの再構築では分単位の急上昇を拾えないため、必要なら小さなリアルタイム層を混ぜます。配信ノードが落ちても候補が出ないだけで、検索自体は動きます。パーソナライズは関連性を上げますが、キャッシュのヒット率を下げます。"
+          ],
+          "pitfalls": [
+            "キー入力のたびに出品データベースへ LIKE 'prefix%' のクエリを投げる。",
+            "1 文字のプレフィックスの下にある部分木全体をリクエスト時にたどって上位候補を計算する。",
+            "頻度のしきい値もブロックリストもなしにユーザーの生のクエリを表示し、不快な語や個人的な内容を出してしまう。"
+          ],
+          "followUps": [
+            "商品名のつづりを間違えても正しい候補が出るように、タイプミスにどう対応しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "delayed-and-recurring-job-scheduler-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "devops-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a distributed scheduler for delayed and recurring jobs",
+          "prompt": "Internal teams need a shared service that runs jobs later or on a schedule: send a reminder email in 3 days, generate invoices at 02:00 on the first of each month in the customer's time zone, retry a failed export in 10 minutes. Expect 50 million scheduled jobs outstanding, peaks of 20,000 jobs becoming due per second at round hours, and run times from milliseconds to 30 minutes. A job should start within a few seconds of its due time and must not run twice at the same time. Design the scheduler.",
+          "hints": [
+            "Separate deciding that a job is due from actually running it. What sits between the two?",
+            "Scanning 50 million rows every second will not work. How do you find only the jobs due in the next few seconds?",
+            "A worker can die halfway through a 30-minute job. How does the system notice, and what must the job tolerate?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 50 million pending jobs, 20,000 due per second on the hour, a start delay of a few seconds, at-least-once execution without overlapping runs, cron schedules with time zones, retries with backoff, and a visible history for each job.",
+            "API: create(type, payload, run_at or cron plus time zone, idempotency key), cancel(id), get(id) and a list of runs. Callers pass an idempotency key so a retried create call does not schedule a duplicate.",
+            "Data model: a jobs table with id, next_run_at in UTC, schedule, state, attempt count and lease fields, indexed on (state, next_run_at) and partitioned by hashed id. A runs table records each attempt. Recurring jobs store the rule and compute the next time after each run, which handles daylight saving changes.",
+            "Core design: pollers own partitions and claim due jobs with SELECT ... FOR UPDATE SKIP LOCKED or a conditional update that sets a lease, then push them to a queue per job type. Workers renew the lease with heartbeats while running and record the result. Small jitter, where callers allow it, flattens the on-the-hour spike.",
+            "Failure modes: if a worker dies, its lease expires and the job becomes claimable again, so handlers must be idempotent and use the run id as a dedup key downstream. A fencing token stops a stalled worker from committing after another took over. Jobs that keep failing move to a dead-letter state after N attempts.",
+            "Scaling and trade-offs: a database-backed design stays simple and transactional up to a high claim rate; beyond that, a timing wheel or time-bucketed store in front of the queue helps. Exactly-once execution is not achievable in general, so the honest guarantee is at least once with idempotent handlers."
+          ],
+          "pitfalls": [
+            "Running cron on one machine with no failover, so a single host failure silently skips the month's invoices.",
+            "Claiming jobs with a plain SELECT followed by an UPDATE, which lets two pollers take the same job.",
+            "Storing local wall-clock times without a time zone, so a daylight saving change skips or doubles a run."
+          ],
+          "followUps": [
+            "How would you keep one team's burst of a million jobs from delaying everyone else?",
+            "How would you show a user why a job did not run at the expected time?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un planificador distribuido de tareas diferidas y periódicas",
+          "prompt": "Los equipos internos necesitan un servicio compartido que ejecute tareas más tarde o según un calendario: enviar un correo recordatorio dentro de 3 días, generar facturas a las 02:00 del día 1 de cada mes en la zona horaria del cliente, reintentar una exportación fallida en 10 minutos. Habrá 50 millones de tareas pendientes, picos de 20.000 tareas que vencen por segundo en las horas en punto y duraciones de milisegundos a 30 minutos. Una tarea debe empezar a los pocos segundos de su hora y no puede ejecutarse dos veces a la vez. Diseña el planificador.",
+          "hints": [
+            "Separa decidir que una tarea toca de ejecutarla de verdad. ¿Qué hay entre ambas cosas?",
+            "Recorrer 50 millones de filas cada segundo no funciona. ¿Cómo encuentras solo las que vencen en los próximos segundos?",
+            "Un worker puede morir a mitad de una tarea de 30 minutos. ¿Cómo se da cuenta el sistema y qué debe tolerar la tarea?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 50 millones de tareas pendientes, 20.000 que vencen por segundo en punto, pocos segundos de retraso al arrancar, ejecución al menos una vez sin solapes, calendarios cron con zona horaria, reintentos con backoff e historial visible de cada tarea.",
+            "API: create(tipo, payload, run_at o cron más zona horaria, clave de idempotencia), cancel(id), get(id) y la lista de ejecuciones. Quien llama pasa una clave de idempotencia para que un create reintentado no programe un duplicado.",
+            "Modelo de datos: tabla de tareas con id, next_run_at en UTC, calendario, estado, intentos y campos de lease, con índice en (state, next_run_at) y particionada por hash del id. Una tabla de ejecuciones guarda cada intento. Las periódicas guardan la regla y calculan la siguiente fecha tras cada ejecución, lo que resuelve los cambios de horario.",
+            "Diseño central: los pollers poseen particiones y reclaman las tareas vencidas con SELECT ... FOR UPDATE SKIP LOCKED o una actualización condicional que fija un lease, y las envían a una cola por tipo. Los workers renuevan el lease con latidos y registran el resultado. Un pequeño jitter, si el cliente lo permite, aplana el pico de la hora en punto.",
+            "Fallos: si un worker muere, su lease caduca y la tarea vuelve a estar disponible, así que los handlers deben ser idempotentes y usar el id de ejecución como clave de deduplicación aguas abajo. Un fencing token impide que un worker atascado confirme después de que otro tomó el relevo. Las que fallan una y otra vez pasan a dead-letter tras N intentos.",
+            "Escalado y compromisos: un diseño sobre base de datos sigue siendo simple y transaccional hasta un ritmo alto de reclamaciones; más allá ayuda una timing wheel o un almacén por franjas de tiempo delante de la cola. Ejecutar exactamente una vez no es posible en general, así que la garantía honesta es al menos una vez con handlers idempotentes."
+          ],
+          "pitfalls": [
+            "Usar cron en una sola máquina sin conmutación por error, de modo que la caída de un host se salta sin aviso las facturas del mes.",
+            "Reclamar tareas con un SELECT normal seguido de un UPDATE, lo que permite que dos pollers cojan la misma.",
+            "Guardar horas locales sin zona horaria, de modo que un cambio de horario se salta o duplica una ejecución."
+          ],
+          "followUps": [
+            "¿Cómo evitarías que una ráfaga de un millón de tareas de un equipo retrase a todos los demás?",
+            "¿Cómo le mostrarías a un usuario por qué una tarea no se ejecutó a la hora esperada?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un ordonnanceur distribué de tâches différées et récurrentes",
+          "prompt": "Les équipes internes ont besoin d’un service partagé qui exécute des tâches plus tard ou selon un calendrier : envoyer un e-mail de rappel dans 3 jours, générer les factures le 1er de chaque mois à 02:00 dans le fuseau horaire du client, relancer un export échoué dans 10 minutes. Prévoyez 50 millions de tâches en attente, des pics de 20 000 tâches échues par seconde aux heures rondes et des durées de quelques millisecondes à 30 minutes. Une tâche doit démarrer quelques secondes après son échéance et ne doit jamais tourner deux fois en même temps. Concevez l’ordonnanceur.",
+          "hints": [
+            "Séparez le fait de décider qu’une tâche est échue de son exécution réelle. Qu’y a-t-il entre les deux ?",
+            "Parcourir 50 millions de lignes chaque seconde ne marchera pas. Comment ne trouver que les tâches échues dans les prochaines secondes ?",
+            "Un worker peut mourir au milieu d’une tâche de 30 minutes. Comment le système s’en aperçoit-il, et que doit tolérer la tâche ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 50 millions de tâches en attente, 20 000 échues par seconde à l’heure pile, quelques secondes de retard au démarrage, exécution au moins une fois sans chevauchement, calendriers cron avec fuseau horaire, nouvelles tentatives avec backoff et historique visible par tâche.",
+            "API : create(type, payload, run_at ou cron plus fuseau horaire, clé d’idempotence), cancel(id), get(id) et la liste des exécutions. L’appelant fournit une clé d’idempotence pour qu’un create relancé ne crée pas de doublon.",
+            "Modèle de données : une table des tâches avec id, next_run_at en UTC, calendrier, état, nombre d’essais et champs de bail, indexée sur (state, next_run_at) et partitionnée par hachage de l’id. Une table des exécutions garde chaque essai. Les tâches récurrentes stockent la règle et calculent la prochaine échéance après chaque exécution, ce qui gère les changements d’heure.",
+            "Conception centrale : des pollers possèdent des partitions et réservent les tâches échues avec SELECT ... FOR UPDATE SKIP LOCKED ou une mise à jour conditionnelle qui pose un bail, puis les envoient dans une file par type. Les workers renouvellent le bail par battements et enregistrent le résultat. Un léger jitter, si l’appelant l’accepte, lisse le pic de l’heure pile.",
+            "Pannes : si un worker meurt, son bail expire et la tâche redevient réservable ; les handlers doivent donc être idempotents et utiliser l’id d’exécution comme clé de déduplication en aval. Un fencing token empêche un worker bloqué de valider après qu’un autre a pris le relais. Les tâches en échec répété passent en dead-letter après N essais.",
+            "Montée en charge et compromis : une conception adossée à une base reste simple et transactionnelle jusqu’à un débit élevé de réservations ; au-delà, une timing wheel ou un stockage par tranches de temps devant la file aide. L’exécution exactement une fois est impossible en général : la garantie honnête est au moins une fois, avec des handlers idempotents."
+          ],
+          "pitfalls": [
+            "Faire tourner cron sur une seule machine sans bascule, si bien qu’une panne d’hôte saute sans bruit les factures du mois.",
+            "Réserver les tâches par un simple SELECT suivi d’un UPDATE, ce qui laisse deux pollers prendre la même tâche.",
+            "Stocker des heures locales sans fuseau horaire, si bien qu’un changement d’heure saute ou double une exécution."
+          ],
+          "followUps": [
+            "Comment empêcheriez-vous une rafale d’un million de tâches d’une équipe de retarder toutes les autres ?",
+            "Comment montreriez-vous à un utilisateur pourquoi une tâche ne s’est pas exécutée à l’heure prévue ?"
+          ]
+        },
+        "de": {
+          "title": "Einen verteilten Scheduler für verzögerte und wiederkehrende Jobs entwerfen",
+          "prompt": "Interne Teams brauchen einen gemeinsamen Dienst, der Jobs später oder nach Zeitplan ausführt: eine Erinnerungs-E-Mail in 3 Tagen senden, Rechnungen am Ersten jedes Monats um 02:00 in der Zeitzone des Kunden erzeugen, einen fehlgeschlagenen Export in 10 Minuten wiederholen. Rechnen Sie mit 50 Millionen ausstehenden Jobs, Spitzen von 20.000 fällig werdenden Jobs pro Sekunde zur vollen Stunde und Laufzeiten von Millisekunden bis 30 Minuten. Ein Job soll wenige Sekunden nach Fälligkeit starten und darf nie zweimal gleichzeitig laufen. Entwerfen Sie den Scheduler.",
+          "hints": [
+            "Trennen Sie die Entscheidung, dass ein Job fällig ist, von seiner tatsächlichen Ausführung. Was liegt dazwischen?",
+            "Jede Sekunde 50 Millionen Zeilen zu scannen funktioniert nicht. Wie finden Sie nur die Jobs, die in den nächsten Sekunden fällig werden?",
+            "Ein Worker kann mitten in einem 30-Minuten-Job sterben. Wie bemerkt das System das, und was muss der Job aushalten?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 50 Millionen ausstehende Jobs, 20.000 Fälligkeiten pro Sekunde zur vollen Stunde, wenige Sekunden Startverzögerung, Ausführung mindestens einmal ohne Überlappung, Cron-Zeitpläne mit Zeitzone, Wiederholungen mit Backoff und eine sichtbare Historie pro Job.",
+            "API: create(Typ, Payload, run_at oder Cron plus Zeitzone, Idempotenzschlüssel), cancel(id), get(id) und eine Liste der Läufe. Aufrufer übergeben einen Idempotenzschlüssel, damit ein wiederholter create-Aufruf kein Duplikat anlegt.",
+            "Datenmodell: eine Job-Tabelle mit id, next_run_at in UTC, Zeitplan, Zustand, Versuchszähler und Lease-Feldern, indexiert auf (state, next_run_at) und nach gehashter id partitioniert. Eine Lauf-Tabelle hält jeden Versuch fest. Wiederkehrende Jobs speichern die Regel und berechnen nach jedem Lauf den nächsten Termin, was Zeitumstellungen abdeckt.",
+            "Kernentwurf: Poller besitzen Partitionen und beanspruchen fällige Jobs per SELECT ... FOR UPDATE SKIP LOCKED oder bedingtem Update mit Lease und schieben sie in eine Queue pro Jobtyp. Worker verlängern die Lease per Heartbeat und speichern das Ergebnis. Etwas Jitter, wo Aufrufer ihn erlauben, glättet die Spitze zur vollen Stunde.",
+            "Fehlerfälle: Stirbt ein Worker, läuft seine Lease ab und der Job ist wieder verfügbar. Handler müssen daher idempotent sein und die Lauf-ID nachgelagert als Dedup-Schlüssel nutzen. Ein Fencing Token verhindert, dass ein hängender Worker nach Übernahme durch einen anderen noch committet. Dauerhaft scheiternde Jobs landen nach N Versuchen im Dead-Letter-Zustand.",
+            "Skalierung und Abwägungen: Ein datenbankgestützter Entwurf bleibt bis zu hohen Claim-Raten einfach und transaktional; darüber hilft ein Timing Wheel oder ein nach Zeitfenstern gegliederter Speicher vor der Queue. Genau-einmal-Ausführung ist allgemein nicht erreichbar, ehrlich ist die Zusage mindestens einmal mit idempotenten Handlern."
+          ],
+          "pitfalls": [
+            "Cron auf einer einzigen Maschine ohne Failover betreiben, sodass ein Hostausfall die Monatsrechnungen stillschweigend auslässt.",
+            "Jobs mit einem normalen SELECT und anschließendem UPDATE beanspruchen, wodurch zwei Poller denselben Job nehmen können.",
+            "Lokale Uhrzeiten ohne Zeitzone speichern, sodass eine Zeitumstellung einen Lauf auslässt oder verdoppelt."
+          ],
+          "followUps": [
+            "Wie verhindern Sie, dass ein Schub von einer Million Jobs eines Teams alle anderen verzögert?",
+            "Wie zeigen Sie einem Nutzer, warum ein Job nicht zur erwarteten Zeit lief?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم مُجدوِلًا موزعًا للمهام المؤجلة والمتكررة",
+          "prompt": "تحتاج الفرق الداخلية إلى خدمة مشتركة تنفّذ المهام لاحقًا أو وفق جدول: إرسال بريد تذكير بعد 3 أيام، وإنشاء الفواتير الساعة 02:00 في أول كل شهر بتوقيت العميل، وإعادة محاولة تصدير فاشل بعد 10 دقائق. توقّع 50 مليون مهمة مجدولة معلّقة، وذروات من 20,000 مهمة يحين وقتها في الثانية عند رأس الساعة، وأزمنة تشغيل من ملي ثوانٍ إلى 30 دقيقة. يجب أن تبدأ المهمة خلال ثوانٍ من موعدها، ولا يجوز أن تعمل مرتين في الوقت نفسه. صمّم المجدول.",
+          "hints": [
+            "افصل بين تقرير أن موعد المهمة حان وبين تشغيلها فعلًا. ماذا يقع بينهما؟",
+            "مسح 50 مليون صف كل ثانية لن ينجح. كيف تجد فقط المهام المستحقة في الثواني القليلة القادمة؟",
+            "قد يتوقف العامل في منتصف مهمة مدتها 30 دقيقة. كيف يلاحظ النظام ذلك، وماذا يجب أن تتحمل المهمة؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 50 مليون مهمة معلّقة، و20,000 مهمة مستحقة في الثانية عند رأس الساعة، وتأخير بدء بضع ثوانٍ، وتنفيذ مرة واحدة على الأقل دون تداخل، وجداول cron مع المنطقة الزمنية، وإعادة محاولة مع تراجع تدريجي، وسجل ظاهر لكل مهمة.",
+            "الواجهة: create(النوع، الحمولة، run_at أو cron مع المنطقة الزمنية، مفتاح عدم التكرار) وcancel(id) وget(id) وقائمة بمرات التشغيل. يمرر المستدعي مفتاح عدم التكرار حتى لا تُنشئ إعادة استدعاء create مهمة مكررة.",
+            "نموذج البيانات: جدول مهام فيه id وnext_run_at بتوقيت UTC والجدول الزمني والحالة وعدد المحاولات وحقول الإيجار (lease)، مفهرس على (state, next_run_at) ومقسّم بتجزئة المعرّف. جدول تشغيلات يسجل كل محاولة. المهام المتكررة تخزن القاعدة وتحسب الموعد التالي بعد كل تشغيل، فتتعامل مع تغيير التوقيت الصيفي.",
+            "التصميم الأساسي: يملك المستطلعون أقسامًا ويحجزون المهام المستحقة عبر SELECT ... FOR UPDATE SKIP LOCKED أو تحديث مشروط يضع إيجارًا، ثم يدفعونها إلى طابور لكل نوع. يجدد العمال الإيجار بنبضات أثناء التشغيل ويسجلون النتيجة. وإضافة تأخير عشوائي صغير، حيث يسمح المستدعي، تسطّح ذروة رأس الساعة.",
+            "أنماط الفشل: إذا توقف عامل انتهى إيجاره وعادت المهمة قابلة للحجز، لذا يجب أن تكون المعالجات متساوية الأثر وأن تستخدم معرّف التشغيل مفتاحًا لإزالة التكرار في الأنظمة اللاحقة. ويمنع fencing token عاملًا عالقًا من الاعتماد بعد أن تولى غيره المهمة. والمهام التي تفشل باستمرار تنتقل إلى حالة dead-letter بعد N محاولة.",
+            "التوسع والمفاضلات: يبقى التصميم المعتمد على قاعدة بيانات بسيطًا ومعامَلاتيًا حتى معدل حجز مرتفع، وبعده تفيد timing wheel أو مخزن مقسم بفترات زمنية أمام الطابور. التنفيذ مرة واحدة بالضبط غير ممكن عمومًا، فالضمان الصادق هو مرة واحدة على الأقل مع معالجات متساوية الأثر."
+          ],
+          "pitfalls": [
+            "تشغيل cron على جهاز واحد دون بديل، فيؤدي تعطل خادم واحد إلى تخطي فواتير الشهر بصمت.",
+            "حجز المهام بـ SELECT عادي يليه UPDATE، مما يسمح لمستطلعَين بأخذ المهمة نفسها.",
+            "تخزين أوقات محلية دون منطقة زمنية، فيتخطى تغيير التوقيت الصيفي تشغيلًا أو يكرره."
+          ],
+          "followUps": [
+            "كيف تمنع دفعة من مليون مهمة لفريق واحد من تأخير الجميع؟",
+            "كيف تُظهر للمستخدم سبب عدم تشغيل مهمة في موعدها المتوقع؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте распределённый планировщик отложенных и повторяющихся задач",
+          "prompt": "Внутренним командам нужен общий сервис, который запускает задачи позже или по расписанию: отправить письмо-напоминание через 3 дня, сформировать счета 1-го числа каждого месяца в 02:00 по часовому поясу клиента, повторить упавший экспорт через 10 минут. Ожидается 50 миллионов запланированных задач, пики по 20 000 задач в секунду, у которых наступает срок в начале часа, и длительность от миллисекунд до 30 минут. Задача должна стартовать в течение нескольких секунд после своего срока и не должна выполняться дважды одновременно. Спроектируйте планировщик.",
+          "hints": [
+            "Разделите решение о том, что задаче пора, и её фактический запуск. Что стоит между ними?",
+            "Сканировать 50 миллионов строк каждую секунду не получится. Как найти только задачи, срок которых наступит в ближайшие секунды?",
+            "Воркер может умереть посреди 30-минутной задачи. Как система это заметит и что должна выдерживать задача?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 50 миллионов ожидающих задач, 20 000 наступивших сроков в секунду в начале часа, задержка старта в несколько секунд, выполнение не менее одного раза без наложений, расписания cron с часовым поясом, повторы с backoff и видимая история каждой задачи.",
+            "API: create(тип, payload, run_at или cron с часовым поясом, ключ идемпотентности), cancel(id), get(id) и список запусков. Вызывающий передаёт ключ идемпотентности, чтобы повторный create не запланировал дубликат.",
+            "Модель данных: таблица задач с id, next_run_at в UTC, расписанием, состоянием, счётчиком попыток и полями аренды, индекс по (state, next_run_at), секционирование по хешу id. Таблица запусков хранит каждую попытку. Повторяющиеся задачи хранят правило и после каждого запуска вычисляют следующее время, что решает проблему перевода часов.",
+            "Основная схема: поллеры владеют секциями и захватывают задачи с наступившим сроком через SELECT ... FOR UPDATE SKIP LOCKED или условное обновление с арендой, затем кладут их в очередь своего типа. Воркеры продлевают аренду heartbeat-сигналами и записывают результат. Небольшой jitter, где это допустимо, сглаживает пик в начале часа.",
+            "Отказы: если воркер умер, аренда истекает и задачу можно захватить снова, поэтому обработчики должны быть идемпотентными и использовать id запуска как ключ дедупликации дальше по цепочке. Fencing token не даёт зависшему воркеру зафиксировать результат после того, как задачу забрал другой. Постоянно падающие задачи после N попыток уходят в dead-letter.",
+            "Масштабирование и компромиссы: схема на базе данных остаётся простой и транзакционной до высокой частоты захватов; дальше помогает timing wheel или хранилище с разбиением по временным интервалам перед очередью. Выполнение ровно один раз в общем случае недостижимо, честная гарантия это не менее одного раза с идемпотентными обработчиками."
+          ],
+          "pitfalls": [
+            "Запускать cron на одной машине без резерва, из-за чего отказ одного хоста молча пропускает месячные счета.",
+            "Захватывать задачи обычным SELECT и последующим UPDATE, позволяя двум поллерам взять одну и ту же задачу.",
+            "Хранить локальное время без часового пояса, из-за чего перевод часов пропускает или удваивает запуск."
+          ],
+          "followUps": [
+            "Как не дать всплеску в миллион задач от одной команды задержать всех остальных?",
+            "Как показать пользователю, почему задача не запустилась в ожидаемое время?"
+          ]
+        },
+        "zh": {
+          "title": "设计支持延迟任务和周期任务的分布式调度器",
+          "prompt": "内部团队需要一个共享服务，在之后某个时间或按计划运行任务：3 天后发送提醒邮件；每月 1 日按客户所在时区的 02:00 生成账单；10 分钟后重试失败的导出。预计有 5,000 万个待执行任务，整点时每秒有 20,000 个任务到期，运行时间从几毫秒到 30 分钟不等。任务应在到期后几秒内开始，并且不能同时运行两次。请设计这个调度器。",
+          "hints": [
+            "把“判断任务到期”和“真正执行任务”分开。两者之间放什么？",
+            "每秒扫描 5,000 万行是行不通的。怎样只找出接下来几秒内到期的任务？",
+            "worker 可能在 30 分钟任务的中途挂掉。系统如何发现？任务本身需要容忍什么？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：5,000 万个待执行任务，整点每秒 20,000 个到期，启动延迟几秒，至少执行一次且不能重叠运行，支持带时区的 cron 计划、带退避的重试，以及每个任务可查看的历史。",
+            "API：create（类型、payload、run_at 或 cron 加时区、幂等键）、cancel(id)、get(id) 以及运行记录列表。调用方传入幂等键，重试 create 调用时不会重复创建任务。",
+            "数据模型：任务表包含 id、UTC 格式的 next_run_at、计划、状态、尝试次数和租约字段，在 (state, next_run_at) 上建索引，并按 id 哈希分区。运行表记录每次尝试。周期任务保存规则，每次运行后计算下一次时间，从而正确处理夏令时切换。",
+            "核心设计：轮询器各自负责若干分区，用 SELECT ... FOR UPDATE SKIP LOCKED 或设置租约的条件更新认领到期任务，再推送到按任务类型划分的队列。worker 运行期间用心跳续租，完成后记录结果。在调用方允许的情况下加入少量随机抖动，可以削平整点高峰。",
+            "故障模式：worker 挂掉后租约过期，任务可被重新认领，因此处理逻辑必须幂等，并在下游用运行 id 作为去重键。fencing token 可以阻止卡住的 worker 在任务被接管后仍提交结果。连续失败的任务在 N 次尝试后进入死信状态。",
+            "扩展与取舍：基于数据库的设计在较高的认领速率下仍然简单且有事务保障；再往上，可以在队列前加时间轮或按时间分桶的存储。一般情况下无法做到恰好一次执行，诚实的保证是至少一次，加上幂等的处理逻辑。"
+          ],
+          "pitfalls": [
+            "在单台机器上跑 cron 且没有故障转移，一台主机宕机就会悄悄漏掉当月账单。",
+            "用普通 SELECT 再 UPDATE 来认领任务，导致两个轮询器拿到同一个任务。",
+            "保存不带时区的本地时间，夏令时切换时会跳过或重复执行一次。"
+          ],
+          "followUps": [
+            "如何防止某个团队一次性提交一百万个任务，拖慢其他所有人？",
+            "如何让用户看到某个任务为什么没有在预期时间运行？"
+          ]
+        },
+        "ja": {
+          "title": "遅延ジョブと定期ジョブのための分散スケジューラーを設計する",
+          "prompt": "社内チームが、ジョブを後で、または定期的に実行する共通サービスを必要としています。3 日後にリマインダーメールを送る、毎月 1 日の 02:00（顧客のタイムゾーン）に請求書を作る、失敗したエクスポートを 10 分後に再試行する、といった用途です。未実行のジョブは 5,000 万件、毎正時には毎秒 20,000 件が実行時刻を迎え、実行時間はミリ秒から 30 分までさまざまです。ジョブは実行時刻から数秒以内に開始し、同時に 2 回実行されてはいけません。スケジューラーを設計してください。",
+          "hints": [
+            "ジョブの時刻が来たと判断することと、実際に実行することを分けましょう。その間には何を置きますか。",
+            "5,000 万行を毎秒スキャンするのは無理です。数秒以内に時刻を迎えるジョブだけをどう見つけますか。",
+            "30 分のジョブの途中でワーカーが落ちることがあります。システムはどう気付き、ジョブ側は何に耐える必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：未実行ジョブ 5,000 万件、正時に毎秒 20,000 件、開始遅延は数秒、重複実行なしの at-least-once 実行、タイムゾーン付きの cron スケジュール、バックオフ付きリトライ、ジョブごとに見える実行履歴。",
+            "API：create（種別、payload、run_at または cron とタイムゾーン、冪等キー）、cancel(id)、get(id)、実行履歴の一覧。呼び出し側が冪等キーを渡すので、create をリトライしても重複して登録されません。",
+            "データモデル：ジョブテーブルに id、UTC の next_run_at、スケジュール、状態、試行回数、リース用のフィールドを持たせ、(state, next_run_at) にインデックスを張り、id のハッシュでパーティション分割します。実行テーブルに各試行を記録します。定期ジョブはルールを保存し、実行のたびに次回時刻を計算するので、夏時間の切り替えにも対応できます。",
+            "中心の設計：ポーラーがパーティションを受け持ち、SELECT ... FOR UPDATE SKIP LOCKED か、リースを設定する条件付き更新で期限の来たジョブを確保し、ジョブ種別ごとのキューへ送ります。ワーカーは実行中ハートビートでリースを延長し、結果を記録します。呼び出し側が許すなら小さなジッターを加えて正時のピークをならします。",
+            "障害時の動き：ワーカーが落ちるとリースが切れ、ジョブは再び確保可能になります。そのためハンドラーは冪等にし、実行 id を下流の重複排除キーに使います。フェンシングトークンにより、止まっていたワーカーが他に引き継がれた後でコミットするのを防ぎます。失敗し続けるジョブは N 回でデッドレター状態にします。",
+            "スケーリングとトレードオフ：DB ベースの設計は、かなり高い確保レートまでシンプルかつトランザクショナルに保てます。それを超えたら、キューの前にタイミングホイールや時間帯ごとに区切ったストアを置きます。一般に exactly-once 実行は実現できないので、正直な保証は冪等なハンドラーを前提にした at-least-once です。"
+          ],
+          "pitfalls": [
+            "フェイルオーバーのない 1 台のマシンで cron を動かし、ホスト 1 台の障害で月次の請求書が黙って飛ばされる。",
+            "普通の SELECT の後に UPDATE する方法でジョブを確保し、2 つのポーラーが同じジョブを取る。",
+            "タイムゾーンなしのローカル時刻を保存し、夏時間の切り替えで実行が抜けたり 2 回になったりする。"
+          ],
+          "followUps": [
+            "あるチームの 100 万件のジョブの集中投入が、他の全員を遅らせないようにするにはどうしますか。",
+            "ジョブが予定時刻に実行されなかった理由を、ユーザーにどう見せますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

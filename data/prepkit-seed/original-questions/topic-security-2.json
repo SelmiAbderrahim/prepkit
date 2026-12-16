@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "batch": "topic-security-2",
+  "questions": [
+    {
+      "slug": "security-session-cookies-vs-signed-tokens",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "frontend-engineer",
+        "security-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Server sessions or signed tokens for a browser app's authentication",
+          "prompt": "A team is choosing between server-side sessions with a cookie and self-contained signed tokens such as JWTs for a browser app with an API backend. Compare the two on revocation, storage in the browser, scaling and common implementation mistakes, and say which you would pick for this case.",
+          "hints": [
+            "Ask what happens when a user signs out or an account is disabled. How quickly does access stop?",
+            "Where would each credential live in the browser, and what can read it there?",
+            "Look at how the server decides which signature algorithm to trust."
+          ],
+          "goodAnswerOutline": [
+            "Server sessions keep state in a store keyed by an opaque random id. Revocation is immediate because you delete the session, and the id carries no data. The cost is a lookup per request and a shared store when you scale out.",
+            "Signed tokens can be checked without a lookup, but they stay valid until they expire. Revocation needs short lifetimes plus rotating refresh tokens, or a denylist, which brings server state back.",
+            "In the browser, an HttpOnly, Secure, SameSite cookie keeps the credential away from scripts but needs CSRF defenses. A token in localStorage can be read by any script on the page, so a single XSS bug exposes it.",
+            "JWT validation must pin the expected algorithm and key on the server, reject alg none, block confusion between an RSA public key and an HMAC secret, and check iss, aud, exp and nbf. RFC 8725 collects these practices.",
+            "For a single browser app with its own backend, an opaque session cookie is a sound default. Short-lived tokens fit service-to-service calls and third-party API clients."
+          ],
+          "pitfalls": [
+            "Claiming JWTs are more secure by default, or that sessions cannot scale.",
+            "Putting sensitive data in a JWT payload, which is only encoded, not encrypted.",
+            "Letting the token header choose the verification algorithm."
+          ],
+          "followUps": [
+            "How would you implement sign-out from all devices in each design?",
+            "What does refresh-token rotation with reuse detection protect against?"
+          ]
+        },
+        "es": {
+          "title": "Sesiones en servidor o tokens firmados para autenticar una aplicación de navegador",
+          "prompt": "Un equipo duda entre sesiones en el servidor con una cookie y tokens firmados autocontenidos, como JWT, para una aplicación de navegador con un backend de API. Compara ambos en revocación, almacenamiento en el navegador, escalado y errores de implementación habituales, y di cuál elegirías en este caso.",
+          "hints": [
+            "Pregúntate qué pasa cuando un usuario cierra sesión o se desactiva una cuenta. ¿Con qué rapidez se corta el acceso?",
+            "¿Dónde viviría cada credencial en el navegador y qué puede leerla allí?",
+            "Fíjate en cómo decide el servidor en qué algoritmo de firma confiar."
+          ],
+          "goodAnswerOutline": [
+            "Las sesiones en servidor guardan el estado en un almacén indexado por un id aleatorio opaco. La revocación es inmediata porque basta con borrar la sesión, y el id no lleva datos. El coste es una consulta por petición y un almacén compartido al escalar.",
+            "Los tokens firmados se validan sin consultar nada, pero siguen siendo válidos hasta que caducan. Revocarlos exige vidas cortas y tokens de refresco rotatorios, o una lista de denegación, que devuelve el estado al servidor.",
+            "En el navegador, una cookie HttpOnly, Secure y SameSite mantiene la credencial lejos de los scripts, pero requiere defensas contra CSRF. Un token en localStorage lo puede leer cualquier script de la página, así que un solo fallo XSS lo expone.",
+            "La validación de JWT debe fijar en el servidor el algoritmo y la clave esperados, rechazar alg none, impedir la confusión entre una clave pública RSA y un secreto HMAC, y comprobar iss, aud, exp y nbf. RFC 8725 reúne estas prácticas.",
+            "Para una sola aplicación de navegador con su propio backend, una cookie de sesión opaca es una opción sensata por defecto. Los tokens de vida corta encajan en llamadas entre servicios y en clientes de API de terceros."
+          ],
+          "pitfalls": [
+            "Afirmar que los JWT son más seguros por defecto o que las sesiones no escalan.",
+            "Meter datos sensibles en la carga útil de un JWT, que solo está codificada, no cifrada.",
+            "Dejar que la cabecera del token elija el algoritmo de verificación."
+          ],
+          "followUps": [
+            "¿Cómo implementarías cerrar sesión en todos los dispositivos en cada diseño?",
+            "¿Contra qué protege la rotación de tokens de refresco con detección de reutilización?"
+          ]
+        },
+        "fr": {
+          "title": "Sessions serveur ou jetons signés pour authentifier une application navigateur",
+          "prompt": "Une équipe hésite entre des sessions côté serveur avec un cookie et des jetons signés autonomes, comme des JWT, pour une application navigateur dotée d'un backend d'API. Comparez les deux sur la révocation, le stockage dans le navigateur, la montée en charge et les erreurs d'implémentation courantes, puis dites ce que vous choisiriez ici.",
+          "hints": [
+            "Demandez-vous ce qui se passe quand un utilisateur se déconnecte ou qu'un compte est désactivé. À quelle vitesse l'accès s'arrête-t-il ?",
+            "Où chaque identifiant vivrait-il dans le navigateur, et qu'est-ce qui peut le lire à cet endroit ?",
+            "Regardez comment le serveur décide de l'algorithme de signature auquel il fait confiance."
+          ],
+          "goodAnswerOutline": [
+            "Les sessions serveur conservent l'état dans un stockage indexé par un identifiant aléatoire opaque. La révocation est immédiate puisqu'il suffit de supprimer la session, et l'identifiant ne porte aucune donnée. Le prix : une lecture par requête et un stockage partagé quand on passe à l'échelle.",
+            "Les jetons signés se vérifient sans lecture, mais restent valides jusqu'à expiration. Les révoquer demande des durées de vie courtes avec des jetons de rafraîchissement renouvelés, ou une liste de refus, ce qui réintroduit de l'état côté serveur.",
+            "Dans le navigateur, un cookie HttpOnly, Secure et SameSite tient l'identifiant hors de portée des scripts mais exige une défense CSRF. Un jeton dans localStorage est lisible par n'importe quel script de la page : une seule faille XSS suffit à l'exposer.",
+            "La validation d'un JWT doit fixer côté serveur l'algorithme et la clé attendus, refuser alg none, empêcher la confusion entre une clé publique RSA et un secret HMAC, et vérifier iss, aud, exp et nbf. La RFC 8725 rassemble ces pratiques.",
+            "Pour une seule application navigateur avec son propre backend, un cookie de session opaque est un choix par défaut raisonnable. Les jetons de courte durée conviennent aux appels entre services et aux clients d'API tiers."
+          ],
+          "pitfalls": [
+            "Affirmer que les JWT sont plus sûrs par défaut ou que les sessions ne passent pas à l'échelle.",
+            "Placer des données sensibles dans la charge utile d'un JWT, qui est seulement encodée et non chiffrée.",
+            "Laisser l'en-tête du jeton choisir l'algorithme de vérification."
+          ],
+          "followUps": [
+            "Comment mettriez-vous en place la déconnexion de tous les appareils dans chaque conception ?",
+            "Contre quoi protège la rotation des jetons de rafraîchissement avec détection de réutilisation ?"
+          ]
+        },
+        "de": {
+          "title": "Server-Sessions oder signierte Token für die Authentifizierung einer Browser-App",
+          "prompt": "Ein Team wählt für eine Browser-App mit API-Backend zwischen serverseitigen Sessions mit Cookie und eigenständigen signierten Token wie JWTs. Vergleichen Sie beide Ansätze bei Widerruf, Speicherung im Browser, Skalierung und typischen Implementierungsfehlern, und sagen Sie, was Sie in diesem Fall wählen würden.",
+          "hints": [
+            "Fragen Sie, was passiert, wenn sich ein Nutzer abmeldet oder ein Konto gesperrt wird. Wie schnell endet der Zugriff?",
+            "Wo läge jede Art von Zugangsdaten im Browser, und was kann sie dort lesen?",
+            "Schauen Sie, wie der Server entscheidet, welchem Signaturalgorithmus er vertraut."
+          ],
+          "goodAnswerOutline": [
+            "Server-Sessions halten den Zustand in einem Speicher, der über eine undurchsichtige Zufalls-ID adressiert wird. Der Widerruf wirkt sofort, weil Sie die Session löschen, und die ID enthält keine Daten. Der Preis ist ein Lookup pro Anfrage und beim Skalieren ein gemeinsamer Speicher.",
+            "Signierte Token lassen sich ohne Lookup prüfen, bleiben aber bis zum Ablauf gültig. Widerruf braucht kurze Laufzeiten plus rotierende Refresh-Token oder eine Sperrliste, womit wieder Serverzustand entsteht.",
+            "Im Browser hält ein HttpOnly-, Secure- und SameSite-Cookie die Zugangsdaten von Skripten fern, braucht aber CSRF-Schutz. Ein Token in localStorage kann jedes Skript auf der Seite lesen, also legt schon ein einziger XSS-Fehler es offen.",
+            "Die JWT-Prüfung muss Algorithmus und Schlüssel serverseitig festlegen, alg none ablehnen, die Verwechslung eines RSA-Public-Keys mit einem HMAC-Secret verhindern und iss, aud, exp und nbf prüfen. RFC 8725 fasst diese Praktiken zusammen.",
+            "Für eine einzelne Browser-App mit eigenem Backend ist ein undurchsichtiges Session-Cookie ein solider Standard. Kurzlebige Token passen zu Service-zu-Service-Aufrufen und API-Clients von Dritten."
+          ],
+          "pitfalls": [
+            "Behaupten, JWTs seien grundsätzlich sicherer oder Sessions würden nicht skalieren.",
+            "Sensible Daten in die JWT-Payload legen, die nur kodiert und nicht verschlüsselt ist.",
+            "Den Token-Header den Prüfalgorithmus bestimmen lassen."
+          ],
+          "followUps": [
+            "Wie würden Sie in beiden Ansätzen eine Abmeldung auf allen Geräten umsetzen?",
+            "Wovor schützt die Rotation von Refresh-Token mit Erkennung von Wiederverwendung?"
+          ]
+        },
+        "ar": {
+          "title": "جلسات على الخادم أم رموز موقَّعة لمصادقة تطبيق يعمل في المتصفح",
+          "prompt": "يختار فريق بين جلسات على الخادم مع ملف تعريف ارتباط، ورموز موقَّعة مكتفية بذاتها مثل JWT، لتطبيق متصفح له خلفية API. قارن بين الأسلوبين من حيث الإلغاء، والتخزين في المتصفح، والتوسع، وأخطاء التنفيذ الشائعة، وقل أيهما ستختار في هذه الحالة.",
+          "hints": [
+            "اسأل ماذا يحدث عندما يسجّل المستخدم خروجه أو يُعطَّل حساب. ما مدى سرعة توقف الوصول؟",
+            "أين ستُحفظ كل بيانات اعتماد في المتصفح، وما الذي يستطيع قراءتها هناك؟",
+            "انظر كيف يقرر الخادم أي خوارزمية توقيع يثق بها."
+          ],
+          "goodAnswerOutline": [
+            "تحفظ جلسات الخادم الحالة في مخزن مفهرس بمعرّف عشوائي معتم. الإلغاء فوري لأنك تحذف الجلسة، والمعرّف لا يحمل أي بيانات. الكلفة استعلام مع كل طلب ومخزن مشترك عند التوسع.",
+            "يمكن التحقق من الرموز الموقَّعة دون استعلام، لكنها تبقى صالحة حتى انتهاء مدتها. يتطلب الإلغاء أعمارًا قصيرة مع رموز تحديث متجددة، أو قائمة منع تعيد الحالة إلى الخادم.",
+            "في المتصفح، يُبعد ملف تعريف ارتباط HttpOnly وSecure وSameSite بيانات الاعتماد عن السكربتات لكنه يحتاج إلى حماية من CSRF. أما الرمز في localStorage فيقرؤه أي سكربت في الصفحة، فثغرة XSS واحدة تكفي لكشفه.",
+            "يجب أن يثبّت التحقق من JWT الخوارزمية والمفتاح المتوقعين على الخادم، وأن يرفض alg none، ويمنع الخلط بين مفتاح RSA العام وسرّ HMAC، ويفحص iss وaud وexp وnbf. يجمع RFC 8725 هذه الممارسات.",
+            "لتطبيق متصفح واحد له خلفيته الخاصة، يُعد ملف تعريف ارتباط لجلسة معتمة خيارًا افتراضيًا سليمًا. وتناسب الرموز قصيرة العمر الاتصالات بين الخدمات وعملاء API من أطراف أخرى."
+          ],
+          "pitfalls": [
+            "الادعاء بأن JWT أكثر أمانًا بطبيعته أو أن الجلسات لا تتوسع.",
+            "وضع بيانات حساسة في حمولة JWT، وهي مرمَّزة فقط وليست مشفّرة.",
+            "ترك ترويسة الرمز تحدد خوارزمية التحقق."
+          ],
+          "followUps": [
+            "كيف تنفّذ تسجيل الخروج من جميع الأجهزة في كل تصميم؟",
+            "ممَّ يحمي تدوير رموز التحديث مع كشف إعادة الاستخدام؟"
+          ]
+        },
+        "ru": {
+          "title": "Серверные сессии или подписанные токены для аутентификации браузерного приложения",
+          "prompt": "Команда выбирает для браузерного приложения с API-бэкендом между серверными сессиями с cookie и самодостаточными подписанными токенами вроде JWT. Сравните подходы по отзыву доступа, хранению в браузере, масштабированию и типичным ошибкам реализации и скажите, что вы выбрали бы в этом случае.",
+          "hints": [
+            "Спросите, что происходит, когда пользователь выходит из системы или аккаунт блокируют. Как быстро прекращается доступ?",
+            "Где в браузере будут лежать учётные данные в каждом случае и что может их там прочитать?",
+            "Посмотрите, как сервер решает, какому алгоритму подписи доверять."
+          ],
+          "goodAnswerOutline": [
+            "Серверные сессии хранят состояние в хранилище по непрозрачному случайному идентификатору. Отзыв мгновенный: сессию просто удаляют, а идентификатор не несёт данных. Цена: обращение к хранилищу на каждый запрос и общее хранилище при масштабировании.",
+            "Подписанные токены проверяются без обращения к хранилищу, но действуют до истечения срока. Для отзыва нужны короткие сроки жизни и ротация refresh-токенов или список запрещённых, а это снова состояние на сервере.",
+            "В браузере cookie с HttpOnly, Secure и SameSite недоступна скриптам, но требует защиты от CSRF. Токен в localStorage может прочитать любой скрипт на странице, так что одной XSS-уязвимости достаточно, чтобы его раскрыть.",
+            "Проверка JWT должна фиксировать ожидаемый алгоритм и ключ на сервере, отклонять alg none, исключать путаницу между открытым ключом RSA и секретом HMAC и проверять iss, aud, exp и nbf. Эти практики собраны в RFC 8725.",
+            "Для одного браузерного приложения со своим бэкендом разумный выбор по умолчанию: непрозрачная сессионная cookie. Короткоживущие токены подходят для вызовов между сервисами и сторонних API-клиентов."
+          ],
+          "pitfalls": [
+            "Утверждать, что JWT безопаснее по умолчанию или что сессии не масштабируются.",
+            "Класть чувствительные данные в полезную нагрузку JWT, которая лишь закодирована, а не зашифрована.",
+            "Позволять заголовку токена выбирать алгоритм проверки."
+          ],
+          "followUps": [
+            "Как в каждом варианте реализовать выход со всех устройств?",
+            "От чего защищает ротация refresh-токенов с обнаружением повторного использования?"
+          ]
+        },
+        "zh": {
+          "title": "浏览器应用的身份验证：服务器会话还是签名令牌",
+          "prompt": "一个团队要为带 API 后端的浏览器应用做选择：使用 Cookie 的服务器端会话，还是 JWT 这类自包含的签名令牌。请从吊销、浏览器端存储、扩展性和常见实现错误几个方面比较两者，并说明在这种情况下您会选哪一种。",
+          "hints": [
+            "想一想用户退出登录或账户被停用时会发生什么，访问多快才会终止？",
+            "两种凭据分别存放在浏览器的什么位置？在那里有什么能读取它们？",
+            "看看服务器如何决定信任哪种签名算法。"
+          ],
+          "goodAnswerOutline": [
+            "服务器会话把状态保存在以不透明随机 ID 为键的存储中。删除会话即可立即吊销，而且 ID 本身不携带数据。代价是每个请求都要查询一次，扩展时还需要共享存储。",
+            "签名令牌无需查询即可校验，但在过期前一直有效。要吊销就需要较短的有效期加上轮换的刷新令牌，或者维护拒绝列表，这又把状态带回了服务器。",
+            "在浏览器中，设置了 HttpOnly、Secure 和 SameSite 的 Cookie 能让脚本无法接触凭据，但需要 CSRF 防护。放在 localStorage 里的令牌可以被页面上的任何脚本读取，一个 XSS 漏洞就足以泄露它。",
+            "校验 JWT 时必须在服务器端固定预期的算法和密钥，拒绝 alg none，防止把 RSA 公钥当作 HMAC 密钥的混淆，并检查 iss、aud、exp 和 nbf。RFC 8725 汇总了这些做法。",
+            "对于拥有自己后端的单个浏览器应用，不透明的会话 Cookie 是稳妥的默认选择。短期令牌更适合服务间调用和第三方 API 客户端。"
+          ],
+          "pitfalls": [
+            "声称 JWT 天生更安全，或者会话无法扩展。",
+            "把敏感数据放进 JWT 载荷，而载荷只是编码过，并没有加密。",
+            "让令牌头部决定使用哪种校验算法。"
+          ],
+          "followUps": [
+            "在两种设计中，您分别会如何实现“从所有设备退出登录”？",
+            "带重用检测的刷新令牌轮换能防御什么？"
+          ]
+        },
+        "ja": {
+          "title": "ブラウザアプリの認証にサーバーセッションと署名付きトークンのどちらを使うか",
+          "prompt": "あるチームが、API バックエンドを持つブラウザアプリのために、Cookie を使うサーバー側セッションと、JWT のような自己完結型の署名付きトークンのどちらにするか迷っています。失効、ブラウザでの保存場所、スケーリング、よくある実装ミスの観点で比較し、このケースならどちらを選ぶかを答えてください。",
+          "hints": [
+            "ユーザーがログアウトしたときやアカウントが無効化されたときに何が起きるかを考えましょう。アクセスはどれくらい早く止まりますか。",
+            "それぞれの認証情報はブラウザのどこに置かれ、そこでは何が読み取れるでしょうか。",
+            "サーバーがどの署名アルゴリズムを信頼するかをどう決めているかを見てみましょう。"
+          ],
+          "goodAnswerOutline": [
+            "サーバーセッションは、推測できないランダムな ID をキーにしたストアに状態を保持します。セッションを削除すればすぐに失効でき、ID 自体にはデータが含まれません。代わりにリクエストごとの参照と、スケールアウト時の共有ストアが必要です。",
+            "署名付きトークンは参照なしで検証できますが、期限が切れるまで有効なままです。失効させるには短い有効期間とリフレッシュトークンのローテーション、または拒否リストが必要で、結局サーバー側に状態が戻ってきます。",
+            "ブラウザでは、HttpOnly、Secure、SameSite を付けた Cookie なら認証情報をスクリプトから隠せますが、CSRF 対策が必要です。localStorage のトークンはページ上のどのスクリプトからも読めるため、XSS が一つあれば漏れてしまいます。",
+            "JWT の検証では、期待するアルゴリズムと鍵をサーバー側で固定し、alg none を拒否し、RSA 公開鍵と HMAC シークレットの取り違えを防ぎ、iss、aud、exp、nbf を確認する必要があります。RFC 8725 にこうした実践がまとまっています。",
+            "自前のバックエンドを持つ単一のブラウザアプリなら、推測できないセッション Cookie が妥当な既定の選択です。短命のトークンはサービス間通信や外部の API クライアントに向いています。"
+          ],
+          "pitfalls": [
+            "JWT のほうが本質的に安全だ、あるいはセッションはスケールしないと主張する。",
+            "エンコードされているだけで暗号化されていない JWT のペイロードに機密データを入れる。",
+            "トークンのヘッダーに検証アルゴリズムを選ばせてしまう。"
+          ],
+          "followUps": [
+            "それぞれの設計で、全デバイスからのログアウトをどう実装しますか。",
+            "再利用検知付きのリフレッシュトークンのローテーションは何を防ぎますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-oauth-authorization-code-pkce-public-clients",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "security-engineer",
+        "frontend-engineer",
+        "mobile-engineer",
+        "full-stack-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "OAuth 2.0 authorization code flow with PKCE for apps that cannot keep a secret",
+          "prompt": "You are adding sign-in through an external authorization server to a single-page app and a mobile app. Neither can keep a client secret. Walk through the authorization code flow with PKCE, explain what PKCE protects against, and explain why the implicit flow is no longer recommended.",
+          "hints": [
+            "Start with what the client generates before it redirects the user, and what it sends when it exchanges the code.",
+            "Imagine an attacker who intercepts the authorization code on its way back to the app. What would they still be missing?",
+            "Consider where the implicit flow puts the access token and who can see it there."
+          ],
+          "goodAnswerOutline": [
+            "The client creates a random code_verifier and sends code_challenge = BASE64URL(SHA-256(verifier)) with code_challenge_method=S256 in the authorization request. It later sends the verifier with the code to the token endpoint, and the server checks that they match (RFC 7636).",
+            "PKCE defeats authorization code interception and injection, because a stolen code is useless without the verifier. Use S256. The plain method only fits clients that truly cannot compute SHA-256.",
+            "The implicit flow returns tokens in the URL fragment, where they can leak through browser history, logs or referrers, and it has no sender binding or refresh path. RFC 9700, the OAuth 2.0 Security Best Current Practice published in 2025, says not to use it, and the OAuth 2.1 draft drops it.",
+            "Bind the response to the request with a one-time state value (or rely on PKCE when the server is known to enforce it), check the iss response parameter from RFC 9207 when you use several authorization servers, and register redirect URIs that the server matches exactly.",
+            "Keep access tokens short-lived. For public clients, rotate refresh tokens or sender-constrain them, for example with DPoP (RFC 9449). Native apps should use the system browser, not an embedded web view."
+          ],
+          "pitfalls": [
+            "Choosing the implicit flow or the password grant because they look simpler for a frontend.",
+            "Using the plain challenge method, or reusing one verifier across sign-ins.",
+            "Allowing wildcard or prefix matching on redirect URIs."
+          ],
+          "followUps": [
+            "Why does RFC 9700 recommend PKCE for confidential clients as well?",
+            "How would a backend-for-frontend change where tokens live for the single-page app?"
+          ]
+        },
+        "es": {
+          "title": "Flujo de código de autorización de OAuth 2.0 con PKCE para apps que no pueden guardar un secreto",
+          "prompt": "Vas a añadir inicio de sesión mediante un servidor de autorización externo a una aplicación de página única y a una app móvil. Ninguna puede guardar un secreto de cliente. Recorre el flujo de código de autorización con PKCE, explica contra qué protege PKCE y por qué ya no se recomienda el flujo implícito.",
+          "hints": [
+            "Empieza por lo que genera el cliente antes de redirigir al usuario y por lo que envía al canjear el código.",
+            "Imagina a un atacante que intercepta el código de autorización en su camino de vuelta a la app. ¿Qué le seguiría faltando?",
+            "Piensa en dónde coloca el flujo implícito el token de acceso y quién puede verlo allí."
+          ],
+          "goodAnswerOutline": [
+            "El cliente crea un code_verifier aleatorio y envía code_challenge = BASE64URL(SHA-256(verifier)) con code_challenge_method=S256 en la petición de autorización. Después manda el verifier junto con el código al endpoint de tokens, y el servidor comprueba que coinciden (RFC 7636).",
+            "PKCE frena la interceptación y la inyección del código de autorización, porque un código robado no sirve sin el verifier. Usa S256. El método plain solo encaja en clientes que de verdad no pueden calcular SHA-256.",
+            "El flujo implícito devuelve los tokens en el fragmento de la URL, donde pueden filtrarse por el historial, los registros o el referer, y no ofrece vinculación al emisor ni forma de refresco. RFC 9700, la Best Current Practice de seguridad de OAuth 2.0 publicada en 2025, desaconseja usarlo, y el borrador de OAuth 2.1 lo elimina.",
+            "Vincula la respuesta a la petición con un valor state de un solo uso (o confía en PKCE si sabes que el servidor lo exige), comprueba el parámetro iss de la respuesta según RFC 9207 cuando uses varios servidores de autorización y registra URI de redirección que el servidor compare de forma exacta.",
+            "Mantén los tokens de acceso con vida corta. En clientes públicos, rota los tokens de refresco o vincúlalos al emisor, por ejemplo con DPoP (RFC 9449). Las apps nativas deben usar el navegador del sistema, no una vista web embebida."
+          ],
+          "pitfalls": [
+            "Elegir el flujo implícito o la concesión por contraseña porque parecen más simples para un frontend.",
+            "Usar el método plain o reutilizar un mismo verifier en varios inicios de sesión.",
+            "Permitir comodines o coincidencia por prefijo en las URI de redirección."
+          ],
+          "followUps": [
+            "¿Por qué RFC 9700 recomienda PKCE también para clientes confidenciales?",
+            "¿Cómo cambiaría un backend-for-frontend el lugar donde viven los tokens en la aplicación de página única?"
+          ]
+        },
+        "fr": {
+          "title": "Flux OAuth 2.0 par code d'autorisation avec PKCE pour les applications sans secret",
+          "prompt": "Vous ajoutez une connexion via un serveur d'autorisation externe à une application monopage et à une application mobile. Aucune des deux ne peut garder de secret client. Décrivez le flux par code d'autorisation avec PKCE, expliquez contre quoi PKCE protège et pourquoi le flux implicite n'est plus recommandé.",
+          "hints": [
+            "Commencez par ce que le client génère avant de rediriger l'utilisateur, et par ce qu'il envoie lors de l'échange du code.",
+            "Imaginez un attaquant qui intercepte le code d'autorisation sur le chemin du retour vers l'application. Que lui manquerait-il encore ?",
+            "Regardez où le flux implicite place le jeton d'accès et qui peut le voir à cet endroit."
+          ],
+          "goodAnswerOutline": [
+            "Le client crée un code_verifier aléatoire et envoie code_challenge = BASE64URL(SHA-256(verifier)) avec code_challenge_method=S256 dans la demande d'autorisation. Il transmet ensuite le verifier avec le code au point de terminaison de jetons, et le serveur vérifie la correspondance (RFC 7636).",
+            "PKCE contre l'interception et l'injection du code d'autorisation : un code volé ne sert à rien sans le verifier. Utilisez S256. La méthode plain ne convient qu'aux clients réellement incapables de calculer SHA-256.",
+            "Le flux implicite renvoie les jetons dans le fragment d'URL, d'où ils peuvent fuiter par l'historique, les journaux ou le referer, et il n'offre ni liaison à l'émetteur ni rafraîchissement. La RFC 9700, la Best Current Practice de sécurité OAuth 2.0 publiée en 2025, déconseille de l'utiliser, et le brouillon OAuth 2.1 le retire.",
+            "Liez la réponse à la demande avec une valeur state à usage unique (ou appuyez-vous sur PKCE si le serveur l'impose), vérifiez le paramètre iss de la réponse prévu par la RFC 9207 quand vous utilisez plusieurs serveurs d'autorisation, et enregistrez des URI de redirection que le serveur compare à l'identique.",
+            "Gardez des jetons d'accès de courte durée. Pour les clients publics, faites tourner les jetons de rafraîchissement ou liez-les à l'émetteur, par exemple avec DPoP (RFC 9449). Les applications natives doivent utiliser le navigateur système, pas une vue web intégrée."
+          ],
+          "pitfalls": [
+            "Choisir le flux implicite ou l'octroi par mot de passe parce qu'ils semblent plus simples pour un frontend.",
+            "Utiliser la méthode plain, ou réutiliser le même verifier d'une connexion à l'autre.",
+            "Accepter des jokers ou une correspondance par préfixe sur les URI de redirection."
+          ],
+          "followUps": [
+            "Pourquoi la RFC 9700 recommande-t-elle PKCE aussi pour les clients confidentiels ?",
+            "Comment un backend-for-frontend changerait-il l'endroit où vivent les jetons pour l'application monopage ?"
+          ]
+        },
+        "de": {
+          "title": "OAuth-2.0-Autorisierungscode-Flow mit PKCE für Apps ohne Client-Secret",
+          "prompt": "Sie fügen einer Single-Page-App und einer Mobile-App die Anmeldung über einen externen Autorisierungsserver hinzu. Keine der beiden kann ein Client-Secret geheim halten. Gehen Sie den Autorisierungscode-Flow mit PKCE durch, erklären Sie, wovor PKCE schützt, und warum der Implicit Flow nicht mehr empfohlen wird.",
+          "hints": [
+            "Beginnen Sie damit, was der Client vor der Weiterleitung erzeugt und was er beim Einlösen des Codes mitsendet.",
+            "Stellen Sie sich einen Angreifer vor, der den Autorisierungscode auf dem Rückweg zur App abfängt. Was fehlt ihm dann noch?",
+            "Überlegen Sie, wo der Implicit Flow das Access Token ablegt und wer es dort sehen kann."
+          ],
+          "goodAnswerOutline": [
+            "Der Client erzeugt einen zufälligen code_verifier und sendet in der Autorisierungsanfrage code_challenge = BASE64URL(SHA-256(verifier)) mit code_challenge_method=S256. Später schickt er den Verifier zusammen mit dem Code an den Token-Endpunkt, und der Server prüft die Übereinstimmung (RFC 7636).",
+            "PKCE verhindert das Abfangen und Einschleusen von Autorisierungscodes, denn ein gestohlener Code ist ohne Verifier wertlos. Verwenden Sie S256. Die Methode plain passt nur zu Clients, die SHA-256 tatsächlich nicht berechnen können.",
+            "Der Implicit Flow liefert Token im URL-Fragment aus, wo sie über Verlauf, Logs oder Referrer abfließen können, und bietet weder Sender-Bindung noch Refresh. RFC 9700, die 2025 veröffentlichte OAuth 2.0 Security Best Current Practice, rät davon ab, und der Entwurf von OAuth 2.1 streicht ihn.",
+            "Binden Sie die Antwort mit einem einmaligen state-Wert an die Anfrage (oder verlassen Sie sich auf PKCE, wenn der Server es nachweislich erzwingt), prüfen Sie bei mehreren Autorisierungsservern den iss-Parameter der Antwort nach RFC 9207, und registrieren Sie Redirect-URIs, die der Server exakt vergleicht.",
+            "Halten Sie Access Tokens kurzlebig. Bei öffentlichen Clients sollten Refresh-Token rotieren oder an den Sender gebunden sein, etwa mit DPoP (RFC 9449). Native Apps nutzen den Systembrowser, keine eingebettete Web-View."
+          ],
+          "pitfalls": [
+            "Den Implicit Flow oder den Password Grant wählen, weil sie für ein Frontend einfacher wirken.",
+            "Die Methode plain verwenden oder denselben Verifier für mehrere Anmeldungen nutzen.",
+            "Wildcards oder Präfixvergleiche bei Redirect-URIs zulassen."
+          ],
+          "followUps": [
+            "Warum empfiehlt RFC 9700 PKCE auch für vertrauliche Clients?",
+            "Wie würde ein Backend-for-Frontend ändern, wo die Token der Single-Page-App liegen?"
+          ]
+        },
+        "ar": {
+          "title": "تدفق رمز التفويض في OAuth 2.0 مع PKCE للتطبيقات التي لا تستطيع حفظ سرّ",
+          "prompt": "تضيف تسجيل الدخول عبر خادم تفويض خارجي إلى تطبيق صفحة واحدة وتطبيق للهاتف المحمول، ولا يستطيع أي منهما حفظ سرّ العميل. اشرح خطوات تدفق رمز التفويض مع PKCE، ووضّح ما الذي يحمي منه PKCE، ولماذا لم يعد التدفق الضمني (implicit) موصى به.",
+          "hints": [
+            "ابدأ بما يولّده العميل قبل إعادة توجيه المستخدم، وبما يرسله عند استبدال الرمز.",
+            "تخيّل مهاجمًا يعترض رمز التفويض في طريق عودته إلى التطبيق. ما الذي سيظل ينقصه؟",
+            "فكّر في المكان الذي يضع فيه التدفق الضمني رمز الوصول، ومن يستطيع رؤيته هناك."
+          ],
+          "goodAnswerOutline": [
+            "ينشئ العميل code_verifier عشوائيًا ويرسل code_challenge = BASE64URL(SHA-256(verifier)) مع code_challenge_method=S256 في طلب التفويض. ثم يرسل الـ verifier مع الرمز إلى نقطة الرموز، ويتحقق الخادم من تطابقهما (RFC 7636).",
+            "يمنع PKCE اعتراض رمز التفويض وحقنه، لأن الرمز المسروق لا قيمة له دون الـ verifier. استخدم S256، فالطريقة plain لا تناسب إلا العملاء العاجزين فعلًا عن حساب SHA-256.",
+            "يعيد التدفق الضمني الرموز في مقطع عنوان URL، حيث قد تتسرب عبر سجل المتصفح أو السجلات أو ترويسة المُحيل، ولا يوفّر ربطًا بالمرسِل ولا آلية تحديث. ينصح RFC 9700، وهو أفضل الممارسات الحالية لأمان OAuth 2.0 المنشور عام 2025، بعدم استخدامه، وتحذفه مسودة OAuth 2.1.",
+            "اربط الاستجابة بالطلب بقيمة state تُستخدم مرة واحدة (أو اعتمد على PKCE إذا كنت تعرف أن الخادم يفرضه)، وتحقّق من معامل iss في الاستجابة وفق RFC 9207 عند استخدام أكثر من خادم تفويض، وسجّل عناوين إعادة توجيه يطابقها الخادم تطابقًا تامًا.",
+            "اجعل رموز الوصول قصيرة العمر. في العملاء العامّين، دوّر رموز التحديث أو اربطها بالمرسِل، مثلًا عبر DPoP (RFC 9449). ويجب أن تستخدم التطبيقات الأصلية متصفح النظام لا عرض ويب مضمَّنًا."
+          ],
+          "pitfalls": [
+            "اختيار التدفق الضمني أو منح كلمة المرور لأنهما يبدوان أبسط لواجهة أمامية.",
+            "استخدام الطريقة plain أو إعادة استخدام verifier واحد في عدة عمليات تسجيل دخول.",
+            "السماح بأحرف البدل أو المطابقة بالبادئة في عناوين إعادة التوجيه."
+          ],
+          "followUps": [
+            "لماذا يوصي RFC 9700 باستخدام PKCE مع العملاء السرّيين أيضًا؟",
+            "كيف يغيّر نمط backend-for-frontend مكان حفظ الرموز في تطبيق الصفحة الواحدة؟"
+          ]
+        },
+        "ru": {
+          "title": "Поток OAuth 2.0 с кодом авторизации и PKCE для приложений без секрета клиента",
+          "prompt": "Вы добавляете вход через внешний сервер авторизации в одностраничное приложение и мобильное приложение. Ни одно из них не может хранить секрет клиента. Пройдите по потоку с кодом авторизации и PKCE, объясните, от чего защищает PKCE и почему неявный поток (implicit) больше не рекомендуется.",
+          "hints": [
+            "Начните с того, что клиент генерирует до перенаправления пользователя и что отправляет при обмене кода.",
+            "Представьте злоумышленника, который перехватил код авторизации на пути обратно в приложение. Чего ему всё ещё не хватает?",
+            "Подумайте, куда неявный поток кладёт токен доступа и кто может его там увидеть."
+          ],
+          "goodAnswerOutline": [
+            "Клиент создаёт случайный code_verifier и отправляет в запросе авторизации code_challenge = BASE64URL(SHA-256(verifier)) с code_challenge_method=S256. Позже он передаёт verifier вместе с кодом на эндпоинт токенов, и сервер проверяет совпадение (RFC 7636).",
+            "PKCE защищает от перехвата и подмены кода авторизации: украденный код бесполезен без verifier. Используйте S256. Метод plain подходит только клиентам, которые действительно не могут вычислить SHA-256.",
+            "Неявный поток возвращает токены во фрагменте URL, откуда они могут утечь через историю браузера, логи или referer, и не даёт ни привязки к отправителю, ни обновления. RFC 9700, OAuth 2.0 Security Best Current Practice, опубликованный в 2025 году, советует его не использовать, а черновик OAuth 2.1 его исключает.",
+            "Связывайте ответ с запросом одноразовым значением state (или полагайтесь на PKCE, если точно знаете, что сервер его требует), проверяйте параметр iss в ответе по RFC 9207 при работе с несколькими серверами авторизации и регистрируйте redirect URI, которые сервер сравнивает точно.",
+            "Держите токены доступа короткоживущими. Для публичных клиентов ротируйте refresh-токены или привязывайте их к отправителю, например через DPoP (RFC 9449). Нативные приложения должны использовать системный браузер, а не встроенный web view."
+          ],
+          "pitfalls": [
+            "Выбирать неявный поток или password grant, потому что для фронтенда они кажутся проще.",
+            "Использовать метод plain или один и тот же verifier для нескольких входов.",
+            "Разрешать подстановочные знаки или сравнение по префиксу для redirect URI."
+          ],
+          "followUps": [
+            "Почему RFC 9700 рекомендует PKCE и для конфиденциальных клиентов?",
+            "Как подход backend-for-frontend изменит место хранения токенов для одностраничного приложения?"
+          ]
+        },
+        "zh": {
+          "title": "面向无法保存密钥的应用：OAuth 2.0 授权码流程与 PKCE",
+          "prompt": "您要为一个单页应用和一个移动应用接入通过外部授权服务器登录的功能。两者都无法安全保存客户端密钥。请梳理带 PKCE 的授权码流程，说明 PKCE 能防御什么，并解释为什么隐式流程（implicit）不再被推荐。",
+          "hints": [
+            "先说客户端在重定向用户之前生成了什么，以及在兑换授权码时发送了什么。",
+            "设想攻击者在授权码返回应用的途中截获了它。他还缺少什么？",
+            "想一想隐式流程把访问令牌放在哪里，以及谁能在那里看到它。"
+          ],
+          "goodAnswerOutline": [
+            "客户端生成随机的 code_verifier，在授权请求中发送 code_challenge = BASE64URL(SHA-256(verifier)) 以及 code_challenge_method=S256。之后它把 verifier 和授权码一起发送到令牌端点，服务器校验两者是否匹配（RFC 7636）。",
+            "PKCE 能防止授权码被截获或注入，因为没有 verifier，被盗的授权码毫无用处。应使用 S256，plain 方法只适用于确实无法计算 SHA-256 的客户端。",
+            "隐式流程把令牌放在 URL 片段中返回，可能通过浏览器历史、日志或 Referer 泄露，而且没有发送方绑定，也无法刷新。2025 年发布的 OAuth 2.0 安全最佳当前实践 RFC 9700 建议不要使用它，OAuth 2.1 草案也已将其删除。",
+            "用一次性的 state 值把响应和请求绑定起来（如果确认服务器强制使用 PKCE，也可以依靠 PKCE）；使用多个授权服务器时，按 RFC 9207 校验响应中的 iss 参数；注册的重定向 URI 要由服务器进行精确匹配。",
+            "访问令牌的有效期要短。对于公共客户端，应轮换刷新令牌或将其与发送方绑定，例如使用 DPoP（RFC 9449）。原生应用应使用系统浏览器，而不是内嵌 WebView。"
+          ],
+          "pitfalls": [
+            "因为对前端来说看起来更简单，就选择隐式流程或密码授权。",
+            "使用 plain 方法，或在多次登录中重复使用同一个 verifier。",
+            "允许重定向 URI 使用通配符或前缀匹配。"
+          ],
+          "followUps": [
+            "为什么 RFC 9700 也建议机密客户端使用 PKCE？",
+            "采用 backend-for-frontend 模式后，单页应用的令牌存放位置会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "シークレットを保持できないアプリ向けの OAuth 2.0 認可コードフローと PKCE",
+          "prompt": "シングルページアプリとモバイルアプリに、外部の認可サーバーを使ったサインインを追加します。どちらもクライアントシークレットを安全に保持できません。PKCE を使った認可コードフローの流れを説明し、PKCE が何を防ぐのか、なぜインプリシットフローが推奨されなくなったのかを説明してください。",
+          "hints": [
+            "ユーザーをリダイレクトする前にクライアントが何を生成し、コードを交換するときに何を送るかから始めましょう。",
+            "アプリへ戻る途中の認可コードを攻撃者が盗んだと想像してください。攻撃者にはまだ何が足りないでしょうか。",
+            "インプリシットフローがアクセストークンをどこに置き、そこでは誰がそれを見られるかを考えましょう。"
+          ],
+          "goodAnswerOutline": [
+            "クライアントはランダムな code_verifier を作り、認可リクエストで code_challenge = BASE64URL(SHA-256(verifier)) を code_challenge_method=S256 とともに送ります。その後、コードと一緒に verifier をトークンエンドポイントへ送り、サーバーが一致を確認します（RFC 7636）。",
+            "PKCE は認可コードの横取りや差し込みを防ぎます。盗まれたコードは verifier がなければ役に立たないからです。S256 を使います。plain メソッドは SHA-256 をどうしても計算できないクライアントにしか向きません。",
+            "インプリシットフローは URL フラグメントでトークンを返すため、ブラウザ履歴、ログ、Referer から漏れるおそれがあり、送信者との結び付けもリフレッシュの手段もありません。2025 年に公開された OAuth 2.0 セキュリティの Best Current Practice である RFC 9700 は使わないよう求めており、OAuth 2.1 のドラフトでは削除されています。",
+            "一度だけ使う state 値でレスポンスとリクエストを結び付け（サーバーが PKCE を必須にしていると分かっている場合は PKCE に頼ることもできます）、複数の認可サーバーを使うときは RFC 9207 のレスポンスの iss パラメータを確認し、サーバーが完全一致で照合するリダイレクト URI を登録します。",
+            "アクセストークンの有効期間は短くします。パブリッククライアントではリフレッシュトークンをローテーションするか、DPoP（RFC 9449）などで送信者に結び付けます。ネイティブアプリは埋め込み WebView ではなくシステムブラウザを使います。"
+          ],
+          "pitfalls": [
+            "フロントエンドには簡単そうに見えるという理由で、インプリシットフローやパスワードグラントを選ぶ。",
+            "plain メソッドを使う、または同じ verifier を複数回のサインインで使い回す。",
+            "リダイレクト URI でワイルドカードや前方一致を許してしまう。"
+          ],
+          "followUps": [
+            "RFC 9700 がコンフィデンシャルクライアントにも PKCE を推奨するのはなぜですか。",
+            "backend-for-frontend を導入すると、シングルページアプリのトークンの置き場所はどう変わりますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-secrets-management-leaked-keys-rotation",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "devops-engineer",
+        "site-reliability-engineer",
+        "backend-engineer",
+        "security-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Redesigning secrets handling after passwords turn up in the repository",
+          "prompt": "A security review finds database passwords in a config file in the repository, long-lived cloud access keys stored as CI variables, and one API key shared by every environment. Describe how you would redesign secrets management, and what you would do first about the credentials that are already exposed.",
+          "hints": [
+            "Deal with the exposure before the redesign. What does deleting the file from the repository leave behind?",
+            "Which of these credentials could become short-lived ones that nobody has to store?",
+            "Think about how you would find out if a secret were committed again."
+          ],
+          "goodAnswerOutline": [
+            "Treat exposed secrets as compromised: rotate or revoke them first, check access logs for misuse, and only then clean up history. Rewriting git history alone does not help, because clones, forks and CI caches keep copies.",
+            "Keep secrets in a dedicated secret manager with access control per service and environment, audit logs and encryption at rest. Inject them at runtime instead of baking them into images or code.",
+            "Replace long-lived keys with short-lived credentials where you can. Workload identity federation lets CI jobs and services exchange an OIDC token for temporary cloud credentials, and a vault can issue dynamic database users with a lease.",
+            "Give each environment and service its own credentials with only the access it needs, and automate rotation so it becomes routine instead of a risky manual event.",
+            "Prevent repeats with secret scanning in pre-commit hooks and on push, and keep secrets out of logs, error reports and build output."
+          ],
+          "pitfalls": [
+            "Deleting the file in a new commit and assuming the secret is safe.",
+            "Treating environment variables as secure storage without considering crash dumps, child processes and debug endpoints that can reveal them.",
+            "Encrypting secrets in the repository but committing the decryption key next to them."
+          ],
+          "followUps": [
+            "How would you rotate a database password without downtime?",
+            "What is envelope encryption, and why do key management services use it?"
+          ]
+        },
+        "es": {
+          "title": "Rediseñar la gestión de secretos tras encontrar contraseñas en el repositorio",
+          "prompt": "Una revisión de seguridad encuentra contraseñas de base de datos en un archivo de configuración del repositorio, claves de acceso a la nube de larga duración guardadas como variables de CI y una misma clave de API compartida por todos los entornos. Describe cómo rediseñarías la gestión de secretos y qué harías primero con las credenciales ya expuestas.",
+          "hints": [
+            "Atiende la exposición antes del rediseño. ¿Qué queda después de borrar el archivo del repositorio?",
+            "¿Cuáles de estas credenciales podrían pasar a ser de corta duración, sin que nadie tenga que guardarlas?",
+            "Piensa en cómo te enterarías si alguien volviera a subir un secreto."
+          ],
+          "goodAnswerOutline": [
+            "Trata los secretos expuestos como comprometidos: primero rótalos o revócalos, revisa los registros de acceso en busca de abuso y solo después limpia el historial. Reescribir el historial de git no basta, porque los clones, los forks y las cachés de CI conservan copias.",
+            "Guarda los secretos en un gestor de secretos dedicado, con control de acceso por servicio y entorno, registros de auditoría y cifrado en reposo. Inyéctalos en tiempo de ejecución en lugar de meterlos en imágenes o en el código.",
+            "Sustituye las claves de larga duración por credenciales de corta duración cuando puedas. La federación de identidad de cargas de trabajo permite que los jobs de CI y los servicios cambien un token OIDC por credenciales temporales de la nube, y un vault puede emitir usuarios de base de datos dinámicos con caducidad.",
+            "Da a cada entorno y servicio sus propias credenciales con solo el acceso necesario, y automatiza la rotación para que sea rutina y no un evento manual arriesgado.",
+            "Evita que se repita con escaneo de secretos en hooks de pre-commit y al hacer push, y mantén los secretos fuera de los registros, los informes de errores y la salida de compilación."
+          ],
+          "pitfalls": [
+            "Borrar el archivo en un commit nuevo y dar el secreto por seguro.",
+            "Tratar las variables de entorno como almacenamiento seguro sin pensar en volcados de memoria, procesos hijos y endpoints de depuración que pueden mostrarlas.",
+            "Cifrar los secretos en el repositorio pero subir la clave de descifrado justo al lado."
+          ],
+          "followUps": [
+            "¿Cómo rotarías la contraseña de una base de datos sin tiempo de inactividad?",
+            "¿Qué es el cifrado de sobre y por qué lo usan los servicios de gestión de claves?"
+          ]
+        },
+        "fr": {
+          "title": "Repenser la gestion des secrets après avoir trouvé des mots de passe dans le dépôt",
+          "prompt": "Une revue de sécurité trouve des mots de passe de base de données dans un fichier de configuration du dépôt, des clés d'accès cloud de longue durée stockées comme variables de CI et une même clé d'API partagée par tous les environnements. Décrivez comment vous repenseriez la gestion des secrets, et ce que vous feriez d'abord pour les identifiants déjà exposés.",
+          "hints": [
+            "Traitez l'exposition avant la refonte. Que reste-t-il après la suppression du fichier dans le dépôt ?",
+            "Lesquels de ces identifiants pourraient devenir des identifiants de courte durée que personne n'a à stocker ?",
+            "Pensez à la façon dont vous sauriez qu'un secret a de nouveau été commité."
+          ],
+          "goodAnswerOutline": [
+            "Considérez les secrets exposés comme compromis : faites-les tourner ou révoquez-les d'abord, cherchez des abus dans les journaux d'accès, puis seulement nettoyez l'historique. Réécrire l'historique git ne suffit pas, car les clones, les forks et les caches de CI gardent des copies.",
+            "Conservez les secrets dans un gestionnaire dédié, avec un contrôle d'accès par service et par environnement, des journaux d'audit et un chiffrement au repos. Injectez-les à l'exécution au lieu de les figer dans les images ou le code.",
+            "Remplacez les clés de longue durée par des identifiants de courte durée quand c'est possible. La fédération d'identité de charge de travail permet aux jobs de CI et aux services d'échanger un jeton OIDC contre des identifiants cloud temporaires, et un coffre peut émettre des utilisateurs de base dynamiques avec un bail.",
+            "Donnez à chaque environnement et à chaque service ses propres identifiants, limités au strict nécessaire, et automatisez la rotation pour qu'elle devienne une routine et non une opération manuelle risquée.",
+            "Évitez les récidives avec une détection de secrets dans des hooks pre-commit et au push, et gardez les secrets hors des journaux, des rapports d'erreur et des sorties de build."
+          ],
+          "pitfalls": [
+            "Supprimer le fichier dans un nouveau commit et croire le secret protégé.",
+            "Voir les variables d'environnement comme un stockage sûr sans penser aux vidages mémoire, aux processus enfants et aux points de débogage qui peuvent les révéler.",
+            "Chiffrer les secrets dans le dépôt mais commiter la clé de déchiffrement juste à côté."
+          ],
+          "followUps": [
+            "Comment feriez-vous tourner le mot de passe d'une base de données sans interruption de service ?",
+            "Qu'est-ce que le chiffrement d'enveloppe, et pourquoi les services de gestion de clés l'utilisent-ils ?"
+          ]
+        },
+        "de": {
+          "title": "Secrets-Verwaltung neu aufsetzen, nachdem Passwörter im Repository aufgetaucht sind",
+          "prompt": "Ein Security-Review findet Datenbankpasswörter in einer Konfigurationsdatei im Repository, langlebige Cloud-Zugangsschlüssel als CI-Variablen und einen API-Schlüssel, den alle Umgebungen teilen. Beschreiben Sie, wie Sie die Verwaltung von Secrets neu gestalten würden und was Sie zuerst mit den bereits offengelegten Zugangsdaten tun würden.",
+          "hints": [
+            "Kümmern Sie sich vor dem Umbau um die Offenlegung. Was bleibt zurück, wenn Sie die Datei aus dem Repository löschen?",
+            "Welche dieser Zugangsdaten könnten kurzlebig werden, sodass niemand sie speichern muss?",
+            "Überlegen Sie, wie Sie bemerken würden, dass wieder ein Secret committet wurde."
+          ],
+          "goodAnswerOutline": [
+            "Behandeln Sie offengelegte Secrets als kompromittiert: zuerst rotieren oder widerrufen, Zugriffslogs auf Missbrauch prüfen und erst danach die Historie bereinigen. Das Umschreiben der Git-Historie allein hilft nicht, weil Klone, Forks und CI-Caches Kopien behalten.",
+            "Legen Sie Secrets in einen eigenen Secret Manager mit Zugriffskontrolle pro Dienst und Umgebung, Audit-Logs und Verschlüsselung im Ruhezustand. Injizieren Sie sie zur Laufzeit, statt sie in Images oder Code einzubauen.",
+            "Ersetzen Sie langlebige Schlüssel wo möglich durch kurzlebige Zugangsdaten. Mit Workload Identity Federation tauschen CI-Jobs und Dienste ein OIDC-Token gegen temporäre Cloud-Zugangsdaten, und ein Vault kann dynamische Datenbanknutzer mit Ablaufzeit ausstellen.",
+            "Geben Sie jeder Umgebung und jedem Dienst eigene Zugangsdaten mit nur den nötigen Rechten, und automatisieren Sie die Rotation, damit sie Routine wird statt eines riskanten Handgriffs.",
+            "Verhindern Sie Wiederholungen mit Secret-Scanning in Pre-Commit-Hooks und beim Push, und halten Sie Secrets aus Logs, Fehlerberichten und Build-Ausgaben heraus."
+          ],
+          "pitfalls": [
+            "Die Datei in einem neuen Commit löschen und das Secret für sicher halten.",
+            "Umgebungsvariablen als sicheren Speicher betrachten, ohne an Crash-Dumps, Kindprozesse und Debug-Endpunkte zu denken, die sie preisgeben können.",
+            "Secrets im Repository verschlüsseln, aber den Entschlüsselungsschlüssel gleich daneben committen."
+          ],
+          "followUps": [
+            "Wie würden Sie ein Datenbankpasswort ohne Ausfallzeit rotieren?",
+            "Was ist Envelope Encryption, und warum nutzen Key-Management-Dienste sie?"
+          ]
+        },
+        "ar": {
+          "title": "إعادة تصميم إدارة الأسرار بعد ظهور كلمات مرور في المستودع",
+          "prompt": "تكشف مراجعة أمنية عن كلمات مرور قاعدة بيانات في ملف إعدادات داخل المستودع، ومفاتيح وصول سحابية طويلة العمر محفوظة كمتغيرات في CI، ومفتاح API واحد تتشاركه كل البيئات. صِف كيف ستعيد تصميم إدارة الأسرار، وما الذي ستفعله أولًا ببيانات الاعتماد المكشوفة بالفعل.",
+          "hints": [
+            "عالج الانكشاف قبل إعادة التصميم. ما الذي يبقى بعد حذف الملف من المستودع؟",
+            "أي من بيانات الاعتماد هذه يمكن أن تصبح قصيرة العمر فلا يحتاج أحد إلى تخزينها؟",
+            "فكّر في كيف ستعرف إذا أُضيف سرّ إلى المستودع مرة أخرى."
+          ],
+          "goodAnswerOutline": [
+            "تعامل مع الأسرار المكشوفة على أنها مخترقة: دوّرها أو ألغِها أولًا، وافحص سجلات الوصول بحثًا عن إساءة استخدام، ثم نظّف السجل بعد ذلك. إعادة كتابة سجل git وحدها لا تكفي، لأن النسخ المستنسخة والتفرعات وذاكرات CI المؤقتة تحتفظ بنسخ.",
+            "احفظ الأسرار في مدير أسرار مخصص مع تحكم في الوصول لكل خدمة وبيئة، وسجلات تدقيق، وتشفير أثناء التخزين. حقنها وقت التشغيل بدل تضمينها في الصور أو الشيفرة.",
+            "استبدل المفاتيح طويلة العمر ببيانات اعتماد قصيرة العمر حيثما أمكن. يتيح اتحاد هوية أعباء العمل (workload identity federation) لمهام CI والخدمات استبدال رمز OIDC ببيانات اعتماد سحابية مؤقتة، ويمكن لخزنة أسرار إصدار مستخدمي قاعدة بيانات ديناميكيين بمدة صلاحية.",
+            "امنح كل بيئة وخدمة بيانات اعتماد خاصة بها لا تتجاوز ما تحتاجه، وأتمت التدوير حتى يصبح عملًا روتينيًا لا إجراءً يدويًا محفوفًا بالمخاطر.",
+            "امنع التكرار بفحص الأسرار في خطافات pre-commit وعند الدفع، وأبعِد الأسرار عن السجلات وتقارير الأخطاء ومخرجات البناء."
+          ],
+          "pitfalls": [
+            "حذف الملف في التزام جديد وافتراض أن السرّ أصبح آمنًا.",
+            "اعتبار متغيرات البيئة تخزينًا آمنًا دون التفكير في ملفات تفريغ الأعطال والعمليات الفرعية ونقاط التصحيح التي قد تكشفها.",
+            "تشفير الأسرار داخل المستودع مع وضع مفتاح فك التشفير بجانبها."
+          ],
+          "followUps": [
+            "كيف تدوّر كلمة مرور قاعدة بيانات دون توقف الخدمة؟",
+            "ما التشفير المغلَّف (envelope encryption)، ولماذا تستخدمه خدمات إدارة المفاتيح؟"
+          ]
+        },
+        "ru": {
+          "title": "Перестраиваем работу с секретами после того, как пароли нашлись в репозитории",
+          "prompt": "Ревью безопасности находит пароли от базы данных в конфигурационном файле в репозитории, долгоживущие ключи доступа к облаку в переменных CI и один API-ключ, общий для всех окружений. Опишите, как вы перестроили бы управление секретами и что сделали бы в первую очередь с уже раскрытыми учётными данными.",
+          "hints": [
+            "Сначала разберитесь с утечкой, потом с редизайном. Что остаётся после удаления файла из репозитория?",
+            "Какие из этих учётных данных можно заменить короткоживущими, которые никому не нужно хранить?",
+            "Подумайте, как вы узнаете, если секрет снова попадёт в коммит."
+          ],
+          "goodAnswerOutline": [
+            "Считайте раскрытые секреты скомпрометированными: сначала ротируйте или отзовите их, проверьте журналы доступа на злоупотребления и только потом чистите историю. Одной перезаписи истории git мало, потому что копии остаются в клонах, форках и кэшах CI.",
+            "Храните секреты в отдельном менеджере секретов с контролем доступа по сервисам и окружениям, журналами аудита и шифрованием при хранении. Подставляйте их во время выполнения, а не зашивайте в образы или код.",
+            "Где возможно, заменяйте долгоживущие ключи короткоживущими учётными данными. Федерация удостоверений рабочих нагрузок позволяет задачам CI и сервисам обменивать OIDC-токен на временные облачные учётные данные, а vault может выдавать динамических пользователей базы данных с ограниченным сроком.",
+            "Дайте каждому окружению и сервису собственные учётные данные с минимально нужным доступом и автоматизируйте ротацию, чтобы она стала рутиной, а не рискованной ручной операцией.",
+            "Не допускайте повторов: сканируйте секреты в pre-commit хуках и при push и не пускайте секреты в логи, отчёты об ошибках и вывод сборки."
+          ],
+          "pitfalls": [
+            "Удалить файл новым коммитом и считать секрет защищённым.",
+            "Считать переменные окружения надёжным хранилищем, не думая о дампах памяти, дочерних процессах и отладочных эндпоинтах, которые могут их раскрыть.",
+            "Зашифровать секреты в репозитории, но закоммитить ключ расшифровки рядом с ними."
+          ],
+          "followUps": [
+            "Как ротировать пароль базы данных без простоя?",
+            "Что такое конвертное шифрование и почему его используют сервисы управления ключами?"
+          ]
+        },
+        "zh": {
+          "title": "代码仓库中发现密码后，重新设计密钥与凭据管理",
+          "prompt": "一次安全审查发现：代码仓库的配置文件里有数据库密码，CI 变量中存放着长期有效的云访问密钥，所有环境还共用同一个 API 密钥。请描述您会如何重新设计机密信息管理，以及对已经泄露的凭据首先会做什么。",
+          "hints": [
+            "先处理泄露，再谈重新设计。把文件从仓库里删掉之后，还留下了什么？",
+            "这些凭据中，哪些可以换成短期凭据，让任何人都不必保存它们？",
+            "想一想，如果有人再次把机密提交进仓库，您如何发现。"
+          ],
+          "goodAnswerOutline": [
+            "把已暴露的机密视为已被攻破：先轮换或吊销，检查访问日志是否有滥用，然后才清理历史。只重写 git 历史没有用，因为克隆、分叉和 CI 缓存里都还有副本。",
+            "把机密存放在专用的机密管理服务中，按服务和环境控制访问，保留审计日志并进行静态加密。在运行时注入，而不是打包进镜像或写进代码。",
+            "尽可能用短期凭据替换长期密钥。借助工作负载身份联合，CI 任务和服务可以用 OIDC 令牌换取临时云凭据；Vault 类工具还能签发带租期的动态数据库用户。",
+            "为每个环境和服务分配独立凭据，只授予所需的权限，并把轮换自动化，让它成为日常操作，而不是有风险的手工操作。",
+            "在 pre-commit 钩子和推送时进行机密扫描以防再次发生，并确保机密不会出现在日志、错误报告和构建输出中。"
+          ],
+          "pitfalls": [
+            "在新提交中删除文件，就以为机密安全了。",
+            "把环境变量当作安全存储，却没考虑崩溃转储、子进程和调试接口可能把它们暴露出来。",
+            "在仓库中加密机密，却把解密密钥一起提交。"
+          ],
+          "followUps": [
+            "如何在不停机的情况下轮换数据库密码？",
+            "什么是信封加密？密钥管理服务为什么使用它？"
+          ]
+        },
+        "ja": {
+          "title": "リポジトリでパスワードが見つかった後のシークレット管理の作り直し",
+          "prompt": "セキュリティレビューで、リポジトリ内の設定ファイルにあるデータベースのパスワード、CI 変数に保存された長期間有効なクラウドのアクセスキー、全環境で共有されている一つの API キーが見つかりました。シークレット管理をどう設計し直すか、すでに漏れている認証情報に対して最初に何をするかを説明してください。",
+          "hints": [
+            "設計を変える前に、まず漏えいに対処しましょう。リポジトリからファイルを削除しても何が残るでしょうか。",
+            "これらの認証情報のうち、誰も保存しなくてよい短命のものに置き換えられるのはどれでしょうか。",
+            "シークレットが再びコミットされたとき、どうやって気づくかを考えましょう。"
+          ],
+          "goodAnswerOutline": [
+            "漏れたシークレットは侵害済みとして扱います。まずローテーションまたは失効を行い、アクセスログで悪用がないか確認し、その後で履歴を整理します。git の履歴を書き換えるだけでは不十分です。クローン、フォーク、CI のキャッシュにコピーが残るからです。",
+            "シークレットは専用のシークレットマネージャーに保管し、サービスと環境ごとのアクセス制御、監査ログ、保存時の暗号化を備えます。イメージやコードに埋め込まず、実行時に注入します。",
+            "可能なところでは長期キーを短命の認証情報に置き換えます。ワークロードアイデンティティ連携を使えば、CI ジョブやサービスが OIDC トークンを一時的なクラウド認証情報と交換でき、Vault のような仕組みは期限付きの動的なデータベースユーザーを発行できます。",
+            "環境とサービスごとに、必要な権限だけを持つ専用の認証情報を用意し、ローテーションを自動化して、危険な手作業ではなく日常の作業にします。",
+            "pre-commit フックとプッシュ時のシークレットスキャンで再発を防ぎ、ログ、エラーレポート、ビルド出力にシークレットが出ないようにします。"
+          ],
+          "pitfalls": [
+            "新しいコミットでファイルを削除し、シークレットはもう安全だと考える。",
+            "クラッシュダンプ、子プロセス、デバッグ用エンドポイントから漏れる可能性を考えずに、環境変数を安全な保管場所とみなす。",
+            "リポジトリ内でシークレットを暗号化しながら、復号鍵をそのすぐ隣にコミットしてしまう。"
+          ],
+          "followUps": [
+            "ダウンタイムなしでデータベースのパスワードをローテーションするにはどうしますか。",
+            "エンベロープ暗号化とは何で、なぜ鍵管理サービスで使われるのですか。"
+          ]
+        }
+      }
+    }
+  ]
+}

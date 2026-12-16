@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "batch": "topic-networking-2",
+  "questions": [
+    {
+      "slug": "net-tls13-handshake-and-resumption",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "security-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Walk through a TLS 1.3 handshake and explain when 0-RTT is safe",
+          "prompt": "Your API terminates HTTPS at its own edge servers using TLS 1.3. A teammate wants to enable 0-RTT to cut latency for returning mobile clients. Walk through a full TLS 1.3 handshake: what each side sends, how keys are agreed, and how the client knows it is talking to the right server. Then explain session resumption and whether turning on 0-RTT is a good idea for this API.",
+          "hints": [
+            "In TLS 1.3 the client guesses the key exchange group and sends its key share in the first message. What does that save?",
+            "Certificates prove identity, but something must also bind the certificate to this particular handshake. What signs what?",
+            "Early data is sent before the server has replied. What stops an attacker from sending the same bytes again?"
+          ],
+          "goodAnswerOutline": [
+            "ClientHello carries supported versions and cipher suites, a random value, SNI naming the host, ALPN (for example h2), and an ephemeral key share such as X25519. The ServerHello picks parameters and returns its own key share, so both sides derive the handshake secret with ECDHE after one round trip.",
+            "Everything after ServerHello is encrypted: EncryptedExtensions, the Certificate, CertificateVerify (a signature over the handshake transcript with the certificate's private key) and Finished (a MAC over the transcript). The client checks the chain to a trusted root, the host name, validity dates and revocation where possible, then sends its own Finished and can send application data.",
+            "Ephemeral key exchange gives forward secrecy: stealing the server's long-term key later does not decrypt recorded traffic. TLS 1.3 removed RSA key transport, static Diffie-Hellman, renegotiation and weak ciphers.",
+            "Resumption: the server sends a NewSessionTicket after the handshake. On reconnect the client offers it as a pre-shared key, usually combined with a fresh ECDHE exchange, which skips certificate work but still costs one round trip.",
+            "0-RTT lets the client send early data with the PSK in its first flight. That data has no forward secrecy for the PSK alone and can be replayed by an attacker. Allow it only for idempotent requests such as GET, reject or delay anything that changes state, use single-use tickets or anti-replay caches, and let the application see that a request arrived as early data."
+          ],
+          "pitfalls": [
+            "Saying the certificate encrypts the session keys; in TLS 1.3 keys come from an ephemeral Diffie-Hellman exchange.",
+            "Enabling 0-RTT for every endpoint, including payments or other state-changing POST requests.",
+            "Describing TLS 1.3 as two round trips like TLS 1.2."
+          ],
+          "followUps": [
+            "SNI is sent in clear text. What does Encrypted Client Hello change, and what does it still not hide?"
+          ]
+        },
+        "es": {
+          "title": "Recorre un handshake de TLS 1.3 y explica cuándo es seguro 0-RTT",
+          "prompt": "Tu API termina HTTPS en sus propios servidores de borde con TLS 1.3. Un compañero quiere activar 0-RTT para reducir la latencia de los clientes móviles que vuelven. Recorre un handshake completo de TLS 1.3: qué envía cada lado, cómo se acuerdan las claves y cómo sabe el cliente que habla con el servidor correcto. Después explica la reanudación de sesión y si activar 0-RTT es buena idea para esta API.",
+          "hints": [
+            "En TLS 1.3 el cliente adivina el grupo de intercambio de claves y envía su key share en el primer mensaje. ¿Qué se ahorra con eso?",
+            "Los certificados prueban la identidad, pero algo tiene que ligar el certificado a este handshake concreto. ¿Qué firma qué?",
+            "Los datos tempranos se envían antes de que el servidor responda. ¿Qué impide que un atacante reenvíe los mismos bytes?"
+          ],
+          "goodAnswerOutline": [
+            "ClientHello lleva las versiones y suites de cifrado admitidas, un valor aleatorio, SNI con el nombre del host, ALPN (por ejemplo h2) y un key share efímero como X25519. ServerHello elige los parámetros y devuelve su propio key share, de modo que ambos derivan el secreto del handshake con ECDHE tras un solo viaje.",
+            "Todo lo posterior a ServerHello va cifrado: EncryptedExtensions, el Certificate, CertificateVerify (una firma sobre la transcripción del handshake con la clave privada del certificado) y Finished (un MAC sobre la transcripción). El cliente comprueba la cadena hasta una raíz de confianza, el nombre del host, las fechas y, cuando puede, la revocación; luego envía su Finished y ya puede mandar datos.",
+            "El intercambio efímero da secreto hacia adelante: robar más tarde la clave a largo plazo del servidor no descifra el tráfico grabado. TLS 1.3 eliminó el transporte de claves RSA, el Diffie-Hellman estático, la renegociación y los cifrados débiles.",
+            "Reanudación: tras el handshake el servidor envía un NewSessionTicket. Al reconectar, el cliente lo ofrece como clave precompartida, normalmente junto a un nuevo intercambio ECDHE, lo que se salta el trabajo del certificado pero sigue costando un viaje.",
+            "0-RTT permite al cliente enviar datos tempranos con la PSK en su primer envío. Esos datos no tienen secreto hacia adelante respecto a la PSK y un atacante puede repetirlos. Permítelo solo para peticiones idempotentes como GET, rechaza o retrasa lo que cambie estado, usa tickets de un solo uso o cachés antirrepetición y deja que la aplicación sepa que la petición llegó como datos tempranos."
+          ],
+          "pitfalls": [
+            "Decir que el certificado cifra las claves de sesión; en TLS 1.3 las claves salen de un intercambio Diffie-Hellman efímero.",
+            "Activar 0-RTT en todos los endpoints, incluidos pagos u otras peticiones POST que cambian estado.",
+            "Describir TLS 1.3 con dos viajes, como TLS 1.2."
+          ],
+          "followUps": [
+            "SNI viaja en claro. ¿Qué cambia Encrypted Client Hello y qué sigue sin ocultar?"
+          ]
+        },
+        "fr": {
+          "title": "Dérouler une poignée de main TLS 1.3 et expliquer quand le 0-RTT est sûr",
+          "prompt": "Votre API termine HTTPS sur ses propres serveurs de bordure avec TLS 1.3. Un collègue veut activer le 0-RTT pour réduire la latence des clients mobiles qui reviennent. Déroulez une poignée de main TLS 1.3 complète : ce que chaque côté envoie, comment les clés sont convenues et comment le client sait qu’il parle au bon serveur. Expliquez ensuite la reprise de session et dites si activer le 0-RTT est une bonne idée pour cette API.",
+          "hints": [
+            "En TLS 1.3, le client devine le groupe d’échange de clés et envoie son key share dès le premier message. Qu’est-ce que cela économise ?",
+            "Les certificats prouvent l’identité, mais il faut aussi lier le certificat à cette poignée de main précise. Qui signe quoi ?",
+            "Les données anticipées partent avant toute réponse du serveur. Qu’est-ce qui empêche un attaquant de renvoyer les mêmes octets ?"
+          ],
+          "goodAnswerOutline": [
+            "Le ClientHello contient les versions et suites de chiffrement acceptées, un aléa, le SNI avec le nom d’hôte, l’ALPN (par exemple h2) et un key share éphémère comme X25519. Le ServerHello choisit les paramètres et renvoie son propre key share : les deux côtés dérivent le secret de la poignée de main par ECDHE après un seul aller-retour.",
+            "Tout ce qui suit le ServerHello est chiffré : EncryptedExtensions, le Certificate, CertificateVerify (une signature de la transcription avec la clé privée du certificat) et Finished (un MAC sur la transcription). Le client vérifie la chaîne jusqu’à une racine de confiance, le nom d’hôte, les dates et si possible la révocation, puis envoie son propre Finished et peut transmettre des données.",
+            "L’échange éphémère apporte la confidentialité persistante : voler plus tard la clé à long terme du serveur ne déchiffre pas le trafic enregistré. TLS 1.3 a supprimé le transport de clé RSA, le Diffie-Hellman statique, la renégociation et les chiffrements faibles.",
+            "Reprise : après la poignée de main, le serveur envoie un NewSessionTicket. À la reconnexion, le client le présente comme clé pré-partagée, en général avec un nouvel échange ECDHE, ce qui évite le travail sur le certificat mais coûte toujours un aller-retour.",
+            "Le 0-RTT envoie des données anticipées avec la PSK dès le premier envoi. Ces données n’ont pas de confidentialité persistante vis-à-vis de la PSK et un attaquant peut les rejouer. Réservez-le aux requêtes idempotentes comme GET, refusez ce qui modifie l’état, utilisez des tickets à usage unique ou un cache anti-rejeu, et signalez à l’application les requêtes arrivées en données anticipées."
+          ],
+          "pitfalls": [
+            "Dire que le certificat chiffre les clés de session ; en TLS 1.3, elles viennent d’un échange Diffie-Hellman éphémère.",
+            "Activer le 0-RTT sur tous les endpoints, y compris les paiements ou d’autres requêtes POST qui modifient l’état.",
+            "Présenter TLS 1.3 comme deux allers-retours, à la manière de TLS 1.2."
+          ],
+          "followUps": [
+            "Le SNI circule en clair. Que change Encrypted Client Hello, et que laisse-t-il encore visible ?"
+          ]
+        },
+        "de": {
+          "title": "Einen TLS-1.3-Handshake durchgehen und erklären, wann 0-RTT sicher ist",
+          "prompt": "Ihre API terminiert HTTPS auf eigenen Edge-Servern mit TLS 1.3. Ein Kollege möchte 0-RTT aktivieren, um die Latenz für wiederkehrende mobile Clients zu senken. Gehen Sie einen vollständigen TLS-1.3-Handshake durch: was jede Seite sendet, wie die Schlüssel vereinbart werden und woran der Client erkennt, dass er mit dem richtigen Server spricht. Erklären Sie dann die Sitzungswiederaufnahme und ob 0-RTT für diese API eine gute Idee ist.",
+          "hints": [
+            "In TLS 1.3 rät der Client die Schlüsselaustauschgruppe und schickt seinen Key Share schon in der ersten Nachricht. Was spart das?",
+            "Zertifikate belegen die Identität, aber etwas muss das Zertifikat an genau diesen Handshake binden. Wer signiert was?",
+            "Early Data wird gesendet, bevor der Server geantwortet hat. Was hindert einen Angreifer daran, dieselben Bytes erneut zu senden?"
+          ],
+          "goodAnswerOutline": [
+            "ClientHello enthält unterstützte Versionen und Cipher Suites, einen Zufallswert, SNI mit dem Hostnamen, ALPN (etwa h2) und einen ephemeren Key Share wie X25519. ServerHello wählt die Parameter und liefert seinen eigenen Key Share, sodass beide Seiten nach einem Roundtrip per ECDHE das Handshake-Secret ableiten.",
+            "Alles nach ServerHello ist verschlüsselt: EncryptedExtensions, Certificate, CertificateVerify (eine Signatur über das Handshake-Transkript mit dem privaten Schlüssel des Zertifikats) und Finished (ein MAC über das Transkript). Der Client prüft Kette bis zur vertrauenswürdigen Root, Hostnamen, Gültigkeit und wenn möglich Widerruf, sendet dann sein Finished und kann Daten schicken.",
+            "Der ephemere Schlüsselaustausch bietet Forward Secrecy: Wer später den langfristigen Serverschlüssel stiehlt, kann mitgeschnittenen Verkehr nicht entschlüsseln. TLS 1.3 hat RSA-Schlüsseltransport, statisches Diffie-Hellman, Renegotiation und schwache Chiffren entfernt.",
+            "Wiederaufnahme: Nach dem Handshake sendet der Server ein NewSessionTicket. Beim erneuten Verbinden bietet der Client es als Pre-Shared Key an, meist kombiniert mit einem frischen ECDHE-Austausch. Das spart die Zertifikatsarbeit, kostet aber weiterhin einen Roundtrip.",
+            "Mit 0-RTT schickt der Client Early Data mit dem PSK schon im ersten Flug. Diese Daten haben gegenüber dem PSK keine Forward Secrecy und können von Angreifern wiederholt werden. Nur für idempotente Anfragen wie GET erlauben, zustandsändernde Anfragen ablehnen oder verzögern, Einmal-Tickets oder Anti-Replay-Caches nutzen und der Anwendung mitteilen, dass eine Anfrage als Early Data kam."
+          ],
+          "pitfalls": [
+            "Sagen, das Zertifikat verschlüssele die Sitzungsschlüssel. In TLS 1.3 stammen die Schlüssel aus einem ephemeren Diffie-Hellman-Austausch.",
+            "0-RTT für alle Endpunkte aktivieren, auch für Zahlungen oder andere zustandsändernde POST-Anfragen.",
+            "TLS 1.3 wie TLS 1.2 mit zwei Roundtrips beschreiben."
+          ],
+          "followUps": [
+            "SNI wird im Klartext gesendet. Was ändert Encrypted Client Hello, und was verbirgt es weiterhin nicht?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح مصافحة TLS 1.3 خطوة بخطوة ومتى يكون 0-RTT آمنًا",
+          "prompt": "تنهي واجهة API الخاصة بك اتصالات HTTPS على خوادم الحافة التابعة لها باستخدام TLS 1.3. يريد زميل تفعيل 0-RTT لتقليل زمن الاستجابة لعملاء الجوال العائدين. اشرح مصافحة TLS 1.3 كاملة: ماذا يرسل كل طرف، وكيف يُتفق على المفاتيح، وكيف يعرف العميل أنه يتحدث مع الخادم الصحيح. ثم اشرح استئناف الجلسة، وهل تفعيل 0-RTT فكرة جيدة لهذه الواجهة.",
+          "hints": [
+            "في TLS 1.3 يخمّن العميل مجموعة تبادل المفاتيح ويرسل key share في الرسالة الأولى. ماذا يوفر ذلك؟",
+            "الشهادات تثبت الهوية، لكن يجب أن يربط شيء ما الشهادة بهذه المصافحة تحديدًا. من يوقّع ماذا؟",
+            "البيانات المبكرة تُرسل قبل أن يرد الخادم. ما الذي يمنع مهاجمًا من إرسال البايتات نفسها مرة أخرى؟"
+          ],
+          "goodAnswerOutline": [
+            "تحمل ClientHello الإصدارات ومجموعات التشفير المدعومة وقيمة عشوائية وSNI باسم المضيف وALPN (مثل h2) وkey share مؤقتًا مثل X25519. تختار ServerHello المعاملات وتعيد key share الخاص بها، فيشتق الطرفان سر المصافحة عبر ECDHE بعد رحلة واحدة.",
+            "كل ما بعد ServerHello مشفّر: EncryptedExtensions والشهادة Certificate وCertificateVerify (توقيع على سجل المصافحة بالمفتاح الخاص للشهادة) وFinished (رمز MAC على السجل). يتحقق العميل من سلسلة الشهادات حتى جذر موثوق، ومن اسم المضيف والصلاحية والإلغاء متى أمكن، ثم يرسل Finished الخاصة به ويمكنه إرسال بيانات التطبيق.",
+            "يمنح التبادل المؤقت سرية أمامية: سرقة المفتاح طويل الأمد للخادم لاحقًا لا تفك تشفير الحركة المسجلة. وقد أزال TLS 1.3 نقل المفاتيح عبر RSA وDiffie-Hellman الثابت وإعادة التفاوض والتشفيرات الضعيفة.",
+            "الاستئناف: يرسل الخادم NewSessionTicket بعد المصافحة. وعند إعادة الاتصال يقدّمها العميل مفتاحًا مشتركًا مسبقًا، غالبًا مع تبادل ECDHE جديد، فيتجاوز عمل الشهادة لكنه يكلف رحلة واحدة.",
+            "يسمح 0-RTT للعميل بإرسال بيانات مبكرة مع PSK في أول إرسال. هذه البيانات بلا سرية أمامية بالنسبة إلى PSK، ويمكن لمهاجم إعادة تشغيلها. اسمح به فقط للطلبات متساوية الأثر مثل GET، وارفض أو أجّل ما يغيّر الحالة، واستخدم تذاكر لمرة واحدة أو ذاكرة لمنع الإعادة، وأبلغ التطبيق بأن الطلب وصل بيانات مبكرة."
+          ],
+          "pitfalls": [
+            "القول إن الشهادة تشفّر مفاتيح الجلسة، بينما تأتي المفاتيح في TLS 1.3 من تبادل Diffie-Hellman مؤقت.",
+            "تفعيل 0-RTT لكل النقاط الطرفية، بما فيها المدفوعات وطلبات POST الأخرى التي تغيّر الحالة.",
+            "وصف TLS 1.3 برحلتين كما في TLS 1.2."
+          ],
+          "followUps": [
+            "يُرسل SNI نصًا واضحًا. ماذا يغيّر Encrypted Client Hello، وما الذي لا يزال لا يخفيه؟"
+          ]
+        },
+        "ru": {
+          "title": "Разберите рукопожатие TLS 1.3 и объясните, когда 0-RTT безопасен",
+          "prompt": "Ваш API завершает HTTPS на собственных пограничных серверах с TLS 1.3. Коллега хочет включить 0-RTT, чтобы снизить задержку для вернувшихся мобильных клиентов. Разберите полное рукопожатие TLS 1.3: что отправляет каждая сторона, как согласуются ключи и как клиент понимает, что говорит с нужным сервером. Затем объясните возобновление сессии и стоит ли включать 0-RTT для этого API.",
+          "hints": [
+            "В TLS 1.3 клиент угадывает группу обмена ключами и отправляет свой key share уже в первом сообщении. Что это экономит?",
+            "Сертификат доказывает подлинность, но что-то должно привязать его к конкретному рукопожатию. Кто что подписывает?",
+            "Ранние данные отправляются до ответа сервера. Что мешает атакующему отправить те же байты ещё раз?"
+          ],
+          "goodAnswerOutline": [
+            "ClientHello содержит поддерживаемые версии и наборы шифров, случайное значение, SNI с именем хоста, ALPN (например, h2) и эфемерный key share вроде X25519. ServerHello выбирает параметры и возвращает свой key share, и после одного круга обе стороны выводят секрет рукопожатия через ECDHE.",
+            "Всё после ServerHello зашифровано: EncryptedExtensions, Certificate, CertificateVerify (подпись транскрипта рукопожатия закрытым ключом сертификата) и Finished (MAC по транскрипту). Клиент проверяет цепочку до доверенного корня, имя хоста, сроки действия и по возможности отзыв, затем отправляет свой Finished и может слать данные приложения.",
+            "Эфемерный обмен даёт прямую секретность: кража долгосрочного ключа сервера позже не позволит расшифровать записанный трафик. TLS 1.3 убрал передачу ключа через RSA, статический Диффи-Хеллман, повторное согласование и слабые шифры.",
+            "Возобновление: после рукопожатия сервер отправляет NewSessionTicket. При переподключении клиент предъявляет его как заранее согласованный ключ, обычно вместе со свежим обменом ECDHE. Работа с сертификатом пропускается, но один круг остаётся.",
+            "0-RTT позволяет клиенту отправить ранние данные с PSK уже в первом пакете. У этих данных нет прямой секретности относительно PSK, и атакующий может их воспроизвести. Разрешайте его только для идемпотентных запросов вроде GET, отклоняйте или откладывайте всё, что меняет состояние, используйте одноразовые тикеты или кэш против повторов и сообщайте приложению, что запрос пришёл как ранние данные."
+          ],
+          "pitfalls": [
+            "Говорить, что сертификат шифрует сеансовые ключи; в TLS 1.3 ключи получаются из эфемерного обмена Диффи-Хеллмана.",
+            "Включить 0-RTT для всех эндпоинтов, включая платежи и другие POST-запросы, меняющие состояние.",
+            "Описывать TLS 1.3 как два круга, как в TLS 1.2."
+          ],
+          "followUps": [
+            "SNI передаётся открытым текстом. Что меняет Encrypted Client Hello и что он всё равно не скрывает?"
+          ]
+        },
+        "zh": {
+          "title": "讲解 TLS 1.3 握手过程，并说明何时可以安全使用 0-RTT",
+          "prompt": "你的 API 在自己的边缘服务器上用 TLS 1.3 终止 HTTPS。一位同事想开启 0-RTT，以降低回访移动客户端的延迟。请完整讲解一次 TLS 1.3 握手：双方各发送什么、如何协商密钥、客户端如何确认对方是正确的服务器。然后解释会话恢复，并判断这个 API 是否适合开启 0-RTT。",
+          "hints": [
+            "TLS 1.3 中客户端会预先猜测密钥交换组，并在第一条消息里就发送 key share。这样省下了什么？",
+            "证书证明身份，但还需要把证书和这一次握手绑定起来。谁签名了什么？",
+            "早期数据在服务器回复之前就发出了。什么能阻止攻击者把相同的字节再发一遍？"
+          ],
+          "goodAnswerOutline": [
+            "ClientHello 包含支持的版本和密码套件、随机数、标明主机名的 SNI、ALPN（例如 h2）以及临时 key share，如 X25519。ServerHello 选定参数并返回自己的 key share，双方在一个往返后通过 ECDHE 推导出握手密钥。",
+            "ServerHello 之后的内容全部加密：EncryptedExtensions、Certificate、CertificateVerify（用证书私钥对握手记录签名）和 Finished（对握手记录计算的 MAC）。客户端校验证书链能否追溯到受信任的根证书，检查主机名、有效期，并在可能时检查吊销状态，然后发送自己的 Finished，即可发送应用数据。",
+            "临时密钥交换提供前向保密：即使日后服务器的长期私钥被盗，也无法解密此前录下的流量。TLS 1.3 移除了 RSA 密钥传输、静态 Diffie-Hellman、重新协商和弱加密算法。",
+            "会话恢复：握手后服务器发送 NewSessionTicket。重连时客户端把它作为预共享密钥提交，通常同时进行一次新的 ECDHE 交换。这样省去了证书相关的工作，但仍需要一个往返。",
+            "0-RTT 允许客户端在第一批数据中就用 PSK 发送早期数据。这些数据仅依赖 PSK，没有前向保密，而且可能被攻击者重放。只对 GET 这类幂等请求开放，拒绝或推迟会改变状态的请求，使用一次性票据或防重放缓存，并让应用知道请求是以早期数据形式到达的。"
+          ],
+          "pitfalls": [
+            "说证书用来加密会话密钥；在 TLS 1.3 中，密钥来自临时 Diffie-Hellman 交换。",
+            "对所有接口都开启 0-RTT，包括支付等会改变状态的 POST 请求。",
+            "把 TLS 1.3 说成像 TLS 1.2 一样需要两个往返。"
+          ],
+          "followUps": [
+            "SNI 是明文发送的。Encrypted Client Hello 改变了什么？它仍然无法隐藏什么？"
+          ]
+        },
+        "ja": {
+          "title": "TLS 1.3 のハンドシェイクを順に説明し、0-RTT が安全な場面を述べる",
+          "prompt": "あなたの API は自社のエッジサーバーで TLS 1.3 を使って HTTPS を終端しています。同僚が、再訪するモバイルクライアントの遅延を減らすために 0-RTT を有効にしたいと言っています。TLS 1.3 の完全なハンドシェイクについて、各側が何を送るか、鍵をどう合意するか、クライアントが正しいサーバーと通信していることをどう確認するかを説明してください。そのうえでセッション再開を説明し、この API で 0-RTT を有効にすべきか判断してください。",
+          "hints": [
+            "TLS 1.3 では、クライアントが鍵交換のグループを予測し、最初のメッセージで key share を送ります。これで何が省けますか。",
+            "証明書は身元を証明しますが、それをこのハンドシェイクに結び付ける仕組みも必要です。何が何に署名しますか。",
+            "早期データはサーバーの応答前に送られます。攻撃者が同じバイト列をもう一度送るのを何が防ぎますか。"
+          ],
+          "goodAnswerOutline": [
+            "ClientHello には対応バージョンと暗号スイート、乱数、ホスト名を示す SNI、ALPN（例：h2）、X25519 などの一時的な key share が入ります。ServerHello がパラメーターを選んで自分の key share を返し、1 往復の後に双方が ECDHE でハンドシェイク用の秘密を導出します。",
+            "ServerHello 以降はすべて暗号化されます。EncryptedExtensions、Certificate、CertificateVerify（証明書の秘密鍵によるハンドシェイク記録への署名）、Finished（記録に対する MAC）です。クライアントは信頼できるルートまでの証明書チェーン、ホスト名、有効期限、可能なら失効状態を確認し、自分の Finished を送ってアプリケーションデータを送れるようになります。",
+            "一時的な鍵交換により前方秘匿性が得られます。後からサーバーの長期鍵が盗まれても、記録された通信は復号できません。TLS 1.3 では RSA 鍵輸送、静的 Diffie-Hellman、再ネゴシエーション、弱い暗号が廃止されました。",
+            "再開：ハンドシェイク後、サーバーは NewSessionTicket を送ります。再接続時、クライアントはそれを事前共有鍵として提示し、通常は新しい ECDHE 交換も組み合わせます。証明書の処理は省けますが、1 往復は必要です。",
+            "0-RTT では、クライアントが最初の送信で PSK とともに早期データを送れます。このデータは PSK に対して前方秘匿性がなく、攻撃者にリプレイされる可能性があります。GET のような冪等なリクエストに限って許可し、状態を変えるものは拒否または遅延させ、使い捨てのチケットやリプレイ防止キャッシュを使い、早期データとして届いたことをアプリケーションに伝えます。"
+          ],
+          "pitfalls": [
+            "証明書がセッション鍵を暗号化すると言ってしまう。TLS 1.3 の鍵は一時的な Diffie-Hellman 交換から生まれます。",
+            "決済など状態を変える POST リクエストも含め、すべてのエンドポイントで 0-RTT を有効にする。",
+            "TLS 1.3 を TLS 1.2 と同じく 2 往復だと説明する。"
+          ],
+          "followUps": [
+            "SNI は平文で送られます。Encrypted Client Hello で何が変わり、何はまだ隠せませんか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "net-dns-ttl-cutover-stale-clients",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "devops-engineer",
+        "site-reliability-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Explain why clients still hit the old server hours after a DNS change",
+          "prompt": "Your team moved api.example.com to a new load balancer by changing its A record. The record had a TTL of 86,400 seconds. Six hours later, about a fifth of traffic still reaches the old servers, and a few internal Java services have not switched at all. Explain how DNS resolution and caching work end to end, why this happened, and how you would plan the next migration so the cutover is quick and reversible.",
+          "hints": [
+            "List every place an answer can be cached between the authoritative server and the application.",
+            "A TTL is honored from the moment each cache stored the answer, not from the moment you changed the record.",
+            "Some runtimes and connection pools keep using an address long after its TTL. Where might that happen in a JVM service?"
+          ],
+          "goodAnswerOutline": [
+            "Resolution: the application asks the OS stub resolver, which asks a recursive resolver (ISP, corporate or public). On a miss that resolver queries a root server, then the TLD servers, then the zone's authoritative servers, and caches the answer for its TTL. Browsers, OS resolvers, local daemons and recursive resolvers all keep their own caches.",
+            "Each cache that fetched the old record shortly before the change may keep it for up to 24 hours, so traffic drains gradually over a full TTL. Some resolvers also enforce minimum TTLs or serve stale answers when the authority is unreachable.",
+            "Applications add their own layer. The JVM caches lookups according to networkaddress.cache.ttl, and with a security manager installed successful lookups used to be cached forever. More often, long-lived keep-alive or pooled connections never re-resolve at all until they are closed.",
+            "Plan: lower the TTL to something like 60 seconds at least one old TTL before the move, keep the old servers running and ideally forwarding until traffic drains, then switch the record, watch both sides, and raise the TTL again once stable. Negative answers are also cached, up to the SOA minimum, so do not let the name vanish during the change.",
+            "For quicker or safer cutovers, avoid DNS for the switch entirely: keep a stable address in front (an anycast IP or a load balancer that stays the same) and move backends behind it, or shift traffic gradually with weighted records. Set connection lifetimes so clients reconnect and re-resolve."
+          ],
+          "pitfalls": [
+            "Assuming a lowered TTL takes effect immediately; caches holding the old record keep the old 24-hour TTL.",
+            "Shutting down the old servers as soon as the record changes.",
+            "Ignoring connection pools and application-level DNS caches when debugging."
+          ],
+          "followUps": [
+            "How would you measure how much traffic still reaches the old servers, and decide when it is safe to turn them off?"
+          ]
+        },
+        "es": {
+          "title": "Explica por qué los clientes siguen llegando al servidor viejo horas después de un cambio de DNS",
+          "prompt": "Tu equipo movió api.example.com a un nuevo balanceador cambiando su registro A. El registro tenía un TTL de 86.400 segundos. Seis horas después, cerca de una quinta parte del tráfico sigue llegando a los servidores antiguos y algunos servicios Java internos no han cambiado en absoluto. Explica de principio a fin cómo funcionan la resolución y la caché de DNS, por qué pasó esto y cómo planificarías la próxima migración para que el cambio sea rápido y reversible.",
+          "hints": [
+            "Enumera todos los lugares donde una respuesta puede quedar en caché entre el servidor autoritativo y la aplicación.",
+            "El TTL cuenta desde que cada caché guardó la respuesta, no desde que cambiaste el registro.",
+            "Algunos runtimes y pools de conexiones siguen usando una dirección mucho después de su TTL. ¿Dónde podría pasar eso en un servicio JVM?"
+          ],
+          "goodAnswerOutline": [
+            "Resolución: la aplicación pregunta al resolvedor stub del sistema operativo, que pregunta a un resolvedor recursivo (del ISP, corporativo o público). Si no lo tiene, este consulta un servidor raíz, luego los del TLD y luego los autoritativos de la zona, y guarda la respuesta durante su TTL. Navegadores, resolvedores del sistema, daemons locales y resolvedores recursivos tienen cada uno su caché.",
+            "Cada caché que obtuvo el registro antiguo poco antes del cambio puede conservarlo hasta 24 horas, así que el tráfico se drena poco a poco durante un TTL completo. Algunos resolvedores además imponen TTL mínimos o sirven respuestas caducadas si la autoridad no responde.",
+            "Las aplicaciones añaden su propia capa. La JVM cachea las búsquedas según networkaddress.cache.ttl, y con un security manager instalado las búsquedas correctas se guardaban para siempre. Más a menudo, las conexiones keep-alive o de pool de larga vida no vuelven a resolver nunca hasta que se cierran.",
+            "Plan: bajar el TTL a unos 60 segundos al menos un TTL antiguo antes del cambio, mantener los servidores viejos activos, y si se puede reenviando, hasta que se drene el tráfico, cambiar el registro, vigilar ambos lados y subir de nuevo el TTL al estabilizarse. Las respuestas negativas también se cachean, hasta el mínimo del SOA, así que no dejes que el nombre desaparezca durante el cambio.",
+            "Para cambios más rápidos o seguros, evita que el cambio dependa del DNS: mantén delante una dirección estable (una IP anycast o un balanceador que no cambia) y mueve los backends detrás, o desplaza el tráfico poco a poco con registros ponderados. Limita la vida de las conexiones para que los clientes reconecten y vuelvan a resolver."
+          ],
+          "pitfalls": [
+            "Suponer que bajar el TTL tiene efecto inmediato; las cachés con el registro antiguo mantienen el TTL antiguo de 24 horas.",
+            "Apagar los servidores viejos en cuanto cambia el registro.",
+            "Olvidar los pools de conexiones y las cachés DNS de la aplicación al depurar."
+          ],
+          "followUps": [
+            "¿Cómo medirías cuánto tráfico sigue llegando a los servidores viejos y cómo decidirías cuándo apagarlos?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer pourquoi des clients atteignent encore l’ancien serveur des heures après un changement DNS",
+          "prompt": "Votre équipe a déplacé api.example.com vers un nouveau répartiteur en modifiant son enregistrement A. L’enregistrement avait un TTL de 86 400 secondes. Six heures plus tard, environ un cinquième du trafic atteint encore les anciens serveurs, et quelques services Java internes n’ont pas basculé du tout. Expliquez de bout en bout la résolution et la mise en cache DNS, pourquoi c’est arrivé, et comment vous prépareriez la prochaine migration pour qu’elle soit rapide et réversible.",
+          "hints": [
+            "Listez tous les endroits où une réponse peut être mise en cache entre le serveur faisant autorité et l’application.",
+            "Le TTL court à partir du moment où chaque cache a stocké la réponse, pas du moment où vous avez modifié l’enregistrement.",
+            "Certains environnements d’exécution et pools de connexions gardent une adresse bien après son TTL. Où cela peut-il arriver dans un service JVM ?"
+          ],
+          "goodAnswerOutline": [
+            "Résolution : l’application interroge le résolveur stub du système, qui interroge un résolveur récursif (FAI, entreprise ou public). En cas d’absence, celui-ci interroge un serveur racine, puis ceux du TLD, puis les serveurs faisant autorité pour la zone, et garde la réponse pendant son TTL. Navigateurs, résolveurs système, démons locaux et résolveurs récursifs ont chacun leur cache.",
+            "Chaque cache qui a obtenu l’ancien enregistrement juste avant le changement peut le garder jusqu’à 24 heures : le trafic se vide donc progressivement sur un TTL complet. Certains résolveurs imposent aussi un TTL minimum ou servent des réponses périmées quand l’autorité ne répond pas.",
+            "Les applications ajoutent leur propre couche. La JVM met les résolutions en cache selon networkaddress.cache.ttl, et avec un security manager installé, les résolutions réussies restaient autrefois en cache indéfiniment. Plus souvent, des connexions keep-alive ou en pool de longue durée ne résolvent plus jamais le nom avant d’être fermées.",
+            "Plan : baisser le TTL vers 60 secondes au moins un ancien TTL avant la bascule, garder les anciens serveurs actifs et si possible en relais jusqu’à ce que le trafic se vide, puis changer l’enregistrement, surveiller les deux côtés et remonter le TTL une fois stable. Les réponses négatives sont aussi mises en cache, jusqu’au minimum du SOA : le nom ne doit pas disparaître pendant le changement.",
+            "Pour des bascules plus rapides ou plus sûres, ne comptez pas sur le DNS pour basculer : gardez devant une adresse stable (une IP anycast ou un répartiteur qui ne change pas) et déplacez les backends derrière, ou déplacez le trafic progressivement avec des enregistrements pondérés. Limitez la durée de vie des connexions pour que les clients se reconnectent et refassent la résolution."
+          ],
+          "pitfalls": [
+            "Croire qu’un TTL abaissé prend effet tout de suite ; les caches qui détiennent l’ancien enregistrement gardent l’ancien TTL de 24 heures.",
+            "Éteindre les anciens serveurs dès que l’enregistrement change.",
+            "Oublier les pools de connexions et les caches DNS applicatifs pendant le diagnostic."
+          ],
+          "followUps": [
+            "Comment mesureriez-vous le trafic qui atteint encore les anciens serveurs, et comment décideriez-vous de les éteindre ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, warum Clients Stunden nach einer DNS-Änderung noch den alten Server erreichen",
+          "prompt": "Ihr Team hat api.example.com auf einen neuen Load Balancer umgezogen, indem es den A-Record geändert hat. Der Record hatte eine TTL von 86.400 Sekunden. Sechs Stunden später landet noch etwa ein Fünftel des Verkehrs auf den alten Servern, und einige interne Java-Dienste haben gar nicht gewechselt. Erklären Sie DNS-Auflösung und Caching von Anfang bis Ende, warum das passiert ist und wie Sie die nächste Migration planen, damit der Wechsel schnell und umkehrbar ist.",
+          "hints": [
+            "Zählen Sie alle Stellen auf, an denen eine Antwort zwischen autoritativem Server und Anwendung gecacht werden kann.",
+            "Eine TTL läuft ab dem Moment, in dem ein Cache die Antwort gespeichert hat, nicht ab dem Moment Ihrer Änderung.",
+            "Manche Laufzeitumgebungen und Connection Pools nutzen eine Adresse noch lange nach ihrer TTL. Wo kann das in einem JVM-Dienst passieren?"
+          ],
+          "goodAnswerOutline": [
+            "Auflösung: Die Anwendung fragt den Stub-Resolver des Betriebssystems, der einen rekursiven Resolver (Provider, Firma oder öffentlich) fragt. Bei einem Miss fragt dieser einen Root-Server, dann die TLD-Server, dann die autoritativen Server der Zone und cacht die Antwort für ihre TTL. Browser, OS-Resolver, lokale Daemons und rekursive Resolver haben jeweils eigene Caches.",
+            "Jeder Cache, der den alten Record kurz vor der Änderung geholt hat, kann ihn bis zu 24 Stunden behalten. Der Verkehr läuft also über eine volle TTL schrittweise ab. Manche Resolver erzwingen zudem Mindest-TTLs oder liefern veraltete Antworten, wenn die Autorität nicht erreichbar ist.",
+            "Anwendungen fügen eine eigene Ebene hinzu. Die JVM cacht Auflösungen gemäß networkaddress.cache.ttl, und mit installiertem Security Manager wurden erfolgreiche Auflösungen früher für immer gecacht. Häufiger lösen langlebige Keep-Alive- oder Pool-Verbindungen den Namen gar nicht neu auf, bis sie geschlossen werden.",
+            "Plan: Die TTL mindestens eine alte TTL vor dem Umzug auf etwa 60 Sekunden senken, die alten Server weiterlaufen lassen und möglichst weiterleiten, bis der Verkehr abgeflossen ist, dann den Record ändern, beide Seiten beobachten und die TTL danach wieder erhöhen. Negative Antworten werden ebenfalls gecacht, bis zum SOA-Minimum, daher darf der Name während der Änderung nicht verschwinden.",
+            "Für schnellere oder sicherere Wechsel den Umschalter nicht ins DNS legen: vorne eine stabile Adresse behalten (eine Anycast-IP oder einen gleichbleibenden Load Balancer) und die Backends dahinter verschieben, oder den Verkehr mit gewichteten Records schrittweise verlagern. Verbindungslebensdauern begrenzen, damit Clients neu verbinden und neu auflösen."
+          ],
+          "pitfalls": [
+            "Annehmen, eine gesenkte TTL wirke sofort. Caches mit dem alten Record behalten die alte TTL von 24 Stunden.",
+            "Die alten Server abschalten, sobald der Record geändert ist.",
+            "Beim Debuggen Connection Pools und DNS-Caches in der Anwendung übersehen."
+          ],
+          "followUps": [
+            "Wie messen Sie, wie viel Verkehr noch die alten Server erreicht, und wie entscheiden Sie, wann Sie sie abschalten?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح لماذا يصل العملاء إلى الخادم القديم بعد ساعات من تغيير DNS",
+          "prompt": "نقل فريقك api.example.com إلى موازن حمل جديد بتغيير سجل A الخاص به. كان TTL للسجل 86,400 ثانية. بعد ست ساعات ما زال نحو خُمس الحركة يصل إلى الخوادم القديمة، وبعض خدمات Java الداخلية لم تنتقل أبدًا. اشرح كيف يعمل تحليل DNS والتخزين المؤقت من البداية إلى النهاية، ولماذا حدث ذلك، وكيف تخطط للترحيل القادم ليكون التحويل سريعًا وقابلًا للتراجع.",
+          "hints": [
+            "اذكر كل مكان يمكن أن تُخزَّن فيه الإجابة مؤقتًا بين الخادم الموثوق والتطبيق.",
+            "يُحسب TTL من لحظة تخزين كل ذاكرة مؤقتة للإجابة، لا من لحظة تغييرك للسجل.",
+            "بعض بيئات التشغيل ومجموعات الاتصالات تستمر في استخدام العنوان بعد انتهاء TTL بكثير. أين قد يحدث ذلك في خدمة JVM؟"
+          ],
+          "goodAnswerOutline": [
+            "التحليل: يسأل التطبيق محلّل stub في نظام التشغيل، الذي يسأل محللًا تكراريًا (لدى مزود الخدمة أو الشركة أو عامًا). وعند غياب الإجابة يسأل هذا خادم جذر، ثم خوادم نطاق المستوى الأعلى، ثم الخوادم الموثوقة للمنطقة، ويخزن الإجابة طوال TTL. للمتصفحات ومحللات النظام والبرامج المحلية والمحللات التكرارية ذاكرة مؤقتة خاصة بكل منها.",
+            "كل ذاكرة مؤقتة جلبت السجل القديم قبيل التغيير قد تحتفظ به حتى 24 ساعة، فتتناقص الحركة تدريجيًا على مدى TTL كامل. وبعض المحللات تفرض حدًا أدنى لـ TTL أو تقدم إجابات منتهية الصلاحية حين يتعذر الوصول إلى الخادم الموثوق.",
+            "تضيف التطبيقات طبقتها الخاصة. تخزن JVM نتائج البحث حسب networkaddress.cache.ttl، ومع وجود security manager كانت النتائج الناجحة تُخزَّن إلى الأبد. والأكثر شيوعًا أن اتصالات keep-alive أو اتصالات المجمّع طويلة العمر لا تعيد التحليل أبدًا حتى تُغلق.",
+            "الخطة: خفّض TTL إلى نحو 60 ثانية قبل النقل بمدة TTL قديمة واحدة على الأقل، وأبقِ الخوادم القديمة تعمل وتعيد التوجيه إن أمكن حتى تنتهي الحركة، ثم غيّر السجل وراقب الجانبين، وارفع TTL مجددًا بعد الاستقرار. الإجابات السلبية تُخزَّن أيضًا حتى الحد الأدنى في SOA، فلا تدع الاسم يختفي أثناء التغيير.",
+            "لتحويل أسرع أو أكثر أمانًا، لا تجعل DNS أداة التحويل: أبقِ عنوانًا ثابتًا في الواجهة (عنوان IP بنظام anycast أو موازن حمل لا يتغير) وانقل الخوادم الخلفية وراءه، أو انقل الحركة تدريجيًا بسجلات موزونة. وحدّد عمر الاتصالات كي يعيد العملاء الاتصال والتحليل."
+          ],
+          "pitfalls": [
+            "افتراض أن خفض TTL يسري فورًا، بينما تحتفظ الذاكرات التي فيها السجل القديم بـ TTL القديم البالغ 24 ساعة.",
+            "إيقاف الخوادم القديمة بمجرد تغيير السجل.",
+            "إغفال مجموعات الاتصالات وذاكرات DNS داخل التطبيق أثناء التشخيص."
+          ],
+          "followUps": [
+            "كيف تقيس حجم الحركة التي ما زالت تصل إلى الخوادم القديمة، وكيف تقرر متى يصبح إيقافها آمنًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Объясните, почему клиенты попадают на старый сервер через часы после смены DNS",
+          "prompt": "Ваша команда перевела api.example.com на новый балансировщик, изменив A-запись. У записи был TTL 86 400 секунд. Через шесть часов около пятой части трафика всё ещё идёт на старые серверы, а несколько внутренних Java-сервисов не переключились вовсе. Объясните от начала до конца, как работают разрешение имён и кэширование DNS, почему так вышло и как вы спланируете следующую миграцию, чтобы переключение было быстрым и обратимым.",
+          "hints": [
+            "Перечислите все места, где ответ может закэшироваться между авторитетным сервером и приложением.",
+            "TTL отсчитывается с момента, когда каждый кэш сохранил ответ, а не с момента изменения записи.",
+            "Некоторые среды выполнения и пулы соединений используют адрес намного дольше его TTL. Где такое возможно в JVM-сервисе?"
+          ],
+          "goodAnswerOutline": [
+            "Разрешение: приложение обращается к stub-резолверу ОС, тот к рекурсивному резолверу (провайдера, компании или публичному). При промахе рекурсивный резолвер опрашивает корневой сервер, затем серверы TLD, затем авторитетные серверы зоны и кэширует ответ на время TTL. Свои кэши есть у браузеров, резолвера ОС, локальных демонов и рекурсивных резолверов.",
+            "Каждый кэш, получивший старую запись незадолго до изменения, может хранить её до 24 часов, поэтому трафик уходит постепенно в течение полного TTL. Некоторые резолверы к тому же навязывают минимальный TTL или отдают устаревшие ответы, если авторитетный сервер недоступен.",
+            "Приложения добавляют свой уровень. JVM кэширует результаты по networkaddress.cache.ttl, а при установленном security manager успешные ответы раньше кэшировались навсегда. Ещё чаще долгоживущие keep-alive-соединения или соединения из пула вообще не разрешают имя заново, пока их не закроют.",
+            "План: снизить TTL примерно до 60 секунд не позже чем за один старый TTL до переезда, оставить старые серверы работать и по возможности проксировать, пока трафик не уйдёт, затем сменить запись, следить за обеими сторонами и после стабилизации снова поднять TTL. Отрицательные ответы тоже кэшируются, до минимума из SOA, поэтому имя не должно пропадать во время изменения.",
+            "Для более быстрых и безопасных переключений не делайте DNS рубильником: держите впереди стабильный адрес (anycast-IP или неизменный балансировщик) и переносите бэкенды за ним, либо сдвигайте трафик постепенно взвешенными записями. Ограничьте время жизни соединений, чтобы клиенты переподключались и заново разрешали имя."
+          ],
+          "pitfalls": [
+            "Считать, что сниженный TTL действует сразу; кэши со старой записью держат её по старому TTL в 24 часа.",
+            "Выключить старые серверы сразу после смены записи.",
+            "Забыть при отладке о пулах соединений и DNS-кэшах внутри приложения."
+          ],
+          "followUps": [
+            "Как измерить, сколько трафика ещё идёт на старые серверы, и как решить, когда их можно выключать?"
+          ]
+        },
+        "zh": {
+          "title": "解释为何 DNS 变更数小时后客户端仍在访问旧服务器",
+          "prompt": "你的团队通过修改 A 记录，把 api.example.com 迁移到了新的负载均衡器。该记录的 TTL 是 86,400 秒。六小时后，仍有约五分之一的流量打到旧服务器，还有几个内部 Java 服务完全没有切换。请从头到尾讲解 DNS 解析和缓存如何工作、为什么会出现这种情况，以及你会如何规划下一次迁移，让切换既快又可回退。",
+          "hints": [
+            "列出从权威服务器到应用之间所有可能缓存应答的地方。",
+            "TTL 从每个缓存存下应答的那一刻开始计算，而不是从你修改记录的那一刻。",
+            "有些运行时和连接池会在 TTL 过期很久之后仍使用旧地址。在 JVM 服务里，这可能发生在哪里？"
+          ],
+          "goodAnswerOutline": [
+            "解析过程：应用询问操作系统的 stub 解析器，后者询问递归解析器（运营商、公司内部或公共的）。缓存未命中时，递归解析器依次查询根服务器、顶级域服务器和该区域的权威服务器，并在 TTL 内缓存应答。浏览器、操作系统解析器、本地守护进程和递归解析器都各有缓存。",
+            "在变更前不久取到旧记录的每个缓存，最长会保留 24 小时，因此流量要经过一个完整 TTL 才会逐渐迁走。有些解析器还会强制最小 TTL，或者在权威服务器不可达时返回过期应答。",
+            "应用本身还有一层缓存。JVM 按 networkaddress.cache.ttl 缓存解析结果，过去在启用 security manager 时，成功的解析结果会被永久缓存。更常见的是，长连接或连接池中的连接在关闭之前根本不会重新解析。",
+            "规划：至少提前一个旧 TTL 把 TTL 降到 60 秒左右；保持旧服务器运行，最好能转发请求，直到流量迁完；然后修改记录，同时监控新旧两侧，稳定后再把 TTL 调回去。否定应答也会被缓存，最长到 SOA 的最小值，所以变更期间不要让这个域名消失。",
+            "想要更快、更安全的切换，就别用 DNS 做切换开关：在前面保留一个稳定地址（anycast IP 或保持不变的负载均衡器），在它后面迁移后端；或者用加权记录逐步转移流量。限制连接的最长存活时间，让客户端重新连接并重新解析。"
+          ],
+          "pitfalls": [
+            "以为降低 TTL 会立即生效；已缓存旧记录的地方仍按原来 24 小时的 TTL 保留。",
+            "记录一改就关掉旧服务器。",
+            "排查时忽略连接池和应用内的 DNS 缓存。"
+          ],
+          "followUps": [
+            "你会如何衡量还有多少流量打到旧服务器，并判断何时可以安全关闭它们？"
+          ]
+        },
+        "ja": {
+          "title": "DNS を変更して何時間も経つのに、クライアントが旧サーバーにアクセスし続ける理由を説明する",
+          "prompt": "あなたのチームは A レコードを変更して、api.example.com を新しいロードバランサーへ移しました。レコードの TTL は 86,400 秒でした。6 時間後もトラフィックの約 5 分の 1 が旧サーバーに届いており、いくつかの社内 Java サービスはまったく切り替わっていません。DNS の名前解決とキャッシュの仕組みを端から端まで説明し、なぜこうなったのか、次の移行では素早く元に戻せる切り替えにするためにどう計画するかを述べてください。",
+          "hints": [
+            "権威サーバーからアプリケーションまでの間で、応答がキャッシュされうる場所をすべて挙げてください。",
+            "TTL はレコードを変更した時点ではなく、各キャッシュが応答を保存した時点から数えられます。",
+            "ランタイムやコネクションプールの中には、TTL を過ぎてもずっと同じアドレスを使うものがあります。JVM のサービスではどこで起きそうですか。"
+          ],
+          "goodAnswerOutline": [
+            "名前解決：アプリケーションは OS のスタブリゾルバーに問い合わせ、スタブリゾルバーはフルリゾルバー（ISP、社内、公開のもの）に問い合わせます。キャッシュになければ、フルリゾルバーはルートサーバー、TLD サーバー、そのゾーンの権威サーバーの順に問い合わせ、応答を TTL の間キャッシュします。ブラウザー、OS のリゾルバー、ローカルのデーモン、フルリゾルバーはそれぞれ独自のキャッシュを持ちます。",
+            "変更の直前に古いレコードを取得したキャッシュは、最大 24 時間それを保持できます。そのためトラフィックは TTL 1 回分をかけて少しずつしか移りません。最小 TTL を強制したり、権威サーバーに届かないときに期限切れの応答を返したりするリゾルバーもあります。",
+            "アプリケーションにも独自の層があります。JVM は networkaddress.cache.ttl に従って解決結果をキャッシュし、かつては security manager があると成功した結果を永久にキャッシュしていました。さらによくあるのは、長寿命の keep-alive 接続やプール内の接続が、閉じられるまで一度も名前を解決し直さないことです。",
+            "計画：移行の少なくとも旧 TTL 1 回分前に TTL を 60 秒程度まで下げ、トラフィックが移り切るまで旧サーバーを動かし続け、できれば転送もさせます。そのうえでレコードを切り替え、両側を監視し、安定したら TTL を元に戻します。否定応答も SOA の最小値までキャッシュされるので、変更中に名前が消えないようにします。",
+            "より速く安全に切り替えるには、DNS を切り替えスイッチにしないことです。前段に固定のアドレス（anycast の IP や変わらないロードバランサー）を置いてその背後でバックエンドを移すか、重み付きレコードで少しずつトラフィックを移します。接続の寿命を制限し、クライアントが再接続して名前を解決し直すようにします。"
+          ],
+          "pitfalls": [
+            "TTL を下げればすぐ反映されると思い込む。古いレコードを持つキャッシュは、古い 24 時間の TTL のまま保持します。",
+            "レコードを変えた直後に旧サーバーを停止する。",
+            "調査のときにコネクションプールやアプリケーション内の DNS キャッシュを見落とす。"
+          ],
+          "followUps": [
+            "旧サーバーにまだどれだけトラフィックが届いているかをどう測り、停止してよい時期をどう判断しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

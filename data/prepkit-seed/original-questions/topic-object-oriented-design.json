@@ -1,0 +1,1826 @@
+{
+  "version": 1,
+  "batch": "topic-object-oriented-design",
+  "questions": [
+    {
+      "slug": "ood-library-hold-queue",
+      "kind": "coding",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Design the hold queue for a public library's lending system",
+          "prompt": "A public library lets patrons place holds on a title when every copy is checked out. A title can have several copies across branches. When a copy is returned, the next patron in line is notified and has three days to pick it up at their chosen branch. If they don't, the hold expires and the copy goes to the next person. Patrons can pause a hold while traveling without losing their place, and each patron may hold at most ten titles at once. Design the classes for this hold queue. Name the main classes and their responsibilities, the interfaces between them, and how you would test the pickup expiry rule.",
+          "hints": [
+            "Separate the thing being requested (a title) from the physical thing that satisfies it (a copy). Which one owns the queue?",
+            "A hold moves through a small set of states. List them and the events that move a hold from one to the next.",
+            "The three-day window depends on the current time. How would a test control time without waiting three days?"
+          ],
+          "goodAnswerOutline": [
+            "Core classes: Title (catalog entry), Copy (physical item with a branch and a status), Patron, Hold (patron, title, pickup branch, position, state) and one HoldQueue per title that orders holds and picks the next eligible one.",
+            "Hold states such as WAITING, PAUSED, READY_FOR_PICKUP, FULFILLED, EXPIRED and CANCELLED. Transitions happen only through methods on Hold or HoldQueue, so invalid moves, like picking up an expired hold, are rejected in one place.",
+            "When a copy comes back, a service asks the title's queue for the first WAITING hold, skipping PAUSED ones without removing them. It marks that hold READY_FOR_PICKUP with a deadline and routes the copy to the pickup branch.",
+            "Collaborators sit behind interfaces: a Clock for deadlines, a Notifier for email or SMS, and a HoldRepository. A policy object checks the ten-hold limit, so the number can differ by patron type later.",
+            "A scheduled job finds READY_FOR_PICKUP holds past their deadline, expires them and offers the copy to the next hold. Tests inject a fake Clock, move it forward three days and assert that the copy went to the next patron."
+          ],
+          "pitfalls": [
+            "Putting the queue on Copy instead of Title, so a patron waits for one specific copy while another copy sits on a shelf.",
+            "Removing a paused hold and adding it back at the end of the queue, which breaks the promise that pausing keeps the patron's place.",
+            "Calling the system clock directly inside Hold, which makes the expiry rule hard to test.",
+            "Sending the notification inside the transaction that changes the hold, so a failed email rolls back a valid update or a retry sends it twice."
+          ],
+          "followUps": [
+            "How would you handle a copy that is returned at a branch other than the patron's pickup branch?",
+            "Two copies come back within a second of each other. How do you make sure the same hold is not offered both?",
+            "The library wants priority holds for teachers. What changes in your design?"
+          ]
+        },
+        "es": {
+          "title": "Diseña la cola de reservas del sistema de préstamos de una biblioteca pública",
+          "prompt": "Una biblioteca pública permite reservar un título cuando todos sus ejemplares están prestados. Un título puede tener varios ejemplares repartidos entre sucursales. Cuando se devuelve un ejemplar, se avisa a la siguiente persona de la fila, que tiene tres días para recogerlo en la sucursal que eligió. Si no lo hace, la reserva caduca y el ejemplar pasa a la siguiente persona. Los usuarios pueden pausar una reserva mientras viajan sin perder su puesto, y cada uno puede tener como máximo diez títulos reservados a la vez. Diseña las clases de esta cola de reservas. Indica las clases principales y sus responsabilidades, las interfaces entre ellas y cómo probarías la regla de caducidad de la recogida.",
+          "hints": [
+            "Separa lo que se pide (un título) del objeto físico que lo satisface (un ejemplar). ¿Cuál de los dos es dueño de la cola?",
+            "Una reserva pasa por un conjunto pequeño de estados. Enuméralos junto con los eventos que la llevan de uno a otro.",
+            "El plazo de tres días depende de la hora actual. ¿Cómo controlaría el tiempo una prueba sin esperar tres días?"
+          ],
+          "goodAnswerOutline": [
+            "Clases principales: Title (entrada del catálogo), Copy (ejemplar físico con sucursal y estado), Patron, Hold (usuario, título, sucursal de recogida, posición, estado) y una HoldQueue por título que ordena las reservas y elige la siguiente apta.",
+            "Estados de la reserva como WAITING, PAUSED, READY_FOR_PICKUP, FULFILLED, EXPIRED y CANCELLED. Las transiciones solo ocurren mediante métodos de Hold o HoldQueue, así que los movimientos inválidos, como recoger una reserva caducada, se rechazan en un único lugar.",
+            "Cuando vuelve un ejemplar, un servicio pide a la cola del título la primera reserva WAITING y se salta las PAUSED sin quitarlas. Marca esa reserva como READY_FOR_PICKUP con una fecha límite y envía el ejemplar a la sucursal de recogida.",
+            "Los colaboradores están detrás de interfaces: un Clock para los plazos, un Notifier para correo o SMS y un HoldRepository. Un objeto de política comprueba el límite de diez reservas, de modo que el número pueda variar más adelante según el tipo de usuario.",
+            "Una tarea programada busca reservas READY_FOR_PICKUP vencidas, las marca como caducadas y ofrece el ejemplar a la siguiente. Las pruebas inyectan un Clock falso, lo adelantan tres días y comprueban que el ejemplar pasó al siguiente usuario."
+          ],
+          "pitfalls": [
+            "Poner la cola en Copy en lugar de Title, de modo que alguien espera un ejemplar concreto mientras otro está en la estantería.",
+            "Quitar una reserva pausada y volver a añadirla al final de la cola, lo que rompe la promesa de que pausar conserva el puesto.",
+            "Llamar directamente al reloj del sistema dentro de Hold, lo que hace difícil probar la regla de caducidad.",
+            "Enviar el aviso dentro de la transacción que cambia la reserva: un correo fallido deshace una actualización válida o un reintento lo envía dos veces."
+          ],
+          "followUps": [
+            "¿Cómo gestionarías un ejemplar devuelto en una sucursal distinta de la sucursal de recogida del usuario?",
+            "Vuelven dos ejemplares con un segundo de diferencia. ¿Cómo evitas ofrecer ambos a la misma reserva?",
+            "La biblioteca quiere reservas prioritarias para docentes. ¿Qué cambia en tu diseño?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir la file de réservations d’une bibliothèque municipale",
+          "prompt": "Une bibliothèque municipale permet de réserver un titre lorsque tous ses exemplaires sont empruntés. Un titre peut avoir plusieurs exemplaires répartis entre les annexes. Quand un exemplaire est rendu, la personne suivante dans la file est prévenue et dispose de trois jours pour le retirer dans l’annexe qu’elle a choisie. Passé ce délai, la réservation expire et l’exemplaire passe à la personne suivante. Un usager peut suspendre sa réservation pendant un voyage sans perdre sa place, et chacun peut réserver au maximum dix titres à la fois. Concevez les classes de cette file de réservations. Nommez les classes principales et leurs responsabilités, les interfaces entre elles, et expliquez comment vous testeriez la règle d’expiration du retrait.",
+          "hints": [
+            "Séparez ce qui est demandé (un titre) de l’objet physique qui y répond (un exemplaire). Lequel des deux possède la file ?",
+            "Une réservation passe par un petit nombre d’états. Listez-les avec les événements qui la font passer de l’un à l’autre.",
+            "Le délai de trois jours dépend de l’heure courante. Comment un test peut-il contrôler le temps sans attendre trois jours ?"
+          ],
+          "goodAnswerOutline": [
+            "Classes principales : Title (notice du catalogue), Copy (exemplaire physique avec une annexe et un statut), Patron, Hold (usager, titre, annexe de retrait, position, état) et une HoldQueue par titre, qui ordonne les réservations et choisit la prochaine éligible.",
+            "États de réservation comme WAITING, PAUSED, READY_FOR_PICKUP, FULFILLED, EXPIRED et CANCELLED. Les transitions passent uniquement par des méthodes de Hold ou de HoldQueue, si bien que les mouvements invalides, comme le retrait d’une réservation expirée, sont refusés à un seul endroit.",
+            "Au retour d’un exemplaire, un service demande à la file du titre la première réservation WAITING, en sautant les PAUSED sans les retirer. Il la passe à READY_FOR_PICKUP avec une échéance et achemine l’exemplaire vers l’annexe de retrait.",
+            "Les collaborateurs sont derrière des interfaces : un Clock pour les échéances, un Notifier pour l’e-mail ou le SMS, et un HoldRepository. Un objet de politique vérifie la limite de dix réservations, pour que ce nombre puisse varier plus tard selon le type d’usager.",
+            "Une tâche planifiée trouve les réservations READY_FOR_PICKUP dont l’échéance est passée, les fait expirer et propose l’exemplaire à la suivante. Les tests injectent un faux Clock, l’avancent de trois jours et vérifient que l’exemplaire est passé à l’usager suivant."
+          ],
+          "pitfalls": [
+            "Placer la file sur Copy plutôt que sur Title : un usager attend un exemplaire précis alors qu’un autre est en rayon.",
+            "Retirer une réservation suspendue puis la remettre en fin de file, ce qui trahit la promesse que la suspension conserve la place.",
+            "Appeler directement l’horloge système dans Hold, ce qui rend la règle d’expiration difficile à tester.",
+            "Envoyer la notification dans la transaction qui modifie la réservation : un e-mail en échec annule une mise à jour valide, ou une nouvelle tentative l’envoie deux fois."
+          ],
+          "followUps": [
+            "Comment gérez-vous un exemplaire rendu dans une autre annexe que celle choisie pour le retrait ?",
+            "Deux exemplaires reviennent à une seconde d’intervalle. Comment évitez-vous de les proposer tous les deux à la même réservation ?",
+            "La bibliothèque veut des réservations prioritaires pour les enseignants. Qu’est-ce qui change dans votre conception ?"
+          ]
+        },
+        "de": {
+          "title": "Die Vormerkwarteschlange einer öffentlichen Bibliothek entwerfen",
+          "prompt": "Eine öffentliche Bibliothek erlaubt Vormerkungen für einen Titel, wenn alle Exemplare ausgeliehen sind. Ein Titel kann mehrere Exemplare in verschiedenen Zweigstellen haben. Wird ein Exemplar zurückgegeben, erhält die nächste Person in der Warteschlange eine Nachricht und hat drei Tage Zeit, es in der gewählten Zweigstelle abzuholen. Geschieht das nicht, verfällt die Vormerkung und das Exemplar geht an die nächste Person. Leser können eine Vormerkung während einer Reise pausieren, ohne ihren Platz zu verlieren, und jeder darf höchstens zehn Titel gleichzeitig vormerken. Entwerfen Sie die Klassen für diese Warteschlange. Nennen Sie die wichtigsten Klassen und ihre Verantwortlichkeiten, die Schnittstellen dazwischen und wie Sie die Regel zum Verfall der Abholfrist testen würden.",
+          "hints": [
+            "Trennen Sie das, was angefragt wird (ein Titel), von dem physischen Gegenstand, der die Anfrage erfüllt (ein Exemplar). Wem gehört die Warteschlange?",
+            "Eine Vormerkung durchläuft eine kleine Menge von Zuständen. Listen Sie diese und die Ereignisse auf, die von einem Zustand zum nächsten führen.",
+            "Die Dreitagesfrist hängt von der aktuellen Zeit ab. Wie steuert ein Test die Zeit, ohne drei Tage zu warten?"
+          ],
+          "goodAnswerOutline": [
+            "Kernklassen: Title (Katalogeintrag), Copy (physisches Exemplar mit Zweigstelle und Status), Patron, Hold (Leser, Titel, Abholzweigstelle, Position, Zustand) und je Titel eine HoldQueue, die Vormerkungen ordnet und die nächste berechtigte auswählt.",
+            "Zustände wie WAITING, PAUSED, READY_FOR_PICKUP, FULFILLED, EXPIRED und CANCELLED. Übergänge laufen nur über Methoden von Hold oder HoldQueue, sodass ungültige Schritte, etwa die Abholung einer verfallenen Vormerkung, an einer einzigen Stelle abgelehnt werden.",
+            "Kommt ein Exemplar zurück, fragt ein Service die Warteschlange des Titels nach der ersten WAITING-Vormerkung und überspringt PAUSED-Einträge, ohne sie zu entfernen. Er setzt diese Vormerkung mit einer Frist auf READY_FOR_PICKUP und leitet das Exemplar an die Abholzweigstelle.",
+            "Mitspieler stehen hinter Schnittstellen: eine Clock für Fristen, ein Notifier für E-Mail oder SMS und ein HoldRepository. Ein Policy-Objekt prüft das Limit von zehn Vormerkungen, damit die Zahl später je nach Lesertyp abweichen kann.",
+            "Ein geplanter Job findet READY_FOR_PICKUP-Vormerkungen mit abgelaufener Frist, lässt sie verfallen und bietet das Exemplar der nächsten an. Tests injizieren eine Fake-Clock, stellen sie drei Tage vor und prüfen, dass das Exemplar beim nächsten Leser gelandet ist."
+          ],
+          "pitfalls": [
+            "Die Warteschlange an Copy statt an Title hängen, sodass jemand auf ein bestimmtes Exemplar wartet, während ein anderes im Regal steht.",
+            "Eine pausierte Vormerkung entfernen und am Ende wieder einreihen, was das Versprechen bricht, dass Pausieren den Platz erhält.",
+            "Die Systemuhr direkt in Hold aufrufen, wodurch die Verfallsregel schwer zu testen ist.",
+            "Die Benachrichtigung innerhalb der Transaktion senden, die die Vormerkung ändert: Eine fehlgeschlagene E-Mail macht eine gültige Änderung rückgängig, oder ein Retry sendet sie doppelt."
+          ],
+          "followUps": [
+            "Wie gehen Sie mit einem Exemplar um, das in einer anderen Zweigstelle zurückgegeben wird als der Abholzweigstelle des Lesers?",
+            "Zwei Exemplare kommen im Abstand von einer Sekunde zurück. Wie stellen Sie sicher, dass nicht beide derselben Vormerkung angeboten werden?",
+            "Die Bibliothek möchte bevorzugte Vormerkungen für Lehrkräfte. Was ändert sich an Ihrem Entwurf?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم قائمة انتظار الحجوزات في نظام الإعارة لمكتبة عامة",
+          "prompt": "تسمح مكتبة عامة لروّادها بحجز عنوان عندما تكون جميع نسخه مُعارة. قد يكون للعنوان الواحد عدة نسخ موزعة على الفروع. عند إعادة نسخة، يُبلَّغ الشخص التالي في القائمة، ويكون أمامه ثلاثة أيام لاستلامها من الفرع الذي اختاره. إن لم يفعل، ينتهي الحجز وتنتقل النسخة إلى الشخص التالي. يمكن للرواد إيقاف الحجز مؤقتًا أثناء السفر دون أن يفقدوا مكانهم، ولا يجوز لأي منهم حجز أكثر من عشرة عناوين في الوقت نفسه. صمّم الأصناف (classes) لقائمة الانتظار هذه. اذكر الأصناف الرئيسية ومسؤولياتها، والواجهات بينها، وكيف ستختبر قاعدة انتهاء مهلة الاستلام.",
+          "hints": [
+            "افصل بين ما يُطلب (العنوان) والشيء المادي الذي يلبّي الطلب (النسخة). أيهما يملك قائمة الانتظار؟",
+            "يمر الحجز بمجموعة صغيرة من الحالات. اذكرها مع الأحداث التي تنقله من حالة إلى أخرى.",
+            "مهلة الأيام الثلاثة تعتمد على الوقت الحالي. كيف يتحكم الاختبار في الوقت دون انتظار ثلاثة أيام؟"
+          ],
+          "goodAnswerOutline": [
+            "الأصناف الأساسية: Title (مدخل الفهرس)، وCopy (نسخة مادية لها فرع وحالة)، وPatron، وHold (القارئ والعنوان وفرع الاستلام والترتيب والحالة)، وHoldQueue واحدة لكل عنوان ترتّب الحجوزات وتختار الحجز التالي المؤهل.",
+            "حالات الحجز مثل WAITING وPAUSED وREADY_FOR_PICKUP وFULFILLED وEXPIRED وCANCELLED. لا تحدث الانتقالات إلا عبر توابع في Hold أو HoldQueue، فتُرفض الخطوات غير الصالحة، كاستلام حجز منتهٍ، في مكان واحد.",
+            "عند عودة نسخة، تطلب خدمةٌ من قائمة العنوان أول حجز بحالة WAITING، متجاوزةً الحجوزات PAUSED دون حذفها. ثم تجعله READY_FOR_PICKUP مع موعد نهائي وتوجّه النسخة إلى فرع الاستلام.",
+            "المتعاونون خلف واجهات: Clock للمواعيد، وNotifier للبريد الإلكتروني أو الرسائل النصية، وHoldRepository. ويتحقق كائن سياسة من حد الحجوزات العشرة، ليمكن تغيير الرقم لاحقًا حسب نوع القارئ.",
+            "تبحث مهمة مجدولة عن حجوزات READY_FOR_PICKUP التي تجاوزت موعدها، فتُنهيها وتعرض النسخة على الحجز التالي. تحقن الاختبارات Clock وهمية، وتقدّمها ثلاثة أيام، وتتحقق من انتقال النسخة إلى القارئ التالي."
+          ],
+          "pitfalls": [
+            "وضع قائمة الانتظار على Copy بدل Title، فينتظر القارئ نسخة بعينها بينما توجد نسخة أخرى على الرف.",
+            "حذف الحجز الموقوف مؤقتًا ثم إعادته إلى آخر القائمة، وهذا يخالف الوعد بأن الإيقاف المؤقت يحفظ المكان.",
+            "استدعاء ساعة النظام مباشرة داخل Hold، مما يصعّب اختبار قاعدة الانتهاء.",
+            "إرسال الإشعار داخل المعاملة التي تغيّر الحجز، فيُلغي فشلُ البريد تحديثًا صحيحًا أو تُرسله إعادة المحاولة مرتين."
+          ],
+          "followUps": [
+            "كيف تتعامل مع نسخة أُعيدت في فرع غير فرع الاستلام الذي اختاره القارئ؟",
+            "عادت نسختان بفارق ثانية واحدة. كيف تضمن ألا تُعرض النسختان على الحجز نفسه؟",
+            "تريد المكتبة حجوزات ذات أولوية للمعلمين. ما الذي يتغير في تصميمك؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте очередь бронирований для системы выдачи книг в городской библиотеке",
+          "prompt": "Городская библиотека позволяет читателям бронировать издание, когда все его экземпляры выданы. У одного издания может быть несколько экземпляров в разных филиалах. Когда экземпляр возвращают, следующий читатель в очереди получает уведомление и в течение трёх дней может забрать его в выбранном филиале. Если он этого не делает, бронь истекает и экземпляр переходит к следующему. Читатель может приостановить бронь на время поездки и не потерять место в очереди, а одновременно бронировать можно не больше десяти изданий. Спроектируйте классы для этой очереди. Назовите основные классы и их обязанности, интерфейсы между ними и опишите, как бы вы протестировали правило истечения срока получения.",
+          "hints": [
+            "Разделите то, что запрашивают (издание), и физический предмет, который закрывает запрос (экземпляр). Кому из них принадлежит очередь?",
+            "Бронь проходит через небольшой набор состояний. Перечислите их и события, которые переводят бронь из одного в другое.",
+            "Трёхдневный срок зависит от текущего времени. Как тест может управлять временем, не ожидая три дня?"
+          ],
+          "goodAnswerOutline": [
+            "Основные классы: Title (запись каталога), Copy (физический экземпляр с филиалом и статусом), Patron, Hold (читатель, издание, филиал получения, позиция, состояние) и по одной HoldQueue на издание, которая упорядочивает брони и выбирает следующую подходящую.",
+            "Состояния брони, например WAITING, PAUSED, READY_FOR_PICKUP, FULFILLED, EXPIRED и CANCELLED. Переходы выполняются только методами Hold или HoldQueue, поэтому недопустимые действия, вроде получения истёкшей брони, отклоняются в одном месте.",
+            "Когда экземпляр возвращается, сервис запрашивает у очереди издания первую бронь в состоянии WAITING, пропуская PAUSED, но не удаляя их. Он переводит её в READY_FOR_PICKUP со сроком и направляет экземпляр в филиал получения.",
+            "Зависимости скрыты за интерфейсами: Clock для сроков, Notifier для почты или SMS и HoldRepository. Лимит в десять броней проверяет объект политики, чтобы позже число могло зависеть от типа читателя.",
+            "Плановая задача находит брони READY_FOR_PICKUP с истёкшим сроком, закрывает их и предлагает экземпляр следующей. Тесты подставляют поддельный Clock, сдвигают его на три дня и проверяют, что экземпляр ушёл следующему читателю."
+          ],
+          "pitfalls": [
+            "Привязать очередь к Copy, а не к Title: читатель ждёт конкретный экземпляр, хотя другой стоит на полке.",
+            "Удалять приостановленную бронь и добавлять её в конец очереди, хотя приостановка должна сохранять место.",
+            "Вызывать системные часы прямо внутри Hold, из-за чего правило истечения трудно тестировать.",
+            "Отправлять уведомление внутри транзакции, меняющей бронь: сбой почты откатывает корректное обновление, а повторная попытка отправляет письмо дважды."
+          ],
+          "followUps": [
+            "Как вы обработаете экземпляр, возвращённый не в тот филиал, который читатель выбрал для получения?",
+            "Два экземпляра вернулись с разницей в секунду. Как не предложить оба одной и той же брони?",
+            "Библиотека хочет приоритетные брони для учителей. Что изменится в вашем проекте?"
+          ]
+        },
+        "zh": {
+          "title": "为公共图书馆借阅系统设计预约排队模块",
+          "prompt": "一家公共图书馆允许读者在某本书的所有副本都被借出时进行预约。同一书目可能在多个分馆有多本副本。某本副本归还后，排在下一位的读者会收到通知，并有三天时间到自己选定的分馆取书；逾期未取，预约失效，副本转给下一位。读者出行期间可以暂停预约而不失去排队位置，每位读者同时最多预约十个书目。请为这个预约队列设计类。说明主要的类及其职责、类之间的接口，以及你会如何测试取书过期规则。",
+          "hints": [
+            "把被请求的对象（书目）和满足请求的实物（副本）分开。队列应该归哪一个所有？",
+            "预约会经历少数几个状态。列出这些状态，以及让预约从一个状态转到另一个状态的事件。",
+            "三天期限取决于当前时间。测试如何在不真的等三天的情况下控制时间？"
+          ],
+          "goodAnswerOutline": [
+            "核心类：Title（目录条目）、Copy（带分馆和状态的实体副本）、Patron、Hold（读者、书目、取书分馆、排位、状态），以及每个书目一个 HoldQueue，负责排序预约并挑选下一个符合条件的预约。",
+            "预约状态包括 WAITING、PAUSED、READY_FOR_PICKUP、FULFILLED、EXPIRED、CANCELLED。状态转换只通过 Hold 或 HoldQueue 的方法进行，因此非法操作（例如领取已过期的预约）在同一处被拒绝。",
+            "副本归还时，由一个服务向该书目的队列请求第一个 WAITING 预约，跳过但不移除 PAUSED 预约。随后把它标记为 READY_FOR_PICKUP 并设定截止时间，再把副本送往取书分馆。",
+            "协作对象都放在接口后面：负责期限的 Clock、负责邮件或短信的 Notifier，以及 HoldRepository。十本上限由一个策略对象检查，以后可以按读者类型设置不同上限。",
+            "定时任务查找已过截止时间的 READY_FOR_PICKUP 预约，将其置为过期，并把副本提供给下一个预约。测试注入假的 Clock，把时间往前拨三天，再断言副本已转给下一位读者。"
+          ],
+          "pitfalls": [
+            "把队列放在 Copy 而不是 Title 上，导致读者在等某一本特定副本，而另一本就放在书架上。",
+            "把暂停的预约移出队列再加到队尾，违背了暂停不丢失位置的承诺。",
+            "在 Hold 内部直接调用系统时钟，使过期规则难以测试。",
+            "在修改预约的事务里发送通知：邮件失败会回滚本来正确的更新，重试又可能发送两次。"
+          ],
+          "followUps": [
+            "如果副本被还到了读者所选取书分馆以外的分馆，你会怎么处理？",
+            "两本副本相隔一秒先后归还。如何确保它们不会同时提供给同一个预约？",
+            "图书馆希望为教师提供优先预约。你的设计需要做哪些改动？"
+          ]
+        },
+        "ja": {
+          "title": "公共図書館の貸出システムで予約待ち行列を設計する",
+          "prompt": "ある公共図書館では、ある資料の所蔵本がすべて貸出中のとき、利用者が予約を入れられます。1つの資料に複数の館で複数の所蔵本がある場合もあります。所蔵本が返却されると、待ち行列の次の利用者に通知が届き、選んだ受取館で3日以内に受け取れます。受け取らなければ予約は失効し、所蔵本は次の人に回ります。利用者は旅行中に予約を一時停止でき、その間も順番は失われません。また、1人が同時に予約できるのは10タイトルまでです。この予約待ち行列のクラスを設計してください。主なクラスと責務、クラス間のインターフェース、そして受取期限切れのルールをどうテストするかを説明してください。",
+          "hints": [
+            "求められているもの（タイトル）と、それを満たす物理的なもの（所蔵本）を分けて考えてください。待ち行列を持つのはどちらでしょうか。",
+            "予約は少数の状態を移り変わります。状態と、ある状態から次の状態へ移すイベントを書き出してください。",
+            "3日の期限は現在時刻に依存します。テストで3日待たずに時刻を制御するにはどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "中心となるクラスは Title（目録の項目）、Copy（館と状態を持つ物理的な所蔵本）、Patron、Hold（利用者、タイトル、受取館、順番、状態）、そしてタイトルごとに1つの HoldQueue で、予約を並べて次に対象となる予約を選びます。",
+            "予約の状態は WAITING、PAUSED、READY_FOR_PICKUP、FULFILLED、EXPIRED、CANCELLED などです。遷移は Hold か HoldQueue のメソッドだけで行うため、失効した予約の受け取りのような不正な操作を1か所で拒否できます。",
+            "所蔵本が戻ると、サービスがタイトルの待ち行列に最初の WAITING の予約を問い合わせます。PAUSED の予約は削除せずに飛ばします。その予約を期限付きで READY_FOR_PICKUP にし、所蔵本を受取館へ回します。",
+            "協調オブジェクトはインターフェースの裏に置きます。期限用の Clock、メールや SMS 用の Notifier、HoldRepository です。10件の上限はポリシーオブジェクトが確認するので、将来は利用者の種別ごとに数を変えられます。",
+            "定期ジョブが期限を過ぎた READY_FOR_PICKUP の予約を探して失効させ、所蔵本を次の予約に回します。テストでは偽の Clock を注入して3日進め、所蔵本が次の利用者に移ったことを確認します。"
+          ],
+          "pitfalls": [
+            "待ち行列を Title ではなく Copy に持たせてしまい、別の所蔵本が棚にあるのに特定の1冊を待たせること。",
+            "一時停止した予約をいったん外して末尾に戻し、一時停止しても順番が保たれるという約束を破ること。",
+            "Hold の中でシステム時計を直接呼び出し、失効ルールをテストしにくくすること。",
+            "予約を更新するトランザクションの中で通知を送ること。メール送信の失敗で正しい更新が巻き戻されたり、再試行で2回送られたりします。"
+          ],
+          "followUps": [
+            "利用者が選んだ受取館とは別の館に所蔵本が返却された場合、どう扱いますか。",
+            "2冊がほぼ同時に（1秒差で）返却されました。同じ予約に両方を割り当てないようにするにはどうしますか。",
+            "図書館が教員向けの優先予約を導入したいと考えています。設計のどこが変わりますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-parking-garage-billing",
+      "kind": "coding",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Design the billing module for a multi-level parking garage",
+          "prompt": "A city-owned parking garage issues a ticket at the entry gate and charges at the exit. The current rules: the first 15 minutes are free, then 2.50 per started hour, capped at 18.00 per calendar day. Monthly pass holders pay nothing while their pass is valid. A lost ticket costs a flat 30.00. Some bays have EV chargers that bill per kWh on top of parking. The city changes rates a few times a year and wants weekend pricing next quarter. Design the billing module: the classes, how the fee for a stay is calculated, and how new pricing rules get added without rewriting the rules that work today.",
+          "hints": [
+            "Model the inputs as data first. What does a stay look like (entry time, exit time, ticket or pass, energy used) before any rule touches it?",
+            "Each rule either changes the parking amount or adds a separate line. Could every rule be an object behind one interface?",
+            "Ask what the free 15 minutes means. Does a 20-minute stay pay for one hour, and does the daily cap apply per calendar day or per 24 hours?"
+          ],
+          "goodAnswerOutline": [
+            "Value objects: Money in integer minor units with a currency, a Stay (entry, exit, ticket or pass, energy in kWh) and a Charge made of line items, so the receipt explains every amount.",
+            "A PricingRule interface with one implementation per rule: grace period, hourly rate, daily cap, pass exemption, lost ticket and EV energy. A calculator splits the stay by calendar day, applies the time rules per day, then adds energy as its own line.",
+            "Rule order is explicit, for example the pass exemption first, then the hourly rate, then the cap. The order lives in one composed Tariff object instead of being scattered across if statements.",
+            "Tariffs are versioned with an effective date. The calculator uses the tariff active at entry time, or splits the stay at the change if that is the business rule, so a rate change never silently reprices a car already inside.",
+            "Weekend pricing becomes a new rule or a tariff chosen by day of week, added without editing existing rule classes. This is the open/closed principle applied where change is expected.",
+            "Tests are table driven: entry time, exit time and flags in, expected line items out. Cases include midnight crossings, exactly 15 minutes, a daylight saving change and a lost ticket."
+          ],
+          "pitfalls": [
+            "Using floating-point numbers for money, which produces totals that are off by a cent after rounding.",
+            "Writing one long calculateFee method full of if statements, so adding weekend pricing means editing and retesting every rule.",
+            "Ignoring stays that cross midnight or a daylight saving change, which breaks the daily cap.",
+            "Reading the current rate at exit time, so a car that entered before a price change pays the new price without anyone deciding that on purpose."
+          ],
+          "followUps": [
+            "How would you let the city preview the revenue effect of a new tariff against last month's stays?",
+            "The exit gate loses its network connection. What can it charge, and how do you reconcile later?"
+          ]
+        },
+        "es": {
+          "title": "Diseña el módulo de cobro de un aparcamiento de varias plantas",
+          "prompt": "Un aparcamiento municipal entrega un tique en la barrera de entrada y cobra a la salida. Las reglas actuales: los primeros 15 minutos son gratis, después se cobran 2,50 por hora empezada, con un máximo de 18,00 por día natural. Quienes tienen abono mensual no pagan mientras el abono esté vigente. Perder el tique cuesta una tarifa fija de 30,00. Algunas plazas tienen cargadores para coches eléctricos que cobran por kWh además del aparcamiento. El ayuntamiento cambia las tarifas varias veces al año y quiere precios de fin de semana el próximo trimestre. Diseña el módulo de cobro: las clases, cómo se calcula el importe de una estancia y cómo se añaden reglas de precio nuevas sin reescribir las que ya funcionan.",
+          "hints": [
+            "Modela primero las entradas como datos. ¿Qué forma tiene una estancia (hora de entrada, hora de salida, tique o abono, energía consumida) antes de aplicar ninguna regla?",
+            "Cada regla cambia el importe del aparcamiento o añade una línea aparte. ¿Podría cada regla ser un objeto detrás de una misma interfaz?",
+            "Pregunta qué significan los 15 minutos gratis. ¿Una estancia de 20 minutos paga una hora? ¿El máximo diario se aplica por día natural o por cada 24 horas?"
+          ],
+          "goodAnswerOutline": [
+            "Objetos de valor: Money en unidades menores enteras con su moneda, una Stay (entrada, salida, tique o abono, energía en kWh) y un Charge formado por líneas, para que el recibo explique cada importe.",
+            "Una interfaz PricingRule con una implementación por regla: periodo de gracia, tarifa por hora, máximo diario, exención por abono, tique perdido y energía. Un calculador divide la estancia por día natural, aplica las reglas de tiempo a cada día y añade la energía como línea propia.",
+            "El orden de las reglas es explícito, por ejemplo primero la exención por abono, luego la tarifa por hora y después el máximo. Ese orden vive en un único objeto Tariff compuesto, no repartido entre sentencias if.",
+            "Las tarifas tienen versiones con fecha de entrada en vigor. El calculador usa la vigente a la hora de entrada, o divide la estancia en el cambio si así lo decide el negocio, para que un cambio de tarifa no recalcule sin aviso el precio de un coche que ya está dentro.",
+            "El precio de fin de semana se convierte en una regla nueva o en una tarifa elegida por día de la semana, sin editar las clases de reglas existentes. Es el principio abierto/cerrado aplicado donde se espera el cambio.",
+            "Las pruebas se basan en tablas: entran hora de entrada, hora de salida e indicadores, y salen las líneas esperadas. Incluyen estancias que pasan la medianoche, exactamente 15 minutos, un cambio de horario de verano y un tique perdido."
+          ],
+          "pitfalls": [
+            "Usar números de coma flotante para el dinero, lo que da totales con un céntimo de diferencia tras redondear.",
+            "Escribir un único método calculateFee lleno de if, de modo que añadir el precio de fin de semana obliga a editar y volver a probar todas las reglas.",
+            "Ignorar estancias que cruzan la medianoche o un cambio de horario, lo que rompe el máximo diario.",
+            "Leer la tarifa vigente a la hora de salida, de modo que un coche que entró antes de una subida paga el precio nuevo sin que nadie lo haya decidido a propósito."
+          ],
+          "followUps": [
+            "¿Cómo permitirías al ayuntamiento simular el efecto de una tarifa nueva sobre los ingresos con las estancias del mes pasado?",
+            "La barrera de salida pierde la conexión de red. ¿Qué puede cobrar y cómo concilias después?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir le module de facturation d’un parking à plusieurs niveaux",
+          "prompt": "Un parking municipal délivre un ticket à la barrière d’entrée et encaisse à la sortie. Les règles actuelles : les 15 premières minutes sont gratuites, puis 2,50 par heure entamée, plafonné à 18,00 par jour calendaire. Les titulaires d’un abonnement mensuel ne paient rien tant que leur abonnement est valide. Un ticket perdu coûte un forfait de 30,00. Certaines places ont des bornes de recharge qui facturent au kWh en plus du stationnement. La ville modifie ses tarifs plusieurs fois par an et veut un tarif week-end au prochain trimestre. Concevez le module de facturation : les classes, le calcul du montant d’un stationnement, et la façon d’ajouter de nouvelles règles tarifaires sans réécrire celles qui fonctionnent déjà.",
+          "hints": [
+            "Modélisez d’abord les entrées comme des données. À quoi ressemble un stationnement (heure d’entrée, heure de sortie, ticket ou abonnement, énergie consommée) avant toute règle ?",
+            "Chaque règle modifie le montant du stationnement ou ajoute une ligne distincte. Chaque règle pourrait-elle être un objet derrière une même interface ?",
+            "Demandez ce que signifient les 15 minutes gratuites. Un stationnement de 20 minutes paie-t-il une heure ? Le plafond s’applique-t-il par jour calendaire ou par tranche de 24 heures ?"
+          ],
+          "goodAnswerOutline": [
+            "Objets valeur : Money en unités mineures entières avec une devise, un Stay (entrée, sortie, ticket ou abonnement, énergie en kWh) et un Charge composé de lignes, pour que le reçu explique chaque montant.",
+            "Une interface PricingRule avec une implémentation par règle : délai de grâce, tarif horaire, plafond journalier, exonération des abonnés, ticket perdu et énergie. Un calculateur découpe le stationnement par jour calendaire, applique les règles de durée à chaque jour, puis ajoute l’énergie sur sa propre ligne.",
+            "L’ordre des règles est explicite, par exemple l’exonération des abonnés d’abord, puis le tarif horaire, puis le plafond. Cet ordre vit dans un seul objet Tariff composé au lieu d’être dispersé dans des if.",
+            "Les grilles tarifaires sont versionnées avec une date d’effet. Le calculateur prend celle en vigueur à l’entrée, ou découpe le stationnement au changement si c’est la règle métier, pour qu’un changement de tarif ne refacture jamais en silence une voiture déjà garée.",
+            "Le tarif week-end devient une nouvelle règle ou une grille choisie selon le jour, ajoutée sans modifier les classes existantes. C’est le principe ouvert/fermé appliqué là où l’on attend du changement.",
+            "Les tests sont pilotés par table : heure d’entrée, heure de sortie et indicateurs en entrée, lignes attendues en sortie. Ils couvrent le passage de minuit, exactement 15 minutes, un changement d’heure et un ticket perdu."
+          ],
+          "pitfalls": [
+            "Utiliser des nombres à virgule flottante pour l’argent, ce qui donne des totaux faux d’un centime après arrondi.",
+            "Écrire une longue méthode calculateFee remplie de if : ajouter le tarif week-end oblige à modifier et retester toutes les règles.",
+            "Ignorer les stationnements qui passent minuit ou un changement d’heure, ce qui casse le plafond journalier.",
+            "Lire le tarif courant à la sortie : une voiture entrée avant une hausse paie le nouveau prix sans que personne l’ait décidé."
+          ],
+          "followUps": [
+            "Comment permettriez-vous à la ville d’estimer l’effet d’une nouvelle grille sur les recettes à partir des stationnements du mois dernier ?",
+            "La barrière de sortie perd sa connexion réseau. Que peut-elle facturer, et comment rapprochez-vous les comptes ensuite ?"
+          ]
+        },
+        "de": {
+          "title": "Das Abrechnungsmodul für ein mehrstöckiges Parkhaus entwerfen",
+          "prompt": "Ein städtisches Parkhaus gibt an der Einfahrt ein Ticket aus und kassiert an der Ausfahrt. Die aktuellen Regeln: Die ersten 15 Minuten sind kostenlos, danach kostet jede angefangene Stunde 2,50, höchstens 18,00 pro Kalendertag. Inhaber einer Monatskarte zahlen nichts, solange die Karte gilt. Ein verlorenes Ticket kostet pauschal 30,00. Einige Stellplätze haben Ladesäulen, die zusätzlich zum Parken pro kWh abrechnen. Die Stadt ändert die Tarife mehrmals im Jahr und möchte im nächsten Quartal Wochenendpreise einführen. Entwerfen Sie das Abrechnungsmodul: die Klassen, wie die Gebühr für einen Parkvorgang berechnet wird und wie neue Preisregeln hinzukommen, ohne die heute funktionierenden Regeln neu zu schreiben.",
+          "hints": [
+            "Modellieren Sie zuerst die Eingaben als Daten. Wie sieht ein Parkvorgang aus (Einfahrt, Ausfahrt, Ticket oder Monatskarte, verbrauchte Energie), bevor irgendeine Regel greift?",
+            "Jede Regel ändert entweder den Parkbetrag oder fügt eine eigene Position hinzu. Könnte jede Regel ein Objekt hinter einer gemeinsamen Schnittstelle sein?",
+            "Fragen Sie nach, was die kostenlosen 15 Minuten bedeuten. Zahlt ein Aufenthalt von 20 Minuten eine Stunde? Gilt der Tageshöchstbetrag pro Kalendertag oder pro 24 Stunden?"
+          ],
+          "goodAnswerOutline": [
+            "Wertobjekte: Money in ganzzahligen kleinsten Einheiten mit Währung, ein Stay (Einfahrt, Ausfahrt, Ticket oder Karte, Energie in kWh) und ein Charge aus Einzelpositionen, damit der Beleg jeden Betrag erklärt.",
+            "Eine Schnittstelle PricingRule mit je einer Implementierung pro Regel: Karenzzeit, Stundentarif, Tageshöchstbetrag, Befreiung für Monatskarten, verlorenes Ticket und Ladeenergie. Ein Rechner teilt den Aufenthalt nach Kalendertagen, wendet die Zeitregeln pro Tag an und fügt die Energie als eigene Position hinzu.",
+            "Die Reihenfolge der Regeln ist explizit, zum Beispiel erst die Befreiung für Monatskarten, dann der Stundentarif, dann der Höchstbetrag. Sie steht in einem zusammengesetzten Tariff-Objekt statt verstreut in if-Anweisungen.",
+            "Tarife sind mit einem Gültigkeitsdatum versioniert. Der Rechner nutzt den bei der Einfahrt gültigen Tarif oder teilt den Aufenthalt beim Wechsel, falls das die fachliche Regel ist. So wird ein bereits geparktes Auto nie stillschweigend neu bepreist.",
+            "Wochenendpreise werden eine neue Regel oder ein nach Wochentag gewählter Tarif, ohne bestehende Regelklassen zu ändern. Das ist das Open-Closed-Prinzip, angewandt dort, wo Änderungen zu erwarten sind.",
+            "Tests sind tabellengetrieben: Einfahrt, Ausfahrt und Merkmale hinein, erwartete Positionen heraus. Dazu gehören Aufenthalte über Mitternacht, genau 15 Minuten, eine Zeitumstellung und ein verlorenes Ticket."
+          ],
+          "pitfalls": [
+            "Gleitkommazahlen für Geld verwenden, was nach dem Runden um einen Cent falsche Summen liefert.",
+            "Eine lange calculateFee-Methode voller if-Anweisungen schreiben, sodass Wochenendpreise jede Regel berühren und alle Tests erneut nötig machen.",
+            "Aufenthalte über Mitternacht oder eine Zeitumstellung ignorieren, wodurch der Tageshöchstbetrag nicht mehr stimmt.",
+            "Den aktuellen Tarif erst bei der Ausfahrt lesen: Ein Auto, das vor einer Preiserhöhung einfuhr, zahlt den neuen Preis, ohne dass das jemand bewusst entschieden hat."
+          ],
+          "followUps": [
+            "Wie würden Sie der Stadt ermöglichen, die Umsatzwirkung eines neuen Tarifs anhand der Parkvorgänge des letzten Monats vorab zu prüfen?",
+            "Die Ausfahrtschranke verliert die Netzwerkverbindung. Was kann sie berechnen, und wie gleichen Sie später ab?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم وحدة الفوترة لمرأب سيارات متعدد الطوابق",
+          "prompt": "يُصدر مرأب سيارات تابع للبلدية تذكرة عند بوابة الدخول ويحصّل الرسوم عند الخروج. القواعد الحالية: أول 15 دقيقة مجانية، ثم 2.50 عن كل ساعة تبدأ، بحد أقصى 18.00 لكل يوم تقويمي. لا يدفع حاملو الاشتراك الشهري شيئًا ما دام اشتراكهم ساريًا. تكلفة التذكرة المفقودة مبلغ ثابت قدره 30.00. في بعض المواقف شواحن للسيارات الكهربائية تُحتسب بالكيلوواط ساعة (kWh) إضافةً إلى رسوم الوقوف. تغيّر البلدية الأسعار عدة مرات في السنة وتريد تسعيرًا لعطلة نهاية الأسبوع في الربع القادم. صمّم وحدة الفوترة: الأصناف، وطريقة حساب رسوم الوقوف، وكيف تُضاف قواعد تسعير جديدة دون إعادة كتابة القواعد التي تعمل اليوم.",
+          "hints": [
+            "ابدأ بنمذجة المدخلات كبيانات. كيف تبدو فترة الوقوف (وقت الدخول، وقت الخروج، تذكرة أو اشتراك، الطاقة المستهلكة) قبل تطبيق أي قاعدة؟",
+            "كل قاعدة إما تغيّر مبلغ الوقوف أو تضيف بندًا منفصلًا. هل يمكن أن تكون كل قاعدة كائنًا خلف واجهة واحدة؟",
+            "اسأل عن معنى الدقائق الخمس عشرة المجانية. هل تُحتسب ساعة كاملة لوقوف مدته 20 دقيقة؟ وهل يُطبَّق الحد اليومي لكل يوم تقويمي أم لكل 24 ساعة؟"
+          ],
+          "goodAnswerOutline": [
+            "كائنات قيمة: Money بوحدات صغرى صحيحة مع العملة، وStay (الدخول، الخروج، تذكرة أو اشتراك، الطاقة بالكيلوواط ساعة)، وCharge مكوّن من بنود حتى يشرح الإيصال كل مبلغ.",
+            "واجهة PricingRule لها تنفيذ لكل قاعدة: فترة السماح، والسعر بالساعة، والحد اليومي، وإعفاء المشتركين، والتذكرة المفقودة، وطاقة الشحن. يقسّم الحاسب فترة الوقوف حسب الأيام التقويمية، ويطبّق قواعد الوقت على كل يوم، ثم يضيف الطاقة كبند مستقل.",
+            "ترتيب القواعد صريح، مثلًا إعفاء المشتركين أولًا ثم السعر بالساعة ثم الحد الأقصى. ويوجد هذا الترتيب في كائن Tariff مركّب واحد بدل أن يتوزع على جمل if.",
+            "التعرفات لها إصدارات بتاريخ سريان. يستخدم الحاسب التعرفة السارية وقت الدخول، أو يقسّم فترة الوقوف عند التغيير إن كانت هذه قاعدة العمل، حتى لا يُعاد تسعير سيارة موجودة في المرأب دون قرار واعٍ.",
+            "يصبح تسعير عطلة نهاية الأسبوع قاعدة جديدة أو تعرفة تُختار حسب يوم الأسبوع، دون تعديل أصناف القواعد الموجودة. هذا هو مبدأ الفتح والإغلاق (open/closed) مطبّقًا حيث يُتوقع التغيير.",
+            "الاختبارات قائمة على الجداول: وقت الدخول ووقت الخروج والمؤشرات كمدخلات، والبنود المتوقعة كمخرجات. وتشمل عبور منتصف الليل، و15 دقيقة بالضبط، وتغيير التوقيت الصيفي، وتذكرة مفقودة."
+          ],
+          "pitfalls": [
+            "استخدام الأعداد العشرية ذات الفاصلة العائمة للمال، فتنتج مجاميع تخطئ بسنت بعد التقريب.",
+            "كتابة تابع calculateFee طويل مليء بجمل if، فتتطلب إضافة تسعير نهاية الأسبوع تعديل كل القواعد وإعادة اختبارها.",
+            "تجاهل فترات الوقوف التي تعبر منتصف الليل أو تغيير التوقيت، مما يُفسد الحد اليومي.",
+            "قراءة السعر الحالي وقت الخروج، فتدفع سيارة دخلت قبل رفع السعر السعرَ الجديد دون أن يقرر أحد ذلك عمدًا."
+          ],
+          "followUps": [
+            "كيف تتيح للبلدية معاينة أثر تعرفة جديدة على الإيرادات باستخدام فترات الوقوف في الشهر الماضي؟",
+            "فقدت بوابة الخروج اتصالها بالشبكة. ماذا يمكنها أن تحصّل، وكيف تجري المطابقة لاحقًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте модуль оплаты для многоуровневой парковки",
+          "prompt": "Городская парковка выдаёт талон на въезде и берёт оплату на выезде. Текущие правила: первые 15 минут бесплатно, затем 2,50 за каждый начатый час, но не больше 18,00 за календарные сутки. Владельцы месячного абонемента не платят, пока абонемент действует. Потерянный талон стоит фиксированные 30,00. На некоторых местах есть зарядки для электромобилей, которые берут плату за кВт·ч сверх парковки. Город меняет тарифы несколько раз в год и в следующем квартале хочет ввести цены выходного дня. Спроектируйте модуль оплаты: классы, расчёт суммы за стоянку и способ добавлять новые ценовые правила, не переписывая те, что уже работают.",
+          "hints": [
+            "Сначала опишите входные данные. Как выглядит стоянка (время въезда, время выезда, талон или абонемент, потреблённая энергия) до применения любых правил?",
+            "Каждое правило либо меняет сумму за парковку, либо добавляет отдельную строку. Может ли каждое правило быть объектом за общим интерфейсом?",
+            "Уточните, что значат бесплатные 15 минут. Платит ли стоянка в 20 минут за целый час? Лимит считается по календарным суткам или по 24 часам?"
+          ],
+          "goodAnswerOutline": [
+            "Объекты-значения: Money в целых минимальных единицах с валютой, Stay (въезд, выезд, талон или абонемент, энергия в кВт·ч) и Charge из отдельных строк, чтобы чек объяснял каждую сумму.",
+            "Интерфейс PricingRule с реализацией на каждое правило: льготный период, почасовой тариф, суточный лимит, освобождение по абонементу, потерянный талон и энергия. Калькулятор делит стоянку по календарным суткам, применяет правила времени к каждым суткам и добавляет энергию отдельной строкой.",
+            "Порядок правил задан явно: например, сначала освобождение по абонементу, затем почасовой тариф, затем лимит. Этот порядок хранится в одном составном объекте Tariff, а не разбросан по if.",
+            "Тарифы версионируются с датой вступления в силу. Калькулятор берёт тариф, действовавший при въезде, или делит стоянку в момент смены, если так требует бизнес, поэтому смена тарифа не меняет молча цену для машины, которая уже стоит внутри.",
+            "Цены выходного дня становятся новым правилом или тарифом, выбранным по дню недели, без правки существующих классов. Это принцип открытости/закрытости там, где изменения ожидаемы.",
+            "Тесты табличные: на входе время въезда, время выезда и флаги, на выходе ожидаемые строки. Среди случаев есть переход через полночь, ровно 15 минут, перевод часов и потерянный талон."
+          ],
+          "pitfalls": [
+            "Хранить деньги в числах с плавающей точкой, из-за чего после округления итог расходится на копейку.",
+            "Написать один длинный метод calculateFee с кучей if, так что цены выходного дня требуют правки и перепроверки всех правил.",
+            "Не учитывать стоянки через полночь или перевод часов, из-за чего ломается суточный лимит.",
+            "Брать текущий тариф в момент выезда: машина, въехавшая до повышения цен, платит по новой цене, хотя никто этого сознательно не решал."
+          ],
+          "followUps": [
+            "Как бы вы дали городу оценить влияние нового тарифа на выручку по стоянкам прошлого месяца?",
+            "Шлагбаум на выезде потерял связь с сетью. Что он может списать и как потом свести расчёты?"
+          ]
+        },
+        "zh": {
+          "title": "为多层停车场设计计费模块",
+          "prompt": "一个市属停车场在入口闸机发放停车票，在出口收费。现行规则：前 15 分钟免费，之后每个开始计费的小时收 2.50，每个自然日封顶 18.00。月卡用户在月卡有效期内不收费。丢失停车票按固定 30.00 收取。部分车位配有电动车充电桩，在停车费之外按 kWh 计费。市政每年会调整几次费率，并计划在下个季度推出周末价格。请设计计费模块：有哪些类、一次停车的费用如何计算，以及如何在不重写现有规则的前提下加入新的定价规则。",
+          "hints": [
+            "先把输入建模成数据。在应用任何规则之前，一次停车（入场时间、离场时间、停车票或月卡、用电量）是什么样子？",
+            "每条规则要么改变停车金额，要么新增一行单独的费用。能否让每条规则都是同一个接口背后的对象？",
+            "先问清楚免费 15 分钟的含义。停 20 分钟要付一小时吗？每日封顶是按自然日还是按 24 小时计算？"
+          ],
+          "goodAnswerOutline": [
+            "值对象：以整数最小货币单位加币种表示的 Money、Stay（入场、离场、停车票或月卡、用电 kWh），以及由多行明细组成的 Charge，让收据能解释每一笔金额。",
+            "一个 PricingRule 接口，每条规则一个实现：免费时段、按小时计费、每日封顶、月卡免费、丢票和充电电量。计算器按自然日拆分停车时段，对每天应用时间类规则，最后把电费作为单独一行加上。",
+            "规则顺序是显式的，例如先判断月卡免费，再按小时计费，最后封顶。这个顺序放在一个组合好的 Tariff 对象里，而不是散落在各处 if 语句中。",
+            "费率表带生效日期并分版本管理。计算器使用入场时生效的费率表，或者在业务规定如此时于调价时刻拆分停车时段，这样调价不会在没人决定的情况下改变已在场车辆的价格。",
+            "周末价格作为一条新规则，或按星期几选择的费率表加入，而不修改已有的规则类。这就是在预期会变化的地方应用开闭原则。",
+            "测试采用表驱动：输入入场时间、离场时间和标志，输出期望的费用明细。用例覆盖跨午夜、恰好 15 分钟、夏令时切换和丢票。"
+          ],
+          "pitfalls": [
+            "用浮点数表示金额，四舍五入后总额差一分钱。",
+            "写一个塞满 if 的超长 calculateFee 方法，导致加周末价格时要改动并重测所有规则。",
+            "忽略跨午夜或跨夏令时切换的停车，导致每日封顶计算错误。",
+            "在离场时读取当前费率，使调价前入场的车辆按新价付费，而这并不是任何人有意做出的决定。"
+          ],
+          "followUps": [
+            "如何让市政用上个月的停车记录预估新费率表对收入的影响？",
+            "出口闸机断网了。它能收多少费用？之后如何对账？"
+          ]
+        },
+        "ja": {
+          "title": "複数階建て駐車場の料金計算モジュールを設計する",
+          "prompt": "市営駐車場では入口ゲートで駐車券を発行し、出口で料金を受け取ります。現在のルールは次のとおりです。最初の15分は無料、その後は開始した1時間ごとに2.50、ただし1暦日あたり18.00が上限です。月極パスの利用者は有効期間中は無料です。駐車券を紛失した場合は一律30.00です。一部の区画には EV 充電器があり、駐車料金とは別に kWh 単位で課金します。市は年に数回料金を改定し、次の四半期には週末料金を導入したいと考えています。料金計算モジュールを設計してください。クラス構成、1回の駐車料金の計算方法、そして今動いているルールを書き直さずに新しい料金ルールを追加する方法を説明してください。",
+          "hints": [
+            "まず入力をデータとしてモデル化しましょう。ルールを適用する前の1回の駐車（入庫時刻、出庫時刻、駐車券かパスか、使用電力量）はどんな形でしょうか。",
+            "各ルールは駐車料金を変えるか、別の明細行を追加するかのどちらかです。すべてのルールを1つのインターフェースの裏にあるオブジェクトにできないでしょうか。",
+            "無料の15分の意味を確認してください。20分の駐車は1時間分払うのでしょうか。1日の上限は暦日単位でしょうか、それとも24時間単位でしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "値オブジェクトとして、通貨付きの整数の最小単位で表す Money、Stay（入庫、出庫、駐車券かパス、kWh 単位の電力量）、明細行からなる Charge を用意し、領収書で各金額を説明できるようにします。",
+            "PricingRule インターフェースを用意し、無料時間、時間料金、1日上限、パス利用者の免除、紛失券、充電電力量をそれぞれ1つの実装にします。計算器は駐車を暦日ごとに分割し、日ごとに時間系ルールを適用してから、電力量を独立した行として加えます。",
+            "ルールの順序は明示します。たとえばパス免除、時間料金、上限の順です。この順序は if 文に散らばらせず、組み立て済みの Tariff オブジェクト1つにまとめます。",
+            "料金表は適用開始日付きでバージョン管理します。計算器は入庫時点で有効な料金表を使うか、業務ルールがそう定めるなら改定時刻で駐車を分割します。こうすれば、すでに入庫している車の料金が誰も決めないまま変わることはありません。",
+            "週末料金は新しいルール、または曜日で選ぶ料金表として追加し、既存のルールクラスには手を入れません。変更が予想される箇所に開放閉鎖の原則を当てはめた形です。",
+            "テストはテーブル駆動にします。入庫時刻、出庫時刻、フラグを入れ、期待する明細行を確認します。日付をまたぐ駐車、ちょうど15分、夏時間の切り替え、紛失券のケースを含めます。"
+          ],
+          "pitfalls": [
+            "金額に浮動小数点数を使い、丸めた後の合計が1セントずれること。",
+            "if 文だらけの長い calculateFee メソッドを書き、週末料金を追加するたびに全ルールの修正と再テストが必要になること。",
+            "日付や夏時間の切り替えをまたぐ駐車を考慮せず、1日の上限が正しく効かなくなること。",
+            "出庫時点の料金を読み、値上げ前に入庫した車が、誰も意図していないのに新料金を払うことになること。"
+          ],
+          "followUps": [
+            "先月の駐車データを使って、新しい料金表が収入に与える影響を市が事前に確認できるようにするにはどうしますか。",
+            "出口ゲートがネットワークに接続できなくなりました。何を請求でき、後でどう突き合わせますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-text-editor-plugin-system",
+      "kind": "coding",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Design a plugin system for a desktop text editor",
+          "prompt": "You maintain a desktop text editor and want to support third-party plugins. A plugin should be able to add commands to the command palette, react when a document is opened, saved or edited, and add decorations such as underlines for spelling errors. Plugins are written by people you don't know, they ship updates on their own schedule, and a buggy plugin must not freeze typing or lose a user's unsaved work. Design the plugin system: the core interfaces, how plugins are loaded and given access to the editor, and how you keep the editor stable when a plugin misbehaves.",
+          "hints": [
+            "Start from what the editor exposes, not from what plugins might want. What is the smallest surface a plugin needs?",
+            "Think about the plugin lifecycle: discovered, loaded, activated, deactivated, unloaded. When does each step happen?",
+            "Handlers that run on every keystroke are the riskiest part. Where do they run, and what happens if one takes two seconds?"
+          ],
+          "goodAnswerOutline": [
+            "A Plugin interface with activate(context) and deactivate(). The context is a narrow, versioned API object (commands, events, decorations, settings) instead of direct access to editor internals, so the core can change without breaking plugins.",
+            "Each plugin ships a manifest with its id, version, required API version, the events it listens to and the commands it contributes. The loader reads manifests first and activates a plugin lazily, only when one of its declared events fires.",
+            "Registries own contributions, for example a CommandRegistry and a registry of decoration providers. Each registration returns a disposable handle, and deactivation disposes all of them so a plugin leaves nothing behind.",
+            "Events follow the observer pattern through an event bus. Plugins receive change descriptions or immutable snapshots, and they request edits through the API, which the editor applies as normal undoable transactions.",
+            "Isolation: plugin code runs off the UI thread, ideally in a separate process or worker, with a time budget per callback. A plugin that crashes or times out is disabled and reported while typing and autosave keep working.",
+            "Testing: a fake host implementing the plugin API for plugin authors, contract tests for each API version, and fault-injection tests where a plugin throws, hangs or floods the event bus."
+          ],
+          "pitfalls": [
+            "Handing plugins the editor's internal objects, which freezes the core design because any refactor breaks someone's plugin.",
+            "Running plugin callbacks synchronously on the UI thread, so one slow linter makes typing lag.",
+            "Forgetting unregistration, so disabling a plugin leaves its commands and listeners alive.",
+            "Letting plugins mutate the document directly, which bypasses undo history and conflicts with other plugins."
+          ],
+          "followUps": [
+            "How do you version the plugin API so older plugins keep working after a breaking change?",
+            "Two plugins register the same keyboard shortcut. What should happen?",
+            "What permission model would you add if plugins can read files or make network requests?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un sistema de plugins para un editor de texto de escritorio",
+          "prompt": "Mantienes un editor de texto de escritorio y quieres admitir plugins de terceros. Un plugin debe poder añadir comandos a la paleta de comandos, reaccionar cuando se abre, guarda o edita un documento, y añadir decoraciones como subrayados para errores ortográficos. Los plugins los escriben personas que no conoces, publican actualizaciones a su ritmo, y un plugin con fallos no debe bloquear la escritura ni hacer perder trabajo sin guardar. Diseña el sistema de plugins: las interfaces principales, cómo se cargan los plugins y qué acceso reciben al editor, y cómo mantienes estable el editor cuando un plugin se porta mal.",
+          "hints": [
+            "Empieza por lo que el editor expone, no por lo que los plugins podrían querer. ¿Cuál es la superficie mínima que necesita un plugin?",
+            "Piensa en el ciclo de vida de un plugin: descubierto, cargado, activado, desactivado, descargado. ¿Cuándo ocurre cada paso?",
+            "Los manejadores que se ejecutan con cada pulsación son la parte más arriesgada. ¿Dónde se ejecutan y qué pasa si uno tarda dos segundos?"
+          ],
+          "goodAnswerOutline": [
+            "Una interfaz Plugin con activate(context) y deactivate(). El contexto es un objeto de API pequeño y versionado (comandos, eventos, decoraciones, ajustes) en lugar de acceso directo a las entrañas del editor, así el núcleo puede cambiar sin romper plugins.",
+            "Cada plugin trae un manifiesto con su id, versión, versión de API requerida, los eventos que escucha y los comandos que aporta. El cargador lee primero los manifiestos y activa cada plugin de forma diferida, solo cuando se dispara uno de sus eventos declarados.",
+            "Los registros son dueños de las aportaciones, por ejemplo un CommandRegistry y un registro de proveedores de decoraciones. Cada registro devuelve un manejador desechable, y al desactivar el plugin se liberan todos para que no quede nada suyo.",
+            "Los eventos siguen el patrón observador mediante un bus de eventos. Los plugins reciben descripciones de cambios o instantáneas inmutables y piden ediciones a través de la API, que el editor aplica como transacciones normales que se pueden deshacer.",
+            "Aislamiento: el código de los plugins se ejecuta fuera del hilo de la interfaz, idealmente en otro proceso o worker, con un tiempo máximo por llamada. Un plugin que falla o excede el tiempo se desactiva y se notifica, mientras la escritura y el autoguardado siguen funcionando.",
+            "Pruebas: un host falso que implementa la API para autores de plugins, pruebas de contrato por versión de API y pruebas de inyección de fallos en las que un plugin lanza errores, se cuelga o inunda el bus de eventos."
+          ],
+          "pitfalls": [
+            "Dar a los plugins los objetos internos del editor, lo que congela el diseño del núcleo porque cualquier refactorización rompe el plugin de alguien.",
+            "Ejecutar las llamadas de los plugins de forma síncrona en el hilo de la interfaz, de modo que un linter lento retrasa la escritura.",
+            "Olvidar la baja de registros, de modo que al desactivar un plugin sus comandos y oyentes siguen vivos.",
+            "Permitir que los plugins modifiquen el documento directamente, saltándose el historial de deshacer y chocando con otros plugins."
+          ],
+          "followUps": [
+            "¿Cómo versionas la API de plugins para que los plugins antiguos sigan funcionando tras un cambio incompatible?",
+            "Dos plugins registran el mismo atajo de teclado. ¿Qué debería pasar?",
+            "¿Qué modelo de permisos añadirías si los plugins pueden leer archivos o hacer peticiones de red?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un système de plugins pour un éditeur de texte de bureau",
+          "prompt": "Vous maintenez un éditeur de texte de bureau et souhaitez accepter des plugins tiers. Un plugin doit pouvoir ajouter des commandes à la palette, réagir à l’ouverture, à l’enregistrement ou à la modification d’un document, et ajouter des décorations comme le soulignement des fautes d’orthographe. Les plugins sont écrits par des inconnus, publient leurs mises à jour à leur rythme, et un plugin défaillant ne doit ni bloquer la saisie ni faire perdre un travail non enregistré. Concevez le système de plugins : les interfaces principales, le chargement des plugins et l’accès qu’ils reçoivent à l’éditeur, et la façon de garder l’éditeur stable quand un plugin se comporte mal.",
+          "hints": [
+            "Partez de ce que l’éditeur expose, pas de ce que les plugins pourraient vouloir. Quelle est la surface minimale dont un plugin a besoin ?",
+            "Pensez au cycle de vie d’un plugin : découvert, chargé, activé, désactivé, déchargé. Quand chaque étape a-t-elle lieu ?",
+            "Les gestionnaires appelés à chaque frappe sont la partie la plus risquée. Où s’exécutent-ils, et que se passe-t-il si l’un prend deux secondes ?"
+          ],
+          "goodAnswerOutline": [
+            "Une interface Plugin avec activate(context) et deactivate(). Le contexte est un objet d’API restreint et versionné (commandes, événements, décorations, réglages) plutôt qu’un accès direct aux entrailles de l’éditeur, ce qui permet au cœur d’évoluer sans casser les plugins.",
+            "Chaque plugin fournit un manifeste : id, version, version d’API requise, événements écoutés et commandes apportées. Le chargeur lit d’abord les manifestes et active un plugin à la demande, seulement quand l’un de ses événements déclarés se produit.",
+            "Des registres possèdent les contributions, par exemple un CommandRegistry et un registre de fournisseurs de décorations. Chaque enregistrement renvoie un handle jetable, et la désactivation les libère tous pour qu’un plugin ne laisse aucune trace.",
+            "Les événements suivent le patron observateur via un bus d’événements. Les plugins reçoivent des descriptions de changements ou des instantanés immuables, et demandent leurs modifications via l’API, que l’éditeur applique comme des transactions annulables ordinaires.",
+            "Isolation : le code des plugins tourne hors du thread d’interface, idéalement dans un processus ou un worker séparé, avec un budget de temps par appel. Un plugin qui plante ou dépasse son budget est désactivé et signalé, tandis que la saisie et l’enregistrement automatique continuent.",
+            "Tests : un hôte factice qui implémente l’API pour les auteurs de plugins, des tests de contrat par version d’API, et des tests d’injection de pannes où un plugin lève une exception, se bloque ou inonde le bus d’événements."
+          ],
+          "pitfalls": [
+            "Donner aux plugins les objets internes de l’éditeur, ce qui fige la conception du cœur puisque toute refonte casse le plugin de quelqu’un.",
+            "Exécuter les rappels des plugins de façon synchrone sur le thread d’interface : un seul linter lent fait ramer la saisie.",
+            "Oublier le désenregistrement, si bien qu’un plugin désactivé laisse ses commandes et ses écouteurs actifs.",
+            "Laisser les plugins modifier directement le document, ce qui contourne l’historique d’annulation et crée des conflits avec d’autres plugins."
+          ],
+          "followUps": [
+            "Comment versionnez-vous l’API des plugins pour que les anciens plugins continuent de fonctionner après un changement incompatible ?",
+            "Deux plugins enregistrent le même raccourci clavier. Que doit-il se passer ?",
+            "Quel modèle de permissions ajouteriez-vous si les plugins peuvent lire des fichiers ou faire des requêtes réseau ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Plugin-System für einen Desktop-Texteditor entwerfen",
+          "prompt": "Sie betreuen einen Desktop-Texteditor und möchten Plugins von Drittanbietern unterstützen. Ein Plugin soll Befehle zur Befehlspalette hinzufügen, auf das Öffnen, Speichern oder Bearbeiten eines Dokuments reagieren und Dekorationen wie Unterstreichungen für Rechtschreibfehler anzeigen können. Plugins stammen von Leuten, die Sie nicht kennen, erscheinen in eigenem Rhythmus, und ein fehlerhaftes Plugin darf weder das Tippen blockieren noch ungespeicherte Arbeit vernichten. Entwerfen Sie das Plugin-System: die zentralen Schnittstellen, wie Plugins geladen werden und Zugriff auf den Editor erhalten, und wie der Editor stabil bleibt, wenn sich ein Plugin danebenbenimmt.",
+          "hints": [
+            "Gehen Sie von dem aus, was der Editor anbietet, nicht von dem, was Plugins vielleicht wollen. Welche minimale Oberfläche braucht ein Plugin?",
+            "Denken Sie an den Lebenszyklus: entdeckt, geladen, aktiviert, deaktiviert, entladen. Wann passiert welcher Schritt?",
+            "Handler, die bei jedem Tastendruck laufen, sind der riskanteste Teil. Wo laufen sie, und was passiert, wenn einer zwei Sekunden braucht?"
+          ],
+          "goodAnswerOutline": [
+            "Eine Plugin-Schnittstelle mit activate(context) und deactivate(). Der Kontext ist ein schmales, versioniertes API-Objekt (Befehle, Ereignisse, Dekorationen, Einstellungen) statt direktem Zugriff auf Editor-Interna. So kann sich der Kern ändern, ohne Plugins zu brechen.",
+            "Jedes Plugin bringt ein Manifest mit id, Version, benötigter API-Version, abonnierten Ereignissen und beigesteuerten Befehlen mit. Der Loader liest zuerst die Manifeste und aktiviert ein Plugin erst dann, wenn eines seiner deklarierten Ereignisse eintritt.",
+            "Registries verwalten die Beiträge, etwa eine CommandRegistry und eine Registry für Dekorationsanbieter. Jede Registrierung liefert ein Disposable-Handle, und beim Deaktivieren werden alle freigegeben, damit ein Plugin keine Reste hinterlässt.",
+            "Ereignisse folgen dem Observer-Muster über einen Event-Bus. Plugins erhalten Änderungsbeschreibungen oder unveränderliche Snapshots und beantragen Änderungen über die API, die der Editor als normale, rückgängig machbare Transaktionen anwendet.",
+            "Isolation: Plugin-Code läuft außerhalb des UI-Threads, am besten in einem eigenen Prozess oder Worker, mit einem Zeitbudget pro Callback. Ein Plugin, das abstürzt oder das Budget überschreitet, wird deaktiviert und gemeldet, während Tippen und automatisches Speichern weiterlaufen.",
+            "Tests: ein Fake-Host, der die Plugin-API für Plugin-Autoren implementiert, Vertragstests pro API-Version und Fehlerinjektionstests, bei denen ein Plugin Ausnahmen wirft, hängt oder den Event-Bus flutet."
+          ],
+          "pitfalls": [
+            "Plugins die internen Objekte des Editors geben, wodurch das Kerndesign einfriert, weil jedes Refactoring irgendein Plugin bricht.",
+            "Plugin-Callbacks synchron im UI-Thread ausführen, sodass ein einziger langsamer Linter das Tippen ausbremst.",
+            "Das Abmelden vergessen, sodass nach dem Deaktivieren Befehle und Listener des Plugins weiterleben.",
+            "Plugins das Dokument direkt ändern lassen, was den Undo-Verlauf umgeht und Konflikte mit anderen Plugins erzeugt."
+          ],
+          "followUps": [
+            "Wie versionieren Sie die Plugin-API, damit ältere Plugins nach einer inkompatiblen Änderung weiter funktionieren?",
+            "Zwei Plugins registrieren dasselbe Tastenkürzel. Was sollte passieren?",
+            "Welches Berechtigungsmodell würden Sie ergänzen, wenn Plugins Dateien lesen oder Netzwerkanfragen stellen dürfen?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم نظام إضافات (plugins) لمحرر نصوص سطح المكتب",
+          "prompt": "أنت تتولى صيانة محرر نصوص لسطح المكتب وتريد دعم إضافات من جهات خارجية. يجب أن تتمكن الإضافة من إضافة أوامر إلى لوحة الأوامر، والاستجابة عند فتح مستند أو حفظه أو تعديله، وإضافة زخارف مثل التسطير تحت الأخطاء الإملائية. يكتب الإضافاتِ أشخاصٌ لا تعرفهم، ويصدرون تحديثاتهم في مواعيدهم الخاصة، ويجب ألا تُجمّد إضافةٌ معيبة الكتابةَ أو تُضيّع عملًا غير محفوظ. صمّم نظام الإضافات: الواجهات الأساسية، وكيفية تحميل الإضافات ومنحها الوصول إلى المحرر، وكيف تحافظ على استقرار المحرر عندما تُسيء إضافةٌ التصرف.",
+          "hints": [
+            "ابدأ بما يكشفه المحرر، لا بما قد تريده الإضافات. ما أصغر واجهة تحتاجها الإضافة؟",
+            "فكّر في دورة حياة الإضافة: الاكتشاف، والتحميل، والتفعيل، والتعطيل، والإزالة من الذاكرة. متى تحدث كل خطوة؟",
+            "المعالجات التي تعمل مع كل ضغطة مفتاح هي الجزء الأخطر. أين تعمل، وماذا يحدث إذا استغرق أحدها ثانيتين؟"
+          ],
+          "goodAnswerOutline": [
+            "واجهة Plugin فيها activate(context) وdeactivate(). السياق كائن API ضيق وله إصدارات (الأوامر، والأحداث، والزخارف، والإعدادات) بدل الوصول المباشر إلى داخليات المحرر، فيمكن تغيير النواة دون كسر الإضافات.",
+            "لكل إضافة ملف تعريف (manifest) يذكر المعرّف والإصدار وإصدار API المطلوب والأحداث التي تستمع إليها والأوامر التي تضيفها. يقرأ المحمِّل ملفات التعريف أولًا ولا يفعّل الإضافة إلا عند وقوع أحد أحداثها المعلنة.",
+            "تملك السجلات (registries) المساهمات، مثل CommandRegistry وسجل لمزوّدي الزخارف. يعيد كل تسجيل مقبضًا قابلًا للتحرير (disposable)، وعند التعطيل تُحرَّر جميعها فلا تترك الإضافة أي أثر.",
+            "تتبع الأحداث نمط المراقب (observer) عبر ناقل أحداث. تتلقى الإضافات أوصافًا للتغييرات أو لقطات غير قابلة للتعديل، وتطلب التعديلات عبر الـ API، فيطبقها المحرر كمعاملات عادية يمكن التراجع عنها.",
+            "العزل: تعمل شيفرة الإضافات خارج خيط الواجهة، ويفضَّل في عملية أو worker منفصل، مع ميزانية زمنية لكل استدعاء. تُعطَّل الإضافة التي تتعطل أو تتجاوز الوقت ويُبلَّغ عنها، بينما تستمر الكتابة والحفظ التلقائي.",
+            "الاختبار: مضيف وهمي ينفّذ API الإضافات لمؤلفيها، واختبارات عقد لكل إصدار من الـ API، واختبارات حقن أعطال ترمي فيها الإضافة استثناءات أو تتجمد أو تُغرق ناقل الأحداث."
+          ],
+          "pitfalls": [
+            "إعطاء الإضافات كائنات المحرر الداخلية، مما يجمّد تصميم النواة لأن أي إعادة هيكلة تكسر إضافة ما.",
+            "تشغيل استدعاءات الإضافات بشكل متزامن على خيط الواجهة، فيبطئ مدقق بطيء واحد الكتابة.",
+            "نسيان إلغاء التسجيل، فتبقى أوامر الإضافة ومستمعوها أحياء بعد تعطيلها.",
+            "السماح للإضافات بتعديل المستند مباشرة، مما يتجاوز سجل التراجع ويسبب تعارضًا مع إضافات أخرى."
+          ],
+          "followUps": [
+            "كيف تدير إصدارات API الإضافات حتى تظل الإضافات القديمة تعمل بعد تغيير غير متوافق؟",
+            "سجّلت إضافتان اختصار لوحة المفاتيح نفسه. ماذا يجب أن يحدث؟",
+            "ما نموذج الأذونات الذي ستضيفه إذا كانت الإضافات تستطيع قراءة الملفات أو إرسال طلبات شبكة؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте систему плагинов для настольного текстового редактора",
+          "prompt": "Вы сопровождаете настольный текстовый редактор и хотите поддержать сторонние плагины. Плагин должен уметь добавлять команды в палитру команд, реагировать на открытие, сохранение и правку документа и добавлять оформление, например подчёркивание орфографических ошибок. Плагины пишут незнакомые вам люди, обновления выходят по их собственному графику, а ошибочный плагин не должен подвешивать набор текста или терять несохранённую работу. Спроектируйте систему плагинов: основные интерфейсы, загрузку плагинов и доступ, который они получают к редактору, а также способ сохранить стабильность редактора, когда плагин ведёт себя плохо.",
+          "hints": [
+            "Начните с того, что редактор открывает наружу, а не с того, чего могут захотеть плагины. Какая минимальная поверхность нужна плагину?",
+            "Продумайте жизненный цикл плагина: обнаружен, загружен, активирован, деактивирован, выгружен. Когда происходит каждый шаг?",
+            "Обработчики, которые срабатывают на каждое нажатие клавиши, самая рискованная часть. Где они выполняются и что будет, если один из них работает две секунды?"
+          ],
+          "goodAnswerOutline": [
+            "Интерфейс Plugin с методами activate(context) и deactivate(). Контекст представляет собой узкий версионированный API-объект (команды, события, оформление, настройки) вместо прямого доступа к внутренностям редактора, поэтому ядро может меняться, не ломая плагины.",
+            "У каждого плагина есть манифест: id, версия, требуемая версия API, события, на которые он подписан, и добавляемые команды. Загрузчик сначала читает манифесты и активирует плагин лениво, только когда наступает одно из объявленных событий.",
+            "Вкладами плагинов владеют реестры, например CommandRegistry и реестр поставщиков оформления. Каждая регистрация возвращает освобождаемый дескриптор, и при деактивации все они освобождаются, так что после плагина ничего не остаётся.",
+            "События идут по шаблону «наблюдатель» через шину событий. Плагины получают описания изменений или неизменяемые снимки и запрашивают правки через API, а редактор применяет их как обычные транзакции с поддержкой отмены.",
+            "Изоляция: код плагинов выполняется вне UI-потока, лучше всего в отдельном процессе или worker, с лимитом времени на каждый вызов. Упавший или зависший плагин отключается с уведомлением, а ввод текста и автосохранение продолжают работать.",
+            "Тестирование: поддельный хост, реализующий API плагинов, для авторов плагинов, контрактные тесты для каждой версии API и тесты с внедрением сбоев, где плагин бросает исключения, зависает или засыпает шину событиями."
+          ],
+          "pitfalls": [
+            "Отдавать плагинам внутренние объекты редактора, из-за чего дизайн ядра замерзает: любой рефакторинг ломает чей-то плагин.",
+            "Выполнять обратные вызовы плагинов синхронно в UI-потоке, так что один медленный линтер тормозит ввод.",
+            "Забыть про отмену регистрации, и после отключения плагина его команды и слушатели продолжают жить.",
+            "Позволять плагинам менять документ напрямую, в обход истории отмены и с конфликтами между плагинами."
+          ],
+          "followUps": [
+            "Как вы версионируете API плагинов, чтобы старые плагины работали после несовместимого изменения?",
+            "Два плагина регистрируют одно и то же сочетание клавиш. Что должно произойти?",
+            "Какую модель разрешений вы бы добавили, если плагины могут читать файлы или ходить в сеть?"
+          ]
+        },
+        "zh": {
+          "title": "为桌面文本编辑器设计插件系统",
+          "prompt": "你在维护一款桌面文本编辑器，想要支持第三方插件。插件应能向命令面板添加命令，在文档打开、保存或编辑时作出响应，并添加装饰，例如给拼写错误加下划线。插件由你不认识的人编写，按各自的节奏发布更新；有缺陷的插件不能让输入卡住，也不能让用户丢失未保存的内容。请设计这个插件系统：核心接口、插件如何加载以及获得哪些编辑器访问权限，以及插件行为异常时如何保持编辑器稳定。",
+          "hints": [
+            "从编辑器对外暴露什么出发，而不是从插件可能想要什么出发。插件最少需要哪些能力？",
+            "想想插件的生命周期：发现、加载、激活、停用、卸载。每一步在什么时候发生？",
+            "每次按键都会触发的处理函数风险最大。它们在哪里运行？如果某个处理函数耗时两秒会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "Plugin 接口包含 activate(context) 和 deactivate()。context 是一个范围很窄、带版本的 API 对象（命令、事件、装饰、设置），而不是直接暴露编辑器内部对象，这样核心可以演进而不破坏插件。",
+            "每个插件附带清单（manifest），声明 id、版本、所需 API 版本、监听的事件和贡献的命令。加载器先读取清单，只有当插件声明的某个事件发生时才延迟激活它。",
+            "由注册表持有插件贡献的内容，例如 CommandRegistry 和装饰提供者注册表。每次注册都返回一个可释放的句柄，停用时全部释放，插件不会留下残余。",
+            "事件通过事件总线采用观察者模式。插件收到的是变更描述或不可变快照，并通过 API 请求编辑，由编辑器作为普通的可撤销事务来应用。",
+            "隔离：插件代码在 UI 线程之外运行，最好放在独立进程或 worker 中，并为每次回调设定时间预算。崩溃或超时的插件会被停用并报告，而输入和自动保存照常进行。",
+            "测试：为插件作者提供实现插件 API 的假宿主，针对每个 API 版本做契约测试，并做故障注入测试，让插件抛异常、卡死或向事件总线灌入大量事件。"
+          ],
+          "pitfalls": [
+            "把编辑器内部对象直接交给插件，导致核心设计无法再改，因为任何重构都会弄坏某个插件。",
+            "在 UI 线程上同步执行插件回调，一个慢速 linter 就能让输入变卡。",
+            "忘记注销，停用插件后其命令和监听器仍然存活。",
+            "允许插件直接修改文档，绕过撤销历史，还会与其他插件冲突。"
+          ],
+          "followUps": [
+            "你如何为插件 API 做版本管理，让旧插件在不兼容变更后仍能运行？",
+            "两个插件注册了同一个快捷键。应该怎么处理？",
+            "如果插件可以读取文件或发起网络请求，你会加入什么样的权限模型？"
+          ]
+        },
+        "ja": {
+          "title": "デスクトップ向けテキストエディタのプラグイン機構を設計する",
+          "prompt": "あなたはデスクトップ向けテキストエディタを保守しており、サードパーティ製プラグインに対応したいと考えています。プラグインは、コマンドパレットへのコマンド追加、ドキュメントを開いた・保存した・編集したときの処理、スペルミスへの下線のような装飾の追加ができる必要があります。プラグインの作者は面識のない人たちで、更新もそれぞれの都合で出ます。不具合のあるプラグインのせいで入力が固まったり、未保存の作業が失われたりしてはいけません。プラグイン機構を設計してください。中心となるインターフェース、プラグインの読み込み方とエディタへのアクセスの与え方、そしてプラグインがおかしな動きをしたときにエディタを安定させる方法を説明してください。",
+          "hints": [
+            "プラグインが欲しがりそうなものではなく、エディタが公開するものから考えてください。プラグインに必要な最小限の窓口は何でしょうか。",
+            "プラグインのライフサイクルを考えてください。発見、読み込み、有効化、無効化、アンロード。それぞれはいつ起きますか。",
+            "キー入力のたびに動くハンドラーが最も危険な部分です。それはどこで動き、1つが2秒かかったら何が起きますか。"
+          ],
+          "goodAnswerOutline": [
+            "activate(context) と deactivate() を持つ Plugin インターフェース。context はエディタ内部への直接アクセスではなく、コマンド、イベント、装飾、設定に絞ったバージョン付きの API オブジェクトです。これでコアを変えてもプラグインが壊れません。",
+            "各プラグインはマニフェストで id、バージョン、必要な API バージョン、購読するイベント、提供するコマンドを宣言します。ローダーは先にマニフェストを読み、宣言されたイベントが起きたときに初めてプラグインを有効化します。",
+            "提供物はレジストリが管理します。たとえば CommandRegistry や装飾プロバイダーのレジストリです。登録ごとに破棄可能なハンドルを返し、無効化時にすべて破棄するので、プラグインは何も残しません。",
+            "イベントはイベントバスを通じたオブザーバーパターンで配信します。プラグインは変更内容の記述か不変のスナップショットを受け取り、編集は API 経由で依頼します。エディタはそれを通常の取り消し可能なトランザクションとして適用します。",
+            "分離：プラグインのコードは UI スレッドの外、できれば別プロセスか worker で動かし、コールバックごとに時間の上限を設けます。クラッシュしたりタイムアウトしたりしたプラグインは無効化して報告し、その間も入力と自動保存は止まりません。",
+            "テスト：プラグイン作者向けにプラグイン API を実装した偽のホストを用意し、API バージョンごとの契約テストと、プラグインが例外を投げる・固まる・イベントバスを埋め尽くす障害注入テストを行います。"
+          ],
+          "pitfalls": [
+            "エディタ内部のオブジェクトをプラグインに渡してしまい、リファクタリングのたびに誰かのプラグインが壊れるため、コアの設計を変えられなくなること。",
+            "プラグインのコールバックを UI スレッドで同期的に実行し、遅い linter 1つで入力がもたつくこと。",
+            "登録解除を忘れ、無効化したプラグインのコマンドやリスナーが残り続けること。",
+            "プラグインにドキュメントを直接書き換えさせ、取り消し履歴を迂回したり、他のプラグインと衝突したりすること。"
+          ],
+          "followUps": [
+            "互換性のない変更の後も古いプラグインが動くように、プラグイン API のバージョンをどう管理しますか。",
+            "2つのプラグインが同じキーボードショートカットを登録しました。どうなるべきでしょうか。",
+            "プラグインがファイルを読んだりネットワークにアクセスしたりできる場合、どんな権限モデルを追加しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-elevator-bank-controller",
+      "kind": "coding",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Design the controller for a bank of office elevators",
+          "prompt": "An office building has 20 floors and four elevator cars that share the hall call buttons on every floor. Riders press up or down in the hallway and choose a floor inside the car. The building wants to try different dispatching rules, for example nearest car first in the evening and zoned service during the morning rush. A car can be taken out of service for maintenance, and when the fire alarm triggers, every car must stop taking calls and return to the lobby. Design the object model for the controller. Focus on the classes, how a hall call gets assigned to a car, how dispatching rules can be swapped, and how you would test all of it without real hardware.",
+          "hints": [
+            "Separate the decision (which car answers a call) from the mechanics (moving a car floor by floor and opening doors).",
+            "A car's behavior depends heavily on its mode: normal, maintenance or fire service. How would you avoid checking the mode in every method?",
+            "A simulation is your test harness. What would you need to replace to run a full day of traffic in a few milliseconds?"
+          ],
+          "goodAnswerOutline": [
+            "Core classes: ElevatorBank (owns the cars and pending hall calls), Car (position, direction, door state, set of stops), HallCall and CarCall as value objects, and a Dispatcher that assigns hall calls to cars.",
+            "Dispatching is a strategy: a DispatchStrategy interface with assign(call, carSnapshots) that returns a car. Implementations such as NearestCar or MorningZones can be swapped on a schedule without changing Car or ElevatorBank.",
+            "Car mode is a state: NormalMode, MaintenanceMode and FireServiceMode decide how the car reacts to calls and events. Fire service clears pending stops, sends the car to the lobby and ignores hall calls; maintenance removes the car from dispatch.",
+            "Each car serves stops in its current direction and reverses only when stops remain behind it (the classic elevator, or LOOK, approach). The Dispatcher sees read-only snapshots, so it cannot move a car directly.",
+            "Hardware sits behind interfaces (Motor, DoorActuator, FloorSensor) and time behind a Clock. A simulator implements them, so tests can replay a recorded morning rush, assert wait times, and check that no call is lost when a car goes into maintenance.",
+            "Reassignment: when a car leaves service, its unserved hall calls return to the pending set and the strategy assigns them again. Fire alarm events take priority over every other event."
+          ],
+          "pitfalls": [
+            "Mixing the dispatching algorithm into the Car class, so trying a new rule means editing the code that moves the car.",
+            "Scattering if (fireMode) and if (maintenance) checks across many methods instead of modeling modes as states.",
+            "Losing hall calls that were assigned to a car that just went out of service.",
+            "Designing only the happy path and never discussing safety events, such as a blocked door or a fire alarm in the middle of a trip."
+          ],
+          "followUps": [
+            "How would you measure whether the zoned morning strategy beats nearest car first?",
+            "The building switches to destination dispatch, where riders choose their floor in the lobby. What changes?",
+            "How do you keep two dispatch decisions from assigning the same call to two cars at once?"
+          ]
+        },
+        "es": {
+          "title": "Diseña el controlador de un grupo de ascensores de oficina",
+          "prompt": "Un edificio de oficinas tiene 20 plantas y cuatro cabinas de ascensor que comparten los botones de llamada de cada planta. Los usuarios pulsan subir o bajar en el rellano y eligen planta dentro de la cabina. El edificio quiere probar distintas reglas de asignación, por ejemplo la cabina más cercana por la tarde y servicio por zonas en la hora punta de la mañana. Una cabina puede quedar fuera de servicio por mantenimiento y, cuando salta la alarma de incendios, todas deben dejar de atender llamadas y volver a la planta baja. Diseña el modelo de objetos del controlador. Céntrate en las clases, en cómo se asigna una llamada de planta a una cabina, en cómo se cambian las reglas de asignación y en cómo lo probarías todo sin hardware real.",
+          "hints": [
+            "Separa la decisión (qué cabina atiende una llamada) de la mecánica (mover la cabina planta a planta y abrir puertas).",
+            "El comportamiento de una cabina depende mucho de su modo: normal, mantenimiento o servicio de incendios. ¿Cómo evitarías comprobar el modo en cada método?",
+            "Una simulación es tu banco de pruebas. ¿Qué tendrías que sustituir para ejecutar un día entero de tráfico en pocos milisegundos?"
+          ],
+          "goodAnswerOutline": [
+            "Clases principales: ElevatorBank (dueño de las cabinas y de las llamadas de planta pendientes), Car (posición, dirección, estado de puertas, conjunto de paradas), HallCall y CarCall como objetos de valor, y un Dispatcher que asigna llamadas de planta a cabinas.",
+            "La asignación es una estrategia: una interfaz DispatchStrategy con assign(call, carSnapshots) que devuelve una cabina. Implementaciones como NearestCar o MorningZones se cambian según un horario sin tocar Car ni ElevatorBank.",
+            "El modo de la cabina es un estado: NormalMode, MaintenanceMode y FireServiceMode deciden cómo reacciona a llamadas y eventos. El servicio de incendios borra las paradas pendientes, envía la cabina a la planta baja e ignora las llamadas de planta; el mantenimiento la saca de la asignación.",
+            "Cada cabina atiende las paradas en su dirección actual y solo invierte el sentido si quedan paradas detrás (el enfoque clásico del ascensor, o LOOK). El Dispatcher ve instantáneas de solo lectura, así que no puede mover una cabina directamente.",
+            "El hardware queda detrás de interfaces (Motor, DoorActuator, FloorSensor) y el tiempo detrás de un Clock. Un simulador las implementa, de modo que las pruebas reproducen una hora punta grabada, comprueban tiempos de espera y verifican que no se pierde ninguna llamada cuando una cabina entra en mantenimiento.",
+            "Reasignación: cuando una cabina sale de servicio, sus llamadas de planta sin atender vuelven al conjunto pendiente y la estrategia las asigna de nuevo. Los eventos de alarma de incendios tienen prioridad sobre todos los demás."
+          ],
+          "pitfalls": [
+            "Mezclar el algoritmo de asignación en la clase Car, de modo que probar una regla nueva obliga a editar el código que mueve la cabina.",
+            "Repartir comprobaciones if (fireMode) e if (maintenance) por muchos métodos en lugar de modelar los modos como estados.",
+            "Perder llamadas de planta asignadas a una cabina que acaba de quedar fuera de servicio.",
+            "Diseñar solo el camino feliz sin hablar de eventos de seguridad, como una puerta bloqueada o una alarma de incendios a mitad de trayecto."
+          ],
+          "followUps": [
+            "¿Cómo medirías si la estrategia por zonas de la mañana es mejor que la de la cabina más cercana?",
+            "El edificio pasa a asignación por destino, en la que los usuarios eligen planta en el vestíbulo. ¿Qué cambia?",
+            "¿Cómo evitas que dos decisiones de asignación entreguen la misma llamada a dos cabinas a la vez?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir le contrôleur d’une batterie d’ascenseurs de bureaux",
+          "prompt": "Un immeuble de bureaux compte 20 étages et quatre cabines d’ascenseur qui partagent les boutons d’appel de chaque palier. Les usagers appuient sur monter ou descendre sur le palier, puis choisissent un étage dans la cabine. L’immeuble veut essayer plusieurs règles de répartition, par exemple la cabine la plus proche le soir et un service par zones à l’heure de pointe du matin. Une cabine peut être mise hors service pour maintenance et, lorsque l’alarme incendie se déclenche, toutes les cabines doivent cesser de prendre des appels et revenir au rez-de-chaussée. Concevez le modèle objet du contrôleur. Concentrez-vous sur les classes, l’attribution d’un appel palier à une cabine, le remplacement des règles de répartition, et la manière de tout tester sans matériel réel.",
+          "hints": [
+            "Séparez la décision (quelle cabine répond à un appel) de la mécanique (déplacer une cabine étage par étage et ouvrir les portes).",
+            "Le comportement d’une cabine dépend fortement de son mode : normal, maintenance ou service incendie. Comment éviter de tester le mode dans chaque méthode ?",
+            "Une simulation est votre banc d’essai. Que faudrait-il remplacer pour faire tourner une journée de trafic en quelques millisecondes ?"
+          ],
+          "goodAnswerOutline": [
+            "Classes principales : ElevatorBank (possède les cabines et les appels palier en attente), Car (position, sens, état des portes, ensemble d’arrêts), HallCall et CarCall comme objets valeur, et un Dispatcher qui attribue les appels palier aux cabines.",
+            "La répartition est une stratégie : une interface DispatchStrategy avec assign(call, carSnapshots) qui renvoie une cabine. Des implémentations comme NearestCar ou MorningZones peuvent être échangées selon un horaire sans toucher Car ni ElevatorBank.",
+            "Le mode de la cabine est un état : NormalMode, MaintenanceMode et FireServiceMode décident de sa réaction aux appels et aux événements. Le service incendie efface les arrêts en attente, envoie la cabine au rez-de-chaussée et ignore les appels palier ; la maintenance retire la cabine de la répartition.",
+            "Chaque cabine dessert les arrêts dans son sens actuel et ne fait demi-tour que s’il reste des arrêts derrière elle (l’approche classique de l’ascenseur, ou LOOK). Le Dispatcher ne voit que des instantanés en lecture seule et ne peut donc pas déplacer une cabine lui-même.",
+            "Le matériel est derrière des interfaces (Motor, DoorActuator, FloorSensor) et le temps derrière un Clock. Un simulateur les implémente : les tests rejouent une heure de pointe enregistrée, vérifient les temps d’attente et contrôlent qu’aucun appel n’est perdu quand une cabine passe en maintenance.",
+            "Réattribution : quand une cabine quitte le service, ses appels palier non servis retournent dans l’ensemble en attente et la stratégie les attribue à nouveau. Les événements d’alarme incendie passent avant tous les autres."
+          ],
+          "pitfalls": [
+            "Mêler l’algorithme de répartition à la classe Car : essayer une nouvelle règle oblige à modifier le code qui déplace la cabine.",
+            "Disperser des tests if (fireMode) et if (maintenance) dans de nombreuses méthodes au lieu de modéliser les modes comme des états.",
+            "Perdre des appels palier attribués à une cabine qui vient d’être mise hors service.",
+            "Ne concevoir que le cas nominal sans parler des événements de sécurité, comme une porte bloquée ou une alarme incendie en plein trajet."
+          ],
+          "followUps": [
+            "Comment mesureriez-vous si la stratégie par zones du matin fait mieux que la cabine la plus proche ?",
+            "L’immeuble passe à la répartition par destination, où les usagers choisissent leur étage dans le hall. Qu’est-ce qui change ?",
+            "Comment empêchez-vous deux décisions de répartition d’attribuer le même appel à deux cabines en même temps ?"
+          ]
+        },
+        "de": {
+          "title": "Die Steuerung einer Aufzugsgruppe in einem Bürogebäude entwerfen",
+          "prompt": "Ein Bürogebäude hat 20 Stockwerke und vier Aufzugskabinen, die sich die Ruftasten auf jeder Etage teilen. Fahrgäste drücken im Flur auf Auf oder Ab und wählen in der Kabine ein Stockwerk. Das Gebäude möchte verschiedene Zuteilungsregeln ausprobieren, zum Beispiel abends die nächstgelegene Kabine und morgens im Berufsverkehr eine Bedienung nach Zonen. Eine Kabine kann zur Wartung außer Betrieb genommen werden, und wenn der Feueralarm auslöst, müssen alle Kabinen keine Rufe mehr annehmen und ins Erdgeschoss fahren. Entwerfen Sie das Objektmodell der Steuerung. Konzentrieren Sie sich auf die Klassen, auf die Zuteilung eines Etagenrufs zu einer Kabine, auf austauschbare Zuteilungsregeln und darauf, wie Sie alles ohne echte Hardware testen würden.",
+          "hints": [
+            "Trennen Sie die Entscheidung (welche Kabine einen Ruf bedient) von der Mechanik (Kabine Etage für Etage bewegen, Türen öffnen).",
+            "Das Verhalten einer Kabine hängt stark von ihrem Modus ab: normal, Wartung oder Feuerwehrbetrieb. Wie vermeiden Sie, den Modus in jeder Methode abzufragen?",
+            "Eine Simulation ist Ihr Testgerüst. Was müssten Sie ersetzen, um einen ganzen Tag Verkehr in wenigen Millisekunden durchzuspielen?"
+          ],
+          "goodAnswerOutline": [
+            "Kernklassen: ElevatorBank (besitzt die Kabinen und offenen Etagenrufe), Car (Position, Richtung, Türzustand, Menge der Halte), HallCall und CarCall als Wertobjekte sowie ein Dispatcher, der Etagenrufe Kabinen zuteilt.",
+            "Die Zuteilung ist eine Strategie: eine Schnittstelle DispatchStrategy mit assign(call, carSnapshots), die eine Kabine liefert. Implementierungen wie NearestCar oder MorningZones lassen sich nach Zeitplan tauschen, ohne Car oder ElevatorBank zu ändern.",
+            "Der Kabinenmodus ist ein Zustand: NormalMode, MaintenanceMode und FireServiceMode bestimmen, wie die Kabine auf Rufe und Ereignisse reagiert. Im Feuerwehrbetrieb werden offene Halte gelöscht, die Kabine fährt ins Erdgeschoss und ignoriert Etagenrufe; Wartung nimmt die Kabine aus der Zuteilung.",
+            "Jede Kabine bedient Halte in ihrer aktuellen Richtung und kehrt nur um, wenn hinter ihr noch Halte liegen (der klassische Aufzugsansatz, auch LOOK genannt). Der Dispatcher sieht nur schreibgeschützte Snapshots und kann eine Kabine daher nicht direkt bewegen.",
+            "Hardware liegt hinter Schnittstellen (Motor, DoorActuator, FloorSensor), die Zeit hinter einer Clock. Ein Simulator implementiert sie, sodass Tests einen aufgezeichneten Morgenansturm abspielen, Wartezeiten prüfen und sicherstellen, dass kein Ruf verloren geht, wenn eine Kabine in Wartung geht.",
+            "Neuzuteilung: Verlässt eine Kabine den Betrieb, gehen ihre unbedienten Etagenrufe zurück in die offene Menge, und die Strategie teilt sie neu zu. Feueralarm-Ereignisse haben Vorrang vor allen anderen."
+          ],
+          "pitfalls": [
+            "Den Zuteilungsalgorithmus in die Klasse Car mischen, sodass jede neue Regel Änderungen am Code erfordert, der die Kabine bewegt.",
+            "Prüfungen wie if (fireMode) und if (maintenance) über viele Methoden verteilen, statt Modi als Zustände zu modellieren.",
+            "Etagenrufe verlieren, die einer Kabine zugeteilt waren, die gerade außer Betrieb gegangen ist.",
+            "Nur den Normalfall entwerfen und Sicherheitsereignisse wie eine blockierte Tür oder einen Feueralarm mitten in der Fahrt nicht ansprechen."
+          ],
+          "followUps": [
+            "Wie würden Sie messen, ob die Zonenstrategie am Morgen besser ist als die nächstgelegene Kabine?",
+            "Das Gebäude stellt auf Zielwahlsteuerung um, bei der Fahrgäste ihr Stockwerk in der Lobby wählen. Was ändert sich?",
+            "Wie verhindern Sie, dass zwei Zuteilungsentscheidungen denselben Ruf gleichzeitig zwei Kabinen geben?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم وحدة التحكم في مجموعة مصاعد لمبنى مكاتب",
+          "prompt": "مبنى مكاتب من 20 طابقًا فيه أربع عربات مصاعد تتشارك أزرار الاستدعاء في كل طابق. يضغط الركاب زر الصعود أو النزول في الممر ثم يختارون الطابق داخل العربة. يريد المبنى تجربة قواعد توزيع مختلفة، مثل إرسال أقرب عربة في المساء والخدمة حسب المناطق في ذروة الصباح. يمكن إخراج عربة من الخدمة للصيانة، وعند انطلاق إنذار الحريق يجب أن تتوقف كل العربات عن قبول الاستدعاءات وتعود إلى الطابق الأرضي. صمّم نموذج الكائنات لوحدة التحكم. ركّز على الأصناف، وكيف يُسند استدعاء الطابق إلى عربة، وكيف تُبدَّل قواعد التوزيع، وكيف ستختبر كل ذلك دون عتاد حقيقي.",
+          "hints": [
+            "افصل القرار (أي عربة تلبي الاستدعاء) عن الآلية (تحريك العربة طابقًا بعد طابق وفتح الأبواب).",
+            "يعتمد سلوك العربة كثيرًا على وضعها: عادي أو صيانة أو خدمة الحريق. كيف تتجنب فحص الوضع في كل تابع؟",
+            "المحاكاة هي أداة الاختبار لديك. ما الذي تحتاج إلى استبداله لتشغيل يوم كامل من الحركة في بضع أجزاء من الثانية؟"
+          ],
+          "goodAnswerOutline": [
+            "الأصناف الأساسية: ElevatorBank (يملك العربات واستدعاءات الطوابق المعلقة)، وCar (الموقع والاتجاه وحالة الأبواب ومجموعة التوقفات)، وHallCall وCarCall ككائنات قيمة، وDispatcher يُسند استدعاءات الطوابق إلى العربات.",
+            "التوزيع استراتيجية (strategy): واجهة DispatchStrategy فيها assign(call, carSnapshots) تعيد عربة. يمكن تبديل تنفيذات مثل NearestCar أو MorningZones حسب جدول زمني دون تغيير Car أو ElevatorBank.",
+            "وضع العربة حالة (state): تحدد NormalMode وMaintenanceMode وFireServiceMode كيف تستجيب العربة للاستدعاءات والأحداث. خدمة الحريق تمسح التوقفات المعلقة وترسل العربة إلى الطابق الأرضي وتتجاهل استدعاءات الطوابق، والصيانة تُخرج العربة من التوزيع.",
+            "تخدم كل عربة التوقفات في اتجاهها الحالي ولا تعكس اتجاهها إلا إذا بقيت توقفات خلفها (نهج المصعد التقليدي، أو LOOK). يرى الـ Dispatcher لقطات للقراءة فقط، فلا يستطيع تحريك عربة مباشرة.",
+            "العتاد خلف واجهات (Motor وDoorActuator وFloorSensor) والوقت خلف Clock. ينفذها محاكٍ، فتعيد الاختبارات تشغيل ذروة صباحية مسجّلة، وتتحقق من أزمنة الانتظار، ومن عدم ضياع أي استدعاء عند دخول عربة في الصيانة.",
+            "إعادة الإسناد: عندما تخرج عربة من الخدمة، تعود استدعاءات الطوابق التي لم تُلبَّ إلى المجموعة المعلقة وتُسندها الاستراتيجية من جديد. ولأحداث إنذار الحريق الأولوية على كل حدث آخر."
+          ],
+          "pitfalls": [
+            "دمج خوارزمية التوزيع في صنف Car، فتتطلب تجربة قاعدة جديدة تعديل الشيفرة التي تحرّك العربة.",
+            "نثر فحوص if (fireMode) وif (maintenance) في توابع كثيرة بدل نمذجة الأوضاع كحالات.",
+            "ضياع استدعاءات طوابق أُسندت إلى عربة خرجت للتو من الخدمة.",
+            "تصميم المسار المثالي فقط دون مناقشة أحداث السلامة، مثل باب عالق أو إنذار حريق في منتصف الرحلة."
+          ],
+          "followUps": [
+            "كيف تقيس ما إذا كانت استراتيجية المناطق الصباحية أفضل من إرسال أقرب عربة؟",
+            "انتقل المبنى إلى التوزيع حسب الوجهة، حيث يختار الركاب طابقهم في الردهة. ما الذي يتغير؟",
+            "كيف تمنع قرارَي توزيع من إسناد الاستدعاء نفسه إلى عربتين في الوقت نفسه؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте контроллер группы лифтов в офисном здании",
+          "prompt": "В офисном здании 20 этажей и четыре кабины лифта, которые используют общие кнопки вызова на каждом этаже. Пассажиры нажимают «вверх» или «вниз» в холле и выбирают этаж внутри кабины. Владельцы здания хотят пробовать разные правила распределения вызовов, например вечером отправлять ближайшую кабину, а в утренний час пик обслуживать по зонам. Кабину можно вывести из работы на обслуживание, а при срабатывании пожарной тревоги все кабины должны перестать принимать вызовы и вернуться на первый этаж. Спроектируйте объектную модель контроллера. Сосредоточьтесь на классах, на том, как вызов с этажа назначается кабине, как подменяются правила распределения и как протестировать всё это без настоящего оборудования.",
+          "hints": [
+            "Отделите решение (какая кабина отвечает на вызов) от механики (движение кабины по этажам и открытие дверей).",
+            "Поведение кабины сильно зависит от режима: обычный, обслуживание или пожарный. Как не проверять режим в каждом методе?",
+            "Симуляция служит вам тестовым стендом. Что нужно подменить, чтобы прогнать целый день трафика за несколько миллисекунд?"
+          ],
+          "goodAnswerOutline": [
+            "Основные классы: ElevatorBank (владеет кабинами и ожидающими вызовами с этажей), Car (позиция, направление, состояние дверей, набор остановок), HallCall и CarCall как объекты-значения и Dispatcher, который назначает вызовы с этажей кабинам.",
+            "Распределение реализовано как стратегия: интерфейс DispatchStrategy с методом assign(call, carSnapshots), возвращающим кабину. Реализации вроде NearestCar или MorningZones меняются по расписанию без правок в Car и ElevatorBank.",
+            "Режим кабины реализован как состояние: NormalMode, MaintenanceMode и FireServiceMode определяют реакцию на вызовы и события. Пожарный режим очищает остановки, отправляет кабину на первый этаж и игнорирует вызовы с этажей; обслуживание исключает кабину из распределения.",
+            "Каждая кабина обслуживает остановки в текущем направлении и разворачивается, только если остановки остались позади (классический лифтовый подход, он же LOOK). Dispatcher видит только снимки для чтения и не может двигать кабину напрямую.",
+            "Оборудование скрыто за интерфейсами (Motor, DoorActuator, FloorSensor), время за Clock. Симулятор их реализует, поэтому тесты проигрывают записанный утренний час пик, проверяют время ожидания и то, что ни один вызов не теряется при уходе кабины на обслуживание.",
+            "Переназначение: когда кабина выходит из работы, её необслуженные вызовы с этажей возвращаются в ожидающие, и стратегия назначает их заново. События пожарной тревоги имеют приоритет над всеми остальными."
+          ],
+          "pitfalls": [
+            "Встроить алгоритм распределения в класс Car, так что новое правило требует правки кода, который двигает кабину.",
+            "Разбросать проверки if (fireMode) и if (maintenance) по множеству методов вместо того, чтобы моделировать режимы как состояния.",
+            "Терять вызовы с этажей, назначенные кабине, которая только что ушла на обслуживание.",
+            "Проектировать только счастливый путь и не обсуждать события безопасности, например заблокированную дверь или пожарную тревогу посреди поездки."
+          ],
+          "followUps": [
+            "Как вы измерите, что зонная утренняя стратегия лучше, чем «ближайшая кабина»?",
+            "Здание переходит на распределение по пунктам назначения, когда пассажиры выбирают этаж в лобби. Что изменится?",
+            "Как не допустить, чтобы два решения о распределении одновременно отдали один вызов двум кабинам?"
+          ]
+        },
+        "zh": {
+          "title": "为办公楼电梯群设计控制器",
+          "prompt": "一栋办公楼有 20 层和四部电梯轿厢，每层的召唤按钮由四部轿厢共用。乘客在走廊按上行或下行，再在轿厢内选择楼层。大楼希望尝试不同的调度规则，例如晚上派最近的轿厢，早高峰按分区服务。轿厢可以因维护停用；火警触发时，所有轿厢必须停止响应召唤并返回首层大堂。请为控制器设计对象模型。重点说明有哪些类、层站召唤如何分配给轿厢、调度规则如何替换，以及如何在没有真实硬件的情况下完成测试。",
+          "hints": [
+            "把决策（哪部轿厢响应召唤）和机械动作（逐层移动轿厢、开门）分开。",
+            "轿厢的行为很大程度上取决于其模式：正常、维护或消防。如何避免在每个方法里检查模式？",
+            "模拟器就是你的测试工具。要在几毫秒内跑完一整天的客流，你需要替换哪些部分？"
+          ],
+          "goodAnswerOutline": [
+            "核心类：ElevatorBank（持有所有轿厢和待处理的层站召唤）、Car（位置、方向、门状态、停靠集合）、作为值对象的 HallCall 和 CarCall，以及把层站召唤分配给轿厢的 Dispatcher。",
+            "调度是策略模式：DispatchStrategy 接口提供 assign(call, carSnapshots) 并返回一部轿厢。NearestCar、MorningZones 等实现可以按时间表切换，而不用修改 Car 或 ElevatorBank。",
+            "轿厢模式是状态模式：NormalMode、MaintenanceMode 和 FireServiceMode 决定轿厢如何响应召唤和事件。消防模式清空待停靠站、把轿厢送回首层并忽略层站召唤；维护模式把轿厢移出调度。",
+            "每部轿厢按当前方向依次停靠，只有身后还有停靠站时才掉头（经典电梯算法，即 LOOK）。Dispatcher 只能看到只读快照，因此无法直接移动轿厢。",
+            "硬件放在接口之后（Motor、DoorActuator、FloorSensor），时间放在 Clock 之后。由模拟器实现这些接口，测试就能回放录制的早高峰、断言等待时间，并检查轿厢进入维护时没有召唤丢失。",
+            "重新分配：轿厢退出服务时，其尚未响应的层站召唤回到待处理集合，由策略重新分配。火警事件优先于其他所有事件。"
+          ],
+          "pitfalls": [
+            "把调度算法混进 Car 类，导致尝试新规则时必须修改移动轿厢的代码。",
+            "在许多方法里到处写 if (fireMode) 和 if (maintenance)，而不是把模式建模为状态。",
+            "丢失已分配给刚刚停用的轿厢的层站召唤。",
+            "只设计正常流程，从不讨论安全事件，例如门被挡住或运行途中触发火警。"
+          ],
+          "followUps": [
+            "你如何衡量早高峰分区策略是否优于派最近轿厢？",
+            "大楼改用目的楼层调度，乘客在大堂选择楼层。设计需要改什么？",
+            "如何避免两次调度决策同时把同一个召唤分配给两部轿厢？"
+          ]
+        },
+        "ja": {
+          "title": "オフィスビルのエレベーター群の制御装置を設計する",
+          "prompt": "あるオフィスビルは20階建てで、4台のエレベーターかごが各階の乗り場呼びボタンを共有しています。利用者は乗り場で上か下を押し、かごの中で行き先階を選びます。ビル側は、夕方は最寄りのかごを優先し、朝の混雑時はゾーン別に運行するなど、さまざまな割り当てルールを試したいと考えています。かごは保守のために運転を休止でき、火災報知器が作動したときは全台が呼びの受け付けをやめて1階ロビーに戻らなければなりません。制御装置のオブジェクトモデルを設計してください。クラス構成、乗り場呼びをかごに割り当てる方法、割り当てルールの差し替え方、そして実機なしでのテスト方法に焦点を当ててください。",
+          "hints": [
+            "判断（どのかごが呼びに応えるか）と機構（かごを1階ずつ動かし、扉を開けること）を分けてください。",
+            "かごの振る舞いはモード（通常、保守、消防運転）に大きく左右されます。すべてのメソッドでモードを確認せずに済ませるにはどうしますか。",
+            "シミュレーションがテストの土台になります。1日分の利用状況を数ミリ秒で流すには、何を差し替える必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "中心となるクラスは ElevatorBank（かごと未処理の乗り場呼びを持つ）、Car（位置、方向、扉の状態、停止階の集合）、値オブジェクトとしての HallCall と CarCall、そして乗り場呼びをかごに割り当てる Dispatcher です。",
+            "割り当てはストラテジーです。DispatchStrategy インターフェースの assign(call, carSnapshots) がかごを返します。NearestCar や MorningZones のような実装は、Car や ElevatorBank を変えずにスケジュールで切り替えられます。",
+            "かごのモードはステートです。NormalMode、MaintenanceMode、FireServiceMode が、呼びやイベントへの反応を決めます。消防運転では未処理の停止階を消去し、かごを1階へ送り、乗り場呼びを無視します。保守モードではかごを割り当て対象から外します。",
+            "各かごは現在の進行方向の停止階を順に回り、後ろに停止階が残っているときだけ反転します（古典的なエレベーター方式、いわゆる LOOK）。Dispatcher は読み取り専用のスナップショットしか見ないので、かごを直接動かせません。",
+            "ハードウェアはインターフェース（Motor、DoorActuator、FloorSensor）の裏に、時間は Clock の裏に置きます。シミュレーターがそれらを実装するので、テストでは記録した朝の混雑を再生して待ち時間を検証し、かごが保守に入っても呼びが失われないことを確認できます。",
+            "再割り当て：かごが運転を外れると、応えていない乗り場呼びは未処理の集合に戻り、ストラテジーが割り当て直します。火災報知器のイベントは他のすべてのイベントより優先します。"
+          ],
+          "pitfalls": [
+            "割り当てアルゴリズムを Car クラスに混ぜ込み、新しいルールを試すたびにかごを動かすコードを修正すること。",
+            "モードをステートとしてモデル化せず、if (fireMode) や if (maintenance) を多くのメソッドに散らばらせること。",
+            "運転を外れたばかりのかごに割り当てられていた乗り場呼びを失うこと。",
+            "正常系だけを設計し、扉が塞がれた場合や走行中の火災報知など、安全に関わるイベントに触れないこと。"
+          ],
+          "followUps": [
+            "朝のゾーン運行が最寄りかご優先より優れているかどうか、どう測定しますか。",
+            "ビルが行き先階予約方式に切り替え、利用者はロビーで行き先階を選ぶようになりました。何が変わりますか。",
+            "2つの割り当て判断が同じ呼びを同時に2台のかごに割り当てないようにするにはどうしますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-notifier-hierarchy-composition",
+      "kind": "concept",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "mobile-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "java",
+        "code": "abstract class Notifier {\n    abstract void send(Message message);\n}\n\nclass EmailNotifier extends Notifier { /* ... */ }\nclass SmsNotifier extends Notifier { /* ... */ }\nclass RetryingEmailNotifier extends EmailNotifier { /* ... */ }\nclass RetryingSmsNotifier extends SmsNotifier { /* ... */ }\nclass BatchedSmsNotifier extends SmsNotifier { /* ... */ }\nclass RetryingBatchedEmailNotifier extends RetryingEmailNotifier { /* ... */ }\nclass QuietHoursRetryingSmsNotifier extends RetryingSmsNotifier { /* ... */ }\n// ...and three more combinations\n"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Untangling a notifier class hierarchy with composition",
+          "prompt": "A team started with a Notifier base class and two subclasses, EmailNotifier and SmsNotifier. Then the product team asked for retries, for batching low-priority messages and for quiet hours. The team added RetryingEmailNotifier, BatchedSmsNotifier, RetryingBatchedEmailNotifier and so on, and now has eleven classes. Explain why this hierarchy keeps growing, how you would restructure it with composition, and when inheritance would still be the right tool here.",
+          "hints": [
+            "Count the independent ways these classes vary. What happens to the number of classes when you add one more option?",
+            "Retries, batching and quiet hours wrap a send without caring which channel sits underneath. Which pattern does that suggest?"
+          ],
+          "goodAnswerOutline": [
+            "The hierarchy mixes independent dimensions (channel, retry, batching, quiet hours) into one inheritance tree. Every new option multiplies the combinations, which is the class explosion the team is seeing.",
+            "Restructure around a small interface such as Notifier with send(message). Channels (EmailChannel, SmsChannel) implement it, and behaviors (Retrying, Batching, QuietHours) are decorators that wrap another Notifier and add one concern each.",
+            "Combinations are assembled in configuration, for example new Retrying(new QuietHours(new EmailChannel())). Adding push notifications or a rate limiter is then one new class, not a new branch of subclasses.",
+            "Each piece can be tested alone: the retry decorator is tested with a fake Notifier that fails twice, without sending any email.",
+            "Inheritance still fits a real is-a relationship with a stable contract, such as an abstract base that holds shared channel plumbing, or where a framework requires subclassing. Keep such hierarchies shallow."
+          ],
+          "pitfalls": [
+            "Saying only \"favor composition over inheritance\" without explaining the combinatorial growth that caused the problem.",
+            "Replacing inheritance with one class full of boolean flags (retry, batch, quietHours), which moves the complexity instead of removing it.",
+            "Ignoring decorator order: retrying outside a batching layer behaves differently from retrying inside it."
+          ],
+          "followUps": [
+            "Where would you put the logic that decides which decorators a given message type gets?",
+            "How would you migrate the existing eleven classes without breaking their callers?"
+          ]
+        },
+        "es": {
+          "title": "Desenredar una jerarquía de clases de notificación con composición",
+          "prompt": "Un equipo empezó con una clase base Notifier y dos subclases, EmailNotifier y SmsNotifier. Después, producto pidió reintentos, agrupar los mensajes de baja prioridad y horas de silencio. El equipo añadió RetryingEmailNotifier, BatchedSmsNotifier, RetryingBatchedEmailNotifier y otras más, y ya tiene once clases. Explica por qué esta jerarquía no para de crecer, cómo la reestructurarías con composición y cuándo seguiría siendo la herencia la herramienta adecuada aquí.",
+          "hints": [
+            "Cuenta de cuántas formas independientes varían estas clases. ¿Qué pasa con el número de clases al añadir una opción más?",
+            "Los reintentos, el agrupamiento y las horas de silencio envuelven un envío sin importar qué canal hay debajo. ¿Qué patrón sugiere eso?"
+          ],
+          "goodAnswerOutline": [
+            "La jerarquía mezcla dimensiones independientes (canal, reintento, agrupamiento, horas de silencio) en un único árbol de herencia. Cada opción nueva multiplica las combinaciones: esa es la explosión de clases que ve el equipo.",
+            "Reestructura alrededor de una interfaz pequeña, como Notifier con send(message). Los canales (EmailChannel, SmsChannel) la implementan, y los comportamientos (Retrying, Batching, QuietHours) son decoradores que envuelven otro Notifier y añaden una sola responsabilidad cada uno.",
+            "Las combinaciones se arman en la configuración, por ejemplo new Retrying(new QuietHours(new EmailChannel())). Añadir notificaciones push o un limitador de tasa es entonces una clase nueva, no una rama nueva de subclases.",
+            "Cada pieza se prueba por separado: el decorador de reintentos se prueba con un Notifier falso que falla dos veces, sin enviar ningún correo.",
+            "La herencia sigue encajando en una relación «es un» real con un contrato estable, como una base abstracta con la fontanería común de los canales, o cuando un framework exige heredar. Mantén esas jerarquías poco profundas."
+          ],
+          "pitfalls": [
+            "Decir solo «prefiere la composición a la herencia» sin explicar el crecimiento combinatorio que causó el problema.",
+            "Sustituir la herencia por una única clase llena de indicadores booleanos (retry, batch, quietHours), lo que traslada la complejidad en vez de eliminarla.",
+            "Ignorar el orden de los decoradores: reintentar por fuera de la capa de agrupamiento no se comporta igual que reintentar por dentro."
+          ],
+          "followUps": [
+            "¿Dónde pondrías la lógica que decide qué decoradores recibe cada tipo de mensaje?",
+            "¿Cómo migrarías las once clases actuales sin romper a quienes las usan?"
+          ]
+        },
+        "fr": {
+          "title": "Démêler une hiérarchie de classes de notification grâce à la composition",
+          "prompt": "Une équipe a commencé avec une classe de base Notifier et deux sous-classes, EmailNotifier et SmsNotifier. Puis l’équipe produit a demandé des nouvelles tentatives en cas d’échec, le regroupement des messages peu prioritaires et des heures de silence. L’équipe a ajouté RetryingEmailNotifier, BatchedSmsNotifier, RetryingBatchedEmailNotifier et ainsi de suite, et compte désormais onze classes. Expliquez pourquoi cette hiérarchie ne cesse de grossir, comment vous la restructureriez par composition, et dans quels cas l’héritage resterait le bon outil ici.",
+          "hints": [
+            "Comptez les axes indépendants selon lesquels ces classes varient. Que devient le nombre de classes quand on ajoute une option ?",
+            "Les nouvelles tentatives, le regroupement et les heures de silence enveloppent un envoi sans se soucier du canal en dessous. Quel patron cela évoque-t-il ?"
+          ],
+          "goodAnswerOutline": [
+            "La hiérarchie mélange des dimensions indépendantes (canal, nouvelle tentative, regroupement, heures de silence) dans un seul arbre d’héritage. Chaque nouvelle option multiplie les combinaisons : c’est l’explosion de classes que constate l’équipe.",
+            "Restructurer autour d’une petite interface, par exemple Notifier avec send(message). Les canaux (EmailChannel, SmsChannel) l’implémentent, et les comportements (Retrying, Batching, QuietHours) sont des décorateurs qui enveloppent un autre Notifier et ajoutent chacun une seule préoccupation.",
+            "Les combinaisons s’assemblent dans la configuration, par exemple new Retrying(new QuietHours(new EmailChannel())). Ajouter les notifications push ou un limiteur de débit revient alors à écrire une classe, pas une nouvelle branche de sous-classes.",
+            "Chaque pièce se teste seule : le décorateur de nouvelles tentatives se teste avec un faux Notifier qui échoue deux fois, sans envoyer le moindre e-mail.",
+            "L’héritage reste adapté à une vraie relation « est un » avec un contrat stable, comme une base abstraite qui porte la plomberie commune des canaux, ou quand un framework impose de dériver. Gardez ces hiérarchies peu profondes."
+          ],
+          "pitfalls": [
+            "Se contenter de dire « préférez la composition à l’héritage » sans expliquer la croissance combinatoire à l’origine du problème.",
+            "Remplacer l’héritage par une seule classe remplie de booléens (retry, batch, quietHours), ce qui déplace la complexité au lieu de la supprimer.",
+            "Ignorer l’ordre des décorateurs : réessayer à l’extérieur de la couche de regroupement ne se comporte pas comme réessayer à l’intérieur."
+          ],
+          "followUps": [
+            "Où placeriez-vous la logique qui décide quels décorateurs reçoit chaque type de message ?",
+            "Comment migreriez-vous les onze classes existantes sans casser leurs appelants ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Notifier-Klassenhierarchie mit Komposition entwirren",
+          "prompt": "Ein Team begann mit einer Basisklasse Notifier und zwei Unterklassen, EmailNotifier und SmsNotifier. Dann wünschte sich das Produktteam Wiederholungsversuche, das Bündeln von Nachrichten mit niedriger Priorität und Ruhezeiten. Das Team ergänzte RetryingEmailNotifier, BatchedSmsNotifier, RetryingBatchedEmailNotifier und so weiter und hat inzwischen elf Klassen. Erklären Sie, warum diese Hierarchie immer weiter wächst, wie Sie sie mit Komposition umbauen würden und wann Vererbung hier trotzdem das richtige Werkzeug wäre.",
+          "hints": [
+            "Zählen Sie, in wie vielen unabhängigen Dimensionen diese Klassen variieren. Was passiert mit der Klassenzahl, wenn eine weitere Option hinzukommt?",
+            "Wiederholung, Bündelung und Ruhezeiten umhüllen einen Versand, egal welcher Kanal darunter liegt. Welches Muster legt das nahe?"
+          ],
+          "goodAnswerOutline": [
+            "Die Hierarchie vermischt unabhängige Dimensionen (Kanal, Wiederholung, Bündelung, Ruhezeiten) in einem einzigen Vererbungsbaum. Jede neue Option vervielfacht die Kombinationen, und genau diese Klassenexplosion erlebt das Team.",
+            "Umbau rund um eine kleine Schnittstelle, etwa Notifier mit send(message). Kanäle (EmailChannel, SmsChannel) implementieren sie, und Verhalten (Retrying, Batching, QuietHours) sind Dekoratoren, die einen anderen Notifier umhüllen und jeweils genau ein Anliegen ergänzen.",
+            "Kombinationen entstehen in der Konfiguration, zum Beispiel new Retrying(new QuietHours(new EmailChannel())). Push-Benachrichtigungen oder ein Rate-Limiter sind dann eine neue Klasse und kein neuer Zweig von Unterklassen.",
+            "Jedes Teil lässt sich einzeln testen: Der Wiederholungs-Dekorator wird mit einem Fake-Notifier getestet, der zweimal fehlschlägt, ohne dass eine E-Mail verschickt wird.",
+            "Vererbung passt weiterhin zu einer echten Ist-ein-Beziehung mit stabilem Vertrag, etwa einer abstrakten Basis mit gemeinsamer Kanal-Infrastruktur, oder wenn ein Framework Unterklassen verlangt. Solche Hierarchien sollten flach bleiben."
+          ],
+          "pitfalls": [
+            "Nur „Komposition statt Vererbung“ sagen, ohne das kombinatorische Wachstum zu erklären, das das Problem verursacht hat.",
+            "Vererbung durch eine einzige Klasse voller boolescher Flags (retry, batch, quietHours) ersetzen, was die Komplexität verschiebt statt sie zu beseitigen.",
+            "Die Reihenfolge der Dekoratoren ignorieren: Wiederholen außerhalb der Bündelungsschicht verhält sich anders als innerhalb."
+          ],
+          "followUps": [
+            "Wo würden Sie die Logik ansiedeln, die entscheidet, welche Dekoratoren ein Nachrichtentyp bekommt?",
+            "Wie würden Sie die bestehenden elf Klassen migrieren, ohne ihre Aufrufer zu brechen?"
+          ]
+        },
+        "ar": {
+          "title": "فكّ تشابك تسلسل هرمي لأصناف الإشعارات باستخدام التركيب",
+          "prompt": "بدأ فريق بصنف أساسي اسمه Notifier وصنفين فرعيين هما EmailNotifier وSmsNotifier. ثم طلب فريق المنتج إعادة المحاولة عند الفشل، وتجميع الرسائل منخفضة الأولوية، وساعات هدوء لا تُرسل فيها الإشعارات. أضاف الفريق RetryingEmailNotifier وBatchedSmsNotifier وRetryingBatchedEmailNotifier وغيرها، وأصبح لديه الآن أحد عشر صنفًا. اشرح لماذا يستمر هذا التسلسل الهرمي في التضخم، وكيف ستعيد هيكلته باستخدام التركيب (composition)، ومتى تظل الوراثة الأداة المناسبة هنا.",
+          "hints": [
+            "عُدّ الأبعاد المستقلة التي تختلف فيها هذه الأصناف. ماذا يحدث لعدد الأصناف عند إضافة خيار واحد آخر؟",
+            "إعادة المحاولة والتجميع وساعات الهدوء تغلّف عملية الإرسال دون أن تهتم بالقناة التي تحتها. أي نمط يوحي به ذلك؟"
+          ],
+          "goodAnswerOutline": [
+            "يخلط التسلسل الهرمي أبعادًا مستقلة (القناة، وإعادة المحاولة، والتجميع، وساعات الهدوء) في شجرة وراثة واحدة. كل خيار جديد يضاعف التركيبات، وهذا هو انفجار الأصناف الذي يواجهه الفريق.",
+            "أعد الهيكلة حول واجهة صغيرة مثل Notifier فيها send(message). تنفّذها القنوات (EmailChannel وSmsChannel)، أما السلوكيات (Retrying وBatching وQuietHours) فهي مزخرِفات (decorators) تغلّف Notifier آخر وتضيف كل منها اهتمامًا واحدًا.",
+            "تُجمَّع التركيبات في الإعدادات، مثل new Retrying(new QuietHours(new EmailChannel())). فتصبح إضافة إشعارات الدفع أو محدِّد معدل صنفًا جديدًا واحدًا، لا فرعًا جديدًا من الأصناف الفرعية.",
+            "يمكن اختبار كل جزء وحده: يُختبر مزخرِف إعادة المحاولة باستخدام Notifier وهمي يفشل مرتين، دون إرسال أي بريد.",
+            "تظل الوراثة مناسبة لعلاقة \"هو نوع من\" حقيقية بعقد مستقر، مثل صنف أساسي مجرد يحمل البنية المشتركة للقنوات، أو حين يفرض إطار العمل الاشتقاق. حافظ على هذه التسلسلات ضحلة."
+          ],
+          "pitfalls": [
+            "الاكتفاء بقول \"فضّل التركيب على الوراثة\" دون شرح النمو التوافقي الذي سبّب المشكلة.",
+            "استبدال الوراثة بصنف واحد مليء بالمتغيرات المنطقية (retry وbatch وquietHours)، مما ينقل التعقيد بدل إزالته.",
+            "تجاهل ترتيب المزخرِفات: إعادة المحاولة خارج طبقة التجميع تتصرف بشكل مختلف عن إعادة المحاولة داخلها."
+          ],
+          "followUps": [
+            "أين ستضع المنطق الذي يقرر أي المزخرِفات يحصل عليها كل نوع من الرسائل؟",
+            "كيف ستنقل الأصناف الأحد عشر الحالية دون كسر الشيفرة التي تستدعيها؟"
+          ]
+        },
+        "ru": {
+          "title": "Распутываем иерархию классов уведомлений с помощью композиции",
+          "prompt": "Команда начала с базового класса Notifier и двух подклассов, EmailNotifier и SmsNotifier. Потом продуктовая команда попросила повторные попытки, пакетную отправку низкоприоритетных сообщений и тихие часы. Команда добавила RetryingEmailNotifier, BatchedSmsNotifier, RetryingBatchedEmailNotifier и так далее, и теперь классов уже одиннадцать. Объясните, почему эта иерархия продолжает разрастаться, как вы перестроили бы её с помощью композиции и когда наследование всё же остаётся здесь правильным инструментом.",
+          "hints": [
+            "Посчитайте, по скольким независимым осям различаются эти классы. Что происходит с числом классов, когда добавляется ещё одна опция?",
+            "Повторы, пакетная отправка и тихие часы оборачивают отправку и не зависят от канала под ней. На какой шаблон это намекает?"
+          ],
+          "goodAnswerOutline": [
+            "Иерархия смешивает независимые измерения (канал, повторы, пакетная отправка, тихие часы) в одном дереве наследования. Каждая новая опция умножает число комбинаций, отсюда и взрыв классов, который видит команда.",
+            "Перестройте всё вокруг маленького интерфейса, например Notifier с методом send(message). Каналы (EmailChannel, SmsChannel) его реализуют, а поведения (Retrying, Batching, QuietHours) становятся декораторами: каждый оборачивает другой Notifier и добавляет ровно одну заботу.",
+            "Комбинации собираются в конфигурации, например new Retrying(new QuietHours(new EmailChannel())). Тогда push-уведомления или ограничитель частоты добавляются одним новым классом, а не новой веткой подклассов.",
+            "Каждую часть можно тестировать отдельно: декоратор повторов проверяется на поддельном Notifier, который дважды падает, и ни одно письмо не уходит.",
+            "Наследование по-прежнему уместно для настоящего отношения «является» со стабильным контрактом, например для абстрактной базы с общей инфраструктурой каналов, или когда фреймворк требует наследования. Такие иерархии стоит держать неглубокими."
+          ],
+          "pitfalls": [
+            "Сказать только «предпочитайте композицию наследованию» и не объяснить комбинаторный рост, который и создал проблему.",
+            "Заменить наследование одним классом с кучей булевых флагов (retry, batch, quietHours): сложность переезжает, но никуда не девается.",
+            "Игнорировать порядок декораторов: повторы снаружи слоя пакетной отправки ведут себя иначе, чем повторы внутри него."
+          ],
+          "followUps": [
+            "Где бы вы разместили логику, которая решает, какие декораторы получает каждый тип сообщения?",
+            "Как бы вы мигрировали существующие одиннадцать классов, не сломав вызывающий код?"
+          ]
+        },
+        "zh": {
+          "title": "用组合拆解失控的通知类继承体系",
+          "prompt": "一个团队最初只有一个 Notifier 基类和两个子类：EmailNotifier 与 SmsNotifier。后来产品团队提出要支持失败重试、批量发送低优先级消息，以及免打扰时段。团队于是加了 RetryingEmailNotifier、BatchedSmsNotifier、RetryingBatchedEmailNotifier 等等，现在已经有十一个类。请解释这个继承体系为什么会不断膨胀，你会如何用组合重构它，以及在这里什么时候继承仍然是合适的工具。",
+          "hints": [
+            "数一数这些类在几个相互独立的维度上变化。再加一个选项时，类的数量会怎样？",
+            "重试、批量发送和免打扰都是包在一次发送外面的逻辑，并不关心底层是哪个渠道。这让你想到哪种模式？"
+          ],
+          "goodAnswerOutline": [
+            "这个继承体系把相互独立的维度（渠道、重试、批量、免打扰）混在一棵继承树里。每增加一个选项，组合数就成倍增长，这正是团队遇到的类爆炸。",
+            "围绕一个小接口重构，例如带 send(message) 的 Notifier。渠道（EmailChannel、SmsChannel）实现该接口；行为（Retrying、Batching、QuietHours）是装饰器，各自包装另一个 Notifier，只负责一件事。",
+            "组合在配置中完成，例如 new Retrying(new QuietHours(new EmailChannel()))。之后加推送通知或限流器只需新增一个类，而不是新长出一支子类。",
+            "每个部件都能单独测试：用一个先失败两次的假 Notifier 来测试重试装饰器，完全不用真的发邮件。",
+            "当存在真正的 is-a 关系且契约稳定时，继承依然合适，例如一个承载各渠道公共底层逻辑的抽象基类，或框架要求必须继承的场景。这类继承层次应保持浅。"
+          ],
+          "pitfalls": [
+            "只说一句“组合优于继承”，却不解释造成问题的组合式增长。",
+            "用一个塞满布尔标志（retry、batch、quietHours）的类替代继承，复杂度只是换了个地方，并没有消失。",
+            "忽略装饰器的顺序：在批量层外面重试和在里面重试，行为并不相同。"
+          ],
+          "followUps": [
+            "决定某类消息套用哪些装饰器的逻辑，你会放在哪里？",
+            "如何在不破坏调用方的前提下迁移现有的十一个类？"
+          ]
+        },
+        "ja": {
+          "title": "コンポジションで通知クラスの継承階層を解きほぐす",
+          "prompt": "あるチームは基底クラス Notifier と、2つのサブクラス EmailNotifier と SmsNotifier から始めました。その後プロダクトチームから、失敗時の再試行、優先度の低いメッセージのまとめ送信、通知を控えるおやすみ時間の要望が来ました。チームは RetryingEmailNotifier、BatchedSmsNotifier、RetryingBatchedEmailNotifier などを追加し、今ではクラスが11個あります。この階層が増え続ける理由、コンポジションでどう再構成するか、そしてここで継承が依然として正しい道具になるのはどんな場合かを説明してください。",
+          "hints": [
+            "これらのクラスが独立に変化する軸がいくつあるか数えてください。選択肢が1つ増えるとクラス数はどうなりますか。",
+            "再試行、まとめ送信、おやすみ時間は、下にどのチャネルがあるかを気にせず送信処理を包みます。これはどのパターンを示唆しますか。"
+          ],
+          "goodAnswerOutline": [
+            "この階層は、チャネル、再試行、まとめ送信、おやすみ時間という独立した軸を1本の継承ツリーに混ぜています。選択肢が増えるたびに組み合わせが掛け算で増え、チームが直面しているクラス爆発になります。",
+            "send(message) を持つ Notifier のような小さなインターフェースを中心に組み直します。チャネル（EmailChannel、SmsChannel）がそれを実装し、振る舞い（Retrying、Batching、QuietHours）は別の Notifier を包むデコレーターとして、それぞれ1つの関心事だけを追加します。",
+            "組み合わせは設定で組み立てます。たとえば new Retrying(new QuietHours(new EmailChannel())) です。プッシュ通知やレート制限を足すときも、新しいクラスを1つ書けば済み、サブクラスの枝が増えることはありません。",
+            "各部品を単独でテストできます。再試行デコレーターは、2回失敗する偽の Notifier を使い、メールを一切送らずにテストします。",
+            "安定した契約を持つ本物の is-a 関係には継承が引き続き向いています。たとえばチャネル共通の下回りを持つ抽象基底クラスや、フレームワークがサブクラス化を求める場合です。そうした階層は浅く保ちます。"
+          ],
+          "pitfalls": [
+            "「継承よりコンポジション」と言うだけで、問題を生んだ組み合わせの爆発を説明しないこと。",
+            "継承をやめて、真偽値フラグ（retry、batch、quietHours）だらけのクラス1つに置き換えること。複雑さは消えずに移動するだけです。",
+            "デコレーターの順序を無視すること。まとめ送信の外側で再試行するのと内側で再試行するのとでは振る舞いが違います。"
+          ],
+          "followUps": [
+            "メッセージの種類ごとにどのデコレーターを付けるかを決めるロジックは、どこに置きますか。",
+            "呼び出し側を壊さずに、既存の11クラスをどう移行しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-solid-invoice-service-smells",
+      "kind": "concept",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "typescript",
+        "code": "class InvoiceService {\n  async finalize(invoiceId: string) {\n    const db = new PostgresClient(process.env.DATABASE_URL!);\n    const invoice = await db.findInvoice(invoiceId);\n\n    let total = 0;\n    for (const line of invoice.lines) total += line.unitPrice * line.qty;\n    if (invoice.customerType === \"nonprofit\") total *= 0.9;\n    else if (invoice.customerType === \"reseller\") total *= 0.8;\n    else if (invoice.customerType === \"government\") total *= 0.95;\n\n    const pdf = renderPdf(`<h1>Invoice ${invoice.number}</h1><p>Total: ${total}</p>`);\n    await new SmtpMailer(\"smtp.example.com\").send(invoice.email, \"Your invoice\", pdf);\n\n    await db.updateInvoice(invoiceId, { status: \"final\", total });\n  }\n}\n"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Applying SOLID to an invoice service that does everything",
+          "prompt": "Here is a simplified service from a billing codebase. Every new customer type means editing this method, and the team can't test the discount math without a database and an SMTP server. Walk through which SOLID principles it violates, pointing at specific lines as evidence. Then explain what you would change first, what you would leave alone for now, and why.",
+          "hints": [
+            "List every reason this method might need to change. Each reason points at a separate responsibility.",
+            "Look at the if/else chain on customerType. What happens when a fourth customer type arrives?",
+            "Which objects does the method create with new? What would a test need to replace?"
+          ],
+          "goodAnswerOutline": [
+            "Single responsibility: the method loads data, calculates totals and discounts, renders a PDF, sends email and saves the status. These change for different reasons and belong to different collaborators.",
+            "Open/closed: the customerType branches mean every new type edits this method. A discount policy looked up by customer type, for example a map from type to policy, lets new types arrive as new code.",
+            "Dependency inversion: the service builds PostgresClient and SmtpMailer itself. Depending on interfaces (InvoiceRepository, Mailer, PdfRenderer) passed through the constructor makes the totals testable with fakes.",
+            "Liskov substitution and interface segregation are not the main problems in this snippet. A strong answer says so instead of forcing all five principles onto the code.",
+            "Other smells worth naming: floating-point money, and the email going out before the status update, so a failed update followed by a retry sends the invoice twice. Fix the ordering with an outbox or by sending after commit.",
+            "A practical order: extract the pure total and discount calculation with tests first, then inject the repository and mailer, then move the email to an after-commit step. Avoid one large rewrite."
+          ],
+          "pitfalls": [
+            "Reciting the five SOLID definitions without tying any of them to a line in the code.",
+            "Proposing an abstract factory, a plugin system and five new interfaces for a service with three discount rules.",
+            "Missing the money and ordering bugs because the discussion stays on principles."
+          ],
+          "followUps": [
+            "Sketch the interface you would extract for discounts and show how a new customer type gets added.",
+            "How would you test that the invoice email is sent exactly once?"
+          ]
+        },
+        "es": {
+          "title": "Aplicar SOLID a un servicio de facturas que lo hace todo",
+          "prompt": "Este es un servicio simplificado de un código de facturación. Cada nuevo tipo de cliente obliga a editar este método, y el equipo no puede probar el cálculo de descuentos sin una base de datos y un servidor SMTP. Explica qué principios SOLID incumple, señalando líneas concretas como prueba. Después explica qué cambiarías primero, qué dejarías como está por ahora y por qué.",
+          "hints": [
+            "Enumera todos los motivos por los que este método podría tener que cambiar. Cada motivo apunta a una responsabilidad distinta.",
+            "Mira la cadena de if/else sobre customerType. ¿Qué pasa cuando llega un cuarto tipo de cliente?",
+            "¿Qué objetos crea el método con new? ¿Qué tendría que sustituir una prueba?"
+          ],
+          "goodAnswerOutline": [
+            "Responsabilidad única: el método carga datos, calcula totales y descuentos, genera un PDF, envía un correo y guarda el estado. Todo eso cambia por motivos distintos y corresponde a colaboradores distintos.",
+            "Abierto/cerrado: las ramas por customerType obligan a editar este método con cada tipo nuevo. Una política de descuento buscada por tipo de cliente, por ejemplo un mapa de tipo a política, permite que los tipos nuevos lleguen como código nuevo.",
+            "Inversión de dependencias: el servicio construye él mismo PostgresClient y SmtpMailer. Depender de interfaces (InvoiceRepository, Mailer, PdfRenderer) recibidas por el constructor permite probar los totales con dobles falsos.",
+            "La sustitución de Liskov y la segregación de interfaces no son el problema principal en este fragmento. Una buena respuesta lo dice en lugar de forzar los cinco principios sobre el código.",
+            "Otros olores que conviene nombrar: dinero en coma flotante, y el correo que sale antes de actualizar el estado, de modo que una actualización fallida seguida de un reintento envía la factura dos veces. Corrige el orden con un outbox o enviando tras el commit.",
+            "Un orden práctico: extraer primero el cálculo puro de totales y descuentos con pruebas, luego inyectar el repositorio y el mailer, y después mover el correo a un paso posterior al commit. Evita una gran reescritura de una vez."
+          ],
+          "pitfalls": [
+            "Recitar las cinco definiciones de SOLID sin relacionar ninguna con una línea del código.",
+            "Proponer una fábrica abstracta, un sistema de plugins y cinco interfaces nuevas para un servicio con tres reglas de descuento.",
+            "Pasar por alto los errores de dinero y de orden porque la conversación se queda en los principios."
+          ],
+          "followUps": [
+            "Esboza la interfaz que extraerías para los descuentos y muestra cómo se añade un tipo de cliente nuevo.",
+            "¿Cómo probarías que el correo de la factura se envía exactamente una vez?"
+          ]
+        },
+        "fr": {
+          "title": "Appliquer SOLID à un service de facturation qui fait tout",
+          "prompt": "Voici un service simplifié tiré d’une base de code de facturation. Chaque nouveau type de client oblige à modifier cette méthode, et l’équipe ne peut pas tester le calcul des remises sans base de données ni serveur SMTP. Indiquez quels principes SOLID il enfreint, en citant des lignes précises comme preuves. Expliquez ensuite ce que vous changeriez en premier, ce que vous laisseriez tel quel pour l’instant, et pourquoi.",
+          "hints": [
+            "Listez toutes les raisons pour lesquelles cette méthode pourrait devoir changer. Chaque raison désigne une responsabilité distincte.",
+            "Regardez la chaîne de if/else sur customerType. Que se passe-t-il à l’arrivée d’un quatrième type de client ?",
+            "Quels objets la méthode crée-t-elle avec new ? Qu’est-ce qu’un test devrait remplacer ?"
+          ],
+          "goodAnswerOutline": [
+            "Responsabilité unique : la méthode charge les données, calcule totaux et remises, produit un PDF, envoie un e-mail et enregistre le statut. Ces éléments changent pour des raisons différentes et relèvent de collaborateurs différents.",
+            "Ouvert/fermé : les branches sur customerType imposent de modifier cette méthode à chaque nouveau type. Une politique de remise choisie selon le type de client, par exemple une table de correspondance type vers politique, permet d’ajouter des types sous forme de nouveau code.",
+            "Inversion des dépendances : le service construit lui-même PostgresClient et SmtpMailer. Dépendre d’interfaces (InvoiceRepository, Mailer, PdfRenderer) reçues par le constructeur rend les totaux testables avec des doublures.",
+            "La substitution de Liskov et la ségrégation des interfaces ne sont pas le problème principal ici. Une bonne réponse le dit au lieu de plaquer les cinq principes sur le code.",
+            "Autres défauts à nommer : de l’argent en virgule flottante, et l’e-mail envoyé avant la mise à jour du statut, si bien qu’une mise à jour en échec suivie d’une nouvelle tentative envoie la facture deux fois. Corrigez l’ordre avec un outbox ou en envoyant après le commit.",
+            "Un ordre pragmatique : extraire d’abord le calcul pur des totaux et des remises avec des tests, puis injecter le dépôt et le mailer, puis déplacer l’envoi de l’e-mail après le commit. Évitez une grande réécriture d’un seul coup."
+          ],
+          "pitfalls": [
+            "Réciter les cinq définitions SOLID sans en rattacher aucune à une ligne du code.",
+            "Proposer une fabrique abstraite, un système de plugins et cinq nouvelles interfaces pour un service qui compte trois règles de remise.",
+            "Passer à côté des bugs d’argent et d’ordre d’exécution parce que la discussion reste sur les principes."
+          ],
+          "followUps": [
+            "Esquissez l’interface que vous extrairiez pour les remises et montrez comment ajouter un nouveau type de client.",
+            "Comment testeriez-vous que l’e-mail de facture est envoyé exactement une fois ?"
+          ]
+        },
+        "de": {
+          "title": "SOLID auf einen Rechnungsservice anwenden, der alles selbst macht",
+          "prompt": "Hier sehen Sie einen vereinfachten Service aus einer Abrechnungs-Codebasis. Jeder neue Kundentyp bedeutet eine Änderung an dieser Methode, und das Team kann die Rabattberechnung nicht ohne Datenbank und SMTP-Server testen. Gehen Sie durch, gegen welche SOLID-Prinzipien er verstößt, und belegen Sie das mit konkreten Zeilen. Erklären Sie dann, was Sie zuerst ändern würden, was Sie vorerst so lassen würden und warum.",
+          "hints": [
+            "Listen Sie alle Gründe auf, aus denen sich diese Methode ändern müsste. Jeder Grund deutet auf eine eigene Verantwortlichkeit.",
+            "Sehen Sie sich die if/else-Kette zu customerType an. Was passiert, wenn ein vierter Kundentyp dazukommt?",
+            "Welche Objekte erzeugt die Methode mit new? Was müsste ein Test ersetzen?"
+          ],
+          "goodAnswerOutline": [
+            "Single Responsibility: Die Methode lädt Daten, berechnet Summen und Rabatte, erzeugt ein PDF, verschickt eine E-Mail und speichert den Status. Diese Teile ändern sich aus unterschiedlichen Gründen und gehören zu unterschiedlichen Mitspielern.",
+            "Open-Closed: Durch die Verzweigungen nach customerType muss jede neue Kundenart diese Methode ändern. Eine Rabattrichtlinie, die nach Kundentyp ausgewählt wird, etwa über eine Zuordnung von Typ zu Richtlinie, lässt neue Typen als neuen Code hinzukommen.",
+            "Dependency Inversion: Der Service erzeugt PostgresClient und SmtpMailer selbst. Abhängigkeiten von Schnittstellen (InvoiceRepository, Mailer, PdfRenderer), die über den Konstruktor kommen, machen die Summen mit Fakes testbar.",
+            "Liskov-Substitution und Interface Segregation sind in diesem Ausschnitt nicht das Hauptproblem. Eine starke Antwort sagt das, statt alle fünf Prinzipien auf den Code zu zwingen.",
+            "Weitere Mängel, die genannt werden sollten: Geld als Gleitkommazahl und der Versand der E-Mail vor der Statusänderung. Schlägt die Änderung fehl und läuft ein Retry, geht die Rechnung zweimal raus. Die Reihenfolge lässt sich mit einer Outbox oder einem Versand nach dem Commit korrigieren.",
+            "Eine praktikable Reihenfolge: zuerst die reine Summen- und Rabattberechnung mit Tests herausziehen, dann Repository und Mailer injizieren, dann die E-Mail in einen Schritt nach dem Commit verlagern. Keine große Neuschreibung auf einmal."
+          ],
+          "pitfalls": [
+            "Die fünf SOLID-Definitionen aufsagen, ohne eine davon an einer Codezeile festzumachen.",
+            "Eine Abstract Factory, ein Plugin-System und fünf neue Schnittstellen für einen Service mit drei Rabattregeln vorschlagen.",
+            "Die Fehler bei Geldbeträgen und Reihenfolge übersehen, weil die Diskussion bei den Prinzipien bleibt."
+          ],
+          "followUps": [
+            "Skizzieren Sie die Schnittstelle, die Sie für Rabatte herausziehen würden, und zeigen Sie, wie ein neuer Kundentyp hinzukommt.",
+            "Wie würden Sie testen, dass die Rechnungs-E-Mail genau einmal versendet wird?"
+          ]
+        },
+        "ar": {
+          "title": "تطبيق مبادئ SOLID على خدمة فواتير تفعل كل شيء",
+          "prompt": "إليك خدمة مبسطة من شيفرة نظام فوترة. كل نوع عميل جديد يعني تعديل هذا التابع، ولا يستطيع الفريق اختبار حساب الخصومات دون قاعدة بيانات وخادم SMTP. استعرض مبادئ SOLID التي تخالفها هذه الخدمة، مستشهدًا بأسطر محددة. ثم اشرح ما الذي ستغيّره أولًا، وما الذي ستتركه كما هو الآن، ولماذا.",
+          "hints": [
+            "اذكر كل سبب قد يدفع إلى تغيير هذا التابع. كل سبب يشير إلى مسؤولية منفصلة.",
+            "انظر إلى سلسلة if/else على customerType. ماذا يحدث عندما يأتي نوع عميل رابع؟",
+            "ما الكائنات التي ينشئها التابع باستخدام new؟ وما الذي يحتاج الاختبار إلى استبداله؟"
+          ],
+          "goodAnswerOutline": [
+            "المسؤولية الواحدة: يحمّل التابع البيانات، ويحسب المجاميع والخصومات، وينشئ ملف PDF، ويرسل بريدًا، ويحفظ الحالة. تتغير هذه الأجزاء لأسباب مختلفة وتنتمي إلى متعاونين مختلفين.",
+            "الفتح والإغلاق: تفرّعات customerType تعني أن كل نوع جديد يعدّل هذا التابع. سياسة خصم تُختار حسب نوع العميل، مثل خريطة من النوع إلى السياسة، تسمح بإضافة الأنواع الجديدة كشيفرة جديدة.",
+            "عكس الاعتماديات: تنشئ الخدمة PostgresClient وSmtpMailer بنفسها. الاعتماد على واجهات (InvoiceRepository وMailer وPdfRenderer) تُمرَّر عبر المُنشئ يجعل المجاميع قابلة للاختبار بكائنات وهمية.",
+            "استبدال ليسكوف وفصل الواجهات ليسا المشكلة الرئيسية في هذا المقتطف. الإجابة القوية تقول ذلك بدل فرض المبادئ الخمسة على الشيفرة.",
+            "عيوب أخرى تستحق الذكر: تمثيل المال بأعداد الفاصلة العائمة، وإرسال البريد قبل تحديث الحالة، فإذا فشل التحديث ثم أُعيدت المحاولة أُرسلت الفاتورة مرتين. أصلح الترتيب بنمط outbox أو بالإرسال بعد تثبيت المعاملة.",
+            "ترتيب عملي: استخرج أولًا حساب المجاميع والخصومات الخالص مع اختبارات، ثم احقن المستودع والـ mailer، ثم انقل البريد إلى خطوة بعد تثبيت المعاملة. تجنّب إعادة كتابة كبيرة دفعة واحدة."
+          ],
+          "pitfalls": [
+            "سرد تعريفات SOLID الخمسة دون ربط أي منها بسطر في الشيفرة.",
+            "اقتراح مصنع مجرد ونظام إضافات وخمس واجهات جديدة لخدمة فيها ثلاث قواعد خصم فقط.",
+            "إغفال أخطاء المال والترتيب لأن النقاش بقي عند المبادئ."
+          ],
+          "followUps": [
+            "ارسم الواجهة التي ستستخرجها للخصومات، ووضّح كيف يُضاف نوع عميل جديد.",
+            "كيف ستختبر أن بريد الفاتورة يُرسل مرة واحدة بالضبط؟"
+          ]
+        },
+        "ru": {
+          "title": "Применяем SOLID к сервису счетов, который делает всё сразу",
+          "prompt": "Перед вами упрощённый сервис из кодовой базы биллинга. Каждый новый тип клиента означает правку этого метода, а команда не может протестировать расчёт скидок без базы данных и SMTP-сервера. Разберите, какие принципы SOLID здесь нарушены, ссылаясь на конкретные строки. Затем объясните, что вы измените в первую очередь, что пока оставите как есть и почему.",
+          "hints": [
+            "Перечислите все причины, по которым этот метод может понадобиться изменить. Каждая причина указывает на отдельную обязанность.",
+            "Посмотрите на цепочку if/else по customerType. Что будет, когда появится четвёртый тип клиента?",
+            "Какие объекты метод создаёт через new? Что тесту пришлось бы подменить?"
+          ],
+          "goodAnswerOutline": [
+            "Единственная ответственность: метод загружает данные, считает суммы и скидки, формирует PDF, отправляет письмо и сохраняет статус. Всё это меняется по разным причинам и относится к разным участникам.",
+            "Открытость/закрытость: из-за ветвлений по customerType каждый новый тип требует правки этого метода. Политика скидок, выбираемая по типу клиента, например через словарь «тип → политика», позволяет добавлять типы новым кодом.",
+            "Инверсия зависимостей: сервис сам создаёт PostgresClient и SmtpMailer. Если зависеть от интерфейсов (InvoiceRepository, Mailer, PdfRenderer), переданных через конструктор, суммы можно тестировать с подделками.",
+            "Принцип подстановки Лисков и разделение интерфейсов здесь не главная проблема. Сильный ответ так и говорит, а не натягивает на код все пять принципов.",
+            "Другие запахи, которые стоит назвать: деньги в числах с плавающей точкой и письмо, уходящее до обновления статуса. Если обновление упадёт и последует повтор, счёт отправится дважды. Порядок исправляется через outbox или отправкой после коммита.",
+            "Практичный порядок: сначала выделить чистый расчёт сумм и скидок с тестами, затем внедрить репозиторий и mailer, затем перенести отправку письма на шаг после коммита. Без одного большого переписывания."
+          ],
+          "pitfalls": [
+            "Пересказать пять определений SOLID, не связав ни одно со строкой кода.",
+            "Предложить абстрактную фабрику, систему плагинов и пять новых интерфейсов для сервиса с тремя правилами скидок.",
+            "Пропустить ошибки с деньгами и порядком действий, потому что разговор не выходит за рамки принципов."
+          ],
+          "followUps": [
+            "Набросайте интерфейс, который вы выделили бы для скидок, и покажите, как добавляется новый тип клиента.",
+            "Как бы вы проверили, что письмо со счётом отправляется ровно один раз?"
+          ]
+        },
+        "zh": {
+          "title": "对一个包揽一切的发票服务应用 SOLID",
+          "prompt": "下面是某个计费代码库中的一个简化服务。每增加一种客户类型都要修改这个方法，而且团队没有数据库和 SMTP 服务器就无法测试折扣计算。请逐条说明它违反了哪些 SOLID 原则，并指出具体代码行作为依据。然后说明你会先改什么、暂时保留什么，以及原因。",
+          "hints": [
+            "列出这个方法可能需要修改的所有原因。每个原因都指向一项独立的职责。",
+            "看看针对 customerType 的 if/else 链。出现第四种客户类型时会怎样？",
+            "这个方法用 new 创建了哪些对象？测试需要替换掉哪些东西？"
+          ],
+          "goodAnswerOutline": [
+            "单一职责：这个方法加载数据、计算总额和折扣、生成 PDF、发送邮件并保存状态。这些部分因不同原因变化，应属于不同的协作对象。",
+            "开闭原则：customerType 的分支意味着每加一种类型都要改这个方法。按客户类型查找折扣策略（例如从类型到策略的映射）可以让新类型以新增代码的方式加入。",
+            "依赖倒置：服务自己创建 PostgresClient 和 SmtpMailer。改为依赖通过构造函数传入的接口（InvoiceRepository、Mailer、PdfRenderer），就能用假对象测试总额计算。",
+            "里氏替换和接口隔离并不是这段代码的主要问题。好的回答会直接指出这一点，而不是把五条原则硬套到代码上。",
+            "还值得指出的问题：用浮点数表示金额；邮件在状态更新之前发出，一旦更新失败再重试，发票就会发两次。可以用 outbox 或在提交之后发送来修正顺序。",
+            "务实的顺序：先抽出纯粹的总额与折扣计算并补上测试，再注入仓储和 mailer，最后把邮件挪到提交之后的步骤。避免一次性大重写。"
+          ],
+          "pitfalls": [
+            "背诵 SOLID 五条定义，却没有一条对应到具体代码行。",
+            "为一个只有三条折扣规则的服务提出抽象工厂、插件系统和五个新接口。",
+            "讨论一直停留在原则层面，漏掉了金额和执行顺序的缺陷。"
+          ],
+          "followUps": [
+            "勾勒出你会为折扣抽取的接口，并展示如何新增一种客户类型。",
+            "你会如何测试发票邮件恰好只发送一次？"
+          ]
+        },
+        "ja": {
+          "title": "何でも抱え込む請求書サービスに SOLID を当てはめる",
+          "prompt": "以下は請求システムのコードベースから取り出した、簡略化したサービスです。顧客の種類が増えるたびにこのメソッドを編集する必要があり、チームはデータベースと SMTP サーバーなしでは割引計算をテストできません。どの SOLID 原則に違反しているかを、具体的な行を根拠に挙げながら説明してください。そのうえで、最初に何を変えるか、当面は何を変えずに残すか、その理由を説明してください。",
+          "hints": [
+            "このメソッドが変更を迫られる理由をすべて挙げてください。理由ごとに別の責務があります。",
+            "customerType に対する if/else の連鎖を見てください。4つ目の顧客種別が来たらどうなりますか。",
+            "このメソッドは new で何を生成していますか。テストでは何を差し替える必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "単一責任：このメソッドはデータの読み込み、合計と割引の計算、PDF の生成、メール送信、ステータスの保存を行っています。これらは異なる理由で変わり、別々の協調オブジェクトに属します。",
+            "開放閉鎖：customerType の分岐があるため、種別が増えるたびにこのメソッドを編集します。種別から割引ポリシーを引く仕組み（種別からポリシーへのマップなど）にすれば、新しい種別は新しいコードとして追加できます。",
+            "依存性逆転：サービスが PostgresClient と SmtpMailer を自分で生成しています。コンストラクターで受け取るインターフェース（InvoiceRepository、Mailer、PdfRenderer）に依存すれば、合計計算を偽物でテストできます。",
+            "リスコフの置換原則とインターフェース分離は、このコードの主な問題ではありません。よい回答は5原則すべてを無理に当てはめず、そう明言します。",
+            "ほかに指摘すべき点：金額を浮動小数点で扱っていること、そしてステータス更新の前にメールを送っていることです。更新が失敗して再試行されると請求書が2回送られます。outbox を使うか、コミット後に送ることで順序を直します。",
+            "現実的な順序：まず純粋な合計・割引計算をテスト付きで切り出し、次にリポジトリと mailer を注入し、最後にメール送信をコミット後の処理へ移します。一度に大きく書き直すのは避けます。"
+          ],
+          "pitfalls": [
+            "SOLID の5つの定義を暗唱するだけで、どれもコードの行と結び付けないこと。",
+            "割引ルールが3つしかないサービスに、抽象ファクトリー、プラグイン機構、5つの新しいインターフェースを提案すること。",
+            "原則の話に終始して、金額と処理順序のバグを見落とすこと。"
+          ],
+          "followUps": [
+            "割引のために切り出すインターフェースを描き、新しい顧客種別をどう追加するかを示してください。",
+            "請求書メールがちょうど1回だけ送られることを、どうテストしますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-dependency-injection-report-scheduler",
+      "kind": "concept",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "mobile-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Making a report scheduler testable with dependency injection",
+          "prompt": "A ReportScheduler class decides whether today's sales report should run. Inside its methods it reads the system clock, creates its own HTTP client to fetch exchange rates and opens its own database connection. Its tests are slow, fail around midnight and break whenever the exchange-rate service is down. Explain what dependency injection is, how you would apply it to this class, and how you would choose between constructor injection, a DI container and simply passing values as arguments. Also say when DI adds more ceremony than it is worth.",
+          "hints": [
+            "List the things the class reaches out and grabs for itself. Which of them make the tests slow or flaky?",
+            "Injection does not require a framework. What is the simplest way to hand the class its collaborators?"
+          ],
+          "goodAnswerOutline": [
+            "Dependency injection means a class receives its collaborators from outside instead of creating them. ReportScheduler would take a Clock, an ExchangeRateClient and a ReportRepository, ideally through its constructor.",
+            "Tests then pass a fixed clock (no more midnight failures), a fake rate client with canned values and an in-memory repository, so they run fast and offline.",
+            "Constructor injection makes required dependencies explicit and leaves the object complete after construction. Setter injection suits optional collaborators. A service locator hides dependencies and makes them harder to see and replace in tests.",
+            "Manual wiring in one composition root, such as application startup, is often enough. A container helps when the object graph is large or needs lifetimes such as per-request scope, at the cost of indirection and wiring errors that only show up at runtime.",
+            "DI is ceremony for pure functions and small value objects. If a method only needs today's date, passing the date as an argument can be simpler than injecting a clock."
+          ],
+          "pitfalls": [
+            "Equating dependency injection with a specific framework or container.",
+            "Injecting a dozen dependencies into one class without noticing that the long constructor signals a class with too many jobs.",
+            "Mocking everything, including simple value objects, so the tests verify calls instead of behavior."
+          ],
+          "followUps": [
+            "What is the difference between dependency injection and the dependency inversion principle?",
+            "How would you handle a dependency that is expensive to create and only sometimes needed?"
+          ]
+        },
+        "es": {
+          "title": "Hacer testeable un planificador de informes con inyección de dependencias",
+          "prompt": "Una clase ReportScheduler decide si hoy debe ejecutarse el informe de ventas. Dentro de sus métodos lee el reloj del sistema, crea su propio cliente HTTP para obtener tipos de cambio y abre su propia conexión a la base de datos. Sus pruebas son lentas, fallan cerca de la medianoche y se rompen cuando el servicio de tipos de cambio no está disponible. Explica qué es la inyección de dependencias, cómo la aplicarías a esta clase y cómo elegirías entre inyección por constructor, un contenedor de DI o simplemente pasar valores como argumentos. Di también cuándo la DI añade más ceremonia de la que vale.",
+          "hints": [
+            "Enumera lo que la clase va a buscar por su cuenta. ¿Qué de eso hace que las pruebas sean lentas o inestables?",
+            "La inyección no requiere un framework. ¿Cuál es la forma más sencilla de entregar a la clase sus colaboradores?"
+          ],
+          "goodAnswerOutline": [
+            "La inyección de dependencias significa que una clase recibe sus colaboradores desde fuera en lugar de crearlos. ReportScheduler recibiría un Clock, un ExchangeRateClient y un ReportRepository, idealmente por el constructor.",
+            "Las pruebas pasan entonces un reloj fijo (se acabaron los fallos a medianoche), un cliente de tipos de cambio falso con valores preparados y un repositorio en memoria, así que se ejecutan rápido y sin red.",
+            "La inyección por constructor hace explícitas las dependencias obligatorias y deja el objeto completo tras construirlo. La inyección por setter encaja con colaboradores opcionales. Un localizador de servicios oculta las dependencias y las hace más difíciles de ver y sustituir en las pruebas.",
+            "Cablear a mano en una única raíz de composición, como el arranque de la aplicación, suele bastar. Un contenedor ayuda cuando el grafo de objetos es grande o necesita ciclos de vida como el ámbito por petición, a cambio de más indirección y errores de cableado que solo aparecen en ejecución.",
+            "La DI es ceremonia para funciones puras y objetos de valor pequeños. Si un método solo necesita la fecha de hoy, pasarla como argumento puede ser más simple que inyectar un reloj."
+          ],
+          "pitfalls": [
+            "Confundir la inyección de dependencias con un framework o contenedor concreto.",
+            "Inyectar una docena de dependencias en una clase sin notar que un constructor tan largo indica una clase con demasiadas tareas.",
+            "Simularlo todo, incluso objetos de valor simples, de modo que las pruebas verifican llamadas en lugar de comportamiento."
+          ],
+          "followUps": [
+            "¿Qué diferencia hay entre la inyección de dependencias y el principio de inversión de dependencias?",
+            "¿Cómo manejarías una dependencia cara de crear que solo se necesita a veces?"
+          ]
+        },
+        "fr": {
+          "title": "Rendre un planificateur de rapports testable grâce à l’injection de dépendances",
+          "prompt": "Une classe ReportScheduler décide si le rapport des ventes du jour doit être lancé. Dans ses méthodes, elle lit l’horloge système, crée son propre client HTTP pour récupérer des taux de change et ouvre sa propre connexion à la base de données. Ses tests sont lents, échouent autour de minuit et cassent dès que le service de taux de change est indisponible. Expliquez ce qu’est l’injection de dépendances, comment vous l’appliqueriez à cette classe, et comment vous choisiriez entre injection par constructeur, conteneur d’injection et simple passage de valeurs en arguments. Dites aussi quand l’injection apporte plus de cérémonie qu’elle n’en vaut la peine.",
+          "hints": [
+            "Listez ce que la classe va chercher elle-même. Qu’est-ce qui rend les tests lents ou instables ?",
+            "L’injection n’exige aucun framework. Quelle est la façon la plus simple de fournir à la classe ses collaborateurs ?"
+          ],
+          "goodAnswerOutline": [
+            "L’injection de dépendances signifie qu’une classe reçoit ses collaborateurs de l’extérieur au lieu de les créer. ReportScheduler recevrait un Clock, un ExchangeRateClient et un ReportRepository, idéalement par son constructeur.",
+            "Les tests passent alors une horloge fixe (fini les échecs à minuit), un faux client de taux avec des valeurs prédéfinies et un dépôt en mémoire : ils tournent vite et hors ligne.",
+            "L’injection par constructeur rend explicites les dépendances obligatoires et livre un objet complet dès sa construction. L’injection par setter convient aux collaborateurs facultatifs. Un localisateur de services cache les dépendances et les rend plus difficiles à voir et à remplacer en test.",
+            "Un câblage manuel dans une seule racine de composition, comme le démarrage de l’application, suffit souvent. Un conteneur aide quand le graphe d’objets est grand ou demande des durées de vie comme une portée par requête, au prix d’une indirection et d’erreurs de câblage qui n’apparaissent qu’à l’exécution.",
+            "L’injection est une cérémonie inutile pour les fonctions pures et les petits objets valeur. Si une méthode n’a besoin que de la date du jour, la passer en argument peut être plus simple qu’injecter une horloge."
+          ],
+          "pitfalls": [
+            "Assimiler l’injection de dépendances à un framework ou un conteneur précis.",
+            "Injecter une douzaine de dépendances dans une classe sans voir que ce long constructeur signale une classe qui fait trop de choses.",
+            "Tout simuler, y compris de simples objets valeur, si bien que les tests vérifient des appels plutôt qu’un comportement."
+          ],
+          "followUps": [
+            "Quelle différence faites-vous entre l’injection de dépendances et le principe d’inversion des dépendances ?",
+            "Comment géreriez-vous une dépendance coûteuse à créer et nécessaire seulement de temps en temps ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Report-Scheduler mit Dependency Injection testbar machen",
+          "prompt": "Eine Klasse ReportScheduler entscheidet, ob der heutige Umsatzbericht laufen soll. In ihren Methoden liest sie die Systemuhr, erzeugt einen eigenen HTTP-Client zum Abrufen von Wechselkursen und öffnet ihre eigene Datenbankverbindung. Ihre Tests sind langsam, schlagen um Mitternacht fehl und brechen, sobald der Wechselkursdienst nicht erreichbar ist. Erklären Sie, was Dependency Injection ist, wie Sie sie auf diese Klasse anwenden würden und wie Sie zwischen Konstruktorinjektion, einem DI-Container und der einfachen Übergabe von Werten als Argumente wählen. Sagen Sie auch, wann DI mehr Aufwand bringt, als sie wert ist.",
+          "hints": [
+            "Listen Sie auf, was sich die Klasse selbst besorgt. Was davon macht die Tests langsam oder unzuverlässig?",
+            "Injektion braucht kein Framework. Wie übergeben Sie der Klasse ihre Mitspieler am einfachsten?"
+          ],
+          "goodAnswerOutline": [
+            "Dependency Injection heißt, dass eine Klasse ihre Mitspieler von außen bekommt, statt sie selbst zu erzeugen. ReportScheduler würde eine Clock, einen ExchangeRateClient und ein ReportRepository erhalten, am besten über den Konstruktor.",
+            "Tests übergeben dann eine feste Uhr (keine Fehlschläge mehr um Mitternacht), einen Fake-Kursclient mit vorbereiteten Werten und ein In-Memory-Repository. So laufen sie schnell und ohne Netzwerk.",
+            "Konstruktorinjektion macht Pflichtabhängigkeiten sichtbar, und das Objekt ist nach dem Erzeugen vollständig. Setter-Injektion passt zu optionalen Mitspielern. Ein Service Locator versteckt Abhängigkeiten und macht sie in Tests schwerer erkennbar und austauschbar.",
+            "Manuelles Verdrahten an einer einzigen Stelle, etwa beim Anwendungsstart, reicht oft. Ein Container hilft, wenn der Objektgraph groß ist oder Lebensdauern wie einen Request-Scope braucht, kostet aber Indirektion und Verdrahtungsfehler, die erst zur Laufzeit auftreten.",
+            "Für reine Funktionen und kleine Wertobjekte ist DI reine Zeremonie. Braucht eine Methode nur das heutige Datum, ist die Übergabe als Argument oft einfacher als eine injizierte Uhr."
+          ],
+          "pitfalls": [
+            "Dependency Injection mit einem bestimmten Framework oder Container gleichsetzen.",
+            "Einer Klasse ein Dutzend Abhängigkeiten injizieren, ohne zu merken, dass der lange Konstruktor auf zu viele Aufgaben hinweist.",
+            "Alles mocken, auch einfache Wertobjekte, sodass die Tests Aufrufe statt Verhalten prüfen."
+          ],
+          "followUps": [
+            "Worin unterscheiden sich Dependency Injection und das Dependency-Inversion-Prinzip?",
+            "Wie gehen Sie mit einer Abhängigkeit um, die teuer zu erzeugen ist und nur manchmal gebraucht wird?"
+          ]
+        },
+        "ar": {
+          "title": "جعل مُجدول التقارير قابلًا للاختبار عبر حقن الاعتماديات",
+          "prompt": "يقرر صنف اسمه ReportScheduler ما إذا كان يجب تشغيل تقرير مبيعات اليوم. داخل توابعه يقرأ ساعة النظام، وينشئ عميل HTTP خاصًا به لجلب أسعار الصرف، ويفتح اتصاله الخاص بقاعدة البيانات. اختباراته بطيئة، وتفشل قرب منتصف الليل، وتنكسر كلما تعطلت خدمة أسعار الصرف. اشرح ما هو حقن الاعتماديات (dependency injection)، وكيف ستطبقه على هذا الصنف، وكيف ستختار بين الحقن عبر المُنشئ وحاوية DI وتمرير القيم كوسائط ببساطة. وبيّن أيضًا متى يضيف الحقن تعقيدًا شكليًا لا يستحقه.",
+          "hints": [
+            "اذكر الأشياء التي يجلبها الصنف بنفسه. أيها يجعل الاختبارات بطيئة أو غير مستقرة؟",
+            "الحقن لا يتطلب إطار عمل. ما أبسط طريقة لتسليم الصنف المتعاونين معه؟"
+          ],
+          "goodAnswerOutline": [
+            "حقن الاعتماديات يعني أن الصنف يتلقى المتعاونين معه من الخارج بدل إنشائهم. سيأخذ ReportScheduler كائنات Clock وExchangeRateClient وReportRepository، ويفضَّل أن يكون ذلك عبر المُنشئ.",
+            "عندها تمرر الاختبارات ساعة ثابتة (فلا فشل عند منتصف الليل)، وعميل أسعار وهميًا بقيم جاهزة، ومستودعًا في الذاكرة، فتعمل بسرعة ودون اتصال بالشبكة.",
+            "الحقن عبر المُنشئ يجعل الاعتماديات الإلزامية صريحة ويترك الكائن مكتملًا بعد إنشائه. ويناسب الحقن عبر الـ setter المتعاونين الاختياريين. أما محدِّد الخدمات (service locator) فيخفي الاعتماديات ويجعل رؤيتها واستبدالها في الاختبارات أصعب.",
+            "غالبًا يكفي الربط اليدوي في جذر تركيب واحد، مثل بدء تشغيل التطبيق. تفيد الحاوية حين يكبر مخطط الكائنات أو يحتاج إلى أعمار مثل نطاق لكل طلب، مقابل طبقة إضافية من الإحالة وأخطاء ربط لا تظهر إلا وقت التشغيل.",
+            "الحقن تعقيد شكلي للدوال الخالصة وكائنات القيمة الصغيرة. إذا كان التابع يحتاج إلى تاريخ اليوم فقط، فقد يكون تمرير التاريخ كوسيط أبسط من حقن ساعة."
+          ],
+          "pitfalls": [
+            "مساواة حقن الاعتماديات بإطار عمل أو حاوية بعينها.",
+            "حقن عشرات الاعتماديات في صنف واحد دون ملاحظة أن طول المُنشئ دليل على صنف يقوم بمهام كثيرة.",
+            "محاكاة كل شيء حتى كائنات القيمة البسيطة، فتتحقق الاختبارات من الاستدعاءات بدل السلوك."
+          ],
+          "followUps": [
+            "ما الفرق بين حقن الاعتماديات ومبدأ عكس الاعتماديات؟",
+            "كيف تتعامل مع اعتمادية مكلفة الإنشاء ولا تُحتاج إلا أحيانًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Делаем планировщик отчётов тестируемым с помощью внедрения зависимостей",
+          "prompt": "Класс ReportScheduler решает, нужно ли сегодня запускать отчёт о продажах. Внутри своих методов он читает системные часы, создаёт собственный HTTP-клиент для получения курсов валют и открывает своё подключение к базе данных. Его тесты медленные, падают около полуночи и ломаются, когда сервис курсов недоступен. Объясните, что такое внедрение зависимостей, как применить его к этому классу и как выбирать между внедрением через конструктор, DI-контейнером и простой передачей значений в аргументах. Скажите также, когда DI добавляет больше церемоний, чем пользы.",
+          "hints": [
+            "Перечислите всё, что класс добывает сам. Что из этого делает тесты медленными или нестабильными?",
+            "Внедрению не нужен фреймворк. Как проще всего передать классу его зависимости?"
+          ],
+          "goodAnswerOutline": [
+            "Внедрение зависимостей означает, что класс получает свои зависимости извне, а не создаёт их сам. ReportScheduler принимал бы Clock, ExchangeRateClient и ReportRepository, лучше всего через конструктор.",
+            "Тогда тесты передают фиксированные часы (полуночные падения исчезают), поддельный клиент курсов с заготовленными значениями и репозиторий в памяти, поэтому выполняются быстро и без сети.",
+            "Внедрение через конструктор делает обязательные зависимости явными, и объект сразу после создания полностью готов. Внедрение через сеттер подходит для необязательных зависимостей. Service locator прячет зависимости, и в тестах их труднее увидеть и подменить.",
+            "Часто хватает ручной сборки в одном корне композиции, например при старте приложения. Контейнер полезен, когда граф объектов большой или нужны времена жизни вроде области запроса, но за это платят косвенностью и ошибками связывания, которые видны только во время выполнения.",
+            "Для чистых функций и маленьких объектов-значений DI превращается в пустую церемонию. Если методу нужна только сегодняшняя дата, передать её аргументом бывает проще, чем внедрять часы."
+          ],
+          "pitfalls": [
+            "Отождествлять внедрение зависимостей с конкретным фреймворком или контейнером.",
+            "Внедрить в класс десяток зависимостей и не заметить, что длинный конструктор говорит о классе со слишком многими обязанностями.",
+            "Мокать всё подряд, включая простые объекты-значения, так что тесты проверяют вызовы, а не поведение."
+          ],
+          "followUps": [
+            "Чем внедрение зависимостей отличается от принципа инверсии зависимостей?",
+            "Как бы вы поступили с зависимостью, которую дорого создавать и которая нужна лишь иногда?"
+          ]
+        },
+        "zh": {
+          "title": "用依赖注入让报表调度器变得可测试",
+          "prompt": "ReportScheduler 类负责判断今天的销售报表是否应该运行。它在方法内部读取系统时钟、自己创建 HTTP 客户端去获取汇率，并自己打开数据库连接。它的测试很慢，在午夜前后会失败，汇率服务一宕机就全部挂掉。请解释什么是依赖注入，你会如何把它应用到这个类上，以及如何在构造函数注入、DI 容器和直接把值作为参数传入之间做选择。也请说明什么时候依赖注入带来的繁琐超过了它的价值。",
+          "hints": [
+            "列出这个类自己伸手去拿的东西。其中哪些让测试变慢或不稳定？",
+            "注入并不需要框架。把协作对象交给这个类，最简单的方式是什么？"
+          ],
+          "goodAnswerOutline": [
+            "依赖注入是指类从外部接收协作对象，而不是自己创建。ReportScheduler 应接收 Clock、ExchangeRateClient 和 ReportRepository，最好通过构造函数传入。",
+            "这样测试可以传入固定的时钟（不再在午夜失败）、返回预设值的假汇率客户端以及内存仓储，测试运行快且无需联网。",
+            "构造函数注入让必需依赖一目了然，对象构造完成即处于完整状态。setter 注入适合可选的协作对象。服务定位器会隐藏依赖，使其在测试中更难发现和替换。",
+            "在单一的组合根（例如应用启动处）手动装配通常就够了。当对象图很大或需要按请求作用域等生命周期时，容器才有帮助，代价是多一层间接，以及只在运行时才暴露的装配错误。",
+            "对纯函数和小型值对象来说，依赖注入只是形式主义。如果某个方法只需要今天的日期，直接把日期作为参数传入可能比注入时钟更简单。"
+          ],
+          "pitfalls": [
+            "把依赖注入等同于某个特定框架或容器。",
+            "给一个类注入十几个依赖，却没意识到过长的构造函数说明这个类承担了太多工作。",
+            "什么都 mock，连简单的值对象也不放过，结果测试验证的是调用而不是行为。"
+          ],
+          "followUps": [
+            "依赖注入和依赖倒置原则有什么区别？",
+            "对于创建成本高、又只是偶尔才需要的依赖，你会如何处理？"
+          ]
+        },
+        "ja": {
+          "title": "依存性注入でレポートスケジューラーをテスト可能にする",
+          "prompt": "ReportScheduler クラスは、今日の売上レポートを実行すべきかどうかを判断します。メソッドの中でシステム時計を読み、為替レート取得用の HTTP クライアントを自分で作り、データベース接続も自分で開いています。テストは遅く、深夜0時前後に失敗し、為替レートサービスが止まるたびに壊れます。依存性注入とは何か、このクラスにどう適用するか、そしてコンストラクター注入、DI コンテナ、単に値を引数で渡す方法をどう使い分けるかを説明してください。また、DI が手間に見合わなくなるのはどんな場合かも述べてください。",
+          "hints": [
+            "このクラスが自分で取りに行っているものを挙げてください。そのうちテストを遅く、不安定にしているのはどれですか。",
+            "注入にフレームワークは必要ありません。協調オブジェクトをクラスに渡す最も簡単な方法は何でしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "依存性注入とは、クラスが協調オブジェクトを自分で生成せず、外から受け取ることです。ReportScheduler は Clock、ExchangeRateClient、ReportRepository を、できればコンストラクターで受け取ります。",
+            "するとテストでは固定の時計（深夜0時の失敗がなくなる）、用意した値を返す偽の為替クライアント、インメモリのリポジトリを渡せるので、速くオフラインで動きます。",
+            "コンストラクター注入は必須の依存を明示し、生成直後からオブジェクトが完全な状態になります。セッター注入は省略可能な協調オブジェクトに向いています。サービスロケーターは依存を隠すため、テストで見つけにくく差し替えにくくなります。",
+            "アプリケーション起動時など、1か所のコンポジションルートで手作業で組み立てれば足りることが多いです。オブジェクトグラフが大きい場合やリクエスト単位などのライフタイムが必要な場合はコンテナが役立ちますが、間接化と、実行時にしか分からない配線ミスという代償があります。",
+            "純粋関数や小さな値オブジェクトに DI を使うのは形式だけの手間です。メソッドが今日の日付しか必要としないなら、時計を注入するより日付を引数で渡す方が簡単なこともあります。"
+          ],
+          "pitfalls": [
+            "依存性注入を特定のフレームワークやコンテナと同一視すること。",
+            "1つのクラスに十数個の依存を注入し、長いコンストラクターが責務過多のサインであることに気付かないこと。",
+            "単純な値オブジェクトまで何でもモックにして、テストが振る舞いではなく呼び出しを検証するようになること。"
+          ],
+          "followUps": [
+            "依存性注入と依存性逆転の原則の違いは何ですか。",
+            "生成コストが高く、ときどきしか使わない依存はどう扱いますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "ood-strategy-vs-state-order-workflow",
+      "kind": "concept",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Strategy or State? Modeling order statuses and shipping rules",
+          "prompt": "An online store has orders that move through draft, placed, paid, shipped and cancelled. What an order allows depends on its status: items can be edited only in draft, an order can be cancelled only before it ships, and a refund is possible only after payment. Separately, shipping cost depends on the carrier the customer picks, and the team adds carriers often. A colleague says both problems should use the same pattern because the class diagrams for Strategy and State look identical. Explain where each pattern fits here, how they differ in practice, and when you would use neither and choose an enum with a transition table instead.",
+          "hints": [
+            "Ask who chooses the object in each case. Does the client pick it, or does the object change as events happen?",
+            "Think about what happens to the order's behavior after it ships. Does anyone outside the order choose that new behavior?",
+            "Consider how statuses are stored and queried in the database. What does a design built on state objects need when it loads an order?"
+          ],
+          "goodAnswerOutline": [
+            "Shipping cost is a strategy: interchangeable algorithms behind one interface (ShippingCostCalculator), chosen by the client or by configuration and not changed by the calculator itself. A new carrier is a new class.",
+            "Order status is a state: the order's behavior changes as its internal status changes, and events (pay, ship, cancel) trigger the transitions. Each state object handles the operations it allows and decides the next state.",
+            "The structural similarity is real, since both delegate to an interface, but the intent differs. Strategy varies how one task is done. State varies what is allowed and what happens next, and states know about their successors or about a transition table.",
+            "State classes make illegal operations explicit, for example ShippedState.cancel() rejects the call, but they spread the transition graph across many classes. A table keyed by (status, event) keeps the whole graph in one place and is easy to persist, audit and draw.",
+            "Choose an enum with a table when states carry little behavior beyond allowed transitions, and state classes when each state has meaningful behavior. In both cases, persist the status as a plain value and rebuild state objects on load.",
+            "Tests: one test per transition, including illegal ones, and for the strategies a shared contract test that every carrier calculator must pass."
+          ],
+          "pitfalls": [
+            "Calling the two patterns the same because the UML diagrams match, without discussing who triggers the change.",
+            "Storing state objects or class names in the database instead of a status value.",
+            "Letting callers set order.status directly, which bypasses the rules the State design was meant to enforce."
+          ],
+          "followUps": [
+            "Two requests try to cancel and ship the same order at the same moment. How do your design and the database stop both from succeeding?",
+            "How would you add a partially shipped status without rewriting every state?"
+          ]
+        },
+        "es": {
+          "title": "¿Strategy o State? Modelar estados de pedido y reglas de envío",
+          "prompt": "Una tienda en línea tiene pedidos que pasan por borrador, realizado, pagado, enviado y cancelado. Lo que permite un pedido depende de su estado: los artículos solo se editan en borrador, solo se puede cancelar antes del envío y solo hay reembolso después del pago. Por otro lado, el coste de envío depende del transportista que elige el cliente, y el equipo añade transportistas a menudo. Un compañero dice que ambos problemas deberían usar el mismo patrón porque los diagramas de clases de Strategy y State son idénticos. Explica dónde encaja cada patrón aquí, en qué se diferencian en la práctica y cuándo no usarías ninguno y elegirías un enum con una tabla de transiciones.",
+          "hints": [
+            "Pregúntate quién elige el objeto en cada caso. ¿Lo elige el cliente, o el objeto cambia a medida que ocurren eventos?",
+            "Piensa en qué le pasa al comportamiento del pedido después del envío. ¿Alguien de fuera del pedido elige ese nuevo comportamiento?",
+            "Considera cómo se guardan y consultan los estados en la base de datos. ¿Qué necesita un diseño basado en objetos de estado al cargar un pedido?"
+          ],
+          "goodAnswerOutline": [
+            "El coste de envío es una estrategia: algoritmos intercambiables detrás de una interfaz (ShippingCostCalculator), elegidos por el cliente o la configuración, que la propia calculadora no cambia. Un transportista nuevo es una clase nueva.",
+            "El estado del pedido es un State: el comportamiento cambia cuando cambia su estado interno, y los eventos (pagar, enviar, cancelar) disparan las transiciones. Cada objeto de estado gestiona las operaciones que permite y decide el estado siguiente.",
+            "La semejanza estructural es real, porque ambos delegan en una interfaz, pero la intención es distinta. Strategy varía cómo se hace una tarea. State varía qué está permitido y qué pasa después, y los estados conocen a sus sucesores o una tabla de transiciones.",
+            "Las clases de estado hacen explícitas las operaciones ilegales, por ejemplo ShippedState.cancel() rechaza la llamada, pero reparten el grafo de transiciones entre muchas clases. Una tabla indexada por (estado, evento) mantiene todo el grafo en un sitio y es fácil de guardar, auditar y dibujar.",
+            "Elige un enum con tabla cuando los estados tienen poco comportamiento aparte de las transiciones permitidas, y clases de estado cuando cada estado tiene comportamiento propio. En ambos casos, guarda el estado como un valor simple y reconstruye los objetos al cargar.",
+            "Pruebas: una por transición, incluidas las ilegales, y para las estrategias una prueba de contrato común que toda calculadora de transportista debe superar."
+          ],
+          "pitfalls": [
+            "Decir que ambos patrones son lo mismo porque los diagramas UML coinciden, sin hablar de quién provoca el cambio.",
+            "Guardar en la base de datos objetos de estado o nombres de clase en lugar de un valor de estado.",
+            "Permitir que quien llama asigne order.status directamente, saltándose las reglas que el diseño State debía imponer."
+          ],
+          "followUps": [
+            "Dos peticiones intentan cancelar y enviar el mismo pedido en el mismo instante. ¿Cómo impiden tu diseño y la base de datos que ambas tengan éxito?",
+            "¿Cómo añadirías un estado de envío parcial sin reescribir todos los estados?"
+          ]
+        },
+        "fr": {
+          "title": "Strategy ou State ? Modéliser les statuts de commande et les règles d’expédition",
+          "prompt": "Une boutique en ligne gère des commandes qui passent par brouillon, passée, payée, expédiée et annulée. Ce qu’une commande autorise dépend de son statut : on ne modifie les articles qu’en brouillon, on n’annule qu’avant l’expédition, et un remboursement n’est possible qu’après paiement. Par ailleurs, les frais de port dépendent du transporteur choisi par le client, et l’équipe ajoute souvent des transporteurs. Un collègue affirme que les deux problèmes doivent utiliser le même patron, puisque les diagrammes de classes de Strategy et State sont identiques. Expliquez où chaque patron s’applique ici, en quoi ils diffèrent en pratique, et quand vous n’utiliseriez ni l’un ni l’autre au profit d’une énumération et d’une table de transitions.",
+          "hints": [
+            "Demandez-vous qui choisit l’objet dans chaque cas. Le client le choisit-il, ou l’objet change-t-il au fil des événements ?",
+            "Que devient le comportement de la commande après l’expédition ? Quelqu’un hors de la commande choisit-il ce nouveau comportement ?",
+            "Pensez à la façon dont les statuts sont stockés et interrogés en base. De quoi a besoin une conception à base d’objets état au chargement d’une commande ?"
+          ],
+          "goodAnswerOutline": [
+            "Les frais de port relèvent de Strategy : des algorithmes interchangeables derrière une interface (ShippingCostCalculator), choisis par le client ou la configuration, que le calculateur ne change pas lui-même. Un nouveau transporteur est une nouvelle classe.",
+            "Le statut de commande relève de State : le comportement change quand l’état interne change, et des événements (payer, expédier, annuler) déclenchent les transitions. Chaque objet état gère les opérations qu’il autorise et décide de l’état suivant.",
+            "La ressemblance structurelle est réelle, puisque les deux délèguent à une interface, mais l’intention diffère. Strategy fait varier la manière d’accomplir une tâche. State fait varier ce qui est permis et ce qui suit, et les états connaissent leurs successeurs ou une table de transitions.",
+            "Les classes d’état rendent explicites les opérations interdites, par exemple ShippedState.cancel() refuse l’appel, mais elles dispersent le graphe de transitions sur de nombreuses classes. Une table indexée par (statut, événement) garde tout le graphe au même endroit et se stocke, s’audite et se dessine facilement.",
+            "Choisissez une énumération avec table quand les états ont peu de comportement au-delà des transitions permises, et des classes d’état quand chaque état porte un vrai comportement. Dans les deux cas, stockez le statut comme une simple valeur et reconstruisez les objets au chargement.",
+            "Tests : un test par transition, y compris les interdites, et pour les stratégies un test de contrat commun que chaque calculateur de transporteur doit réussir."
+          ],
+          "pitfalls": [
+            "Dire que les deux patrons sont identiques parce que les diagrammes UML se ressemblent, sans parler de qui déclenche le changement.",
+            "Stocker en base des objets état ou des noms de classes au lieu d’une valeur de statut.",
+            "Laisser les appelants affecter order.status directement, ce qui contourne les règles que la conception State devait garantir."
+          ],
+          "followUps": [
+            "Deux requêtes tentent d’annuler et d’expédier la même commande au même instant. Comment votre conception et la base de données empêchent-elles les deux de réussir ?",
+            "Comment ajouteriez-vous un statut « partiellement expédiée » sans réécrire tous les états ?"
+          ]
+        },
+        "de": {
+          "title": "Strategy oder State? Bestellstatus und Versandregeln modellieren",
+          "prompt": "Ein Onlineshop hat Bestellungen, die die Status Entwurf, aufgegeben, bezahlt, versendet und storniert durchlaufen. Was eine Bestellung erlaubt, hängt vom Status ab: Artikel lassen sich nur im Entwurf ändern, stornieren geht nur vor dem Versand, und eine Erstattung ist nur nach der Zahlung möglich. Unabhängig davon hängen die Versandkosten vom gewählten Versanddienstleister ab, und das Team fügt häufig neue hinzu. Ein Kollege meint, beide Probleme sollten dasselbe Muster nutzen, weil die Klassendiagramme von Strategy und State gleich aussehen. Erklären Sie, wo hier welches Muster passt, wie sie sich in der Praxis unterscheiden und wann Sie keines von beiden nehmen, sondern ein Enum mit einer Übergangstabelle.",
+          "hints": [
+            "Fragen Sie, wer in jedem Fall das Objekt auswählt. Wählt es der Aufrufer, oder wechselt das Objekt, während Ereignisse eintreten?",
+            "Was passiert mit dem Verhalten der Bestellung nach dem Versand? Wählt jemand außerhalb der Bestellung dieses neue Verhalten?",
+            "Überlegen Sie, wie Status in der Datenbank gespeichert und abgefragt werden. Was braucht ein Entwurf mit Zustandsobjekten beim Laden einer Bestellung?"
+          ],
+          "goodAnswerOutline": [
+            "Versandkosten sind eine Strategy: austauschbare Algorithmen hinter einer Schnittstelle (ShippingCostCalculator), gewählt vom Aufrufer oder per Konfiguration und nicht vom Rechner selbst gewechselt. Ein neuer Versanddienstleister ist eine neue Klasse.",
+            "Der Bestellstatus ist ein State: Das Verhalten ändert sich mit dem inneren Status, und Ereignisse (bezahlen, versenden, stornieren) lösen Übergänge aus. Jedes Zustandsobjekt behandelt die erlaubten Operationen und bestimmt den nächsten Zustand.",
+            "Die strukturelle Ähnlichkeit ist echt, beide delegieren an eine Schnittstelle, doch die Absicht unterscheidet sich. Strategy variiert, wie eine Aufgabe erledigt wird. State variiert, was erlaubt ist und was als Nächstes passiert, und Zustände kennen ihre Nachfolger oder eine Übergangstabelle.",
+            "Zustandsklassen machen unzulässige Operationen explizit, etwa lehnt ShippedState.cancel() den Aufruf ab, verteilen den Übergangsgraphen aber auf viele Klassen. Eine Tabelle mit dem Schlüssel (Status, Ereignis) hält den ganzen Graphen an einer Stelle und lässt sich leicht speichern, prüfen und zeichnen.",
+            "Ein Enum mit Tabelle passt, wenn Zustände kaum Verhalten jenseits erlaubter Übergänge haben, Zustandsklassen passen, wenn jeder Zustand echtes Verhalten trägt. In beiden Fällen wird der Status als einfacher Wert gespeichert und die Objekte werden beim Laden neu aufgebaut.",
+            "Tests: ein Test pro Übergang, auch für unzulässige, und für die Strategien ein gemeinsamer Vertragstest, den jeder Versandkostenrechner bestehen muss."
+          ],
+          "pitfalls": [
+            "Die beiden Muster für gleich erklären, weil die UML-Diagramme übereinstimmen, ohne zu klären, wer den Wechsel auslöst.",
+            "Zustandsobjekte oder Klassennamen in der Datenbank speichern statt eines Statuswerts.",
+            "Aufrufern erlauben, order.status direkt zu setzen, wodurch die Regeln umgangen werden, die das State-Design durchsetzen sollte."
+          ],
+          "followUps": [
+            "Zwei Anfragen versuchen im selben Moment, dieselbe Bestellung zu stornieren und zu versenden. Wie verhindern Ihr Entwurf und die Datenbank, dass beide erfolgreich sind?",
+            "Wie würden Sie einen Status für Teilversand ergänzen, ohne jeden Zustand neu zu schreiben?"
+          ]
+        },
+        "ar": {
+          "title": "Strategy أم State؟ نمذجة حالات الطلب وقواعد الشحن",
+          "prompt": "في متجر إلكتروني تمر الطلبات بالحالات: مسودة، ومُقدَّم، ومدفوع، ومشحون، وملغى. ما يسمح به الطلب يعتمد على حالته: لا تُعدَّل العناصر إلا في المسودة، ولا يُلغى الطلب إلا قبل الشحن، ولا يُسترد المبلغ إلا بعد الدفع. وبشكل منفصل، تعتمد تكلفة الشحن على شركة الشحن التي يختارها العميل، والفريق يضيف شركات شحن كثيرًا. يقول زميل إن المشكلتين يجب أن تستخدما النمط نفسه لأن مخططي الأصناف لـ Strategy وState متطابقان. اشرح أين يناسب كل نمط هنا، وكيف يختلفان عمليًا، ومتى لا تستخدم أيًّا منهما وتختار بدلًا من ذلك enum مع جدول انتقالات.",
+          "hints": [
+            "اسأل من يختار الكائن في كل حالة. هل يختاره العميل، أم يتغير الكائن مع وقوع الأحداث؟",
+            "فكّر فيما يحدث لسلوك الطلب بعد شحنه. هل يختار أحد من خارج الطلب هذا السلوك الجديد؟",
+            "فكّر في كيفية تخزين الحالات والاستعلام عنها في قاعدة البيانات. ماذا يحتاج تصميم قائم على كائنات الحالة عند تحميل طلب؟"
+          ],
+          "goodAnswerOutline": [
+            "تكلفة الشحن استراتيجية (Strategy): خوارزميات قابلة للتبديل خلف واجهة واحدة (ShippingCostCalculator)، يختارها العميل أو الإعدادات ولا يغيّرها الحاسب نفسه. شركة شحن جديدة تعني صنفًا جديدًا.",
+            "حالة الطلب نمط State: يتغير سلوك الطلب بتغيّر حالته الداخلية، وتُطلق الأحداث (الدفع، والشحن، والإلغاء) الانتقالات. كل كائن حالة يتولى العمليات التي يسمح بها ويحدد الحالة التالية.",
+            "التشابه البنيوي حقيقي، فكلاهما يفوّض إلى واجهة، لكن الغرض مختلف. Strategy يغيّر طريقة أداء مهمة واحدة. أما State فيغيّر ما هو مسموح وما يحدث بعده، وتعرف الحالاتُ الحالاتِ التالية لها أو جدول انتقالات.",
+            "أصناف الحالة تجعل العمليات غير المسموحة صريحة، فمثلًا يرفض ShippedState.cancel() الاستدعاء، لكنها توزّع مخطط الانتقالات على أصناف كثيرة. أما جدول مفتاحه (الحالة، الحدث) فيُبقي المخطط كله في مكان واحد ويسهل تخزينه وتدقيقه ورسمه.",
+            "اختر enum مع جدول حين لا تحمل الحالات سلوكًا يُذكر غير الانتقالات المسموحة، واختر أصناف الحالة حين يكون لكل حالة سلوك حقيقي. وفي الحالتين خزّن الحالة كقيمة بسيطة وأعد بناء الكائنات عند التحميل.",
+            "الاختبارات: اختبار لكل انتقال، بما فيها غير المسموحة، واختبار عقد مشترك للاستراتيجيات يجب أن يجتازه كل حاسب لتكلفة الشحن."
+          ],
+          "pitfalls": [
+            "القول إن النمطين متماثلان لأن مخططات UML متطابقة، دون مناقشة من يُطلق التغيير.",
+            "تخزين كائنات الحالة أو أسماء الأصناف في قاعدة البيانات بدل قيمة الحالة.",
+            "السماح للمستدعين بتعيين order.status مباشرة، مما يتجاوز القواعد التي وُضع تصميم State لفرضها."
+          ],
+          "followUps": [
+            "يحاول طلبان في اللحظة نفسها إلغاء الطلب ذاته وشحنه. كيف يمنع تصميمك وقاعدة البيانات نجاح الاثنين معًا؟",
+            "كيف تضيف حالة \"مشحون جزئيًا\" دون إعادة كتابة كل الحالات؟"
+          ]
+        },
+        "ru": {
+          "title": "Strategy или State? Моделируем статусы заказа и правила доставки",
+          "prompt": "В интернет-магазине заказ проходит статусы: черновик, оформлен, оплачен, отправлен и отменён. Что разрешено с заказом, зависит от статуса: менять товары можно только в черновике, отменить можно только до отправки, а возврат возможен только после оплаты. Отдельно стоимость доставки зависит от службы, которую выбирает покупатель, и команда часто добавляет новые службы. Коллега считает, что обе задачи надо решать одним шаблоном, ведь диаграммы классов у Strategy и State одинаковые. Объясните, где здесь уместен каждый шаблон, чем они отличаются на практике и когда вы не взяли бы ни один, а выбрали enum с таблицей переходов.",
+          "hints": [
+            "Спросите себя, кто выбирает объект в каждом случае. Выбирает ли его клиент, или объект меняется по мере наступления событий?",
+            "Подумайте, что происходит с поведением заказа после отправки. Выбирает ли это новое поведение кто-то снаружи заказа?",
+            "Подумайте, как статусы хранятся в базе и как по ним делают запросы. Что нужно дизайну на объектах-состояниях при загрузке заказа?"
+          ],
+          "goodAnswerOutline": [
+            "Стоимость доставки относится к Strategy: взаимозаменяемые алгоритмы за одним интерфейсом (ShippingCostCalculator), которые выбирает клиент или конфигурация, а сам калькулятор их не меняет. Новая служба доставки означает новый класс.",
+            "Статус заказа относится к State: поведение меняется вместе с внутренним состоянием, а события (оплата, отправка, отмена) запускают переходы. Каждый объект-состояние обрабатывает разрешённые операции и определяет следующее состояние.",
+            "Структурное сходство реально, оба шаблона делегируют интерфейсу, но назначение разное. Strategy меняет способ выполнения одной задачи. State меняет то, что разрешено и что будет дальше, причём состояния знают о преемниках или о таблице переходов.",
+            "Классы состояний делают запрещённые операции явными, например ShippedState.cancel() отклоняет вызов, но размазывают граф переходов по многим классам. Таблица с ключом (статус, событие) держит весь граф в одном месте, и её легко хранить, проверять и рисовать.",
+            "Enum с таблицей подходит, когда у состояний почти нет поведения, кроме разрешённых переходов, а классы состояний подходят, когда у каждого состояния есть содержательное поведение. В обоих случаях статус хранится как простое значение, а объекты восстанавливаются при загрузке.",
+            "Тесты: по тесту на каждый переход, включая запрещённые, а для стратегий общий контрактный тест, который обязан пройти каждый калькулятор доставки."
+          ],
+          "pitfalls": [
+            "Назвать шаблоны одинаковыми, потому что совпадают UML-диаграммы, и не обсудить, кто инициирует смену.",
+            "Хранить в базе объекты-состояния или имена классов вместо значения статуса.",
+            "Разрешить вызывающему коду напрямую присваивать order.status в обход правил, ради которых и задумывался State."
+          ],
+          "followUps": [
+            "Два запроса в один и тот же момент пытаются отменить и отправить один заказ. Как ваш дизайн и база данных не дадут успешно выполниться обоим?",
+            "Как бы вы добавили статус «частично отправлен», не переписывая все состояния?"
+          ]
+        },
+        "zh": {
+          "title": "Strategy 还是 State？为订单状态和运费规则建模",
+          "prompt": "某网店的订单会经历草稿、已下单、已支付、已发货和已取消几个状态。订单允许做什么取决于状态：只有草稿状态能修改商品，只有发货前能取消，只有支付后才能退款。另外，运费取决于顾客选择的承运商，而团队经常新增承运商。一位同事认为两个问题应该用同一种模式，因为 Strategy 和 State 的类图看起来一模一样。请说明这里每种模式分别适用于哪里、两者在实践中有什么区别，以及什么时候你两者都不用，而是选择枚举加状态转换表。",
+          "hints": [
+            "问问自己：在每种情况下，是谁选择了这个对象？是调用方挑选，还是对象随着事件发生而改变？",
+            "想想订单发货之后行为会怎样变化。是订单外部的某个人选择了新的行为吗？",
+            "考虑状态在数据库中如何存储和查询。基于状态对象的设计在加载订单时需要什么？"
+          ],
+          "goodAnswerOutline": [
+            "运费计算是策略模式：同一接口（ShippingCostCalculator）背后的可互换算法，由调用方或配置选择，计算器自身不会切换。新增承运商就是新增一个类。",
+            "订单状态是状态模式：订单的行为随内部状态变化，事件（支付、发货、取消）触发状态转换。每个状态对象处理自己允许的操作，并决定下一个状态。",
+            "两者结构上的相似是真实的，都委托给一个接口，但意图不同。Strategy 改变的是一项任务怎么做；State 改变的是允许做什么以及接下来发生什么，并且各状态知道自己的后继状态或一张转换表。",
+            "状态类让非法操作变得显式，例如 ShippedState.cancel() 会拒绝调用，但它把转换图分散到许多类中。以（状态，事件）为键的转换表把整张图放在一处，便于持久化、审计和绘图。",
+            "如果各状态除了允许的转换之外几乎没有行为，就用枚举加转换表；如果每个状态都有实质行为，就用状态类。无论哪种，都把状态存成一个普通值，加载时再重建状态对象。",
+            "测试：每个转换一个测试，包括非法转换；对策略则写一个所有承运商计算器都必须通过的共享契约测试。"
+          ],
+          "pitfalls": [
+            "因为 UML 图相同就说两种模式是一回事，却不讨论是谁触发了变化。",
+            "在数据库里存状态对象或类名，而不是状态值。",
+            "允许调用方直接设置 order.status，绕过了 State 设计本应强制执行的规则。"
+          ],
+          "followUps": [
+            "两个请求在同一时刻试图取消和发货同一个订单。你的设计和数据库如何阻止两者同时成功？",
+            "如何在不重写所有状态的情况下加入“部分发货”状态？"
+          ]
+        },
+        "ja": {
+          "title": "Strategy か State か：注文ステータスと配送ルールのモデリング",
+          "prompt": "あるオンラインストアでは、注文が下書き、注文済み、支払い済み、発送済み、キャンセル済みと移り変わります。注文で何ができるかはステータスによって決まります。商品の編集は下書きのときだけ、キャンセルは発送前だけ、返金は支払い後だけです。これとは別に、送料は顧客が選んだ配送業者によって決まり、チームは配送業者を頻繁に追加します。同僚は、Strategy と State のクラス図は同じに見えるので、両方の問題に同じパターンを使うべきだと言います。ここでそれぞれのパターンがどこに当てはまるか、実際にどう違うか、そしてどちらも使わずに enum と遷移表を選ぶのはどんなときかを説明してください。",
+          "hints": [
+            "それぞれの場合で、誰がオブジェクトを選ぶのかを考えてください。呼び出し側が選ぶのでしょうか、それともイベントが起きるにつれてオブジェクトが変わるのでしょうか。",
+            "発送後に注文の振る舞いがどうなるか考えてください。その新しい振る舞いを注文の外の誰かが選んでいますか。",
+            "ステータスがデータベースにどう保存され、どう検索されるかを考えてください。ステートオブジェクトに基づく設計では、注文を読み込むときに何が必要ですか。"
+          ],
+          "goodAnswerOutline": [
+            "送料はストラテジーです。1つのインターフェース（ShippingCostCalculator）の裏にある交換可能なアルゴリズムで、呼び出し側か設定が選び、計算器自身が切り替えることはありません。新しい配送業者は新しいクラスになります。",
+            "注文ステータスはステートです。内部状態が変わると注文の振る舞いが変わり、イベント（支払い、発送、キャンセル）が遷移を引き起こします。各ステートオブジェクトは許可された操作を処理し、次の状態を決めます。",
+            "どちらもインターフェースに処理を委ねるので、構造が似ているのは事実です。しかし意図が違います。Strategy は1つの作業のやり方を変えます。State は何が許され、次に何が起きるかを変え、各状態は後続の状態か遷移表を知っています。",
+            "ステートクラスは不正な操作を明示できます。たとえば ShippedState.cancel() は呼び出しを拒否します。ただし遷移グラフが多くのクラスに散らばります。（ステータス、イベント）をキーにした表なら、グラフ全体が1か所にまとまり、保存、監査、図示が簡単です。",
+            "状態が許可された遷移以外にほとんど振る舞いを持たないなら enum と表を、各状態に意味のある振る舞いがあるならステートクラスを選びます。どちらの場合も、ステータスは単純な値として保存し、読み込み時にオブジェクトを組み立て直します。",
+            "テスト：不正なものも含めて遷移ごとに1つのテストを書き、ストラテジーには全配送業者の計算器が通るべき共通の契約テストを用意します。"
+          ],
+          "pitfalls": [
+            "UML 図が同じだから2つのパターンは同じだと言い、誰が変化を引き起こすのかを議論しないこと。",
+            "ステータスの値ではなく、ステートオブジェクトやクラス名をデータベースに保存すること。",
+            "呼び出し側が order.status を直接書き換えられるようにし、State の設計で守るはずだったルールを迂回させること。"
+          ],
+          "followUps": [
+            "2つのリクエストが同じ瞬間に、同じ注文のキャンセルと発送を試みました。設計とデータベースで、両方が成功しないようにするにはどうしますか。",
+            "すべてのステートを書き直さずに「一部発送済み」ステータスを追加するにはどうしますか。"
+          ]
+        }
+      }
+    }
+  ]
+}

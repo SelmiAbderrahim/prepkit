@@ -1,0 +1,257 @@
+# PrepKit development stack: web, PostgreSQL and Redis.
+#
+# `make services` starts only PostgreSQL and Redis, for `pnpm dev` on your
+# machine. `make build` also builds and runs the production image. An optional
+# nginx proxy starts with `docker compose --profile proxy up -d`.
+#
+# Copy .env.example to .env first.
+
+# Without a name Compose uses the folder name, which other projects share.
+name: prepkit-dev
+
+services:
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: migrator
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@${POSTGRES_HOST:-postgres}:5432/${POSTGRES_DB:-app}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app-network]
+
+  qa:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: qa
+    environment:
+      CI: "true"
+      SKIP_ENV_VALIDATION: "true"
+      TEST_DATABASE_URL: postgres://test@test-postgres:5432/test
+    depends_on:
+      test-postgres:
+        condition: service_healthy
+    networks: [app-network]
+
+  # The coverage suite drops and recreates its schema, so it gets a disposable
+  # database instead of the development data.
+  test-postgres:
+    profiles: ["tools"]
+    image: postgres:16-alpine
+    # Reachable on the internal network only, so it needs no password.
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_DB: test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d test"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    networks: [app-network]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      # `next build` reads the directory tables, so it needs a migrated
+      # database. `make build` starts and migrates the one below first.
+      network: host
+      args:
+        DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@127.0.0.1:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-app}
+        # inlined into the bundle at build time (sitemap, canonical URLs, OG)
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        # Master switch for the test-only e2e surface. Empty = off, which is
+        # the production posture and the default: the seed route
+        # (src/app/api/test/seed-session/route.e2e.ts) is then not compiled
+        # into the image at all. Set E2E_ENABLED=true in .env and rebuild
+        # only to run the Playwright dashboard specs against this stack.
+        E2E_ENABLED: ${E2E_ENABLED:-}
+    image: app-web:latest
+    container_name: app-web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@${POSTGRES_HOST:-postgres}:5432/${POSTGRES_DB:-app}
+      REDIS_URL: redis://${REDIS_HOST:-redis}:6379
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${NEXT_PUBLIC_APP_URL:-http://localhost:3000}}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NODE_ENV: production
+      # Reverse-proxy hops WE run in front of the app: the bundled nginx is
+      # exactly one. The per-IP rate limiter counts this many entries from the
+      # RIGHT of X-Forwarded-For (src/lib/rate-limit.ts), so raise it by one
+      # per extra proxy (CDN, cloud LB) placed in front of that nginx —
+      # under-counting lets a caller pick their own rate-limit bucket.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      # An unset .env value arrives as an empty string, which src/lib/env.ts
+      # treats as unset. The image runs with NODE_ENV=production, so it needs
+      # RESEND_API_KEY and RESEND_FROM_EMAIL to start.
+      SUPPORT_FROM_EMAIL: ${SUPPORT_FROM_EMAIL:-PrepKit Support <support@prepkit.dev>}
+      SUPPORT_INBOX_EMAIL: ${SUPPORT_INBOX_EMAIL:-support@prepkit.dev}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      APP_URL: ${APP_URL:-${NEXT_PUBLIC_APP_URL:-http://localhost:3000}}
+      SUPPORT_INBOUND_ENABLED: ${SUPPORT_INBOUND_ENABLED:-false}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      RESEND_FROM_NAME: ${RESEND_FROM_NAME:-}
+      # Verified operator facts only; missing values remain visibly unconfirmed.
+      PREPKIT_LEGAL_ENTITY: ${PREPKIT_LEGAL_ENTITY:-}
+      PREPKIT_LEGAL_FORM: ${PREPKIT_LEGAL_FORM:-}
+      PREPKIT_LEGAL_REGISTRATION: ${PREPKIT_LEGAL_REGISTRATION:-}
+      PREPKIT_LEGAL_COUNTRY: ${PREPKIT_LEGAL_COUNTRY:-}
+      PREPKIT_LEGAL_SHARE_CAPITAL: ${PREPKIT_LEGAL_SHARE_CAPITAL:-}
+      PREPKIT_LEGAL_SHARE_CAPITAL_CURRENCY: ${PREPKIT_LEGAL_SHARE_CAPITAL_CURRENCY:-}
+      PREPKIT_LEGAL_ADDRESS: ${PREPKIT_LEGAL_ADDRESS:-}
+      PREPKIT_GOVERNING_LAW: ${PREPKIT_GOVERNING_LAW:-}
+      PREPKIT_PRIVACY_EMAIL: ${PREPKIT_PRIVACY_EMAIL:-}
+      PREPKIT_SECURITY_EMAIL: ${PREPKIT_SECURITY_EMAIL:-}
+      PREPKIT_SUPPORT_EMAIL: ${PREPKIT_SUPPORT_EMAIL:-}
+      PREPKIT_DMCA_AGENT_URL: ${PREPKIT_DMCA_AGENT_URL:-}
+      PREPKIT_HOSTING_PROVIDER: ${PREPKIT_HOSTING_PROVIDER:-}
+      PREPKIT_HOSTING_REGION: ${PREPKIT_HOSTING_REGION:-}
+      PREPKIT_SOURCE_REPOSITORY_URL: ${PREPKIT_SOURCE_REPOSITORY_URL:-}
+      # The test-only session seeder (/api/test/seed-session) that the
+      # Playwright dashboard spec logs in through. Both must be set — and
+      # E2E_ENABLED must also have been set for the BUILD above, or the
+      # route is not in the image to enable. Unset = route 404s, which is
+      # the correct production posture.
+      E2E_ENABLED: ${E2E_ENABLED:-}
+      E2E_SEED_SECRET: ${E2E_SEED_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      PREPKIT_GOOGLE_SITE_VERIFICATION: ${PREPKIT_GOOGLE_SITE_VERIFICATION:-}
+      PREPKIT_BING_SITE_VERIFICATION: ${PREPKIT_BING_SITE_VERIFICATION:-}
+      PREPKIT_INDEXNOW_KEY: ${PREPKIT_INDEXNOW_KEY:-}
+      PREPKIT_NEWSLETTER_SECRET: ${PREPKIT_NEWSLETTER_SECRET:-}
+      PREPKIT_FEATURE_TARGETED_PREP: ${PREPKIT_FEATURE_TARGETED_PREP:-}
+      PREPKIT_FEATURE_WEAKNESS_LOOP: ${PREPKIT_FEATURE_WEAKNESS_LOOP:-}
+      PREPKIT_FEATURE_CHANGE_ALERTS: ${PREPKIT_FEATURE_CHANGE_ALERTS:-}
+      PREPKIT_FEATURE_AI_ROUNDS: ${PREPKIT_FEATURE_AI_ROUNDS:-}
+      PREPKIT_NOTIFICATIONS_SEND: ${PREPKIT_NOTIFICATIONS_SEND:-}
+      BOT_DEFENSE_PROVIDER: ${BOT_DEFENSE_PROVIDER:-}
+      BOT_DEFENSE_SECRET: ${BOT_DEFENSE_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Readiness (not liveness): 503 drains this replica when Postgres or
+    # Redis cannot answer, instead of restart-looping a process that is
+    # itself fine. See src/server/prepkit/readiness.ts.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://localhost:3000/api/readyz', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    networks: [app-network]
+    # Least privilege for a process whose whole job is to listen on a port.
+    # The image already runs as the non-root `nextjs` user on 3000, so it
+    # needs no capabilities at all, and nothing it runs should ever gain
+    # privileges through a setuid binary.
+    #
+    # `read_only` makes an RCE non-persistent: an attacker who reaches code
+    # execution cannot drop a file anywhere the process will load again.
+    # Next writes exactly two places at runtime and both are caches that are
+    # correct to lose on restart — the ISR/fetch cache under
+    # `/app/.next/cache`, and `/tmp`.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    deploy:
+      resources:
+        limits:
+          memory: ${WEB_MEM_LIMIT:-1G}
+          cpus: "${WEB_CPU_LIMIT:-1}"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: app-postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - app_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks: [app-network]
+    deploy:
+      resources:
+        limits:
+          memory: ${POSTGRES_MEM_LIMIT:-1G}
+          cpus: "${POSTGRES_CPU_LIMIT:-1}"
+
+  redis:
+    image: redis:7-alpine
+    container_name: app-redis
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - app_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks: [app-network]
+    deploy:
+      resources:
+        limits:
+          memory: ${REDIS_MEM_LIMIT:-512M}
+          cpus: "${REDIS_CPU_LIMIT:-0.5}"
+
+  nginx:
+    profiles: ["proxy"]
+    image: nginx:alpine
+    container_name: app-nginx
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [web]
+    restart: unless-stopped
+    networks: [app-network]
+
+volumes:
+  app_postgres_data:
+    name: app_postgres_data
+  app_redis_data:
+    name: app_redis_data
+
+networks:
+  app-network:
+    # Created (and owned) by the Makefile's `ensure-network` target via
+    # `docker network create`, so compose attaches to it as external rather
+    # than trying to manage/label it — otherwise `up` fails with
+    # "network app-network was found but has incorrect label".
+    external: true
+    name: app-network

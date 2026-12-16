@@ -1,0 +1,846 @@
+{
+  "version": 1,
+  "batch": "lang-csharp",
+  "questions": [
+    {
+      "slug": "csharp-async-void-exception-crash",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "csharp",
+        "code": "public class ReportService\n{\n    public async void RefreshAsync()\n    {\n        var data = await _client.GetReportAsync(); // may throw HttpRequestException\n        _cache.Store(data);\n    }\n}\n\n// Caller\ntry\n{\n    service.RefreshAsync();\n}\ncatch (HttpRequestException)\n{\n    _logger.LogWarning(\"Refresh failed\");\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why an async void refresh method takes the whole process down",
+          "prompt": "A background worker calls RefreshAsync from the snippet. When the report endpoint fails, the catch block never runs and the process exits with an unhandled exception. Explain why, and how you would change the method and its callers.",
+          "hints": [
+            "What does the caller get back from an async void method? Is there anything it can await?",
+            "Where does an exception thrown after the first await end up when there is no Task to store it in?"
+          ],
+          "goodAnswerOutline": [
+            "An async void method returns to the caller at the first incomplete await. The try block has already finished by the time GetReportAsync fails, so the catch can never see the exception.",
+            "With no Task to hold the exception, the runtime raises it on the SynchronizationContext that was current when the method started, or on the thread pool if there was none. An unhandled exception on a thread pool thread terminates the process in .NET.",
+            "Change the signature to async Task, then await it at the call site so the exception flows back through the returned Task.",
+            "Keep async void only for event handlers, where the signature is fixed, and wrap the handler body in its own try/catch.",
+            "Fire-and-forget work should still return a Task that something observes, for example a hosted service loop that awaits it and logs failures."
+          ],
+          "pitfalls": [
+            "Thinking the try/catch around the call is enough because the call is inside it. The failure happens after the call has returned.",
+            "Switching to async Task but still calling it without await. The exception is then stored in a Task nobody observes, and the failure is silent instead of fatal.",
+            "Relying on TaskScheduler.UnobservedTaskException or AppDomain handlers as the error strategy. They are for diagnostics, not recovery."
+          ],
+          "followUps": [
+            "How would you find every async void method in a large solution and stop new ones from appearing?",
+            "An event handler must stay async void. How do you report its failures to the user without crashing the app?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un método de refresco async void tumba todo el proceso",
+          "prompt": "Un worker en segundo plano llama a RefreshAsync del fragmento. Cuando falla el endpoint del informe, el bloque catch no se ejecuta nunca y el proceso termina con una excepción no controlada. Explica por qué y cómo cambiarías el método y sus llamadores.",
+          "hints": [
+            "¿Qué recibe quien llama a un método async void? ¿Hay algo que pueda esperar con await?",
+            "¿Adónde va una excepción lanzada después del primer await si no hay un Task donde guardarla?"
+          ],
+          "goodAnswerOutline": [
+            "Un método async void devuelve el control al llamador en el primer await que no ha terminado. Cuando GetReportAsync falla, el bloque try ya ha acabado, así que el catch nunca puede ver la excepción.",
+            "Sin un Task que guarde la excepción, el runtime la lanza en el SynchronizationContext activo cuando empezó el método o, si no había ninguno, en el thread pool. En .NET, una excepción no controlada en un hilo del thread pool termina el proceso.",
+            "Cambia la firma a async Task y usa await en el punto de llamada, para que la excepción vuelva a través del Task devuelto.",
+            "Deja async void solo para manejadores de eventos, cuya firma es fija, y envuelve el cuerpo del manejador en su propio try/catch.",
+            "El trabajo de tipo fire-and-forget también debe devolver un Task que alguien observe, por ejemplo un bucle de hosted service que lo espera y registra los fallos."
+          ],
+          "pitfalls": [
+            "Creer que basta con el try/catch alrededor de la llamada porque la llamada está dentro. El fallo ocurre cuando la llamada ya ha regresado.",
+            "Pasar a async Task pero seguir llamando sin await. La excepción queda guardada en un Task que nadie observa y el fallo pasa a ser silencioso en lugar de fatal.",
+            "Usar TaskScheduler.UnobservedTaskException o los manejadores de AppDomain como estrategia de errores. Sirven para diagnóstico, no para recuperarse."
+          ],
+          "followUps": [
+            "¿Cómo encontrarías todos los métodos async void de una solución grande y evitarías que aparezcan otros nuevos?",
+            "Un manejador de eventos tiene que seguir siendo async void. ¿Cómo informas de sus fallos al usuario sin que la aplicación se caiga?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi une méthode de rafraîchissement async void fait tomber tout le processus",
+          "prompt": "Un worker en arrière-plan appelle RefreshAsync de l'extrait. Quand l'endpoint du rapport échoue, le bloc catch ne s'exécute jamais et le processus s'arrête sur une exception non gérée. Expliquez pourquoi, et comment vous modifieriez la méthode et ses appelants.",
+          "hints": [
+            "Que récupère l'appelant d'une méthode async void ? Y a-t-il quelque chose qu'il puisse attendre avec await ?",
+            "Où part une exception levée après le premier await quand aucun Task ne peut la conserver ?"
+          ],
+          "goodAnswerOutline": [
+            "Une méthode async void rend la main à l'appelant au premier await non terminé. Quand GetReportAsync échoue, le bloc try est déjà fini : le catch ne peut jamais voir l'exception.",
+            "Faute de Task pour la conserver, le runtime lève l'exception sur le SynchronizationContext actif au démarrage de la méthode, ou sur le thread pool s'il n'y en avait pas. En .NET, une exception non gérée sur un thread du pool met fin au processus.",
+            "Passez la signature en async Task et faites un await au point d'appel, pour que l'exception remonte par le Task renvoyé.",
+            "Réservez async void aux gestionnaires d'événements, dont la signature est imposée, et entourez leur corps d'un try/catch.",
+            "Un travail de type fire-and-forget doit lui aussi renvoyer un Task que quelque chose observe, par exemple une boucle de hosted service qui l'attend et journalise les échecs."
+          ],
+          "pitfalls": [
+            "Croire que le try/catch autour de l'appel suffit puisque l'appel est dedans. L'échec survient une fois l'appel revenu.",
+            "Passer à async Task tout en appelant la méthode sans await. L'exception reste alors dans un Task que personne n'observe, et l'échec devient silencieux au lieu d'être fatal.",
+            "Compter sur TaskScheduler.UnobservedTaskException ou sur les gestionnaires d'AppDomain comme stratégie d'erreur. Ils servent au diagnostic, pas à la reprise."
+          ],
+          "followUps": [
+            "Comment retrouveriez-vous toutes les méthodes async void d'une grosse solution, et comment empêcher l'apparition de nouvelles ?",
+            "Un gestionnaire d'événement doit rester async void. Comment signaler ses échecs à l'utilisateur sans faire planter l'application ?"
+          ]
+        },
+        "de": {
+          "title": "Warum eine async-void-Methode zum Aktualisieren den ganzen Prozess beendet",
+          "prompt": "Ein Hintergrund-Worker ruft RefreshAsync aus dem Snippet auf. Wenn der Report-Endpunkt fehlschlägt, läuft der catch-Block nie, und der Prozess endet mit einer unbehandelten Ausnahme. Erklären Sie den Grund und wie Sie die Methode und ihre Aufrufer ändern würden.",
+          "hints": [
+            "Was bekommt der Aufrufer von einer async-void-Methode zurück? Gibt es etwas, worauf er mit await warten kann?",
+            "Wohin geht eine Ausnahme, die nach dem ersten await auftritt, wenn es keinen Task gibt, der sie aufnimmt?"
+          ],
+          "goodAnswerOutline": [
+            "Eine async-void-Methode kehrt beim ersten noch nicht abgeschlossenen await zum Aufrufer zurück. Wenn GetReportAsync fehlschlägt, ist der try-Block längst verlassen, also kann der catch-Block die Ausnahme nie sehen.",
+            "Ohne Task, der die Ausnahme speichert, löst die Runtime sie auf dem SynchronizationContext aus, der beim Start der Methode aktiv war, oder auf dem Thread-Pool, falls es keinen gab. Eine unbehandelte Ausnahme auf einem Thread-Pool-Thread beendet in .NET den Prozess.",
+            "Ändern Sie die Signatur auf async Task und verwenden Sie await an der Aufrufstelle, damit die Ausnahme über den zurückgegebenen Task zurückkommt.",
+            "Behalten Sie async void nur für Event-Handler, deren Signatur festliegt, und umschließen Sie den Rumpf des Handlers mit einem eigenen try/catch.",
+            "Auch Fire-and-forget-Arbeit sollte einen Task zurückgeben, den etwas beobachtet, etwa eine Hosted-Service-Schleife, die ihn awaitet und Fehler protokolliert."
+          ],
+          "pitfalls": [
+            "Zu glauben, das try/catch um den Aufruf reiche, weil der Aufruf darin steht. Der Fehler passiert erst, nachdem der Aufruf zurückgekehrt ist.",
+            "Auf async Task umzustellen, die Methode aber weiter ohne await aufzurufen. Dann landet die Ausnahme in einem Task, den niemand beobachtet, und der Fehler wird still statt fatal.",
+            "TaskScheduler.UnobservedTaskException oder AppDomain-Handler als Fehlerstrategie zu verwenden. Sie dienen der Diagnose, nicht der Wiederherstellung."
+          ],
+          "followUps": [
+            "Wie finden Sie alle async-void-Methoden in einer großen Solution, und wie verhindern Sie neue?",
+            "Ein Event-Handler muss async void bleiben. Wie melden Sie seine Fehler dem Benutzer, ohne dass die App abstürzt?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا تُسقط دالة تحديث من نوع async void العملية بأكملها",
+          "prompt": "تستدعي خدمة خلفية الدالة RefreshAsync الموجودة في المقتطف. عندما تفشل نقطة نهاية التقرير لا تُنفَّذ كتلة catch أبدًا، وتنتهي العملية باستثناء غير معالَج. اشرح السبب، وكيف تعدّل الدالة والأماكن التي تستدعيها.",
+          "hints": [
+            "ماذا يتلقى المستدعي من دالة async void؟ هل هناك ما يمكنه انتظاره بـ await؟",
+            "أين يذهب استثناء يُرمى بعد أول await إذا لم يكن هناك Task يحفظه؟"
+          ],
+          "goodAnswerOutline": [
+            "تعيد دالة async void التحكم إلى المستدعي عند أول await لم يكتمل. عندما تفشل GetReportAsync تكون كتلة try قد انتهت فعلًا، فلا يمكن لكتلة catch أن ترى الاستثناء.",
+            "في غياب Task يحفظ الاستثناء، يرميه وقت التشغيل على SynchronizationContext الذي كان نشطًا عند بدء الدالة، أو على مجموعة الخيوط (thread pool) إن لم يوجد. وفي .NET يؤدي استثناء غير معالَج على خيط من مجموعة الخيوط إلى إنهاء العملية.",
+            "غيّر التوقيع إلى async Task واستخدم await في موضع الاستدعاء، حتى يعود الاستثناء عبر الـ Task المُعاد.",
+            "احصر async void في معالجات الأحداث لأن توقيعها ثابت، وضع جسم المعالج داخل try/catch خاص به.",
+            "حتى العمل من نوع fire-and-forget ينبغي أن يُعيد Task يراقبه شيء ما، مثل حلقة في hosted service تنتظره وتسجّل حالات الفشل."
+          ],
+          "pitfalls": [
+            "الظن بأن try/catch حول الاستدعاء كافٍ لأن الاستدعاء بداخله. الفشل يحدث بعد أن يكون الاستدعاء قد عاد.",
+            "التحويل إلى async Task مع الاستمرار في الاستدعاء دون await. عندها يبقى الاستثناء في Task لا يراقبه أحد، ويصبح الفشل صامتًا بدل أن يكون قاتلًا.",
+            "الاعتماد على TaskScheduler.UnobservedTaskException أو معالجات AppDomain كاستراتيجية للأخطاء. هي أدوات تشخيص وليست وسيلة للتعافي."
+          ],
+          "followUps": [
+            "كيف تعثر على كل دوال async void في حل برمجي كبير، وتمنع ظهور دوال جديدة منها؟",
+            "معالج حدث يجب أن يبقى async void. كيف تُبلغ المستخدم بإخفاقاته دون أن ينهار التطبيق؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему метод обновления с async void роняет весь процесс",
+          "prompt": "Фоновый воркер вызывает RefreshAsync из фрагмента. Когда эндпоинт отчёта отвечает ошибкой, блок catch так и не выполняется, а процесс завершается с необработанным исключением. Объясните почему и как вы измените метод и вызывающий код.",
+          "hints": [
+            "Что получает вызывающий код от метода async void? Есть ли там что-то, что можно дождаться через await?",
+            "Куда девается исключение, выброшенное после первого await, если нет Task, в котором его можно сохранить?"
+          ],
+          "goodAnswerOutline": [
+            "Метод async void возвращает управление вызывающему коду на первом незавершённом await. Когда GetReportAsync падает, блок try уже пройден, поэтому catch не может увидеть исключение.",
+            "Без Task, который хранил бы исключение, среда выполнения выбрасывает его в SynchronizationContext, активный на момент старта метода, а если его не было, то в пуле потоков. В .NET необработанное исключение в потоке пула завершает процесс.",
+            "Поменяйте сигнатуру на async Task и используйте await в месте вызова, чтобы исключение вернулось через возвращённый Task.",
+            "Оставляйте async void только для обработчиков событий, где сигнатура задана заранее, и оборачивайте тело обработчика в собственный try/catch.",
+            "Даже работа в стиле fire-and-forget должна возвращать Task, за которым кто-то следит, например цикл в hosted service, который его ожидает и логирует сбои."
+          ],
+          "pitfalls": [
+            "Считать, что try/catch вокруг вызова достаточно, раз вызов внутри него. Сбой происходит уже после возврата из вызова.",
+            "Перейти на async Task, но по-прежнему вызывать метод без await. Тогда исключение остаётся в Task, за которым никто не следит, и сбой становится тихим, а не фатальным.",
+            "Полагаться на TaskScheduler.UnobservedTaskException или обработчики AppDomain как на стратегию обработки ошибок. Они нужны для диагностики, а не для восстановления."
+          ],
+          "followUps": [
+            "Как найти все методы async void в большом решении и не дать появиться новым?",
+            "Обработчик события обязан остаться async void. Как сообщать пользователю о его ошибках, не роняя приложение?"
+          ]
+        },
+        "zh": {
+          "title": "为什么一个 async void 刷新方法会让整个进程崩溃",
+          "prompt": "某后台 worker 调用了代码片段中的 RefreshAsync。当报表接口出错时，catch 块从未执行，进程因未处理的异常而退出。请解释原因，并说明你会如何修改这个方法及其调用方。",
+          "hints": [
+            "调用 async void 方法时，调用方拿回的是什么？有没有可以 await 的东西？",
+            "如果没有 Task 来保存异常，在第一个 await 之后抛出的异常会去哪里？"
+          ],
+          "goodAnswerOutline": [
+            "async void 方法在遇到第一个未完成的 await 时就返回给调用方。等到 GetReportAsync 失败时，try 块早已结束，所以 catch 根本看不到这个异常。",
+            "没有 Task 来保存异常时，运行时会把它抛到方法开始时所在的 SynchronizationContext 上；如果当时没有，就抛到线程池上。在 .NET 中，线程池线程上的未处理异常会终止进程。",
+            "把签名改为 async Task，并在调用处使用 await，让异常通过返回的 Task 传回来。",
+            "只在事件处理程序中保留 async void，因为它的签名是固定的，并在处理程序内部用 try/catch 包住整个方法体。",
+            "即使是即发即弃（fire-and-forget）的工作，也应返回一个有人观察的 Task，例如由 hosted service 的循环 await 它并记录失败。"
+          ],
+          "pitfalls": [
+            "以为调用外面包了 try/catch 就够了，因为调用就在里面。失败发生在调用已经返回之后。",
+            "改成了 async Task，却仍然不加 await 地调用。异常会留在一个没人观察的 Task 里，故障从致命变成了无声。",
+            "把 TaskScheduler.UnobservedTaskException 或 AppDomain 处理程序当作错误处理策略。它们用于诊断，而不是恢复。"
+          ],
+          "followUps": [
+            "在一个大型解决方案中，你如何找出所有 async void 方法，并阻止新的出现？",
+            "某个事件处理程序必须保持 async void。你如何把它的失败告知用户，同时不让应用崩溃？"
+          ]
+        },
+        "ja": {
+          "title": "async void の更新メソッドがプロセス全体を落とす理由",
+          "prompt": "バックグラウンドの worker がスニペットの RefreshAsync を呼び出しています。レポートのエンドポイントが失敗すると catch ブロックは一度も実行されず、プロセスは未処理の例外で終了します。理由を説明し、メソッドと呼び出し側をどう変えるか述べてください。",
+          "hints": [
+            "async void メソッドを呼んだ側は何を受け取りますか。await できるものはありますか。",
+            "例外を保存する Task がない場合、最初の await の後で投げられた例外はどこへ行きますか。"
+          ],
+          "goodAnswerOutline": [
+            "async void メソッドは、完了していない最初の await の時点で呼び出し元に制御を返します。GetReportAsync が失敗する頃には try ブロックはもう終わっているため、catch が例外を目にすることはありません。",
+            "例外を保持する Task がないので、ランタイムはメソッド開始時の SynchronizationContext に、それがなければスレッドプールに例外を投げます。.NET では、スレッドプールのスレッドで起きた未処理例外はプロセスを終了させます。",
+            "シグネチャを async Task に変え、呼び出し側で await します。そうすれば例外は返された Task を通じて戻ってきます。",
+            "async void はシグネチャが決まっているイベントハンドラーだけに使い、ハンドラーの本体を独自の try/catch で囲みます。",
+            "投げっぱなし（fire-and-forget）の処理でも、誰かが監視する Task を返すべきです。たとえば hosted service のループで await し、失敗をログに残します。"
+          ],
+          "pitfalls": [
+            "呼び出しが try/catch の中にあるのだから十分だと考えること。失敗は呼び出しが戻った後に起きます。",
+            "async Task に変えたのに await せずに呼び続けること。例外は誰も監視しない Task に残り、障害は致命的ではなく静かなものに変わるだけです。",
+            "TaskScheduler.UnobservedTaskException や AppDomain のハンドラーをエラー処理の方針にすること。これらは診断用で、回復の手段ではありません。"
+          ],
+          "followUps": [
+            "大きなソリューションで async void メソッドをすべて見つけ、新しく増えないようにするにはどうしますか。",
+            "イベントハンドラーは async void のままにする必要があります。アプリを落とさずに、その失敗をユーザーに伝えるにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-sync-over-async-deadlock",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "full-stack-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "csharp",
+        "code": "// WPF click handler: the UI thread has a SynchronizationContext\nprivate void LoadButton_Click(object sender, RoutedEventArgs e)\n{\n    string text = LoadAsync().Result; // blocks the UI thread\n    Output.Text = text;\n}\n\nprivate async Task<string> LoadAsync()\n{\n    string body = await _http.GetStringAsync(\"https://example.com/data\");\n    return body.Trim(); // continuation wants the UI thread back\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "A desktop app that freezes on Task.Result",
+          "prompt": "Clicking the button in the snippet freezes the window forever, even though the HTTP request completes in under a second. Explain the deadlock step by step. Then say whether the same code would deadlock inside an ASP.NET Core controller, and what you would change in both places.",
+          "hints": [
+            "After the await completes, which thread does the rest of LoadAsync try to run on?",
+            "What is that thread doing at that moment?",
+            "Does ASP.NET Core install a SynchronizationContext for request handling?"
+          ],
+          "goodAnswerOutline": [
+            "The await captures the UI SynchronizationContext, so the code after it must run on the UI thread. Meanwhile .Result blocks that same thread while it waits for LoadAsync to finish. Each side waits for the other.",
+            "The fix in the UI is async all the way: make the handler async void (it is an event handler) and await LoadAsync instead of reading .Result.",
+            "In library code that never touches UI state, ConfigureAwait(false) avoids capturing the context. It reduces the risk for callers but does not make blocking on async code safe.",
+            "ASP.NET Core has no SynchronizationContext, so the same pattern usually does not deadlock there. It still blocks a thread pool thread per request, and under load that causes thread pool starvation and long queues.",
+            "Classic ASP.NET on .NET Framework does have a request context and can deadlock the same way as WPF."
+          ],
+          "pitfalls": [
+            "Replacing .Result with .GetAwaiter().GetResult() and calling it fixed. It changes how exceptions are wrapped, not the blocking.",
+            "Wrapping the call in Task.Run(...).Result everywhere. It may dodge the deadlock but wastes a thread and hides the design problem.",
+            "Claiming ConfigureAwait(false) is needed in ASP.NET Core application code to prevent deadlocks. There is no context to capture there."
+          ],
+          "followUps": [
+            "A third-party interface forces you to implement a synchronous method that needs async I/O. What options do you have, and what does each cost?",
+            "How would you detect thread pool starvation in a running ASP.NET Core service?"
+          ]
+        },
+        "es": {
+          "title": "Una aplicación de escritorio que se congela con Task.Result",
+          "prompt": "Al pulsar el botón del fragmento, la ventana se congela para siempre aunque la petición HTTP termina en menos de un segundo. Explica el interbloqueo paso a paso. Después di si el mismo código se bloquearía dentro de un controlador de ASP.NET Core y qué cambiarías en ambos casos.",
+          "hints": [
+            "Cuando termina el await, ¿en qué hilo intenta ejecutarse el resto de LoadAsync?",
+            "¿Qué está haciendo ese hilo en ese momento?",
+            "¿Instala ASP.NET Core un SynchronizationContext para atender peticiones?"
+          ],
+          "goodAnswerOutline": [
+            "El await captura el SynchronizationContext de la interfaz, así que el código posterior tiene que ejecutarse en el hilo de UI. Mientras tanto, .Result bloquea ese mismo hilo esperando a que LoadAsync termine. Cada lado espera al otro.",
+            "En la interfaz, la solución es usar async de principio a fin: haz el manejador async void (es un manejador de eventos) y usa await con LoadAsync en lugar de leer .Result.",
+            "En código de biblioteca que no toca la interfaz, ConfigureAwait(false) evita capturar el contexto. Reduce el riesgo para quien llama, pero no hace seguro bloquearse sobre código asíncrono.",
+            "ASP.NET Core no tiene SynchronizationContext, así que este patrón normalmente no se interbloquea allí. Aun así bloquea un hilo del thread pool por petición y, con carga, provoca agotamiento del thread pool y colas largas.",
+            "ASP.NET clásico sobre .NET Framework sí tiene un contexto de petición y puede bloquearse igual que WPF."
+          ],
+          "pitfalls": [
+            "Cambiar .Result por .GetAwaiter().GetResult() y darlo por arreglado. Cambia cómo se envuelven las excepciones, no el bloqueo.",
+            "Envolver la llamada en Task.Run(...).Result en todas partes. Puede esquivar el interbloqueo, pero desperdicia un hilo y esconde el problema de diseño.",
+            "Afirmar que el código de aplicación en ASP.NET Core necesita ConfigureAwait(false) para evitar interbloqueos. Allí no hay contexto que capturar."
+          ],
+          "followUps": [
+            "Una interfaz de terceros te obliga a implementar un método síncrono que necesita E/S asíncrona. ¿Qué opciones tienes y qué cuesta cada una?",
+            "¿Cómo detectarías el agotamiento del thread pool en un servicio ASP.NET Core en ejecución?"
+          ]
+        },
+        "fr": {
+          "title": "Une application de bureau qui se fige sur Task.Result",
+          "prompt": "Un clic sur le bouton de l'extrait fige la fenêtre pour toujours, alors que la requête HTTP se termine en moins d'une seconde. Expliquez l'interblocage étape par étape. Dites ensuite si le même code se bloquerait dans un contrôleur ASP.NET Core, et ce que vous changeriez dans les deux cas.",
+          "hints": [
+            "Une fois l'await terminé, sur quel thread la suite de LoadAsync essaie-t-elle de s'exécuter ?",
+            "Que fait ce thread à ce moment-là ?",
+            "ASP.NET Core installe-t-il un SynchronizationContext pour traiter les requêtes ?"
+          ],
+          "goodAnswerOutline": [
+            "L'await capture le SynchronizationContext de l'interface : le code qui suit doit s'exécuter sur le thread UI. Pendant ce temps, .Result bloque ce même thread en attendant la fin de LoadAsync. Chacun attend l'autre.",
+            "Côté interface, la correction consiste à passer en async de bout en bout : rendez le gestionnaire async void (c'est un gestionnaire d'événement) et faites un await sur LoadAsync au lieu de lire .Result.",
+            "Dans du code de bibliothèque qui ne touche pas à l'interface, ConfigureAwait(false) évite de capturer le contexte. Cela réduit le risque pour les appelants, sans rendre sûr le blocage sur du code asynchrone.",
+            "ASP.NET Core n'a pas de SynchronizationContext, donc ce schéma ne s'y interbloque généralement pas. Il bloque quand même un thread du pool par requête et, sous charge, provoque une famine du thread pool et de longues files d'attente.",
+            "ASP.NET classique sur .NET Framework possède bien un contexte de requête et peut se bloquer comme WPF."
+          ],
+          "pitfalls": [
+            "Remplacer .Result par .GetAwaiter().GetResult() et considérer le problème réglé. Cela change l'enveloppe des exceptions, pas le blocage.",
+            "Entourer l'appel de Task.Run(...).Result partout. On peut éviter l'interblocage, mais on gaspille un thread et on masque le problème de conception.",
+            "Affirmer que le code applicatif ASP.NET Core a besoin de ConfigureAwait(false) pour éviter les interblocages. Il n'y a aucun contexte à capturer."
+          ],
+          "followUps": [
+            "Une interface tierce vous impose une méthode synchrone qui a besoin d'E/S asynchrones. Quelles options avez-vous, et que coûte chacune ?",
+            "Comment détecteriez-vous une famine du thread pool dans un service ASP.NET Core en production ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Desktop-App, die bei Task.Result einfriert",
+          "prompt": "Ein Klick auf den Button im Snippet friert das Fenster dauerhaft ein, obwohl die HTTP-Anfrage in unter einer Sekunde fertig ist. Erklären Sie den Deadlock Schritt für Schritt. Sagen Sie dann, ob derselbe Code in einem ASP.NET-Core-Controller ebenfalls blockieren würde und was Sie an beiden Stellen ändern würden.",
+          "hints": [
+            "Auf welchem Thread will der Rest von LoadAsync laufen, nachdem das await abgeschlossen ist?",
+            "Was macht dieser Thread in genau diesem Moment?",
+            "Installiert ASP.NET Core für die Anfrageverarbeitung einen SynchronizationContext?"
+          ],
+          "goodAnswerOutline": [
+            "Das await erfasst den UI-SynchronizationContext, also muss der Code danach auf dem UI-Thread laufen. Gleichzeitig blockiert .Result genau diesen Thread, bis LoadAsync fertig ist. Beide Seiten warten aufeinander.",
+            "In der UI hilft nur durchgängig async: Machen Sie den Handler async void (er ist ein Event-Handler) und verwenden Sie await auf LoadAsync, statt .Result zu lesen.",
+            "In Bibliothekscode, der keinen UI-Zustand anfasst, verhindert ConfigureAwait(false) das Erfassen des Kontexts. Das senkt das Risiko für Aufrufer, macht das Blockieren auf asynchronem Code aber nicht sicher.",
+            "ASP.NET Core hat keinen SynchronizationContext, daher blockiert dieses Muster dort meist nicht. Es belegt aber pro Anfrage einen Thread-Pool-Thread, was unter Last zu Thread-Pool-Starvation und langen Warteschlangen führt.",
+            "Klassisches ASP.NET auf dem .NET Framework hat einen Anfragekontext und kann genauso blockieren wie WPF."
+          ],
+          "pitfalls": [
+            ".Result durch .GetAwaiter().GetResult() zu ersetzen und das als Lösung zu sehen. Das ändert nur die Verpackung der Ausnahme, nicht das Blockieren.",
+            "Den Aufruf überall in Task.Run(...).Result zu verpacken. Das umgeht den Deadlock vielleicht, verschwendet aber einen Thread und verdeckt das Designproblem.",
+            "Zu behaupten, Anwendungscode in ASP.NET Core brauche ConfigureAwait(false) gegen Deadlocks. Dort gibt es keinen Kontext, der erfasst werden könnte."
+          ],
+          "followUps": [
+            "Eine Fremdschnittstelle zwingt Sie, eine synchrone Methode zu implementieren, die asynchrone I/O braucht. Welche Optionen haben Sie, und was kostet jede?",
+            "Wie würden Sie Thread-Pool-Starvation in einem laufenden ASP.NET-Core-Dienst erkennen?"
+          ]
+        },
+        "ar": {
+          "title": "تطبيق سطح مكتب يتجمد عند Task.Result",
+          "prompt": "عند النقر على الزر في المقتطف تتجمد النافذة إلى الأبد، مع أن طلب HTTP ينتهي في أقل من ثانية. اشرح حالة الجمود (deadlock) خطوة بخطوة. ثم قل هل يتجمد الكود نفسه داخل متحكم ASP.NET Core، وما الذي تغيّره في الحالتين.",
+          "hints": [
+            "بعد اكتمال await، على أي خيط يحاول باقي LoadAsync أن يعمل؟",
+            "ماذا يفعل ذلك الخيط في تلك اللحظة؟",
+            "هل يُثبّت ASP.NET Core سياق SynchronizationContext لمعالجة الطلبات؟"
+          ],
+          "goodAnswerOutline": [
+            "يلتقط await سياق SynchronizationContext الخاص بالواجهة، لذا يجب أن يعمل الكود الذي يليه على خيط الواجهة. في الوقت نفسه يحجب .Result هذا الخيط بانتظار انتهاء LoadAsync. كل طرف ينتظر الآخر.",
+            "الحل في الواجهة هو async من البداية إلى النهاية: اجعل المعالج async void (فهو معالج حدث) واستخدم await مع LoadAsync بدل قراءة .Result.",
+            "في كود المكتبات الذي لا يلمس الواجهة، يمنع ConfigureAwait(false) التقاط السياق. هذا يقلل الخطر على المستدعين، لكنه لا يجعل حجب الخيط بانتظار كود غير متزامن آمنًا.",
+            "لا يملك ASP.NET Core سياق SynchronizationContext، لذا لا يتجمد هذا النمط هناك عادةً. لكنه يحجز خيطًا من مجموعة الخيوط لكل طلب، وتحت الحمل يسبب ذلك استنزاف مجموعة الخيوط وطوابير طويلة.",
+            "أما ASP.NET الكلاسيكي على .NET Framework فيملك سياقًا للطلب ويمكن أن يتجمد بالطريقة نفسها مثل WPF."
+          ],
+          "pitfalls": [
+            "استبدال .Result بـ .GetAwaiter().GetResult() واعتبار المشكلة محلولة. هذا يغيّر طريقة تغليف الاستثناءات فقط، لا الحجب.",
+            "تغليف الاستدعاء بـ Task.Run(...).Result في كل مكان. قد يتفادى الجمود، لكنه يهدر خيطًا ويخفي مشكلة التصميم.",
+            "الادعاء بأن كود التطبيق في ASP.NET Core يحتاج ConfigureAwait(false) لتجنب الجمود. لا يوجد هناك سياق يُلتقط."
+          ],
+          "followUps": [
+            "واجهة من طرف ثالث تُلزمك بتنفيذ دالة متزامنة تحتاج إدخالًا وإخراجًا غير متزامنين. ما خياراتك، وما تكلفة كل منها؟",
+            "كيف تكتشف استنزاف مجموعة الخيوط في خدمة ASP.NET Core قيد التشغيل؟"
+          ]
+        },
+        "ru": {
+          "title": "Десктопное приложение, которое зависает на Task.Result",
+          "prompt": "После нажатия кнопки из фрагмента окно зависает навсегда, хотя HTTP-запрос завершается меньше чем за секунду. Объясните взаимоблокировку по шагам. Затем скажите, заблокируется ли тот же код внутри контроллера ASP.NET Core, и что вы измените в обоих случаях.",
+          "hints": [
+            "На каком потоке пытается продолжиться LoadAsync после завершения await?",
+            "Чем занят этот поток в этот момент?",
+            "Устанавливает ли ASP.NET Core SynchronizationContext при обработке запросов?"
+          ],
+          "goodAnswerOutline": [
+            "await захватывает SynchronizationContext интерфейса, поэтому код после него должен выполниться в UI-потоке. А .Result в это время блокирует тот же поток, ожидая завершения LoadAsync. Каждая сторона ждёт другую.",
+            "В интерфейсе решение одно: async по всей цепочке. Сделайте обработчик async void (это обработчик события) и используйте await для LoadAsync вместо чтения .Result.",
+            "В библиотечном коде, который не трогает UI, ConfigureAwait(false) не даёт захватить контекст. Это снижает риск для вызывающих, но не делает блокировку на асинхронном коде безопасной.",
+            "В ASP.NET Core нет SynchronizationContext, так что там этот шаблон обычно не приводит к взаимоблокировке. Но он занимает поток пула на каждый запрос, и под нагрузкой это ведёт к голоданию пула потоков и длинным очередям.",
+            "У классического ASP.NET на .NET Framework контекст запроса есть, и он может заблокироваться так же, как WPF."
+          ],
+          "pitfalls": [
+            "Заменить .Result на .GetAwaiter().GetResult() и считать проблему решённой. Меняется только то, как оборачиваются исключения, а блокировка остаётся.",
+            "Везде оборачивать вызов в Task.Run(...).Result. Взаимоблокировку это может обойти, но тратит поток и прячет проблему в дизайне.",
+            "Утверждать, что прикладному коду в ASP.NET Core нужен ConfigureAwait(false) против взаимоблокировок. Захватывать там нечего."
+          ],
+          "followUps": [
+            "Сторонний интерфейс заставляет реализовать синхронный метод, которому нужен асинхронный ввод-вывод. Какие у вас варианты и чего стоит каждый?",
+            "Как вы обнаружите голодание пула потоков в работающем сервисе на ASP.NET Core?"
+          ]
+        },
+        "zh": {
+          "title": "在 Task.Result 上卡死的桌面应用",
+          "prompt": "点击代码片段中的按钮后，窗口永久卡死，尽管 HTTP 请求不到一秒就完成了。请一步步解释这个死锁。然后说明同样的代码放在 ASP.NET Core 控制器里是否也会死锁，以及你在两处分别会怎么改。",
+          "hints": [
+            "await 完成后，LoadAsync 的剩余部分想在哪个线程上运行？",
+            "那一刻这个线程在做什么？",
+            "ASP.NET Core 处理请求时会安装 SynchronizationContext 吗？"
+          ],
+          "goodAnswerOutline": [
+            "await 捕获了 UI 的 SynchronizationContext，所以后面的代码必须回到 UI 线程执行。与此同时，.Result 正阻塞着同一个线程，等待 LoadAsync 完成。双方互相等待。",
+            "在 UI 中的修复办法是全程异步：把处理程序改为 async void（它是事件处理程序），对 LoadAsync 使用 await，而不是读取 .Result。",
+            "在不涉及 UI 状态的库代码中，ConfigureAwait(false) 可以避免捕获上下文。这降低了调用方的风险，但并不能让阻塞等待异步代码变得安全。",
+            "ASP.NET Core 没有 SynchronizationContext，所以这种写法在那里通常不会死锁。但它每个请求都会阻塞一个线程池线程，高负载下会导致线程池饥饿和长队列。",
+            "基于 .NET Framework 的经典 ASP.NET 有请求上下文，可能像 WPF 一样死锁。"
+          ],
+          "pitfalls": [
+            "把 .Result 换成 .GetAwaiter().GetResult() 就认为修好了。它只改变了异常的包装方式，阻塞依旧。",
+            "到处用 Task.Run(...).Result 包一层。也许能绕开死锁，但浪费一个线程，还掩盖了设计问题。",
+            "声称 ASP.NET Core 的应用代码需要 ConfigureAwait(false) 来防止死锁。那里根本没有可捕获的上下文。"
+          ],
+          "followUps": [
+            "某个第三方接口要求你实现一个同步方法，而它需要异步 I/O。你有哪些选择？各自代价是什么？",
+            "你如何在运行中的 ASP.NET Core 服务里发现线程池饥饿？"
+          ]
+        },
+        "ja": {
+          "title": "Task.Result で固まるデスクトップアプリ",
+          "prompt": "スニペットのボタンをクリックすると、HTTP リクエストは 1 秒以内に終わるのにウィンドウが永久に固まります。デッドロックを順を追って説明してください。そのうえで、同じコードが ASP.NET Core のコントローラー内でもデッドロックするかを答え、両方の場面で何を変えるか述べてください。",
+          "hints": [
+            "await が完了した後、LoadAsync の残りはどのスレッドで実行されようとしますか。",
+            "そのとき、そのスレッドは何をしていますか。",
+            "ASP.NET Core はリクエスト処理用に SynchronizationContext を設定しますか。"
+          ],
+          "goodAnswerOutline": [
+            "await が UI の SynchronizationContext をキャプチャするため、その後のコードは UI スレッドで実行される必要があります。一方で .Result は LoadAsync の完了を待ってその UI スレッドをブロックしています。互いに相手を待つ状態です。",
+            "UI での解決策は最後まで async にすることです。ハンドラーを async void（イベントハンドラーなので可）にし、.Result を読む代わりに LoadAsync を await します。",
+            "UI の状態に触れないライブラリコードでは、ConfigureAwait(false) でコンテキストのキャプチャを避けられます。呼び出し側のリスクは減りますが、非同期コードをブロックして待つことが安全になるわけではありません。",
+            "ASP.NET Core には SynchronizationContext がないため、このパターンは通常デッドロックしません。それでもリクエストごとにスレッドプールのスレッドを 1 本ふさぎ、高負荷時にはスレッドプールの枯渇と長い待ち行列を招きます。",
+            ".NET Framework 上の従来の ASP.NET にはリクエストコンテキストがあり、WPF と同じようにデッドロックし得ます。"
+          ],
+          "pitfalls": [
+            ".Result を .GetAwaiter().GetResult() に置き換えて解決したとすること。変わるのは例外のラップのされ方だけで、ブロックはそのままです。",
+            "あちこちで Task.Run(...).Result で包むこと。デッドロックは避けられるかもしれませんが、スレッドを無駄にし、設計上の問題を隠します。",
+            "ASP.NET Core のアプリケーションコードでデッドロック防止に ConfigureAwait(false) が必要だと主張すること。キャプチャするコンテキストがそもそもありません。"
+          ],
+          "followUps": [
+            "サードパーティのインターフェースのせいで、非同期 I/O が必要な同期メソッドを実装しなければなりません。どんな選択肢があり、それぞれのコストは何ですか。",
+            "稼働中の ASP.NET Core サービスでスレッドプールの枯渇をどう検出しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-linq-deferred-multiple-enumeration",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "csharp",
+        "code": "int checks = 0;\nvar orders = new List<int> { 120, 40, 300, 75 };\n\nIEnumerable<int> large = orders.Where(o =>\n{\n    checks++;\n    return o > 100;\n});\n\nConsole.WriteLine(large.Count()); // ?\nforeach (var o in large) { }\norders.Add(500);\nConsole.WriteLine(large.Count()); // ?\nConsole.WriteLine(checks);        // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "Counting how often a LINQ filter really runs",
+          "prompt": "Predict the three lines the snippet prints. Then explain the behavior behind the numbers, and what changes if orders were an Entity Framework Core IQueryable instead of a List.",
+          "hints": [
+            "Where does Where actually run the lambda: when it is called, or when something reads the result?",
+            "Count the number of times the sequence is enumerated, and how many items it has each time."
+          ],
+          "goodAnswerOutline": [
+            "It prints 2, 3 and 13. Where returns a lazy query, not a filtered list.",
+            "Each enumeration runs the lambda once per element: the first Count() over 4 items, the foreach over 4 items, and the second Count() over 5 items after the Add, which gives 4 + 4 + 5 = 13 checks.",
+            "Because the query reads the list again each time, the item added later shows up in the second count.",
+            "Call ToList() or ToArray() once if you need a stable snapshot or will read the result several times, especially when the predicate is expensive or has side effects.",
+            "With an IQueryable from EF Core, each enumeration sends a new SQL query to the database, so the same mistake costs round trips and can return different data each time."
+          ],
+          "pitfalls": [
+            "Answering 2, 2 and 4 on the assumption that Where filters once when it is called.",
+            "Putting side effects such as counters or logging inside predicates and relying on how often they run.",
+            "Calling ToList() on every query by reflex, which loads large result sets into memory for no reason."
+          ],
+          "followUps": [
+            "Which LINQ operators force immediate evaluation, and which ones buffer the whole source even though they are deferred?",
+            "How would you get a warning about possible multiple enumeration in your build or IDE?"
+          ]
+        },
+        "es": {
+          "title": "Cuántas veces se ejecuta de verdad un filtro LINQ",
+          "prompt": "Predice las tres líneas que imprime el fragmento. Después explica el comportamiento que hay detrás de los números y qué cambiaría si orders fuera un IQueryable de Entity Framework Core en lugar de una List.",
+          "hints": [
+            "¿Cuándo ejecuta Where la lambda: al llamarlo o cuando algo lee el resultado?",
+            "Cuenta cuántas veces se recorre la secuencia y cuántos elementos tiene cada vez."
+          ],
+          "goodAnswerOutline": [
+            "Imprime 2, 3 y 13. Where devuelve una consulta diferida, no una lista filtrada.",
+            "Cada recorrido ejecuta la lambda una vez por elemento: el primer Count() sobre 4 elementos, el foreach sobre 4 y el segundo Count() sobre 5 después del Add, en total 4 + 4 + 5 = 13 comprobaciones.",
+            "Como la consulta vuelve a leer la lista cada vez, el elemento añadido después aparece en el segundo recuento.",
+            "Llama a ToList() o ToArray() una vez si necesitas una instantánea estable o vas a leer el resultado varias veces, sobre todo si el predicado es caro o tiene efectos secundarios.",
+            "Con un IQueryable de EF Core, cada recorrido envía una nueva consulta SQL a la base de datos, así que el mismo error cuesta viajes de ida y vuelta y puede devolver datos distintos cada vez."
+          ],
+          "pitfalls": [
+            "Responder 2, 2 y 4 suponiendo que Where filtra una sola vez al llamarlo.",
+            "Meter efectos secundarios como contadores o logs dentro de los predicados y depender de cuántas veces se ejecutan.",
+            "Llamar a ToList() en todas las consultas por costumbre, cargando en memoria resultados grandes sin motivo."
+          ],
+          "followUps": [
+            "¿Qué operadores LINQ fuerzan la evaluación inmediata y cuáles cargan toda la fuente en memoria aunque sean diferidos?",
+            "¿Cómo conseguirías un aviso de posible enumeración múltiple en tu build o en el IDE?"
+          ]
+        },
+        "fr": {
+          "title": "Combien de fois un filtre LINQ s'exécute vraiment",
+          "prompt": "Prédisez les trois lignes affichées par l'extrait. Expliquez ensuite le comportement derrière ces nombres, et ce qui changerait si orders était un IQueryable d'Entity Framework Core plutôt qu'une List.",
+          "hints": [
+            "Quand Where exécute-t-il réellement la lambda : à l'appel, ou quand quelque chose lit le résultat ?",
+            "Comptez combien de fois la séquence est parcourue, et combien d'éléments elle contient à chaque fois."
+          ],
+          "goodAnswerOutline": [
+            "Le code affiche 2, 3 et 13. Where renvoie une requête différée, pas une liste filtrée.",
+            "Chaque parcours exécute la lambda une fois par élément : le premier Count() sur 4 éléments, le foreach sur 4, puis le second Count() sur 5 après l'Add, soit 4 + 4 + 5 = 13 vérifications.",
+            "Comme la requête relit la liste à chaque fois, l'élément ajouté ensuite apparaît dans le second comptage.",
+            "Appelez ToList() ou ToArray() une seule fois si vous voulez un instantané stable ou si vous lirez le résultat plusieurs fois, surtout quand le prédicat est coûteux ou a des effets de bord.",
+            "Avec un IQueryable d'EF Core, chaque parcours envoie une nouvelle requête SQL à la base. La même erreur coûte alors des allers-retours et peut renvoyer des données différentes à chaque fois."
+          ],
+          "pitfalls": [
+            "Répondre 2, 2 et 4 en supposant que Where filtre une fois pour toutes à l'appel.",
+            "Placer des effets de bord, comme des compteurs ou des logs, dans les prédicats et compter sur leur nombre d'exécutions.",
+            "Appeler ToList() sur chaque requête par réflexe, ce qui charge sans raison de gros résultats en mémoire."
+          ],
+          "followUps": [
+            "Quels opérateurs LINQ forcent une évaluation immédiate, et lesquels chargent toute la source en mémoire bien qu'ils soient différés ?",
+            "Comment obtiendriez-vous un avertissement sur les énumérations multiples possibles dans votre build ou votre IDE ?"
+          ]
+        },
+        "de": {
+          "title": "Wie oft ein LINQ-Filter tatsächlich läuft",
+          "prompt": "Sagen Sie die drei Zeilen voraus, die das Snippet ausgibt. Erklären Sie dann das Verhalten hinter den Zahlen und was sich ändert, wenn orders ein IQueryable aus Entity Framework Core statt einer List wäre.",
+          "hints": [
+            "Wann führt Where das Lambda wirklich aus: beim Aufruf oder wenn jemand das Ergebnis liest?",
+            "Zählen Sie, wie oft die Sequenz durchlaufen wird und wie viele Elemente sie jeweils hat."
+          ],
+          "goodAnswerOutline": [
+            "Ausgegeben werden 2, 3 und 13. Where liefert eine verzögert ausgeführte Abfrage, keine gefilterte Liste.",
+            "Jeder Durchlauf führt das Lambda einmal pro Element aus: das erste Count() über 4 Elemente, das foreach über 4 und das zweite Count() nach dem Add über 5. Das ergibt 4 + 4 + 5 = 13 Prüfungen.",
+            "Weil die Abfrage die Liste jedes Mal neu liest, taucht das später hinzugefügte Element in der zweiten Zählung auf.",
+            "Rufen Sie einmal ToList() oder ToArray() auf, wenn Sie einen stabilen Schnappschuss brauchen oder das Ergebnis mehrfach lesen, vor allem bei teuren Prädikaten oder Prädikaten mit Seiteneffekten.",
+            "Bei einem IQueryable aus EF Core schickt jeder Durchlauf eine neue SQL-Abfrage an die Datenbank. Derselbe Fehler kostet dann Roundtrips und kann jedes Mal andere Daten liefern."
+          ],
+          "pitfalls": [
+            "2, 2 und 4 zu antworten, in der Annahme, Where filtere einmalig beim Aufruf.",
+            "Seiteneffekte wie Zähler oder Logging in Prädikate zu packen und sich darauf zu verlassen, wie oft sie laufen.",
+            "Aus Gewohnheit bei jeder Abfrage ToList() aufzurufen und so ohne Grund große Ergebnismengen in den Speicher zu laden."
+          ],
+          "followUps": [
+            "Welche LINQ-Operatoren erzwingen sofortige Auswertung, und welche puffern die gesamte Quelle, obwohl sie verzögert sind?",
+            "Wie bekommen Sie im Build oder in der IDE eine Warnung bei möglicher Mehrfachaufzählung?"
+          ]
+        },
+        "ar": {
+          "title": "كم مرة يعمل مرشّح LINQ فعلًا",
+          "prompt": "توقّع الأسطر الثلاثة التي يطبعها المقتطف. ثم اشرح السلوك الكامن وراء الأرقام، وما الذي يتغير لو كان orders من نوع IQueryable في Entity Framework Core بدل List.",
+          "hints": [
+            "متى ينفّذ Where التعبير lambda فعلًا: عند استدعائه، أم عندما يقرأ شيء ما النتيجة؟",
+            "احسب عدد مرات المرور على التسلسل، وعدد العناصر فيه في كل مرة."
+          ],
+          "goodAnswerOutline": [
+            "يطبع 2 ثم 3 ثم 13. يُعيد Where استعلامًا مؤجَّل التنفيذ، لا قائمة مُرشَّحة.",
+            "كل مرور ينفّذ lambda مرة لكل عنصر: أول Count() على 4 عناصر، وحلقة foreach على 4، وثاني Count() على 5 بعد Add، أي 4 + 4 + 5 = 13 فحصًا.",
+            "لأن الاستعلام يعيد قراءة القائمة في كل مرة، يظهر العنصر المضاف لاحقًا في العدّ الثاني.",
+            "استدعِ ToList() أو ToArray() مرة واحدة إذا احتجت لقطة ثابتة أو كنت ستقرأ النتيجة عدة مرات، خاصة حين يكون الشرط مكلفًا أو له آثار جانبية.",
+            "مع IQueryable من EF Core يرسل كل مرور استعلام SQL جديدًا إلى قاعدة البيانات، فيكلّف الخطأ نفسه رحلات ذهاب وإياب وقد يُعيد بيانات مختلفة في كل مرة."
+          ],
+          "pitfalls": [
+            "الإجابة بـ 2 و2 و4 بافتراض أن Where يرشّح مرة واحدة عند استدعائه.",
+            "وضع آثار جانبية مثل العدادات أو التسجيل داخل الشروط والاعتماد على عدد مرات تنفيذها.",
+            "استدعاء ToList() على كل استعلام بحكم العادة، مما يحمّل نتائج كبيرة في الذاكرة دون داعٍ."
+          ],
+          "followUps": [
+            "ما معاملات LINQ التي تفرض التقييم الفوري، وما التي تخزّن المصدر كاملًا في الذاكرة رغم أنها مؤجلة؟",
+            "كيف تحصل على تحذير من احتمال المرور المتعدد في عملية البناء أو في بيئة التطوير؟"
+          ]
+        },
+        "ru": {
+          "title": "Сколько раз на самом деле выполняется фильтр LINQ",
+          "prompt": "Предскажите три строки, которые выведет фрагмент. Затем объясните поведение, стоящее за этими числами, и что изменится, если orders будет IQueryable из Entity Framework Core, а не List.",
+          "hints": [
+            "Когда Where на самом деле вызывает лямбду: в момент вызова или когда кто-то читает результат?",
+            "Посчитайте, сколько раз перебирается последовательность и сколько в ней элементов каждый раз."
+          ],
+          "goodAnswerOutline": [
+            "Будет выведено 2, 3 и 13. Where возвращает отложенный запрос, а не отфильтрованный список.",
+            "Каждый перебор вызывает лямбду по разу на элемент: первый Count() по 4 элементам, foreach по 4 и второй Count() по 5 после Add, итого 4 + 4 + 5 = 13 проверок.",
+            "Запрос каждый раз заново читает список, поэтому добавленный позже элемент попадает во второй подсчёт.",
+            "Вызовите ToList() или ToArray() один раз, если нужен стабильный снимок или результат будет читаться несколько раз, особенно когда предикат дорогой или с побочными эффектами.",
+            "С IQueryable из EF Core каждый перебор отправляет в базу новый SQL-запрос, так что та же ошибка стоит лишних обращений к базе и может каждый раз возвращать разные данные."
+          ],
+          "pitfalls": [
+            "Ответить 2, 2 и 4, считая, что Where фильтрует один раз в момент вызова.",
+            "Помещать в предикаты побочные эффекты вроде счётчиков или логирования и полагаться на то, сколько раз они выполнятся.",
+            "По привычке вызывать ToList() на каждом запросе и без нужды загружать в память большие результаты."
+          ],
+          "followUps": [
+            "Какие операторы LINQ вызывают немедленное вычисление, а какие буферизуют весь источник, хотя и являются отложенными?",
+            "Как получить предупреждение о возможном многократном переборе при сборке или в IDE?"
+          ]
+        },
+        "zh": {
+          "title": "一个 LINQ 过滤条件到底执行了多少次",
+          "prompt": "预测代码片段打印的三行内容。然后解释这些数字背后的行为，并说明如果 orders 是 Entity Framework Core 的 IQueryable 而不是 List，会有什么不同。",
+          "hints": [
+            "Where 究竟在什么时候执行 lambda：调用它的时候，还是有代码读取结果的时候？",
+            "数一数这个序列被遍历了几次，每次各有多少个元素。"
+          ],
+          "goodAnswerOutline": [
+            "输出是 2、3 和 13。Where 返回的是延迟执行的查询，而不是过滤后的列表。",
+            "每次遍历都会对每个元素执行一次 lambda：第一次 Count() 遍历 4 个元素，foreach 遍历 4 个，Add 之后第二次 Count() 遍历 5 个，共 4 + 4 + 5 = 13 次检查。",
+            "因为查询每次都会重新读取列表，后来添加的元素会出现在第二次计数中。",
+            "如果需要稳定的快照，或要多次读取结果，就调用一次 ToList() 或 ToArray()，尤其是当谓词开销大或有副作用时。",
+            "如果是 EF Core 的 IQueryable，每次遍历都会向数据库发送一条新的 SQL 查询。同样的错误会带来额外的往返，而且每次可能返回不同的数据。"
+          ],
+          "pitfalls": [
+            "以为 Where 在调用时就过滤一次，于是回答 2、2 和 4。",
+            "在谓词里放计数器或日志之类的副作用，并依赖它们的执行次数。",
+            "习惯性地对每个查询调用 ToList()，无故把大量结果加载到内存。"
+          ],
+          "followUps": [
+            "哪些 LINQ 运算符会立即求值？哪些虽然是延迟执行，却会缓冲整个数据源？",
+            "你如何在构建或 IDE 中获得可能多次枚举的警告？"
+          ]
+        },
+        "ja": {
+          "title": "LINQ のフィルターは実際に何回実行されるか",
+          "prompt": "スニペットが出力する 3 行を予想してください。そのうえで数字の裏にある挙動を説明し、orders が List ではなく Entity Framework Core の IQueryable だった場合に何が変わるかを述べてください。",
+          "hints": [
+            "Where がラムダを実際に実行するのはいつですか。呼び出したときですか、それとも結果が読まれたときですか。",
+            "シーケンスが何回列挙されるか、そのたびに要素がいくつあるかを数えてください。"
+          ],
+          "goodAnswerOutline": [
+            "出力は 2、3、13 です。Where が返すのはフィルター済みのリストではなく、遅延実行のクエリです。",
+            "列挙のたびに要素ごとにラムダが 1 回実行されます。最初の Count() で 4 要素、foreach で 4 要素、Add の後の 2 回目の Count() で 5 要素、合計 4 + 4 + 5 = 13 回です。",
+            "クエリは毎回リストを読み直すため、後から追加した要素が 2 回目のカウントに含まれます。",
+            "安定したスナップショットが必要なときや結果を何度も読むときは、ToList() か ToArray() を 1 回だけ呼びます。述語が重い場合や副作用がある場合は特にそうです。",
+            "EF Core の IQueryable なら、列挙のたびに新しい SQL クエリがデータベースに送られます。同じミスが余分な往復につながり、毎回違うデータが返ることもあります。"
+          ],
+          "pitfalls": [
+            "Where は呼び出した時点で 1 回だけフィルターすると考えて、2、2、4 と答えること。",
+            "カウンターやログなどの副作用を述語に入れ、その実行回数に依存すること。",
+            "習慣的にすべてのクエリで ToList() を呼び、大きな結果を理由もなくメモリに載せること。"
+          ],
+          "followUps": [
+            "即時評価を強制する LINQ 演算子はどれですか。また、遅延実行なのにソース全体をバッファーする演算子はどれですか。",
+            "ビルドや IDE で、複数回列挙の可能性について警告を出すにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-struct-boxing-interface-mutation",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "csharp",
+        "code": "interface ICounter { void Increment(); int Count { get; } }\n\nstruct Counter : ICounter\n{\n    public int Count { get; private set; }\n    public void Increment() => Count++;\n}\n\nvar c = new Counter();\nICounter boxed = c;\nboxed.Increment();\nboxed.Increment();\nc.Increment();\nConsole.WriteLine($\"{c.Count} {boxed.Count}\"); // ?\n\nvar list = new List<Counter> { new Counter() };\nlist[0].Increment();\nConsole.WriteLine(list[0].Count); // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "A mutable struct that forgets its own increments",
+          "prompt": "Predict both lines of output. Explain what boxing does here and why the list element does not change. Then describe how you would design Counter so this class of bug cannot happen.",
+          "hints": [
+            "Assigning a struct to an interface variable creates something new. What is it, and what does it contain?",
+            "The List<T> indexer is a method that returns a value. What do you get when T is a struct?"
+          ],
+          "goodAnswerOutline": [
+            "The first line prints 1 2 and the second prints 0.",
+            "ICounter boxed = c copies the struct into a new heap object. The two calls through boxed change that copy, and c.Increment() changes the original, so they diverge.",
+            "list[0] returns a copy of the element. Increment runs on a temporary copy that is then thrown away, so the stored element keeps Count 0. Assigning a field or property on list[0] would fail to compile (CS1612), but a method call compiles silently.",
+            "Make value types immutable: a readonly struct or readonly record struct whose operations return a new value, for example Counter Next() => new(Count + 1). Mutable state that needs identity belongs in a class.",
+            "Boxing also costs an allocation, so passing structs through interfaces or object on a hot path can add GC pressure. Generic constraints such as where T : ICounter avoid the box."
+          ],
+          "pitfalls": [
+            "Expecting 3 3 because the interface variable seems to refer to c.",
+            "Assuming the list call worked because it compiled.",
+            "Converting every small type to a struct for speed without measuring copy size and boxing."
+          ],
+          "followUps": [
+            "When does a readonly struct help the compiler avoid defensive copies, for example with in parameters?",
+            "How would you write a generic method over ICounter that does not box a struct argument?"
+          ]
+        },
+        "es": {
+          "title": "Un struct mutable que olvida sus propios incrementos",
+          "prompt": "Predice las dos líneas de salida. Explica qué hace aquí el boxing y por qué el elemento de la lista no cambia. Después describe cómo diseñarías Counter para que este tipo de error no pueda ocurrir.",
+          "hints": [
+            "Asignar un struct a una variable de interfaz crea algo nuevo. ¿Qué es y qué contiene?",
+            "El indexador de List<T> es un método que devuelve un valor. ¿Qué obtienes cuando T es un struct?"
+          ],
+          "goodAnswerOutline": [
+            "La primera línea imprime 1 2 y la segunda imprime 0.",
+            "ICounter boxed = c copia el struct en un objeto nuevo del heap. Las dos llamadas a través de boxed cambian esa copia y c.Increment() cambia el original, así que divergen.",
+            "list[0] devuelve una copia del elemento. Increment se ejecuta sobre una copia temporal que luego se descarta, por lo que el elemento guardado sigue con Count 0. Asignar un campo o propiedad sobre list[0] no compilaría (CS1612), pero una llamada a método compila sin avisar.",
+            "Haz que los tipos de valor sean inmutables: un readonly struct o un readonly record struct cuyas operaciones devuelvan un valor nuevo, por ejemplo Counter Next() => new(Count + 1). El estado mutable que necesita identidad debe ir en una clase.",
+            "El boxing además cuesta una asignación, así que pasar structs por interfaces u object en un camino caliente puede aumentar la presión sobre el GC. Restricciones genéricas como where T : ICounter evitan el boxing."
+          ],
+          "pitfalls": [
+            "Esperar 3 3 porque parece que la variable de interfaz apunta a c.",
+            "Suponer que la llamada sobre la lista funcionó porque compiló.",
+            "Convertir cualquier tipo pequeño en struct por rendimiento sin medir el tamaño de las copias ni el boxing."
+          ],
+          "followUps": [
+            "¿Cuándo ayuda un readonly struct a que el compilador evite copias defensivas, por ejemplo con parámetros in?",
+            "¿Cómo escribirías un método genérico sobre ICounter que no haga boxing de un argumento struct?"
+          ]
+        },
+        "fr": {
+          "title": "Un struct mutable qui oublie ses propres incréments",
+          "prompt": "Prédisez les deux lignes affichées. Expliquez ce que fait le boxing ici et pourquoi l'élément de la liste ne change pas. Décrivez ensuite comment concevoir Counter pour que ce type de bug devienne impossible.",
+          "hints": [
+            "Affecter un struct à une variable d'interface crée quelque chose de nouveau. Quoi, et que contient-il ?",
+            "L'indexeur de List<T> est une méthode qui renvoie une valeur. Qu'obtient-on quand T est un struct ?"
+          ],
+          "goodAnswerOutline": [
+            "La première ligne affiche 1 2 et la seconde affiche 0.",
+            "ICounter boxed = c copie le struct dans un nouvel objet sur le heap. Les deux appels via boxed modifient cette copie, et c.Increment() modifie l'original : les deux divergent.",
+            "list[0] renvoie une copie de l'élément. Increment s'exécute sur une copie temporaire ensuite jetée, donc l'élément stocké garde Count à 0. Affecter un champ ou une propriété de list[0] ne compilerait pas (CS1612), mais un appel de méthode compile sans rien dire.",
+            "Rendez les types valeur immuables : un readonly struct ou un readonly record struct dont les opérations renvoient une nouvelle valeur, par exemple Counter Next() => new(Count + 1). Un état mutable qui a besoin d'une identité relève d'une classe.",
+            "Le boxing coûte aussi une allocation : faire passer des structs par des interfaces ou par object dans un chemin critique augmente la pression sur le GC. Des contraintes génériques comme where T : ICounter évitent le boxing."
+          ],
+          "pitfalls": [
+            "Attendre 3 3 parce que la variable d'interface semble désigner c.",
+            "Supposer que l'appel sur la liste a fonctionné parce qu'il compile.",
+            "Transformer tous les petits types en struct pour la performance sans mesurer la taille des copies ni le boxing."
+          ],
+          "followUps": [
+            "Quand un readonly struct aide-t-il le compilateur à éviter les copies défensives, par exemple avec des paramètres in ?",
+            "Comment écririez-vous une méthode générique sur ICounter qui ne fait pas de boxing d'un argument struct ?"
+          ]
+        },
+        "de": {
+          "title": "Ein veränderliches Struct, das seine eigenen Inkremente vergisst",
+          "prompt": "Sagen Sie beide Ausgabezeilen voraus. Erklären Sie, was Boxing hier bewirkt und warum sich das Listenelement nicht ändert. Beschreiben Sie dann, wie Sie Counter entwerfen würden, damit diese Art von Fehler nicht auftreten kann.",
+          "hints": [
+            "Die Zuweisung eines Structs an eine Interface-Variable erzeugt etwas Neues. Was ist es, und was enthält es?",
+            "Der Indexer von List<T> ist eine Methode, die einen Wert zurückgibt. Was erhalten Sie, wenn T ein Struct ist?"
+          ],
+          "goodAnswerOutline": [
+            "Die erste Zeile gibt 1 2 aus, die zweite 0.",
+            "ICounter boxed = c kopiert das Struct in ein neues Heap-Objekt. Die beiden Aufrufe über boxed ändern diese Kopie, c.Increment() ändert das Original, also laufen beide auseinander.",
+            "list[0] liefert eine Kopie des Elements. Increment läuft auf einer temporären Kopie, die danach verworfen wird, daher behält das gespeicherte Element Count 0. Eine Zuweisung an ein Feld oder eine Eigenschaft von list[0] würde nicht kompilieren (CS1612), ein Methodenaufruf kompiliert dagegen ohne Warnung.",
+            "Machen Sie Werttypen unveränderlich: ein readonly struct oder readonly record struct, dessen Operationen einen neuen Wert liefern, etwa Counter Next() => new(Count + 1). Veränderlicher Zustand, der Identität braucht, gehört in eine Klasse.",
+            "Boxing kostet außerdem eine Allokation. Structs auf einem Hot Path über Interfaces oder object weiterzureichen, erhöht den GC-Druck. Generische Constraints wie where T : ICounter vermeiden das Boxing."
+          ],
+          "pitfalls": [
+            "3 3 zu erwarten, weil die Interface-Variable scheinbar auf c zeigt.",
+            "Anzunehmen, der Aufruf auf der Liste habe funktioniert, weil er kompiliert.",
+            "Jeden kleinen Typ aus Performancegründen zum Struct zu machen, ohne Kopiergröße und Boxing zu messen."
+          ],
+          "followUps": [
+            "Wann hilft ein readonly struct dem Compiler, defensive Kopien zu vermeiden, zum Beispiel bei in-Parametern?",
+            "Wie schreiben Sie eine generische Methode über ICounter, die ein Struct-Argument nicht boxt?"
+          ]
+        },
+        "ar": {
+          "title": "بنية struct قابلة للتعديل تنسى زياداتها",
+          "prompt": "توقّع سطري المخرجات. اشرح ما يفعله التغليف (boxing) هنا، ولماذا لا يتغير عنصر القائمة. ثم صف كيف تصمم Counter بحيث يستحيل وقوع هذا النوع من الأخطاء.",
+          "hints": [
+            "إسناد struct إلى متغير من نوع واجهة يُنشئ شيئًا جديدًا. ما هو، وماذا يحتوي؟",
+            "المفهرس في List<T> دالة تُعيد قيمة. ماذا تحصل عليه حين يكون T من نوع struct؟"
+          ],
+          "goodAnswerOutline": [
+            "يطبع السطر الأول 1 2، ويطبع الثاني 0.",
+            "ينسخ ICounter boxed = c الـ struct إلى كائن جديد في الـ heap. يعدّل الاستدعاءان عبر boxed تلك النسخة، ويعدّل c.Increment() الأصل، فيفترق الاثنان.",
+            "يُعيد list[0] نسخة من العنصر. يعمل Increment على نسخة مؤقتة تُرمى بعد ذلك، فيبقى العنصر المخزَّن بقيمة Count تساوي 0. إسناد قيمة إلى حقل أو خاصية في list[0] لن يُترجَم (CS1612)، لكن استدعاء دالة يُترجَم دون أي تحذير.",
+            "اجعل أنواع القيم غير قابلة للتعديل: readonly struct أو readonly record struct تُعيد عملياته قيمة جديدة، مثل Counter Next() => new(Count + 1). أما الحالة القابلة للتعديل التي تحتاج هوية فمكانها صنف (class).",
+            "التغليف يكلّف أيضًا تخصيصًا للذاكرة، لذا فإن تمرير structs عبر واجهات أو object في مسار حرج يزيد الضغط على جامع البيانات المهملة. القيود العامة مثل where T : ICounter تتجنب التغليف."
+          ],
+          "pitfalls": [
+            "توقّع 3 3 لأن متغير الواجهة يبدو وكأنه يشير إلى c.",
+            "افتراض أن الاستدعاء على القائمة نجح لأنه تُرجم.",
+            "تحويل كل نوع صغير إلى struct من أجل الأداء دون قياس حجم النسخ والتغليف."
+          ],
+          "followUps": [
+            "متى يساعد readonly struct المترجم على تجنب النسخ الدفاعية، مثلًا مع معاملات in؟",
+            "كيف تكتب دالة عامة على ICounter لا تغلّف وسيطًا من نوع struct؟"
+          ]
+        },
+        "ru": {
+          "title": "Изменяемая структура, которая забывает собственные инкременты",
+          "prompt": "Предскажите обе строки вывода. Объясните, что здесь делает упаковка (boxing) и почему элемент списка не меняется. Затем опишите, как бы вы спроектировали Counter, чтобы такая ошибка стала невозможной.",
+          "hints": [
+            "Присваивание структуры переменной интерфейсного типа создаёт что-то новое. Что именно и что в нём лежит?",
+            "Индексатор List<T> это метод, возвращающий значение. Что вы получаете, если T является структурой?"
+          ],
+          "goodAnswerOutline": [
+            "Первая строка выведет 1 2, вторая 0.",
+            "ICounter boxed = c копирует структуру в новый объект в куче. Два вызова через boxed меняют эту копию, а c.Increment() меняет оригинал, поэтому значения расходятся.",
+            "list[0] возвращает копию элемента. Increment выполняется на временной копии, которая затем выбрасывается, и сохранённый элемент остаётся с Count 0. Присваивание полю или свойству list[0] не скомпилируется (CS1612), а вызов метода компилируется молча.",
+            "Делайте значимые типы неизменяемыми: readonly struct или readonly record struct, чьи операции возвращают новое значение, например Counter Next() => new(Count + 1). Изменяемое состояние, которому нужна идентичность, должно жить в классе.",
+            "Упаковка ещё и выделяет память, поэтому передача структур через интерфейсы или object на горячем пути увеличивает нагрузку на GC. Обобщённые ограничения вроде where T : ICounter позволяют обойтись без упаковки."
+          ],
+          "pitfalls": [
+            "Ожидать 3 3, потому что кажется, будто интерфейсная переменная ссылается на c.",
+            "Считать, что вызов на списке сработал, раз он скомпилировался.",
+            "Превращать каждый небольшой тип в структуру ради скорости, не измерив размер копий и упаковку."
+          ],
+          "followUps": [
+            "Когда readonly struct помогает компилятору избежать защитных копий, например с параметрами in?",
+            "Как написать обобщённый метод над ICounter, который не упаковывает аргумент-структуру?"
+          ]
+        },
+        "zh": {
+          "title": "一个会忘记自身递增的可变结构体",
+          "prompt": "预测两行输出。解释这里的装箱（boxing）做了什么，以及为什么列表元素没有变化。然后说明你会如何设计 Counter，让这类缺陷无从发生。",
+          "hints": [
+            "把结构体赋值给接口类型的变量会创建一个新东西。它是什么？里面装着什么？",
+            "List<T> 的索引器是一个返回值的方法。当 T 是结构体时，你拿到的是什么？"
+          ],
+          "goodAnswerOutline": [
+            "第一行输出 1 2，第二行输出 0。",
+            "ICounter boxed = c 会把结构体复制到堆上的一个新对象里。通过 boxed 的两次调用修改的是这个副本，c.Increment() 修改的是原值，所以两者分道扬镳。",
+            "list[0] 返回元素的副本。Increment 作用在一个随后被丢弃的临时副本上，所以列表里存储的元素 Count 仍为 0。对 list[0] 的字段或属性赋值会编译失败（CS1612），但调用方法却能悄无声息地通过编译。",
+            "让值类型不可变：使用 readonly struct 或 readonly record struct，让操作返回新值，例如 Counter Next() => new(Count + 1)。需要身份标识的可变状态应该放在 class 里。",
+            "装箱还会产生一次分配，所以在热点路径上通过接口或 object 传递结构体会增加 GC 压力。使用 where T : ICounter 这样的泛型约束可以避免装箱。"
+          ],
+          "pitfalls": [
+            "以为接口变量指向 c，于是预期输出 3 3。",
+            "因为能编译通过，就认为对列表元素的调用生效了。",
+            "为了性能把所有小类型都改成结构体，却不测量复制大小和装箱开销。"
+          ],
+          "followUps": [
+            "readonly struct 在什么情况下能帮编译器避免防御性复制，例如配合 in 参数时？",
+            "你会如何编写一个针对 ICounter 的泛型方法，让结构体参数不被装箱？"
+          ]
+        },
+        "ja": {
+          "title": "自分のインクリメントを忘れる可変 struct",
+          "prompt": "2 行の出力を予想してください。ここでボックス化が何をしているか、なぜリストの要素が変わらないのかを説明してください。そのうえで、この種のバグが起きないよう Counter をどう設計するか述べてください。",
+          "hints": [
+            "struct をインターフェース型の変数に代入すると、新しいものが作られます。それは何で、中身は何ですか。",
+            "List<T> のインデクサーは値を返すメソッドです。T が struct のとき、受け取るのは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "1 行目は 1 2、2 行目は 0 を出力します。",
+            "ICounter boxed = c は struct をヒープ上の新しいオブジェクトにコピーします。boxed 経由の 2 回の呼び出しはそのコピーを変え、c.Increment() は元の値を変えるので、両者は食い違います。",
+            "list[0] は要素のコピーを返します。Increment は捨てられる一時コピーに対して実行されるため、格納された要素の Count は 0 のままです。list[0] のフィールドやプロパティへの代入はコンパイルエラー（CS1612）になりますが、メソッド呼び出しは何も言われずにコンパイルが通ります。",
+            "値型は不変にします。readonly struct か readonly record struct にして、操作は新しい値を返すようにします。たとえば Counter Next() => new(Count + 1) です。同一性が必要な可変状態は class に置きます。",
+            "ボックス化はアロケーションも伴うため、ホットパスで struct をインターフェースや object として渡すと GC の負荷が増えます。where T : ICounter のようなジェネリック制約を使えばボックス化を避けられます。"
+          ],
+          "pitfalls": [
+            "インターフェース変数が c を指していると思い込んで 3 3 を期待すること。",
+            "コンパイルが通ったのでリストへの呼び出しは効いたと考えること。",
+            "コピーのサイズやボックス化を測らずに、速度のためと小さな型をすべて struct にすること。"
+          ],
+          "followUps": [
+            "readonly struct がコンパイラーの防御的コピーを減らすのはどんなときですか。たとえば in パラメーターと組み合わせた場合はどうですか。",
+            "struct の引数をボックス化しない、ICounter に対するジェネリックメソッドはどう書きますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

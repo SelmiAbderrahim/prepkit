@@ -1,0 +1,2 @@
+ALTER TABLE "prepkit_member_preferences" ADD COLUMN "guide_launcher" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "prepkit_member_preferences" ADD COLUMN "guides_completed" text[] DEFAULT '{}'::text[] NOT NULL;

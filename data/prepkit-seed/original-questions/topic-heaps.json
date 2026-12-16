@@ -1,0 +1,830 @@
+{
+  "version": 1,
+  "batch": "topic-heaps",
+  "questions": [
+    {
+      "slug": "heaps-top-error-codes-report",
+      "kind": "coding",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "site-reliability-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Report the most frequent error codes on an on-call dashboard",
+          "prompt": "An on-call dashboard receives error events, each tagged with an error code. Every minute it must show the k error codes seen most often since the service started, with their counts, most frequent first. There are up to 50,000 distinct codes and k is usually 10. Describe the data structures you would keep and how you would produce each report.",
+          "hints": [
+            "Counting and ranking are two separate jobs. Which structure suits each one?",
+            "You do not need to sort every code to find the k largest counts. What if you keep only k candidates?"
+          ],
+          "goodAnswerOutline": [
+            "Keep a hash map from code to count, updated in O(1) per event.",
+            "At report time, push (count, code) pairs into a min-heap capped at size k. When the heap is full and a count beats the minimum, replace the top. That is O(m log k) for m distinct codes, against O(m log m) for a full sort.",
+            "Pop the heap into a list and reverse it to show the most frequent first. Break ties deterministically, for example by code, so the dashboard does not flicker between equal counts.",
+            "Space is O(m) for the map plus O(k) for the heap.",
+            "If a report were needed on every event instead of once a minute, mention keeping an ordered structure keyed by count, or accepting approximate answers with a Count-Min sketch plus a small heap when the code space is huge."
+          ],
+          "pitfalls": [
+            "Capping a max-heap at size k, which evicts the largest counts instead of the smallest.",
+            "Leaving ties to heap order, so the ranking changes between reports even when counts do not."
+          ],
+          "followUps": [
+            "The dashboard should now show the top codes over the last 10 minutes only. What changes?",
+            "How would you combine top-k results from 20 service instances, and why is merging their separate top-k lists not exact?"
+          ]
+        },
+        "es": {
+          "title": "Mostrar los códigos de error más frecuentes en un panel de guardia",
+          "prompt": "Un panel de guardia recibe eventos de error, cada uno con un código de error. Cada minuto debe mostrar los k códigos vistos con más frecuencia desde que arrancó el servicio, con sus recuentos, del más frecuente al menos. Hay hasta 50.000 códigos distintos y k suele ser 10. Describe qué estructuras de datos mantendrías y cómo generarías cada informe.",
+          "hints": [
+            "Contar y clasificar son dos tareas distintas. ¿Qué estructura conviene a cada una?",
+            "No hace falta ordenar todos los códigos para encontrar los k recuentos mayores. ¿Y si solo guardas k candidatos?"
+          ],
+          "goodAnswerOutline": [
+            "Mantener un mapa hash de código a recuento, actualizado en O(1) por evento.",
+            "Al generar el informe, meter pares (count, code) en un min-heap limitado a k elementos. Si el heap está lleno y un recuento supera al mínimo, se sustituye la cima. Cuesta O(m log k) para m códigos distintos, frente a O(m log m) de una ordenación completa.",
+            "Vaciar el heap en una lista e invertirla para mostrar primero el más frecuente. Desempatar de forma determinista, por ejemplo por código, para que el panel no parpadee entre recuentos iguales.",
+            "El espacio es O(m) para el mapa más O(k) para el heap.",
+            "Si hiciera falta un informe por cada evento en lugar de uno por minuto, mencionar una estructura ordenada por recuento, o aceptar respuestas aproximadas con un Count-Min sketch y un heap pequeño cuando hay muchísimos códigos."
+          ],
+          "pitfalls": [
+            "Limitar a k un max-heap, que expulsa los recuentos mayores en vez de los menores.",
+            "Dejar los empates al orden del heap, de modo que la clasificación cambia entre informes aunque los recuentos no cambien."
+          ],
+          "followUps": [
+            "Ahora el panel debe mostrar los códigos principales solo de los últimos 10 minutos. ¿Qué cambia?",
+            "¿Cómo combinarías los top-k de 20 instancias del servicio y por qué fusionar sus listas top-k por separado no es exacto?"
+          ]
+        },
+        "fr": {
+          "title": "Afficher les codes d’erreur les plus fréquents sur un tableau de bord d’astreinte",
+          "prompt": "Un tableau de bord d’astreinte reçoit des événements d’erreur, chacun marqué d’un code d’erreur. Chaque minute, il doit afficher les k codes les plus fréquents depuis le démarrage du service, avec leurs nombres d’occurrences, du plus fréquent au moins fréquent. Il y a jusqu’à 50 000 codes distincts et k vaut en général 10. Décrivez les structures de données que vous garderiez et comment vous produiriez chaque rapport.",
+          "hints": [
+            "Compter et classer sont deux tâches distinctes. Quelle structure convient à chacune ?",
+            "Pas besoin de trier tous les codes pour trouver les k plus grands nombres. Et si vous ne gardiez que k candidats ?"
+          ],
+          "goodAnswerOutline": [
+            "Garder une table de hachage du code vers son nombre d’occurrences, mise à jour en O(1) par événement.",
+            "Au moment du rapport, insérer les paires (count, code) dans un tas min limité à k éléments. Si le tas est plein et qu’un nombre dépasse le minimum, remplacer le sommet. Cela coûte O(m log k) pour m codes distincts, contre O(m log m) pour un tri complet.",
+            "Vider le tas dans une liste et l’inverser pour afficher le plus fréquent en premier. Départager les égalités de façon déterministe, par exemple par code, pour que le tableau ne clignote pas entre valeurs égales.",
+            "L’espace est O(m) pour la table plus O(k) pour le tas.",
+            "S’il fallait un rapport à chaque événement plutôt qu’une fois par minute, évoquer une structure ordonnée par nombre d’occurrences, ou des réponses approchées avec un Count-Min sketch et un petit tas quand l’espace des codes est énorme."
+          ],
+          "pitfalls": [
+            "Limiter un tas max à k éléments, ce qui évince les plus grands nombres au lieu des plus petits.",
+            "Laisser les égalités à l’ordre du tas, si bien que le classement change d’un rapport à l’autre alors que les nombres n’ont pas bougé."
+          ],
+          "followUps": [
+            "Le tableau doit maintenant afficher les codes les plus fréquents sur les 10 dernières minutes seulement. Qu’est-ce qui change ?",
+            "Comment combiner les top-k de 20 instances du service, et pourquoi fusionner leurs listes top-k séparées n’est-il pas exact ?"
+          ]
+        },
+        "de": {
+          "title": "Die häufigsten Fehlercodes auf einem Bereitschafts-Dashboard anzeigen",
+          "prompt": "Ein Bereitschafts-Dashboard empfängt Fehlerereignisse, die jeweils einen Fehlercode tragen. Jede Minute muss es die k seit dem Dienststart häufigsten Fehlercodes mit ihren Zählern anzeigen, den häufigsten zuerst. Es gibt bis zu 50.000 verschiedene Codes, und k ist meist 10. Beschreiben Sie, welche Datenstrukturen Sie führen und wie Sie jeden Bericht erzeugen würden.",
+          "hints": [
+            "Zählen und Ranking sind zwei getrennte Aufgaben. Welche Struktur passt jeweils?",
+            "Sie müssen nicht alle Codes sortieren, um die k größten Zähler zu finden. Was, wenn Sie nur k Kandidaten behalten?"
+          ],
+          "goodAnswerOutline": [
+            "Eine Hash-Map von Code auf Zähler führen, pro Ereignis in O(1) aktualisiert.",
+            "Beim Bericht (count, code)-Paare in einen Min-Heap mit maximal k Einträgen legen. Ist der Heap voll und schlägt ein Zähler das Minimum, die Spitze ersetzen. Das kostet O(m log k) für m verschiedene Codes statt O(m log m) für eine vollständige Sortierung.",
+            "Den Heap in eine Liste leeren und diese umdrehen, damit der häufigste Code oben steht. Gleichstände deterministisch auflösen, etwa nach Code, damit das Dashboard bei gleichen Zählern nicht flackert.",
+            "Der Speicher ist O(m) für die Map plus O(k) für den Heap.",
+            "Wäre bei jedem Ereignis statt einmal pro Minute ein Bericht nötig, eine nach Zähler geordnete Struktur erwähnen, oder Näherungen mit einem Count-Min-Sketch plus kleinem Heap, wenn der Coderaum riesig ist."
+          ],
+          "pitfalls": [
+            "Einen Max-Heap auf k Einträge begrenzen, der die größten statt der kleinsten Zähler verdrängt.",
+            "Gleichstände der Heap-Reihenfolge überlassen, sodass sich das Ranking zwischen Berichten ändert, obwohl die Zähler gleich bleiben."
+          ],
+          "followUps": [
+            "Das Dashboard soll jetzt nur die häufigsten Codes der letzten 10 Minuten zeigen. Was ändert sich?",
+            "Wie würden Sie die Top-k-Ergebnisse von 20 Dienstinstanzen kombinieren, und warum ist das Zusammenführen ihrer einzelnen Top-k-Listen nicht exakt?"
+          ]
+        },
+        "ar": {
+          "title": "عرض رموز الأخطاء الأكثر تكرارًا في لوحة مناوبة",
+          "prompt": "تستقبل لوحة مناوبة أحداث أخطاء يحمل كل منها رمز خطأ. يجب أن تعرض كل دقيقة أكثر k رموز أخطاء ظهورًا منذ بدء تشغيل الخدمة مع أعدادها، بدءًا بالأكثر تكرارًا. هناك ما يصل إلى 50,000 رمز مختلف، وقيمة k عادةً 10. صِف هياكل البيانات التي ستحتفظ بها وكيف ستُنتج كل تقرير.",
+          "hints": [
+            "العدّ والترتيب مهمتان منفصلتان. أي بنية تناسب كلًّا منهما؟",
+            "لا تحتاج إلى فرز كل الرموز لتجد أكبر k أعداد. ماذا لو احتفظت بـ k مرشحين فقط؟"
+          ],
+          "goodAnswerOutline": [
+            "الاحتفاظ بخريطة تجزئة من الرمز إلى العدد، تُحدَّث في O(1) لكل حدث.",
+            "عند إعداد التقرير تُدفع الأزواج (count, code) إلى كومة صغرى (min-heap) لا يتجاوز حجمها k. إذا امتلأت الكومة وتجاوز عددٌ ما القيمة الصغرى يُستبدل الرأس. هذا O(m log k) لـ m رمز مختلف، مقابل O(m log m) للفرز الكامل.",
+            "تفريغ الكومة في قائمة وعكسها لإظهار الأكثر تكرارًا أولًا، وحسم التعادل بطريقة ثابتة، مثل الترتيب حسب الرمز، حتى لا تتبدل اللوحة بين الأعداد المتساوية.",
+            "المساحة O(m) للخريطة وO(k) للكومة.",
+            "لو لزم تقرير مع كل حدث بدل مرة كل دقيقة، تُذكر بنية مرتبة حسب العدد، أو قبول إجابات تقريبية باستخدام Count-Min sketch مع كومة صغيرة عندما يكون عدد الرموز هائلًا."
+          ],
+          "pitfalls": [
+            "تحديد حجم كومة عظمى (max-heap) بـ k، فتُطرد الأعداد الأكبر بدل الأصغر.",
+            "ترك التعادل لترتيب الكومة، فيتغير الترتيب بين التقارير حتى لو لم تتغير الأعداد."
+          ],
+          "followUps": [
+            "يجب الآن أن تعرض اللوحة أكثر الرموز تكرارًا خلال آخر 10 دقائق فقط. ما الذي يتغير؟",
+            "كيف تجمع نتائج top-k من 20 نسخة من الخدمة، ولماذا لا يكون دمج قوائم top-k المنفصلة دقيقًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Самые частые коды ошибок на дашборде дежурного",
+          "prompt": "Дашборд дежурного получает события ошибок, у каждого есть код ошибки. Каждую минуту он должен показывать k кодов, встречавшихся чаще всего с момента запуска сервиса, с их счётчиками, от самого частого. Различных кодов до 50 000, а k обычно равно 10. Опишите, какие структуры данных вы будете хранить и как формировать каждый отчёт.",
+          "hints": [
+            "Подсчёт и ранжирование — две разные задачи. Какая структура подходит для каждой?",
+            "Чтобы найти k наибольших счётчиков, не нужно сортировать все коды. Что если хранить только k кандидатов?"
+          ],
+          "goodAnswerOutline": [
+            "Хранить хеш-таблицу из кода в счётчик, обновляемую за O(1) на событие.",
+            "При формировании отчёта класть пары (count, code) в min-кучу размером не больше k. Если куча полна и счётчик больше минимума, заменять вершину. Это O(m log k) для m различных кодов против O(m log m) при полной сортировке.",
+            "Выгрузить кучу в список и развернуть его, чтобы самый частый код был первым. Разрешать равенства детерминированно, например по коду, чтобы дашборд не мигал между равными счётчиками.",
+            "Память O(m) на таблицу плюс O(k) на кучу.",
+            "Если бы отчёт был нужен на каждое событие, а не раз в минуту, упомянуть упорядоченную по счётчику структуру или приближённые ответы с Count-Min sketch и небольшой кучей при огромном пространстве кодов."
+          ],
+          "pitfalls": [
+            "Ограничить размер max-кучи числом k, из-за чего вытесняются наибольшие счётчики вместо наименьших.",
+            "Оставлять равенства на усмотрение порядка в куче, так что рейтинг меняется между отчётами, хотя счётчики не менялись."
+          ],
+          "followUps": [
+            "Теперь дашборд должен показывать самые частые коды только за последние 10 минут. Что изменится?",
+            "Как объединить top-k от 20 экземпляров сервиса и почему слияние их отдельных списков top-k не даёт точного ответа?"
+          ]
+        },
+        "zh": {
+          "title": "在值班看板上展示最常见的错误码",
+          "prompt": "值班看板接收错误事件，每个事件带有一个错误码。看板每分钟要展示自服务启动以来出现最多的 k 个错误码及其次数，按频率从高到低排列。不同的错误码最多有 50,000 个，k 通常为 10。请描述你会维护哪些数据结构，以及如何生成每次的报告。",
+          "hints": [
+            "计数和排名是两件不同的事。各自适合用什么结构？",
+            "要找出最大的 k 个计数，并不需要对所有错误码排序。如果只保留 k 个候选呢？"
+          ],
+          "goodAnswerOutline": [
+            "维护一个从错误码到次数的哈希表，每个事件以 O(1) 更新。",
+            "生成报告时，把 (count, code) 对放入容量上限为 k 的最小堆。堆满且某个次数大于堆顶时替换堆顶。对 m 个不同错误码，代价为 O(m log k)，而完整排序是 O(m log m)。",
+            "把堆弹出到列表中并反转，让最常见的排在前面。用确定的规则打破平局（例如按错误码），避免看板在次数相同的项之间来回跳动。",
+            "空间为哈希表的 O(m) 加上堆的 O(k)。",
+            "如果每个事件都要出报告而不是每分钟一次，可以提到维护按次数排序的结构；或者在错误码空间极大时，用 Count-Min sketch 加一个小堆接受近似结果。"
+          ],
+          "pitfalls": [
+            "把最大堆的容量限制为 k，结果淘汰的是最大的计数而不是最小的。",
+            "平局时依赖堆的内部顺序，导致计数没变时排名却在报告之间变化。"
+          ],
+          "followUps": [
+            "现在看板只需展示最近 10 分钟内的高频错误码。需要改什么？",
+            "如何合并 20 个服务实例的 top-k 结果？为什么直接合并它们各自的 top-k 列表并不精确？"
+          ]
+        },
+        "ja": {
+          "title": "当番用ダッシュボードに頻出エラーコードを表示する",
+          "prompt": "当番用のダッシュボードは、エラーコード付きのエラーイベントを受け取ります。1 分ごとに、サービス起動以降で最も多く現れた k 個のエラーコードを件数とともに、多い順に表示しなければなりません。異なるコードは最大 50,000 個で、k は通常 10 です。どんなデータ構造を保持し、各レポートをどう作るかを説明してください。",
+          "hints": [
+            "数えることと順位を付けることは別の仕事です。それぞれに向いた構造は何でしょうか？",
+            "上位 k 件の件数を見つけるのに、すべてのコードをソートする必要はありません。候補を k 個だけ持つとしたら？"
+          ],
+          "goodAnswerOutline": [
+            "コードから件数へのハッシュマップを持ち、イベントごとに O(1) で更新します。",
+            "レポート作成時に、(count, code) の組をサイズ上限 k の最小ヒープに入れます。ヒープが満杯で、最小値より大きい件数が来たら先頭を置き換えます。異なるコード数を m とすると O(m log k) で、全体をソートする O(m log m) より小さくなります。",
+            "ヒープを取り出してリストにし、逆順にして多い順に表示します。同数のときはコード順などで決定的に順位を決め、表示がちらつかないようにします。",
+            "空間はマップの O(m) とヒープの O(k) です。",
+            "1 分ごとではなくイベントごとにレポートが必要なら、件数順に並ぶ構造を保持する方法や、コードの種類が膨大な場合に Count-Min sketch と小さなヒープで近似値を許容する方法に触れます。"
+          ],
+          "pitfalls": [
+            "最大ヒープのサイズを k に制限し、小さい件数ではなく大きい件数を追い出してしまう。",
+            "同数の扱いをヒープ内の順序任せにし、件数が変わっていないのにレポートごとに順位が入れ替わる。"
+          ],
+          "followUps": [
+            "ダッシュボードで直近 10 分間の上位コードだけを表示することになりました。何が変わりますか？",
+            "20 個のサービスインスタンスの上位 k 件をどう統合しますか？また、それぞれの上位 k 件リストを単純にマージしても正確にならないのはなぜですか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "heaps-running-p90-latency",
+      "kind": "coding",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "site-reliability-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Exact running 90th-percentile latency for a load-testing tool",
+          "prompt": "A load-testing tool records request latencies one at a time and must report the exact 90th percentile after every new sample. Define the 90th percentile as the smallest recorded value v such that at least 90% of the samples are less than or equal to v. Design a structure with add(latency) and p90(), where add is O(log n) and p90 is O(1).",
+          "hints": [
+            "Split the samples into a lower part and an upper part so that p90 sits at the boundary.",
+            "Which end of each part do you need fast access to?",
+            "After each insertion, exactly how many samples should the lower part hold?"
+          ],
+          "goodAnswerOutline": [
+            "Keep a max-heap low for the smallest samples and a min-heap high for the rest. Then p90 is the top of low.",
+            "With the definition given, the answer is the sample at rank ceil(0.9 * n) in sorted order, so low must hold exactly that many items. Compute the target with integers as (9 * n + 9) / 10.",
+            "On add, push into low if the value is <= low's top (or low is empty), otherwise into high. Then move one top element between the heaps if low's size differs from the target. The target grows by at most one per insertion, so at most one move is needed.",
+            "add is O(log n), p90 is O(1), and space is O(n).",
+            "Exact percentiles need every sample. For long runs, mention mergeable sketches such as t-digest or HDR Histogram, which give bounded memory with a known error."
+          ],
+          "pitfalls": [
+            "Inserting every new value into the same heap and only fixing sizes, which breaks the rule that every value in low is <= every value in high.",
+            "Using rank floor(0.9 * n), which disagrees with the stated definition whenever 0.9 * n is not a whole number.",
+            "Reusing a median two-heap structure unchanged, without adjusting the size ratio."
+          ],
+          "followUps": [
+            "How would you support dropping samples older than five minutes?",
+            "Several test workers each compute a p90. Can you combine their p90 values into a global p90? If not, what would you share instead?"
+          ]
+        },
+        "es": {
+          "title": "Percentil 90 exacto y continuo de latencia para una herramienta de pruebas de carga",
+          "prompt": "Una herramienta de pruebas de carga registra latencias de petición una a una y debe informar del percentil 90 exacto tras cada muestra nueva. Define el percentil 90 como el menor valor registrado v tal que al menos el 90% de las muestras son menores o iguales que v. Diseña una estructura con add(latency) y p90(), donde add sea O(log n) y p90 sea O(1).",
+          "hints": [
+            "Divide las muestras en una parte inferior y otra superior de modo que p90 quede en la frontera.",
+            "¿A qué extremo de cada parte necesitas acceder rápido?",
+            "Tras cada inserción, ¿cuántas muestras exactamente debe tener la parte inferior?"
+          ],
+          "goodAnswerOutline": [
+            "Mantener un max-heap low con las muestras más pequeñas y un min-heap high con el resto. Así p90 es la cima de low.",
+            "Con esta definición, la respuesta es la muestra de rango ceil(0.9 * n) en orden, así que low debe tener exactamente ese número de elementos. Calcular el objetivo con enteros como (9 * n + 9) / 10.",
+            "En add, meter en low si el valor es <= la cima de low (o low está vacío) y, si no, en high. Después mover una cima entre los heaps si el tamaño de low difiere del objetivo. El objetivo crece como mucho uno por inserción, así que basta con un movimiento.",
+            "add es O(log n), p90 es O(1) y el espacio es O(n).",
+            "Los percentiles exactos necesitan todas las muestras. Para ejecuciones largas, mencionar sketches combinables como t-digest o HDR Histogram, con memoria acotada y error conocido."
+          ],
+          "pitfalls": [
+            "Meter todos los valores nuevos en el mismo heap y solo corregir tamaños, lo que rompe la regla de que todo valor de low es <= todo valor de high.",
+            "Usar el rango floor(0.9 * n), que no coincide con la definición dada cuando 0.9 * n no es entero.",
+            "Reutilizar sin cambios la estructura de dos heaps para la mediana, sin ajustar la proporción de tamaños."
+          ],
+          "followUps": [
+            "¿Cómo permitirías descartar las muestras de hace más de cinco minutos?",
+            "Varios workers de prueba calculan cada uno su p90. ¿Puedes combinar esos p90 en un p90 global? Si no, ¿qué compartirías?"
+          ]
+        },
+        "fr": {
+          "title": "90e centile exact et continu de la latence pour un outil de test de charge",
+          "prompt": "Un outil de test de charge enregistre les latences des requêtes une à une et doit indiquer le 90e centile exact après chaque nouvel échantillon. Définissez le 90e centile comme la plus petite valeur enregistrée v telle qu’au moins 90 % des échantillons soient inférieurs ou égaux à v. Concevez une structure avec add(latency) et p90(), où add est en O(log n) et p90 en O(1).",
+          "hints": [
+            "Séparez les échantillons en une partie basse et une partie haute pour que p90 se trouve à la frontière.",
+            "À quelle extrémité de chaque partie avez-vous besoin d’un accès rapide ?",
+            "Après chaque insertion, combien d’échantillons exactement la partie basse doit-elle contenir ?"
+          ],
+          "goodAnswerOutline": [
+            "Garder un tas max low pour les plus petits échantillons et un tas min high pour les autres. p90 est alors le sommet de low.",
+            "Avec cette définition, la réponse est l’échantillon de rang ceil(0.9 * n) dans l’ordre trié : low doit donc contenir exactement ce nombre d’éléments. Calculer la cible en entiers avec (9 * n + 9) / 10.",
+            "Dans add, insérer dans low si la valeur est <= au sommet de low (ou si low est vide), sinon dans high. Puis déplacer un sommet d’un tas à l’autre si la taille de low diffère de la cible. La cible augmente d’au plus un par insertion, donc un seul déplacement suffit.",
+            "add est en O(log n), p90 en O(1), et l’espace est O(n).",
+            "Un centile exact demande tous les échantillons. Pour de longues exécutions, citer des sketches fusionnables comme t-digest ou HDR Histogram, à mémoire bornée et erreur connue."
+          ],
+          "pitfalls": [
+            "Insérer chaque nouvelle valeur dans le même tas et se contenter de corriger les tailles, ce qui casse la règle selon laquelle toute valeur de low est <= à toute valeur de high.",
+            "Utiliser le rang floor(0.9 * n), qui contredit la définition donnée dès que 0.9 * n n’est pas entier.",
+            "Reprendre tel quel le schéma à deux tas de la médiane, sans ajuster le rapport des tailles."
+          ],
+          "followUps": [
+            "Comment permettre de retirer les échantillons de plus de cinq minutes ?",
+            "Plusieurs workers de test calculent chacun un p90. Peut-on combiner ces p90 en un p90 global ? Sinon, que partageriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Exaktes laufendes 90. Perzentil der Latenz für ein Lasttest-Tool",
+          "prompt": "Ein Lasttest-Tool erfasst Anfragelatenzen einzeln und muss nach jeder neuen Messung das exakte 90. Perzentil melden. Definieren Sie das 90. Perzentil als den kleinsten erfassten Wert v, für den mindestens 90 % der Messungen kleiner oder gleich v sind. Entwerfen Sie eine Struktur mit add(latency) und p90(), wobei add O(log n) und p90 O(1) ist.",
+          "hints": [
+            "Teilen Sie die Messungen in einen unteren und einen oberen Teil, sodass p90 an der Grenze liegt.",
+            "Auf welches Ende jedes Teils brauchen Sie schnellen Zugriff?",
+            "Wie viele Messungen genau sollte der untere Teil nach jedem Einfügen enthalten?"
+          ],
+          "goodAnswerOutline": [
+            "Einen Max-Heap low für die kleinsten Messungen und einen Min-Heap high für den Rest führen. Dann ist p90 die Spitze von low.",
+            "Nach dieser Definition ist die Antwort die Messung mit Rang ceil(0.9 * n) in sortierter Reihenfolge, also muss low genau so viele Elemente enthalten. Das Ziel ganzzahlig als (9 * n + 9) / 10 berechnen.",
+            "Bei add in low einfügen, wenn der Wert <= der Spitze von low ist (oder low leer ist), sonst in high. Danach eine Spitze zwischen den Heaps verschieben, wenn die Größe von low vom Ziel abweicht. Das Ziel wächst pro Einfügen um höchstens eins, daher genügt eine Verschiebung.",
+            "add ist O(log n), p90 ist O(1), der Speicher O(n).",
+            "Exakte Perzentile brauchen jede Messung. Für lange Läufe mergebare Sketches wie t-digest oder HDR Histogram nennen, mit begrenztem Speicher und bekanntem Fehler."
+          ],
+          "pitfalls": [
+            "Jeden neuen Wert in denselben Heap einfügen und nur die Größen korrigieren, was die Regel bricht, dass jeder Wert in low <= jedem Wert in high ist.",
+            "Den Rang floor(0.9 * n) verwenden, der der Definition widerspricht, sobald 0.9 * n keine ganze Zahl ist.",
+            "Die Zwei-Heap-Struktur für den Median unverändert übernehmen, ohne das Größenverhältnis anzupassen."
+          ],
+          "followUps": [
+            "Wie würden Sie das Entfernen von Messungen unterstützen, die älter als fünf Minuten sind?",
+            "Mehrere Test-Worker berechnen jeweils ein p90. Lassen sich diese p90-Werte zu einem globalen p90 kombinieren? Falls nicht, was würden Sie stattdessen teilen?"
+          ]
+        },
+        "ar": {
+          "title": "المئين التسعون الدقيق والمتجدد لزمن الاستجابة في أداة اختبار تحميل",
+          "prompt": "تسجّل أداة اختبار تحميل أزمنة استجابة الطلبات واحدًا تلو الآخر، ويجب أن تعرض المئين التسعين الدقيق بعد كل عينة جديدة. عرّف المئين التسعين بأنه أصغر قيمة مسجلة v بحيث تكون 90% على الأقل من العينات أصغر من v أو تساويها. صمّم بنية تملك add(latency) وp90()، بحيث تكون add بتعقيد O(log n) وp90 بتعقيد O(1).",
+          "hints": [
+            "قسّم العينات إلى جزء سفلي وجزء علوي بحيث يقع p90 على الحد بينهما.",
+            "إلى أي طرف من كل جزء تحتاج وصولًا سريعًا؟",
+            "بعد كل إدراج، كم عينة بالضبط يجب أن يحتوي الجزء السفلي؟"
+          ],
+          "goodAnswerOutline": [
+            "الاحتفاظ بكومة عظمى low لأصغر العينات وكومة صغرى high للبقية، فيكون p90 هو رأس low.",
+            "وفق التعريف المعطى، الإجابة هي العينة ذات الرتبة ceil(0.9 * n) في الترتيب، لذا يجب أن تحتوي low على هذا العدد بالضبط. يُحسب الهدف بأعداد صحيحة كالتالي: (9 * n + 9) / 10.",
+            "عند add يُدرج في low إذا كانت القيمة <= رأس low (أو كانت low فارغة)، وإلا في high. ثم يُنقل رأس واحد بين الكومتين إذا اختلف حجم low عن الهدف. يزيد الهدف بواحد على الأكثر مع كل إدراج، فتكفي نقلة واحدة.",
+            "add بتعقيد O(log n)، وp90 بتعقيد O(1)، والمساحة O(n).",
+            "المئين الدقيق يحتاج إلى كل العينات. للتشغيلات الطويلة تُذكر ملخصات قابلة للدمج مثل t-digest أو HDR Histogram، بذاكرة محدودة وخطأ معروف."
+          ],
+          "pitfalls": [
+            "إدراج كل قيمة جديدة في الكومة نفسها والاكتفاء بتصحيح الأحجام، مما يكسر قاعدة أن كل قيمة في low أصغر من كل قيمة في high أو تساويها.",
+            "استخدام الرتبة floor(0.9 * n)، وهي تخالف التعريف المعطى كلما لم يكن 0.9 * n عددًا صحيحًا.",
+            "إعادة استخدام بنية الكومتين الخاصة بالوسيط كما هي دون تعديل نسبة الأحجام."
+          ],
+          "followUps": [
+            "كيف تدعم حذف العينات التي مضى عليها أكثر من خمس دقائق؟",
+            "يحسب عدة عمّال اختبار كلٌّ منهم p90 خاصًا به. هل يمكن جمع قيم p90 هذه في p90 عام؟ وإن لم يكن، فماذا تشارك بدلًا منها؟"
+          ]
+        },
+        "ru": {
+          "title": "Точный скользящий 90-й перцентиль задержки для инструмента нагрузочного тестирования",
+          "prompt": "Инструмент нагрузочного тестирования записывает задержки запросов по одной и после каждого нового замера должен сообщать точный 90-й перцентиль. Определим 90-й перцентиль как наименьшее записанное значение v, при котором не меньше 90% замеров меньше или равны v. Спроектируйте структуру с методами add(latency) и p90(), где add работает за O(log n), а p90 за O(1).",
+          "hints": [
+            "Разделите замеры на нижнюю и верхнюю части так, чтобы p90 оказался на границе.",
+            "К какому краю каждой части нужен быстрый доступ?",
+            "Сколько именно замеров должна содержать нижняя часть после каждой вставки?"
+          ],
+          "goodAnswerOutline": [
+            "Хранить max-кучу low для наименьших замеров и min-кучу high для остальных. Тогда p90 — вершина low.",
+            "По данному определению ответ — это замер с рангом ceil(0.9 * n) в отсортированном порядке, поэтому в low должно быть ровно столько элементов. Целевой размер считать в целых числах как (9 * n + 9) / 10.",
+            "В add класть значение в low, если оно <= вершины low (или low пуста), иначе в high. Затем, если размер low отличается от целевого, перенести одну вершину между кучами. Целевой размер растёт не больше чем на один за вставку, поэтому хватает одного переноса.",
+            "add стоит O(log n), p90 — O(1), память O(n).",
+            "Точному перцентилю нужны все замеры. Для долгих прогонов упомянуть объединяемые скетчи вроде t-digest или HDR Histogram с ограниченной памятью и известной погрешностью."
+          ],
+          "pitfalls": [
+            "Класть каждое новое значение в одну и ту же кучу и лишь выравнивать размеры, что нарушает правило: любое значение в low <= любого значения в high.",
+            "Брать ранг floor(0.9 * n), который расходится с данным определением, когда 0.9 * n не целое.",
+            "Переиспользовать схему двух куч для медианы без изменений, не поменяв соотношение размеров."
+          ],
+          "followUps": [
+            "Как поддержать удаление замеров старше пяти минут?",
+            "Несколько воркеров тестирования считают каждый свой p90. Можно ли объединить эти p90 в глобальный? Если нет, чем бы вы обменивались вместо них?"
+          ]
+        },
+        "zh": {
+          "title": "为压测工具实时计算精确的第 90 百分位延迟",
+          "prompt": "某压测工具逐个记录请求延迟，每来一个新样本都要报告精确的第 90 百分位。将第 90 百分位定义为：使至少 90% 的样本小于或等于 v 的最小已记录值 v。请设计一个提供 add(latency) 和 p90() 的结构，其中 add 为 O(log n)，p90 为 O(1)。",
+          "hints": [
+            "把样本分成较低和较高两部分，让 p90 恰好落在分界处。",
+            "每一部分需要快速访问哪一端？",
+            "每次插入后，较低部分应该恰好包含多少个样本？"
+          ],
+          "goodAnswerOutline": [
+            "用最大堆 low 保存较小的样本，用最小堆 high 保存其余样本，p90 就是 low 的堆顶。",
+            "按给定定义，答案是排序后排名为 ceil(0.9 * n) 的样本，因此 low 必须恰好包含这么多元素。目标大小用整数计算：(9 * n + 9) / 10。",
+            "add 时，如果值 <= low 的堆顶（或 low 为空）就放入 low，否则放入 high。然后若 low 的大小与目标不符，就在两个堆之间移动一个堆顶元素。每次插入目标最多增加一，因此最多移动一次。",
+            "add 为 O(log n)，p90 为 O(1)，空间 O(n)。",
+            "精确百分位需要保留所有样本。对于长时间运行，可以提到 t-digest 或 HDR Histogram 这类可合并的草图结构，内存有界且误差已知。"
+          ],
+          "pitfalls": [
+            "每个新值都放进同一个堆，只调整大小，破坏了 low 中每个值都 <= high 中每个值的规则。",
+            "使用排名 floor(0.9 * n)，当 0.9 * n 不是整数时与给定定义不一致。",
+            "原样照搬求中位数的双堆结构，没有调整两堆的大小比例。"
+          ],
+          "followUps": [
+            "如何支持删除超过五分钟的样本？",
+            "多个压测 worker 各自计算 p90。能否把它们的 p90 合并成全局 p90？如果不能，应该共享什么？"
+          ]
+        },
+        "ja": {
+          "title": "負荷試験ツールでレイテンシの正確な 90 パーセンタイルを逐次求める",
+          "prompt": "ある負荷試験ツールは、リクエストのレイテンシを 1 件ずつ記録し、新しいサンプルのたびに正確な 90 パーセンタイルを報告しなければなりません。90 パーセンタイルは、サンプルの少なくとも 90% が v 以下となるような、記録済みの値 v のうち最小のものと定義します。add は O(log n)、p90 は O(1) となる add(latency) と p90() を持つ構造を設計してください。",
+          "hints": [
+            "サンプルを下側と上側に分け、p90 がその境界に来るようにしましょう。",
+            "それぞれの側のどちらの端にすばやくアクセスする必要がありますか？",
+            "挿入のたびに、下側にはちょうど何個のサンプルがあるべきでしょうか？"
+          ],
+          "goodAnswerOutline": [
+            "小さい側のサンプル用に最大ヒープ low、残り用に最小ヒープ high を持ちます。すると p90 は low の先頭です。",
+            "この定義では、答えはソート順で ceil(0.9 * n) 番目のサンプルなので、low にはちょうどその個数が入っている必要があります。目標値は整数で (9 * n + 9) / 10 と計算します。",
+            "add では、値が low の先頭以下（または low が空）なら low に、そうでなければ high に入れます。その後、low のサイズが目標と違えば、ヒープ間で先頭要素を 1 つ移します。目標は 1 回の挿入で高々 1 しか増えないので、移動は 1 回で済みます。",
+            "add は O(log n)、p90 は O(1)、空間は O(n) です。",
+            "正確なパーセンタイルにはすべてのサンプルが必要です。長時間の実行では、t-digest や HDR Histogram のようなマージ可能なスケッチで、メモリを抑えつつ誤差が分かる方法にも触れます。"
+          ],
+          "pitfalls": [
+            "新しい値を常に同じヒープに入れてサイズだけ調整し、low のどの値も high のどの値以下であるという規則を壊す。",
+            "順位 floor(0.9 * n) を使い、0.9 * n が整数でないときに定義と食い違う。",
+            "中央値用の 2 ヒープ構造をサイズ比を変えずにそのまま流用する。"
+          ],
+          "followUps": [
+            "5 分より古いサンプルを捨てられるようにするにはどうしますか？",
+            "複数のテストワーカーがそれぞれ p90 を計算しています。それらの p90 を全体の p90 にまとめられますか？できないなら、代わりに何を共有しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "heaps-ci-runner-start-times",
+      "kind": "coding",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": ["devops-engineer", "backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Compute CI job start times and total queueing delay across a runner pool",
+          "prompt": "A CI system has r identical runners. Jobs arrive in a list sorted by submission time, each with a duration. A job starts as soon as it has been submitted and some runner is free. If several runners are free, any one will do, and jobs never overtake each other in the queue. Compute the start time of every job and the total time jobs spent waiting. There can be 10^6 jobs and 10^4 runners.",
+          "hints": [
+            "For each job, the only thing you need to know is when the earliest runner becomes free.",
+            "A structure that always gives you the smallest free-at time, and lets you put an updated one back, fits this exactly."
+          ],
+          "goodAnswerOutline": [
+            "Keep a min-heap of r free-at times, all starting at 0.",
+            "For each job in order, pop the smallest free-at time f. The start time is max(submit, f), the wait is start - submit, and start + duration goes back into the heap.",
+            "Because jobs are handled in submission order and each takes the earliest free runner, this is first-come, first-served scheduling.",
+            "Time is O(n log r) and space is O(r). With r = 10^4 the heap stays small, about 14 levels deep.",
+            "Sum the waiting times in a 64-bit integer; a million jobs with long waits can overflow 32 bits."
+          ],
+          "pitfalls": [
+            "Simulating time tick by tick, which is far too slow when durations are large.",
+            "Sorting jobs by duration to cut waiting, which changes the scheduling policy the question describes."
+          ],
+          "followUps": [
+            "Each job now needs a runner with a specific label, such as linux or macos. How does the structure change?",
+            "How would you report which runner ran each job, choosing the lowest-numbered free runner when several are free at the job's submission time?"
+          ]
+        },
+        "es": {
+          "title": "Calcular la hora de inicio de trabajos de CI y la espera total en un grupo de runners",
+          "prompt": "Un sistema de CI tiene r runners idénticos. Los trabajos llegan en una lista ordenada por hora de envío, cada uno con una duración. Un trabajo empieza en cuanto se ha enviado y hay algún runner libre. Si hay varios libres, sirve cualquiera, y los trabajos nunca se adelantan en la cola. Calcula la hora de inicio de cada trabajo y el tiempo total que pasaron esperando. Puede haber 10^6 trabajos y 10^4 runners.",
+          "hints": [
+            "Para cada trabajo solo necesitas saber cuándo queda libre el primer runner.",
+            "Una estructura que siempre te dé el menor instante de disponibilidad y te deje devolver uno actualizado encaja a la perfección."
+          ],
+          "goodAnswerOutline": [
+            "Mantener un min-heap con r instantes de disponibilidad, todos a 0 al principio.",
+            "Para cada trabajo en orden, sacar el menor instante f. El inicio es max(submit, f), la espera es start - submit, y start + duration vuelve al heap.",
+            "Como los trabajos se procesan en orden de envío y cada uno toma el runner que antes queda libre, esto es una planificación por orden de llegada.",
+            "El tiempo es O(n log r) y el espacio O(r). Con r = 10^4 el heap es pequeño, de unos 14 niveles.",
+            "Sumar las esperas en un entero de 64 bits; un millón de trabajos con esperas largas puede desbordar 32 bits."
+          ],
+          "pitfalls": [
+            "Simular el tiempo instante a instante, lo que es demasiado lento con duraciones grandes.",
+            "Ordenar los trabajos por duración para reducir esperas, lo que cambia la política de planificación que describe el enunciado."
+          ],
+          "followUps": [
+            "Ahora cada trabajo necesita un runner con una etiqueta concreta, como linux o macos. ¿Cómo cambia la estructura?",
+            "¿Cómo indicarías qué runner ejecutó cada trabajo, eligiendo el runner libre de número más bajo cuando varios están libres en el momento del envío?"
+          ]
+        },
+        "fr": {
+          "title": "Calculer les heures de démarrage des jobs CI et l’attente totale sur un parc de runners",
+          "prompt": "Un système de CI dispose de r runners identiques. Les jobs arrivent dans une liste triée par heure de soumission, chacun avec une durée. Un job démarre dès qu’il a été soumis et qu’un runner est libre. Si plusieurs runners sont libres, n’importe lequel convient, et les jobs ne se doublent jamais dans la file. Calculez l’heure de démarrage de chaque job et le temps total d’attente. Il peut y avoir 10^6 jobs et 10^4 runners.",
+          "hints": [
+            "Pour chaque job, il suffit de savoir quand le premier runner se libère.",
+            "Une structure qui donne toujours le plus petit instant de libération et permet d’en remettre un mis à jour convient exactement."
+          ],
+          "goodAnswerOutline": [
+            "Garder un tas min de r instants de libération, tous initialisés à 0.",
+            "Pour chaque job dans l’ordre, extraire le plus petit instant f. Le démarrage vaut max(submit, f), l’attente start - submit, et start + duration retourne dans le tas.",
+            "Comme les jobs sont traités dans l’ordre de soumission et que chacun prend le runner libéré le plus tôt, c’est un ordonnancement premier arrivé, premier servi.",
+            "Le temps est O(n log r) et l’espace O(r). Avec r = 10^4, le tas reste petit, environ 14 niveaux.",
+            "Additionner les attentes sur un entier 64 bits ; un million de jobs aux longues attentes peut dépasser 32 bits."
+          ],
+          "pitfalls": [
+            "Simuler le temps instant par instant, beaucoup trop lent quand les durées sont grandes.",
+            "Trier les jobs par durée pour réduire l’attente, ce qui change la politique d’ordonnancement décrite."
+          ],
+          "followUps": [
+            "Chaque job demande maintenant un runner avec une étiquette précise, comme linux ou macos. Comment la structure change-t-elle ?",
+            "Comment indiqueriez-vous quel runner a exécuté chaque job, en choisissant le runner libre de plus petit numéro quand plusieurs sont libres à l’heure de soumission ?"
+          ]
+        },
+        "de": {
+          "title": "Startzeiten von CI-Jobs und gesamte Wartezeit in einem Runner-Pool berechnen",
+          "prompt": "Ein CI-System hat r identische Runner. Jobs kommen in einer nach Einreichungszeit sortierten Liste, jeder mit einer Dauer. Ein Job startet, sobald er eingereicht wurde und ein Runner frei ist. Sind mehrere frei, ist jeder recht, und Jobs überholen einander in der Warteschlange nie. Berechnen Sie die Startzeit jedes Jobs und die gesamte Wartezeit. Es kann 10^6 Jobs und 10^4 Runner geben.",
+          "hints": [
+            "Für jeden Job müssen Sie nur wissen, wann der früheste Runner frei wird.",
+            "Eine Struktur, die immer die kleinste Freiwerdezeit liefert und eine aktualisierte wieder aufnimmt, passt genau."
+          ],
+          "goodAnswerOutline": [
+            "Einen Min-Heap mit r Freiwerdezeiten führen, alle anfangs 0.",
+            "Für jeden Job der Reihe nach die kleinste Freiwerdezeit f entnehmen. Der Start ist max(submit, f), die Wartezeit start - submit, und start + duration kommt zurück in den Heap.",
+            "Weil Jobs in Einreichungsreihenfolge bearbeitet werden und jeder den am frühesten freien Runner nimmt, entspricht das First-come-first-served.",
+            "Die Laufzeit ist O(n log r), der Speicher O(r). Bei r = 10^4 bleibt der Heap klein, etwa 14 Ebenen tief.",
+            "Wartezeiten in einem 64-Bit-Integer summieren; eine Million Jobs mit langen Wartezeiten kann 32 Bit überlaufen lassen."
+          ],
+          "pitfalls": [
+            "Die Zeit Takt für Takt simulieren, was bei großen Dauern viel zu langsam ist.",
+            "Jobs nach Dauer sortieren, um Wartezeit zu sparen, was die beschriebene Scheduling-Regel ändert."
+          ],
+          "followUps": [
+            "Jeder Job braucht jetzt einen Runner mit einem bestimmten Label, etwa linux oder macos. Wie ändert sich die Struktur?",
+            "Wie würden Sie melden, welcher Runner welchen Job ausgeführt hat, wobei bei mehreren freien Runnern zur Einreichungszeit der mit der niedrigsten Nummer gewählt wird?"
+          ]
+        },
+        "ar": {
+          "title": "حساب أوقات بدء مهام CI وإجمالي وقت الانتظار عبر مجموعة منفّذات",
+          "prompt": "لدى نظام CI عدد r من المنفّذات (runners) المتطابقة. تصل المهام في قائمة مرتبة حسب وقت الإرسال، ولكل منها مدة. تبدأ المهمة بمجرد إرسالها وتوفر منفّذ شاغر. إذا كانت عدة منفّذات شاغرة فأي منها يفي بالغرض، ولا تتخطى المهام بعضها في الطابور أبدًا. احسب وقت بدء كل مهمة وإجمالي الوقت الذي قضته المهام في الانتظار. قد يصل عدد المهام إلى 10^6 والمنفّذات إلى 10^4.",
+          "hints": [
+            "لكل مهمة، كل ما تحتاج معرفته هو متى يصبح أبكر منفّذ شاغرًا.",
+            "بنية تعطيك دائمًا أصغر وقت فراغ وتتيح لك إعادة وقت محدَّث إليها تناسب المسألة تمامًا."
+          ],
+          "goodAnswerOutline": [
+            "الاحتفاظ بكومة صغرى تضم r من أوقات الفراغ، كلها 0 في البداية.",
+            "لكل مهمة بالترتيب، يُسحب أصغر وقت فراغ f. وقت البدء max(submit, f)، والانتظار start - submit، ويُعاد start + duration إلى الكومة.",
+            "لأن المهام تُعالج بترتيب الإرسال وتأخذ كلٌّ منها أبكر منفّذ يفرغ، فهذه جدولة بأسبقية الوصول.",
+            "الزمن O(n log r) والمساحة O(r). مع r = 10^4 تبقى الكومة صغيرة بعمق نحو 14 مستوى.",
+            "جمع أوقات الانتظار في عدد صحيح بـ 64 بت، لأن مليون مهمة بانتظار طويل قد يتجاوز 32 بت."
+          ],
+          "pitfalls": [
+            "محاكاة الزمن نبضةً نبضة، وهو بطيء جدًا عندما تكون المدد كبيرة.",
+            "فرز المهام حسب المدة لتقليل الانتظار، مما يغيّر سياسة الجدولة التي يصفها السؤال."
+          ],
+          "followUps": [
+            "تحتاج كل مهمة الآن إلى منفّذ بوسم محدد، مثل linux أو macos. كيف تتغير البنية؟",
+            "كيف تُبلغ عن المنفّذ الذي شغّل كل مهمة، مع اختيار المنفّذ الشاغر صاحب أصغر رقم عندما تكون عدة منفّذات شاغرة لحظة الإرسال؟"
+          ]
+        },
+        "ru": {
+          "title": "Время старта CI-задач и суммарное ожидание в пуле раннеров",
+          "prompt": "В CI-системе r одинаковых раннеров. Задачи приходят списком, отсортированным по времени отправки, у каждой есть длительность. Задача стартует, как только она отправлена и есть свободный раннер. Если свободно несколько раннеров, подойдёт любой, и задачи никогда не обгоняют друг друга в очереди. Вычислите время старта каждой задачи и суммарное время ожидания. Задач может быть 10^6, раннеров 10^4.",
+          "hints": [
+            "Для каждой задачи нужно знать только, когда освободится самый ранний раннер.",
+            "Сюда идеально подходит структура, которая всегда отдаёт наименьшее время освобождения и позволяет вернуть обновлённое."
+          ],
+          "goodAnswerOutline": [
+            "Хранить min-кучу из r времён освобождения, изначально все равны 0.",
+            "Для каждой задачи по порядку извлекать наименьшее время f. Старт равен max(submit, f), ожидание start - submit, а start + duration возвращается в кучу.",
+            "Поскольку задачи обрабатываются в порядке отправки и каждая берёт раннер, освобождающийся раньше всех, это планирование «первым пришёл — первым обслужен».",
+            "Время O(n log r), память O(r). При r = 10^4 куча маленькая, около 14 уровней.",
+            "Суммировать ожидание в 64-битном целом: миллион задач с долгим ожиданием может переполнить 32 бита."
+          ],
+          "pitfalls": [
+            "Моделировать время по тикам, что слишком медленно при больших длительностях.",
+            "Сортировать задачи по длительности ради меньшего ожидания, что меняет описанную политику планирования."
+          ],
+          "followUps": [
+            "Теперь каждой задаче нужен раннер с конкретной меткой, например linux или macos. Как меняется структура?",
+            "Как сообщать, какой раннер выполнил каждую задачу, выбирая свободный раннер с наименьшим номером, когда в момент отправки свободно несколько?"
+          ]
+        },
+        "zh": {
+          "title": "计算 CI 任务在 runner 池中的开始时间与总等待时长",
+          "prompt": "某 CI 系统有 r 个相同的 runner。任务以按提交时间排序的列表到达，每个任务有一个时长。任务一旦提交且有空闲 runner 就立即开始。若有多个空闲 runner，任选一个即可，任务在队列中不会互相超车。请计算每个任务的开始时间以及所有任务的总等待时间。任务数可达 10^6，runner 数可达 10^4。",
+          "hints": [
+            "对每个任务，你只需要知道最早空闲的 runner 何时空出来。",
+            "一个总能给出最小空闲时刻、并允许放回更新后时刻的结构，正好适合这里。"
+          ],
+          "goodAnswerOutline": [
+            "维护一个包含 r 个空闲时刻的最小堆，初始全为 0。",
+            "按顺序处理每个任务，弹出最小空闲时刻 f。开始时间为 max(submit, f)，等待时间为 start - submit，再把 start + duration 放回堆中。",
+            "由于任务按提交顺序处理，且每个任务都使用最早空闲的 runner，这就是先来先服务调度。",
+            "时间 O(n log r)，空间 O(r)。r = 10^4 时堆很小，约 14 层。",
+            "等待时间之和要用 64 位整数累加，一百万个长时间等待的任务可能会溢出 32 位。"
+          ],
+          "pitfalls": [
+            "按时钟逐刻模拟，时长较大时太慢。",
+            "为减少等待而按时长给任务排序，改变了题目描述的调度策略。"
+          ],
+          "followUps": [
+            "现在每个任务需要带特定标签的 runner，例如 linux 或 macos。结构要怎么改？",
+            "如何报告每个任务由哪个 runner 执行？当提交时刻有多个空闲 runner 时，选择编号最小的那个。"
+          ]
+        },
+        "ja": {
+          "title": "ランナープールでの CI ジョブの開始時刻と合計待ち時間を求める",
+          "prompt": "ある CI システムには r 台の同一のランナーがあります。ジョブは投入時刻順に並んだリストで届き、それぞれに所要時間があります。ジョブは投入済みで、かつ空いているランナーがあればすぐに開始します。空きランナーが複数あればどれでも構わず、ジョブがキューで追い越すことはありません。各ジョブの開始時刻と、ジョブが待った時間の合計を求めてください。ジョブは最大 10^6 件、ランナーは最大 10^4 台です。",
+          "hints": [
+            "各ジョブについて知る必要があるのは、最も早く空くランナーがいつ空くかだけです。",
+            "常に最小の空き時刻を返し、更新した時刻を戻せる構造がぴったりです。"
+          ],
+          "goodAnswerOutline": [
+            "r 個の空き時刻を持つ最小ヒープを用意し、すべて 0 で始めます。",
+            "ジョブを順に処理し、最小の空き時刻 f を取り出します。開始時刻は max(submit, f)、待ち時間は start - submit で、start + duration をヒープに戻します。",
+            "ジョブは投入順に処理され、それぞれ最も早く空くランナーを使うので、これは先着順のスケジューリングです。",
+            "時間は O(n log r)、空間は O(r) です。r = 10^4 ならヒープは小さく、深さは約 14 段です。",
+            "待ち時間の合計は 64 ビット整数で足します。待ちの長いジョブが 100 万件あると 32 ビットではあふれることがあります。"
+          ],
+          "pitfalls": [
+            "時刻を 1 刻みずつシミュレートし、所要時間が大きいと遅すぎる。",
+            "待ち時間を減らそうとジョブを所要時間順に並べ替え、問題が述べるスケジューリング方針を変えてしまう。"
+          ],
+          "followUps": [
+            "各ジョブが linux や macos など特定のラベルを持つランナーを必要とするようになりました。構造はどう変わりますか？",
+            "投入時刻に複数のランナーが空いていれば番号の最も小さいものを選ぶとして、どのランナーが各ジョブを実行したかをどう報告しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "heaps-merge-host-logs-bounded-memory",
+      "kind": "coding",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": [
+        "data-engineer",
+        "backend-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Build one incident timeline from hundreds of sorted host logs",
+          "prompt": "An incident review needs one timeline built from the log files of 300 hosts. Each file is already sorted by timestamp, but together they are far larger than memory. Produce a single output stream sorted by timestamp. When two lines share a timestamp, order them by host name and then by their position in the original file, so reruns produce identical output. Describe the algorithm, its memory use and its complexity.",
+          "hints": [
+            "At any moment, the next output line must be the first unread line of one of the files.",
+            "You only ever need to compare one candidate line per file."
+          ],
+          "goodAnswerOutline": [
+            "Open a buffered reader per file and push each file's first line into a min-heap keyed by (timestamp, host, line number).",
+            "Repeatedly pop the smallest entry, write it out, and push the next line from the same file if there is one.",
+            "Each line is pushed and popped once, so time is O(N log k) for N lines in total and k = 300 files. Memory is O(k) heap entries plus k read buffers, independent of N.",
+            "The composite key makes ties deterministic. Line numbers order lines within one host and also keep the merge stable.",
+            "Practical cases: parse timestamps into one time zone and resolution before comparing, handle empty files, and decide what to do with a line that is out of order inside its own file. Report it rather than silently reordering."
+          ],
+          "pitfalls": [
+            "Comparing timestamps as strings when files use different formats or time zones.",
+            "Loading every file into memory and sorting, which fails at this size.",
+            "Breaking ties by heap order, so the output changes from run to run."
+          ],
+          "followUps": [
+            "The operating system limits a process to 256 open files. How do you merge 300 files?",
+            "How would you run the same merge when the files live on different machines?"
+          ]
+        },
+        "es": {
+          "title": "Construir una única cronología de incidente a partir de cientos de logs ordenados",
+          "prompt": "Una revisión de incidente necesita una única cronología a partir de los archivos de log de 300 hosts. Cada archivo ya está ordenado por marca de tiempo, pero en conjunto ocupan mucho más que la memoria. Genera un único flujo de salida ordenado por marca de tiempo. Si dos líneas comparten marca, ordénalas por nombre de host y después por su posición en el archivo original, para que repetir la ejecución dé exactamente la misma salida. Describe el algoritmo, su uso de memoria y su complejidad.",
+          "hints": [
+            "En cada momento, la siguiente línea de salida tiene que ser la primera línea sin leer de alguno de los archivos.",
+            "Solo necesitas comparar una línea candidata por archivo."
+          ],
+          "goodAnswerOutline": [
+            "Abrir un lector con búfer por archivo y meter la primera línea de cada uno en un min-heap con clave (timestamp, host, número de línea).",
+            "Sacar repetidamente la entrada menor, escribirla y meter la siguiente línea del mismo archivo, si la hay.",
+            "Cada línea entra y sale una vez: tiempo O(N log k) para N líneas en total y k = 300 archivos. La memoria es O(k) entradas del heap más k búferes de lectura, independiente de N.",
+            "La clave compuesta hace deterministas los empates. El número de línea ordena las líneas de un mismo host y además mantiene estable la fusión.",
+            "Casos prácticos: convertir las marcas a una misma zona horaria y resolución antes de comparar, tratar archivos vacíos y decidir qué hacer con una línea desordenada dentro de su propio archivo. Mejor informarlo que reordenarlo en silencio."
+          ],
+          "pitfalls": [
+            "Comparar marcas de tiempo como cadenas cuando los archivos usan formatos o zonas horarias distintos.",
+            "Cargar todos los archivos en memoria y ordenar, lo que falla con este tamaño.",
+            "Desempatar según el orden del heap, de modo que la salida cambia entre ejecuciones."
+          ],
+          "followUps": [
+            "El sistema operativo limita a 256 los archivos abiertos por proceso. ¿Cómo fusionas 300 archivos?",
+            "¿Cómo harías la misma fusión si los archivos están en máquinas distintas?"
+          ]
+        },
+        "fr": {
+          "title": "Construire une chronologie d’incident à partir de centaines de logs triés",
+          "prompt": "Une revue d’incident demande une chronologie unique construite à partir des fichiers de log de 300 hôtes. Chaque fichier est déjà trié par horodatage, mais ensemble ils dépassent largement la mémoire. Produisez un seul flux de sortie trié par horodatage. Quand deux lignes ont le même horodatage, ordonnez-les par nom d’hôte puis par position dans le fichier d’origine, pour que chaque relance produise exactement la même sortie. Décrivez l’algorithme, sa consommation mémoire et sa complexité.",
+          "hints": [
+            "À tout moment, la prochaine ligne de sortie est forcément la première ligne non lue de l’un des fichiers.",
+            "Il suffit de comparer une ligne candidate par fichier."
+          ],
+          "goodAnswerOutline": [
+            "Ouvrir un lecteur tamponné par fichier et insérer la première ligne de chacun dans un tas min de clé (timestamp, hôte, numéro de ligne).",
+            "Extraire sans cesse la plus petite entrée, l’écrire, puis insérer la ligne suivante du même fichier s’il en reste.",
+            "Chaque ligne est insérée et extraite une fois : temps O(N log k) pour N lignes au total et k = 300 fichiers. La mémoire est de O(k) entrées plus k tampons de lecture, indépendamment de N.",
+            "La clé composée rend les égalités déterministes. Les numéros de ligne ordonnent les lignes d’un même hôte et gardent aussi la fusion stable.",
+            "Cas pratiques : convertir les horodatages dans un même fuseau et une même résolution avant de comparer, gérer les fichiers vides, et décider du sort d’une ligne mal ordonnée dans son propre fichier. Mieux vaut la signaler que la réordonner en silence."
+          ],
+          "pitfalls": [
+            "Comparer les horodatages comme des chaînes alors que les fichiers utilisent des formats ou fuseaux différents.",
+            "Charger tous les fichiers en mémoire et trier, ce qui échoue à cette taille.",
+            "Départager les égalités selon l’ordre du tas, si bien que la sortie change d’une exécution à l’autre."
+          ],
+          "followUps": [
+            "Le système d’exploitation limite un processus à 256 fichiers ouverts. Comment fusionner 300 fichiers ?",
+            "Comment réaliser la même fusion quand les fichiers sont sur des machines différentes ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Incident-Zeitleiste aus Hunderten sortierter Host-Logs erstellen",
+          "prompt": "Für eine Incident-Analyse wird eine einzige Zeitleiste aus den Logdateien von 300 Hosts gebraucht. Jede Datei ist bereits nach Zeitstempel sortiert, zusammen sind sie aber weit größer als der Arbeitsspeicher. Erzeugen Sie einen einzigen nach Zeitstempel sortierten Ausgabestrom. Haben zwei Zeilen denselben Zeitstempel, ordnen Sie sie nach Hostname und dann nach ihrer Position in der Originaldatei, damit erneute Läufe identische Ausgaben liefern. Beschreiben Sie Algorithmus, Speicherbedarf und Komplexität.",
+          "hints": [
+            "Die nächste Ausgabezeile muss jederzeit die erste ungelesene Zeile einer der Dateien sein.",
+            "Sie müssen pro Datei immer nur eine Kandidatenzeile vergleichen."
+          ],
+          "goodAnswerOutline": [
+            "Pro Datei einen gepufferten Reader öffnen und die erste Zeile jeder Datei in einen Min-Heap mit dem Schlüssel (timestamp, host, Zeilennummer) legen.",
+            "Wiederholt den kleinsten Eintrag entnehmen, ausgeben und die nächste Zeile derselben Datei einfügen, falls vorhanden.",
+            "Jede Zeile wird einmal eingefügt und entnommen: Laufzeit O(N log k) für N Zeilen insgesamt und k = 300 Dateien. Der Speicher ist O(k) Heap-Einträge plus k Lesepuffer, unabhängig von N.",
+            "Der zusammengesetzte Schlüssel macht Gleichstände deterministisch. Zeilennummern ordnen Zeilen innerhalb eines Hosts und halten den Merge stabil.",
+            "Praktische Fälle: Zeitstempel vor dem Vergleich in eine Zeitzone und Auflösung umrechnen, leere Dateien behandeln und festlegen, was mit einer Zeile passiert, die in ihrer eigenen Datei falsch einsortiert ist. Besser melden als stillschweigend umordnen."
+          ],
+          "pitfalls": [
+            "Zeitstempel als Strings vergleichen, obwohl die Dateien unterschiedliche Formate oder Zeitzonen nutzen.",
+            "Alle Dateien in den Speicher laden und sortieren, was bei dieser Größe scheitert.",
+            "Gleichstände der Heap-Reihenfolge überlassen, sodass sich die Ausgabe von Lauf zu Lauf ändert."
+          ],
+          "followUps": [
+            "Das Betriebssystem erlaubt einem Prozess nur 256 offene Dateien. Wie mergen Sie 300 Dateien?",
+            "Wie würden Sie denselben Merge durchführen, wenn die Dateien auf verschiedenen Rechnern liegen?"
+          ]
+        },
+        "ar": {
+          "title": "بناء خط زمني واحد لحادثة من مئات سجلات الخوادم المرتبة",
+          "prompt": "تتطلب مراجعة حادثة خطًا زمنيًا واحدًا مبنيًا من ملفات سجلات 300 خادم. كل ملف مرتب مسبقًا حسب الطابع الزمني، لكنها مجتمعة أكبر بكثير من الذاكرة. أنتج تدفق إخراج واحدًا مرتبًا حسب الطابع الزمني. إذا تشارك سطران الطابع الزمني نفسه فرتبهما حسب اسم الخادم ثم حسب موضعهما في الملف الأصلي، حتى تعطي إعادة التشغيل الإخراج نفسه تمامًا. صِف الخوارزم واستهلاكه للذاكرة وتعقيده.",
+          "hints": [
+            "في أي لحظة، يجب أن يكون سطر الإخراج التالي هو أول سطر غير مقروء في أحد الملفات.",
+            "لا تحتاج إلا إلى مقارنة سطر مرشح واحد لكل ملف."
+          ],
+          "goodAnswerOutline": [
+            "فتح قارئ مخزَّن لكل ملف ودفع أول سطر من كل ملف إلى كومة صغرى مفتاحها (timestamp, host, رقم السطر).",
+            "سحب أصغر عنصر مرارًا وكتابته، ثم دفع السطر التالي من الملف نفسه إن وُجد.",
+            "يُدفع كل سطر ويُسحب مرة واحدة، فالزمن O(N log k) لإجمالي N سطر وk = 300 ملف. والذاكرة O(k) من عناصر الكومة إضافة إلى k مخزن قراءة، بغض النظر عن N.",
+            "المفتاح المركّب يجعل حسم التعادل ثابتًا. أرقام الأسطر ترتب أسطر الخادم الواحد وتحفظ استقرار الدمج أيضًا.",
+            "حالات عملية: تحويل الطوابع الزمنية إلى منطقة زمنية ودقة موحدتين قبل المقارنة، والتعامل مع الملفات الفارغة، وتحديد ما يُفعل بسطر خارج الترتيب داخل ملفه. الإبلاغ عنه أفضل من إعادة ترتيبه بصمت."
+          ],
+          "pitfalls": [
+            "مقارنة الطوابع الزمنية كسلاسل نصية بينما تستخدم الملفات صيغًا أو مناطق زمنية مختلفة.",
+            "تحميل كل الملفات في الذاكرة وفرزها، وهو ما يفشل بهذا الحجم.",
+            "حسم التعادل بترتيب الكومة، فيتغير الإخراج من تشغيل لآخر."
+          ],
+          "followUps": [
+            "يحدّ نظام التشغيل العملية بـ 256 ملفًا مفتوحًا. كيف تدمج 300 ملف؟",
+            "كيف تنفّذ الدمج نفسه عندما تكون الملفات على أجهزة مختلفة؟"
+          ]
+        },
+        "ru": {
+          "title": "Единая хронология инцидента из сотен отсортированных логов хостов",
+          "prompt": "Для разбора инцидента нужна единая хронология из лог-файлов 300 хостов. Каждый файл уже отсортирован по метке времени, но вместе они намного больше памяти. Сформируйте один выходной поток, отсортированный по метке времени. Если у двух строк одинаковая метка, упорядочьте их по имени хоста, затем по позиции в исходном файле, чтобы повторные запуски давали идентичный результат. Опишите алгоритм, расход памяти и сложность.",
+          "hints": [
+            "В любой момент следующая выходная строка — это первая непрочитанная строка одного из файлов.",
+            "Сравнивать нужно только по одной строке-кандидату на файл."
+          ],
+          "goodAnswerOutline": [
+            "Открыть по буферизованному читателю на файл и положить первую строку каждого файла в min-кучу с ключом (timestamp, host, номер строки).",
+            "Многократно извлекать наименьший элемент, записывать его и класть следующую строку того же файла, если она есть.",
+            "Каждая строка попадает в кучу и извлекается один раз: время O(N log k) для N строк всего и k = 300 файлов. Память — O(k) элементов кучи плюс k буферов чтения, независимо от N.",
+            "Составной ключ делает разрешение равенств детерминированным. Номера строк упорядочивают строки одного хоста и заодно делают слияние устойчивым.",
+            "Практические моменты: перед сравнением привести метки к одному часовому поясу и разрешению, обработать пустые файлы и решить, что делать со строкой, нарушающей порядок внутри своего файла. Лучше сообщить о ней, чем молча переставить."
+          ],
+          "pitfalls": [
+            "Сравнивать метки времени как строки, когда в файлах разные форматы или часовые пояса.",
+            "Загрузить все файлы в память и отсортировать, что не сработает при таком объёме.",
+            "Разрешать равенства порядком в куче, из-за чего вывод меняется от запуска к запуску."
+          ],
+          "followUps": [
+            "Операционная система ограничивает процесс 256 открытыми файлами. Как слить 300 файлов?",
+            "Как выполнить то же слияние, если файлы лежат на разных машинах?"
+          ]
+        },
+        "zh": {
+          "title": "从数百个已排序的主机日志构建一条事故时间线",
+          "prompt": "一次事故复盘需要由 300 台主机的日志文件构建一条统一的时间线。每个文件都已按时间戳排序，但合起来远超内存容量。请生成一个按时间戳排序的输出流。两行时间戳相同时，先按主机名排序，再按其在原文件中的位置排序，以保证重复运行得到完全相同的输出。请描述算法、内存占用和复杂度。",
+          "hints": [
+            "任何时刻，下一行输出一定是某个文件中第一行尚未读取的内容。",
+            "每个文件只需要比较一行候选。"
+          ],
+          "goodAnswerOutline": [
+            "为每个文件打开一个带缓冲的读取器，把每个文件的第一行放入以 (timestamp, host, 行号) 为键的最小堆。",
+            "反复弹出最小项并写出，如果同一文件还有下一行，就把它放入堆中。",
+            "每行只入堆、出堆各一次：总共 N 行、k = 300 个文件时，时间为 O(N log k)。内存为 O(k) 个堆项加上 k 个读缓冲区，与 N 无关。",
+            "复合键让平局的处理是确定的。行号既能排定同一主机内的行，也保证合并是稳定的。",
+            "实际问题：比较前把时间戳统一到同一时区和精度，处理空文件，并决定如何对待在自身文件中乱序的行。与其悄悄重排，不如把它报告出来。"
+          ],
+          "pitfalls": [
+            "文件使用不同格式或时区时，仍把时间戳当字符串比较。",
+            "把所有文件读入内存再排序，在这种规模下会失败。",
+            "用堆的内部顺序打破平局，导致每次运行的输出都不同。"
+          ],
+          "followUps": [
+            "操作系统限制每个进程最多打开 256 个文件。你如何合并 300 个文件？",
+            "如果这些文件分布在不同机器上，你会如何完成同样的合并？"
+          ]
+        },
+        "ja": {
+          "title": "ソート済みの数百のホストログから 1 本のインシデントタイムラインを作る",
+          "prompt": "インシデントの振り返りで、300 台のホストのログファイルから 1 本のタイムラインを作る必要があります。各ファイルはすでにタイムスタンプ順ですが、合計するとメモリよりはるかに大きくなります。タイムスタンプ順の出力ストリームを 1 本生成してください。同じタイムスタンプの行は、ホスト名、次に元のファイル内の位置の順に並べ、再実行しても同一の出力になるようにします。アルゴリズム、メモリ使用量、計算量を説明してください。",
+          "hints": [
+            "どの時点でも、次に出力する行はいずれかのファイルの未読の先頭行です。",
+            "ファイルごとに候補の行を 1 つ比べるだけで済みます。"
+          ],
+          "goodAnswerOutline": [
+            "ファイルごとにバッファ付きリーダーを開き、各ファイルの先頭行を (timestamp, host, 行番号) をキーとする最小ヒープに入れます。",
+            "最小の要素を取り出して書き出し、同じファイルに次の行があればそれをヒープに入れる、を繰り返します。",
+            "各行はヒープへの出し入れが 1 回ずつなので、総行数 N、ファイル数 k = 300 として時間は O(N log k) です。メモリは O(k) 個のヒープ要素と k 個の読み取りバッファで、N には依存しません。",
+            "複合キーにより、同順位の扱いが決定的になります。行番号は同じホスト内の行を順序付け、マージを安定にもします。",
+            "実務上の注意点として、比較前にタイムスタンプを同じタイムゾーンと精度にそろえること、空のファイルを扱うこと、ファイル内で順序が乱れた行への対応を決めることがあります。黙って並べ替えるより報告すべきです。"
+          ],
+          "pitfalls": [
+            "ファイルごとに形式やタイムゾーンが違うのに、タイムスタンプを文字列として比較する。",
+            "すべてのファイルをメモリに読み込んでソートし、この規模では失敗する。",
+            "同順位をヒープ内の順序で決め、実行のたびに出力が変わる。"
+          ],
+          "followUps": [
+            "OS が 1 プロセスあたりのオープンファイル数を 256 に制限しています。300 個のファイルをどうマージしますか？",
+            "ファイルが別々のマシンにある場合、同じマージをどう実行しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

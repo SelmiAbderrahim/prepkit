@@ -1,0 +1,4 @@
+CREATE INDEX "prepkit_orders_env_observed_idx" ON "prepkit_orders" USING btree ("polar_environment","observed_at","id");--> statement-breakpoint
+CREATE INDEX "prepkit_orders_subscription_observed_idx" ON "prepkit_orders" USING btree ("polar_subscription_id","observed_at");--> statement-breakpoint
+CREATE INDEX "prepkit_orders_refunds_idx" ON "prepkit_orders" USING btree ("polar_environment","polar_order_id","observed_at") WHERE "prepkit_orders"."status" in ('refunded', 'partially_refunded');--> statement-breakpoint
+CREATE INDEX "prepkit_webhook_events_env_received_idx" ON "prepkit_webhook_events" USING btree ("polar_environment","received_at");

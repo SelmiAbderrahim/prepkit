@@ -1,0 +1,790 @@
+{
+  "version": 1,
+  "batch": "lang-java-2",
+  "questions": [
+    {
+      "slug": "java-record-shallow-immutability",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "java",
+        "code": "record Team(String name, List<String> members) {}\n\nList<String> people = new ArrayList<>(List.of(\"Ana\", \"Bo\"));\nTeam team = new Team(\"core\", people);\npeople.add(\"Cy\");\nteam.members().add(\"Di\");\nSystem.out.println(team.members()); // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "Why a Java record can still change after construction",
+          "prompt": "A teammate says that declaring Team as a record makes it immutable. Predict what the snippet prints, explain why, and change the record so callers cannot alter a Team after it is created.",
+          "hints": [
+            "A record's fields are final. What does final say about the object a field points to?",
+            "A compact constructor can replace a component's value before it is assigned to the field."
+          ],
+          "goodAnswerOutline": [
+            "It prints [Ana, Bo, Cy, Di]. The members field is final, but it points to the caller's ArrayList, so changes made through either reference show up.",
+            "Records are shallowly immutable: the reference cannot be reassigned, but the object it refers to can still change.",
+            "Copy defensively in a compact constructor with members = List.copyOf(members). That stores an unmodifiable copy and also rejects null elements.",
+            "After the fix, team.members().add(...) throws UnsupportedOperationException, and later changes to the caller's list no longer leak into the record."
+          ],
+          "pitfalls": [
+            "Wrapping with Collections.unmodifiableList without copying. It is a read-only view, so the caller's later changes still show through.",
+            "Returning a fresh copy from the accessor on every call while storing the caller's list. It allocates on every read and still keeps the shared reference."
+          ],
+          "followUps": [
+            "List.copyOf throws on null elements. When would that matter, and how would you handle it?",
+            "How would you make a record that holds an array safe? What do the generated equals and hashCode do with an array component?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un record de Java puede cambiar después de construirse",
+          "prompt": "Un compañero dice que declarar Team como record lo hace inmutable. Predice qué imprime el fragmento, explica por qué y modifica el record para que nadie pueda alterar un Team una vez creado.",
+          "hints": [
+            "Los campos de un record son final. ¿Qué dice final sobre el objeto al que apunta el campo?",
+            "Un constructor compacto puede sustituir el valor de un componente antes de asignarlo al campo."
+          ],
+          "goodAnswerOutline": [
+            "Imprime [Ana, Bo, Cy, Di]. El campo members es final, pero apunta al ArrayList del llamador, así que los cambios hechos por cualquiera de las dos referencias se ven.",
+            "Los records son inmutables solo en superficie: la referencia no se puede reasignar, pero el objeto al que apunta sí puede cambiar.",
+            "Haz una copia defensiva en un constructor compacto con members = List.copyOf(members). Así se guarda una copia no modificable y, de paso, se rechazan los elementos null.",
+            "Con el cambio, team.members().add(...) lanza UnsupportedOperationException, y los cambios posteriores en la lista del llamador ya no llegan al record."
+          ],
+          "pitfalls": [
+            "Envolver con Collections.unmodifiableList sin copiar. Es una vista de solo lectura, así que los cambios posteriores del llamador se siguen viendo.",
+            "Devolver una copia nueva en el accessor en cada llamada mientras se guarda la lista del llamador. Asigna memoria en cada lectura y mantiene la referencia compartida."
+          ],
+          "followUps": [
+            "List.copyOf lanza una excepción con elementos null. ¿Cuándo importaría eso y cómo lo manejarías?",
+            "¿Cómo harías seguro un record que contiene un array? ¿Qué hacen el equals y el hashCode generados con un componente array?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un record Java peut encore changer après sa construction",
+          "prompt": "Un collègue affirme que déclarer Team comme record le rend immuable. Prédisez ce qu'affiche l'extrait, expliquez pourquoi, puis modifiez le record pour qu'on ne puisse plus altérer un Team après sa création.",
+          "hints": [
+            "Les champs d'un record sont final. Que dit final de l'objet vers lequel pointe le champ ?",
+            "Un constructeur compact peut remplacer la valeur d'un composant avant qu'elle soit affectée au champ."
+          ],
+          "goodAnswerOutline": [
+            "Le code affiche [Ana, Bo, Cy, Di]. Le champ members est final, mais il pointe vers l'ArrayList de l'appelant : toute modification passant par l'une ou l'autre référence est visible.",
+            "Les records ne sont immuables qu'en surface : la référence ne peut pas être réaffectée, mais l'objet référencé peut toujours changer.",
+            "Faites une copie défensive dans un constructeur compact avec members = List.copyOf(members). On stocke ainsi une copie non modifiable, et les éléments null sont refusés au passage.",
+            "Après correction, team.members().add(...) lève UnsupportedOperationException, et les modifications ultérieures de la liste de l'appelant n'atteignent plus le record."
+          ],
+          "pitfalls": [
+            "Envelopper avec Collections.unmodifiableList sans copier. C'est une vue en lecture seule, donc les modifications ultérieures de l'appelant restent visibles.",
+            "Renvoyer une nouvelle copie depuis l'accesseur à chaque appel tout en stockant la liste de l'appelant. Cela alloue à chaque lecture et garde la référence partagée."
+          ],
+          "followUps": [
+            "List.copyOf lève une exception sur les éléments null. Quand est-ce gênant, et comment le gérer ?",
+            "Comment sécuriser un record qui contient un tableau ? Que font les equals et hashCode générés avec un composant tableau ?"
+          ]
+        },
+        "de": {
+          "title": "Warum sich ein Java-Record nach der Erzeugung noch ändern kann",
+          "prompt": "Ein Kollege meint, Team sei unveränderlich, weil es als Record deklariert ist. Sagen Sie voraus, was das Snippet ausgibt, erklären Sie den Grund und ändern Sie den Record so, dass niemand ein Team nach der Erzeugung verändern kann.",
+          "hints": [
+            "Die Felder eines Records sind final. Was sagt final über das Objekt aus, auf das ein Feld zeigt?",
+            "Ein kompakter Konstruktor kann den Wert einer Komponente ersetzen, bevor er dem Feld zugewiesen wird."
+          ],
+          "goodAnswerOutline": [
+            "Ausgegeben wird [Ana, Bo, Cy, Di]. Das Feld members ist final, zeigt aber auf die ArrayList des Aufrufers, daher sind Änderungen über beide Referenzen sichtbar.",
+            "Records sind nur flach unveränderlich: Die Referenz lässt sich nicht neu zuweisen, das referenzierte Objekt kann sich aber weiter ändern.",
+            "Kopieren Sie defensiv im kompakten Konstruktor mit members = List.copyOf(members). So wird eine unveränderliche Kopie gespeichert, und null-Elemente werden gleich mit abgelehnt.",
+            "Danach wirft team.members().add(...) eine UnsupportedOperationException, und spätere Änderungen an der Liste des Aufrufers erreichen den Record nicht mehr."
+          ],
+          "pitfalls": [
+            "Mit Collections.unmodifiableList zu umhüllen, ohne zu kopieren. Das ist nur eine Lesesicht, spätere Änderungen des Aufrufers bleiben sichtbar.",
+            "Im Accessor bei jedem Aufruf eine neue Kopie zurückzugeben, aber die Liste des Aufrufers zu speichern. Das alloziert bei jedem Lesen und behält die geteilte Referenz."
+          ],
+          "followUps": [
+            "List.copyOf wirft bei null-Elementen. Wann spielt das eine Rolle, und wie gehen Sie damit um?",
+            "Wie machen Sie einen Record sicher, der ein Array enthält? Was tun die generierten equals und hashCode mit einer Array-Komponente?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يمكن أن يتغير record في Java بعد إنشائه",
+          "prompt": "يقول زميلك إن تعريف Team على أنه record يجعله غير قابل للتعديل. توقّع ما يطبعه المقتطف، واشرح السبب، ثم عدّل الـ record بحيث لا يستطيع أحد تغيير كائن Team بعد إنشائه.",
+          "hints": [
+            "حقول الـ record من نوع final. ماذا تعني final بالنسبة إلى الكائن الذي يشير إليه الحقل؟",
+            "يستطيع المُنشئ المختصر (compact constructor) استبدال قيمة المكوّن قبل إسنادها إلى الحقل."
+          ],
+          "goodAnswerOutline": [
+            "يطبع [Ana, Bo, Cy, Di]. الحقل members من نوع final، لكنه يشير إلى ArrayList الخاصة بالمستدعي، لذا تظهر التغييرات التي تتم عبر أي من المرجعين.",
+            "الـ records غير قابلة للتعديل على المستوى السطحي فقط: لا يمكن إعادة إسناد المرجع، لكن الكائن المشار إليه يظل قابلًا للتغيير.",
+            "انسخ القائمة نسخًا دفاعيًا داخل المُنشئ المختصر بكتابة members = List.copyOf(members). بهذا تُخزَّن نسخة غير قابلة للتعديل، وتُرفض العناصر null أيضًا.",
+            "بعد الإصلاح يرمي team.members().add(...) استثناء UnsupportedOperationException، ولا تصل التغييرات اللاحقة على قائمة المستدعي إلى الـ record."
+          ],
+          "pitfalls": [
+            "التغليف بـ Collections.unmodifiableList دون نسخ. إنه عرض للقراءة فقط، فتظل تغييرات المستدعي اللاحقة ظاهرة.",
+            "إرجاع نسخة جديدة من دالة الوصول في كل استدعاء مع تخزين قائمة المستدعي نفسها. هذا يخصص ذاكرة في كل قراءة ويُبقي المرجع المشترك."
+          ],
+          "followUps": [
+            "يرمي List.copyOf استثناءً عند وجود عناصر null. متى يهم ذلك، وكيف تتعامل معه؟",
+            "كيف تجعل record يحتوي على مصفوفة آمنًا؟ وماذا تفعل الدالتان equals وhashCode المولّدتان مع مكوّن من نوع مصفوفة؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему Java-record может измениться после создания",
+          "prompt": "Коллега считает, что объявление Team как record делает его неизменяемым. Предскажите, что выведет фрагмент, объясните почему и измените record так, чтобы после создания Team никто не мог его изменить.",
+          "hints": [
+            "Поля record объявлены как final. Что final говорит об объекте, на который указывает поле?",
+            "Компактный конструктор может заменить значение компонента до того, как оно попадёт в поле."
+          ],
+          "goodAnswerOutline": [
+            "Будет выведено [Ana, Bo, Cy, Di]. Поле members final, но указывает на ArrayList вызывающего кода, поэтому изменения через любую из ссылок видны.",
+            "Record неизменяем только поверхностно: ссылку нельзя переназначить, но объект, на который она указывает, менять можно.",
+            "Сделайте защитную копию в компактном конструкторе: members = List.copyOf(members). Так сохраняется немодифицируемая копия, а элементы null заодно отклоняются.",
+            "После исправления team.members().add(...) бросает UnsupportedOperationException, а последующие изменения списка вызывающего кода в record не попадают."
+          ],
+          "pitfalls": [
+            "Обернуть список в Collections.unmodifiableList без копирования. Это лишь представление только для чтения, и поздние изменения вызывающего кода остаются видны.",
+            "Возвращать из аксессора новую копию при каждом вызове, храня при этом список вызывающего кода. Это выделяет память на каждое чтение и сохраняет общую ссылку."
+          ],
+          "followUps": [
+            "List.copyOf бросает исключение на элементах null. Когда это важно и как вы это обработаете?",
+            "Как сделать безопасным record с массивом внутри? Что делают сгенерированные equals и hashCode с компонентом-массивом?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 Java record 在构造之后仍然可能被改变",
+          "prompt": "一位同事说，把 Team 声明为 record 就让它不可变了。请预测这段代码的输出，解释原因，并修改这个 record，让调用方在创建 Team 之后无法再改变它。",
+          "hints": [
+            "record 的字段都是 final。final 对字段所指向的对象有什么约束？",
+            "紧凑构造器可以在组件值赋给字段之前替换它。"
+          ],
+          "goodAnswerOutline": [
+            "输出是 [Ana, Bo, Cy, Di]。members 字段是 final，但它指向调用方的 ArrayList，所以通过任何一个引用做的修改都会体现出来。",
+            "record 只是浅层不可变：引用不能重新赋值，但被引用的对象仍然可以改变。",
+            "在紧凑构造器中做防御性复制：members = List.copyOf(members)。这样保存的是不可修改的副本，同时也会拒绝 null 元素。",
+            "修改后，team.members().add(...) 会抛出 UnsupportedOperationException，调用方之后对原列表的修改也不会再影响 record。"
+          ],
+          "pitfalls": [
+            "只用 Collections.unmodifiableList 包装而不复制。它只是只读视图，调用方之后的修改依然可见。",
+            "存储调用方的列表，却在访问器里每次返回一个新副本。每次读取都要分配内存，而且共享引用仍然存在。"
+          ],
+          "followUps": [
+            "List.copyOf 遇到 null 元素会抛异常。什么时候这会成为问题？你会怎么处理？",
+            "如果 record 里包含数组，你如何让它安全？自动生成的 equals 和 hashCode 会怎样处理数组组件？"
+          ]
+        },
+        "ja": {
+          "title": "Java の record が生成後も変わってしまう理由",
+          "prompt": "同僚が、Team を record として宣言したのだから不変だと言っています。スニペットの出力を予想して理由を説明し、生成後に Team を誰も変更できないよう record を書き換えてください。",
+          "hints": [
+            "record のフィールドは final です。final は、フィールドが指すオブジェクトについて何を保証しますか。",
+            "コンパクトコンストラクターでは、フィールドに代入される前にコンポーネントの値を差し替えられます。"
+          ],
+          "goodAnswerOutline": [
+            "出力は [Ana, Bo, Cy, Di] です。members フィールドは final ですが、呼び出し側の ArrayList を指しているため、どちらの参照から変更しても反映されます。",
+            "record が保証するのは浅い不変性だけです。参照の再代入はできませんが、参照先のオブジェクトは変更できます。",
+            "コンパクトコンストラクターで members = List.copyOf(members) として防御的コピーを取ります。変更不可のコピーが保存され、null 要素も拒否されます。",
+            "修正後は team.members().add(...) が UnsupportedOperationException を投げ、呼び出し側のリストを後から変えても record には影響しません。"
+          ],
+          "pitfalls": [
+            "コピーせずに Collections.unmodifiableList で包むこと。読み取り専用のビューにすぎず、呼び出し側の後からの変更は見えてしまいます。",
+            "呼び出し側のリストを保持したまま、アクセサーで毎回新しいコピーを返すこと。読み取りのたびにメモリを割り当て、共有参照も残ります。"
+          ],
+          "followUps": [
+            "List.copyOf は null 要素があると例外を投げます。それが問題になるのはどんなときで、どう対処しますか。",
+            "配列を持つ record を安全にするにはどうしますか。生成される equals と hashCode は配列コンポーネントをどう扱いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-sealed-types-pattern-switch",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "java",
+        "code": "sealed interface PaymentResult permits Approved, Declined, NeedsReview {}\nrecord Approved(String authCode) implements PaymentResult {}\nrecord Declined(String reason, boolean retryable) implements PaymentResult {}\nrecord NeedsReview(String caseId) implements PaymentResult {}\n\nString describe(PaymentResult r) {\n    return switch (r) {\n        case Approved a -> \"ok \" + a.authCode();\n        case Declined(String reason, boolean retryable) when retryable -> \"retry: \" + reason;\n        case Declined d -> \"declined: \" + d.reason();\n        case NeedsReview n -> \"review \" + n.caseId();\n    };\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Modeling payment outcomes with sealed types and pattern switches",
+          "prompt": "The snippet uses JDK 21 features to model the result of a payment. Explain what the compiler checks for you here, what happens when someone adds a fourth result type, and why the order of the two Declined cases matters.",
+          "hints": [
+            "The switch has no default branch. Why does it still compile?",
+            "What would the compiler say if the unguarded Declined case came first?"
+          ],
+          "goodAnswerOutline": [
+            "The sealed interface fixes the set of permitted subtypes, so the compiler can check that the switch covers all of them without a default branch.",
+            "Adding a fourth permitted record makes every such switch fail to compile until it handles the new case. A default branch would hide that signal.",
+            "Cases are tried in order. The unguarded case Declined d dominates the guarded record pattern, so putting it first is a compile-time error.",
+            "Record patterns deconstruct components in place, and a when guard refines a case without nested if statements. Pattern matching for switch and record patterns are final in JDK 21 (JEP 441 and JEP 440).",
+            "A null argument throws NullPointerException unless the switch has an explicit case null."
+          ],
+          "pitfalls": [
+            "Adding default -> to silence the compiler, which throws away the exhaustiveness check.",
+            "Saying sealed hierarchies require records. Permitted subclasses can also be final, sealed or non-sealed classes."
+          ],
+          "followUps": [
+            "When would you still choose the visitor pattern over a sealed hierarchy with switch?",
+            "One permitted subtype is declared non-sealed. What does that change for exhaustiveness?"
+          ]
+        },
+        "es": {
+          "title": "Modelar resultados de pago con tipos sealed y switch con patrones",
+          "prompt": "El fragmento usa funciones de JDK 21 para modelar el resultado de un pago. Explica qué comprueba el compilador por ti, qué pasa cuando alguien añade un cuarto tipo de resultado y por qué importa el orden de los dos casos Declined.",
+          "hints": [
+            "El switch no tiene rama default. ¿Por qué compila igualmente?",
+            "¿Qué diría el compilador si el caso Declined sin guarda fuera primero?"
+          ],
+          "goodAnswerOutline": [
+            "La interfaz sealed fija el conjunto de subtipos permitidos, así que el compilador puede comprobar que el switch los cubre todos sin rama default.",
+            "Si se añade un cuarto record permitido, cada switch de este tipo deja de compilar hasta que trate el caso nuevo. Una rama default ocultaría esa señal.",
+            "Los casos se prueban en orden. El caso sin guarda Declined d domina al patrón de record con guarda, así que ponerlo primero es un error de compilación.",
+            "Los patrones de record descomponen los componentes en el sitio, y una guarda when afina un caso sin if anidados. El pattern matching para switch y los patrones de record son definitivos en JDK 21 (JEP 441 y JEP 440).",
+            "Un argumento null lanza NullPointerException salvo que el switch tenga un case null explícito."
+          ],
+          "pitfalls": [
+            "Añadir default -> para callar al compilador, con lo que se pierde la comprobación de exhaustividad.",
+            "Decir que las jerarquías sealed exigen records. Las subclases permitidas también pueden ser clases final, sealed o non-sealed."
+          ],
+          "followUps": [
+            "¿Cuándo seguirías eligiendo el patrón visitor frente a una jerarquía sealed con switch?",
+            "Uno de los subtipos permitidos se declara non-sealed. ¿Qué cambia eso en la exhaustividad?"
+          ]
+        },
+        "fr": {
+          "title": "Modéliser des résultats de paiement avec des types sealed et le switch à motifs",
+          "prompt": "L'extrait utilise des fonctionnalités de JDK 21 pour modéliser le résultat d'un paiement. Expliquez ce que le compilateur vérifie pour vous, ce qui se passe quand quelqu'un ajoute un quatrième type de résultat, et pourquoi l'ordre des deux cas Declined compte.",
+          "hints": [
+            "Le switch n'a pas de branche default. Pourquoi compile-t-il quand même ?",
+            "Que dirait le compilateur si le cas Declined sans garde venait en premier ?"
+          ],
+          "goodAnswerOutline": [
+            "L'interface sealed fixe l'ensemble des sous-types autorisés : le compilateur peut donc vérifier que le switch les couvre tous sans branche default.",
+            "Ajouter un quatrième record autorisé fait échouer la compilation de chaque switch de ce genre jusqu'à ce qu'il traite le nouveau cas. Une branche default masquerait ce signal.",
+            "Les cas sont testés dans l'ordre. Le cas sans garde Declined d domine le motif de record gardé, donc le placer en premier est une erreur de compilation.",
+            "Les motifs de record décomposent les composants sur place, et une garde when affine un cas sans if imbriqués. Le pattern matching pour switch et les motifs de record sont définitifs dans JDK 21 (JEP 441 et JEP 440).",
+            "Un argument null lève NullPointerException, sauf si le switch contient un case null explicite."
+          ],
+          "pitfalls": [
+            "Ajouter default -> pour faire taire le compilateur, ce qui supprime la vérification d'exhaustivité.",
+            "Dire que les hiérarchies sealed imposent des records. Les sous-classes autorisées peuvent aussi être des classes final, sealed ou non-sealed."
+          ],
+          "followUps": [
+            "Dans quels cas choisiriez-vous encore le pattern visiteur plutôt qu'une hiérarchie sealed avec switch ?",
+            "Un des sous-types autorisés est déclaré non-sealed. Qu'est-ce que cela change pour l'exhaustivité ?"
+          ]
+        },
+        "de": {
+          "title": "Zahlungsergebnisse mit sealed Typen und Pattern-Switch modellieren",
+          "prompt": "Das Snippet nutzt Funktionen aus JDK 21, um das Ergebnis einer Zahlung zu modellieren. Erklären Sie, was der Compiler hier für Sie prüft, was passiert, wenn jemand einen vierten Ergebnistyp hinzufügt, und warum die Reihenfolge der beiden Declined-Fälle wichtig ist.",
+          "hints": [
+            "Der Switch hat keinen default-Zweig. Warum kompiliert er trotzdem?",
+            "Was würde der Compiler sagen, wenn der Declined-Fall ohne Guard zuerst käme?"
+          ],
+          "goodAnswerOutline": [
+            "Das sealed Interface legt die erlaubten Subtypen fest, daher kann der Compiler prüfen, dass der Switch alle abdeckt, auch ohne default-Zweig.",
+            "Kommt ein vierter erlaubter Record hinzu, kompiliert jeder solche Switch nicht mehr, bis er den neuen Fall behandelt. Ein default-Zweig würde dieses Signal verschlucken.",
+            "Die Fälle werden der Reihe nach geprüft. Der ungeschützte Fall Declined d dominiert das Record-Pattern mit Guard, deshalb ist es ein Compilerfehler, ihn zuerst zu schreiben.",
+            "Record-Patterns zerlegen die Komponenten direkt, und ein when-Guard verfeinert einen Fall ohne verschachtelte if-Anweisungen. Pattern Matching für switch und Record-Patterns sind in JDK 21 final (JEP 441 und JEP 440).",
+            "Ein null-Argument löst eine NullPointerException aus, sofern der Switch keinen expliziten case null hat."
+          ],
+          "pitfalls": [
+            "default -> einzufügen, um den Compiler ruhigzustellen. Damit geht die Vollständigkeitsprüfung verloren.",
+            "Zu behaupten, sealed Hierarchien setzten Records voraus. Erlaubte Unterklassen können auch final, sealed oder non-sealed Klassen sein."
+          ],
+          "followUps": [
+            "Wann würden Sie trotzdem das Visitor-Pattern einer sealed Hierarchie mit switch vorziehen?",
+            "Ein erlaubter Subtyp ist als non-sealed deklariert. Was ändert das an der Vollständigkeit?"
+          ]
+        },
+        "ar": {
+          "title": "نمذجة نتائج الدفع بالأنواع sealed وswitch القائم على الأنماط",
+          "prompt": "يستخدم المقتطف ميزات من JDK 21 لنمذجة نتيجة عملية دفع. اشرح ما يتحقق منه المترجم نيابةً عنك، وماذا يحدث عندما يضيف أحدهم نوع نتيجة رابعًا، ولماذا يهم ترتيب حالتَي Declined.",
+          "hints": [
+            "لا يحتوي الـ switch على فرع default. لماذا يُترجَم رغم ذلك؟",
+            "ماذا سيقول المترجم لو جاءت حالة Declined غير المشروطة أولًا؟"
+          ],
+          "goodAnswerOutline": [
+            "تحدد الواجهة sealed مجموعة الأنواع الفرعية المسموح بها، فيستطيع المترجم التحقق من أن الـ switch يغطيها كلها دون فرع default.",
+            "عند إضافة record رابع مسموح به، يتوقف كل switch من هذا النوع عن الترجمة حتى يعالج الحالة الجديدة. وجود فرع default كان سيُخفي هذه الإشارة.",
+            "تُختبر الحالات بالترتيب. الحالة غير المشروطة Declined d تهيمن على نمط الـ record المشروط، لذا فوضعها أولًا خطأ في وقت الترجمة.",
+            "تفكك أنماط الـ record المكوّنات مباشرة، ويضيّق شرط when الحالة دون جمل if متداخلة. مطابقة الأنماط في switch وأنماط الـ record نهائية في JDK 21 (JEP 441 وJEP 440).",
+            "يرمي الوسيط null استثناء NullPointerException ما لم يحتوِ الـ switch على case null صريح."
+          ],
+          "pitfalls": [
+            "إضافة default -> لإسكات المترجم، وبذلك يضيع التحقق من شمول الحالات.",
+            "القول إن التسلسلات الهرمية sealed تتطلب records. يمكن أن تكون الأصناف الفرعية المسموح بها أيضًا أصنافًا final أو sealed أو non-sealed."
+          ],
+          "followUps": [
+            "متى تظل تفضّل نمط الزائر (visitor) على تسلسل هرمي sealed مع switch؟",
+            "أحد الأنواع الفرعية المسموح بها مُعرَّف بأنه non-sealed. ماذا يغيّر ذلك في شمول الحالات؟"
+          ]
+        },
+        "ru": {
+          "title": "Моделирование результатов оплаты через sealed-типы и switch с шаблонами",
+          "prompt": "Фрагмент использует возможности JDK 21, чтобы описать результат оплаты. Объясните, что здесь проверяет за вас компилятор, что произойдёт, если кто-то добавит четвёртый тип результата, и почему важен порядок двух веток Declined.",
+          "hints": [
+            "В switch нет ветки default. Почему он всё равно компилируется?",
+            "Что скажет компилятор, если ветка Declined без условия окажется первой?"
+          ],
+          "goodAnswerOutline": [
+            "Sealed-интерфейс фиксирует набор разрешённых подтипов, поэтому компилятор может проверить, что switch покрывает их все без default.",
+            "После добавления четвёртого разрешённого record каждый такой switch перестанет компилироваться, пока не обработает новый случай. Ветка default скрыла бы этот сигнал.",
+            "Ветки проверяются по порядку. Ветка без условия Declined d доминирует над шаблоном record с условием, поэтому поставить её первой означает получить ошибку компиляции.",
+            "Шаблоны record разбирают компоненты на месте, а условие when уточняет ветку без вложенных if. Pattern matching для switch и шаблоны record стали финальными в JDK 21 (JEP 441 и JEP 440).",
+            "Аргумент null приводит к NullPointerException, если в switch нет явной ветки case null."
+          ],
+          "pitfalls": [
+            "Добавить default ->, чтобы компилятор замолчал, и тем самым потерять проверку полноты.",
+            "Утверждать, что sealed-иерархии требуют record. Разрешёнными подклассами могут быть и классы final, sealed или non-sealed."
+          ],
+          "followUps": [
+            "Когда вы всё же выберете паттерн «посетитель» вместо sealed-иерархии со switch?",
+            "Один из разрешённых подтипов объявлен non-sealed. Что это меняет для проверки полноты?"
+          ]
+        },
+        "zh": {
+          "title": "用 sealed 类型和模式匹配 switch 建模支付结果",
+          "prompt": "这段代码使用 JDK 21 的特性来建模一次支付的结果。请解释编译器在这里替你检查了什么、有人新增第四种结果类型时会发生什么，以及两个 Declined 分支的顺序为什么重要。",
+          "hints": [
+            "这个 switch 没有 default 分支，为什么还能编译通过？",
+            "如果没有守卫条件的 Declined 分支放在前面，编译器会怎么说？"
+          ],
+          "goodAnswerOutline": [
+            "sealed 接口固定了允许的子类型集合，所以编译器可以检查 switch 是否覆盖了全部子类型，不需要 default 分支。",
+            "新增第四个允许的 record 后，每个这样的 switch 都会编译失败，直到处理了新情况。加上 default 分支会把这个信号掩盖掉。",
+            "分支按顺序匹配。不带守卫的 Declined d 会支配带守卫的 record 模式，所以把它放在前面会产生编译错误。",
+            "record 模式可以直接解构组件，when 守卫无需嵌套 if 就能细化分支。switch 的模式匹配和 record 模式在 JDK 21 中正式定稿（JEP 441 和 JEP 440）。",
+            "如果传入 null，除非 switch 中有显式的 case null，否则会抛出 NullPointerException。"
+          ],
+          "pitfalls": [
+            "为了让编译器闭嘴而加上 default ->，结果丢掉了穷尽性检查。",
+            "认为 sealed 层次结构必须使用 record。允许的子类也可以是 final、sealed 或 non-sealed 的普通类。"
+          ],
+          "followUps": [
+            "什么情况下你仍然会选择访问者模式，而不是 sealed 层次结构加 switch？",
+            "如果某个允许的子类型被声明为 non-sealed，穷尽性检查会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "sealed 型とパターン switch で支払い結果をモデル化する",
+          "prompt": "このスニペットは JDK 21 の機能を使って支払いの結果を表しています。ここでコンパイラーが何をチェックしてくれるのか、誰かが 4 つ目の結果型を追加したら何が起きるのか、2 つの Declined の case の順序がなぜ重要なのかを説明してください。",
+          "hints": [
+            "この switch には default がありません。それでもコンパイルが通るのはなぜですか。",
+            "ガードなしの Declined の case を先に書いたら、コンパイラーは何と言うでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "sealed インターフェースが許可されるサブタイプの集合を固定するため、default がなくても switch がすべてを網羅しているかをコンパイラーが確認できます。",
+            "許可された record を 4 つ目として追加すると、新しいケースを扱うまで同様の switch はすべてコンパイルエラーになります。default を置くとこのシグナルが消えてしまいます。",
+            "case は上から順に試されます。ガードなしの case Declined d はガード付きの record パターンを支配するため、先に書くとコンパイルエラーになります。",
+            "record パターンはコンポーネントをその場で分解し、when ガードを使えば if を入れ子にせずに case を絞り込めます。switch のパターンマッチングと record パターンは JDK 21 で正式機能になりました（JEP 441 と JEP 440）。",
+            "引数が null の場合、switch に明示的な case null がなければ NullPointerException が発生します。"
+          ],
+          "pitfalls": [
+            "コンパイラーを黙らせるために default -> を足し、網羅性チェックを失うこと。",
+            "sealed 階層には record が必須だと言うこと。許可されるサブクラスは final、sealed、non-sealed のクラスでも構いません。"
+          ],
+          "followUps": [
+            "sealed 階層と switch ではなく、Visitor パターンをあえて選ぶのはどんなときですか。",
+            "許可されたサブタイプの 1 つが non-sealed と宣言されていたら、網羅性はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-optional-orelse-eager-fallback",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "java",
+        "code": "User findUser(String id) {\n    return cache.lookup(id)                        // Optional<User>\n        .orElse(repository.loadFromDatabase(id));  // fallback\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why this Optional fallback queries the database on every call",
+          "prompt": "Profiling shows a database query on every call to findUser, even when the cache already has the user. Explain why, fix it, and describe where you would and would not use Optional in an API.",
+          "hints": [
+            "In Java, when are method arguments evaluated: before the call or only if the method uses them?",
+            "Optional has a second fallback method that takes a Supplier."
+          ],
+          "goodAnswerOutline": [
+            "orElse takes a value, so repository.loadFromDatabase(id) runs before orElse is called, whether or not the Optional is empty.",
+            "Use orElseGet(() -> repository.loadFromDatabase(id)). The supplier runs only when the cache misses.",
+            "orElse is fine for constants or values that already exist. For anything with a cost or side effect, use orElseGet, or orElseThrow when absence is an error.",
+            "Optional is meant for return values that may be absent. Avoid it for fields, method parameters and collections (return an empty collection instead), and never return null from a method whose return type is Optional."
+          ],
+          "pitfalls": [
+            "Calling get() without a check. It swaps a NullPointerException for a NoSuchElementException and gains nothing.",
+            "Rewriting it as isPresent() followed by get(). It works but loses the point of the API."
+          ],
+          "followUps": [
+            "If loadFromDatabase can also return nothing, how would you chain the two lookups?",
+            "Would you use Optional in a JPA entity field or a JSON DTO? Why or why not?"
+          ]
+        },
+        "es": {
+          "title": "Por qué este fallback de Optional consulta la base de datos en cada llamada",
+          "prompt": "El profiling muestra una consulta a la base de datos en cada llamada a findUser, incluso cuando la caché ya tiene el usuario. Explica por qué, corrígelo y describe dónde usarías Optional en una API y dónde no.",
+          "hints": [
+            "En Java, ¿cuándo se evalúan los argumentos de un método: antes de la llamada o solo si el método los usa?",
+            "Optional tiene otro método de respaldo que recibe un Supplier."
+          ],
+          "goodAnswerOutline": [
+            "orElse recibe un valor, así que repository.loadFromDatabase(id) se ejecuta antes de llamar a orElse, esté o no vacío el Optional.",
+            "Usa orElseGet(() -> repository.loadFromDatabase(id)). El supplier solo se ejecuta cuando falla la caché.",
+            "orElse está bien para constantes o valores que ya existen. Para cualquier cosa con coste o efectos secundarios usa orElseGet, u orElseThrow cuando la ausencia sea un error.",
+            "Optional está pensado para valores de retorno que pueden faltar. Evítalo en campos, parámetros de métodos y colecciones (devuelve una colección vacía) y nunca devuelvas null desde un método cuyo tipo de retorno sea Optional."
+          ],
+          "pitfalls": [
+            "Llamar a get() sin comprobar, lo que convierte Optional en otra excepción oculta (NoSuchElementException).",
+            "Reescribirlo con isPresent() seguido de get(). Funciona, pero pierde el sentido de la API."
+          ],
+          "followUps": [
+            "Si loadFromDatabase también puede no devolver nada, ¿cómo encadenarías las dos búsquedas?",
+            "¿Usarías Optional en un campo de una entidad JPA o en un DTO JSON? ¿Por qué?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi ce repli Optional interroge la base de données à chaque appel",
+          "prompt": "Le profilage montre une requête en base à chaque appel de findUser, même quand le cache contient déjà l'utilisateur. Expliquez pourquoi, corrigez le code et dites où vous utiliseriez Optional dans une API, et où vous l'éviteriez.",
+          "hints": [
+            "En Java, quand les arguments d'une méthode sont-ils évalués : avant l'appel, ou seulement si la méthode s'en sert ?",
+            "Optional propose une deuxième méthode de repli qui prend un Supplier."
+          ],
+          "goodAnswerOutline": [
+            "orElse prend une valeur : repository.loadFromDatabase(id) s'exécute donc avant l'appel à orElse, que l'Optional soit vide ou non.",
+            "Utilisez orElseGet(() -> repository.loadFromDatabase(id)). Le supplier ne s'exécute qu'en cas d'échec du cache.",
+            "orElse convient aux constantes et aux valeurs déjà disponibles. Pour tout ce qui a un coût ou un effet de bord, utilisez orElseGet, ou orElseThrow quand l'absence est une erreur.",
+            "Optional est prévu pour les valeurs de retour qui peuvent manquer. Évitez-le pour les champs, les paramètres et les collections (renvoyez une collection vide), et ne renvoyez jamais null depuis une méthode dont le type de retour est Optional."
+          ],
+          "pitfalls": [
+            "Appeler get() sans vérification, ce qui transforme Optional en une autre exception cachée (NoSuchElementException).",
+            "Réécrire le code avec isPresent() puis get(). Cela marche, mais on perd l'intérêt de l'API."
+          ],
+          "followUps": [
+            "Si loadFromDatabase peut aussi ne rien renvoyer, comment enchaîneriez-vous les deux recherches ?",
+            "Utiliseriez-vous Optional dans un champ d'entité JPA ou dans un DTO JSON ? Pourquoi ?"
+          ]
+        },
+        "de": {
+          "title": "Warum dieser Optional-Fallback bei jedem Aufruf die Datenbank abfragt",
+          "prompt": "Das Profiling zeigt bei jedem Aufruf von findUser eine Datenbankabfrage, auch wenn der Cache den Benutzer bereits enthält. Erklären Sie den Grund, beheben Sie den Fehler und beschreiben Sie, wo Sie Optional in einer API einsetzen würden und wo nicht.",
+          "hints": [
+            "Wann werden in Java Methodenargumente ausgewertet: vor dem Aufruf oder nur, wenn die Methode sie verwendet?",
+            "Optional hat eine zweite Fallback-Methode, die einen Supplier entgegennimmt."
+          ],
+          "goodAnswerOutline": [
+            "orElse nimmt einen Wert entgegen. repository.loadFromDatabase(id) läuft also, bevor orElse aufgerufen wird, egal ob das Optional leer ist.",
+            "Verwenden Sie orElseGet(() -> repository.loadFromDatabase(id)). Der Supplier läuft nur bei einem Cache-Miss.",
+            "orElse passt für Konstanten oder bereits vorhandene Werte. Für alles mit Kosten oder Seiteneffekten nimmt man orElseGet, oder orElseThrow, wenn das Fehlen ein Fehler ist.",
+            "Optional ist für Rückgabewerte gedacht, die fehlen können. Vermeiden Sie es für Felder, Methodenparameter und Collections (geben Sie eine leere Collection zurück), und geben Sie aus einer Methode mit Rückgabetyp Optional niemals null zurück."
+          ],
+          "pitfalls": [
+            "get() ohne Prüfung aufzurufen. Dann wird Optional wieder zu einer versteckten Ausnahme (NoSuchElementException).",
+            "Den Code als isPresent() mit anschließendem get() umzuschreiben. Das funktioniert, verfehlt aber den Sinn der API."
+          ],
+          "followUps": [
+            "Wenn auch loadFromDatabase nichts liefern kann, wie verketten Sie die beiden Abfragen?",
+            "Würden Sie Optional in einem JPA-Entity-Feld oder einem JSON-DTO verwenden? Warum oder warum nicht?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يستعلم هذا البديل في Optional من قاعدة البيانات عند كل استدعاء",
+          "prompt": "يُظهر التحليل الأدائي استعلامًا من قاعدة البيانات عند كل استدعاء لـ findUser، حتى عندما يكون المستخدم موجودًا في الذاكرة المؤقتة. اشرح السبب، وأصلح الكود، وصِف أين تستخدم Optional في واجهة برمجية وأين تتجنبه.",
+          "hints": [
+            "في Java، متى تُقيَّم وسائط الدالة: قبل الاستدعاء أم فقط إذا استخدمتها الدالة؟",
+            "لدى Optional دالة بديلة ثانية تستقبل Supplier."
+          ],
+          "goodAnswerOutline": [
+            "تستقبل orElse قيمة، لذا يُنفَّذ repository.loadFromDatabase(id) قبل استدعاء orElse، سواء كان الـ Optional فارغًا أم لا.",
+            "استخدم orElseGet(() -> repository.loadFromDatabase(id)). لا يعمل الـ supplier إلا عند عدم وجود المستخدم في الذاكرة المؤقتة.",
+            "تناسب orElse الثوابت والقيم الموجودة مسبقًا. أما ما له تكلفة أو آثار جانبية فاستخدم معه orElseGet، أو orElseThrow عندما يكون الغياب خطأً.",
+            "صُمم Optional لقيم الإرجاع التي قد تغيب. تجنّبه في الحقول ووسائط الدوال والمجموعات (أعد مجموعة فارغة بدلًا منه)، ولا تُرجع null أبدًا من دالة نوع إرجاعها Optional."
+          ],
+          "pitfalls": [
+            "استدعاء get() دون تحقق، فيتحول Optional إلى استثناء مخفي آخر (NoSuchElementException).",
+            "إعادة الكتابة باستخدام isPresent() ثم get(). هذا يعمل لكنه يُفقد الواجهة البرمجية فائدتها."
+          ],
+          "followUps": [
+            "إذا كانت loadFromDatabase قد لا تُرجع شيئًا أيضًا، فكيف تربط عمليتَي البحث معًا؟",
+            "هل تستخدم Optional في حقل كيان JPA أو في كائن DTO لـ JSON؟ لماذا؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему этот запасной вариант Optional ходит в базу при каждом вызове",
+          "prompt": "Профилирование показывает запрос к базе данных при каждом вызове findUser, даже когда пользователь уже есть в кеше. Объясните почему, исправьте код и расскажите, где вы бы использовали Optional в API, а где нет.",
+          "hints": [
+            "Когда в Java вычисляются аргументы метода: до вызова или только если метод их использует?",
+            "У Optional есть второй метод для запасного значения, который принимает Supplier."
+          ],
+          "goodAnswerOutline": [
+            "orElse принимает значение, поэтому repository.loadFromDatabase(id) выполняется до вызова orElse, пуст Optional или нет.",
+            "Используйте orElseGet(() -> repository.loadFromDatabase(id)). Supplier выполнится только при промахе кеша.",
+            "orElse подходит для констант и уже готовых значений. Для всего, что стоит ресурсов или имеет побочные эффекты, нужен orElseGet, а если отсутствие значения означает ошибку, то orElseThrow.",
+            "Optional задуман для возвращаемых значений, которых может не быть. Не используйте его для полей, параметров методов и коллекций (возвращайте пустую коллекцию) и никогда не возвращайте null из метода с типом Optional."
+          ],
+          "pitfalls": [
+            "Вызывать get() без проверки: Optional снова превращается в скрытое исключение (NoSuchElementException).",
+            "Переписать через isPresent() и затем get(). Работает, но теряется весь смысл API."
+          ],
+          "followUps": [
+            "Если loadFromDatabase тоже может ничего не вернуть, как вы свяжете два поиска в цепочку?",
+            "Стали бы вы использовать Optional в поле JPA-сущности или в JSON DTO? Почему?"
+          ]
+        },
+        "zh": {
+          "title": "为什么这个 Optional 兜底逻辑每次调用都查数据库",
+          "prompt": "性能分析显示，每次调用 findUser 都会查询数据库，即使缓存里已经有这个用户。请解释原因、修复代码，并说明在 API 中哪些地方适合用 Optional，哪些地方不适合。",
+          "hints": [
+            "在 Java 中，方法参数是在调用之前求值，还是只在方法用到时才求值？",
+            "Optional 还有另一个接收 Supplier 的兜底方法。"
+          ],
+          "goodAnswerOutline": [
+            "orElse 接收的是一个值，所以无论 Optional 是否为空，repository.loadFromDatabase(id) 都会在调用 orElse 之前执行。",
+            "改用 orElseGet(() -> repository.loadFromDatabase(id))。只有缓存未命中时才会执行这个 supplier。",
+            "orElse 适合常量或已经存在的值。凡是有开销或副作用的兜底，都应该用 orElseGet；如果值缺失本身就是错误，则用 orElseThrow。",
+            "Optional 是为可能缺失的返回值设计的。不要把它用在字段、方法参数和集合上（集合应返回空集合），也绝不要在返回类型为 Optional 的方法里返回 null。"
+          ],
+          "pitfalls": [
+            "不检查就调用 get()，让 Optional 又变回一个隐藏的异常（NoSuchElementException）。",
+            "改写成先 isPresent() 再 get()。能用，但失去了这个 API 的意义。"
+          ],
+          "followUps": [
+            "如果 loadFromDatabase 也可能找不到结果，你会如何把两次查找串起来？",
+            "你会在 JPA 实体字段或 JSON DTO 中使用 Optional 吗？为什么？"
+          ]
+        },
+        "ja": {
+          "title": "この Optional のフォールバックが毎回データベースを叩く理由",
+          "prompt": "プロファイリングの結果、キャッシュにユーザーがいる場合でも findUser を呼ぶたびにデータベースへのクエリが発生していました。理由を説明して修正し、API のどこで Optional を使い、どこで使わないかを述べてください。",
+          "hints": [
+            "Java では、メソッドの引数はいつ評価されますか。呼び出しの前ですか、それともメソッドが使うときだけですか。",
+            "Optional には Supplier を受け取る別のフォールバック用メソッドがあります。"
+          ],
+          "goodAnswerOutline": [
+            "orElse は値を受け取るため、Optional が空かどうかにかかわらず、orElse の呼び出し前に repository.loadFromDatabase(id) が実行されます。",
+            "orElseGet(() -> repository.loadFromDatabase(id)) を使います。supplier はキャッシュミスのときだけ実行されます。",
+            "orElse は定数やすでにある値に向いています。コストや副作用のあるものには orElseGet を使い、値がないこと自体がエラーなら orElseThrow を使います。",
+            "Optional は、値がないかもしれない戻り値のためのものです。フィールド、メソッドの引数、コレクション（空のコレクションを返す）には使わず、戻り値の型が Optional のメソッドから null を返してはいけません。"
+          ],
+          "pitfalls": [
+            "確認せずに get() を呼ぶこと。Optional がまた別の隠れた例外（NoSuchElementException）になってしまいます。",
+            "isPresent() の後に get() を呼ぶ形に書き換えること。動きはしますが、API を使う意味がなくなります。"
+          ],
+          "followUps": [
+            "loadFromDatabase も結果を返さないことがあるなら、2 つの検索をどうつなげますか。",
+            "JPA エンティティのフィールドや JSON の DTO に Optional を使いますか。その理由は何ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-completablefuture-exception-flow",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "java",
+        "code": "CompletableFuture<Invoice> invoice = CompletableFuture\n    .supplyAsync(() -> orders.load(orderId))      // blocking JDBC call, may throw\n    .thenApply(order -> pricing.price(order))     // may throw\n    .exceptionally(ex -> {\n        log.warn(\"pricing failed: {}\", ex.getClass().getSimpleName());\n        return Invoice.empty();\n    });"
+      },
+      "copies": {
+        "en": {
+          "title": "How exceptions travel through a CompletableFuture pipeline",
+          "prompt": "The log line in this pricing pipeline always reports the same exception class, no matter which step failed. Explain why. Then walk through how exceptions move through a CompletableFuture chain and what else you would change in this code.",
+          "hints": [
+            "When a stage fails, what does a dependent stage receive: the original exception or something wrapping it?",
+            "Which executor does supplyAsync use when you do not pass one, and what is it sized for?"
+          ],
+          "goodAnswerOutline": [
+            "A failure in an earlier stage reaches dependent stages wrapped in CompletionException, so ex here is almost always a CompletionException. Log or inspect ex.getCause() instead.",
+            "An exception skips the remaining thenApply stages until a handler runs. exceptionally recovers with a value, handle sees both the result and the exception, and whenComplete observes without changing the outcome.",
+            "Recovering from every exception with Invoice.empty() hides bugs such as a NullPointerException. Recover only from the failures you expect and let the rest propagate.",
+            "Without an executor, supplyAsync runs on ForkJoinPool.commonPool(), which is sized for CPU work. Blocking JDBC calls there can starve other users of the pool, so pass a dedicated executor. On JDK 21 a virtual-thread executor is one option.",
+            "join() throws the unchecked CompletionException, while get() throws the checked ExecutionException. Pick one deliberately at the boundary."
+          ],
+          "pitfalls": [
+            "Assuming ex is the exception thrown inside the lambda and branching on its type directly.",
+            "Adding a timeout with orTimeout but forgetting that it does not interrupt the blocking JDBC call underneath."
+          ],
+          "followUps": [
+            "Pricing must call two independent services in parallel and combine the results. How would you write that, and what happens if one of them fails?",
+            "With virtual threads available, would you still write this as a CompletableFuture chain? Why or why not?"
+          ]
+        },
+        "es": {
+          "title": "Cómo viajan las excepciones por una cadena de CompletableFuture",
+          "prompt": "La línea de log de esta cadena de precios siempre muestra la misma clase de excepción, falle el paso que falle. Explica por qué. Después recorre cómo se propagan las excepciones en una cadena de CompletableFuture y qué más cambiarías en este código.",
+          "hints": [
+            "Cuando una etapa falla, ¿qué recibe la etapa dependiente: la excepción original o algo que la envuelve?",
+            "¿Qué executor usa supplyAsync si no le pasas ninguno y para qué tipo de trabajo está dimensionado?"
+          ],
+          "goodAnswerOutline": [
+            "Un fallo en una etapa anterior llega a las dependientes envuelto en CompletionException, así que aquí ex es casi siempre una CompletionException. Registra o inspecciona ex.getCause().",
+            "Una excepción se salta las etapas thenApply restantes hasta que se ejecuta un manejador. exceptionally recupera con un valor, handle ve tanto el resultado como la excepción y whenComplete observa sin cambiar el resultado.",
+            "Recuperarse de cualquier excepción con Invoice.empty() oculta errores de programación como un NullPointerException. Recupérate solo de los fallos esperados y deja que el resto se propague.",
+            "Sin executor, supplyAsync se ejecuta en ForkJoinPool.commonPool(), dimensionado para trabajo de CPU. Las llamadas JDBC bloqueantes ahí pueden dejar sin hilos a otros usuarios del pool, así que pasa un executor propio. En JDK 21, un executor de hilos virtuales es una opción.",
+            "join() lanza la CompletionException no comprobada y get() lanza la ExecutionException comprobada. Elige una de forma consciente en el límite del código."
+          ],
+          "pitfalls": [
+            "Suponer que ex es la excepción lanzada dentro de la lambda y ramificar directamente por su tipo.",
+            "Añadir un timeout con orTimeout sin tener en cuenta que no interrumpe la llamada JDBC bloqueante que hay debajo."
+          ],
+          "followUps": [
+            "El cálculo de precios debe llamar a dos servicios independientes en paralelo y combinar los resultados. ¿Cómo lo escribirías y qué pasa si uno falla?",
+            "Con hilos virtuales disponibles, ¿seguirías escribiendo esto como una cadena de CompletableFuture? ¿Por qué?"
+          ]
+        },
+        "fr": {
+          "title": "Comment les exceptions circulent dans une chaîne CompletableFuture",
+          "prompt": "La ligne de log de cette chaîne de tarification affiche toujours la même classe d'exception, quelle que soit l'étape en échec. Expliquez pourquoi. Décrivez ensuite comment les exceptions se propagent dans une chaîne CompletableFuture et ce que vous changeriez d'autre dans ce code.",
+          "hints": [
+            "Quand une étape échoue, que reçoit l'étape dépendante : l'exception d'origine ou une enveloppe ?",
+            "Quel executor supplyAsync utilise-t-il si vous n'en passez pas, et pour quel type de travail est-il dimensionné ?"
+          ],
+          "goodAnswerOutline": [
+            "Un échec dans une étape antérieure arrive aux étapes dépendantes enveloppé dans une CompletionException : ici, ex est presque toujours une CompletionException. Journalisez ou examinez plutôt ex.getCause().",
+            "Une exception saute les étapes thenApply restantes jusqu'à ce qu'un gestionnaire s'exécute. exceptionally récupère avec une valeur, handle voit le résultat et l'exception, whenComplete observe sans modifier l'issue.",
+            "Récupérer toute exception avec Invoice.empty() masque des bugs comme une NullPointerException. Ne récupérez que les échecs attendus et laissez les autres se propager.",
+            "Sans executor, supplyAsync tourne sur ForkJoinPool.commonPool(), dimensionné pour du travail CPU. Des appels JDBC bloquants peuvent y affamer les autres utilisateurs du pool : passez un executor dédié. Sur JDK 21, un executor de threads virtuels est une option.",
+            "join() lève la CompletionException non vérifiée, get() lève l'ExecutionException vérifiée. Choisissez en connaissance de cause à la frontière du code."
+          ],
+          "pitfalls": [
+            "Supposer que ex est l'exception levée dans la lambda et brancher directement sur son type.",
+            "Ajouter un délai avec orTimeout en oubliant qu'il n'interrompt pas l'appel JDBC bloquant en dessous."
+          ],
+          "followUps": [
+            "La tarification doit appeler deux services indépendants en parallèle et combiner les résultats. Comment l'écririez-vous, et que se passe-t-il si l'un échoue ?",
+            "Avec les threads virtuels, écririez-vous encore ce code sous forme de chaîne CompletableFuture ? Pourquoi ?"
+          ]
+        },
+        "de": {
+          "title": "Wie Exceptions durch eine CompletableFuture-Kette wandern",
+          "prompt": "Die Logzeile in dieser Preisberechnungs-Kette meldet immer dieselbe Exception-Klasse, egal welcher Schritt fehlschlägt. Erklären Sie den Grund. Beschreiben Sie dann, wie sich Exceptions durch eine CompletableFuture-Kette bewegen und was Sie an diesem Code sonst noch ändern würden.",
+          "hints": [
+            "Was erhält eine abhängige Stufe, wenn eine Stufe fehlschlägt: die ursprüngliche Exception oder eine Hülle darum?",
+            "Welchen Executor nutzt supplyAsync, wenn Sie keinen übergeben, und für welche Art Arbeit ist er dimensioniert?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Fehler in einer früheren Stufe erreicht abhängige Stufen in eine CompletionException verpackt. ex ist hier also fast immer eine CompletionException. Loggen oder prüfen Sie stattdessen ex.getCause().",
+            "Eine Exception überspringt die restlichen thenApply-Stufen, bis ein Handler läuft. exceptionally erholt sich mit einem Wert, handle sieht Ergebnis und Exception, whenComplete beobachtet nur, ohne das Ergebnis zu ändern.",
+            "Sich von jeder Exception mit Invoice.empty() zu erholen, verdeckt Programmierfehler wie eine NullPointerException. Fangen Sie nur erwartete Fehler ab und lassen Sie den Rest durch.",
+            "Ohne Executor läuft supplyAsync auf ForkJoinPool.commonPool(), der für CPU-Arbeit dimensioniert ist. Blockierende JDBC-Aufrufe können dort andere Nutzer des Pools aushungern, daher gehört ein eigener Executor dazu. Auf JDK 21 ist ein Executor mit virtuellen Threads eine Option.",
+            "join() wirft die ungeprüfte CompletionException, get() die geprüfte ExecutionException. Wählen Sie an der Grenze bewusst eine davon."
+          ],
+          "pitfalls": [
+            "Anzunehmen, ex sei die im Lambda geworfene Exception, und direkt nach ihrem Typ zu verzweigen.",
+            "Mit orTimeout ein Timeout einzubauen und zu übersehen, dass es den darunterliegenden blockierenden JDBC-Aufruf nicht unterbricht."
+          ],
+          "followUps": [
+            "Die Preisberechnung muss zwei unabhängige Dienste parallel aufrufen und die Ergebnisse kombinieren. Wie schreiben Sie das, und was passiert, wenn einer fehlschlägt?",
+            "Würden Sie das mit verfügbaren virtuellen Threads noch als CompletableFuture-Kette schreiben? Warum oder warum nicht?"
+          ]
+        },
+        "ar": {
+          "title": "كيف تنتقل الاستثناءات عبر سلسلة CompletableFuture",
+          "prompt": "يعرض سطر السجل في سلسلة التسعير هذه صنف الاستثناء نفسه دائمًا، أيًّا كانت الخطوة التي فشلت. اشرح السبب. ثم وضّح كيف تنتقل الاستثناءات عبر سلسلة CompletableFuture، وما الذي تغيّره أيضًا في هذا الكود.",
+          "hints": [
+            "عندما تفشل مرحلة، ماذا تتلقى المرحلة التابعة: الاستثناء الأصلي أم غلافًا حوله؟",
+            "ما المنفّذ (executor) الذي يستخدمه supplyAsync إن لم تمرر له منفّذًا، ولأي نوع من العمل صُمم حجمه؟"
+          ],
+          "goodAnswerOutline": [
+            "يصل الفشل في مرحلة سابقة إلى المراحل التابعة مغلّفًا في CompletionException، لذا يكون ex هنا في الغالب CompletionException. سجّل ex.getCause() أو افحصه بدلًا من ذلك.",
+            "يتخطى الاستثناء مراحل thenApply المتبقية حتى يعمل معالج. تستعيد exceptionally قيمة بديلة، وترى handle النتيجة والاستثناء معًا، بينما تراقب whenComplete دون تغيير النتيجة.",
+            "استعادة كل استثناء بـ Invoice.empty() تُخفي أخطاء برمجية مثل NullPointerException. عالج فقط حالات الفشل المتوقعة ودع الباقي ينتشر.",
+            "من دون منفّذ يعمل supplyAsync على ForkJoinPool.commonPool()، وحجمه مصمم لعمل المعالج. قد تستنزف استدعاءات JDBC الحاجبة فيه خيوطه على حساب مستخدميه الآخرين، لذا مرّر منفّذًا مخصصًا. على JDK 21 يُعد منفّذ الخيوط الافتراضية خيارًا ممكنًا.",
+            "يرمي join() الاستثناء غير المفحوص CompletionException، بينما يرمي get() الاستثناء المفحوص ExecutionException. اختر أحدهما عن قصد عند حدود الكود."
+          ],
+          "pitfalls": [
+            "افتراض أن ex هو الاستثناء الذي رُمي داخل الـ lambda والتفرع حسب نوعه مباشرة.",
+            "إضافة مهلة عبر orTimeout مع نسيان أنها لا تقطع استدعاء JDBC الحاجب الذي يجري تحتها."
+          ],
+          "followUps": [
+            "يجب أن يستدعي التسعير خدمتين مستقلتين بالتوازي ويجمع نتيجتيهما. كيف تكتب ذلك، وماذا يحدث إذا فشلت إحداهما؟",
+            "مع توفر الخيوط الافتراضية، هل ستظل تكتب هذا كسلسلة CompletableFuture؟ لماذا؟"
+          ]
+        },
+        "ru": {
+          "title": "Как исключения проходят через цепочку CompletableFuture",
+          "prompt": "Строка лога в этой цепочке расчёта цены всегда показывает один и тот же класс исключения, на каком бы шаге ни случился сбой. Объясните почему. Затем расскажите, как исключения распространяются по цепочке CompletableFuture и что ещё вы бы изменили в этом коде.",
+          "hints": [
+            "Что получает зависимый этап, когда предыдущий падает: исходное исключение или обёртку над ним?",
+            "Какой executor использует supplyAsync, если его не передать, и на какую нагрузку он рассчитан?"
+          ],
+          "goodAnswerOutline": [
+            "Сбой на более раннем этапе приходит в зависимые этапы обёрнутым в CompletionException, поэтому ex здесь почти всегда CompletionException. Логируйте или проверяйте ex.getCause().",
+            "Исключение пропускает оставшиеся этапы thenApply, пока не дойдёт до обработчика. exceptionally восстанавливается значением, handle видит и результат, и исключение, а whenComplete только наблюдает и не меняет итог.",
+            "Восстановление после любого исключения через Invoice.empty() прячет ошибки программиста вроде NullPointerException. Обрабатывайте только ожидаемые сбои, остальное пусть распространяется.",
+            "Без executor supplyAsync работает в ForkJoinPool.commonPool(), который рассчитан на работу с CPU. Блокирующие JDBC-вызовы там могут оставить без потоков других пользователей пула, поэтому передайте отдельный executor. В JDK 21 одним из вариантов будет executor на виртуальных потоках.",
+            "join() бросает непроверяемое CompletionException, а get() бросает проверяемое ExecutionException. Выбирайте осознанно на границе кода."
+          ],
+          "pitfalls": [
+            "Считать, что ex это исключение, брошенное внутри лямбды, и сразу ветвиться по его типу.",
+            "Добавить таймаут через orTimeout и забыть, что он не прерывает блокирующий JDBC-вызов под ним."
+          ],
+          "followUps": [
+            "Расчёту цены нужно параллельно вызвать два независимых сервиса и объединить результаты. Как вы это напишете и что будет, если один из них упадёт?",
+            "Если доступны виртуальные потоки, стали бы вы всё равно писать это цепочкой CompletableFuture? Почему?"
+          ]
+        },
+        "zh": {
+          "title": "异常如何在 CompletableFuture 调用链中传递",
+          "prompt": "这条计价调用链里的日志无论哪一步失败，打印的异常类名都一样。请解释原因，然后说明异常在 CompletableFuture 调用链中如何传递，以及你还会修改这段代码的哪些地方。",
+          "hints": [
+            "某个阶段失败时，依赖它的阶段收到的是原始异常，还是包装过的异常？",
+            "不传 executor 时，supplyAsync 用的是哪个线程池？它是为哪类工作设计的？"
+          ],
+          "goodAnswerOutline": [
+            "前面阶段的失败会被包装成 CompletionException 传给后续阶段，所以这里的 ex 几乎总是 CompletionException。应该记录或检查 ex.getCause()。",
+            "异常会跳过剩余的 thenApply 阶段，直到遇到处理器。exceptionally 用一个值恢复，handle 同时能看到结果和异常，whenComplete 只观察、不改变结果。",
+            "对所有异常都用 Invoice.empty() 恢复，会掩盖 NullPointerException 这类程序错误。只恢复预期内的失败，其余的让它继续传播。",
+            "不传 executor 时，supplyAsync 运行在 ForkJoinPool.commonPool() 上，它是按 CPU 密集型工作设计的。在里面做阻塞的 JDBC 调用会让池中其他任务拿不到线程，所以应传入专用的 executor。在 JDK 21 上，虚拟线程 executor 是一个选择。",
+            "join() 抛出非受检的 CompletionException，get() 抛出受检的 ExecutionException。在代码边界处要有意识地选择其中一个。"
+          ],
+          "pitfalls": [
+            "以为 ex 就是 lambda 里抛出的异常，直接按它的类型做分支判断。",
+            "用 orTimeout 加了超时，却忘了它不会中断底层正在阻塞的 JDBC 调用。"
+          ],
+          "followUps": [
+            "计价需要并行调用两个相互独立的服务并合并结果。你会怎么写？其中一个失败会怎样？",
+            "在可以使用虚拟线程的情况下，你还会用 CompletableFuture 调用链来写吗？为什么？"
+          ]
+        },
+        "ja": {
+          "title": "CompletableFuture のチェーンを例外がどう伝わるか",
+          "prompt": "この価格計算チェーンのログは、どのステップで失敗しても同じ例外クラスを出力します。理由を説明してください。そのうえで、CompletableFuture のチェーンで例外がどう伝わるか、このコードで他に何を変えるかを説明してください。",
+          "hints": [
+            "あるステージが失敗したとき、後続のステージが受け取るのは元の例外ですか、それとも何かで包まれた例外ですか。",
+            "executor を渡さない場合、supplyAsync はどのスレッドプールを使い、それはどんな処理向けのサイズになっていますか。"
+          ],
+          "goodAnswerOutline": [
+            "前のステージで起きた失敗は CompletionException に包まれて後続に届くため、ここでの ex はほぼ常に CompletionException です。ex.getCause() をログに出すか調べるべきです。",
+            "例外はハンドラーが実行されるまで残りの thenApply を飛ばします。exceptionally は値で回復し、handle は結果と例外の両方を受け取り、whenComplete は結果を変えずに観察するだけです。",
+            "あらゆる例外を Invoice.empty() で回復すると、NullPointerException のようなバグが隠れます。想定内の失敗だけを回復し、それ以外は伝播させます。",
+            "executor を渡さないと supplyAsync は ForkJoinPool.commonPool() で動きます。これは CPU 処理向けのサイズなので、ブロッキングする JDBC 呼び出しを載せるとプールの他の利用者がスレッドを使えなくなります。専用の executor を渡しましょう。JDK 21 なら仮想スレッドの executor も選択肢です。",
+            "join() は非チェック例外の CompletionException を、get() はチェック例外の ExecutionException を投げます。コードの境界ではどちらを使うか意識して選びます。"
+          ],
+          "pitfalls": [
+            "ex をラムダ内で投げられた例外そのものだと思い込み、その型で直接分岐すること。",
+            "orTimeout でタイムアウトを付けたものの、その下でブロックしている JDBC 呼び出しは中断されないことを見落とすこと。"
+          ],
+          "followUps": [
+            "価格計算で 2 つの独立したサービスを並行して呼び、結果を組み合わせる必要があります。どう書きますか。片方が失敗したらどうなりますか。",
+            "仮想スレッドが使えるなら、これを CompletableFuture のチェーンで書き続けますか。その理由は何ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,4281 @@
+{
+  "errors": {
+    "submissionValidation": "送信内容を確認して、もう一度お試しください。",
+    "submissionNotFound": "この送信内容は利用できません。",
+    "submissionForbidden": "送信内容を審査する権限がありません。",
+    "submissionConflict": "送信内容が変更されました。更新して再試行してください。",
+    "submissionDuplicate": "このリソースは掲載済みか、審査待ちです。",
+    "submissionRateLimit": "送信回数が多すぎます。しばらく待ってから再試行してください。",
+    "submissionBadgeRequired": "この判断は古くなっています。キューを再読み込みして、もう一度お試しください。",
+    "submissionBadgeMissing": "送信したページに do-follow の PrepKit バッジが見つかりませんでした。",
+    "newsletterValidation": "有効なメールアドレスを入力し、ニュースレターを希望することをチェックボックスで確認してください。",
+    "newsletterRateLimit": "ニュースレターのリクエストが多すぎます。しばらく待ってから再試行してください。",
+    "newsletterLinkInvalid": "このニュースレターのリンクは無効か期限切れです。もう一度登録して新しいリンクを受け取ってください。",
+    "newsletterInactive": "この購読は有効ではありません。設定を変更するにはもう一度登録してください。",
+    "badgeCheckRateLimit": "バッジの確認回数が多すぎます。しばらく待ってから再試行してください。",
+    "badgeCheckUnavailable": "バッジの確認は承認済みの無料掲載でのみ利用できます。",
+    "growthValidation": "強調表示された値を確認して、もう一度お試しください。",
+    "submissionBotDefense": "ボット確認を完了して、もう一度お試しください。",
+    "submissionStateDraft": "下書き",
+    "submissionStatePending": "審査待ち",
+    "submissionStateApproved": "承認済み",
+    "submissionStateRejected": "未承認",
+    "submissionStateNeedsChanges": "変更が必要",
+    "guestMergeComplete": "保存したお気に入りと進捗状況をアカウントに統合しました。",
+    "roadmapNotFound": "このロードマップまたは保存項目は利用できません。",
+    "roadmapValidation": "ロードマップ、お気に入り、進捗状況の詳細を確認して、もう一度お試しください。",
+    "roadmapConflict": "保存済みの内容が変更されました。更新してもう一度お試しください。",
+    "unauthorized": "この操作を行うにはサインインが必要です。",
+    "forbidden": "この操作を行う権限がありません。",
+    "notFound": "リソースが見つかりませんでした。",
+    "badRequest": "リクエストが無効です。",
+    "conflict": "このリソースはすでに存在します。",
+    "internal": "エラーが発生しました。もう一度お試しください。",
+    "generic": "エラーが発生しました",
+    "tryAgain": "再試行",
+    "tooManyRequests": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+    "listingValidation": "リソースの詳細を確認して、もう一度お試しください。",
+    "listingNotFound": "このリソースは利用できません。",
+    "listingForbidden": "リソースを編集する権限がありません。",
+    "listingConflict": "リソースまたは結果が変更されました。更新して新しいリクエストを送信してください。",
+    "editorialValidation": "企業または質問の詳細を確認して、もう一度お試しください。",
+    "editorialNotFound": "この企業または質問は利用できません。",
+    "editorialForbidden": "企業または質問を編集する権限がありません。",
+    "editorialConflict": "記録が変更されました。更新して新しいリクエストを送信してください。",
+    "interviewValidation": "練習設定、モデル、メッセージを確認してください。",
+    "interviewConflict": "リクエストが変更されたか期限切れです。保存したセッションを再読み込みしてください。",
+    "interviewNotFound": "この練習セッションは利用できません。",
+    "interviewProviderUnavailable": "リクエストを完了できませんでした。下書きを保持して再試行してください。",
+    "memberActionValidation": "内容を確認して、もう一度お試しください。",
+    "memberActionNotFound": "この項目は公開されていません。",
+    "memberActionConflict": "このリクエストは別の内容で使用済みです。新しく送信してください。",
+    "memberActionRateLimit": "短時間にリクエストが多すぎます。数分待ってから再試行してください。",
+    "accountValidation": "表示された項目を確認して、もう一度お試しください。",
+    "accountDeleteConfirmMismatch": "入力したメールアドレスがアカウントのものと一致しません。",
+    "accountDeleteBlocked": "このアカウントを自動で削除できませんでした。サポートにご連絡ください。対応いたします。",
+    "supportFailed": "リクエストを保存できませんでした。もう一度お試しください。",
+    "supportNotFound": "このリクエストは利用できません。",
+    "supportConflict": "このリクエストは変更されています。再読み込みしてからお試しください。",
+    "supportClosed": "このリクエストは終了しています。引き続きサポートが必要な場合は、新しいリクエストを作成してください。",
+    "supportCreateLimit": "1時間に作成できるリクエストは5件までです。しばらくしてからお試しください。",
+    "supportReplyLimit": "複数のメッセージを送信しています。しばらくしてからお試しください。",
+    "supportValidation": "カテゴリーを選択し、5～120文字の件名と20～5000文字のメッセージを入力してください。",
+    "jobValidation": "求人票と入力内容を確認して、もう一度お試しください。",
+    "jobConflict": "この求人は別のタブで変更されたか、まだこの手順の準備ができていません。再読み込みしてもう一度お試しください。",
+    "drillValidation": "ドリルの回答を確認して、もう一度お試しください。",
+    "drillConflict": "このドリルは別のタブで変更されました。ページを再読み込みして、もう一度お試しください。",
+    "companyChangeValidation": "変更内容とメモを確認して、もう一度お試しください。",
+    "companyChangeConflict": "これらの変更はすでに公開されたか、別のタブで変更されました。キューを再読み込みしてください。",
+    "roundValidation": "指摘内容を確認して、もう一度お試しください。",
+    "roundConflict": "このラウンドは別のタブで変更されたか、指摘内容がすでに保存されています。ページを再読み込みしてください。",
+    "flashcardValidation": "このカードのリクエストは無効です。ページを再読み込みして、もう一度お試しください。",
+    "flashcardNotFound": "この練習問題はカード練習に使えません。",
+    "flashcardConflict": "このカードは別のタブで記録されました。最新の記録を表示しています。変更する場合はもう一度お試しください。"
+  },
+  "theme": {
+    "toggle": "テーマを切り替え",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム"
+  },
+  "ui": {
+    "loading": "読み込み中…",
+    "notifications": "通知"
+  },
+  "prepkit": {
+    "brand": {
+      "alt": {
+        "identity": "PrepKit"
+      }
+    },
+    "submissions": {
+      "states": {
+        "draft": "下書き",
+        "pending": "審査待ち",
+        "approved": "承認済み",
+        "rejected": "未承認",
+        "needs_changes": "変更が必要"
+      },
+      "badge": {
+        "required": "PrepKit バッジは任意です。承認がバッジに左右されることはありません。",
+        "missing": "送信したページに do-follow の PrepKit バッジが見つかりませんでした。"
+      },
+      "duplicate": "このリソースは掲載済みか、審査待ちです。",
+      "errors": {
+        "rateLimit": "送信回数が多すぎます。しばらく待ってから再試行してください。",
+        "validation": "送信内容を確認して、もう一度お試しください。"
+      },
+      "emails": {
+        "footer": "このメールは、PrepKit にリソースが送信されたためお送りしています。",
+        "verify": {
+          "subject": "PrepKit への送信を確認してください",
+          "preheader": "メールを確認してリソースを審査に送ります。",
+          "heading": "メールを確認してください",
+          "body": "このコードでメールを確認し、リソースを審査に送ってください。",
+          "codeLabel": "確認コード",
+          "expires": "コードは 30 分で失効します。",
+          "ignore": "このリソースを送信していない場合は、メールを無視してください。"
+        },
+        "approved": {
+          "subject": "PrepKit への送信が承認されました",
+          "preheader": "リソースが掲載されました。",
+          "heading": "リソースが承認されました",
+          "body": "リソースは審査を通過し、PrepKit に掲載されました。"
+        },
+        "rejected": {
+          "subject": "PrepKit への送信について",
+          "preheader": "リソースは承認されませんでした。",
+          "heading": "リソースは承認されませんでした",
+          "body": "リソースは審査を通過しませんでした。理由は以下の審査メモに記載されています。"
+        },
+        "needsChanges": {
+          "subject": "PrepKit への送信に変更が必要です",
+          "preheader": "リソース情報を更新してください。",
+          "heading": "送信内容を更新してください",
+          "body": "再審査の前に、いくつかの変更が必要です。"
+        },
+        "notesLabel": "審査メモ"
+      }
+    },
+    "attribution": {
+      "sourceAndLicense": "出典とライセンス",
+      "sourceLanguageEnglish": "出典コンテンツの言語：英語",
+      "author": "著作者",
+      "repository": "元のリポジトリ",
+      "license": "ライセンス",
+      "changes": "変更点",
+      "sourceVersion": "ソースのバージョン",
+      "lastChecked": "ソースと最後に照合した日時",
+      "visitOriginal": "元のソースを開く",
+      "noEndorsement": "原著作者は PrepKit を推奨していません。",
+      "shareAlikeNotice": "このセクションは {author} による「{work}」を改変したもので、CC BY-SA 4.0 でライセンスされています。同じライセンスの下で共有や改変ができます。",
+      "linkOnlyNotice": "PrepKit はこのソースにリンクしていますが、内容はコピーしていません。",
+      "licenseNames": {
+        "ccBy4": "Creative Commons Attribution 4.0 International",
+        "ccBySa4": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "mit": "MIT License",
+        "wtfpl2": "Do What The F*ck You Want To Public License, Version 2",
+        "non-redistributable": "再利用の許諾なし"
+      },
+      "noticeText": "ライセンスと著作権表示の全文",
+      "noticeOnPage": "ライセンス全文はこのページの末尾にあります",
+      "pageLicenses": {
+        "heading": "このページで使われているライセンス",
+        "intro": "各ライセンスの全文はここに一度だけ掲載しています。上の各項目にはライセンスと著作者を記載し、ここへのリンクを付けています。"
+      },
+      "derivedRoadmap": {
+        "summaryFromFile": "{creator} による「{work}」（{path}）をもとにしたロードマップです。トピック名と構成は元の資料のもので、ステップの要約は PrepKit が書いています。",
+        "summaryShareAlike": "{creator} による「{work}」をもとにした継承ライセンスのロードマップで、CC BY-SA 4.0 で提供されます。セクション名とトピック名は元の資料のもので、ステップの要約は PrepKit が書いており、これも CC BY-SA 4.0 です。",
+        "noteTopics": "PrepKit はトピック名とその階層をロードマップのツリーに変換しました。ステップの要約は PrepKit が書いています。リンク先のコース、記事、書籍は別の著作物であり、複製していません。",
+        "noteHeadings": "PrepKit は学習計画から選んだセクションとトピックの見出しをロードマップのツリーに変換しました。リンク、チェックリスト、コメントは複製していません。ステップの要約は PrepKit が書いています。"
+      }
+    },
+    "ingestion": {
+      "status": {
+        "queued": "実行待ち",
+        "running": "実行中",
+        "succeeded": "最新",
+        "failed": "失敗",
+        "quarantined": "ライセンス確認のため一時停止"
+      },
+      "health": {
+        "stale": "過去8日間、同期が成功していません。",
+        "rejected": "前回の同期で {count} 件のレコードをスキップしました。",
+        "deadLetter": "失敗が続いたため、対応が必要です。",
+        "neverRun": "まだ同期されていません。"
+      },
+      "errors": {
+        "linkOnlySource": "このソースはリンクのみです。PrepKit はタイトルとリンクだけを保存します。",
+        "blockedSource": "このソースには承認済みのライセンスがないため、何もインポートしていません。",
+        "sourceUnregistered": "このソースはソース登録簿にないため、何もインポートしていません。",
+        "registryMismatch": "ソース登録簿と固定されたソース設定が一致しません。何もインポートしておらず、このソースのコンテンツは確認が済むまで非表示になります。",
+        "licenseMismatch": "ソースのライセンスが変更されたか、確認できませんでした。このソースのコンテンツは確認が済むまで非表示になります。",
+        "licenseMissing": "ソースのライセンスファイルが見つかりません。このソースのコンテンツは確認が済むまで非表示になります。",
+        "fetchFailed": "ソースをダウンロードできませんでした。同期は再試行されます。",
+        "hashMismatch": "ダウンロードしたファイルが固定バージョンと一致しません。何もインポートしていません。",
+        "limitExceeded": "ソースがインポートの上限を超えています。何もインポートしていません。",
+        "parseFailed": "ソースファイルが想定した形式ではありません。何もインポートしていません。",
+        "writeFailed": "インポートしたレコードを保存できませんでした。何も変更していません。",
+        "runConflict": "このソースの同期はすでに実行中です。"
+      }
+    },
+    "companies": {
+      "policy": {
+        "confirmWithRecruiter": "AI利用ポリシーは頻繁に変わります。AIの使用が許可される面接段階があるか、また使用できるツールについて採用担当者に確認してください。PrepKitは面接前の練習用です。実際の面接中にライブコパイロットとして使用しないでください。",
+        "stale": "このポリシーは古い可能性があります。"
+      },
+      "allowsAI": {
+        "yes": "許可",
+        "some_rounds": "一部の選考で許可",
+        "no": "禁止",
+        "unknown": "不明"
+      },
+      "verificationStatus": {
+        "verified": "確認済み",
+        "secondhand": "二次情報",
+        "unverified": "未確認"
+      },
+      "policyIndex": {
+        "metaTitle": "企業の面接における AI 利用ポリシー",
+        "metaDescription": "掲載企業が面接での AI 利用について述べている内容を、出典、その日付、PrepKit が最後に確認した日とともに示します。不明なポリシーは不明と表示します。",
+        "heading": "企業の AI 利用ポリシー",
+        "intro": "各項目は、引用した出典時点のポリシーと、PrepKit が最後に確認した日付を示します。ルールは変わり、選考ラウンドごとに異なることもあるため、面接前に採用担当者に確認してください。",
+        "filterLabel": "ポリシーで絞り込む",
+        "all": "確認済みのポリシー",
+        "empty": "公開されている企業ポリシーはまだありません。",
+        "emptyFiltered": "このポリシー状態の掲載企業はありません。",
+        "errorTitle": "企業ポリシーを読み込めません",
+        "errorBody": "しばらくしてからもう一度お試しください。"
+      }
+    },
+    "registries": {
+      "categories": {
+        "algorithms": {
+          "name": "アルゴリズム",
+          "description": "問題解決の手法と計算量。"
+        },
+        "dataStructures": {
+          "name": "データ構造",
+          "description": "データを整理してアクセスする方法。"
+        },
+        "systemDesign": {
+          "name": "システム設計",
+          "description": "アーキテクチャ、拡張性、信頼性。"
+        },
+        "behavioral": {
+          "name": "行動面接",
+          "description": "経験、協働、判断力。"
+        },
+        "dataEngineering": {
+          "name": "データエンジニアリング",
+          "description": "データ基盤、パイプライン、ストレージ。"
+        }
+      },
+      "topics": {
+        "arrays": "配列",
+        "strings": "文字列",
+        "linked-lists": "連結リスト",
+        "trees": "木",
+        "graphs": "グラフ",
+        "heaps": "ヒープ",
+        "recursion": "再帰",
+        "backtracking": "バックトラッキング",
+        "binary-search": "二分探索",
+        "sliding-window": "スライディングウィンドウ",
+        "two-pointers": "ツーポインター",
+        "intervals": "区間",
+        "dynamic-programming": "動的計画法",
+        "concurrency": "並行処理",
+        "databases": "データベース",
+        "networking": "ネットワーク",
+        "object-oriented-design": "オブジェクト指向設計",
+        "system-design": "システム設計",
+        "behavioral": "行動面接",
+        "sql": "SQL",
+        "ai-coding": "AIコーディング",
+        "ai-mock-interviewer-for-software-engineers": "ソフトウェアエンジニア向けAI模擬面接官",
+        "ai-assisted-coding": "AI支援コーディング",
+        "code-comprehension-round": "コード読解面接",
+        "ai-system-design": "AIシステム設計",
+        "rag": "検索拡張生成（RAG）",
+        "llm": "大規模言語モデル（LLM）",
+        "agentic-systems": "AIエージェントシステム",
+        "company-ai-use-policies": "企業のAI利用方針",
+        "practice-without-cheating": "不正をせずに練習する",
+        "stacks": "スタック",
+        "greedy": "貪欲法",
+        "mathematics": "数学",
+        "bit-manipulation": "ビット操作",
+        "security": "セキュリティ",
+        "forward-deployed-engineering": "フォワードデプロイドエンジニアリング"
+      },
+      "roles": {
+        "software-engineer": "ソフトウェアエンジニア",
+        "frontend-engineer": "フロントエンドエンジニア",
+        "backend-engineer": "バックエンドエンジニア",
+        "full-stack-engineer": "フルスタックエンジニア",
+        "data-engineer": "データエンジニア",
+        "mobile-engineer": "モバイルエンジニア",
+        "devops-engineer": "DevOpsエンジニア",
+        "site-reliability-engineer": "サイト信頼性エンジニア",
+        "ml-engineer": "機械学習エンジニア",
+        "engineering-manager": "エンジニアリングマネージャー",
+        "security-engineer": "セキュリティエンジニア",
+        "forward-deployed-engineer": "フォワードデプロイドエンジニア",
+        "ai-engineer": "AIエンジニア"
+      },
+      "languages": {
+        "javascript": "JavaScript",
+        "typescript": "TypeScript",
+        "python": "Python",
+        "java": "Java",
+        "csharp": "C#",
+        "cplusplus": "C++",
+        "go": "Go",
+        "rust": "Rust",
+        "sql": "SQL",
+        "kotlin": "Kotlin",
+        "swift": "Swift"
+      },
+      "difficultyLevels": {
+        "easy": "初級",
+        "medium": "中級",
+        "hard": "上級",
+        "unknown": "不明"
+      },
+      "listingTypes": {
+        "resource": "ガイド・記事",
+        "course": "コース",
+        "book": "書籍",
+        "repo": "リポジトリ",
+        "tool": "ツール",
+        "community": "コミュニティ",
+        "newsletter": "ニュースレター",
+        "youtube": "YouTube",
+        "jobboard": "求人掲示板",
+        "unknown": "不明"
+      }
+    },
+    "interview": {
+      "modes": {
+        "technical": "技術 / コーディング",
+        "behavioral": "行動 / STAR",
+        "system_design": "システム設計",
+        "genai": "生成 AI システム設計"
+      },
+      "personas": {
+        "supportive": "支援的",
+        "neutral": "中立",
+        "challenging": "厳格"
+      },
+      "rubric": {
+        "correctness": "正確性",
+        "communication": "コミュニケーション",
+        "tradeoffs": "トレードオフの推論",
+        "ai_fluency": "AI 活用力",
+        "evaluation_thinking": "評価設計の考え方",
+        "cost_latency": "コストとレイテンシの検討",
+        "problem_framing": "課題設定",
+        "direction_quality": "AI への指示の質",
+        "verification": "検証",
+        "code_judgment": "コードの判断力",
+        "round_communication": "発見事項の説明"
+      },
+      "notAssessed": "未評価",
+      "feedbackDisclosure": "未検証の練習フィードバックであり、採用予測ではありません。",
+      "recruiterNotice": "AI利用ポリシーは頻繁に変わります。AIの使用が許可される面接段階があるか、また使用できるツールについて採用担当者に確認してください。PrepKitは面接前の練習用です。実際の面接中にライブコパイロットとして使用しないでください。",
+      "errors": {
+        "interviewValidation": "練習設定、モデル、メッセージを確認してください。",
+        "interviewConflict": "リクエストが変更されたか期限切れです。保存したセッションを再読み込みしてください。",
+        "interviewNotFound": "この練習セッションは利用できません。",
+        "interviewProviderUnavailable": "リクエストを完了できませんでした。下書きを保持して再試行してください。",
+        "tooManyRequests": "リクエストが多すぎます。しばらくしてからもう一度お試しください。"
+      }
+    },
+    "ui": {
+      "search": {
+        "label": "ディレクトリを検索",
+        "placeholder": "例: システム設計、Python、動的計画法",
+        "submit": "検索",
+        "clear": "検索語を消去"
+      },
+      "listing": {
+        "price": {
+          "free": "無料",
+          "freemium": "無料（有料オプションあり）",
+          "paid": "有料",
+          "unknown": "価格の記載なし"
+        },
+        "sponsored": "スポンサー",
+        "opensOriginal": "（元のサイトを新しいタブで開きます）",
+        "disclosure": "開示",
+        "topics": "トピック",
+        "originalDescription": "説明文は PrepKit が作成しました。リソース提供元: {party}。",
+        "detailsShort": "詳細",
+        "source": "出典",
+        "prepkitSummary": "PrepKit の要約",
+        "checked": "確認日",
+        "provenance": "出典とライセンスの詳細",
+        "copyVersion": "出典のバージョンをコピー",
+        "versionCopied": "出典のバージョンをコピーしました",
+        "copyFailed": "出典のバージョンをコピーできませんでした"
+      },
+      "filters": {
+        "title": "絞り込み",
+        "description": "種類、トピック、職種、難易度、価格、プログラミング言語で結果を絞り込みます。",
+        "active": "適用中の絞り込み",
+        "remove": "絞り込みを解除: {label}",
+        "clear": "すべての絞り込みを解除",
+        "groups": {
+          "type": "種類",
+          "category": "カテゴリ",
+          "topic": "トピック",
+          "role": "職種",
+          "difficulty": "難易度",
+          "price": "価格",
+          "language": "プログラミング言語",
+          "company": "企業"
+        },
+        "countLabel": "{count, plural, other {# 件}}",
+        "selected": "（選択中）",
+        "open": "絞り込み",
+        "openWithCount": "絞り込み（{count}）",
+        "close": "絞り込みを閉じる",
+        "apply": "フィルターを適用",
+        "reset": "フィルターをリセット"
+      },
+      "licenseNotice": {
+        "standard": "{author} による「{work}」は、下記のライセンスに基づいて使用しています。",
+        "shareAlikeTitle": "継承（シェアアライク）セクション",
+        "linkOnly": "リンクのみ",
+        "linkOnlyExplain": "PrepKit はこの作品にリンクし、タイトルと URL 以外は何も複製しません。作品のライセンスについては何も主張しません。",
+        "linkOnlyMore": "PrepKit による出典の表示方法"
+      },
+      "aiPolicy": {
+        "title": "面接での AI の利用",
+        "sourceDate": "出典の日付: {date}",
+        "noSourceDate": "出典に日付がありません",
+        "lastChecked": "最終確認: {date}",
+        "viewSource": "出典を読む"
+      },
+      "progress": {
+        "summary": "{total} 件中 {done} 件完了",
+        "state": {
+          "done": "完了",
+          "inProgress": "進行中",
+          "notStarted": "未着手"
+        }
+      },
+      "dialog": {
+        "cancel": "キャンセル",
+        "confirm": "確認",
+        "pending": "処理中…",
+        "failed": "うまくいきませんでした。もう一度お試しください。"
+      },
+      "externalLink": {
+        "newTab": "（新しいタブで開きます）"
+      },
+      "form": {
+        "counterOf": "{count}/{max}",
+        "counterCount": "{count, plural, other {# 文字}}",
+        "counterShort": "{count, plural, other {あと # 文字必要です。}}",
+        "counterNear": "{count, plural, other {残り # 文字です。}}",
+        "counterOver": "{count, plural, other {上限を # 文字超えています。}}",
+        "counterOk": "最小文字数に達しました。"
+      },
+      "popover": {
+        "close": "閉じる"
+      },
+      "breadcrumb": {
+        "label": "パンくずリスト"
+      },
+      "status": {
+        "saving": "保存中…",
+        "saved": "保存しました",
+        "error": "保存できませんでした"
+      },
+      "notices": {
+        "label": "お知らせ",
+        "dismiss": "閉じる：{title}",
+        "showMore": "{count, plural, other {ほかの通知を # 件表示}}",
+        "showFewer": "通知を折りたたむ"
+      }
+    },
+    "shell": {
+      "skipToContent": "本文へスキップ",
+      "brandHome": "PrepKit ホーム",
+      "nav": {
+        "allResources": "すべてのリソース",
+        "roadmaps": "ロードマップ",
+        "questions": "問題",
+        "companies": "企業",
+        "companyPolicies": "企業の AI ポリシー",
+        "menu": "メニュー",
+        "menuDescription": "ページ、アカウント、言語、表示。",
+        "closeMenu": "メニューを閉じる",
+        "signIn": "ログイン",
+        "account": "アカウント",
+        "startFree": "無料で始める",
+        "directory": "ディレクトリ",
+        "practice": "練習",
+        "faq": "よくある質問",
+        "search": "検索",
+        "primaryLabel": "メイン",
+        "languageHeading": "言語",
+        "themeHeading": "表示",
+        "questionPractice": "練習問題",
+        "guides": "ガイド"
+      },
+      "locale": {
+        "label": "言語を変更",
+        "current": "（現在の言語）",
+        "browser": "ブラウザーの言語を使う"
+      },
+      "footer": {
+        "directory": "ディレクトリ",
+        "contactSupport": "サポートにメール",
+        "newsletter": "ニュースレター",
+        "submit": "リソースを送信",
+        "agplLicense": "AGPL-3.0 ライセンスを読む",
+        "product": "プロダクト",
+        "practice": "模擬面接の練習",
+        "company": "プロジェクト",
+        "copyright": "© {year} PrepKit。",
+        "faq": "よくある質問",
+        "tagline": "オープンソースの面接対策ディレクトリ。各掲載に出典とライセンスを表示しています。",
+        "help": "ヘルプ"
+      },
+      "member": {
+        "dashboard": "概要",
+        "saved": "保存済み",
+        "progress": "進捗",
+        "roadmaps": "ロードマップ一覧",
+        "interviews": "練習",
+        "settings": "設定",
+        "privacy": "プライバシー",
+        "support": "サポート",
+        "more": "その他",
+        "moreDescription": "アカウントのすべてのページとログアウト。",
+        "navLabel": "アカウント",
+        "tabsLabel": "アカウントのショートカット",
+        "signOut": "ログアウト",
+        "signedInAs": "ログイン中のアカウント",
+        "collapseSidebar": "サイドバーを折りたたむ",
+        "expandSidebar": "サイドバーを展開",
+        "publicGroup": "公開ディレクトリ"
+      },
+      "boundary": {
+        "loading": "ページを読み込んでいます",
+        "errorTitle": "こちら側で問題が発生しました",
+        "errorBody": "この端末での作業内容は保持されています。もう一度試すか、正常に表示できるページに戻ってください。",
+        "retry": "再試行",
+        "publicHome": "ディレクトリを検索",
+        "memberHome": "アカウントへ",
+        "notFoundTitle": "ページが見つかりません",
+        "notFoundBody": "リンクが古いか、入力に誤りがある可能性があります。"
+      },
+      "source": {
+        "label": "GitHub のソースコード",
+        "stars": "GitHub のスター"
+      },
+      "notFound": {
+        "eyebrow": "エラー 404",
+        "title": "ページが見つかりません",
+        "body": "リンクが古いか、入力に誤りがある可能性があります。ディレクトリを検索するか、次のページから続けてください。",
+        "home": "ホームに戻る",
+        "browse": "ディレクトリを見る",
+        "account": "アカウントへ移動"
+      }
+    },
+    "roadmaps": {
+      "metaTitle": "面接対策のロードマップ",
+      "metaDescription": "ソフトウェアエンジニアの面接対策をステップごとに進めるロードマップです。それぞれに出典とライセンスを表示し、進み具合も記録できます。",
+      "heading": "ロードマップ",
+      "listHeading": "すべてのロードマップ",
+      "count": "{count, plural, other {ロードマップ #件}}",
+      "emptyTitle": "公開中のロードマップはまだありません",
+      "emptyBody": "ロードマップは編集チームの確認後に公開されます。それまではリソースのディレクトリを検索できます。",
+      "emptyAction": "リソースを検索",
+      "errorTitle": "ロードマップを読み込めませんでした",
+      "errorBody": "アカウントに問題はありません。少し待ってからもう一度お試しください。",
+      "retry": "再試行",
+      "breadcrumbs": "パンくずリスト",
+      "detailEyebrow": "ロードマップ",
+      "detailSubtitle": "ステップを順番に進め、終えたらチェックを付けましょう。",
+      "backToIndex": "すべてのロードマップを見る",
+      "card": {
+        "role": "職種",
+        "topic": "トピック",
+        "steps": "{count, plural, other {#ステップ}}"
+      }
+    },
+    "search": {
+      "metaTitle": "面接対策リソースを検索",
+      "metaDescription": "厳選したソフトウェアエンジニア向け面接対策リソースを検索・絞り込みできます。各結果に出典とライセンスを表示します。",
+      "heading": "ディレクトリを検索",
+      "headingQuery": "「{query}」の検索結果",
+      "intro": "各結果は元のリソースにリンクし、出典とライセンスを表示します。",
+      "refineLabel": "検索を絞り込む",
+      "resultsHeading": "検索結果",
+      "resultCount": "{count, plural, =0 {結果はありません} other {# 件}}",
+      "showingRange": "{total, plural, other {# 件}}中 {start} 件目から {end} 件目を表示",
+      "emptyTitle": "まだ一致する結果がありません",
+      "emptyBody": "条件を 1 つ外すと結果が広がります。",
+      "emptyCatalogTitle": "公開済みのリソースはまだありません",
+      "emptyCatalogBody": "承認されたリソースは、編集者が公開するとここに表示されます。",
+      "browseAll": "すべてのリソースを見る",
+      "kind": {
+        "label": "検索の対象",
+        "listing": "リソース",
+        "roadmap": "ロードマップ",
+        "unsupportedFilters": "次の絞り込みはリソース専用のため、ロードマップには使われません：{filters}。",
+        "removeUnsupported": "これらを外す",
+        "unsupportedOrder": "ロードマップはタイトル順に並ぶため、並べ替えとページ番号はここでは使えません。"
+      },
+      "roadmapHeading": "ロードマップを検索",
+      "roadmapIntro": "ロードマップは順序立てた学習計画です。各結果に出典とライセンスを表示します。",
+      "roadmapCount": "{count, plural, =0 {ロードマップはありません} other {ロードマップ #件}}",
+      "roadmapEmptyTitle": "この検索に一致するロードマップはありません",
+      "roadmapEmptyBody": "別の言葉で試すか、公開中のロードマップをすべて見てください。",
+      "roadmapBrowseAll": "すべてのロードマップを見る",
+      "roadmapMatches": "「{query}」に一致するロードマップ",
+      "roadmapMatchesAll": "{count, plural, other {一致するロードマップ#件をすべて表示}}",
+      "paginationLabel": "さらに結果を見る",
+      "firstPage": "最初の結果に戻る",
+      "nextPage": "次の結果",
+      "previousPage": "前へ",
+      "nextPageShort": "次へ",
+      "pageLabel": "{page} ページ",
+      "outOfRangeTitle": "このページは結果の範囲外です",
+      "outOfRangeBody": "この結果は全 {pages, plural, other {# ページ}}です。",
+      "lastPage": "最後のページへ",
+      "staleTitle": "閲覧中に結果が更新されました",
+      "staleBody": "検索語と絞り込みはそのままです。最新の一覧を見るには最初のページから始めてください。",
+      "restart": "同じ絞り込みで最初から",
+      "errorTitle": "検索が応答していません",
+      "errorBody": "検索語と絞り込みはアドレスに残っています。少し待ってからもう一度お試しください。",
+      "retry": "再試行",
+      "headingSubject": "{name}の面接対策リソース",
+      "metaDescriptionSubject": "{name}の面接対策に役立つ厳選リソース。各結果に出典とライセンスを表示しています。",
+      "emptyQueryTitle": "「{query}」に一致する結果はまだありません",
+      "emptyQueryBody": "つづりを確認するか、より広い言葉で検索してください。よく使われる検索から始めるのもおすすめです。",
+      "didYouMean": "もしかして <link>{suggestion}</link> ですか？",
+      "popularLabel": "よく使われる検索",
+      "popular": {
+        "systemDesign": "システム設計",
+        "behavioral": "行動面接"
+      },
+      "showMore": "さらに{count}件表示",
+      "showLess": "表示を減らす",
+      "facetsApply": "絞り込みを適用",
+      "facetsUpdating": "結果を更新しています…",
+      "sortLabel": "並べ替え",
+      "sortRelevance": "関連度",
+      "sortNewest": "新しい順",
+      "sortChecked": "最近確認された順",
+      "sortDifficultyAsc": "やさしい順",
+      "sortDifficultyDesc": "難しい順",
+      "sortFreeFirst": "無料を優先",
+      "sortApply": "並べ替えを適用",
+      "sortDifficultyUnavailable": "難易度が設定された結果がないため、難易度での並べ替えは使えません。",
+      "sortDifficultyIgnored": "これらの結果には難易度が設定されていないため、関連度順に表示しています。",
+      "metaTitleQuery": "「{query}」の検索結果"
+    },
+    "account": {
+      "signIn": {
+        "metaTitle": "ログイン",
+        "metaDescription": "メールに届く 1 回限りのリンクで PrepKit にログインします。",
+        "title": "PrepKit にログイン",
+        "intro": "ログイン用のリンクをメールでお送りします。パスワードは不要です。",
+        "createTitle": "PrepKit のアカウントを作成",
+        "createIntro": "メールアドレスを入力すると、ログイン用のリンクをお送りします。リンクを開くと無料アカウントが作成されます。パスワードは不要です。",
+        "emailLabel": "メールアドレス",
+        "emailPlaceholder": "you@example.com",
+        "invalidEmail": "有効なメールアドレスを入力してください。",
+        "submit": "ログインリンクを送信",
+        "pending": "送信中…",
+        "failed": "リンクを送信できませんでした。接続を確認して、もう一度お試しください。",
+        "offline": "オフラインのようです。接続し直してから、もう一度お試しください。",
+        "reason": {
+          "expired": "セッションが終了しました。もう一度ログインすると、中断したところから続けられます。",
+          "signedOut": "ログアウトしました。いつでも再度ログインできます。"
+        },
+        "alreadyTitle": "すでにログインしています",
+        "alreadyBody": "このまま続けられます。",
+        "continue": "続ける",
+        "useAnotherAccount": "別のアカウントを使う",
+        "intent": {
+          "practice": "ログインすると模擬面接の練習を始められます。",
+          "practiceMode": "ログインすると模擬面接の練習を始められます：{mode}。",
+          "practiceBody": "練習は無料です。セッション開始時にご自身のプロバイダーキーを入力します。",
+          "practiceDraft": "回答はこのブラウザに保存されています。ログイン後もそのまま続けられます。",
+          "save": "ログインするとリソースを保存できます。",
+          "track": "ログインするとロードマップの進捗を記録できます。",
+          "freeBody": "無料です。保存した項目と進捗はすべての端末で使えます。"
+        },
+        "social": {
+          "github": "GitHub で続ける",
+          "google": "Google で続ける",
+          "failed": "この方法でログインを開始できませんでした。もう一度お試しいただくか、下のメールアドレスでログインしてください。",
+          "orEmail": "またはメールアドレスで続ける"
+        },
+        "benefits": {
+          "save": "リソースを無制限に保存",
+          "track": "ロードマップを記録",
+          "practice": "模擬面接を練習"
+        }
+      },
+      "rateLimited": {
+        "title": "リクエストが多すぎます",
+        "body": "安全のため、{seconds, plural, other {# 秒}}待ってから新しいリンクをリクエストしてください。",
+        "countdown": "残り {seconds, plural, other {# 秒}}"
+      },
+      "sent": {
+        "metaTitle": "メールを確認してください",
+        "metaDescription": "お送りしたログインリンクを開いてください。",
+        "title": "受信トレイを確認してください",
+        "intro": "このアドレスでメールを受信できる場合、ログインリンクをお送りしています。",
+        "checking": "読み込み中…",
+        "sentTo": "<email></email> にリンクを送信しました。",
+        "noEmail": "入力されたアドレスにリンクを送信しました。",
+        "tipExpiry": "リンクは 1 回だけ使え、30 分で有効期限が切れます。",
+        "tipSpam": "届かない場合は、迷惑メールやプロモーションのフォルダを確認してください。",
+        "tipSameDevice": "この端末で開くと、ここに保存した絞り込みと下書きを引き継げます。",
+        "resend": "再送信",
+        "resending": "送信中…",
+        "resendIn": "再送信（{seconds} 秒）",
+        "differentEmail": "別のメールアドレスを使う",
+        "enterEmail": "メールアドレスを入力し直す",
+        "resent": "新しいリンクを送信しました。以前のリンクも有効期限までは使えます。",
+        "resendFailed": "リンクを再送信できませんでした。少し待ってからもう一度お試しください。",
+        "openGmail": "Gmail を開く",
+        "openOutlook": "Outlook を開く",
+        "linkOnce": "リンクは 1 回だけ使えます。"
+      },
+      "verify": {
+        "metaTitle": "ログインを完了",
+        "metaDescription": "PrepKit のログインリンクを確認します。",
+        "consumeTitle": "ログインを完了",
+        "consumeBody": "「続ける」を選ぶと、この端末でログインします。",
+        "autoBody": "この端末でログインしています。画面が切り替わらない場合は、下のボタンを押してください。",
+        "continue": "続ける",
+        "continuing": "ログインしています…",
+        "consumeNote": "このリンクに心当たりがない場合は、このページを閉じてください。何も起こりません。",
+        "alreadyUsedTitle": "このリンクはすでに使用されています",
+        "alreadyUsedSignedIn": "この端末ではログイン済みなので、そのまま続けられます。",
+        "goOn": "続ける",
+        "expiredTitle": "このリンクは有効期限切れです",
+        "expiredBody": "ログインリンクの有効期間は 30 分です。新しいリンクをリクエストし、届いたらすぐに使ってください。",
+        "invalidTitle": "このリンクは使えません",
+        "invalidBody": "すでに使用されたか、正しくコピーされていない可能性があります。新しいリンクをリクエストしてください。",
+        "unavailableTitle": "リンクを確認できませんでした",
+        "unavailableBody": "こちら側で問題が発生しました。リンクは未使用なので、もう一度お試しいただけます。",
+        "retry": "再試行",
+        "newLink": "新しいリンクを取得",
+        "usedHere": "このリンクはこのブラウザですでに開かれています。"
+      },
+      "signOut": {
+        "metaTitle": "ログアウト",
+        "metaDescription": "この端末で PrepKit からログアウトします。",
+        "title": "ログアウト",
+        "intro": "この端末でログアウトします。このタブに保存された練習用キーは消去されます。この端末に保存された下書きは残ります。",
+        "confirm": "ログアウト",
+        "pending": "ログアウトしています…",
+        "failed": "ログアウトできませんでした。もう一度お試しください。",
+        "stay": "ログインしたままにする",
+        "doneTitle": "ログアウトしました",
+        "doneBody": "アカウントなしで引き続き閲覧できます。",
+        "notSignedInTitle": "ログインしていません",
+        "notSignedInBody": "この端末にはログアウトするセッションがありません。",
+        "signInAgain": "ログイン",
+        "browse": "ディレクトリを検索"
+      },
+      "expired": {
+        "metaTitle": "セッション終了",
+        "metaDescription": "もう一度ログインして、中断したところから続けます。",
+        "title": "セッションが終了しました",
+        "body": "安全のため、セッションは一定時間で終了します。もう一度ログインすると、同じページに戻ります。",
+        "signInAgain": "もう一度ログイン",
+        "keepBrowsing": "閲覧を続ける",
+        "restoredTitle": "再度ログインしました",
+        "restoredBody": "この端末でセッションが有効です。",
+        "continue": "元のページに戻る"
+      },
+      "localWork": {
+        "title": "この端末に保存されている内容",
+        "kinds": {
+          "searchFilters": "最後の検索と絞り込み",
+          "favoritesDraft": "保存しようとしたリソース",
+          "interviewDraft": "練習の下書き"
+        }
+      }
+    },
+    "member": {
+      "dashboard": {
+        "metaTitle": "アカウント",
+        "metaDescription": "PrepKit アカウントの概要。",
+        "title": "アカウント",
+        "titleNamed": "おかえりなさい、{name} さん",
+        "description": "準備を続ける、設定を変更する。",
+        "retry": "再読み込み",
+        "shortcutsHeading": "移動先",
+        "searchTitle": "ディレクトリを検索",
+        "searchBody": "トピック、職種、言語で探す。",
+        "settingsTitle": "設定",
+        "settingsBody": "名前、言語、メール、テーマ。",
+        "practiceTitle": "面接を練習する",
+        "practiceBody": "自分の AI キーでテキスト練習。",
+        "loadErrorTitle": "保存した内容を読み込めませんでした",
+        "loadErrorBody": "失われたものはありません。再読み込みしてもう一度お試しください。",
+        "firstUseTitle": "まだ何もありません",
+        "firstUseBody": "リソースを保存する、ロードマップのステップをチェックする、模擬面接をする。こうした内容がここに表示されます。",
+        "savedHeading": "保存済み",
+        "savedCount": "{count, plural, other {# 件}}",
+        "savedEmpty": "まだ何も保存していません。",
+        "savedUnavailable": "この項目は掲載が終了しています",
+        "savedViewAll": "保存したものをすべて見る",
+        "progressHeading": "ロードマップの進み具合",
+        "progressEmpty": "ロードマップを開き、終えたステップをチェックしていきましょう。",
+        "progressSteps": "{total} ステップ中 {completed} ステップ",
+        "progressViewAll": "すべてのロードマップを見る",
+        "browseRoadmaps": "ロードマップ一覧を見る",
+        "interviewsHeading": "最近の練習",
+        "interviewsStart": "練習セッションを始める",
+        "interviewsEmpty": "まだ練習していません。",
+        "interviewStatus": {
+          "active": "進行中 · {date} 開始",
+          "completed": "終了 · {date}",
+          "abandoned": "中断 · {date}"
+        },
+        "interviewNoReport": "このセッションのフィードバックは保存されていません。",
+        "interviewDelete": "セッションを削除",
+        "interviewDeleteConfirm": "このセッションとフィードバックを削除しますか？この操作は取り消せません。",
+        "interviewsViewAll": "すべての練習を見る",
+        "continueHeading": "前回の続きから",
+        "continueActive": "練習セッションの途中です",
+        "continueReport": "最新の練習レポート",
+        "continueRoadmap": "あなたのロードマップ",
+        "continueResume": "練習を再開する",
+        "continueReview": "レポートを見る",
+        "continueRoadmapAction": "ロードマップを開く",
+        "continueEmpty": "練習セッションを始めるか、ロードマップのステップにチェックを入れると、ここに表示されます。",
+        "continueWhen": "最終アクティビティ：{date}",
+        "continueEmptyTitle": "まだ続きはありません",
+        "savedEmptyBody": "閲覧中にリソース、質問、ロードマップ、企業を保存すると、ここに表示されます。",
+        "progressEmptyTitle": "ロードマップの進捗はまだありません",
+        "interviewsEmptyBody": "終了したセッションとそのフィードバックレポートがここに表示されます。",
+        "prepareJob": "特定の求人に向けて準備する"
+      },
+      "sections": {
+        "saved": {
+          "title": "保存済み",
+          "description": "保存したすべての項目（新しい順）。"
+        },
+        "progress": {
+          "title": "進み具合",
+          "description": "ロードマップのチェックリストと進み具合。"
+        },
+        "interviews": {
+          "title": "練習",
+          "description": "練習セッションとフィードバック。",
+          "open": "練習を開く"
+        },
+        "settings": {
+          "title": "設定",
+          "description": "名前、言語、メールの設定、表示。"
+        },
+        "privacy": {
+          "title": "プライバシー",
+          "description": "データのダウンロードやアカウントの削除。"
+        },
+        "support": {
+          "title": "サポート",
+          "description": "アカウントに関するサポート。"
+        }
+      },
+      "settings": {
+        "accountHeading": "アカウント",
+        "email": "メールアドレス",
+        "emailHint": "このアドレスに届くリンクでサインインします。変更するには、使いたいアドレスを添えて<link>サポートにリクエストを送信</link>してください。",
+        "name": "名前",
+        "nameHint": "アカウントの概要ページに表示されます。空欄のままでもかまいません。",
+        "save": "保存",
+        "saving": "保存しています…",
+        "saved": "保存しました。",
+        "offline": "オフラインのようです。変更は保存されていません。",
+        "failed": "保存できませんでした。もう一度お試しください。",
+        "preferencesHeading": "環境設定",
+        "preferencesSaved": "環境設定を保存しました",
+        "language": "言語",
+        "languageHint": "言語を保存すると、PrepKit の表示がその言語に切り替わります。",
+        "languageUnset": "指定なし",
+        "emailsLegend": "メール",
+        "newsletter": "PrepKit のニュースレターを受け取る",
+        "newsletterHint": "オンにしない限りオフのままです。ここでいつでもオフにできます。",
+        "submissionEmails": "送信したリソースの確認が済んだらメールで知らせる",
+        "errorTitle": "設定を読み込めませんでした",
+        "errorBody": "何も変更されていません。再読み込みしてもう一度お試しください。",
+        "retry": "再読み込み",
+        "theme": "表示",
+        "themeHint": "ライト、ダーク、またはデバイスに合わせる",
+        "emailsHint": "サインイン用のリンクは常に送信されます。",
+        "noChanges": "まだ保存する変更はありません。設定を変更すると保存できます。"
+      },
+      "support": {
+        "contactTitle": "サポートチームにメールする",
+        "contactBody": "何が起きたか、どのページにいたかを教えてください。パスワードや API キーは含めないでください。",
+        "emailUs": "サポートにメール",
+        "noContactTitle": "サポートの連絡先はまだ掲載されていません",
+        "noContactBody": "サポートのメールアドレスはまだ公開されていません。",
+        "backHome": "アカウントに戻る"
+      },
+      "saved": {
+        "unlimited": "保存は無料で、上限はありません。",
+        "filterLabel": "保存済みの項目を絞り込む",
+        "all": "すべて",
+        "emptyTitle": "まだ何も保存していません",
+        "emptyFilteredTitle": "該当する項目はありません",
+        "emptyBody": "リソース、企業、問題、ロードマップの保存ボタンを押すと、ここに残せます。",
+        "search": "ディレクトリを検索",
+        "showAll": "保存済みの項目をすべて表示",
+        "browseRoadmaps": "ロードマップ一覧を見る",
+        "browseCompanies": "企業一覧を見る",
+        "browseQuestions": "問題一覧を見る",
+        "unavailableItem": "この項目は掲載が終了しています",
+        "savedOn": "{date} に保存",
+        "remove": "保存を解除",
+        "removing": "解除しています…",
+        "pagination": "保存済み項目のページ",
+        "previous": "前のページ",
+        "next": "次のページ",
+        "page": "{page} ページ",
+        "errorTitle": "保存済みの項目を読み込めませんでした",
+        "errorBody": "失われたものはありません。再読み込みしてもう一度お試しください。",
+        "retry": "再読み込み",
+        "emptyKind": {
+          "listing": {
+            "title": "保存したリソースはまだありません",
+            "body": "ディレクトリのリソースで保存ボタンを押すと、ここに表示されます。"
+          },
+          "company": {
+            "title": "保存した企業はまだありません",
+            "body": "企業のページで保存ボタンを押すと、ここに表示されます。"
+          },
+          "question": {
+            "title": "保存した問題はまだありません",
+            "body": "面接の問題で保存ボタンを押すと、ここに表示されます。"
+          },
+          "roadmap": {
+            "title": "保存したロードマップはまだありません",
+            "body": "ロードマップで保存ボタンを押すと、ここに表示されます。"
+          }
+        },
+        "alertsLabel": "保存した企業の通知",
+        "removed": "保存済みから削除しました。",
+        "undo": "元に戻す"
+      },
+      "progress": {
+        "errorTitle": "進み具合を読み込めませんでした",
+        "errorBody": "失われたものはありません。再読み込みしてもう一度お試しください。",
+        "retry": "再読み込み",
+        "emptyTitle": "ロードマップの記録はまだありません",
+        "emptyBody": "ロードマップを開き、終えたステップをチェックしていきましょう。進み具合はアカウントに保存されます。",
+        "search": "ロードマップを探す",
+        "unavailableItem": "このロードマップは掲載が終了しています",
+        "steps": "{total} ステップ中 {completed} ステップ",
+        "updatedOn": "{date} に更新",
+        "usage": "{count, plural, other {すべてのロードマップで合計 # ステップ完了。}}"
+      },
+      "privacy": {
+        "exportHeading": "データをダウンロード",
+        "exportBody": "アカウント情報、環境設定、保存済みの項目、ロードマップの進み具合、練習の記録とフィードバック、送信したリソース、報告を含む JSON ファイルを取得できます。PrepKit は AI プロバイダーのキーを保存しないため、キーが含まれることはありません。",
+        "exportAction": "自分のデータをダウンロード",
+        "exportPending": "ファイルを準備しています…",
+        "exportDone": "ダウンロードを開始しました。",
+        "offline": "オフラインのようです。接続してからもう一度お試しください。",
+        "failed": "問題が発生しました。もう一度お試しください。",
+        "retentionHeading": "データの扱い",
+        "retention": {
+          "removed": "アカウントを削除すると、プロフィール、環境設定、保存済みの項目、ロードマップの進み具合、練習の記録とフィードバック、高評価、報告がすぐに削除されます。",
+          "submissions": "送信したリソースは、名前とメールアドレスを除いた状態で審査履歴に残ります。",
+          "audit": "アカウントを削除したという短い記録を、メールアドレスや内容を含めずに保管します。",
+          "key": "PrepKit のサーバーは AI プロバイダーのキーを保存しないため、ここで削除するものはありません。"
+        },
+        "deleteHeading": "アカウントを削除",
+        "deleteBody": "この操作は取り消せません。",
+        "deleteAction": "アカウントを削除",
+        "deleteDialogTitle": "アカウントを削除しますか？",
+        "deleteDialogBody": "上記のデータが削除され、サインアウトします。完了すると検索ページに移動します。",
+        "deleteConfirmField": "確認のためメールアドレスを入力してください",
+        "deleteConfirmHint": "サインインに使っているメールアドレスを入力してください。",
+        "deleteMismatch": "アカウントのメールアドレスと一致しません。",
+        "deleteConfirm": "完全に削除",
+        "deletePending": "削除しています…",
+        "cancel": "キャンセル"
+      },
+      "history": {
+        "metaTitle": "練習の履歴",
+        "metaDescription": "これまでの練習とフィードバック。",
+        "title": "練習の履歴",
+        "description": "保存されている練習を新しい順に表示します。再開する、フィードバックを開く、削除する、のいずれかを選べます。",
+        "listHeading": "練習",
+        "emptyTitle": "まだ練習はありません",
+        "emptyBody": "練習を始めると、ここに表示されます。",
+        "emptyAction": "練習を始める",
+        "loadErrorTitle": "練習の履歴を読み込めませんでした",
+        "loadErrorBody": "データは失われていません。再読み込みしてもう一度お試しください。",
+        "retry": "再読み込み",
+        "cursorInvalid": "このページのリンクは古くなっているため、最新の練習を表示しています。",
+        "older": "以前の練習",
+        "newest": "最新に戻る",
+        "question": "質問:",
+        "actions": {
+          "resume": "再開",
+          "report": "フィードバックを見る",
+          "open": "記録を開く"
+        },
+        "trends": {
+          "heading": "評価基準の推移",
+          "intro": "保存したフィードバックのスコアを練習モード別にまとめています。各スコアは1から4です。フィードバックは練習の目安であり、採用結果の予測ではありません。",
+          "emptyTitle": "まだフィードバックはありません",
+          "emptyBody": "フィードバック付きで練習を終えると、推移の記録が始まります。",
+          "single": "このモードのレポートはまだ1件です。次のレポートから推移を表示します。",
+          "groupHeading": "{mode}、評価基準 第{version}版",
+          "caption": "{mode}の評価基準スコア（レポート日別、1から4）",
+          "date": "レポート日",
+          "gap": "未評価",
+          "average": "平均 {value}",
+          "averageNone": "まだ評価されていません",
+          "gapNote": "線が途切れている箇所は、そのレポートで項目が評価されなかったことを示します。0点としては扱いません。",
+          "error": "推移を読み込めませんでした。練習のデータは失われていません。"
+        }
+      },
+      "valueBlocks": {
+        "interview": {
+          "title": "次の面接",
+          "noDate": "面接日が設定されていません",
+          "open": "この求人を開く",
+          "emptyTitle": "特定の求人に向けて準備する",
+          "emptyBody": "求人情報を貼り付けてください。求人の要約、その職種向けの練習ラウンド、取り組むべき不足点のリストが用意されます。",
+          "start": "求人に向けて準備する"
+        },
+        "due": {
+          "title": "今日の予定",
+          "count": "{count, plural, other {今日のドリルは # 件です}}",
+          "minutes": "{minutes, plural, other {約 # 分}}",
+          "open": "ドリルを始める",
+          "all": "すべてのドリルを見る",
+          "start": "模擬面接を始める",
+          "clearTitle": "今日の予定はありません",
+          "clearBody": "次のドリルは予定日に再び表示されます。",
+          "emptyTitle": "ドリルはまだありません",
+          "emptyBody": "練習レポートのあと、スコアが 2 以下のスキルがそれぞれ短いドリルになります。"
+        },
+        "companies": {
+          "title": "保存した企業",
+          "all": "保存した企業を見る",
+          "browse": "企業のポリシーを見る",
+          "emptyTitle": "保存した企業はまだありません",
+          "emptyBody": "企業を保存すると、その AI 利用ポリシーをここで確認でき、変更されたときにわかります。",
+          "alerts": {
+            "off": "変更の通知はオフです。",
+            "each": "変更ごとにメールが届きます。",
+            "weekly": "変更の週次まとめが届きます。"
+          },
+          "alertsChange": "変更"
+        }
+      },
+      "profile": {
+        "heading": "スキルプロフィール",
+        "intro": "練習レポートとドリルのスコアを古い順に表示します。スキルが弱点とされるのは、評価済みのスコアが 3 つそろってからです。",
+        "empty": "最初の練習レポートからプロフィールが始まります。",
+        "weakest": "現在いちばん弱いスキルは{dimension}です。",
+        "noWeakest": "評価済みの低いスコアが 3 つあるスキルはないため、弱点とされたスキルはまだありません。",
+        "drillsReady": "{count, plural, =0 {進行中のドリルはありません。} other {進行中のドリルが # 件あります。}}",
+        "drillsLink": "ドリルを開く",
+        "weekly": "今週の通しの模擬面接はありません。週に 1 回行うと、このプロフィールにドリルだけでなく面接全体の内容も反映されます。",
+        "weeklyAction": "模擬面接を始める",
+        "groups": {
+          "core": "面接スキル",
+          "round": "AI 使用可の面接ラウンド"
+        },
+        "roundNote": "AI 使用可の面接ラウンドには独自のスキルがあり、「AI 活用力」には加算されません。",
+        "notEnough": "データがまだ足りません（{count, plural, =0 {評価済みのスコアなし} other {評価済みのスコア # / 3}}）",
+        "state": {
+          "weak": "要練習",
+          "steady": "安定"
+        },
+        "noneAssessed": "未評価：このスキルの根拠となる回答はまだありません。",
+        "trendSingle": "{dimension}：これまで {scores}",
+        "trendDays": "{dimension}：{scores}（{days, plural, =0 {同じ日} other {# 日間}}）",
+        "trendWeeks": "{dimension}：{scores}（{weeks, plural, other {# 週間}}）",
+        "lowest": "スコアが最も低かった回答",
+        "lowestItem": "{score} / 4、{date}",
+        "topics": "トピック別",
+        "topicScores": "{dimension} {scores}"
+      }
+    },
+    "directory": {
+      "featured": "注目",
+      "browse": "リソースを探す",
+      "breadcrumbs": "パンくずリスト",
+      "reviewed": "確認日",
+      "questions": "質問へのリンク",
+      "resources": "リソース",
+      "faq": "よくある質問",
+      "related": "関連ページ",
+      "latest": "最近承認されたリソース",
+      "categories": "カテゴリー",
+      "families": {
+        "best": "おすすめのリソース",
+        "role": "職種別ロードマップ",
+        "topic": "トピック別の面接質問",
+        "company": "企業別の面接",
+        "language": "プログラミング言語別の面接対策"
+      },
+      "answerTemplate": "{answer}",
+      "whyListed": "掲載理由：",
+      "moreResources": "そのほかの厳選リソース",
+      "reading": {
+        "moreReading": "この職種向けのその他の資料",
+        "followsHeading": "読書リストとステップの対応",
+        "follows": "{steps, plural, other {# ステップ}}のうち {withReading} ステップに専用の資料がリンクされており、リンクは合計 {links, plural, other {# 件}}です。各リンクは対応するステップの下にあります。「詳細」を開くと、掲載理由、要約、ライセンスを確認できます。",
+        "extra": "下にある厳選資料 {count, plural, other {# 件}}は、この職種全体を扱っています。",
+        "gapsHeading": "不足点と限界",
+        "gapsNone": "すべてのステップに少なくとも 1 件の資料がリンクされています。",
+        "gapsSome": "{count, plural, other {# ステップ}}にはまだ資料がリンクされていません：{steps}。",
+        "sources": "リンクされた資料の出典は {sources} です。",
+        "sourcesMost": "リンクされた資料の多くは {sources} によるものです。",
+        "thirdParty": "各資料は外部サイトで原語のまま開きます。ライセンスと出典は「詳細」に記載しています。"
+      },
+      "allInFamily": "すべて見る：{family}",
+      "featuredIn": "この項目を含む PrepKit ガイド",
+      "hubs": {
+        "best": {
+          "title": "面接対策のおすすめリソース",
+          "description": "PrepKit がレビューしたソフトウェアエンジニア面接向けのリソース一覧です。テーマ別に分け、出典、ライセンス、各選定理由を示しています。",
+          "intro": "1つの面接テーマについて、PrepKit 編集部がディレクトリの承認済みリソースから選んだ短い読書リストです。複数の公開元からレビュー済みリソースが十分にそろった場合にのみ公開し、各リソースには出典を示しています。",
+          "faq": {
+            "contents": {
+              "question": "おすすめリソースのリストには何が載っていますか？",
+              "answer": "1つの面接テーマについて、ディレクトリの承認済みリソースから選んだもので、少なくとも {types} 種類のリソースを含みます。各リソースは元の公開元にリンクしています。"
+            },
+            "publishing": {
+              "question": "リストはいつ公開されますか？",
+              "answer": "編集部のレビュー後、少なくとも {publishers} の公開元から承認済みリソースが {listings} 件以上そろった場合にのみ公開します。それより少ないリストは、水増しせずに非公開のままにします。"
+            },
+            "payment": {
+              "question": "公開元は費用を払って掲載してもらえますか？",
+              "answer": "いいえ。支払いによってリストへの掲載や上位の表示順を得ることはできません。将来 PrepKit がスポンサーリンクを表示する場合は、スポンサーであることを明示します。"
+            }
+          }
+        },
+        "role": {
+          "title": "職種別の面接ロードマップ",
+          "description": "ソフトウェアエンジニアの各職種に向けた面接準備ロードマップです。順序立てた学習ステップ、関連リソース、出典を示しています。",
+          "intro": "ソフトウェアエンジニアリングの職種やトピックごとの順序立てた学習計画で、各ステップから承認済みリソースにリンクしています。職種別ロードマップは、ステップとレビュー済みリソースが十分にそろった場合にのみ公開し、どのロードマップにも出典を示しています。",
+          "faq": {
+            "contents": {
+              "question": "職種別ロードマップには何が含まれますか？",
+              "answer": "1つの職種のための順序立てた学習ステップで、各ステップから承認済みリソースにリンクしています。どのロードマップにも出典を示しています。"
+            },
+            "publishing": {
+              "question": "ここにはどのロードマップが載っていますか？",
+              "answer": "公開ページを持つ承認済みロードマップのすべてです。職種ページは、ロードマップのステップが {nodes} 個以上あり、ページから承認済みリソースに {listings} 件以上リンクしている場合にのみ公開します。"
+            },
+            "progress": {
+              "question": "進み具合を記録できますか？",
+              "answer": "はい。サインインすると、終えたステップにチェックを付けたり、ロードマップを保存したりできます。ロードマップはアカウントがなくてもすべて読めます。"
+            }
+          }
+        },
+        "topic": {
+          "title": "トピック別の面接問題",
+          "description": "木構造やグラフなどのトピック別ページで、レビュー済みの学習リソースと面接問題へのリンクを出典付きでまとめています。",
+          "intro": "木やグラフなど、1つの面接トピックを扱う学習ページです。各ページでは、レビュー済みリソースと元のサイトにある質問へのリンクを組み合わせ、PrepKit が作成した練習問題があれば、その旨を表示して掲載します。承認済みのリソースと質問が十分にそろった場合にのみ公開し、出典は常に示しています。",
+          "faq": {
+            "contents": {
+              "question": "トピックページには何が含まれますか？",
+              "answer": "レビュー済みの学習リソース、元のサイトにある面接質問へのリンク、そして該当するものがあれば PrepKit が作成した練習問題です。PrepKit は他のサイトの問題文や解答を転載しません。"
+            },
+            "publishing": {
+              "question": "トピックページはいつ公開されますか？",
+              "answer": "承認済みリソースが {listings} 件以上、質問が {questions} 件以上そろった場合にのみ公開します。PrepKit の練習問題は、そのページのトピックを扱う場合にのみ数に含めます。"
+            },
+            "sources": {
+              "question": "質問はどこから来ていますか？",
+              "answer": "関連する質問は、それを公開しているサイトにリンクしており、それぞれに出典を示しています。PrepKit が作成した練習問題にはラベルが付いており、特定の企業で出題されたという報告はありません。"
+            }
+          }
+        },
+        "company": {
+          "title": "企業別の面接ガイド",
+          "description": "日付付きの選考プロセス情報、AI 利用ポリシーの状況、関連問題をまとめた企業ページです。根拠が十分な場合にのみ公開します。",
+          "intro": "企業ごとの面接ガイドで、日付付きの選考プロセス情報、その企業の AI 利用ポリシーの状況、関連する質問を掲載しています。PrepKit が日付付きのプロセス情報と、それぞれ根拠のある関連質問を十分に確認できた場合にのみ公開し、出典も表示します。内容に頼る前に、採用担当者に詳細を確認してください。",
+          "faq": {
+            "contents": {
+              "question": "企業ページには何が含まれますか？",
+              "answer": "日付付きの面接プロセス情報、その企業の AI 利用ポリシーの状況、その企業に関連する質問です。PrepKit が作成した練習問題が企業ページに載ることはありません。"
+            },
+            "publishing": {
+              "question": "企業ページはいつ公開されますか？",
+              "answer": "PrepKit が面接プロセスについて日付付きの情報を少なくとも1つ持ち、その企業に関連する質問が {questions} 件以上、承認済みリソースが {listings} 件以上そろった場合にのみ公開します。"
+            },
+            "current": {
+              "question": "情報はどのくらい新しいですか？",
+              "answer": "ページには、PrepKit が AI 利用ポリシーを最後に確認した日付と出典を表示しています。面接プロセスや AI 利用ポリシーはすぐに変わるため、ご自身の選考段階で現在適用されるルールを採用担当者に確認してください。"
+            }
+          }
+        },
+        "language": {
+          "title": "プログラミング言語別の面接対策",
+          "description": "レビュー済みリソースと問題リンクをまとめたプログラミング言語別ページです。根拠が十分な場合にのみ公開します。",
+          "intro": "1つのプログラミング言語に絞った面接対策です。各ページには、レビュー済みリソース、関連する面接質問へのリンク、そして PrepKit が作成した練習問題があればその旨を表示して掲載しています。その言語の承認済みコンテンツが十分にそろった場合にのみ公開し、出典は常に示しています。",
+          "faq": {
+            "contents": {
+              "question": "言語ページには何が含まれますか？",
+              "answer": "そのプログラミング言語での面接に向けたレビュー済みリソース、関連する面接質問へのリンク、そして該当するものがあれば PrepKit が作成した練習問題です。"
+            },
+            "publishing": {
+              "question": "言語ページはいつ公開されますか？",
+              "answer": "その言語について、承認済みリソースが {listings} 件以上、質問が {questions} 件以上そろった場合にのみ公開します。PrepKit の練習問題は、その言語向けに作成されたものだけを数に含めます。"
+            },
+            "missing": {
+              "question": "自分の言語のページがないのはなぜですか？",
+              "answer": "その言語の承認済みコンテンツがまだ十分にないためです。PrepKit は内容の薄いページを公開しません。それまでは、ディレクトリでその言語のリソースを検索してください。"
+            }
+          }
+        },
+        "emptyTitle": "このグループにはまだ公開ページがありません",
+        "emptyBody": "PrepKit は、最低限の根拠基準を満たしたページだけをこのグループで公開します。それまでは全体のディレクトリをご覧ください。",
+        "emptyAction": "リソースを見る",
+        "otherHubs": "ほかのガイド集",
+        "howBuilt": {
+          "title": "これらのガイドの作り方",
+          "reviewed": "編集部はディレクトリの承認済みリソースから各ページを構成し、公開前にレビューします。承認済みリソースと質問の最低数に届かないページは公開しません。",
+          "original": "PrepKit が作成した練習問題には、その旨を示すラベルが付いています。表示されるのはトピックと言語のページだけで、PrepKit がそれらを企業で出題された質問として紹介することはありません。",
+          "attribution": "各ページには出典を示し、ライセンスのある素材にはライセンス情報を表示しています。出典表記を有料プラン限定にすることはありません。",
+          "noPaid": "支払いによってページへの掲載や上位の表示順を得ることはできません。"
+        },
+        "faqTitle": "これらのガイドについてのよくある質問",
+        "counts": {
+          "resources": "{count, plural, other {リソース #件}}",
+          "questions": "{count, plural, other {関連する質問 #件}}",
+          "practice": "{count, plural, other {PrepKit の練習問題 #件}}"
+        }
+      }
+    },
+    "detail": {
+      "families": {
+        "listing": "リソース",
+        "question": "面接の問題"
+      },
+      "sections": {
+        "keyFacts": "概要",
+        "steps": "使い方",
+        "relatedQuestions": "関連する問題",
+        "parents": "この項目を掲載しているページ",
+        "faq": "よくある質問",
+        "source": "出典とライセンス"
+      },
+      "facts": {
+        "type": "種類",
+        "difficulty": "難易度",
+        "price": "価格",
+        "topics": "トピック",
+        "roles": "職種",
+        "languages": "プログラミング言語",
+        "categories": "カテゴリ",
+        "upvotes": "高評価",
+        "publisher": "提供元",
+        "website": "サイト",
+        "pattern": "パターン",
+        "topic": "トピック",
+        "lists": "収録リスト",
+        "aiPolicy": "面接での AI 利用",
+        "policyChecked": "ポリシーの最終確認日",
+        "rounds": "面接ステップ",
+        "questions": "参考となる問題",
+        "steps": "ステップ数",
+        "origin": "出どころ",
+        "license": "ライセンス",
+        "none": "記載なし",
+        "originValues": {
+          "original": "PrepKit が執筆",
+          "derived": "ライセンスのある出典から翻案"
+        },
+        "unknown": "不明"
+      },
+      "listing": {
+        "metaTitle": "{title}：{type}",
+        "metaDescription": "{party} の {title}。{type}、{price}。出典、ライセンス、関連する面接対策リソースを確認できます。",
+        "linkOnlySummary": "{title} は {party} が提供する{type}です。PrepKit はリンクのみを掲載し、内容はコピーしません。",
+        "open": "元のサイトを開く",
+        "practiceTopic": "このトピックを練習",
+        "practiceTopicHelp": "{topic} の問題で練習用面接官を開きます。",
+        "practiceTopicPicker": "{mode} モードで練習用面接官を開きます。問題はそこで選びます。"
+      },
+      "question": {
+        "metaTitle": "{title}：{pattern} の面接問題",
+        "metaDescription": "{title} は {topic} に関する {pattern} の問題で、難易度は{difficulty}です。元のサイトで練習し、関連する問題も探せます。",
+        "summary": "{title} は難易度{difficulty}の問題で、{pattern} のパターンを使います。PrepKit では {topic} に分類しています。",
+        "practice": "元のサイトで練習する",
+        "referenceNote": "PrepKit にはタイトルとリンクだけを掲載しています。問題文は元のサイトにあります。",
+        "steps": {
+          "read": "元のサイトで問題を読みます。",
+          "attempt": "ヒントや解答を見る前に、まず自分で解いてみます。",
+          "review": "次に、同じパターンの関連問題に取り組みます。"
+        },
+        "faq": {
+          "whereQuestion": "{title} はどこで練習できますか？",
+          "whereAnswer": "{host} で開いてください。PrepKit はリンクのみを掲載し、問題はコピーしません。",
+          "patternQuestion": "{title} はどのパターンを使いますか？",
+          "patternAnswer": "PrepKit では {pattern} に分類しています。難易度は{difficulty}です。"
+        },
+        "practiceHere": "この質問で練習する",
+        "patternGuide": {
+          "heading": "{pattern} のパターンについて",
+          "label": "PrepKit の学習ノートです。PrepKit の編集者が一般的なアドバイスとして書いたもので、問題文や公開されている解答から取ったものではありません。",
+          "what": "概要",
+          "when": "見分け方",
+          "pitfalls": "よくある落とし穴"
+        }
+      },
+      "actions": {
+        "label": "保存・高評価・報告",
+        "favorite": {
+          "save": "保存",
+          "saved": "保存済み",
+          "local": "この端末に保存しました。サインインすると、どの端末でも見られます。",
+          "account": "アカウントに保存しました。",
+          "checking": "保存済みの項目を確認しています",
+          "failed": "変更を保存できなかったため、元に戻しました。",
+          "removed": "保存済みから削除しました。",
+          "undo": "元に戻す"
+        },
+        "upvote": {
+          "label": "高評価",
+          "upvoted": "高評価済み",
+          "saving": "投票を保存しています…",
+          "saved": "投票を保存しました。",
+          "removed": "投票を取り消しました。",
+          "count": "{count, plural, =0 {まだ高評価はありません} other {高評価 # 件}}",
+          "signIn": "高評価するにはサインインしてください。このページに戻ります。",
+          "failed": "高評価を記録できなかったため、元に戻しました。"
+        },
+        "addToRoadmap": {
+          "title": "ロードマップに追加",
+          "help": "取り組んでいるロードマップにこのリソースを追加できます。自分用の追加リソースとして表示され、ロードマップの手順は変わらず、記録した手順数にも数えられません。",
+          "choose": "ロードマップ",
+          "placeholder": "ロードマップを選択",
+          "chooseFirst": "先にロードマップを選んでください。",
+          "add": "ロードマップに追加",
+          "added": "{roadmap} に追加しました。",
+          "removed": "ロードマップから外しました。",
+          "onRoadmap": "追加先のロードマップ:",
+          "remove": "外す",
+          "signIn": "ロードマップにリソースを追加するにはログインしてください。このページに戻ってきます。",
+          "failed": "ロードマップを変更できませんでした。何も保存されていません。",
+          "yourResources": "自分で追加したリソース",
+          "yourResourcesHelp": "自分にだけ表示され、このロードマップの手順には含まれません。",
+          "unavailable": "掲載終了"
+        },
+        "report": {
+          "open": "問題を報告する、または修正を提案する",
+          "about": "対象：{title}",
+          "intro": "すべての報告をモデレーターが読みます。確認が終わるまで、このページは変わりません。",
+          "reasonLegend": "どこに問題がありますか？",
+          "reasons": {
+            "broken_link": "リンクが切れている",
+            "incorrect": "内容に誤りや不足がある",
+            "attribution": "出典やライセンスの表記が間違っている",
+            "outdated_policy": "AI ポリシーが古いようだ",
+            "other": "その他"
+          },
+          "details": "詳細",
+          "detailsHint": "何を直すべきか書いてください。出典のリンクがあれば添えてください。最大 {max} 文字です。",
+          "send": "報告を送信",
+          "sending": "送信中",
+          "signIn": "サインインして送信",
+          "signInNote": "サインインの間も、メモはこの端末に残ります。",
+          "sent": "ありがとうございます。報告はモデレーションの順番待ちに入りました。",
+          "another": "別の問題を報告する",
+          "close": "閉じる",
+          "required": "何を直すべきか、ひとこと書いてください。",
+          "failed": "報告を送信できませんでした。メモはそのまま残っています。",
+          "detailsOptional": "詳細（任意）"
+        },
+        "states": {
+          "offline": "オフラインです。接続が戻ったら、もう一度お試しください。",
+          "rateLimit": "短時間にリクエストが多すぎます。数分待ってから再試行してください。",
+          "gone": "この項目は公開されていません。",
+          "signIn": "セッションが終了しました。続けるにはもう一度サインインしてください。",
+          "retry": "再試行",
+          "signInAction": "サインイン",
+          "loadFailed": "読み込めませんでした。もう一度お試しください。"
+        },
+        "sync": {
+          "title": "この端末に保存した内容があります",
+          "body": "サインイン前に、ここに {count, plural, other {# 件}}を保存しました。アカウントに追加すると、どの端末でも見られます。",
+          "action": "アカウントに追加",
+          "pending": "追加中",
+          "done": "アカウントに追加しました。",
+          "dismiss": "あとで",
+          "unsupported": "この端末の内容の一部は、新しいバージョンの PrepKit で保存されています。追加するにはページを再読み込みしてください。",
+          "failed": "内容を追加できませんでした。この端末に残っています。"
+        }
+      },
+      "progress": {
+        "summary": "{total} ステップ中 {done} ステップ完了（{percent}）",
+        "guest": "この端末に保存しました。サインインすると、どの端末でも見られます。",
+        "loading": "進み具合を読み込んでいます",
+        "saved": "保存しました",
+        "continue": "続ける：<step></step>",
+        "resources": "このステップのリソース",
+        "checkYourself": "理解度チェック",
+        "learningOutcome": "学習の到達目標：",
+        "effortLabel": "推定学習時間（目安）：",
+        "effortAdvice": "約{hours, plural, other {#時間}}",
+        "conflict": "別のタブまたは端末で進み具合が変わりました。最新の状態を読み込んだので、必要ならもう一度チェックしてください。",
+        "failed": "このステップを保存できなかったため、元に戻しました。",
+        "percentBelowOne": "{percent}未満"
+      },
+      "questionDetails": "問題の詳細",
+      "editorial": {
+        "heading": "PrepKit の概要",
+        "intro": "この概要は PrepKit 編集部がソースリポジトリをもとに執筆・確認したもので、リソース本文の引用ではありません。",
+        "levelsLabel": "対象",
+        "levelsUnknown": "ソースにレベルの記載はありません",
+        "levels": {
+          "early-career": "キャリア初期",
+          "mid-level": "中堅",
+          "senior": "シニア"
+        },
+        "formatLabel": "形式",
+        "formats": {
+          "article": "記事",
+          "guide": "ガイド",
+          "cheatsheet": "チートシート",
+          "checklist": "チェックリスト",
+          "question-list": "質問リスト",
+          "lesson": "レッスン",
+          "reference": "リファレンス",
+          "repository": "リポジトリ"
+        },
+        "coverageHeading": "扱っている内容",
+        "practiceHeading": "使い方",
+        "practiceNote": "PrepKit の学習アドバイスであり、ソースの主張ではありません。",
+        "limitationsHeading": "範囲と制約",
+        "accessHeading": "利用方法と形式",
+        "reviewed": "PrepKit が {date} に確認しました。",
+        "sourceCommit": "リソースの出典のコミット:",
+        "evidenceHeading": "{count, plural, other {この概要の根拠}}",
+        "metadataHeading": "リストのメタデータ",
+        "metadataNotice": "これらはリストの項目に関する情報です。PrepKit はリンク先の著作物を確認していません。リストのライセンスはその著作物には適用されません。",
+        "metadataTitle": "掲載タイトル",
+        "metadataCollection": "リスト"
+      },
+      "timeline": {
+        "yourPath": "あなたの学習パス",
+        "expandAll": "すべて開く",
+        "collapseAll": "すべて閉じる",
+        "beforeYouStart": "始める前に",
+        "start": "開始：<step></step>",
+        "continue": "続ける：<step></step>",
+        "review": "パスを見直す",
+        "facts": "ロードマップの概要",
+        "chipSteps": "{count, plural, other {# ステップ}}",
+        "chipHours": "約 {hours, plural, other {# 時間}}",
+        "chipSources": "無料・オープンライセンスの情報源",
+        "chipReviewedLabel": "レビュー日",
+        "resourceCount": "{count, plural, other {# 件のリソース}}",
+        "status": {
+          "done": "完了",
+          "current": "進行中",
+          "todo": "未着手"
+        },
+        "youCan": "到達目標：",
+        "markDone": "完了にする",
+        "markNotDone": "未完了に戻す",
+        "markDoneNamed": "完了にする：{title}",
+        "markNotDoneNamed": "未完了に戻す：{title}",
+        "progressTitle": "あなたの進捗",
+        "stepsDone": "{done} / {total, plural, other {# ステップ}}",
+        "onThisPage": "このページの内容",
+        "stepsButton": "ステップ",
+        "sheetTitle": "このロードマップのステップ",
+        "close": "閉じる",
+        "announceDone": "「{title}」を完了にしました。{done} / {total, plural, other {# ステップ}} 完了。",
+        "announceNotDone": "「{title}」を未完了に戻しました。{done} / {total, plural, other {# ステップ}} 完了。",
+        "details": "詳細",
+        "prepkitPage": "このリソースの PrepKit ページ",
+        "about": "このロードマップについて",
+        "showMore": "続きを表示",
+        "showLess": "折りたたむ",
+        "saveRoadmap": "ロードマップを保存",
+        "savedRoadmap": "保存済み",
+        "pathLegend": "表示するステップ",
+        "starterPath": "入門ルート",
+        "fullPath": "全体のルート",
+        "starterBadge": "入門ステップ",
+        "starterAnnounce": "入門ルートを表示しています（{count, plural, other {#}} ステップ）。",
+        "fullAnnounce": "全体のルートを表示しています（{count, plural, other {#}} ステップ）。",
+        "starterHint": "まずは基礎となる {count, plural, other {#}} ステップから始めましょう。PrepKit の見積もりで約 {hours, plural, other {#}} 時間です。全体のルートの進み具合にも数えられるので、切り替えても何も失われません。",
+        "starterHintNoHours": "まずは基礎となる {count, plural, other {#}} ステップから始めましょう。全体のルートの進み具合にも数えられるので、切り替えても何も失われません。",
+        "starterProgress": "入門ルート: {total, plural, other {#}} ステップ中 {done} ステップ完了"
+      }
+    },
+    "practice": {
+      "positioning": "面接の前に練習しましょう。PrepKit は本番中の補助や不正行為のためのツールではありません。",
+      "keyHelp": "キーは既定ではこのページのメモリに保持し、TLS で OpenRouter に直接送ります。PrepKit は受け取りません。ページを離れるか更新すると消去されます（「このタブでキーを保持する」をオンにした場合を除く）。料金はプロバイダーに直接支払い、そのデータ保持規定が適用されます。回答にキーを貼り付けないでください。",
+      "errors": {
+        "provider": "プロバイダーが回答を完了できませんでした。キー、残高、リクエスト制限、モデルの利用可否を確認して再試行してください。下書きは保持しています。",
+        "rate": "試行が多すぎます。1分待って再試行してください。",
+        "signIn": "再度ログインしてください。下書きはこのタブに残っています。",
+        "conflict": "セッションが変更されたか、試行が期限切れです。保存済みの内容を読み込んでから再試行してください。",
+        "gone": "このセッションは利用できません。別のセッションを作成できます。",
+        "retry": "リクエストを完了できませんでした。下書きは保持しています。再読み込みまたは保存の再試行をしてください。",
+        "validation": "キーと、認証情報を含まない空欄でない回答を入力してください。",
+        "storage": "このブラウザーでは更新後に下書きを保持できません。離れる前に回答をコピーしてください。"
+      },
+      "title": "模擬面接",
+      "loading": "練習を読み込み中…",
+      "keyLabel": "OpenRouter API キー",
+      "clearKey": "キーを消去",
+      "provider": "プロバイダー",
+      "model": "モデル",
+      "mode": "練習モード",
+      "persona": "面接官のスタイル",
+      "language": "面接の言語",
+      "company": "志望企業",
+      "role": "志望職種（任意）",
+      "setup": "練習の設定",
+      "policy": "面接での AI 利用規定",
+      "source": "規定の出典",
+      "reload": "保存済みの状態を読み込む",
+      "start": "練習を始める →",
+      "send": "回答を送信",
+      "stop": "停止",
+      "finish": "終了してフィードバックを受け取る",
+      "regenerate": "回答を再試行",
+      "retrySave": "回答の保存を再試行",
+      "answer": "あなたの回答",
+      "composerHelp": "Enter で改行、Ctrl+Enter または ⌘+Enter で送信します。下書きはこのタブに、保存済みの発言はアカウントに残ります。",
+      "timer": "経過時間",
+      "transcript": "面接の記録",
+      "you": "あなた",
+      "interviewer": "面接官",
+      "report": "練習のフィードバック",
+      "score": "{score} / 4",
+      "reportTable": {
+        "caption": "評価基準ごとのフィードバック概要",
+        "criterion": "評価基準",
+        "result": "結果"
+      },
+      "tips": "改善のヒント",
+      "export": "記録をエクスポート（.md）",
+      "newSession": "別のセッションを設定",
+      "resources": "関連する教材を見る",
+      "signIn": "ログインして続ける",
+      "offline": "オフラインです。下書きは保持しています。接続して再試行してください。",
+      "ready": "次の回答を送信できます。",
+      "finished": "セッションが終了しました。記録とフィードバックは保存済みです。",
+      "generalRole": "ソフトウェアエンジニアリング",
+      "opening": "{role} の面接に備えています。最初の練習問題を出してください。",
+      "states": {
+        "idle": "準備完了",
+        "loading": "保存済みの内容を読み込み中…",
+        "creating": "セッションを作成中…",
+        "streaming": "面接官が回答中…",
+        "thinking": "面接官が考えています…",
+        "saving": "発言を保存中…",
+        "report": "フィードバックを作成中…"
+      },
+      "providers": {
+        "openrouter": "OpenRouter",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "google": "Google",
+        "ollama": "Ollama"
+      },
+      "landingDraft": "練習の質問：「{question}」\n\n私の回答：{answer}",
+      "handoff": {
+        "kept": "回答を保持しました。",
+        "offer": "ホームページで書いた回答がこのブラウザーにまだ保存されています。この回答で練習しますか？",
+        "conflict": "ホームページで書いた回答が残っていますが、このタブではすでに練習が進んでいます。ホームページの回答を使うと、ここにある未送信のメッセージが置き換わります。今の内容を残すと、ホームページの回答はこのブラウザーから削除されます。",
+        "use": "この回答を使う",
+        "keep": "今の内容を残す",
+        "discard": "削除する",
+        "pendingAttempt": "切り替える前に、送信済みのメッセージを完了するか再試行してください。",
+        "storageBlocked": "このブラウザーはストレージをブロックしているため、回答はこのタブを更新するか閉じるまでしか残りません。離れる前にコピーしてください。新しいタブで再度ログインする場合は、そこに貼り付けてください。",
+        "firstMessage": "最初のメッセージ",
+        "firstMessageHelp": "ここで編集できます。キーを追加して練習を始めると、送信できる状態で最初のメッセージとして表示されます。",
+        "savedFor": "保存済みの回答（質問：{question}）",
+        "switch": "代わりにこの質問で練習する"
+      },
+      "key": {
+        "show": "キーを表示",
+        "shape": {
+          "short": "このキーは短すぎるようです。すべてコピーできているか確認してください。",
+          "spaces": "キーからスペースや改行を取り除いてください。",
+          "prefix": "OpenRouter のキーは通常 sk-or- で始まります。OpenRouter のキーかどうか確認してください。",
+          "ok": "キーの形式は有効に見えます。",
+          "empty": "続けるには OpenRouter のキーを貼り付けてください。"
+        },
+        "test": "キーをテスト",
+        "testing": "キーをテストしています…",
+        "testHelp": "キーのテストでは、OpenRouter 経由で選択したモデルに短い架空のメッセージを 1 件送り、1 トークンだけの返答を求めます。それでも入力トークンや推論トークンに料金がかかる場合があるため、費用は 1 トークン分を超えることがあります。練習メッセージの枠は使いません。",
+        "testUnsupported": "OpenRouter はこのモデルの返答の長さの上限を公開していないため、PrepKit は小さなテストを送れません。別のモデルでキーをテストするか、そのまま練習を始めてください。",
+        "outcomes": {
+          "success": "このキーはこのモデルで使えます。",
+          "invalidKey": "OpenRouter がこのキーを拒否しました。キーを確認するか、新しいキーを作成してください。",
+          "insufficientBalance": "OpenRouter の残高、またはキーのクレジット上限が足りません。クレジットを追加してから、もう一度テストしてください。",
+          "rateLimited": "OpenRouter がこのキーのリクエスト数を制限しています。1 分ほど待ってから、もう一度テストしてください。",
+          "tokenMinimum": "このモデルは 1 トークンのテストを受け付けませんでした。キー自体は使える可能性があります。別のモデルを試すか、練習を始めてください。",
+          "network": "このブラウザーから OpenRouter に接続できませんでした。接続、拡張機能、ネットワーク設定を確認して、もう一度お試しください。",
+          "providerFailure": "OpenRouter がテストを完了できませんでした。しばらくしてから再試行するか、別のモデルを選んでください。"
+        },
+        "paste": "クリップボードから貼り付け",
+        "pasted": "キーを貼り付けました。",
+        "pasteFailed": "クリップボードを読み取れませんでした。入力欄に直接貼り付けてください。",
+        "placeholder": "sk-or-…",
+        "guidance": "OpenRouter でキーを作成し、ここに貼り付けてください。OpenRouter のキーは sk-or- で始まります。",
+        "reasons": {
+          "noKey": "テストするにはキーを入力してください。",
+          "invalidKey": "テストするにはキーの形式を修正してください。",
+          "noModel": "キーをテストするにはモデルを選んでください。",
+          "unsupported": "このモデルではキーのテストができません。",
+          "noKeyToClear": "消去するキーがありません。"
+        },
+        "oauth": {
+          "connect": "OpenRouter で接続",
+          "help": "OpenRouter が開きます。ログインまたはアカウントを作成し、PrepKit 用のキーを承認してください。キーはこのブラウザーにだけ返されます。有料モデルでは引き続き OpenRouter のクレジットを使います。",
+          "connecting": "OpenRouter に接続しています…",
+          "connected": "接続しました。OpenRouter がキーを作成し、すぐに使える状態です。",
+          "failed": "OpenRouter からキーが返されませんでした。もう一度試すか、下にキーを貼り付けてください。",
+          "orPaste": "またはキーを貼り付け"
+        },
+        "keep": {
+          "label": "このタブでキーを保持する",
+          "help": "初期設定はオフです。オンにすると再読み込みしてもキーは消えず、タブを閉じる、「キーを消去」を押す、またはログアウトするまで、このタブのセッションストレージに残ります。閉じたタブを開き直したときに復元するブラウザーもあり、このページで動くスクリプトなら読み取れるため、共用のコンピューターではオフのままにしてください。",
+          "restored": "このタブで保持したキーを使っています。",
+          "summary": "初期設定はオフで、オンにすると再読み込み後もこのタブでだけキーが残ります（先にリスクをご確認ください）。",
+          "more": "キーを残す場合のリスク"
+        },
+        "testShort": "キーのテストでは OpenRouter 経由で短いメッセージを 1 件送り、料金がかかる場合があります。",
+        "testMore": "テストで送る内容と費用"
+      },
+      "models": {
+        "placeholder": "モデルを検索",
+        "toggle": "モデルを表示",
+        "help": "名前を入力して、OpenRouter が練習用に提供するテキストモデルを検索できます。",
+        "recommendedNote": "PrepKit は {date} に、おすすめのモデルを OpenRouter の一覧と照合しました。おすすめはフィードバックの質を約束するものではありません。",
+        "listLabel": "モデル",
+        "recommended": "おすすめ",
+        "all": "すべてのモデル",
+        "optionPrices": "100万トークンあたり 入力 {input}、出力 {output}",
+        "priceUnknown": "不明",
+        "count": "{count, plural, =0 {一致するモデルはありません} other {# 件のモデル}}",
+        "loading": "モデルを読み込んでいます…",
+        "noResults": "検索に一致するモデルがありません。短い名前か、提供元の名前で試してください。",
+        "stale": "OpenRouter のモデル一覧を更新できませんでした。表示中の一覧は古い可能性があります。",
+        "retired": "{previous} は練習に使えなくなったため、PrepKit は {next} を選びました。別のモデルも選べます。",
+        "error": "PrepKit は OpenRouter からモデル一覧を読み込めませんでした。",
+        "retry": "再試行",
+        "free": "無料",
+        "recommendationDetails": "このおすすめについて"
+      },
+      "providerPicker": {
+        "available": "利用可能",
+        "comingSoonMore": "ほかのプロバイダーにも近日対応",
+        "moreHelp": "{providers} はまだ利用できません。現在対応している接続先は OpenRouter のみです。"
+      },
+      "keyConnect": {
+        "title": "OpenRouter のキーと料金",
+        "charges": "モデルの利用料金は OpenRouter から請求されます。PrepKit は料金を請求しません。",
+        "getKey": "OpenRouter のキーを取得",
+        "retention": "OpenRouter のデータと保持に関する規約",
+        "newTab": "（新しいタブで開きます）",
+        "trust": "このタブ内のみ · OpenRouter に直接送信 · 保持しない限り再読み込み時に消去",
+        "details": "プライバシーとプロバイダー料金"
+      },
+      "cost": {
+        "title": "プロバイダー費用の見積もり",
+        "inputPrice": "100万トークンあたりの入力料金",
+        "outputPrice": "100万トークンあたりの出力料金",
+        "estimate": "1 セッションの見積もり費用",
+        "about": "約 {amount}",
+        "unknown": "不明",
+        "assumptions": "これは見積もりです。回答 {answers} 回とフィードバックレポート 1 件を想定し、OpenRouter が公開している標準料金で、入力約 {inputTokens} トークン、出力約 {outputTokens} トークンとして計算しています。推論トークン、長い回答、特別料金があると費用は増えます。",
+        "separate": "この料金は OpenRouter から直接請求されます。PrepKit は料金を請求しません。",
+        "retryKnown": "フィードバックが PrepKit で読み取れない形式で返ってきた場合、PrepKit はモデルにもう一度だけリクエストします。その分、約 {amount} が加算されます。",
+        "retryUnknown": "フィードバックが PrepKit で読み取れない形式で返ってきた場合、PrepKit はモデルにもう一度だけリクエストします。その分、費用が増えます。"
+      },
+      "questionNotice": {
+        "unavailable": "この質問は練習に使えません。下で設定を選ぶか、別の質問を選んでください。",
+        "unmapped": "この質問にはまだ練習モードがありません。下でモードを選ぶか、別の質問を選んでください。"
+      },
+      "browseQuestions": "質問を見る",
+      "historyLink": "過去の練習を見る",
+      "selectedQuestion": "質問:",
+      "selectedQuestionMismatch": "選んだ質問は{mode}用のため、外しました。このモードの質問を選ぶか、面接官に質問を任せてください。",
+      "openingQuestion": "この練習用の質問をしてから、私の回答を深掘りしてください:「{question}」",
+      "setupFlow": {
+        "stepsLabel": "設定の手順",
+        "steps": {
+          "question": "面接を選ぶ",
+          "settings": "自分に合わせる",
+          "connect": "AI を接続する",
+          "review": "準備できましたか？"
+        },
+        "status": {
+          "done": "完了",
+          "current": "現在の手順",
+          "upcoming": "未着手"
+        },
+        "next": {
+          "question": "次へ：自分に合わせる",
+          "settings": "次へ：AI を接続する"
+        },
+        "back": "戻る",
+        "summaryTitle": "ここまでの選択",
+        "edit": "編集",
+        "questionLabel": "質問",
+        "interviewerAsks": "面接官が質問します",
+        "none": "なし",
+        "source": {
+          "legend": "最初の質問をどこから選びますか？",
+          "interviewer": "面接官に質問を任せる",
+          "interviewerHelp": "面接官がモードに合った質問を選びます。",
+          "catalog": "質問カタログから選ぶ",
+          "catalogHelp": "承認済みの質問を選ぶか、最近練習していない質問をランダムに出せます。",
+          "landing": "ホームページで答えた質問を使う"
+        },
+        "blocked": {
+          "busy": "処理中のリクエストが終わるまでお待ちください。",
+          "offline": "オフラインです。接続してから続けてください。",
+          "question": "リストから質問を選ぶか、面接官に質問を任せてください。",
+          "catalogLoading": "OpenRouter のモデル一覧を読み込んでいます。",
+          "catalogError": "モデル一覧を読み込めませんでした。「AI を接続する」のステップでもう一度読み込んでください。",
+          "model": "続けるにはモデルを選んでください。",
+          "key": "上の欄に OpenRouter のキーを入力してください。",
+          "keyFailed": "キーがテストに通りませんでした。上に表示された問題を解決するか、別のキーを入力してください。",
+          "answer": "送信する回答を入力してください。",
+          "noTurns": "フィードバックを求める前に、回答を1つ以上送信してください。",
+          "unsaved": "先に「回答の保存を再試行」で最後の回答を保存してください。"
+        },
+        "picker": {
+          "label": "{mode}の質問",
+          "loading": "質問を読み込んでいます…",
+          "error": "PrepKit は質問を読み込めませんでした。",
+          "retry": "再試行",
+          "empty": "このモードの承認済みの質問はまだありません。面接官に質問を任せてください。",
+          "random": "ランダムな質問",
+          "randomPending": "質問を選んでいます…",
+          "randomNote": "ランダムな質問では、直近40回の練習で出た質問を除外します。",
+          "exhausted": "条件に合う質問はすべて直近40回の練習で使いました。リストから選ぶか、面接官に質問を任せてください。",
+          "failed": "PrepKit は質問を選べませんでした。もう一度お試しください。",
+          "credit": "出典: {party} · {license}",
+          "previous": "前のページ",
+          "next": "次のページ",
+          "page": "{page} / {pages} ページ",
+          "search": "問題を検索",
+          "searchPlaceholder": "タイトルで検索",
+          "picked": "ランダムに選んだ問題：",
+          "noMatches": "条件に合う問題がありません。検索をクリアするか、別の難易度やトピックを選んでください。"
+        },
+        "compact": "ステップ {step}/{total} · {name}"
+      },
+      "wizard": {
+        "subtitle": "本番の前に、模擬面接でウォーミングアップしましょう。",
+        "notice": "練習専用 · 本番の面接を支援するツールではありません · 雇用主の規則を確認してください",
+        "modeHints": {
+          "technical": "問題を解き、コードを説明する",
+          "behavioral": "STAR で経験を伝える",
+          "system_design": "アーキテクチャとトレードオフを検討する",
+          "genai": "生成 AI を使ったシステムを設計する"
+        },
+        "styleHints": {
+          "supportive": "行き詰まったときにヒントを出す",
+          "neutral": "本番に近い",
+          "challenging": "回答に疑問を投げかける"
+        },
+        "companyPlaceholder": "企業を検索",
+        "noCompany": "企業の指定なし",
+        "noCompanies": "一致する企業がありません",
+        "roleSuggestions": "職種の候補",
+        "roles": {
+          "frontend": "フロントエンド",
+          "backend": "バックエンド",
+          "fullstack": "フルスタック",
+          "ml": "機械学習",
+          "sre": "サイト信頼性エンジニアリング",
+          "data": "データ",
+          "fde": "フォワードデプロイドエンジニアリング",
+          "ai": "AIエンジニアリング"
+        },
+        "editLine": "{label}を編集",
+        "summaryIntro": "練習の設定はこちらです。",
+        "nextReview": "次へ：設定を確認",
+        "started": "準備完了です。練習を始めましょう！",
+        "tips": {
+          "0": "考えを声に出しましょう。推論の過程も練習の一部です。",
+          "1": "解決策を提案する前に、確認の質問をしましょう。",
+          "2": "STAR で答えるときは、状況、課題、行動、結果を説明しましょう。"
+        },
+        "browseRelated": "関連リソースを見る",
+        "rolePlaceholder": "例：バックエンドエンジニア"
+      }
+    },
+    "growth": {
+      "newsletter": {
+        "title": "PrepKit ニュースレターを受け取る",
+        "intro": "新たに承認されたリソースと、日付付きの面接ポリシーの変更をお届けします。配信は多くても週 1 回です。内容はすべてサイトでも無料で見られます。",
+        "emailLabel": "メールアドレス",
+        "consent": "はい、PrepKit ニュースレターをメールで受け取ります。どのメールからでもワンクリックで配信停止できます。",
+        "privacyLink": "メールアドレスの取り扱いについて",
+        "submit": "登録する",
+        "submitting": "登録しています…",
+        "successTitle": "受信トレイを確認してください",
+        "successBody": "このアドレスでニュースレターを受け取れる場合は、確認用のリンクをお送りしました。リンクの有効期限は 48 時間です。確認が済むまで何も配信しません。",
+        "invalidEmail": "name@example.com のような形式でメールアドレスを入力してください。",
+        "consentRequired": "ニュースレターを希望する場合は、チェックボックスをオンにしてください。",
+        "rateLimited": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
+        "offline": "オフラインです。入力したメールアドレスは残っています。接続してからもう一度お試しください。",
+        "failed": "現在登録できませんでした。入力したメールアドレスは残っています。もう一度お試しください。",
+        "retry": "再試行",
+        "optional": "任意です。PrepKit の利用には必要ありません。",
+        "pageTitle": "PrepKit ニュースレター",
+        "pageIntro": "審査を通過したリソースと、変更があった面接ポリシーの項目を、それぞれ出典の日付付きでまとめた短いメールです。登録は任意で、登録しても何かが解放されることはありません。",
+        "whatTitle": "届く内容",
+        "whatItems": {
+          "resources": "新たに承認されたリソース。出典のクレジットとライセンスはサイトと同じものを表示します。",
+          "policies": "変更があった企業の面接 AI ポリシーの項目と、私たちが確認した日付。ポリシーは変わりやすいため、採用担当者に確認してください。",
+          "control": "毎週か毎月かを選べます。どのメールにもワンクリックの配信停止リンクがあります。"
+        },
+        "sponsorNote": "現在スポンサーはいません。今後スポンサーがつく場合は、スポンサー付きと明記します。",
+        "metaTitle": "面接対策ニュースレター",
+        "metaDescription": "承認済みの面接対策リソースと日付付きの企業のAI方針更新を届ける任意のメールです。登録はメールで確認し、ワンクリックで配信を停止できます。",
+        "emailRequired": "メールアドレスを入力してください。"
+      },
+      "confirm": {
+        "metaTitle": "PrepKit ニュースレターの登録確認",
+        "title": "登録を確認してください",
+        "intro": "ボタンを押すと PrepKit ニュースレターの配信が始まります。",
+        "button": "登録を確認",
+        "confirming": "確認しています…",
+        "successTitle": "登録が完了しました",
+        "successBody": "ご確認ありがとうございます。配信頻度の変更や配信停止はいつでもできます。",
+        "manage": "配信設定を管理",
+        "browse": "リソースを見る",
+        "invalidTitle": "このリンクは使えなくなりました",
+        "invalidBody": "確認リンクの有効期限は 48 時間です。また、新しいリクエストをすると古いリンクは無効になります。新しいリンクを受け取るには、もう一度登録してください。",
+        "signupAgain": "もう一度登録する",
+        "missingToken": "このページを開くには確認メールのリンクが必要です。メールを開いて、もう一度ボタンを選択してください。",
+        "failed": "現在確認できませんでした。もう一度お試しください。",
+        "offline": "オフラインです。接続してからもう一度お試しください。",
+        "retry": "再試行"
+      },
+      "preferences": {
+        "metaTitle": "PrepKit ニュースレターの配信設定",
+        "title": "ニュースレターの配信設定",
+        "loading": "配信設定を読み込んでいます…",
+        "address": "{email} の登録",
+        "statusPending": "確認待ちです。お送りしたメールを開いて確認すると、配信が始まります。",
+        "statusConfirmed": "登録済みです。",
+        "frequencyLegend": "配信頻度",
+        "weekly": "毎週",
+        "monthly": "毎月",
+        "save": "設定を保存",
+        "saving": "保存しています…",
+        "saved": "保存しました。",
+        "unsubscribe": "配信停止",
+        "unsubscribing": "配信を停止しています…",
+        "unsubscribedTitle": "配信を停止しました",
+        "unsubscribedBody": "ニュースレターの配信リストからアドレスを削除しました。今後ニュースレターはお送りしません。いつでも再登録できます。",
+        "resubscribe": "もう一度登録する",
+        "invalidTitle": "この配信設定を開けません",
+        "invalidBody": "リンクが途中で切れている可能性があります。PrepKit ニュースレターのメール末尾にあるリンクを使ってください。",
+        "failed": "問題が発生しました。選択内容は保存されていません。もう一度お試しください。",
+        "offline": "オフラインです。選択内容は保存されていません。接続してからもう一度お試しください。",
+        "rateLimited": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
+        "retry": "再試行"
+      },
+      "unsubscribe": {
+        "metaTitle": "PrepKit ニュースレターの配信停止",
+        "title": "配信停止",
+        "working": "配信を停止しています…",
+        "button": "配信停止",
+        "manual": "ボタンを押すと PrepKit ニュースレターの配信を停止します。"
+      },
+      "submit": {
+        "metaTitle": "PrepKit に面接対策リソースを送信",
+        "metaDescription": "PrepKit のディレクトリに、無料または有料の面接対策リソースを提案してください。掲載は無料で、人が審査し、リンクや支払いを求めることはありません。",
+        "title": "リソースを送信",
+        "intro": "ソフトウェアエンジニアの面接対策に役立つコース、書籍、リポジトリ、ツールなどのリソースを提案してください。送信内容はすべてモデレーターが審査します。",
+        "freeNote": "掲載は無料です。承認がリンク、バッジ、支払いに左右されることはありません。",
+        "guidelines": "説明はご自身の言葉で書いてください。リソースの文章を貼り付けないでください。",
+        "urlLabel": "リソースの URL",
+        "urlHint": "https:// で始まる必要があります",
+        "titleLabel": "タイトル",
+        "typeLabel": "種類",
+        "typePlaceholder": "種類を選択",
+        "categoriesLegend": "カテゴリー",
+        "categoriesHint": "3 つまで選べます。",
+        "descriptionLabel": "短い説明",
+        "descriptionHint": "500 文字以内。何を扱っていて、誰向けですか？",
+        "publisherLabel": "著者または発行元",
+        "difficultyLabel": "レベル",
+        "priceLabel": "価格",
+        "priceFree": "無料",
+        "priceFreemium": "無料（有料の追加機能あり）",
+        "pricePaid": "有料",
+        "originalLabel": "この説明は自分で書いたもので、このリンクを共有する権利があります。",
+        "contactTitle": "審査結果の連絡方法",
+        "contactIntro": "審査結果を受け取るメールアドレスと、確認用の短いコードを入力してください。ログインすると、アカウントで送信内容を追跡することもできます。",
+        "emailLabel": "審査結果の連絡先メールアドレス",
+        "signInInstead": "代わりにログインする",
+        "signedInAs": "ログインしています。審査結果はアカウントのメールアドレスにお送りします。",
+        "draftSaved": "下書きをこのデバイスに保存しました。",
+        "draftRestored": "下書きを復元しました。",
+        "clearDraft": "フォームをクリア",
+        "submit": "審査に送信",
+        "submitting": "送信しています…",
+        "checking": "重複を確認しています…",
+        "duplicateListing": "このリソースは「{title}」として掲載済みです。",
+        "duplicateListingLink": "掲載ページを開く",
+        "duplicateReview": "この URL はすでに審査待ちです。再送信する必要はありません。",
+        "errorSummary": "強調表示された項目を修正して、もう一度送信してください。",
+        "required": "この項目は必須です。",
+        "invalidUrl": "https:// から始まる完全な URL を入力してください。",
+        "tooLong": "{max} 文字以内にしてください。",
+        "failed": "送信できませんでした。下書きは保存されています。もう一度お試しください。",
+        "offline": "オフラインです。下書きはこのデバイスに保存されています。接続してから送信してください。",
+        "rateLimited": "このネットワークからの送信が多すぎます。しばらく待ってからもう一度お試しください。",
+        "retry": "再試行",
+        "verifyTitle": "メールで届いたコードを入力",
+        "verifyIntro": "確認コードをメールでお送りしました。ここに貼り付けると、送信内容が審査に回ります。コードの有効期限は 30 分です。",
+        "codeLabel": "確認コード",
+        "verify": "確認して送信",
+        "verifying": "確認しています…",
+        "codeInvalid": "コードが一致しないか、有効期限が切れています。最新のメールを確認するか、もう一度送信して新しいコードを受け取ってください。",
+        "backToForm": "フォームに戻る",
+        "sentTitle": "審査に送信しました",
+        "sentBody": "モデレーターが送信内容を審査します。審査結果を確認できるよう、非公開のステータスリンクを保管してください。リンクを知っている人は誰でもステータスを見られます。",
+        "statusLink": "ステータスページを開く",
+        "copyStatusLink": "ステータスリンクをコピー",
+        "copied": "コピーしました",
+        "savedOnDevice": "ステータスリンクはこのデバイスにも保存しました。",
+        "submitAnother": "別のリソースを送信",
+        "discardDraft": "下書きを破棄",
+        "requiredNote": "<mark></mark> の付いた項目は必須です。",
+        "typeOther": "その他",
+        "invalidEmail": "name@example.com のようなメールアドレスを入力してください。"
+      },
+      "status": {
+        "metaTitle": "送信内容のステータス",
+        "title": "送信内容のステータス",
+        "loading": "送信内容を読み込んでいます…",
+        "missingToken": "送信後に受け取ったステータスリンクからこのページを開いてください。リンクは非公開のため、リンクがないと送信内容を探せません。",
+        "notFound": "このリンクに対応する送信内容が見つかりませんでした。リンク全体をコピーしたか確認してください。",
+        "savedTitle": "このデバイスに保存された送信内容",
+        "savedEmpty": "このデバイスに保存された送信内容はありません。",
+        "forget": "このデバイスから削除",
+        "submittedOn": "送信日: {date}",
+        "draft": "確認コードの入力待ちです。メールに届いたコードを入力すると審査に回ります。",
+        "pending": "審査待ちです。モデレーターが承認するか、変更を依頼するか、掲載できない理由を説明します。",
+        "approved": "承認され、掲載されました。",
+        "rejected": "掲載されませんでした。",
+        "needsChanges": "モデレーターが変更を依頼しました。送信内容を更新して、もう一度送信してください。",
+        "reviewNote": "モデレーターのメモ",
+        "viewListing": "掲載ページを見る",
+        "edit": "編集して再送信",
+        "resubmit": "再送信",
+        "resubmitting": "送信しています…",
+        "cancelEdit": "キャンセル",
+        "resubmitted": "審査に再送信しました。",
+        "failed": "送信内容を読み込めませんでした。もう一度お試しください。",
+        "offline": "オフラインです。接続してからもう一度お試しください。",
+        "retry": "再試行"
+      },
+      "badge": {
+        "title": "任意：PrepKit バッジを追加",
+        "intro": "よければ、このバッジをご自身のページに追加してください。PrepKit の掲載ページにリンクします。追加は任意で、掲載内容や順位は変わりません。",
+        "light": "ライトバッジ",
+        "dark": "ダークバッジ",
+        "snippetLabel": "{theme}の HTML スニペット",
+        "copy": "コードをコピー",
+        "copied": "コピーしました",
+        "copyFailed": "コピーできませんでした。コードを選択して手動でコピーしてください。",
+        "alt": "PrepKit に掲載中",
+        "listedOn": "掲載先",
+        "verifyTitle": "バッジを確認",
+        "verifyIntro": "スニペットを追加したら、ページを 1 回読み込んでバッジがあるか確認できます。確認に通っている間は、およそ週 1 回再確認します。",
+        "verify": "ページを確認",
+        "verifying": "ページを確認しています…",
+        "passed": "バッジが見つかりました。最終確認日: {date}。",
+        "missing": "ページは読み込めましたが、バッジのリンクが見つかりませんでした。表示どおりにスニペットを貼り付けて、もう一度確認してください。",
+        "error": "ページを読み込めませんでした。ページは公開されていて、https を使い、5 秒以内に応答する必要があります。",
+        "notChecked": "未確認です。",
+        "rateLimited": "確認の回数が多すぎます。1 時間待ってからもう一度お試しください。",
+        "unavailable": "バッジの確認は、無料掲載が承認されると利用できます。"
+      },
+      "emails": {
+        "footer": "このアドレスが PrepKit で入力されたため、このメールをお送りしています。",
+        "manageLink": "配信設定の管理・配信停止",
+        "unsubscribe": "配信停止",
+        "confirm": {
+          "subject": "PrepKit ニュースレターの登録を確認してください",
+          "preheader": "ワンクリックで確認できます。確認するまで何も配信しません。",
+          "heading": "登録を確認してください",
+          "body": "このアドレスに PrepKit ニュースレターを送るよう依頼がありました。ご本人の場合は、下のボタンで確認してください。",
+          "cta": "登録を確認",
+          "expires": "このリンクの有効期限は 48 時間です。",
+          "ignore": "心当たりがない場合は、このメールを無視してください。今後こちらから連絡することはありません。"
+        },
+        "unsubscribed": {
+          "subject": "PrepKit ニュースレターの配信を停止しました",
+          "preheader": "今後ニュースレターはお送りしません。",
+          "heading": "配信を停止しました",
+          "body": "PrepKit ニュースレターからこのアドレスを削除しました。これが最後のニュースレターメールです。",
+          "cta": "気が変わったら、もう一度登録する"
+        },
+        "issue": {
+          "sponsorLabel": "スポンサー",
+          "why": "PrepKit ニュースレターの登録を確認されたため、このメールをお送りしています。"
+        }
+      }
+    },
+    "legal": {
+      "ui": {
+        "title": "法務と信頼",
+        "intro": "PrepKit の方針、出典、連絡方法。",
+        "effective": "発効・更新日",
+        "version": "版",
+        "history": "改訂履歴",
+        "contact": "連絡先",
+        "source": "対応するソースのリポジトリ",
+        "sourceOffer": "対応するソースを請求",
+        "account": "データの出力・削除",
+        "report": "問題を報告 / 訂正を依頼",
+        "legal": "法務",
+        "trust": "信頼",
+        "openSource": "オープンソース",
+        "entity": "法人名",
+        "address": "連絡先住所",
+        "law": "準拠法",
+        "privacyEmail": "プライバシー窓口",
+        "securityEmail": "安全窓口",
+        "supportEmail": "サポート",
+        "dmca": "著作権と削除の通知",
+        "hosting": "ホスティング提供者",
+        "region": "処理地域",
+        "sourceHeading": "出典登録表",
+        "classification": "再利用区分",
+        "license": "ライセンス",
+        "commit": "確認した版",
+        "noReproduction": "内容は複製しません。",
+        "shareAlike": "派生部分は CC BY-SA 4.0 を維持します。",
+        "signIn": "続行すると<terms>利用規約</terms>に同意し、<privacy>プライバシーポリシー</privacy>を確認したものとします。",
+        "submission": "投稿により投稿ガイドラインと利用ルールに同意します。",
+        "practice": "練習専用です。BYOK の注意事項を読み、実際の面接前にルールを確認してください。",
+        "emailFooter": "プライバシーとニュースレター同意",
+        "copyright": "著作権と訂正の依頼",
+        "reportHint": "対象の公開ページで問題を報告を選び、審査担当へ依頼してください。",
+        "allPolicies": "全ポリシー",
+        "sitemap": "HTML サイトマップ",
+        "metaDescription": "PrepKitの法務・信頼に関する方針をまとめています。プライバシー、出典の権利、面接練習、編集判断、問題の報告経路をご確認ください。",
+        "operatorFallback": "PrepKit の運営者に関するご質問は <link>{email}</link> までご連絡ください。",
+        "operatedBy": "PrepKit の運営者は <v>{entity}</v> です。本規約において「当社」「当社の」「運営者」とは <v>{entity}</v> を指します。",
+        "controller": "あなたの個人データの管理者は <v>{entity}</v>（<v>{address}</v>）です。本ポリシーにおいて「当社」「当社の」「運営者」とは <v>{entity}</v> を指します。",
+        "contactHeading": "公開されている連絡先と運営者情報",
+        "definedTerms": "本表示およびその他の当社の法的文書において「当社」「当社の」「運営者」とは <v>{entity}</v> を指します。",
+        "legalNoticeHeading": "運営者情報",
+        "legalForm": "法人形態",
+        "registration": "登録番号",
+        "country": "設立国",
+        "shareCapital": "資本金",
+        "registeredAddress": "本店所在地",
+        "contactEmail": "連絡先メールアドレス",
+        "hostingRegion": "ホスティング地域",
+        "lawQualifier": "この準拠法の選択は、消費者が居住国の法律の強行規定によって受ける保護を奪うものではありません。",
+        "legalNoticeLink": "法的表示",
+        "takedownRoute": "著作権と削除の通知はこのページから送ってください。通知は <link>{email}</link> に届きます。",
+        "sourceOnRequest": "PrepKit の対応するソースコードは「連絡先」から請求できます。"
+      },
+      "pages": {
+        "terms": {
+          "title": "利用規約",
+          "description": "PrepKit を面接準備と練習に利用する条件。",
+          "sections": [
+            {
+              "heading": "サービスの利用",
+              "body": "公開資料はアカウントなしで閲覧できます。保存と練習にはログインが必要です。アカウントを安全に管理してください。練習の評価は資格証明でも採用予測でもありません。"
+            },
+            {
+              "heading": "コンテンツとライセンス",
+              "body": "第三者の作品には各ライセンスが適用されます。帰属表示と公開ライセンス資料は無料です。PrepKit は無料で、何も販売しません。強行法規による消費者の権利は維持されます。"
+            },
+            {
+              "heading": "本規約の変更",
+              "body": "改訂はすべて履歴に記録します。本規約には仲裁条項も責任上限もありません。"
+            }
+          ],
+          "metaDescription": "リソースの閲覧、学習内容の保存、面接練習に関するPrepKitの利用条件です。アカウントの責任、利用できる範囲、サービスの制限を説明します。"
+        },
+        "privacy": {
+          "title": "プライバシーポリシー",
+          "description": "アカウント、練習、同意データの取扱い。",
+          "sections": [
+            {
+              "heading": "データと目的",
+              "body": "氏名とメールは認証、お気に入り・進捗・カードの記録（問題、記録内容、回数、日時）は保存、練習記録とレポートはフィードバック、投稿と報告は編集審査、安全・審査・同意記録は説明責任のために処理します。任意の GitHub または Google ログインを選んだ場合、PrepKit はそのログイン提供者から氏名、メールアドレスとその確認状態、プロフィール画像の URL、アカウント ID を受け取り、アカウントの作成に使用します。既存のアカウントとの連携は、提供者と PrepKit の双方が同じメールアドレスを確認済みの場合に限り行います。PrepKit は、提供者側のアカウント ID、許可されたアクセス範囲、提供者のログイントークンをアカウントとともに保存し、アクセストークンとリフレッシュトークンは暗号化します。提供者が ID トークンを発行した場合、そのトークンは暗号化せずに保存します。ログイン提供者でのアカウントには、その提供者自身の規約とプライバシーポリシーが適用されます。メール配信は Resend が扱い、PrepKit はプロバイダーキーを受信しません。セッションとセキュリティの記録には、IP アドレス、ブラウザーのユーザーエージェント、リクエスト時刻が含まれる場合があります。ホスティングログとバックアップにもこれらの記録が含まれる場合があります。ガイド機能について、PrepKit は完了したガイドと、ガイドのランチャーを表示するかどうかを保存します。管理者がアカウントを停止した場合、PrepKit は停止した人、日時、理由、解除日時を記した停止記録を監査証拠として保持します。"
+            },
+            {
+              "heading": "GDPR と UK GDPR",
+              "body": "GDPR または UK GDPR が適用される場合、アクセス、訂正、消去、可搬性、制限、異議申立てを請求でき、いつでも同意を撤回し、所轄の監督機関に苦情を申し立てることができます。"
+            },
+            {
+              "heading": "CCPA と CPRA",
+              "body": "対象は識別子・連絡先、投稿内容、練習評価です。取得元は本人、ブラウザ、サービス提供者です。受領者は記載の提供者と権限のある担当者です。PrepKit は個人情報を販売せず、文脈横断型行動広告のために共有しません。情報開示・アクセス、訂正、削除を請求でき、確認を経た代理人を利用し、差別なく権利を行使できます。機微情報から特性を推論しません。機微情報の送信は避けてください。"
+            },
+            {
+              "heading": "保存期間",
+              "body": "アカウントと保存内容は削除まで保持します。練習とレポートは個別削除できます。アカウント削除は関連会員データを消しますが、監査証拠、匿名化投稿、および 2026-12-16.1 版より前の購入記録（ある場合）を残します。これら、配信停止ハッシュ、同意証拠には自動失効がありません。保存ジョブは未確認の購読を7日後に削除します。配信停止でメールを消しハッシュを残します。バックアップとホスティングログの保存期間はここでは公開していません。停止記録は監査証拠として保持します。"
+            },
+            {
+              "heading": "越境移転、子ども、請求",
+              "body": "提供者は国外で処理する場合があります。十分性認定、EU・英国の代理人、PrepKit 独自の移転保護措置はここでは主張しません。PrepKit は就職準備向けで子ども向けではなく、故意に子どもの情報を求めません。疑いは連絡先へ報告してください。アカウントのプライバシー設定で出力・削除し、その他は窓口へ請求できます。本人確認は相応の範囲で行います。練習点数を自動採用判断に使いません。"
+            },
+            {
+              "heading": "求人への準備",
+              "body": "求人への準備を使う場合、求人票を貼り付け、履歴書を追加することもできます。何かを送信する前に、ブラウザが履歴書から明らかな連絡先情報（メールアドレス、電話番号、住所、プロフィールの URL）を削除し、送信される正確なテキストを表示します。このフィルターはベストエフォートで、情報を取りこぼすことがあるため、そのテキストを確認し、必要に応じて編集してください。ブラウザは求人票とそのテキストを、あなた自身のキーを使って OpenRouter へ直接送り、あなたのモデルが求人の要約を返します。PrepKit が求人を保存するのは、同意の手順であなたが同意した後に限ります。そのとき保存されるのは、求人票のテキストとそのハッシュ、職種名と企業、求人の要約、質問プラン、求人と練習ラウンドとの関連付け、不足点の対策プラン、任意の面接日と面接ラウンドの種類、そして同意した時刻です。PrepKit が履歴書のテキストそのものを保存することはありません。履歴書を追加した場合、求人の要約には各要件に合致したかどうかが記録され、引用された履歴書の行は「引用された履歴書の行も保存する」を選んだ場合にのみ保持されます。作業中は、このタブの sessionStorage に下書きが保持されます。履歴書のテキストが保持されるのは「このタブで履歴書を記憶する」をオンにした場合のみで、ページで動くスクリプトは sessionStorage を読み取れます。求人を削除しても練習セッションは残り、その求人との関連付けが解除されます。アカウントデータのエクスポートには求人が含まれ、各求人を個別に削除できます。"
+            },
+            {
+              "heading": "練習の履歴、ドリル、AI 使用可の面接ラウンド",
+              "body": "採点された練習レポートごとに、スキル別のスコアが評価基準の履歴に追加され、根拠としてあなた自身の回答からの短い引用が付きます。低いスコアはドリルになり、質問、あなたの回答、その採点結果、スケジュールが保存されます。PrepKit はドリルへの取り組みも保存します。PrepKit が作成したシナリオを使う AI 使用可の面接ラウンドの練習を利用する場合、PrepKit は各取り組みとそのレポートを保存します。「レビュー」モードでは、指摘と検証プランが保存され、提出後は変更できません。「指示と検証」モードでは、会話が練習の記録と同じように保存されます。練習セッションを削除すると、その評価基準の履歴と、そこから作られたドリルも削除され、面接ラウンドの場合はその取り組みも削除されます。アカウントデータのエクスポートには、評価基準の履歴、ドリル、ドリルへの取り組み、面接ラウンドへの取り組みが含まれ、ドリルとドリルへの取り組みは削除できます。求人、評価基準の履歴、ドリル、面接ラウンドへの取り組みは、あなたがそれらまたはアカウントを削除するまで残り、アカウントを削除すると消去されます。自動的な期限切れはありません。求人票、履歴書の行、回答、指摘、スコアがアプリケーションログ、エラーレポートに送られることはなく、PrepKit がこれらを自動化された採用判断に使うこともありません。"
+            },
+            {
+              "heading": "メール通知",
+              "body": "メール通知は、それぞれをオンにするまでオフのままです。PrepKit は通知をオンにした時刻を保存し、その通知をオフにすると消去します。ドリルのリマインダーと、保存した企業の AI ポリシー変更に関するメールを受け取れます。変更ごとに 1 通か、週次まとめのどちらかを選べます。保存した企業の変更はアプリ内の通知としても表示され、PrepKit はあなたが最後に既読にした時刻を記録します。最初の練習レポートの後に届くまとめメール 1 通をオンにすることもできます。このメールには、スコアが最も低いスキルとそのスコアが記載され、ドリルへのリンクが含まれます。これらのメールに面接のテキスト、回答、引用、求人票、履歴書のテキストが含まれることはありません。各項目を 1 回だけ送るため、PrepKit は会員ごとに配信記録を保持します。記録されるのはメールの種類、項目キー、チャネル、ステータス、試行回数、タイムスタンプで、メールの本文は含まれません。配信記録はアカウントが削除されるまで残ります。PrepKit は開封トラッキングやトラッキングピクセルを使いません。メール内のリンクに含まれる受信者ごとの値は、署名付きの配信停止トークンだけです。各メールの配信停止リンクを使うと、サインインせずにその種類のメールをオフにできます。これらのメールは Resend が配信します。"
+            }
+          ],
+          "metaDescription": "PrepKitによるアカウント情報、保存した学習内容、練習記録、メール設定の取り扱いと、保持・エクスポート・削除の方針を説明します。"
+        },
+        "cookies": {
+          "title": "Cookie とブラウザ保存",
+          "description": "ログインと作業保存の保存領域。",
+          "sections": [
+            {
+              "heading": "必要な保存",
+              "body": "better-auth.session_token（HTTPS では __Secure- 付き）は最長7日の認証に使います。NEXT_LOCALE は言語を保存し、テーマは localStorage を使用します。prepkit.anon.v1.* は匿名下書きを7日間、prepkit:guest-state はゲスト保存と進捗、prepkit.signIn.consumed は使用済みリンク指紋、prepkit:submission-draft:v1 は投稿下書き、prepkit:submissions:v1 は非公開状態リンクを保存します。期限なしの項目は消去まで残ります。GitHub または Google でのログイン中、better-auth.state（HTTPS では __Secure- 付き）は署名付きのログイン状態を最長5分間保存します。pk-sidebar-collapsed（Cookie と localStorage の項目。1 年間保持）は、メンバー用サイドバーを折りたたんでいるかを記憶します。ガイド機能では、localStorage の項目 prepkit:guide:<member ID>:run、prepkit:guide:<member ID>:stopped、prepkit:guide:<member ID>:launcher がガイドの進捗、停止したガイド、ランチャーの位置を保存し、sessionStorage の項目 prepkit:guide:pending がガイドが開くまでガイドのリンクを保存します。いずれもプロバイダーキーや練習内容は含みません。ログアウトすると prepkit:guide: の項目は削除されます。"
+            },
+            {
+              "heading": "タブ保存とキー",
+              "body": "sessionStorage はログイン・投稿メール、訂正の下書き、キーなし練習復元（prepkit.practice.*）を保持します。通常はタブを閉じると終了しますが、セッション復元で残る場合があります。プロバイダーキーは既定ではページのメモリだけに置きます。「このタブでキーを保持する」をオンにすると、prepkit.byok.tab が会員 ID とキーを保持し、再読み込みしてもキーが残ります。「OpenRouter で接続」の処理中は、prepkit.byok.pkce が使い捨ての検証値（code verifier）、state 値、会員 ID、キー保持の選択、タイムスタンプを保持し、OpenRouter が認可コード付きで戻したときに削除されます。ログアウトすると両方が削除され、セッション終了を PrepKit が検出したときも削除されます。「キーを消去」を押すかオプションをオフにすると、保持したキーが削除されます。ページで動くスクリプトは sessionStorage を読み取れます。プロバイダーキーは Cookie や localStorage には保存しません。ブラウザ消去はサーバーのアカウントを消しません。"
+            },
+            {
+              "heading": "分析・トラッキングなし",
+              "body": "PrepKit は分析、広告、トラッキングのための保存を行いません。統計を許可していた場合、2026-12-16.1 より前の版の分析用データがブラウザーに残っていることがあります。PrepKit はそれらを読み取らず、このサイトの Cookie と保存領域を消去すると削除されます。"
+            },
+            {
+              "heading": "求人への準備、ドリル、面接ラウンドのタブ保存",
+              "body": "これらの機能を使う場合、このタブの sessionStorage には次の項目も保存されることがあります。prepkit.job.draft.<member ID>（準備中の求人。保存するまで）、prepkit.job.resume.<member ID>（履歴書のテキスト。「このタブで履歴書を記憶する」をオンにした場合のみ）、prepkit.drill.<member ID>.<drill ID>（作業中のドリルの回答とその採点結果）、prepkit.round.<member ID>.<scenario>（開始した面接ラウンド）。いずれもプロバイダーキーは保持しません。これらはタブとともに終了しますが、ブラウザのセッション復元で戻ることがあります。ログアウトすると、このタブの sessionStorage からすべての prepkit. 項目が削除されます。また、ページで動くスクリプトはこれらを読み取れる可能性があります。"
+            }
+          ],
+          "metaDescription": "PrepKitがログイン、言語、テーマ、下書き、学習内容の保存に使うCookieとブラウザ保存領域を説明します。分析や追跡のための保存は行いません。"
+        },
+        "acceptable-use": {
+          "title": "利用上のルール",
+          "description": "誠実な練習、投稿、アクセスのために。",
+          "sections": [
+            {
+              "heading": "練習専用",
+              "body": "実際の面接中の即時補助、回答供給、援助の隠蔽、監督回避、なりすましに PrepKit を使わないでください。雇用主ごとのAI・監督ルールを守り、レポートを資格や検証済み能力評価として示さないでください。"
+            },
+            {
+              "heading": "人と作品の尊重",
+              "body": "サービスのスクレイピング、制限回避、迷惑投稿、悪意あるリンク、虚偽の権利主張、嫌がらせ、無許可コンテンツは禁止します。個別の作品ライセンスは引き続き適用されます。審査は公開基準によって行い、支払いで承認を購入できません。"
+            }
+          ],
+          "metaDescription": "誠実な練習、正確なリソース提案、適法なアクセスのためのルールです。PrepKitは実際の面接中に支援を隠して利用することやルールの回避を認めていません。"
+        },
+        "newsletter": {
+          "title": "ニュースレターへの同意",
+          "description": "任意メール設定と配信停止。",
+          "sections": [
+            {
+              "heading": "選択は任意",
+              "body": "購読はアカウント、投稿と別です。同意欄を選択し、メールのリンクと確認ボタンで確定します。開封だけでは購読しません。会員設定も任意です。本版は確認とサービスメールを送り、ニュースレター本号はまだ配信しません。"
+            },
+            {
+              "heading": "同意撤回",
+              "body": "メールの停止リンクか設定を使ってください。アドレスを消し、停止ハッシュと同意証拠は残します。未確認購読はジョブにより7日後に削除します。将来のスポンサーは明記し、購読だけで相手にアドレスを渡しません。"
+            }
+          ],
+          "metaDescription": "任意のPrepKitニュースレターの登録、確認、配信設定、ワンクリックでの停止について説明します。アカウントやリソース提案とは別の手続きです。"
+        },
+        "do-not-sell": {
+          "title": "販売・共有をしない",
+          "description": "プライバシー選択と Global Privacy Control。",
+          "sections": [
+            {
+              "heading": "あなたの選択",
+              "body": "PrepKit は個人情報を販売せず、文脈横断型行動広告に共有しません。PrepKit は分析も広告も使わないため、拒否の手続きは不要で、Global Privacy Control のための追加操作もありません。"
+            },
+            {
+              "heading": "その他の請求",
+              "body": "アカウント設定で出力と削除ができます。アクセス、訂正、代理人経由を含むその他の請求は窓口へ。"
+            }
+          ],
+          "metaDescription": "PrepKitは個人情報を販売せず、分析や広告も使用しません。Global Privacy Controlやその他の請求への対応を説明します。"
+        },
+        "account-data": {
+          "title": "アカウントデータの出力と削除",
+          "description": "ダウンロードと残る記録について。",
+          "sections": [
+            {
+              "heading": "出力または削除",
+              "body": "会員 → プライバシーで JSON 出力やアカウント削除ができます。アカウント、設定、保存作業、練習とレポート、評価基準の履歴、求人、ドリルとドリルへの取り組み、AI 使用可の面接ラウンドへの取り組み、通知設定と配信記録、投稿、報告が対象です。出力・復元できるキーはありません。練習は個別削除も可能です。"
+            },
+            {
+              "heading": "削除前",
+              "body": "メール確認が必要です。関連データを消去し投稿を匿名化しますが、不変監査記録と 2026-12-16.1 版より前の購入記録（ある場合）は残します。職員参照はサポート対応が必要な場合があります。別途のニュースレター購読は消えないため、別に停止してください。"
+            }
+          ],
+          "metaDescription": "保存した学習内容や練習記録を含むPrepKitアカウントデータのエクスポート・削除方法と、アカウント削除後も保持が必要になる可能性がある記録を説明します。"
+        },
+        "legal-notice": {
+          "title": "法的表示",
+          "description": "PrepKit の運営者、ホスティング先、適用される法律。",
+          "sections": [
+            {
+              "heading": "この表示について",
+              "body": "このページでは、PrepKit を運営する会社とその連絡方法を示します。詳細は下に記載しています。"
+            },
+            {
+              "heading": "ホスティング",
+              "body": "PrepKit は、下に記載したホスティング事業者のサーバー上で、下に記載したホスティング地域において稼働しています。"
+            },
+            {
+              "heading": "準拠法",
+              "body": "PrepKit の利用規約には、下に記載した準拠法が適用されます。この準拠法の選択は、消費者が居住国の法律の強行規定によって受ける保護を奪うものではありません。"
+            }
+          ],
+          "metaDescription": "PrepKit の法的表示です。PrepKit を運営する会社、登録番号と本店所在地、連絡先メールアドレス、ホスティング事業者、準拠法を記載しています。"
+        },
+        "contact": {
+          "title": "連絡先と法的表示",
+          "description": "連絡方法、訂正、著作権に関するお知らせ。",
+          "sections": [
+            {
+              "heading": "連絡方法",
+              "body": "訂正は対象ページから報告できます。アカウントの書き出しと削除は、下にリンクがあるアカウントの「プライバシー」ページで行えます。キー、カード情報、面接記録をサポートへ送らないでください。"
+            },
+            {
+              "heading": "著作権について",
+              "body": "PrepKit には、米国著作権局（US Copyright Office）に登録された DMCA 指定代理人はいません。著作権、削除、訂正の依頼は「著作権、削除、訂正」ページから送ってください。"
+            }
+          ],
+          "metaDescription": "PrepKitのサポート、プライバシー、安全性、ソースコードの請求、公開リソースの訂正に関する連絡先と報告経路を案内します。"
+        },
+        "editorial": {
+          "title": "編集方針",
+          "description": "資料の選定と訂正。",
+          "sections": [
+            {
+              "heading": "選定",
+              "body": "編集者はソフトウェア面接準備との関連性、品質、アクセス、権利、役立つ範囲を確認し、出典と審査証拠を残します。順位や承認を販売しません。支払い、バッジ、リンク、購読で承認を買えません。"
+            },
+            {
+              "heading": "調査と訂正",
+              "body": "Firecrawl は許可された事実調査に使用し、URL、取得日、証拠を保存します。自動抽出は正確性や権利の証明ではありません。編集者が事実と日付を確認し、制限資料や薄いページを除外し、訂正を審査します。リポジトリは承認済みファイルから取り込み、表示サイトをスクレイピングしません。"
+            }
+          ],
+          "metaDescription": "PrepKitが関連性、出典の品質、利用条件、ライセンスを確認して掲載リソースを選ぶ方法と、訂正や商業関係の取り扱いを説明します。"
+        },
+        "ai-policy": {
+          "title": "AI方針データの方法",
+          "description": "企業の面接でのAI使用に関する日付付き証拠。",
+          "sections": [
+            {
+              "heading": "証拠と不確実性",
+              "body": "面接ラウンドごとに出典、出典日、確認日と、許可・禁止・条件付き・不明を記録します。矛盾、欠落、未確認の証拠は不明のままです。証拠状態の格上げは人の承認が必要です。一次資料は 90 日後、月次の二次リストは 30 日後に再確認が必要と表示されます。変更の報告により早期の確認が必要になる場合があります。"
+            },
+            {
+              "heading": "面接前に確認",
+              "body": "ルールは急変します。表示は出典と日付時点の内容で、古い可能性があります。法律・キャリア助言ではありません。採用担当者にAIを使えるラウンドを確認し、実際の指示に従ってください。訂正は企業ページから報告できます。"
+            }
+          ],
+          "metaDescription": "PrepKitが企業の面接時AI方針に日付を付け、不確かな証拠を明示し、情報を更新する方法です。現在のルールは採用担当者に確認してください。"
+        },
+        "submissions": {
+          "title": "投稿・掲載ガイドライン",
+          "description": "独自提案、審査、任意バッジ。",
+          "sections": [
+            {
+              "heading": "投稿内容",
+              "body": "正しいURLと自分で書いた短い説明を送ってください。投稿により、権利を持つ内容をディレクトリ向けに審査・編集・公開することを PrepKit に許諾します。所有権は保持し、他人の権利は許諾できません。機密や複製した面接内容は送らないでください。承認、却下、修正依頼があります。"
+            },
+            {
+              "heading": "バッジと支払い",
+              "body": "承認後のバッジは任意で掲載ページへリンクします。掲載を示すだけで認証、推奨、順位ではありません。承認は無料で、バッジ、リンク、購読同意に左右されません。有料掲載やスポンサー販売は未開始です。将来の商業掲載は別途確認済み条件と明示が必要で、順位は購入できません。"
+            }
+          ],
+          "metaDescription": "独自のリソース提案、出典・ライセンス情報、編集審査、任意のバッジに関する要件です。提案を送っても掲載の承認が保証されるわけではありません。"
+        },
+        "trademarks": {
+          "title": "商標と非提携",
+          "description": "名称は各所有者に帰属します。",
+          "sections": [
+            {
+              "heading": "名称と参照",
+              "body": "会社名、製品名、商標は所有者のものです。PrepKit は資料と情報の識別に使います。掲載、リンク、バッジ、企業ページは推奨、提携、関係を示しません。"
+            },
+            {
+              "heading": "訂正",
+              "body": "名称、帰属表示、見せ方の誤りは対象ページ、または削除・訂正窓口へ報告してください。"
+            }
+          ],
+          "metaDescription": "PrepKitは企業名や製品名をリソースと面接情報の識別に使用します。これらの名称の使用は、権利者による推奨、支持、提携を意味しません。"
+        },
+        "accessibility": {
+          "title": "アクセシビリティ声明",
+          "description": "目標、制約、フィードバック。",
+          "sections": [
+            {
+              "heading": "目標",
+              "body": "WCAG 2.2 Level AA を目指します。キーボード、見えるフォーカス、意味的見出し、ラベル、モバイル、明暗テーマ、アラビア語RTLを確認します。これは目標であり、完全準拠や第三者認証を主張しません。"
+            },
+            {
+              "heading": "制約と連絡",
+              "body": "外部資料とAI出力は管理範囲外です。支援技術の包括的確認は継続中です。障壁があればURL、作業、ブラウザ、支援技術を知らせてください。私的な面接内容は不要です。"
+            }
+          ],
+          "metaDescription": "PrepKitのアクセシビリティ目標、テスト範囲、既知の制限と、キーボード、読み上げ、モバイル、言語の問題を報告する経路を説明します。"
+        },
+        "security": {
+          "title": "セキュリティと責任ある開示",
+          "description": "疑わしい脆弱性を安全に報告する方法。",
+          "sections": [
+            {
+              "heading": "非公開で報告",
+              "body": "/.well-known/security.txt に記載の窓口を利用してください。秘密や他人の情報を含めず、URL、影響、最小再現手順を送ってください。私的データを見つけたら停止してください。悪用、妨害、個人情報の開示は禁止です。"
+            },
+            {
+              "heading": "範囲と期待",
+              "body": "自分で管理するアカウントとデータだけを試験してください。キーは送らないでください。報奨金、回答期限、法的免責、他システムへのアクセス許可を約束しません。"
+            }
+          ],
+          "metaDescription": "PrepKitの脆弱性が疑われる場合の非公開での報告方法、必要な情報、および他の利用者やデータを守るために避けるべき検証を説明します。"
+        },
+        "sub-processors": {
+          "title": "提供者と再処理者",
+          "description": "目的、データ境界、地域の確認。",
+          "sections": [
+            {
+              "heading": "サービス",
+              "body": "Resend は認証、投稿、ニュースレターのサービスメールと、オンにした通知メール（ドリルのリマインダー、保存した企業の AI ポリシー変更の通知、最初の練習レポートの後に届く 1 通だけのまとめメール）を送ります。ホスティングはアプリ、PostgreSQL、Redis を動かします。Firecrawl は調査のみで、面接やキーは扱いません。選択したAI提供者はブラウザから直接受信し独自条件を適用します。GitHub と Google は、運営者が有効にし、利用者がいずれかをログインに選んだ場合に限り ID プロバイダーとして機能します。選ばれた提供者は本人確認を行い、プライバシーポリシーに記載のプロフィール情報を PrepKit に送信し、独自の条件を適用します。"
+            },
+            {
+              "heading": "地域と役割",
+              "body": "本社所在地は処理地域の証明ではありません。以下の提供者は処理地域が公開されている場合にのみ地域を表示し、その他については地域、処理契約、再処理者一覧、移転保護措置を推測しません。"
+            }
+          ],
+          "metaDescription": "PrepKitのホスティング、メール、ログインを支える事業者の目的、データの境界、処理地域を説明します。"
+        },
+        "takedown": {
+          "title": "著作権、削除、訂正",
+          "description": "内容や出典・証拠の見直しを依頼。",
+          "sections": [
+            {
+              "heading": "依頼の送信",
+              "body": "掲載、質問、学習経路、企業のフォーム、または権利通知窓口を使い、作品、正確な PrepKit URL、誤りや権利根拠、証拠、返信先を示してください。DMCA 通知には署名、善意の声明、偽証責任の下での正確性と権限の声明が必要です。機密面接内容は送らないでください。"
+            },
+            {
+              "heading": "審査",
+              "body": "報告は編集審査に入り、ページを自動変更しません。出典と版で派生物を探し、内容と公開表示を撤回・訂正できます。決定は監査証拠を残します。DMCA のセーフハーバー資格、反対通知の手続き、回答期限はここでは主張しません。"
+            }
+          ],
+          "metaDescription": "リソースの内容、出典表示、企業方針の証拠に関する審査を依頼する方法です。権利の通知や、審査に必要なページ情報について説明します。"
+        },
+        "sponsorship": {
+          "title": "スポンサーとアフィリエイト開示",
+          "description": "商業関係の表示。",
+          "sections": [
+            {
+              "heading": "見える開示",
+              "body": "スポンサー掲載はリンクの隣、ニュースレターのスポンサーは本文で明示します。報酬付きリンクは隣にその関係を示す必要があります。関係がなければスポンサー表示を出しません。"
+            },
+            {
+              "heading": "編集の独立",
+              "body": "本版ではスポンサー・アフィリエイト販売を開始していません。開始には条件確認が必要です。支払いで承認、順位、方針結論を買えません。購読者数、推奨、成果を暗示しません。"
+            }
+          ],
+          "metaDescription": "PrepKitがスポンサー枠やアフィリエイトリンクを表示し、商業上の支払いと編集判断を分け、関係を開示する方法を説明します。"
+        },
+        "byok": {
+          "title": "BYOK 練習の注意事項",
+          "description": "ブラウザ、キー、費用、練習記録。",
+          "sections": [
+            {
+              "heading": "キーと提供者",
+              "body": "練習開始時だけブラウザにキーを入力します。既定では PrepKit はキーをページのメモリだけに保持し、ページを離れるか更新すると消去します。「このタブでキーを保持する」をオンにすると、キーはこのタブの sessionStorage にも保存され、タブを閉じる、「キーを消去」を押す、オプションをオフにする、ログアウトする、またはセッションが終了するまで残ります。ブラウザのセッション復元で戻ることがあり、ページで動くスクリプトなら読み取れるため、共用のコンピューターではオフのままにしてください。「OpenRouter で接続」では、OpenRouter でキーを承認すると、OpenRouter が練習ページのアドレスに使い捨ての認可コードを付けて戻します。ページはこのコードをすぐにアドレスバーから削除します。その後ブラウザが、タブの外に出ない検証値（code verifier）と一緒にコードを OpenRouter へ直接送り、OpenRouter アカウントのキーと交換します。有料モデルは OpenRouter のクレジットを使います。OpenRouter によると、コードは 1 回だけ使え、10 分で期限切れになります。コードはページのアドレスで届くため、PrepKit のサーバーはそのページへのリクエストでコードを受け取り、ログに残る場合があります。検証値とキーが PrepKit に届くことはありません。ブラウザは各リクエストで TLS によりキーを OpenRouter へ直接送ります。PrepKit はキーを受信・保存・記録せず、復元もできません。他の提供者への通信は利用できません。"
+            },
+            {
+              "heading": "費用と評価",
+              "body": "提供者の条件と料金は利用者の責任です。PrepKit は利用料を支払わず使用量も観測しません。キーなし記録とレポートを PrepKit が保存し、会員は削除できます。提供者の保存はその条件によります。評価は誤りや不足があり得ます。練習専用で、実際のAI許可は採用担当者に確認してください。"
+            },
+            {
+              "heading": "求人への準備、ドリル、面接ラウンド",
+              "body": "求人への準備、ドリル、AI 使用可の面接ラウンドの練習を使う場合、モデルの呼び出しはすべて、あなたのキーを使って、ブラウザから TLS で OpenRouter へ直接送られます。対象は、求人の要約、質問プラン、不足点の対策プラン、ドリルの採点、面接ラウンドの採点、模擬アシスタントです。PrepKit がキーを受け取ることはありません。応答が使えない場合、ブラウザはモデルにもう一度だけ問い合わせ、その呼び出しもプロバイダーから請求されます。「指示と検証」モードでは、ブラウザがモデルを呼び出せるよう、PrepKit が模擬アシスタントへの指示（あらかじめ犯すよう決められた誤りを含む）をブラウザに送ります。AI アシスタントを使って面接ラウンドを練習することは、雇用主があなたの面接で AI の使用を認めていることを意味しません。ご自身の面接のルールは採用担当者に確認してください。"
+            }
+          ],
+          "metaDescription": "AIキーはブラウザから提供者へ直接送られ、PrepKitのサーバーを経由しません。提供者の料金、キーの取り扱い、練習記録の方針を説明します。"
+        },
+        "changelog": {
+          "title": "ポリシー改訂履歴",
+          "description": "現行版と主要な変更。",
+          "sections": [
+            {
+              "heading": "2026-12-16 · 版 2026-12-16.1",
+              "body": "PrepKit から決済と分析を削除しました。アカウントがあればすべての機能を無料で利用でき、購読と返金のポリシーは廃止しました。Google Analytics、PostHog、Plausible、訪問カウンターを削除したため、PrepKit は利用統計を収集しません。利用規約、プライバシー、Cookie、サービス提供者、アカウントデータなどの関連ページも合わせて更新しました。以前の版の購入記録は会計上の証拠として保持します。"
+            },
+            {
+              "heading": "2026-12-14 · 版 2026-12-14.2",
+              "body": "PrepKit を運営する会社の名称を、登録番号、本店所在地、ホスティング、準拠法とともに記載した「法的表示」ページを追加し、法的ページにおける「当社」「当社の」「運営者」を定義しました。プライバシー、Cookie、サービス提供者の各ページで、統計を許可した後にのみ読み込まれる任意の PostHog 製品分析を説明し、Google Analytics と PostHog に送られるデータが米国に移転されることを記載しました。Cookie を使わない訪問カウンター、PostHog とガイド機能が使うブラウザー保存、アカウント停止時に保持する記録についても説明しています。著作権と削除の通知は削除ページから送る形になり、PrepKit には DMCA 指定代理人はいません。Plausible は運営者が有効にした場合にのみ記載します。そのほかの権利、価格、提供者の条件に変更はありません。"
+            },
+            {
+              "heading": "2026-12-14 · 版 2026-12-14.1",
+              "body": "規約、プライバシーポリシー、および連絡先、セキュリティ、オープンソース、PrepKit について、サービス提供者、削除の各ページから内部の確認メモを削除しました。プライバシーポリシーは想定する法的根拠を列挙しなくなり、運営者が公開した場合は管理者を記載します。各ページは運営者情報と連絡先が表示される場合にのみ、それらに言及します。権利、価格、保存期間、提供者の条件は変わりません。版 2026-10-01.3 の任意の Google Analytics に関する説明は変わりません。"
+            },
+            {
+              "heading": "2026-12-13 · 版 2026-12-13.1",
+              "body": "求人への準備、練習の履歴、ドリル、AI 使用可の面接ラウンドの練習、任意のメール通知に合わせて、プライバシーポリシー、BYOK の案内、Cookie・ブラウザストレージの説明を更新しました。PrepKit が求人を保存するのは、あなたが同意した後に限ります。履歴書のテキストそのものは保存せず、引用された履歴書の行はあなたが選んだ場合にのみ保持します。これらの機能でのモデルの呼び出しは、あなたのキーを使ってブラウザから OpenRouter へ直接送られ、PrepKit がそのキーを受け取ることはありません。もう一度問い合わせた呼び出しもプロバイダーから請求されます。通知メールはそれぞれをオンにするまでオフのままで、面接のテキスト、回答、履歴書のテキストを含むことはなく、開封トラッキングも使いません。これらの記録は、あなたがそれらまたはアカウントを削除するまで残ります。版 2026-10-01.3 の任意の Google Analytics に関する説明は変わりません。"
+            },
+            {
+              "heading": "2026-10-07 · 版 2026-10-07.1",
+              "body": "2 つの任意機能に合わせて、BYOK の案内と Cookie・ブラウザストレージの説明を更新しました。「このタブでキーを保持する」は、タブを閉じる、キーを消去する、またはログアウトするまで、プロバイダーキーをこのタブの sessionStorage（prepkit.byok.tab）に保存します。「OpenRouter で接続」は、OpenRouter でキーを承認する間、使い捨ての検証値を prepkit.byok.pkce に保持します。PrepKit のサーバーはそのページへのリクエストで使い捨ての認可コードを見ることがありますが、検証値やキーは見えません。キーは引き続き PrepKit に送られず、Cookie や localStorage にも保存されません。版 2026-10-01.3 の任意の Google Analytics に関する説明は変わりません。"
+            },
+            {
+              "heading": "2026-10-01 · 版 2026-10-01.3",
+              "body": "Cookie ポリシーとサービス提供者一覧に任意の Google Analytics を追加しました。分析に同意した後にのみ読み込まれ、Global Privacy Control 有効時は停止したままで、クエリパラメータを除いたページパスのみを受け取ります。Google シグナルと広告のパーソナライズは無効です。"
+            },
+            {
+              "heading": "2026-10-01 · 版 2026-10-01.2",
+              "body": "Cookie の説明と再処理者一覧から Google Analytics を削除しました。PrepKit はこれを読み込まなくなったため、Google Analytics の Cookie は設定されず、Google が PrepKit から分析データを受け取ることもありません。同意に基づくファーストパーティ分析と、任意の自己ホスト Plausible インスタンスに変更はありません。任意の GitHub および Google ログインについて、プライバシーポリシー、Cookie の説明、提供者一覧に追記しました。"
+            },
+            {
+              "heading": "2026-09-29 · 版 2026-09-29.1",
+              "body": "PrepKit 初版：メモリBYOK、Polar の購入と解約、出典ライセンス、同意と保存、訂正経路、運営者確認表示。日付は本版公開日で、法務・運営者確認の完了を意味しません。"
+            }
+          ],
+          "metaDescription": "PrepKitの法務・信頼に関する方針のバージョンと重要な変更の記録です。発効日と現在使用している方針への参照を示します。"
+        },
+        "attribution": {
+          "title": "帰属表示とライセンス",
+          "description": "作品は独自のライセンスと表示を維持します。",
+          "sections": [
+            {
+              "heading": "出典の読み方",
+              "body": "登録表は承認済み、制限付き、未確認の出典を含み、全ての取込済みを意味しません。各派生ページが実際の出典、版、ライセンス、変更を示します。AGPL-3.0 は PrepKit コードに適用され、第三者作品を再ライセンスしません。"
+            },
+            {
+              "heading": "再利用の境界",
+              "body": "Coding Interview University の派生内容は区別し CC BY-SA 4.0 を維持します。roadmap.sh と NeetCode.io は永久にリンクのみで内容を再現しません。リンク先の書籍、動画、問題には独自権利があります。MIT 表示は他人の問題や解答の複製許可ではありません。"
+            }
+          ],
+          "metaDescription": "PrepKitリソースの出典、ライセンス、再利用のルールです。リンクのみの出典、同一条件で共有する資料、訂正・削除依頼の経路を説明します。"
+        },
+        "open-source": {
+          "title": "オープンソースと対応するソース",
+          "description": "PrepKit コードは AGPL-3.0 です。",
+          "sections": [
+            {
+              "heading": "ソースへのアクセス",
+              "body": "PrepKit の対応するソースは連絡先から請求できます。コードのライセンスと第三者内容の権利は別です。変更版の提供は AGPL-3.0 の義務を満たす必要があります。"
+            },
+            {
+              "heading": "貢献と報告",
+              "body": "ソースコードのリポジトリが公開されている場合、コードとドキュメントの変更にはその貢献ガイドが適用されます。公開されていない場合は「連絡先」から提案を送ってください。脆弱性は安全窓口へ非公開で報告し、公開課題に秘密を載せないでください。"
+            }
+          ],
+          "metaDescription": "AGPL-3.0によるPrepKitのアプリケーションコード、対応するソースコードの請求方法、貢献ガイドです。外部リソースのライセンスは別に適用されます。"
+        },
+        "about": {
+          "title": "PrepKit について",
+          "description": "PrepKitによる面接対策リソースの選定、出典の表示、貢献の受け付け方を紹介します。",
+          "sections": [
+            {
+              "heading": "提供するもの",
+              "body": "帰属付き資料と日付付き方針を読み、お気に入り・進捗を保存し、自分のキーで文章練習できます。結果は準備と面接次第で、評価は採用予測ではありません。"
+            },
+            {
+              "heading": "オープンソース",
+              "body": "コードは AGPL-3.0 で、対応するソースは下のリンクから請求できます。貢献は、リポジトリが公開されている場合はその指示に従い、そうでない場合は「連絡先」から提案として送り、私的な安全報告は「セキュリティと責任ある開示」から送ってください。著者は権利を保持します。"
+            },
+            {
+              "heading": "選定",
+              "body": "編集者はソフトウェア面接準備との関連性、品質、アクセス、権利、役立つ範囲を確認し、出典と審査証拠を残します。順位や承認を販売しません。支払い、バッジ、リンク、購読で承認を買えません。"
+            },
+            {
+              "heading": "プロジェクトのメンテナー",
+              "body": "PrepKitは下記の開発者が構築・メンテナンスしています。プロジェクトへの質問や貢献については、「お問い合わせ」と「オープンソース」のページをご覧ください。"
+            }
+          ],
+          "metaDescription": "PrepKitによる面接対策リソースの選定、出典の表示、貢献の受け付け方を紹介します。"
+        }
+      }
+    },
+    "landing": {
+      "meta": {
+        "title": "エンジニアの面接対策と AI 模擬面接",
+        "description": "出典を明記したソフトウェアエンジニア向けの面接対策リソースと、あなたの回答を引用してレポートするテキストの模擬面接。閲覧は無料、練習はご自身のキーで。",
+        "ogTitle": "ソフトウェアエンジニアの面接対策を、もっと効率よく",
+        "ogAlt": "PrepKit: ソフトウェアエンジニアの面接対策を、もっと効率よく",
+        "ogFooter": "出典つきのリソース · テキストの模擬面接 · オープンソース",
+        "ogSample": "レポートのサンプル"
+      },
+      "hero": {
+        "eyebrow": "オープンソース · 無料",
+        "headline": "あなたの回答を引用する面接官。",
+        "answer": "面接の質問に答えると、評価基準ごとにあなた自身の言葉を示すレポートが届きます。",
+        "primary": "無料で練習する",
+        "secondary": "質問を試す",
+        "email": "メール",
+        "searchLabel": "ディレクトリを検索",
+        "free": "無料",
+        "trustLabel": "はじめかた",
+        "primaryMember": "練習を続ける"
+      },
+      "demo": {
+        "label": "サンプル",
+        "caption": "形式を示すために PrepKit が作成したサンプルです。実際のスコアではありません。",
+        "report": "レポート",
+        "evidence": "根拠：最初の回答",
+        "score": "{score}/{max}",
+        "answerLabel": "あなたの回答",
+        "evidenceChip": "根拠",
+        "answer": "まず何を守りたいのかを確認します。<ev1>クライアントごとの公平性なのか、全体の処理能力なのか</ev1>。クライアントごとであれば、<ev2>API キーごとのトークンバケットを Redis に</ev2>持たせ、エッジで確認します。",
+        "quote1": "クライアントごとの公平性なのか、全体の処理能力なのか",
+        "quote2": "API キーごとのトークンバケットを Redis に",
+        "quoted": "「{quote}」"
+      },
+      "sampleReport": {
+        "open": "サンプルレポートを見る",
+        "title": "サンプルレポート：{mode}",
+        "answerLabel": "架空の回答",
+        "rubric": "スコアとメモ",
+        "notYours": "この質問と回答は、レポートの形式を示すために PrepKit が作成したものです。あなたが入力した内容は採点しません。"
+      },
+      "trust": {
+        "label": "数字で見る PrepKit",
+        "listings": "{count, plural, other {件の審査済みリソース}}",
+        "policies": "{count, plural, other {社の AI ポリシー}}",
+        "sessions": "{count, plural, other {回の練習}}",
+        "questions": "{count, plural, other {問の面接質問}}",
+        "stars": "{count, plural, other {GitHub スター}}"
+      },
+      "how": {
+        "title": "確かめられるレポートまで 3 ステップ。",
+        "steps": {
+          "pick": {
+            "title": "質問を選ぶ",
+            "body": "コーディング、システム設計、行動面接、生成 AI から選べます。"
+          },
+          "answer": {
+            "title": "回答を書く",
+            "body": "テキストで、自分のペースで。"
+          },
+          "report": {
+            "title": "採点レポートを受け取る",
+            "body": "どのスコアも根拠となった言葉を引用します。"
+          }
+        },
+        "answer": "リリース前にキャッシュを入れるかどうかで意見が分かれました。<a1>手元にあったレイテンシーの数値を添えて両案を書き出し</a1>、1 週間試すことで合意したところ、データからまだ必要ないとわかりました。<a2>キャッシュなしでリリースしました。</a2>",
+        "sheetLabel": "面接官が注釈をつけたサンプルの練習シート",
+        "notes": {
+          "tradeoffs": "データで決着をつけた。",
+          "communication": "行動と結果が明確。",
+          "correctness": "唯一の正解はない。"
+        }
+      },
+      "directory": {
+        "all": "{count, plural, other {# 件のリソース}}をすべて見る"
+      },
+      "practice": {
+        "title": "面接官を試す",
+        "modesLabel": "練習モード",
+        "you": "あなた",
+        "interviewer": "面接官",
+        "try": {
+          "label": "あなたの回答",
+          "placeholder": "回答を入力",
+          "submit": "練習に進む",
+          "required": "先に回答を書いてください。",
+          "note": "回答はログインするまでこのブラウザーにとどまります。それまでは何も送信されません。",
+          "saveFailed": "このブラウザーでは回答を保持できませんでした。ログインする前にコピーしてください。",
+          "secret": "API キーまたはトークンのようなものが含まれています。削除してからもう一度お試しください。",
+          "continue": "このまま続ける",
+          "submitMember": "練習を続ける"
+        },
+        "key": {
+          "title": "自分のキーを使う",
+          "link": "キーの扱いについて"
+        },
+        "integrity": "本番の面接をリアルタイムで支援するツールではありません。"
+      },
+      "samples": {
+        "technical": {
+          "question": "整数の配列とターゲット値が与えられたとき、足すとターゲット値になる 2 つの数のインデックスを返してください。どのように取り組みますか？",
+          "answer": "二重ループでも解けますが O(n²) です。値からインデックスへのハッシュマップを使い、1 回だけ走査します。各数について、ターゲット値からその数を引いた値がすでにマップにあるかを確認し、あれば両方のインデックスを返します。",
+          "notes": {
+            "correctness": "1 回の走査で解く正しいアプローチです。根拠：最初の回答。",
+            "communication": "総当たりの解法から始めて、そこから改善しました。",
+            "tradeoffs": "O(n²) と O(n) の時間計算量を比較しましたが、追加のメモリには触れていません。",
+            "ai_fluency": "この質問の対象外です。"
+          }
+        },
+        "behavioral": {
+          "question": "技術的な判断についてチームメイトと意見が分かれたときのことを教えてください。",
+          "answer": "リリース前にキャッシュを入れるかどうかで意見が分かれました。手元にあったレイテンシーの数値を添えて両案を書き出し、1 週間試すことで合意したところ、データからまだ必要ないとわかりました。キャッシュなしでリリースしました。",
+          "notes": {
+            "correctness": "未評価：行動面接の質問には唯一の正解がありません。",
+            "communication": "状況、行動、結果が明確です。",
+            "tradeoffs": "データを使って意見の相違を解決しました。",
+            "ai_fluency": "この質問の対象外です。"
+          }
+        },
+        "system_design": {
+          "question": "小さなところから始めましょう。毎秒 1,000 リクエストほどを処理する公開 API のレートリミッターを設計してください。どこから手をつけますか？",
+          "answer": "まず何を守りたいのかを確認します。クライアントごとの公平性なのか、全体の処理能力なのか。クライアントごとであれば、API キーごとのトークンバケットを TTL つきで Redis に持たせ、リクエストがサービスに届く前にエッジで確認します。",
+          "followUp": "いいですね。Redis が 30 秒間使えなくなったら、カウンターはどうなりますか？",
+          "notes": {
+            "correctness": "トークンバケットと、それをどこで動かすかを挙げました。根拠：最初の回答。",
+            "communication": "設計を選ぶ前に、確認の質問をしました。",
+            "tradeoffs": "根拠はまだありません。サンプルは障害時の回答の前で終わっています。",
+            "ai_fluency": "この短いサンプルでは問われていません。"
+          }
+        },
+        "genai": {
+          "question": "LLM ベースのサポート用チャットボットが返金ポリシーをでっち上げていないことを、どう確認しますか？",
+          "answer": "検索（retrieval）でポリシー文書に基づいて回答させ、出典となる箇所の引用を必須にします。さらにリリースのたびに、実際の返金に関する質問で作った評価セットを実行し、引用が内容を裏づけていない回答にフラグを立てます。",
+          "notes": {
+            "correctness": "グラウンディングと引用の組み合わせで、この失敗パターンに対処できています。",
+            "communication": "設計からリリース前の確認まで、短く順序立てて説明しました。",
+            "tradeoffs": "根拠はまだありません。コストとレイテンシーの話は出ませんでした。",
+            "ai_fluency": "検索によるグラウンディング、引用、評価セットを挙げました。"
+          }
+        }
+      },
+      "policies": {
+        "methodology": "ルールの記録と日付の付け方"
+      },
+      "openSource": {
+        "repoCta": "GitHub で見る",
+        "attributionLink": "出典表記とライセンス"
+      },
+      "faq": {
+        "title": "よくある質問",
+        "items": {
+          "isFree": {
+            "q": "PrepKit は本当に無料ですか？",
+            "a": "はい。閲覧にアカウントは不要で、無料アカウントですべての機能（保存、ロードマップの進捗、練習）を使えます。有料プランはありません。不正利用を防ぐためのレート制限があります。練習ではご自身の OpenRouter キーを使い、モデルの料金は OpenRouter から請求されます。"
+          },
+          "whyKey": {
+            "q": "なぜ自分の API キーが必要なのですか？費用はどのくらいですか？",
+            "a": "モデルは自分で選び、OpenRouter がそのモデルの料金で請求します。詳細はキーの取り扱い方針をご覧ください。"
+          },
+          "different": {
+            "q": "PrepKit は LeetCode や NeetCode と何が違いますか？",
+            "a": "LeetCode と NeetCode は、独自の問題集を持つ練習プラットフォームです。PrepKit はディレクトリで、こうしたリソースへのリンクを掲載し、それぞれの出所とライセンスを示したうえで、テキストの練習用面接官を提供します。PrepKit はどちらのサイトとも提携していません。"
+          },
+          "privacy": {
+            "q": "データは非公開で扱われますか？",
+            "a": "練習の記録とレポートは認証情報を含めずに保存します。アカウントからエクスポートや削除ができます。PrepKit は分析もトラッキングも行いません。求人への準備を使う場合、PrepKit が履歴書の全文を受け取ることはありません。メール通知はオンにするまでオフのままで、回答が含まれることはありません。"
+          },
+          "liveInterview": {
+            "q": "本番の面接中に PrepKit を使えますか？",
+            "a": "いいえ。PrepKit は面接前の練習のためのものです。AI ツールに関するルールは企業によって、また多くの場合は選考の段階によっても異なります。企業のポリシーを確認し、採用担当者にも確かめてください。 未検証の練習フィードバックであり、採用予測ではありません。"
+          },
+          "whereFrom": {
+            "q": "コンテンツはどこから来ていますか？",
+            "a": "掲載情報は、PrepKit が再利用を許可されたオープンライセンスの情報源から、出典、ライセンス、バージョンを必ず示したうえで掲載しています。また、利用者が提案し編集者が審査したリソースもあります。再利用を許可していないサイトは、タイトルとアドレスのみでリンクします。コード自体は AGPL-3.0 のオープンソースです。"
+          }
+        },
+        "all": "すべての質問を見る"
+      },
+      "finalCta": {
+        "title": "質問を選んで、回答を書こう。",
+        "body": "レポートを残して、練習したい部分にまた取り組む。",
+        "primary": "練習を始める"
+      },
+      "sticky": {
+        "label": "始めましょう",
+        "cta": "練習を始める",
+        "dismiss": "閉じる"
+      },
+      "gate": {
+        "close": "閉じる",
+        "fullPage": "ログインページを開く",
+        "save": {
+          "title": "ログインして保存しましょう。無料です。",
+          "body": "保存したリソースは、どの端末からでも使えます。"
+        },
+        "report": {
+          "title": "ログインして採点つきレポートを受け取る",
+          "body": "回答はこのブラウザーに保存されています。ログイン後に OpenRouter のキーを追加し、回答を最初のメッセージとして送信してください。"
+        }
+      },
+      "founder": {
+        "title": "PrepKit を作っている人",
+        "story": "フルスタック Web 開発者として、PrepKit を開発・保守しています。PrepKit は <ltr>AGPL-3.0</ltr> のオープンソースで、すべての掲載情報に出典とライセンスを表示しています。練習ではあなた自身の OpenRouter キーを使い、キーはブラウザーから OpenRouter に直接送られて PrepKit には届きません。",
+        "role": "PrepKit の開発・保守を担当",
+        "newTab": "（新しいタブで開きます）"
+      },
+      "bento": {
+        "title": "確かめられるように作りました。",
+        "directory": {
+          "title": "出典つきの無料リソース",
+          "sourceFor": "出典とライセンス：{title}",
+          "sources": "出典：{parties}。ライセンス：{licenses}。"
+        },
+        "grading": {
+          "title": "根拠にもとづく採点",
+          "line": "各スコアは、その評価につながった一文を示します。"
+        },
+        "rules": {
+          "title": "企業の AI ルール",
+          "input": "企業名",
+          "placeholder": "例：{example}",
+          "none": "まだ掲載していません。"
+        },
+        "byok": {
+          "line": "キーはブラウザから OpenRouter に直接送られ、PrepKit には届きません。",
+          "browser": "お使いのブラウザ",
+          "server": "PrepKit のサーバー",
+          "provider": "OpenRouter"
+        },
+        "openSource": {
+          "title": "オープンソース",
+          "cta": "ソースを読む"
+        }
+      },
+      "check": {
+        "submit": "回答をチェック",
+        "again": "もう一度チェック",
+        "tag": "クイックチェック",
+        "title": "回答に含まれている要素",
+        "caption": "このチェックはブラウザー内で動き、何も送信しません。面接官が聞きたいポイントをいくつか探し、あなた自身の言葉を引用します。パターンのチェックであり、AI による採点ではありません。",
+        "summary": "見つかった項目：{found}/{total}",
+        "found": "あり",
+        "missing": "なし",
+        "notChecked": "この言語はチェック対象外",
+        "next": "スコアと追加の質問がほしい場合は、練習に進んでください。ログインして、ご自身の OpenRouter キーを接続します。",
+        "nextMember": "スコアと追加の質問がほしい場合は、OpenRouter キーを使って練習を続けてください。",
+        "signals": {
+          "approach": {
+            "label": "アプローチ",
+            "tip": "使う考え方やデータ構造を挙げましょう。"
+          },
+          "complexity": {
+            "label": "計算量",
+            "tip": "速さと必要なメモリを伝えましょう。例: O(n)。"
+          },
+          "edgeCases": {
+            "label": "エッジケース",
+            "tip": "失敗しそうな入力に触れましょう。空、重複、解なしなど。"
+          },
+          "verification": {
+            "label": "動作の確認",
+            "tip": "小さな例でたどるか、どうテストするかを説明しましょう。"
+          },
+          "context": {
+            "label": "状況",
+            "tip": "プロジェクト、チーム、何がかかっていたかを説明しましょう。"
+          },
+          "ownAction": {
+            "label": "あなたの役割",
+            "tip": "チームだけでなく、あなた自身が何をしたかを話しましょう。"
+          },
+          "result": {
+            "label": "結果",
+            "tip": "どうなったかで締めくくりましょう。数字があれば添えて。"
+          },
+          "reflection": {
+            "label": "学び",
+            "tip": "次回も続けること、変えることを加えましょう。"
+          },
+          "requirements": {
+            "label": "要件",
+            "tip": "まず、システムが何をすべきか、誰のためかを確認しましょう。"
+          },
+          "scale": {
+            "label": "規模",
+            "tip": "数字を示しましょう。毎秒のリクエスト数、ユーザー数、データ量など。"
+          },
+          "components": {
+            "label": "構成要素",
+            "tip": "キャッシュ、データベース、キュー、ロードバランサーなどの部品を挙げましょう。"
+          },
+          "tradeoff": {
+            "label": "トレードオフ",
+            "tip": "その選択の代償と、代わりに選ぶ案を伝えましょう。"
+          },
+          "grounding": {
+            "label": "根拠",
+            "tip": "モデルの回答が何に基づくかを説明しましょう。検索、出典、コンテキストなど。"
+          },
+          "evaluation": {
+            "label": "評価",
+            "tip": "リリース前に品質をどう測るかを説明しましょう。"
+          },
+          "risk": {
+            "label": "失敗時の対応",
+            "tip": "間違えたときにどうなるかに触れましょう。ガードレール、フォールバック、エスカレーションなど。"
+          },
+          "cost": {
+            "label": "コストとレイテンシ",
+            "tip": "トークン、レイテンシ、予算の制約に触れましょう。"
+          }
+        }
+      },
+      "guides": {
+        "title": "ガイドを見る",
+        "lede": "ディレクトリをもとに作成したレビュー済みのページで、どのページにも出典を示しています。",
+        "pages": "{count, plural, other {#ページ}}"
+      }
+    },
+    "seo": {
+      "title": "サイトマップ",
+      "description": "PrepKit の面接準備リソース、学習ロードマップ、トピック別・企業別ガイド、選定基準、出典表示、プライバシーポリシーをご覧いただけます。",
+      "feedTitle": "PrepKit の新着リソース",
+      "feedDescription": "最近承認されたソフトウェアエンジニアリング面接の準備リソース。",
+      "llms": {
+        "tagline": "ソフトウェアエンジニアリング面接の準備リソースを厳選したディレクトリです。",
+        "policy": "公開リソースと出典表記はアカウントなしで閲覧できます。企業ポリシーは日付付きの根拠であり、面接中の AI 利用を許可するものではありません。最新の指示は採用担当者に確認してください。リンク先の著作物には、それぞれのライセンスが適用されます。",
+        "directory": "ディレクトリ",
+        "sources": "出典と再利用",
+        "sourceLine": "{classification}、ソース版 {version}、{license}。正確なソース版、変更点、通知は各ページで確認してください。",
+        "noReuseGrant": "再利用の許諾なし",
+        "policies": "現在のポリシー",
+        "effective": "発効日：{date}。",
+        "optional": "任意",
+        "sitemap": "ディレクトリのサイトマップ",
+        "sitemapDescription": "8 つのインターフェース言語で基準を満たしたページ。"
+      },
+      "removedTitle": "リソースは削除されました",
+      "removedBody": "このリソースは掲載されていません。ディレクトリで他の準備リソースを検索してください。",
+      "homeLink": "ホーム"
+    },
+    "faqPage": {
+      "title": "よくある質問",
+      "lede": "料金、キー、プライバシー、コンテンツの出典についての短い回答です。",
+      "meta": {
+        "title": "よくある質問：料金、API キー、プライバシー、出典",
+        "description": "PrepKit の料金、ご自身の OpenRouter キーの利用、プライバシー、練習専用であること、掲載内容の出典についての回答です。"
+      },
+      "stuckTitle": "まだ解決しませんか？",
+      "stuckBody": "アカウントからサポートチームに問い合わせてください。サインインしていない場合は先にサインインしてください。",
+      "stuckLink": "サポートに問い合わせる"
+    },
+    "support": {
+      "title": "サポート",
+      "description": "アカウントに関するサポートです。",
+      "newRequest": "新しいリクエスト",
+      "alsoEmail": "{email} にメールで連絡することもできます",
+      "category": "カテゴリー",
+      "subject": "件名",
+      "message": "メッセージ",
+      "replyingTo": "返信先：<email>{address}</email>",
+      "send": "リクエストを送信",
+      "sendReply": "返信を送信",
+      "saving": "送信中…",
+      "saved": "リクエストを保存しました。",
+      "failed": "リクエストを保存できませんでした。もう一度お試しください。",
+      "reply": "返信",
+      "resolve": "解決済みにする",
+      "closed": "このリクエストは終了しています。引き続きサポートが必要な場合は、新しいリクエストを作成してください。",
+      "viaEmail": "メール経由",
+      "member": "会員",
+      "staff": "サポートチーム",
+      "system": "システム",
+      "back": "リクエスト一覧に戻る",
+      "inbox": "サポート受信箱",
+      "all": "すべて",
+      "status": "状態",
+      "priority": "優先度",
+      "search": "リクエスト番号、メールアドレス、件名で検索",
+      "filter": "絞り込みを適用",
+      "updated": "最終更新",
+      "email": "会員のメールアドレス",
+      "save": "変更を保存",
+      "previous": "前へ",
+      "next": "次へ",
+      "categories": {
+        "account": "アカウント",
+        "content_issue": "コンテンツの問題",
+        "bug": "不具合",
+        "feature_request": "機能のリクエスト",
+        "other": "その他"
+      },
+      "statuses": {
+        "open": "受付中",
+        "awaiting_staff": "サポートの返信待ち",
+        "awaiting_member": "あなたの返信待ち",
+        "resolved": "解決済み",
+        "closed": "終了"
+      },
+      "emailCopy": {
+        "confirmation": "リクエストを受け付けました [{id}]",
+        "received": "リクエストを保存しました。このメールに返信するか、アカウントでやり取りを続けられます。",
+        "staffReply": "PrepKitサポートから返信があります。",
+        "newTicket": "新しいサポートリクエスト",
+        "followUp": "会員からの追加メッセージ",
+        "view": "リクエストを確認",
+        "footer": "このメールはPrepKitへのサポートリクエストについてお送りしています。"
+      },
+      "emptyTitle": "リクエストはまだありません",
+      "emptyBody": "メッセージを送り、このページまたはメールでやり取りを続けられます。",
+      "requiredNote": "<mark></mark> の付いた項目は必須です。",
+      "errorSummary": "強調表示された項目を修正して、もう一度送信してください。",
+      "offline": "オフラインのようです。メッセージは送信されていません。下書きはこのまま残っています。",
+      "rules": {
+        "subject": "{min}～{max}文字。",
+        "message": "{min}～{max}文字。何が起きたか、どのページにいたかを書いてください。パスワードや API キーは含めないでください。",
+        "reply": "{max}文字まで。"
+      },
+      "fieldErrors": {
+        "required": "この項目は必須です。",
+        "tooShort": "{min}文字以上で入力してください。",
+        "tooLong": "{max}文字以内で入力してください。"
+      }
+    },
+    "questions": {
+      "metaTitle": "トピック・企業・モード別の面接質問",
+      "metaDescription": "レビュー済みのコーディング、行動面接、システム設計、GenAI の面接質問を閲覧できます。各質問に出典とライセンスを表示し、元のページにリンクしています。",
+      "heading": "面接の質問",
+      "intro": "編集チームがレビューした質問です。各質問に出典とライセンスを表示しています。練習モード、企業、難易度、トピックで絞り込み、質問を保存するか、ご自身のプロバイダーキーで練習できます。",
+      "ignoredNotice": "このリンクの一部の絞り込み条件を認識できなかったため、適用していません。",
+      "listHeading": "質問",
+      "count": "{count, plural, other {質問 #件}}",
+      "emptyTitle": "まだ公開された質問はありません",
+      "emptyBody": "質問は編集チームの確認後に公開されます。それまではリソースのディレクトリを検索できます。",
+      "emptyAction": "リソースを検索",
+      "noMatchTitle": "この条件に一致する質問はありません",
+      "noMatchBody": "絞り込み条件を1つか2つ外してみてください。",
+      "filtersClear": "絞り込みを解除",
+      "pastEndTitle": "このページはリストの末尾を過ぎています",
+      "pastEndBody": "リストが短くなりました。最初のページに戻ってください。",
+      "pastEndAction": "最初のページへ",
+      "errorTitle": "質問を読み込めませんでした",
+      "errorBody": "アカウントに問題はありません。しばらくしてからもう一度お試しください。",
+      "retry": "再試行",
+      "filters": {
+        "heading": "質問を絞り込む",
+        "mode": "練習モード",
+        "company": "企業",
+        "difficulty": "難易度",
+        "topic": "トピック",
+        "any": "すべて",
+        "option": "{label}（{count}）",
+        "apply": "絞り込む",
+        "clear": "絞り込みを解除",
+        "modeHelp": "企業の AI ポリシーなどのガイダンス系トピックには練習モードがないため、モードで絞り込むと表示されません。",
+        "companyHelp": "編集チームが質問とその企業の面接を関連付けた場合にのみ、企業が表示されます。"
+      },
+      "card": {
+        "topic": "トピック",
+        "difficulty": "難易度",
+        "mode": "練習モード",
+        "noMode": "練習モードなし",
+        "companies": "出題報告のある企業:",
+        "practice": "この質問で練習"
+      },
+      "random": {
+        "action": "ランダムな質問",
+        "pending": "質問を選んでいます…",
+        "resultHeading": "条件に一致する質問はこちらです:",
+        "open": "質問を開く",
+        "exhaustedTitle": "条件に一致する質問はすべて最近練習済みです",
+        "exhaustedBody": "この条件に一致する質問は、すべて直近40回の練習に含まれていました。条件を変えるか、何回か練習してからもう一度お試しください。",
+        "empty": "この条件に一致する質問はありません。",
+        "failed": "質問を選べませんでした。もう一度お試しください。",
+        "memberNote": "絞り込み条件を使います。ログイン中は、直近40回の練習で出た質問を除外します。"
+      },
+      "pagination": {
+        "label": "質問のページ",
+        "previous": "前のページ",
+        "next": "次のページ",
+        "status": "{count}ページ中{page}ページ目"
+      }
+    },
+    "questionPatternGuides": {
+      "arrays": {
+        "what": "入力がインデックス付きの列で、要素を走査したり、数えたり、並べ替えたりする問題です。1回の走査とハッシュマップや累積和を組み合わせるものが多くあります。",
+        "when": "数値や要素のリストが与えられ、ペア、部分配列、個数を求めたり、リストをその場で書き換えたりします。素直な二重ループでは遅すぎると感じたら、追加のメモリを使って1回で走査する方法を考えます。",
+        "pitfalls": "両端でのオフバイワンエラー、走査中の配列の変更、そして空の入力、要素が1つだけの入力、すべて重複した入力の見落としです。"
+      },
+      "strings": {
+        "what": "文字の並びを扱う問題で、テキストの比較、カウント、パース、組み立てなどを行います。多くは、配列のテクニックを文字に適用する形に帰着します。",
+        "when": "アナグラム、回文、部分文字列、フォーマットのパース、テキストの書き換えなどが問われます。文字の出現回数や、小さな固定の文字集合が鍵になることがよくあります。",
+        "pitfalls": "入力に任意の Unicode が含まれうるのに単純な ASCII を前提にすること、ループ内の連結で文字列を組み立てること、大文字・小文字や空白のルールを無視することです。"
+      },
+      "linked-lists": {
+        "what": "next ポインタでつながったノードを扱う問題です。インデックスで直接移動できないため、リストをたどりながらポインタをつなぎ替えます。",
+        "when": "入力がリストの先頭ノードである場合や、反転、マージ、並べ替え、中央のノードの検出、循環の検出を求められる場合です。",
+        "pitfalls": "ポインタを早く上書きしすぎて残りのリストを失うこと、空のリストやノードが1つだけのリストを処理しないこと、先頭ノードが変わりうるのにダミーヘッドを使わないことです。"
+      },
+      "trees": {
+        "what": "子を持つノードを扱う問題で、多くは二分木や二分探索木です。深さ優先探索や幅優先探索で解きます。",
+        "when": "入力が根ノードである場合や、答えが深さ、パス、祖先、部分木、ノードのソート順に依存する場合です。",
+        "pitfalls": "子が null のときのベースケースを忘れること、再帰呼び出しが返す値と更新する値を混同すること、どの二分木も平衡した探索木だと思い込むことです。"
+      },
+      "graphs": {
+        "what": "要素とその間のつながりを扱う問題で、幅優先探索、深さ優先探索、トポロジカルソート、最短経路アルゴリズムで探索します。",
+        "when": "ネットワーク、依存関係、移動できるグリッド、島など、ノードとエッジでモデル化できるものが題材になっている場合です。",
+        "pitfalls": "訪問済み集合がない、または更新が遅すぎてノードを二度訪れること、有向エッジを無向として扱うこと、非連結グラフの一部を見落とすことです。"
+      },
+      "heaps": {
+        "what": "要素が追加されたり取り出されたりし続ける中で、最小または最大の要素をすばやく取り出す必要がある問題です。この役割を担うのが優先度付きキューです。",
+        "when": "上位または下位 k 個の要素、移動中央値、ソート済みストリームのマージを求められる場合や、常に次にコストが最も小さい要素を処理する必要がある場合です。",
+        "pitfalls": "最大ヒープが必要なところで最小ヒープを使う（またはその逆）こと、k 個の要素だけが重要なのに入力全体をソートすること、同値のときの順序を決めていないことです。"
+      },
+      "recursion": {
+        "what": "同じ関数をより小さな問題に対して呼び出し、直接答えられるベースケースに達するまで繰り返して解く方法です。",
+        "when": "木、入れ子構造、分割できる範囲など、入力が自己相似な形をしている場合や、n に対する答えがより小さな答えから簡単に導ける場合です。",
+        "pitfalls": "ベースケースの欠落や誤り、大きな入力で呼び出しが深くなりスタックオーバーフローすること、同じ部分問題をキャッシュせずに何度も解くことです。"
+      },
+      "backtracking": {
+        "what": "選択を1つずつ重ねて答えの候補を組み立て、有効な結果につながらないとわかった時点でその選択を取り消す方法です。",
+        "when": "ルールを満たすすべての組み合わせ、順列、部分集合、配置を求められる場合です。入力は通常小さめです。",
+        "pitfalls": "分岐から戻ったあとに状態を元に戻さないこと、入力に重複する値があるときに重複した結果を出すこと、枝刈りが遅すぎて探索が遅いままになることです。"
+      },
+      "binary-search": {
+        "what": "ソート済みの探索空間を各ステップで半分にし、値や境界を対数時間で見つける方法です。",
+        "when": "入力がソート済み、または回転されている場合や、取りうる答えの範囲全体で答えが一度だけ切り替わる「はい／いいえ」の問いを立てられる場合です。",
+        "pitfalls": "境界が動かなくなって終わらないループ、最終インデックスの1つずれ、一部の言語で中点を計算するときの整数オーバーフローです。"
+      },
+      "sliding-window": {
+        "what": "配列や文字列の上で連続した範囲を保ち、その端を前に進めながら、途中の状態を更新していく方法です。",
+        "when": "条件を満たす連続した部分配列や部分文字列のうち、最長、最短、または最適なものを求められる場合です。",
+        "pitfalls": "毎ステップでウィンドウ全体を計算し直すこと、間違ったタイミングで縮めること、負の値があって伸縮のルールが成り立たないのに使ってしまうことです。"
+      },
+      "two-pointers": {
+        "what": "2つのインデックスを両端から、あるいは異なる速さで列の中で動かし、ネストしたループを避ける方法です。",
+        "when": "入力がソート済みかソートできる場合や、ペアの探索、その場での分割、重複の削除、両端からの比較を求められる場合です。",
+        "pitfalls": "比較のあとに動かすポインタを間違えること、重複のスキップを誤ること、順序に基づく論理が成り立たないソートされていない入力に使うことです。"
+      },
+      "intervals": {
+        "what": "開始と終了を持つ範囲を扱う問題です。通常はソートしてから、順に走査します。",
+        "when": "入力が会議、時間帯、線分のリストで、重なり、マージ、すき間、必要な会議室の数などが問われる場合です。",
+        "pitfalls": "間違った端点でソートすること、境界で接しているだけの範囲を正しく扱えないこと、端点を含むかどうかを決めていないことです。"
+      },
+      "dynamic-programming": {
+        "what": "問題を重なり合う部分問題に分け、それぞれの答えを保存して一度だけ計算するようにする方法です。",
+        "when": "個数、最小値、最大値、あるいは何かが可能かどうかを求められ、大きな入力の答えが小さな入力の答えに依存する場合です。",
+        "pitfalls": "遷移を書けないほど曖昧な状態定義、誤ったベースケース、必要な値がまだ求まっていない順序でテーブルを埋めることです。"
+      },
+      "stacks": {
+        "what": "後入れ先出しの構造を使い、対応する相手や、あとから来るより大きな値をまだ待っている要素を保持する方法です。",
+        "when": "括弧の対応、式の評価、元に戻す操作の履歴、次に大きい要素や次に小さい要素の探索などが問われる場合です。",
+        "pitfalls": "空のスタックから取り出すこと、未確認の要素がスタックに残ったまま終わること、インデックスが必要なのに値を保存することです。"
+      },
+      "greedy": {
+        "what": "各ステップでその時点で最善の選択をし、二度と見直さない方法です。その選択が常に安全だと示せる場合にだけ正しく動きます。",
+        "when": "最小値や最大値を求められ、「終了が早いものから選ぶ」のような単純な順序のルールで答えが出そうな場合です。",
+        "pitfalls": "証明も反例の確認もなしにルールを信じること、間違ったキーでソートすること、実は動的計画法が必要なケースを見落とすことです。"
+      },
+      "mathematics": {
+        "what": "特定のデータ構造よりも、数の性質、算術、数え上げ、幾何に依存する問題です。",
+        "when": "桁、素数、割り切れるかどうか、累乗、座標、配置の数え上げ、整数型に収まらない可能性のある結果などが問われる場合です。",
+        "pitfalls": "整数オーバーフロー、浮動小数点数を等号で比較すること、負の数の剰余、0や1といったエッジケースです。"
+      },
+      "bit-manipulation": {
+        "what": "AND、OR、XOR、シフトを使って、整数の2進表現を直接操作する方法です。",
+        "when": "ビット、2のべき乗、1つだけ現れる数や欠けている数、小さな集合の部分集合が話題になる場合や、追加メモリを定数に抑えるよう求められる場合です。",
+        "pitfalls": "演算子の優先順位の誤り、負の数や右シフトでの符号の扱い、言語によって異なる整数のビット幅です。"
+      },
+      "system-design": {
+        "what": "サービスの設計についての自由回答形式の質問です。コンポーネント、データの流れと保存、負荷や障害の下でどう動くかを扱います。",
+        "when": "URL 短縮サービスやニュースフィードのように、作るべきプロダクトや機能が示され、コードを書くのではなく、どう設計するかを問われる場合です。",
+        "pitfalls": "要件と規模を合意する前に箱を描き始めること、トレードオフを飛ばすこと、障害やデータの整合性についてまったく議論しないことです。"
+      }
+    },
+    "study": {
+      "related": "関連する準備資料",
+      "notice": "PrepKit による学習の提案です。雇用主の推薦や、面接で出る質問の予測ではありません。",
+      "start": "経験に合わせた学習の始め方",
+      "ordering": "ページで明示的に選ばれた資料、無料と確認された資料、リンク確認が新しい資料の順です。リンクの確認は内容の新しさを保証しません。未確認の対象者レベルは設定しません。",
+      "rules": {
+        "explicit-node-target": "このロードマップの学習目標に合わせた選択です。",
+        "shared-reviewed-node": "同じロードマップの学習目標に合わせた選択です。",
+        "reviewed-question-resource": "確認済みの問題と資料の関連付けです。",
+        "reviewed-company-study": "記録された企業の面接段階に合わせた選択です。"
+      }
+    },
+    "taxonomy": {
+      "itemKinds": {
+        "listing": {
+          "one": "リソース",
+          "other": "リソース"
+        },
+        "company": {
+          "one": "企業",
+          "other": "企業"
+        },
+        "question": {
+          "one": "問題",
+          "other": "問題"
+        },
+        "roadmap": {
+          "one": "ロードマップ",
+          "other": "ロードマップ"
+        }
+      }
+    },
+    "originalQuestions": {
+      "label": "PrepKit 編集部が作成した練習用の質問です。特定の企業で出題されたという報告はありません。",
+      "difficultyEstimate": "{difficulty}（PrepKit による推定）",
+      "kinds": {
+        "concept": "概念",
+        "coding": "コーディング",
+        "system_design": "システム設計",
+        "behavioral": "行動面接",
+        "language": "言語"
+      },
+      "chips": {
+        "kind": "種類",
+        "topic": "トピック",
+        "language": "言語",
+        "difficulty": "難易度",
+        "pattern": "パターン"
+      },
+      "index": {
+        "metaTitle": "PrepKit 編集部が作成した面接の練習問題",
+        "metaDescription": "トピック別・プログラミング言語別のオリジナル練習問題。各問題にヒント、良い回答で押さえるべき点、よくある落とし穴、追加の質問が付いています。",
+        "heading": "練習問題",
+        "intro": "これらの質問は PrepKit 編集部が練習用に作成しました。各問題には少しずつ答えに近づくヒント、良い回答で押さえるべき点、よくある落とし穴、追加の質問が付いています。特定の企業で出題されたという報告がある問題はありません。",
+        "filtersHeading": "練習問題を絞り込む",
+        "all": "すべて",
+        "option": "{label}（{count}）",
+        "count": "{count, plural, other {#問}}",
+        "anyLanguage": "言語を問わない",
+        "ignoredNotice": "このリンクの一部の絞り込み条件を認識できなかったため、適用していません。",
+        "emptyTitle": "練習問題はまだ公開されていません",
+        "emptyBody": "編集部は確認を終えた問題から公開します。それまでは、確認済みの質問の参照先をご覧ください。",
+        "emptyAction": "質問を見る",
+        "noMatchTitle": "この条件に合う練習問題はありません",
+        "noMatchBody": "絞り込み条件を1つか2つ外してみてください。",
+        "clear": "絞り込みを解除",
+        "pastEndTitle": "このページはリストの末尾を過ぎています",
+        "pastEndBody": "リストが短くなりました。最初のページに戻ってください。",
+        "pastEndAction": "最初のページへ",
+        "errorTitle": "練習問題を読み込めませんでした",
+        "errorBody": "アカウントに問題はありません。しばらくしてからもう一度お試しください。",
+        "retry": "再試行",
+        "pagination": {
+          "label": "練習問題のページ",
+          "previous": "前のページ",
+          "next": "次のページ",
+          "status": "{count}ページ中{page}ページ目"
+        }
+      },
+      "detail": {
+        "metaTitle": "{title}：練習問題",
+        "metaDescription": "PrepKit 編集部が作成した{topic}の練習問題。ヒント、良い回答で押さえるべき点、よくある落とし穴、追加の質問付き。",
+        "promptHeading": "問題",
+        "snippetLabel": "この問題のコード",
+        "practiceCta": "この質問を面接官と練習する",
+        "practiceHelp": "この質問から始まるテキストのみの練習です。サインインしていない場合や OpenRouter キーを追加していない場合は、先にその手順を行います。",
+        "hintsHeading": "ヒント",
+        "hintsHelp": "ヒントは1つずつ開いてください。開くごとに少しずつ答えに近づきます。",
+        "hint": "ヒント {number}",
+        "outlineHeading": "良い回答で押さえるべき点",
+        "outlineShow": "回答の骨子の例を表示",
+        "pitfallsHeading": "よくある落とし穴",
+        "followUpsHeading": "追加の質問",
+        "relatedHeading": "関連する練習問題",
+        "roadmapsHeading": "この質問を使うロードマップのステップ",
+        "roadmapStep": "<roadmap></roadmap>：<step></step>",
+        "continueHeading": "さらに学ぶ",
+        "guide": "ガイド：{title}",
+        "browseTopic": "{topic}のリソースを見る",
+        "moreOnTopic": "{topic}の練習問題をもっと見る",
+        "allPractice": "すべての練習問題",
+        "reviewed": "確認日",
+        "level": "レベル：{level}",
+        "levels": {
+          "junior": "初級",
+          "mid": "中級",
+          "senior": "上級"
+        },
+        "dimensions": "練習レポートの評価項目：{dimensions}"
+      },
+      "directory": {
+        "heading": "PrepKit の練習問題"
+      },
+      "questionsIntro": {
+        "heading": "PrepKit が作成した練習問題",
+        "body": "下の確認済みの参照先に加えて、PrepKit 編集部はヒントと回答の要点を付けた独自の練習問題も作成しています。特定の企業で出題されたという報告はありません。",
+        "action": "練習問題を見る"
+      }
+    },
+    "notifications": {
+      "settings": {
+        "title": "メール通知",
+        "intro": "オンにするまで、すべてオフのままです。どのメールにも、その通知を再びオフにするリンクがあります。",
+        "offline": "オフラインのようです。設定は保存されていません。",
+        "drills": {
+          "label": "ドリルのリマインダー",
+          "hint": "メールは 1 日 1 通までで、予定のドリルがあるときだけ届きます。あなたの回答が含まれることはありません。",
+          "options": {
+            "off": "オフ",
+            "daily": "予定のドリルがある日は毎日",
+            "three_weekly": "週 3 回まで"
+          }
+        },
+        "cap": {
+          "label": "1 日のドリル数",
+          "hint": "1 日に予定として表示されるドリルの上限です。残りは翌日に回ります。",
+          "option": "{count, plural, other {# 件のドリル}}"
+        },
+        "alerts": {
+          "label": "保存した企業の変更",
+          "hint": "保存した企業の AI 利用ポリシーの変更が対象です。",
+          "options": {
+            "off": "オフ",
+            "each": "変更のたびにメールを受け取る",
+            "weekly": "週次まとめをメールで受け取る"
+          }
+        },
+        "lifecycle": {
+          "label": "最初の練習レポートのあとに、まとめをメールで受け取る",
+          "hint": "最初のレポートのあとに、スコアが最も低いスキルと、そのスキルのドリルへのリンクを記載したメールが 1 通だけ届きます。"
+        }
+      },
+      "unsubscribe": {
+        "title": "これらのメールを停止する",
+        "body": "サインインは不要です。サインイン用のリンクは引き続き届きます。",
+        "confirm": "これらのメールを停止する",
+        "settings": "メール設定を開く",
+        "scopes": {
+          "drill_reminders": "ドリルのリマインダーメールをオフにします。",
+          "policy_alerts": "保存した企業の変更に関するメールをオフにします。",
+          "lifecycle": "練習レポートのあとに届くまとめメールをオフにします。"
+        },
+        "states": {
+          "done": {
+            "title": "これらのメールは今後届きません",
+            "body": "設定からいつでもオンに戻せます。"
+          },
+          "invalid": {
+            "title": "このリンクは使えません",
+            "body": "リンクが不完全な可能性があります。メールからもう一度開くか、サインインしてから設定を変更してください。"
+          },
+          "error": {
+            "title": "保存できませんでした",
+            "body": "何も変更されていません。少し待ってから、メールのリンクをもう一度開いてください。"
+          }
+        }
+      },
+      "email": {
+        "drill": {
+          "subject": "{count, plural, other {今日のドリルは # 件です}}",
+          "body": "{count, plural, other {今日のドリルは # 件です。}}",
+          "skills": "対象スキル：{skills}",
+          "cta": "ドリルを開く",
+          "why": "ドリルのリマインダーをオンにしているため、このメールをお送りしています。",
+          "settings": "頻度を変更する",
+          "unsubscribe": "ドリルのリマインダーを停止する",
+          "footer": "PrepKit がドリルのリマインダーを送るのは 1 日 1 回までで、オンにしている間だけです。",
+          "minutes": "{minutes, plural, other {所要時間は合計で約 # 分です。}}"
+        },
+        "policy": {
+          "subject": "{count, plural, =1 {{company} の AI ポリシーが変更されました} other {保存した # 社の AI ポリシーが変更されました}}",
+          "weeklySubject": "{count, plural, other {AI ポリシーの週次まとめ：# 件の変更}}",
+          "intro": "保存した企業が、面接での AI 利用ポリシーを変更しました。",
+          "weeklyIntro": "保存した企業で、今週これらの AI 利用ポリシーが変更されました。",
+          "none": "未設定",
+          "before": "変更前",
+          "after": "現在",
+          "sourceDate": "出典の日付",
+          "published": "公開日",
+          "note": "メモ：",
+          "source": "出典を読む",
+          "history": "履歴を見る",
+          "confirm": "ポリシーは変わります。面接ラウンドによって異なることもあります。ご自身の面接のルールは採用担当者に確認してください。",
+          "cta": "最近の変更をすべて見る",
+          "why": "この企業を保存し、変更ごとにメールを受け取る設定にしているため、このメールをお送りしています。",
+          "whyWeekly": "これらの企業を保存し、週次まとめを受け取る設定にしているため、このメールをお送りしています。",
+          "settings": "通知設定を変更する",
+          "unsubscribe": "ポリシーの通知を停止する",
+          "footer": "PrepKit がポリシーの通知を送るのは、オンにしている間だけです。各変更は一度だけ送信されます。"
+        },
+        "firstReport": {
+          "subject": "最初の練習レポート：{skill}を強化しましょう",
+          "body": "最初の練習レポートで最もスコアが低かったのは{skill}で、{score} / 4 でした。",
+          "drill": "{minutes, plural, other {このスキルの短いドリルを用意しました。所要時間は約 # 分です。}}",
+          "cta": "ドリルを開く",
+          "practiceOnly": "スコアは練習のためのフィードバックであり、面接の結果を予測するものではありません。",
+          "why": "最初の練習レポートのあとにまとめを受け取る設定にしているため、このメールをお送りしています。",
+          "settings": "メール設定",
+          "unsubscribe": "このメールを停止する",
+          "footer": "PrepKit がこのまとめを送るのは 1 回だけで、設定がオンの場合に限ります。"
+        }
+      }
+    },
+    "jobs": {
+      "entry": {
+        "title": "特定の求人に向けて準備する",
+        "body": "求人票を貼り付けると、その職種向けの練習問題と、取り組むべき不足点のリストが得られます。",
+        "action": "求人の準備を始める"
+      },
+      "practice": {
+        "back": "この求人に戻る"
+      },
+      "connect": {
+        "title": "モデルとキー",
+        "intro": "このページのモデル呼び出しは、あなた自身のキーを使って、このブラウザーからプロバイダーに直接送られます。PrepKit はあなたのキーを受け取りません。呼び出しごとにプロバイダーから料金が請求され、プロバイダーの規約とデータ保持ルールが適用されます。応答が使えない場合、PrepKit はもう一度だけ依頼し、その分も課金されます。"
+      },
+      "list": {
+        "title": "求人",
+        "description": "準備中の求人です。それぞれに求人の要約、練習問題、面接ラウンド、不足点があります。",
+        "new": "求人の準備を始める",
+        "errorTitle": "求人を読み込めませんでした",
+        "retry": "再読み込み",
+        "emptyTitle": "求人はまだありません",
+        "emptyBody": "求人票を貼り付けると、求人の要約、その職種向けの練習問題、取り組むべき不足点のリストが得られます。",
+        "date": "面接日：{date}",
+        "noDate": "面接日未定",
+        "stateGaps": "不足点の対策プラン作成済み",
+        "stateQuestions": "練習問題作成済み",
+        "stateBrief": "求人の要約を保存済み"
+      },
+      "setup": {
+        "title": "特定の求人に向けて準備する",
+        "description": "求人票を貼り付けてください。あなた自身のキーで呼び出されたモデルが、求人の要件を一覧にし、履歴書を追加した場合はそれと照らし合わせ、その職種向けの練習問題を作成します。",
+        "progress": "ステップ",
+        "stepLabel": "{number}. {name}",
+        "steps": {
+          "input": "求人票と履歴書",
+          "brief": "要約を確認",
+          "consent": "求人を保存",
+          "questions": "練習問題"
+        },
+        "status": {
+          "brief": "求人票を読み込んでいます…",
+          "questions": "練習問題を作成しています…"
+        },
+        "errors": {
+          "provider": "プロバイダーがリクエストを完了できませんでした。キー、残高、モデルを確認してから、もう一度お試しください。何も保存されていません。",
+          "invalid": "もう一度依頼しても、モデルの応答を使えませんでした。もう一度試すか、別のモデルを選んでください。",
+          "aborted": "リクエストを停止しました。何も保存されていません。",
+          "save": "PrepKit で保存できませんでした。入力内容はそのまま残っています。もう一度お試しください。"
+        },
+        "post": {
+          "label": "求人票",
+          "hint": "{count} / {max} 文字。求人票全体を貼り付けてください。要件はここから引用されます。",
+          "invalid": "80 文字以上を入力し、パスワードや API キーのように見えるものは削除してください。"
+        },
+        "company": "企業（任意）",
+        "companyNone": "一覧にない、または未選択",
+        "date": "面接日（任意）",
+        "round": "次の面接ラウンド（任意）",
+        "roundNone": "わからない",
+        "rounds": {
+          "recruiter_screen": "リクルーターとの電話面談",
+          "coding": "コーディング",
+          "system_design": "システム設計",
+          "behavioral": "行動面接",
+          "ai_engineering": "AI エンジニアリング",
+          "ai_allowed": "AI アシスタントを使うラウンド",
+          "take_home": "持ち帰り課題"
+        },
+        "resume": {
+          "legend": "履歴書（任意）",
+          "why": "履歴書があると、モデルが各要件に合う行を引用します。履歴書がない場合、求人の要約と不足点の対策プランは、求人票と、後から行う練習の回答をもとに作成されます。",
+          "pdf": "PDF を読み込む",
+          "reading": "このブラウザーで PDF を読み込んでいます…",
+          "pdfResult": {
+            "read": "PDF からテキストを読み込みました。下で確認してください。",
+            "truncated": "最初の 10 ページだけを読み込みました。下のテキストを確認してください。",
+            "too_large": "この PDF は 5 MB を超えています。代わりにテキストを貼り付けてください。",
+            "not_pdf": "このファイルは PDF ではありません。代わりにテキストを貼り付けてください。",
+            "no_text": "この PDF には PrepKit が読み取れるテキストがありません。スキャンしたファイルによくあることです。代わりにテキストを貼り付けてください。",
+            "unreadable": "この PDF を読み込めませんでした。代わりにテキストを貼り付けてください。"
+          },
+          "paste": "またはテキストを貼り付ける",
+          "invalid": "パスワードや API キーのように見えるものは削除してください。",
+          "remember": "このタブで履歴書を記憶する",
+          "rememberHint": "既定ではオフです。オンにすると、タブを閉じる、このチェックを外す、「最初からやり直す」を選ぶ、またはサインアウトするまで、履歴書のテキストがこのタブのストレージに保存されます。閉じたタブを開き直したときに復元するブラウザーもあり、このページで動作するどのスクリプトでも読み取れる可能性があります。オフの場合、全文はこのページのメモリにのみ保持され、再読み込みで消去されます。",
+          "preview": "プロバイダーが受け取るテキストを確認してください（{count, plural, =0 {連絡先情報は見つかりませんでした} other {連絡先情報を # 件削除しました}}）。フィルターが取りこぼすこともあるため、必要に応じて上の履歴書を編集してください。",
+          "skipped": "履歴書は追加されていません。履歴書なしで続行できます。"
+        },
+        "providerNotice": "「求人票を読み込む」を選ぶと、このブラウザーは求人票、選んだ企業と面接ラウンド、上に表示された履歴書のテキストをプロバイダーに送信します。プロバイダーの規約、料金、データ保持ルールが適用されます。このステップでは、PrepKit はこれらを一切受け取りません。",
+        "makeBrief": "求人票を読み込む",
+        "discard": "最初からやり直す",
+        "consent": {
+          "what": "この求人を保存すると、次の内容が PrepKit アカウントに保存されます。",
+          "post": "貼り付けた求人票、そのフィンガープリント（ハッシュ）、選んだ企業、面接日、面接ラウンド（ある場合）。",
+          "brief": "求人の要約：職種名、企業名、レベル、要件と、求人票からのその引用。履歴書を追加した場合、PrepKit は各要件に合致したかどうか（はい／いいえ）を保存し、下で選んだ場合に限り、引用された行も保存します。",
+          "where": "保存先は PrepKit のデータベースで、あなたのアカウントに紐付けられます。後からこの求人用に作成した練習問題と不足点の対策プランも一緒に保存されます。",
+          "control": "削除するまで保存されます。そのページからいつでもダウンロードまたは削除できます。アカウントデータのダウンロードにも含まれ、アカウントを削除すると一緒に削除されます。",
+          "notStored": "PrepKit が履歴書の全文やプロバイダーキーを受け取ることはありません。",
+          "includeResume": "引用された履歴書の行も保存する",
+          "includeResumeHint": "要約で引用された短い行だけです。オフのままにすると、履歴書のテキストは一切保存されません。",
+          "agree": "記載のとおり PrepKit がこの求人を保存することに同意します",
+          "save": "求人を保存"
+        },
+        "back": "戻る",
+        "next": "続ける",
+        "questions": {
+          "intro": "次に、モデルがこの職種向けの練習問題を 8～12 問作成します。合うものがあれば、PrepKit のレビュー済みの問題も使います。",
+          "make": "問題を作成",
+          "later": "後で行う",
+          "providerNotice": "このブラウザーは、職種名、レベル、面接ラウンド、要件、履歴書が各要件に合致したかどうか、一致する PrepKit の問題のタイトルをプロバイダーに送信します。求人票と履歴書は送信しません。"
+        },
+        "draftNotice": "タブを閉じる、「最初からやり直す」を選ぶ、練習問題のステップを終える、またはサインアウトするまで、このタブには求人票、選んだ内容、求人の要約が保持されます。履歴書から引用した行は、履歴書を記憶する設定を選んだ場合にのみ、ここに保持されます。"
+      },
+      "brief": {
+        "notAJobPost": "求人票ではないようです。前に戻って、求人の説明を貼り付けてください。",
+        "notTechnical": "この求人には技術的な要件がないため、練習は行動面接の質問が中心になります。",
+        "noResume": "履歴書が追加されていないため、要約にはどの要件についても履歴書の根拠がありません。",
+        "noResumeStored": "この求人には履歴書の行が保存されていません。",
+        "title": "職種名",
+        "seniority": "レベル：{level}",
+        "levels": {
+          "junior": "ジュニア",
+          "mid": "ミドル",
+          "senior": "シニア",
+          "staff": "スタッフまたはプリンシパル",
+          "unclear": "記載なし"
+        },
+        "rounds": "記載された面接ラウンド：{rounds}",
+        "requirement": "要件 {number}",
+        "importance": "重要度",
+        "must": "必須",
+        "nice": "歓迎",
+        "remove": "要件 {number} を削除",
+        "removeShort": "削除",
+        "fromPost": "求人票より：",
+        "fromResume": "履歴書より：",
+        "noEvidence": "履歴書に一致する行が見つかりませんでした。",
+        "matchedNotKept": "履歴書はこの要件に合致しています。行は、保持を選んでいる間だけ表示されます。"
+      },
+      "rounds": {
+        "opening": "{title} の職種に向けて準備しています。ラウンドを始めてください。",
+        "failed": "ラウンドを開始できませんでした。もう一度お試しください。",
+        "mode": "面接ラウンド",
+        "persona": "面接官のスタイル",
+        "keyNote": "ラウンドはこのタブの練習ページで開き、そこでキーを入力します。「このタブでキーを保持する」をオンにしている場合は、そのキーが自動で入力されます。",
+        "start": "このラウンドを始める"
+      },
+      "gaps": {
+        "title": "不足点の対策プラン",
+        "make": "対策プランを作成",
+        "remake": "作成し直す",
+        "making": "不足点の対策プランを作成しています…",
+        "ready": "ラウンドのレポートがあります。これをもとに、モデルが不足点の対策プランを作成できるようになりました。",
+        "needRound": "まずラウンドを 1 つ終えて、フィードバックを受け取ってください。不足点の対策プランはそのレポートをもとに作成されます。",
+        "severity": {
+          "high": "高",
+          "medium": "中",
+          "low": "低"
+        },
+        "evidence": {
+          "answer": "あなたの回答：",
+          "missing_resume": "履歴書にはこれを示す根拠がありません。",
+          "no_resume": "この求人には履歴書が追加されていないため、求人票と練習の回答をもとにしています。",
+          "not_shown": "履歴書には記載がありますが、練習の回答ではまだ示されていません。"
+        },
+        "drill": "ドリル：{dimension}",
+        "more": "{count, plural, other {ほかに # 件の不足点}}",
+        "regenerate": "すべての不足点を詳しく説明するには、プランを作成し直してください。",
+        "providerNotice": "このブラウザーは、求人の要件、履歴書が各要件に合致したかどうか、この求人の練習ラウンドでのあなたの回答とそのスコアをプロバイダーに送信します。"
+      },
+      "page": {
+        "metaTitle": "求人",
+        "metaDescription": "準備中の求人：求人の要約、練習問題、面接ラウンド、不足点の対策プラン。",
+        "interviewOn": "面接日：{date}",
+        "noDate": "面接日未定",
+        "created": "求人を保存しました。下で練習問題を作成するか、ラウンドを始めてください。",
+        "brief": "求人の要約",
+        "questions": "練習問題",
+        "fromBank": "PrepKit の問題集から",
+        "generated": "モデルがこの求人向けに作成",
+        "startRound": "ラウンドを始める",
+        "rounds": "あなたのラウンド",
+        "roundReport": "フィードバックあり",
+        "roundOpen": "進行中",
+        "dated": "面接までのプラン",
+        "rest": "予定はありません。休むか復習しましょう。",
+        "dayItem": {
+          "round": "練習ラウンドを 1 回通しで行います。",
+          "review": "メモを見直します。今日は新しいことはしません。"
+        },
+        "data": "あなたのデータ",
+        "stored": "{date} に同意のうえで保存しました。",
+        "date": "面接日",
+        "saveDate": "日付を保存",
+        "saveFailed": "日付を保存できませんでした。もう一度お試しください。",
+        "export": "この求人をダウンロード（JSON）",
+        "delete": "この求人を削除",
+        "deleteTitle": "この求人を削除しますか？",
+        "deleteBody": "求人票、求人の要約、保存した練習問題、不足点の対策プランが削除されます。この求人で行った練習ラウンドは、問題、記録、フィードバックとともに練習履歴に残ります。不要な場合は、練習履歴から削除してください。プロバイダーが保持しているコピーには、プロバイダー独自のルールが適用されます。",
+        "deleteConfirm": "削除",
+        "cancel": "キャンセル",
+        "deleting": "削除しています…",
+        "deleteFailed": "求人を削除できませんでした。もう一度お試しください。",
+        "followCompany": "{company} をフォロー",
+        "followCompanyBody": "{company} を保存すると、面接での AI 利用ポリシーの変更を追えます。",
+        "datedLater": "面接の 2 週間前になると、面接日までの日ごとのプランがここに表示されます。"
+      }
+    },
+    "drills": {
+      "metaTitle": "ドリル",
+      "metaDescription": "あなた自身の練習レポートから作られる短い練習問題です。",
+      "title": "ドリル",
+      "description": "各ドリルでは、苦戦した質問に、レポートのアドバイスを添えてもう一度取り組みます。1 つにかかる時間は 5 分ほどです。",
+      "settingsNote": "1 日の上限とリマインダーメールは<link>設定</link>で変更できます。",
+      "errorTitle": "ドリルを読み込めませんでした。",
+      "retry": "再試行",
+      "weekly": {
+        "title": "今週の通しの模擬面接はありません",
+        "body": "ドリルでは一度に 1 つのスキルを練習します。週に 1 回通しで模擬面接を行うと、プロフィールに面接全体の内容も反映されます。",
+        "action": "模擬面接を始める"
+      },
+      "empty": {
+        "title": "ドリルはまだありません",
+        "body": "練習レポートのあと、スコアが 2 以下のスキルがそれぞれ短いドリルになります。",
+        "action": "模擬面接を始める"
+      },
+      "due": {
+        "heading": "今日の予定",
+        "count": "{count, plural, =0 {今日の予定はありません。} other {今日のドリルは # 件です。}}",
+        "overCap": "1 日の上限が {cap} 件のため、{count, plural, other {残りの # 件のドリル}}は明日に回ります。",
+        "minutes": "{minutes, plural, other {合計で約 # 分です。}}"
+      },
+      "card": {
+        "topic": "トピック別ドリル：{topic}",
+        "done": "完了",
+        "dueToday": "今日の予定",
+        "dueOn": "{date}に予定",
+        "open": "開く",
+        "lastScore": "前回のスコア：{score} / 4",
+        "reportScore": "レポートのスコア：{score} / 4",
+        "noScore": "スコアはまだありません",
+        "attempts": "{count, plural, =0 {未挑戦} other {# 回挑戦}}",
+        "start": "始める"
+      },
+      "upcoming": {
+        "heading": "今後の予定",
+        "empty": "明日以降に予定されているドリルはありません。"
+      },
+      "all": {
+        "heading": "すべてのドリル",
+        "body": "進行中のものも完了したものも含めた、すべてのドリルです。ドリルを削除すると、その回答と、回答によってプロフィールに加わったスコアも削除されます。"
+      },
+      "topics": {
+        "heading": "トピック別ドリル",
+        "body": "1 つのトピックについて、レビュー済みの AI エンジニアリングの質問からドリルを最大 5 つ追加できます。",
+        "label": "トピック",
+        "option": "{topic}（{count, plural, other {レビュー済みの質問 # 問}}）",
+        "add": "ドリルを追加",
+        "added": "{count, plural, =0 {新しいドリルはありません。このトピックのすべての質問について、すでにドリルがあります。} other {ドリルを # 件追加しました。}}",
+        "error": "ドリルを追加できませんでした。もう一度お試しください。",
+        "none": "レビュー済みの AI エンジニアリングの質問はまだ公開されていません。"
+      },
+      "delete": {
+        "action": "削除",
+        "title": "このドリルを削除しますか？",
+        "confirm": "ドリル、その回答、回答によってプロフィールに加わったスコアが削除されます。元に戻すことはできません。",
+        "confirmAction": "ドリルを削除",
+        "cancel": "残す",
+        "deleting": "削除しています…",
+        "error": "ドリルを削除できませんでした。もう一度お試しください。"
+      },
+      "page": {
+        "metaTitle": "ドリル",
+        "metaDescription": "1 つのスキルに絞った短い練習問題です。",
+        "fromReport": "{date}の模擬面接より：この回答は「{dimension}」で {score} / 4 でした。",
+        "fromTopic": "トピック「{topic}」のドリルです。「{dimension}」で採点されます。",
+        "back": "すべてのドリル",
+        "question": "質問",
+        "said": "前回の回答",
+        "tips": "今回試すこと",
+        "noTips": "質問全体に答え、具体例を 1 つ挙げてください。",
+        "retired": "このドリルは予定されたすべての回で合格したため、完了しました。引き続き読むことも削除することもできます。",
+        "answerHeading": "あなたの回答",
+        "timeNote": "5 分ほどを目安にしてください。",
+        "providerNotice": "採点では、あなた自身のキーを使って、回答、質問、アドバイスをこのブラウザーからプロバイダーに送ります。PrepKit はあなたのキーを受け取りません。PrepKit が保存するのは、回答、スコア、スコアの根拠となる引用です。",
+        "history": "これまでの挑戦",
+        "historyEmpty": "このドリルにはまだ挑戦していません。",
+        "attemptScore": "{score} / 4",
+        "attemptNotAssessed": "未評価",
+        "attemptAnswer": "あなたの回答"
+      },
+      "screen": {
+        "answer": "あなたの回答",
+        "answerHelp": "面接で話すときのように書いてください。",
+        "grade": "回答を採点する",
+        "grading": "採点しています…",
+        "saving": "保存しています…",
+        "resume": "回答は保存されています。採点するとこのドリルが完了します。",
+        "result": "結果",
+        "score": "{score} / 4",
+        "before": "前回：{score} / 4",
+        "beforeNone": "前回のスコアはありません",
+        "notAssessed": "未評価",
+        "notAssessedBody": "採点では、回答の中にこのスキルに関する内容が見つからなかったため、スコアはありません。このドリルは明日また出題されます。",
+        "evidence": "回答からの引用",
+        "tips": "次回に向けて",
+        "done": "最後の回でも合格しました。このドリルは完了です。",
+        "nextOn": "このドリルは{date}に再び出題されます。",
+        "another": "すべてのドリルに戻る",
+        "errors": {
+          "provider": "プロバイダーから採点結果が返ってきませんでした。カウントはされていません。もう一度お試しください。",
+          "invalid": "2 回目の試行でも、プロバイダーの採点結果を使用できませんでした。カウントはされていません。もう一度試すか、別のモデルを選んでください。",
+          "rate": "短時間に送信されたメッセージが多すぎます。少し待ってからもう一度お試しください。",
+          "save": "採点結果を保存できませんでした。もう一度お試しください。回答と採点結果はこのタブに残っています。",
+          "validation": "まず回答を書いてください。パスワードやキーは含めないでください。",
+          "conflict": "このドリルは別のタブで変更されました。ページを再読み込みしてください。"
+        }
+      }
+    },
+    "companyChanges": {
+      "link": "AI ポリシーの最近の変更を見る",
+      "none": "未設定",
+      "summary": "{count, plural, other {変更履歴（# 件）}}",
+      "minor": "軽微",
+      "beforeAfter": "{before} から {after} に変更",
+      "dates": "公開日：{published} · 出典の日付：{source}",
+      "source": "出典",
+      "note": "編集部のメモ：",
+      "noteLanguage": "メモの言語：{language}",
+      "fields": {
+        "allowsAI": "面接での AI の利用",
+        "verificationStatus": "確認状況",
+        "policySourceUrl": "出典リンク",
+        "sourcePublishedAt": "出典の日付"
+      },
+      "page": {
+        "metaTitle": "企業の面接における AI ポリシーの最近の変更",
+        "metaDescription": "PrepKit が追跡している、企業の面接における AI 利用ポリシーの変更を日付付きで掲載します。何が変わったか、変更前と変更後、そして出典を示します。",
+        "heading": "AI ポリシーの最近の変更",
+        "intro": "各項目は、企業の面接における AI 利用ポリシーの日付付きの変更です。変更前と変更後の値、出典を示します。ポリシーは変わるため、必ず採用担当者に確認してください。",
+        "feed": "フィードを購読する",
+        "policies": "企業の AI 利用ポリシー",
+        "listHeading": "変更（新しい順）",
+        "errorTitle": "変更を読み込めませんでした。",
+        "emptyTitle": "公開された変更はまだありません",
+        "emptyBody": "追跡している企業が AI 利用ポリシーを変更すると、その変更が日付と出典とともにここに表示されます。"
+      },
+      "feed": {
+        "title": "PrepKit：企業の面接における AI ポリシーの変更",
+        "entryTitle": "{company}：{field}",
+        "entrySummary": "{before} から {after} に変更"
+      },
+      "notice": {
+        "heading": "{count, plural, other {保存した企業に # 件の変更があります}}",
+        "body": "前回のアクセス以降、これらの AI 利用ポリシーが変更されました。面接の前に、採用担当者にルールを確認してください。",
+        "markSeen": "既読にする",
+        "error": "保存できませんでした。もう一度お試しください。"
+      }
+    },
+    "rounds": {
+      "entry": {
+        "review": {
+          "title": "AI が書いたコードをレビューする",
+          "body": "課題と、アシスタントがそのために書いたコードを読みます。問題点を見つけ、なぜ重要か、どう直すかを説明してください。"
+        },
+        "direct_verify": {
+          "title": "アシスタントに指示して検証する",
+          "body": "シミュレーションのコーディングアシスタントに指示して課題を進め、何を受け入れ何を却下するかを判断し、その成果を確認します。"
+        },
+        "action": "シナリオライブラリを開く",
+        "practiceLink": "この形式のラウンドを練習する"
+      },
+      "library": {
+        "metaTitle": "AI 使用可の面接ラウンドの練習",
+        "metaDescription": "AI ツールの使用が認められる面接ラウンドを練習できます。アシスタントのコードをレビューするか、アシスタントに指示を出し、見つけた問題についてフィードバックを受け取りましょう。",
+        "heading": "AI 使用可のラウンドの練習",
+        "intro": "面接によっては AI アシスタントの使用が認められ、その成果をどれだけ確認できるかが評価されます。PrepKit が作成したこれらのシナリオでは、ご自身のプロバイダーキーを使って両方の形式のラウンドを練習できます。",
+        "recruiterNotice": "面接の形式や AI に関するルールは企業やラウンドによって異なり、変更されることもあります。ご自身の面接のルールは採用担当者に確認してください。",
+        "filterLabel": "ラウンドの種類で絞り込む",
+        "all": "すべて",
+        "modes": {
+          "review": "レビュー",
+          "direct_verify": "指示と検証"
+        },
+        "errorTitle": "シナリオを読み込めませんでした。",
+        "emptyTitle": "公開済みのシナリオはまだありません",
+        "emptyBody": "シナリオはレビューが終わるとここに表示されます。",
+        "defects": "{count, plural, other {仕込まれた問題 # 件}}",
+        "back": "すべてのシナリオ"
+      },
+      "screen": {
+        "start": "ラウンドを始める",
+        "codeLabel": "アシスタントが書いたコード",
+        "selectLine": "{line} 行目を選択",
+        "task": "課題",
+        "panes": "コードと指摘",
+        "tabs": {
+          "code": "コード",
+          "findings": "指摘"
+        },
+        "codeIntro": "開始行と終了行の番号を選んで範囲を指定するか、指摘の中に行番号を入力してください。",
+        "addFor": "{start} 行目から {end} 行目への指摘を追加",
+        "findings": "{count, plural, =0 {指摘はまだありません} other {指摘（#）}}",
+        "finding": "指摘 {n}",
+        "line": {
+          "start": "開始行",
+          "end": "終了行"
+        },
+        "fields": {
+          "what": "何が問題か",
+          "why": "なぜ重要か",
+          "fix": "どう修正するか"
+        },
+        "remove": "この指摘を削除",
+        "add": "指摘を追加",
+        "plan": "検証プラン",
+        "planHelp": "コードをどう確認するか。主要なバグが原因で失敗するテストを少なくとも 1 つ含めてください。",
+        "lockNotice": "送信すると指摘が保存され、以後は変更できません。その時点で初めて模範解答が表示され、ご自身のキーでレビューが採点されます。",
+        "submit": "指摘を送信して採点する",
+        "gradeAgain": "保存した指摘を採点する",
+        "findingsLocked": "指摘は保存され、ロックされています。",
+        "phases": "ラウンドのフェーズ",
+        "phase": {
+          "fix": "修正：",
+          "extend": "拡張：",
+          "optimize": "最適化："
+        },
+        "conversation": "アシスタントとの会話",
+        "you": "あなた",
+        "assistant": "アシスタント",
+        "prompt": "プロンプト",
+        "promptHelp": "アシスタントにしてほしいこと、または受け入れること、却下すること、確認してほしいことを、理由とともに伝えてください。メッセージ 1 件ごとに練習メッセージ 1 件として数えられます。",
+        "send": "送信",
+        "nextPhase": "次のフェーズ",
+        "finish": "終了してフィードバックを受け取る",
+        "errors": {
+          "provider": "プロバイダーから応答がありませんでした。カウントはされていません。もう一度お試しください。",
+          "invalid": "2 回目の試行でも、プロバイダーの採点結果を使用できませんでした。カウントはされていません。もう一度試すか、別のモデルを選んでください。",
+          "rate": "短時間に送信されたメッセージが多すぎます。少し待ってからもう一度お試しください。",
+          "save": "保存できませんでした。もう一度お試しください。",
+          "validation": "行番号を確認し、すべての項目を入力してください。パスワードやキーは含めないでください。",
+          "conflict": "このラウンドは別のタブで変更されたか、指摘がすでに保存されています。ページを再読み込みしてください。"
+        }
+      },
+      "report": {
+        "heading": "ラウンドのフィードバック",
+        "caught": "{count, plural, =0 {検出：なし} other {検出：#}}",
+        "missed": "{count, plural, =0 {見逃し：なし} other {見逃し：#}}",
+        "falseAlarms": "{count, plural, =0 {誤検出：なし} other {誤検出：#}}",
+        "lines": "{start} 行目から {end} 行目：",
+        "types": {
+          "wrong_logic": "誤ったロジック",
+          "edge_case": "処理されていないエッジケース",
+          "concurrency": "並行処理の問題",
+          "security": "セキュリティの問題",
+          "performance": "パフォーマンスの問題",
+          "invented_api": "存在しない API",
+          "untestable_test": "失敗しようのないテスト",
+          "dropped_requirement": "黙って省かれた要件"
+        },
+        "fix": "認められる修正：{fix}",
+        "finding": "あなたの指摘 {id} は、仕込まれたどの問題とも一致しませんでした。",
+        "caption": "このラウンドのスコアと、それぞれの根拠になったあなたの言葉",
+        "dimension": "スキル",
+        "result": "結果",
+        "score": "{score} / 4",
+        "notAssessed": "未評価",
+        "strongPlan": "優れた検証プランに含まれるもの",
+        "practiceOnly": "これは PrepKit が作成したシナリオに対する練習用のフィードバックであり、面接結果を予測するものではありません。"
+      }
+    },
+    "reportFoot": {
+      "label": "次のステップ",
+      "weakest": "いちばん弱い分野は{dimension}です。",
+      "ready": "{count, plural, =0 {準備できたドリルはまだありません。} other {準備できたドリルが # 件あります。}}",
+      "open": "次のドリルを開く"
+    },
+    "pathPicker": {
+      "metaTitle": "最初に取り組むロードマップを見つける",
+      "metaDescription": "目指す職種、経験、週あたりの学習時間、優先したい分野について 4 つの質問に答えると、PrepKit がロードマップを 1 つ提案し、かかりそうな週数を見積もります。",
+      "breadcrumb": "最初のロードマップ",
+      "heading": "最初に取り組むロードマップを見つける",
+      "intro": "4 つの短い質問に答えてください。PrepKit がロードマップを 1 つ提案し、あなたのペースでどのくらいかかりそうかを見積もります。",
+      "formHeading": "あなたの回答",
+      "changeAnswers": "回答を変更する",
+      "roleLegend": "どの職種の面接に備えていますか？",
+      "experienceLegend": "この職種の面接対策はどのくらい進んでいますか？",
+      "experience": {
+        "new": "ほとんど手つかず",
+        "some": "一部は済んでいる",
+        "experienced": "大部分は済んでいる"
+      },
+      "hoursLegend": "1 週間に何時間学習できますか？",
+      "hoursOption": "週 {hours, plural, other {#}} 時間",
+      "focusLegend": "まず何に取り組みたいですか？",
+      "focus": {
+        "coding": "コーディング面接",
+        "systemDesign": "システム設計",
+        "behavioral": "行動面接",
+        "roleSkills": "職種そのもののスキル"
+      },
+      "submit": "ロードマップを提案してもらう",
+      "reset": "最初からやり直す",
+      "errorSummary": "未回答の質問があります",
+      "errors": {
+        "role": "備えている職種を選んでください。",
+        "experience": "対策の進み具合を選んでください。",
+        "hours": "週あたりの学習時間を選んでください。",
+        "focus": "最初に取り組みたいことを選んでください。"
+      },
+      "resultHeading": "おすすめのロードマップ",
+      "alternatesHeading": "ほかに合いそうなロードマップ",
+      "reason": {
+        "roleAndFocus": "あなたの職種向けのロードマップで、最初に取り組みたいことも扱っています。",
+        "role": "あなたの職種向けのロードマップです。",
+        "focus": "最初に取り組みたいことを扱っています。"
+      },
+      "steps": "{count, plural, other {#}} ステップ",
+      "starterSteps": "入門ルート: {count, plural, other {#}} ステップ",
+      "estimate": "週 {perWeek, plural, other {#}} 時間で約 {weeks, plural, other {#}} 週間です（PrepKit の見積もりでは学習時間は合計 {total, plural, other {#}} 時間）。",
+      "noEstimate": "このロードマップには、まだ PrepKit の所要時間の見積もりがありません。",
+      "starterHint": "まずは入門ルートの基礎 {count, plural, other {#}} ステップから始めましょう。ロードマップのページで、ステップ一覧の上にある「入門ルート」を選んでください。進み具合はロードマップ全体にも数えられます。",
+      "open": "ロードマップを開く",
+      "noResultTitle": "この回答に合うロードマップはまだありません",
+      "noResultBody": "別の職種や分野を選ぶか、すべてのロードマップを見てください。",
+      "browseAll": "すべてのロードマップを見る",
+      "honest": "これは最初の一歩の提案であり、面接や採用の結果を約束するものではありません。週数は PrepKit 独自のステップごとの学習時間から出した見積もりで、実際のペースは人によって異なります。",
+      "privacy": "PrepKit は回答を保存しません。回答はこのページのアドレスに含まれるため、ほかのアドレスと同じく通常のサーバーアクセスログに残ることがあります。",
+      "errorTitle": "ロードマップを読み込めませんでした",
+      "errorBody": "少し待ってからもう一度お試しください。",
+      "retry": "再試行",
+      "entryTitle": "どこから始めればいいか迷っていますか？",
+      "entryBody": "4 つの質問に答えると、おすすめのロードマップと所要時間の見積もりが表示されます。",
+      "entryLink": "最初に取り組むロードマップを見つける",
+      "afterStarterSteps": "スターターパスの後のステップ：{count, plural, other {#}} ステップ",
+      "afterStarterHint": "{skipped, plural, other {#}} 個のスターターステップを飛ばし、ロードマップのページでステップ {start} から始めてください。見積もりはその後のステップだけを数えます。",
+      "explainStarter": "この内容は初めてなので、スターターパスから始めます。",
+      "explainFull": "ある程度は学習済みなので、見積もりはすべてのステップを含みます。",
+      "explainFullNoStarter": "このロードマップにはスターターステップがないため、見積もりはすべてのステップを含みます。",
+      "explainAfterStarter": "大部分は学習済みなので、スターターステップを飛ばします。",
+      "focusChosen": "最初に取り組むものとして選んだもの：{focus}。",
+      "focusPickHeading": "こちらからも始めましょう：{focus}",
+      "focusPickBody": "PrepKit にはこれ専用のロードマップがあります。上のロードマップと並行して進めてください。"
+    },
+    "flashcards": {
+      "metaTitle": "練習問題カード",
+      "metaDescription": "PrepKit が書いた面接の練習問題でセルフチェックできます。回答の要点を表示し、カードごとに「わかった」か「もう一度」を記録して、間違えた問題に戻れます。無料です。",
+      "breadcrumb": "カード",
+      "heading": "練習問題カード",
+      "intro": "PrepKit が書いた練習問題を読み、頭の中か声に出して答えてから、要点を表示して手応えを記録します。「もう一度」にしたカードは次回いちばん先に出てきます。",
+      "selfAssessment": "記録は練習のための自己評価です。実力を測るものではなく、採用の判断を予測するものでもありません。",
+      "errorTitle": "カードを読み込めませんでした",
+      "errorBody": "少し待ってからもう一度お試しください。",
+      "retry": "再試行",
+      "filtersHeading": "カードの組を選ぶ",
+      "emptyTitle": "この条件に合う練習問題はありません",
+      "emptyBody": "条件を 1 つ外すとカードの組ができます。",
+      "reset": "すべての問題を表示",
+      "deckCount": "この組は {count, plural, other {#}} 枚です（条件に合う問題は全部で {total, plural, other {#}} 問）。",
+      "snippetLabel": "コード（{language}）",
+      "backToQuestions": "練習問題の一覧",
+      "entryLink": "カードで練習する",
+      "entryTopic": "{topic} をカードで練習する",
+      "deckLabel": "カードの組",
+      "position": "{total} 枚中 {current} 枚目",
+      "lastKnown": "前回: わかった",
+      "lastReview": "前回: もう一度",
+      "showAnswer": "答えを表示",
+      "hideAnswer": "答えを隠す",
+      "outline": "よい回答に含めたいこと",
+      "pitfalls": "よくある落とし穴",
+      "hints": "ヒント",
+      "gotIt": "わかった",
+      "reviewAgain": "もう一度",
+      "openQuestion": "問題の全文を開く",
+      "summaryHeading": "この組は終わりです",
+      "summaryBody": "今回は {known, plural, other {#}} 枚を「わかった」、{review, plural, other {#}} 枚を「もう一度」にしました。",
+      "again": "この組をもう一度解く",
+      "next": "次の組",
+      "saving": "保存しています…",
+      "saved": "保存しました",
+      "conflict": "このカードは別のタブで記録されました。最新の記録を表示しています。",
+      "saveFailed": "記録はこのページには残っていますが、アカウントには保存されていません。",
+      "shortcuts": "キーボード: Space か Enter で答えを表示、1 で「わかった」、2 で「もう一度」を記録します。",
+      "storageGuest": "サインインしていないため、記録はこのブラウザーにだけ保存されます。",
+      "signIn": "サインインしてアカウントに保存する",
+      "storageMember": "記録はアカウントに保存されます。保存するのは問題、記録の内容、記録した回数と日時です。アカウントのエクスポートと削除の対象にも含まれます。",
+      "announceKnown": "「わかった」と記録しました。",
+      "announceReview": "「もう一度」と記録しました。",
+      "announceCard": "{total} 枚中 {current} 枚目: {title}",
+      "announceFinished": "この組は終わりです。",
+      "sync": {
+        "title": "このブラウザーにあるカードの記録をアカウントに追加しますか？",
+        "body": "サインイン前に、このブラウザーに {count, plural, other {#}} 件の記録が保存されています。",
+        "action": "アカウントに追加",
+        "pending": "追加しています…",
+        "dismiss": "あとで",
+        "done": "アカウントの記録は {count, plural, other {#}} 件になりました。",
+        "failed": "記録を追加できませんでした。このブラウザーには残っています。"
+      },
+      "cardNote": "記録は練習のための自己評価であり、採用の予測ではありません。"
+    },
+    "guide": {
+      "launcher": {
+        "label": "ガイド",
+        "open": "ガイド：作業を一歩ずつ案内"
+      },
+      "picker": {
+        "title": "何をしますか？",
+        "description": "作業を選んでください。ガイドがページ上の操作箇所を一つずつ示し、操作はご自身で行います。",
+        "search": "ガイドを検索",
+        "suggested": "このページにおすすめ",
+        "all": "すべてのガイド",
+        "results": "一致するガイド",
+        "empty": "「{query}」に一致するガイドはありません。",
+        "readAll": "文章のヘルプを読む",
+        "steps": "{count, plural, other {# ステップ}}",
+        "doneSteps": "{count, plural, other {# ステップ · 完了}}",
+        "inProgress": "途中 · ステップ {n} から続ける",
+        "stoppedAt": "ステップ {n} で中止",
+        "startAgain": "もう一度始める",
+        "restart": "最初から始める",
+        "close": "閉じる"
+      },
+      "live": {
+        "stepCount": "ステップ {n}/{total}",
+        "announce": "ステップ {n}/{total}。{title}",
+        "readFull": "文章のガイドを読む",
+        "newTab": "（新しいタブで開きます）",
+        "stop": "ガイドを終了",
+        "alreadyDone": "{count, plural, other {# ステップはすでに完了していました。}}",
+        "commitWait": "このステップはご自身で行う必要があります。うまくいくとガイドが先に進みます。",
+        "back": "戻る",
+        "skip": "このステップを飛ばす",
+        "later": "あとでやる",
+        "doIt": "代わりに開く",
+        "next": "次へ",
+        "finish": "完了",
+        "via": "先に<ui>{opener}</ui>を開いてください。",
+        "awayText": "このステップは別のページにあります。",
+        "awayMissing": "このステップに必要なものがこのページに表示されませんでした。",
+        "awayMissingPart": "<ui>{part}</ui>がこのページに表示されませんでした。",
+        "awayScreen": "このステップは別のページにあります：{screen}。",
+        "awayLoop": "ガイドが 2 つのステップの間を行き来しました。前のステップに戻るか、ガイドを終了してください。",
+        "takeMe": "そのページへ移動",
+        "backToStep": "ステップ {m} に戻る",
+        "doneTitle": "完了",
+        "doneLabel": "ガイド完了：{title}",
+        "close": "閉じる",
+        "stoppedToast": "ガイドを終了しました：{title}",
+        "continueFrom": "ステップ {n} から続ける",
+        "paused": "このウィンドウが開いている間、ガイドは一時停止します。閉じると再開します。",
+        "pausedLabel": "ガイド一時停止中：{title}",
+        "pausedTitle": "まだ終わっていません",
+        "pausedCount": "完了したステップ：{done}/{total}。",
+        "pausedRest": "保存した内容はそのまま残ります。残りのステップはまだ終わっていません。",
+        "pausedNothing": "何も送信・保存されていません。残りのステップはまだ終わっていません。",
+        "doneNextShort": "次のガイド",
+        "reviewPast": "そのステップを見る"
+      },
+      "search": {
+        "ignore": "どう, どうやって, 方法, 何, どこ, どれ, 私, 自分, したい, できる, の, を, に, は, が, で, と, や, か, です, ます, ください",
+        "closest": "近いガイド",
+        "nearest": "開く：{title}",
+        "emptyHint": "言葉を減らすか、同じ意味の別の言葉で試してください。",
+        "unsupported": {
+          "copilot": {
+            "terms": "copilot, コパイロット, リアルタイム支援, 本番の面接, 実際の面接, 面接中, 隠れたアシスタント, カンニング",
+            "text": "PrepKit の面接官は、面接の前に使うテキストの練習ツールです。実際の面接中のアシスタントではありません。"
+          },
+          "voice": {
+            "terms": "音声, 話す, 発話, マイク, オーディオ, 動画, ビデオ, 通話",
+            "text": "練習はテキストのみです。音声やビデオのモードはありません。"
+          }
+        }
+      },
+      "groups": {
+        "start": "はじめに",
+        "directory": "リソースを探して保存",
+        "progress": "進み具合を記録",
+        "practice": "練習",
+        "account": "アカウント"
+      },
+      "screens": {
+        "search": "検索",
+        "listing": "リソースのページ",
+        "pathPicker": "最初に取り組むロードマップを見つける",
+        "roadmap": "ロードマップのページ",
+        "roadmaps": "ロードマップ",
+        "flashcards": "フラッシュカード",
+        "submit": "リソースを提案",
+        "saved": "保存済み",
+        "progress": "進み具合",
+        "practice": "練習",
+        "jobs": "求人",
+        "privacy": "プライバシー",
+        "settings": "設定",
+        "overview": "概要"
+      },
+      "openers": {
+        "searchFilters": "絞り込み"
+      },
+      "palette": {
+        "heading": "ガイド"
+      },
+      "overview": {
+        "body": "初めてですか？ 探しているものが見つかりませんか？",
+        "link": "PrepKit に案内してもらう"
+      },
+      "preference": {
+        "title": "ガイド",
+        "label": "「ガイド」ボタンを表示する",
+        "hint": "ボタンはメンバーページの下の隅に表示されます。ガイドは検索（Ctrl K または ⌘K）とヘルプページからも使えます。",
+        "saving": "保存しています…",
+        "failed": "保存できませんでした。もう一度お試しください。"
+      },
+      "help": {
+        "index": {
+          "title": "ヘルプ",
+          "lede": "PrepKit の主な作業を文章で説明した手順です。サインインしていれば、ライブガイドが操作中に各操作箇所を示すこともできます。",
+          "metaTitle": "ヘルプ：PrepKit の使い方",
+          "metaDescription": "ディレクトリの検索、リソースの保存、ロードマップのステップの記録、模擬面接、アカウント管理の手順を一歩ずつ説明します。"
+        },
+        "topic": {
+          "metaTitle": "{title} · ヘルプ",
+          "breadcrumb": "ヘルプ",
+          "back": "ヘルプのトピック一覧",
+          "steps": "手順",
+          "checked": "PrepKit との最終確認日：{date}。",
+          "liveTitle": "ライブガイドと一緒に進める",
+          "liveBody": "ガイドは PrepKit 内の各操作箇所を強調し、あなたが操作するのを待ちます。ガイドが自分で保存・送信・削除することはありません。",
+          "launcherTitle": "PrepKit を開く",
+          "launcherBody": "「ガイド」ボタンはメンバーページにあります。",
+          "ctaMember": "PrepKit で見せて",
+          "ctaOverview": "概要へ移動",
+          "ctaSignIn": "サインインしてガイドを始める",
+          "related": "関連トピック"
+        }
+      },
+      "topics": {
+        "let-the-app-guide-you": {
+          "title": "PrepKit に案内してもらう",
+          "summary": "「ガイド」ボタンを使うと、実際のページ上で作業を一歩ずつ進められます。",
+          "keywords": "ガイド, ヘルプ, ツアー, チュートリアル, 使い方",
+          "steps": {
+            "launcher": {
+              "title": "ガイドの一覧を開く",
+              "text": "メンバーページの下の隅にある<ui>ガイド</ui>を選びます。Ctrl K（Mac では ⌘K）を押して「ガイド」の項目を見ることもできます。"
+            },
+            "pick": {
+              "title": "作業を選ぶ",
+              "text": "一覧からガイドを選ぶか、いくつか言葉を入力して探します。"
+            },
+            "follow": {
+              "title": "カードに従う",
+              "text": "カードが操作箇所を一つずつ示します。操作はご自身で行い、終わるとカードが次に進みます。メニューやページを開くステップでは<ui>代わりに開く</ui>も使えます。"
+            },
+            "stop": {
+              "title": "いつでも終了",
+              "text": "<ui>ガイドを終了</ui>を選ぶか Escape を押します。あとで同じステップから続けられます。"
+            },
+            "hide": {
+              "title": "ボタンを隠す",
+              "text": "ボタンが不要なら、設定で<ui>「ガイド」ボタンを表示する</ui>をオフにします。"
+            }
+          }
+        },
+        "choose-a-path": {
+          "title": "進む道を選ぶ",
+          "summary": "いくつかの質問に答えると、最初に取り組むロードマップが提案されます。",
+          "keywords": "進路, 職種, キャリア, ロードマップ, どこから始める, 初心者",
+          "result": "最初に取り組むロードマップが決まりました。次は最初のステップを記録しましょう。",
+          "steps": {
+            "answer": {
+              "title": "質問に答える",
+              "text": "「最初に取り組むロードマップを見つける」で職種、経験、週に使える時間を選び、<ui>ロードマップを提案してもらう</ui>を選びます。"
+            },
+            "result": {
+              "title": "提案を読む",
+              "text": "PrepKit が回答に合うロードマップと、その理由を表示します。出発点であって、あなたのスキルの評価ではありません。"
+            },
+            "open": {
+              "title": "ロードマップを開く",
+              "text": "提案されたロードマップを開いて、ステップを確認します。"
+            }
+          }
+        },
+        "find-a-resource": {
+          "title": "リソースを探す",
+          "summary": "ディレクトリを検索し、絞り込みで結果を絞ります。",
+          "keywords": "検索, 探す, 絞り込み, リソース, 本, コース, 記事",
+          "result": "ディレクトリの検索と絞り込みができるようになりました。",
+          "steps": {
+            "field": {
+              "title": "検索する",
+              "text": "学びたいことを検索欄に入力し、Enter を押します。"
+            },
+            "filters": {
+              "title": "結果を絞る",
+              "text": "絞り込みで、必要な種類・レベル・トピックだけを残します。スマートフォンでは先に<ui>絞り込み</ui>を開きます。"
+            },
+            "results": {
+              "title": "結果を見る",
+              "text": "各結果には出典とライセンスが表示されます。開くと詳細を確認できます。"
+            }
+          }
+        },
+        "save-a-resource": {
+          "title": "リソースを保存する",
+          "summary": "あとで見返したいリソースを保存済みリストに入れておけます。",
+          "keywords": "保存, お気に入り, ブックマーク, あとで, リスト",
+          "result": "リソースが保存済みリストに入りました。保存は無料で、上限もありません。",
+          "steps": {
+            "open": {
+              "title": "リソースを開く",
+              "text": "検索結果から、残しておきたいリソースを開きます。"
+            },
+            "save": {
+              "title": "保存する",
+              "text": "リソースのページで<ui>保存</ui>を選びます。すでに<ui>保存済み</ui>と表示されていれば、リストに入っています。"
+            },
+            "saved": {
+              "title": "保存済みで確認する",
+              "text": "メニューから<ui>保存済み</ui>を開きます。保存したものがすべて並んでいます。"
+            }
+          },
+          "live": {
+            "go": "メニューから<ui>保存済み</ui>を開くか、ガイドに移動を任せてください。",
+            "saved": "保存したものはすべてここにあります。"
+          }
+        },
+        "submit-a-resource": {
+          "title": "リソースを提案する",
+          "summary": "ディレクトリに載せたいリソースを提案できます。提案はすべて編集者が審査します。",
+          "keywords": "提案, 推薦, 追加, 投稿, リンク",
+          "result": "提案は審査待ちになりました。どの提案も同じ基準で審査されます。",
+          "steps": {
+            "url": {
+              "title": "リンクを入力",
+              "text": "リソースのアドレスを<ui>リソースの URL</ui>に貼り付けます。"
+            },
+            "details": {
+              "title": "内容を書く",
+              "text": "<ui>タイトル</ui>とその他の必須項目を入力します。"
+            },
+            "send": {
+              "title": "送信する",
+              "text": "<ui>審査に送信</ui>を選びます。"
+            },
+            "status": {
+              "title": "ステータスのリンクを残す",
+              "text": "送信後、<ui>ステータスページを開く</ui>を選ぶと審査の状況を確認できます。このリンクはあなた専用なので、控えておいてください。"
+            }
+          }
+        },
+        "track-a-roadmap-step": {
+          "title": "ロードマップのステップを記録する",
+          "summary": "ロードマップのステップを完了にして、進み具合を確認します。",
+          "keywords": "ロードマップ, 進み具合, 記録, 完了, ステップ, チェックリスト",
+          "result": "ステップが完了として進み具合に保存されました。",
+          "steps": {
+            "open": {
+              "title": "ロードマップを開く",
+              "text": "<ui>ロードマップ</ui>を開いて、一つ選びます。"
+            },
+            "continue": {
+              "title": "次のステップへ",
+              "text": "上部の<ui>開始</ui>または<ui>続ける</ui>ボタンを選ぶと、次のステップが開きます。"
+            },
+            "mark": {
+              "title": "完了にする",
+              "text": "ステップを終えたら<ui>完了にする</ui>を選びます。"
+            },
+            "progress": {
+              "title": "進み具合を見る",
+              "text": "メニューから<ui>進み具合</ui>を開くと、記録中のロードマップをすべて確認できます。"
+            }
+          },
+          "live": {
+            "go": "メニューから<ui>進み具合</ui>を開くか、ガイドに移動を任せてください。",
+            "progress": "記録中のロードマップはすべてここにあります。"
+          }
+        },
+        "study-with-flashcards": {
+          "title": "フラッシュカードで学ぶ",
+          "summary": "PrepKit の練習問題をフラッシュカードで復習し、わかったものに印を付けます。",
+          "keywords": "フラッシュカード, カード, 復習, 勉強, 暗記, クイズ",
+          "result": "印はアカウントに保存されました。",
+          "steps": {
+            "card": {
+              "title": "問題を読む",
+              "text": "カードの問題を読み、頭の中で答えます。"
+            },
+            "flip": {
+              "title": "答えを表示",
+              "text": "<ui>答えを表示</ui>を選んで見比べます。"
+            },
+            "mark": {
+              "title": "印を付ける",
+              "text": "わかっていれば<ui>わかった</ui>、もう一度見たいなら<ui>もう一度</ui>を選びます。"
+            }
+          }
+        },
+        "start-a-practice-session": {
+          "title": "練習セッションを始める",
+          "summary": "ご自身の AI プロバイダーキーで動く、テキストの模擬面接を設定します。",
+          "keywords": "練習, 模擬面接, 面接, ai, openrouter, byok, キー",
+          "result": "練習セッションが始まりました。フィードバックは練習用で、採用の結果を予測するものではありません。",
+          "steps": {
+            "question": {
+              "title": "練習内容を選ぶ",
+              "text": "面接の種類と質問を選び、<ui>次へ：自分に合わせる</ui>を選びます。"
+            },
+            "settings": {
+              "title": "自分に合わせる",
+              "text": "言語を選び、必要なら企業と職種も選びます。続けて<ui>次へ：AI を接続する</ui>を選びます。"
+            },
+            "model": {
+              "title": "モデルを選ぶ",
+              "text": "練習に使うモデルを選びます。料金は使った分だけプロバイダーから請求されます。"
+            },
+            "key": {
+              "title": "キーを接続する",
+              "text": "プロバイダーキーを入力するか、OpenRouter で接続します。ガイドがこの欄を読んだり、入力したり、フォーカスしたりすることはありません。キーはブラウザーからプロバイダーへ直接送られ、PrepKit には届きません。続けて<ui>次へ：設定を確認</ui>を選びます。"
+            },
+            "start": {
+              "title": "始める",
+              "text": "見積もりを確認し、<ui>練習を始める →</ui>を選びます。"
+            }
+          }
+        },
+        "add-a-job": {
+          "title": "準備する求人を追加する",
+          "summary": "求人票を貼り付けると、その求人向けの要約と練習問題が作られます。",
+          "keywords": "求人, 求人票, 仕事, 目標, 準備, 要約, 職種",
+          "result": "求人が保存され、その求人向けに練習できるようになりました。",
+          "steps": {
+            "post": {
+              "title": "求人票を貼り付ける",
+              "text": "全文を<ui>求人票</ui>に貼り付けます。"
+            },
+            "brief": {
+              "title": "自分のモデルで読み込む",
+              "text": "ご自身の AI キーを接続し、<ui>求人票を読み込む</ui>を選びます。ガイドがキーの欄を読んだり入力したりすることはありません。"
+            },
+            "review": {
+              "title": "要約を確認する",
+              "text": "要約を読み、先に進む前に誤りを直します。"
+            },
+            "consent": {
+              "title": "求人を保存する",
+              "text": "PrepKit が保存する内容を読んで同意し、<ui>求人を保存</ui>を選びます。このステップより前には何も保存されません。"
+            }
+          }
+        },
+        "export-or-delete-your-data": {
+          "title": "データを書き出す・削除する",
+          "summary": "データのコピーをダウンロードするか、アカウントを削除します。",
+          "keywords": "プライバシー, 書き出し, エクスポート, ダウンロード, データ, 削除, アカウント",
+          "result": "データのコピーを入手し、アカウントを削除できる場所もわかりました。",
+          "steps": {
+            "export": {
+              "title": "データをダウンロード",
+              "text": "<ui>プライバシー</ui>で<ui>自分のデータをダウンロード</ui>を選びます。アカウントのデータを含む JSON ファイルがダウンロードされます。"
+            },
+            "delete": {
+              "title": "アカウントを削除",
+              "text": "アカウントを削除するには<ui>アカウントを削除</ui>を選び、メールアドレスで確認します。元に戻せません。ガイドは確認の前で終わります。"
+            }
+          }
+        }
+      }
+    }
+  }
+}

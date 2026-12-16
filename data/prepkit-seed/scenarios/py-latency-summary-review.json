@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "py-latency-summary-review",
+    "mode": "review",
+    "language": "python",
+    "difficulty": "easy",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review a latency summary: median, p95 and timeouts",
+        "brief": "A dashboard shows one summary per minute of request latencies. You asked an AI assistant for summarize(samples). Each sample is a latency in milliseconds, or None when the request timed out. The function returns the number of completed requests, the number of timeouts, the median, the 95th percentile and the maximum. For an even count, the median is the mean of the two middle values. The 95th percentile uses the nearest-rank method: the smallest value such that at least 95% of the values are at or below it. A minute can hold only timeouts, or no requests at all. Then the three statistics are None and the function must not raise. Review the assistant’s code."
+      },
+      "es": {
+        "title": "Revisa un resumen de latencias: mediana, p95 y timeouts",
+        "brief": "Un panel muestra un resumen por minuto de las latencias de las solicitudes. Le pediste a un asistente de IA la función summarize(samples). Cada muestra es una latencia en milisegundos, o None cuando la solicitud agotó el tiempo de espera. La función devuelve el número de solicitudes completadas, el número de timeouts, la mediana, el percentil 95 y el máximo. Con una cantidad par, la mediana es la media de los dos valores centrales. El percentil 95 usa el método del rango más cercano: el menor valor tal que al menos el 95 % de los valores son menores o iguales que él. Un minuto puede tener solo timeouts, o ninguna solicitud. En ese caso las tres estadísticas son None y la función no debe lanzar excepciones. Revisa el código del asistente."
+      },
+      "fr": {
+        "title": "Relire un résumé de latence : médiane, p95 et délais dépassés",
+        "brief": "Un tableau de bord affiche un résumé par minute des latences des requêtes. Vous avez demandé à un assistant IA la fonction summarize(samples). Chaque échantillon est une latence en millisecondes, ou None si la requête a expiré. La fonction renvoie le nombre de requêtes terminées, le nombre de délais dépassés, la médiane, le 95e centile et le maximum. Pour un effectif pair, la médiane est la moyenne des deux valeurs centrales. Le 95e centile suit la méthode du rang le plus proche : la plus petite valeur telle qu’au moins 95 % des valeurs lui sont inférieures ou égales. Une minute peut ne contenir que des délais dépassés, ou aucune requête. Les trois statistiques valent alors None et la fonction ne doit pas lever d’exception. Relisez le code de l’assistant."
+      },
+      "de": {
+        "title": "Latenz-Zusammenfassung prüfen: Median, p95 und Timeouts",
+        "brief": "Ein Dashboard zeigt pro Minute eine Zusammenfassung der Anfragelatenzen. Sie haben einen KI-Assistenten um summarize(samples) gebeten. Jede Messung ist eine Latenz in Millisekunden oder None, wenn die Anfrage in ein Timeout lief. Die Funktion liefert die Zahl der abgeschlossenen Anfragen, die Zahl der Timeouts, den Median, das 95. Perzentil und das Maximum. Bei gerader Anzahl ist der Median der Mittelwert der beiden mittleren Werte. Das 95. Perzentil folgt der Nearest-Rank-Methode: der kleinste Wert, für den mindestens 95 % der Werte kleiner oder gleich sind. Eine Minute kann nur Timeouts oder gar keine Anfragen enthalten. Dann sind die drei Kennzahlen None, und die Funktion darf keine Ausnahme auslösen. Prüfen Sie den Code des Assistenten."
+      },
+      "ar": {
+        "title": "راجِع ملخص زمن الاستجابة: الوسيط وp95 والمهلات المنتهية",
+        "brief": "تعرض لوحة متابعة ملخصًا لكل دقيقة من أزمنة استجابة الطلبات. طلبتَ من مساعد ذكاء اصطناعي كتابة الدالة summarize(samples). كل عينة هي زمن استجابة بالمللي ثانية، أو None إذا انتهت مهلة الطلب. تُرجع الدالة عدد الطلبات المكتملة، وعدد الطلبات التي انتهت مهلتها، والوسيط، والمئين 95، والقيمة القصوى. وسيط العدد الزوجي هو متوسط القيمتين الوسطيين. يُحسب المئين 95 بطريقة أقرب رتبة: أصغر قيمة تكون 95% من القيم على الأقل أصغر منها أو مساوية لها. قد لا تحتوي الدقيقة إلا على طلبات انتهت مهلتها، أو لا تحتوي على أي طلب. عندها تكون الإحصاءات الثلاث None، ويجب ألا تُطلق الدالة أي استثناء. راجِع شيفرة المساعد."
+      },
+      "ru": {
+        "title": "Проверьте сводку задержек: медиана, p95 и таймауты",
+        "brief": "Дашборд показывает сводку задержек запросов за каждую минуту. Вы попросили ИИ-ассистента написать summarize(samples). Каждый замер содержит задержку в миллисекундах или None, если запрос завершился по таймауту. Функция возвращает число завершённых запросов, число таймаутов, медиану, 95-й перцентиль и максимум. При чётном количестве медиана равна среднему двух центральных значений. 95-й перцентиль считается методом ближайшего ранга: это наименьшее значение, при котором не менее 95 % значений меньше или равны ему. В минуте могут быть только таймауты или вовсе не быть запросов. Тогда все три статистики равны None, а функция не должна выбрасывать исключение. Проверьте код ассистента."
+      },
+      "zh": {
+        "title": "审查延迟汇总：中位数、p95 与超时",
+        "brief": "一个监控面板每分钟显示一次请求延迟汇总。您让 AI 助手编写 summarize(samples)。每个样本是以毫秒计的延迟，请求超时则为 None。函数返回已完成的请求数、超时数、中位数、第 95 百分位数和最大值。样本数为偶数时，中位数是中间两个值的平均值。第 95 百分位数采用最近秩法：取最小的一个值，使至少 95% 的值小于或等于它。某一分钟可能只有超时，也可能完全没有请求。此时三项统计都为 None，函数不得抛出异常。请审查助手的代码。"
+      },
+      "ja": {
+        "title": "レイテンシ集計をレビューする：中央値、p95、タイムアウト",
+        "brief": "ダッシュボードでは、リクエストのレイテンシを1分ごとに集計して表示します。AI アシスタントに summarize(samples) の実装を依頼しました。各サンプルはミリ秒単位のレイテンシで、タイムアウトしたリクエストは None です。関数は、完了したリクエスト数、タイムアウト数、中央値、95パーセンタイル、最大値を返します。件数が偶数のときの中央値は、中央の2つの値の平均です。95パーセンタイルは最近順位法（nearest-rank）で求めます。値の95%以上がその値以下になる、最小の値です。1分間にタイムアウトしかない場合や、リクエストが1件もない場合もあります。そのときは3つの統計値を None とし、関数は例外を送出してはいけません。アシスタントのコードをレビューしてください。"
+      }
+    },
+    "code": "\"\"\"Latency summary for the request log dashboard.\"\"\"\nfrom dataclasses import dataclass\nfrom typing import Optional, Sequence\n\n\n@dataclass\nclass LatencySummary:\n    completed: int\n    timeouts: int\n    median_ms: Optional[float]\n    p95_ms: Optional[float]\n    max_ms: Optional[float]\n\n\ndef _median(values: Sequence[float]) -> float:\n    mid = len(values) // 2\n    if len(values) % 2 == 0:\n        return (values[mid] + values[mid + 1]) / 2\n    return values[mid]\n\n\ndef _nearest_rank(values: Sequence[float], pct: float) -> float:\n    # Nearest-rank percentile; values must already be sorted.\n    rank = int(pct / 100 * len(values))\n    return values[rank - 1]\n\n\ndef summarize(samples: Sequence[Optional[float]]) -> LatencySummary:\n    \"\"\"Summarize one window of request latencies (None means timed out).\"\"\"\n    timeouts = sum(1 for sample in samples if sample is None)\n    values = sorted(sample for sample in samples if sample is not None)\n    return LatencySummary(\n        completed=len(values),\n        timeouts=timeouts,\n        median_ms=_median(values),\n        p95_ms=_nearest_rank(values, 95),\n        max_ms=values[-1],\n    )",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [18, 18],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "For an even count the middle pair is values[mid - 1] and values[mid], not values[mid] and values[mid + 1]. The median of 10, 20, 30, 40 comes out as 35 instead of 25, so every even-sized minute reads high on the dashboard, and a minute with exactly two completed requests raises IndexError.",
+          "es": "Con una cantidad par, el par central es values[mid - 1] y values[mid], no values[mid] y values[mid + 1]. La mediana de 10, 20, 30, 40 sale 35 en lugar de 25, así que cada minuto con un número par de muestras aparece inflado en el panel, y un minuto con exactamente dos solicitudes completadas lanza IndexError.",
+          "fr": "Pour un effectif pair, la paire centrale est values[mid - 1] et values[mid], pas values[mid] et values[mid + 1]. La médiane de 10, 20, 30, 40 donne 35 au lieu de 25 : chaque minute à effectif pair est surestimée sur le tableau de bord, et une minute avec exactement deux requêtes terminées lève IndexError.",
+          "de": "Bei gerader Anzahl ist das mittlere Paar values[mid - 1] und values[mid], nicht values[mid] und values[mid + 1]. Der Median von 10, 20, 30, 40 ergibt 35 statt 25. Jede Minute mit gerader Anzahl erscheint im Dashboard zu hoch, und eine Minute mit genau zwei abgeschlossenen Anfragen löst IndexError aus.",
+          "ar": "في العدد الزوجي يكون الزوج الأوسط values[mid - 1] وvalues[mid]، لا values[mid] وvalues[mid + 1]. يخرج وسيط 10 و20 و30 و40 بقيمة 35 بدلًا من 25، فتظهر كل دقيقة فيها عدد زوجي من العينات أعلى من حقيقتها في اللوحة، والدقيقة التي فيها طلبان مكتملان فقط تُطلق IndexError.",
+          "ru": "При чётном количестве центральная пара это values[mid - 1] и values[mid], а не values[mid] и values[mid + 1]. Медиана для 10, 20, 30, 40 получается 35 вместо 25, поэтому каждая минута с чётным числом замеров на дашборде завышена, а минута ровно с двумя завершёнными запросами падает с IndexError.",
+          "zh": "样本数为偶数时，中间的两个值是 values[mid - 1] 和 values[mid]，而不是 values[mid] 和 values[mid + 1]。10、20、30、40 的中位数被算成 35 而不是 25，面板上每个样本数为偶数的分钟都偏高；恰好有两个已完成请求的分钟还会抛出 IndexError。",
+          "ja": "件数が偶数のとき、中央の2つは values[mid - 1] と values[mid] で、values[mid] と values[mid + 1] ではありません。10、20、30、40 の中央値が 25 ではなく 35 になり、件数が偶数の分はすべてダッシュボード上で高く表示されます。完了リクエストがちょうど2件の分では IndexError が発生します。"
+        },
+        "fixes": {
+          "en": [
+            "Average values[mid - 1] and values[mid] when the count is even.",
+            "Use statistics.median(values), which handles even counts."
+          ],
+          "es": [
+            "Promedia values[mid - 1] y values[mid] cuando la cantidad sea par.",
+            "Usa statistics.median(values), que ya maneja cantidades pares."
+          ],
+          "fr": [
+            "Faire la moyenne de values[mid - 1] et values[mid] quand l’effectif est pair.",
+            "Utiliser statistics.median(values), qui gère déjà les effectifs pairs."
+          ],
+          "de": [
+            "Bei gerader Anzahl den Mittelwert von values[mid - 1] und values[mid] bilden.",
+            "statistics.median(values) verwenden, das gerade Anzahlen bereits richtig behandelt."
+          ],
+          "ar": [
+            "احسب متوسط values[mid - 1] وvalues[mid] عندما يكون العدد زوجيًا.",
+            "استخدم statistics.median(values)، فهي تعالج العدد الزوجي بشكل صحيح."
+          ],
+          "ru": [
+            "При чётном количестве брать среднее values[mid - 1] и values[mid].",
+            "Использовать statistics.median(values), которая уже правильно обрабатывает чётное количество."
+          ],
+          "zh": [
+            "样本数为偶数时，取 values[mid - 1] 和 values[mid] 的平均值。",
+            "改用 statistics.median(values)，它能正确处理偶数个样本。"
+          ],
+          "ja": [
+            "件数が偶数のときは values[mid - 1] と values[mid] の平均を取る。",
+            "偶数件数を正しく扱える statistics.median(values) を使う。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [24, 24],
+        "type": "wrong_logic",
+        "severity": "medium",
+        "why": {
+          "en": "Nearest rank rounds the rank up, but int() truncates. With 10 samples the rank should be 10 (the slowest request) and the code returns the 9th; with 2 samples it reports the faster one. The p95 understates tail latency, which is exactly the number people watch to spot slow requests.",
+          "es": "El rango más cercano redondea el rango hacia arriba, pero int() trunca. Con 10 muestras el rango debe ser 10 (la solicitud más lenta) y el código devuelve la novena; con 2 muestras informa la más rápida. El p95 subestima la latencia de cola, que es justo la cifra que se vigila para detectar solicitudes lentas.",
+          "fr": "Le rang le plus proche arrondit le rang vers le haut, mais int() tronque. Avec 10 échantillons, le rang doit être 10 (la requête la plus lente) et le code renvoie la 9e ; avec 2 échantillons, il renvoie la plus rapide. Le p95 sous-estime la latence de queue, précisément le chiffre que l’on surveille pour repérer les requêtes lentes.",
+          "de": "Nearest Rank rundet den Rang auf, int() schneidet dagegen ab. Bei 10 Messungen müsste der Rang 10 sein (die langsamste Anfrage), der Code liefert die neunte; bei 2 Messungen meldet er die schnellere. Das p95 unterschätzt so die Tail-Latenz, also genau die Zahl, an der man langsame Anfragen erkennt.",
+          "ar": "طريقة أقرب رتبة تقرّب الرتبة إلى الأعلى، أما int() فتقتطع الكسر. مع 10 عينات يجب أن تكون الرتبة 10 (أبطأ طلب)، لكن الشيفرة تُرجع التاسعة، ومع عينتين تُرجع الأسرع. وهكذا يقلّل p95 من زمن الاستجابة في الطرف البطيء، وهو بالضبط الرقم الذي يُراقَب لاكتشاف الطلبات البطيئة.",
+          "ru": "Метод ближайшего ранга округляет ранг вверх, а int() отбрасывает дробную часть. При 10 замерах ранг должен быть 10 (самый медленный запрос), а код берёт девятый; при 2 замерах показывает более быстрый. В итоге p95 занижает хвостовую задержку, то есть ровно ту цифру, по которой ищут медленные запросы.",
+          "zh": "最近秩法要把秩向上取整，而 int() 是截断。10 个样本时秩应为 10（最慢的请求），代码却返回第 9 个；2 个样本时它报告的是较快的那个。p95 因此低估了尾部延迟，而这正是大家用来发现慢请求的指标。",
+          "ja": "最近順位法では順位を切り上げますが、int() は切り捨てます。サンプルが10件なら順位は10（最も遅いリクエスト）のはずが、コードは9番目を返します。2件なら速い方を返します。その結果 p95 はテールレイテンシを過小評価します。遅いリクエストを見つけるために見る、まさにその数値です。"
+        },
+        "fixes": {
+          "en": [
+            "Round up: rank = math.ceil(pct * len(values) / 100), multiplying first so 95 * n stays exact.",
+            "Use integer arithmetic: rank = -(-pct * len(values) // 100) with an integer pct."
+          ],
+          "es": [
+            "Redondea hacia arriba: rank = math.ceil(pct * len(values) / 100), multiplicando primero para que 95 * n sea exacto.",
+            "Usa aritmética entera: rank = -(-pct * len(values) // 100) con un pct entero."
+          ],
+          "fr": [
+            "Arrondir vers le haut : rank = math.ceil(pct * len(values) / 100), en multipliant d’abord pour que 95 * n reste exact.",
+            "Passer en arithmétique entière : rank = -(-pct * len(values) // 100) avec un pct entier."
+          ],
+          "de": [
+            "Aufrunden: rank = math.ceil(pct * len(values) / 100), zuerst multiplizieren, damit 95 * n exakt bleibt.",
+            "Ganzzahlig rechnen: rank = -(-pct * len(values) // 100) mit ganzzahligem pct."
+          ],
+          "ar": [
+            "قرّب إلى الأعلى: rank = math.ceil(pct * len(values) / 100)، مع الضرب أولًا كي يبقى 95 * n دقيقًا.",
+            "استخدم الحساب بالأعداد الصحيحة: rank = -(-pct * len(values) // 100) مع قيمة pct صحيحة."
+          ],
+          "ru": [
+            "Округлять вверх: rank = math.ceil(pct * len(values) / 100), сначала умножая, чтобы 95 * n оставалось точным.",
+            "Считать в целых числах: rank = -(-pct * len(values) // 100) при целом pct."
+          ],
+          "zh": [
+            "向上取整：rank = math.ceil(pct * len(values) / 100)，先乘后除，让 95 * n 保持精确。",
+            "改用整数运算：pct 为整数时，rank = -(-pct * len(values) // 100)。"
+          ],
+          "ja": [
+            "切り上げる：rank = math.ceil(pct * len(values) / 100)。先に掛け算をして 95 * n を正確に保つ。",
+            "整数演算にする：pct を整数として rank = -(-pct * len(values) // 100) とする。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [32, 37],
+        "type": "edge_case",
+        "severity": "high",
+        "why": {
+          "en": "When every request in the minute timed out, or none arrived, values is empty and _median raises IndexError before anything is returned. The brief asks for None statistics in that case. An outage minute, when the dashboard matters most, becomes a crashed summary job instead of a row that shows the timeouts.",
+          "es": "Si todas las solicitudes del minuto agotaron el tiempo de espera, o no llegó ninguna, values queda vacía y _median lanza IndexError antes de devolver nada. El enunciado pide estadísticas None en ese caso. Un minuto de caída, justo cuando el panel más importa, termina en un fallo del proceso de resumen en vez de una fila que muestre los timeouts.",
+          "fr": "Si toutes les requêtes de la minute ont expiré, ou si aucune n’est arrivée, values est vide et _median lève IndexError avant tout retour. L’énoncé demande des statistiques à None dans ce cas. Une minute de panne, quand le tableau de bord compte le plus, fait planter le calcul du résumé au lieu d’afficher une ligne avec les délais dépassés.",
+          "de": "Wenn in einer Minute alle Anfragen in ein Timeout liefen oder keine ankam, ist values leer, und _median löst IndexError aus, bevor etwas zurückkommt. Die Aufgabe verlangt für diesen Fall None. Gerade in einer Ausfallminute, wenn das Dashboard am wichtigsten ist, stürzt der Zusammenfassungsjob ab, statt eine Zeile mit den Timeouts zu zeigen.",
+          "ar": "إذا انتهت مهلة كل طلبات الدقيقة، أو لم يصل أي طلب، تكون values فارغة وتُطلق _median الخطأ IndexError قبل إرجاع أي شيء. يطلب الوصف إحصاءات None في هذه الحالة. وهكذا تتحول دقيقة الانقطاع، وهي الوقت الذي تهم فيه اللوحة أكثر من أي وقت، إلى تعطّل مهمة الملخص بدل صف يعرض عدد الطلبات المنتهية مهلتها.",
+          "ru": "Если все запросы за минуту завершились по таймауту или запросов не было, values пуст, и _median выбрасывает IndexError ещё до возврата. Задание требует в этом случае статистики None. Минута сбоя, когда дашборд нужнее всего, превращается в упавшее задание сводки вместо строки с числом таймаутов.",
+          "zh": "如果某一分钟的请求全部超时，或者根本没有请求，values 为空，_median 会在返回之前抛出 IndexError。题目要求此时各项统计为 None。故障发生的那一分钟恰恰最需要看面板，结果汇总任务直接崩溃，而不是显示一行超时数。",
+          "ja": "その1分間のリクエストがすべてタイムアウトした場合や1件も来なかった場合、values は空になり、_median が何も返さないうちに IndexError を送出します。仕様では、この場合の統計値は None です。ダッシュボードが最も必要な障害中の1分に、タイムアウト数を示す行の代わりに集計ジョブが落ちてしまいます。"
+        },
+        "fixes": {
+          "en": [
+            "Return LatencySummary(0, timeouts, None, None, None) when values is empty, before calling the helpers.",
+            "Have _median and _nearest_rank return None for an empty sequence, and read values[-1] only when values is non-empty."
+          ],
+          "es": [
+            "Devuelve LatencySummary(0, timeouts, None, None, None) cuando values esté vacía, antes de llamar a las funciones auxiliares.",
+            "Haz que _median y _nearest_rank devuelvan None con una secuencia vacía, y lee values[-1] solo si values no está vacía."
+          ],
+          "fr": [
+            "Renvoyer LatencySummary(0, timeouts, None, None, None) quand values est vide, avant d’appeler les fonctions auxiliaires.",
+            "Faire renvoyer None à _median et _nearest_rank pour une séquence vide, et ne lire values[-1] que si values n’est pas vide."
+          ],
+          "de": [
+            "Bei leerem values vor dem Aufruf der Hilfsfunktionen LatencySummary(0, timeouts, None, None, None) zurückgeben.",
+            "_median und _nearest_rank bei leerer Folge None liefern lassen und values[-1] nur lesen, wenn values nicht leer ist."
+          ],
+          "ar": [
+            "أرجِع LatencySummary(0, timeouts, None, None, None) عندما تكون values فارغة، قبل استدعاء الدوال المساعدة.",
+            "اجعل _median و_nearest_rank تُرجعان None للتسلسل الفارغ، ولا تقرأ values[-1] إلا إذا كانت values غير فارغة."
+          ],
+          "ru": [
+            "Возвращать LatencySummary(0, timeouts, None, None, None) при пустом values, до вызова вспомогательных функций.",
+            "Пусть _median и _nearest_rank возвращают None для пустой последовательности, а values[-1] читается только для непустого values."
+          ],
+          "zh": [
+            "在调用辅助函数之前，若 values 为空，直接返回 LatencySummary(0, timeouts, None, None, None)。",
+            "让 _median 和 _nearest_rank 在序列为空时返回 None，并且只在 values 非空时读取 values[-1]。"
+          ],
+          "ja": [
+            "values が空なら、補助関数を呼ぶ前に LatencySummary(0, timeouts, None, None, None) を返す。",
+            "_median と _nearest_rank が空のシーケンスに対して None を返すようにし、values[-1] は values が空でないときだけ読む。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A test with [10, 20, 30, 40] that expects a median of 25; the shipped code returns 35. Add a two-sample case, which raises IndexError today.",
+        "Percentile tests at sizes where truncating and rounding up differ, such as 2, 10 and 21 samples, compared with a brute-force nearest-rank reference.",
+        "Edge cases: an empty list, only None, a single sample, and a mix of None and values, asserting the counts and that nothing raises.",
+        "A randomized test that compares summarize with a slow, obviously correct reference implementation."
+      ],
+      "es": [
+        "Una prueba con [10, 20, 30, 40] que espere una mediana de 25; el código entregado devuelve 35. Añade un caso con dos muestras, que hoy lanza IndexError.",
+        "Pruebas del percentil con tamaños en los que truncar y redondear hacia arriba dan resultados distintos, como 2, 10 y 21 muestras, comparadas con una referencia de rango más cercano por fuerza bruta.",
+        "Casos límite: lista vacía, solo None, una sola muestra y una mezcla de None y valores, comprobando los conteos y que nada lance excepciones.",
+        "Una prueba aleatoria que compare summarize con una implementación de referencia lenta pero claramente correcta."
+      ],
+      "fr": [
+        "Un test avec [10, 20, 30, 40] qui attend une médiane de 25 ; le code livré renvoie 35. Ajouter un cas à deux échantillons, qui lève IndexError aujourd’hui.",
+        "Des tests du centile pour des tailles où troncature et arrondi supérieur diffèrent, comme 2, 10 et 21 échantillons, comparés à une référence du rang le plus proche calculée par force brute.",
+        "Cas limites : liste vide, uniquement None, un seul échantillon, et un mélange de None et de valeurs, en vérifiant les compteurs et l’absence d’exception.",
+        "Un test aléatoire qui compare summarize à une implémentation de référence lente mais manifestement correcte."
+      ],
+      "de": [
+        "Ein Test mit [10, 20, 30, 40], der einen Median von 25 erwartet; der gelieferte Code liefert 35. Dazu ein Fall mit zwei Messungen, der heute IndexError auslöst.",
+        "Perzentiltests mit Größen, bei denen Abschneiden und Aufrunden auseinanderlaufen, etwa 2, 10 und 21 Messungen, verglichen mit einer Brute-Force-Referenz nach Nearest Rank.",
+        "Grenzfälle: leere Liste, nur None, eine einzelne Messung sowie eine Mischung aus None und Werten, mit Prüfung der Zähler und ohne Ausnahme.",
+        "Ein Zufallstest, der summarize mit einer langsamen, offensichtlich korrekten Referenzimplementierung vergleicht."
+      ],
+      "ar": [
+        "اختبار بالقائمة [10, 20, 30, 40] يتوقع وسيطًا قدره 25؛ الشيفرة المسلَّمة تُرجع 35. أضف حالة بعينتين، وهي تُطلق IndexError حاليًا.",
+        "اختبارات للمئين بأحجام يختلف فيها الاقتطاع عن التقريب للأعلى، مثل 2 و10 و21 عينة، مع مقارنتها بمرجع بسيط لأقرب رتبة يفحص كل القيم.",
+        "حالات حدية: قائمة فارغة، وNone فقط، وعينة واحدة، ومزيج من None والقيم، مع التحقق من الأعداد ومن عدم إطلاق أي استثناء.",
+        "اختبار عشوائي يقارن summarize بتنفيذ مرجعي بطيء لكنه صحيح بوضوح."
+      ],
+      "ru": [
+        "Тест с [10, 20, 30, 40], ожидающий медиану 25; присланный код возвращает 35. Плюс случай с двумя замерами, который сейчас падает с IndexError.",
+        "Тесты перцентиля на размерах, где отбрасывание дробной части и округление вверх расходятся, например 2, 10 и 21 замер, со сверкой с эталоном ближайшего ранга, посчитанным перебором.",
+        "Граничные случаи: пустой список, только None, один замер и смесь None со значениями; проверить счётчики и отсутствие исключений.",
+        "Случайный тест, сравнивающий summarize с медленной, но заведомо правильной эталонной реализацией."
+      ],
+      "zh": [
+        "用 [10, 20, 30, 40] 写一个测试，期望中位数为 25；现有代码返回 35。再加一个只有两个样本的用例，目前会抛出 IndexError。",
+        "在截断与向上取整结果不同的样本数上测试百分位数，例如 2、10 和 21 个样本，并与暴力计算的最近秩参考结果比对。",
+        "边界情况：空列表、全是 None、只有一个样本、None 与数值混合，断言各项计数正确且不抛出异常。",
+        "随机化测试：把 summarize 与一个较慢但明显正确的参考实现进行比对。"
+      ],
+      "ja": [
+        "[10, 20, 30, 40] で中央値 25 を期待するテスト。現在のコードは 35 を返します。2件のケースも加えます。現状では IndexError になります。",
+        "切り捨てと切り上げで結果が変わる件数（2件、10件、21件など）でパーセンタイルをテストし、総当たりで求めた最近順位の参照値と比べる。",
+        "境界ケース：空リスト、None のみ、1件だけ、None と値の混在。件数が正しく、例外が出ないことを確認する。",
+        "遅くても明らかに正しい参照実装と summarize をランダム入力で比較するテスト。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

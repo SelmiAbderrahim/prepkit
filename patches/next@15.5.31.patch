@@ -1,0 +1,128 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index 4376913076151ad78dcc4059ad4152fad25478da..d4f55cbd77c96d82a0f42eb2c720466cb927f602 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -15743,6 +15743,19 @@
+         ? completeUnitOfWork(unitOfWork)
+         : (workInProgress = current);
+     }
++    // Backport React c18662405: restore the claimed host cursor before replay.
++    function popHydrationStateOnInterruptedWork(fiber) {
++      if (fiber !== hydrationParentFiber) return;
++      if (!isHydrating) {
++        popToNextHostParent(fiber);
++        isHydrating = true;
++        return;
++      }
++      popToNextHostParent(fiber);
++      if (fiber.tag === 5 && fiber.stateNode != null) {
++        nextHydratableInstance = fiber.stateNode;
++      }
++    }
+     function replaySuspendedUnitOfWork(unitOfWork) {
+       var next = runWithFiberInDEV(unitOfWork, replayBeginWork, unitOfWork);
+       unitOfWork.memoizedProps = unitOfWork.pendingProps;
+@@ -15776,6 +15789,7 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          popHydrationStateOnInterruptedWork(unitOfWork);
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 755076a5cf15273f024c18fdc6a8805f1e36860b..277976c1c93178f8d9268b127856bad91eab835c 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -11183,6 +11183,19 @@ function performUnitOfWork(unitOfWork) {
+   unitOfWork.memoizedProps = unitOfWork.pendingProps;
+   null === next ? completeUnitOfWork(unitOfWork) : (workInProgress = next);
+ }
++// Backport React c18662405: restore the claimed host cursor before replay.
++function popHydrationStateOnInterruptedWork(fiber) {
++  if (fiber !== hydrationParentFiber) return;
++  if (!isHydrating) {
++    popToNextHostParent(fiber);
++    isHydrating = true;
++    return;
++  }
++  popToNextHostParent(fiber);
++  if (fiber.tag === 5 && fiber.stateNode != null) {
++    nextHydratableInstance = fiber.stateNode;
++  }
++}
+ function replaySuspendedUnitOfWork(unitOfWork) {
+   var next = unitOfWork;
+   var current = next.alternate;
+@@ -11210,6 +11223,7 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      popHydrationStateOnInterruptedWork(next);
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+index 43d0363849598f796873fffaf33117d54b76de19..c93907d9994de16882d898fb1a31ba9789d5088a 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+@@ -15751,6 +15751,19 @@
+         ? completeUnitOfWork(unitOfWork)
+         : (workInProgress = current);
+     }
++    // Backport React c18662405: restore the claimed host cursor before replay.
++    function popHydrationStateOnInterruptedWork(fiber) {
++      if (fiber !== hydrationParentFiber) return;
++      if (!isHydrating) {
++        popToNextHostParent(fiber);
++        isHydrating = true;
++        return;
++      }
++      popToNextHostParent(fiber);
++      if (fiber.tag === 5 && fiber.stateNode != null) {
++        nextHydratableInstance = fiber.stateNode;
++      }
++    }
+     function replaySuspendedUnitOfWork(unitOfWork) {
+       var next = runWithFiberInDEV(unitOfWork, replayBeginWork, unitOfWork);
+       unitOfWork.memoizedProps = unitOfWork.pendingProps;
+@@ -15784,6 +15797,7 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          popHydrationStateOnInterruptedWork(unitOfWork);
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+index 85185b07d38d122ada8ed308523b181da102ccad..f52f15b3c24e6f61815a6b957dba3c42ddde888d 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+@@ -11785,6 +11785,19 @@ function performUnitOfWork(unitOfWork) {
+     ? completeUnitOfWork(unitOfWork)
+     : (workInProgress = current);
+ }
++// Backport React c18662405: restore the claimed host cursor before replay.
++function popHydrationStateOnInterruptedWork(fiber) {
++  if (fiber !== hydrationParentFiber) return;
++  if (!isHydrating) {
++    popToNextHostParent(fiber);
++    isHydrating = true;
++    return;
++  }
++  popToNextHostParent(fiber);
++  if (fiber.tag === 5 && fiber.stateNode != null) {
++    nextHydratableInstance = fiber.stateNode;
++  }
++}
+ function replaySuspendedUnitOfWork(unitOfWork) {
+   var next = unitOfWork;
+   var current = next.alternate,
+@@ -11814,6 +11827,7 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      popHydrationStateOnInterruptedWork(next);
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =

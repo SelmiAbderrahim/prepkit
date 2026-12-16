@@ -1,0 +1,107 @@
+title = "PrepKit secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "env-secret-assignment"
+description = "Sensitive environment variable with an inline value"
+regex = '''(?i)(BETTER_AUTH_SECRET|ENCRYPTION_KEY|DATABASE_URL|REDIS_URL|POLAR_ACCESS_TOKEN|POLAR_PREPKIT_WEBHOOK_SECRET|RESEND_API_KEY|RESEND_WEBHOOK_SECRET|PREPKIT_NEWSLETTER_SECRET|POSTHOG_PERSONAL_API_KEY|GITHUB_CLIENT_SECRET|GOOGLE_CLIENT_SECRET|OPENAI_API_KEY|SESSION_SECRET|JWT_SECRET)\s*=\s*["']?([A-Za-z0-9_./+=:@%$!#-]{16,})["']?'''
+secretGroup = 2
+keywords = [
+  "BETTER_AUTH_SECRET",
+  "ENCRYPTION_KEY",
+  "DATABASE_URL",
+  "REDIS_URL",
+  "POLAR_ACCESS_TOKEN",
+  "POLAR_PREPKIT_WEBHOOK_SECRET",
+  "RESEND_API_KEY",
+  "RESEND_WEBHOOK_SECRET",
+  "PREPKIT_NEWSLETTER_SECRET",
+  "POSTHOG_PERSONAL_API_KEY",
+  "GITHUB_CLIENT_SECRET",
+  "GOOGLE_CLIENT_SECRET",
+  "OPENAI_API_KEY",
+  "SESSION_SECRET",
+  "JWT_SECRET"
+]
+
+[[rules]]
+id = "database-url-with-credentials"
+description = "Database, Redis or object-storage URL with embedded credentials"
+# No capture group: gitleaks would report the group, not the URL.
+regex = '''(?i)(?:postgres|postgresql|mysql|mongodb|redis|s3)://[^/\s:@]+:[^@\s]+@[^/\s]+'''
+keywords = [
+  "postgres://",
+  "postgresql://",
+  "mysql://",
+  "mongodb://",
+  "redis://",
+  "s3://"
+]
+
+[[rules]]
+id = "private-key-block"
+description = "Private key material"
+regex = '''-----BEGIN (RSA |DSA |EC |OPENSSH |PGP )?PRIVATE KEY-----'''
+keywords = [
+  "BEGIN PRIVATE KEY",
+  "BEGIN RSA PRIVATE KEY",
+  "BEGIN OPENSSH PRIVATE KEY",
+  "BEGIN PGP PRIVATE KEY"
+]
+
+[[allowlists]]
+description = "Documented placeholders, test fixtures and build output"
+paths = [
+  '''(^|/)\.env\.example$''',
+  # Fixtures hold credential-shaped strings on purpose. Real secrets come from
+  # the environment, never from a test.
+  '''\.(test|spec)\.(ts|tsx)$''',
+  '''(^|/)src/test/''',
+  '''(^|/)e2e/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)coverage/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)test-results/''',
+  # Pinned Git object ids beside a vendor name match a legacy token rule.
+  '''(^|/)src/lib/prepkit/fixtures/licensing\.json$'''
+]
+regexes = [
+  '''(?i)(example|placeholder|dummy|fake|change[-_]?me)[-_]?(key|secret|token|password|credential)''',
+  '''(?i)(key|secret|token|password|credential)[-_]?(example|placeholder|dummy|fake)''',
+  '''(?i)(your|change)[-_]?(me|postgres)[-_a-z]*''',
+  # The throwaway PII_ENCRYPTION_KEY of CI. It needs a valid shape and protects
+  # nothing.
+  '''0123456789abcdef0123456789abcdef''',
+  # Credential-less loopback endpoints: the test stack (`make test-infra`), the
+  # temporary build database of `make deploy`, and the CI service containers.
+  # Anchored, so a URL with a password still fails.
+  '''^postgres://app@127\.0\.0\.1:55444/[a-z0-9_]+$''',
+  '''^redis://127\.0\.0\.1:56380(/[0-9]{1,2})?$''',
+  '''^postgres://build@127\.0\.0\.1:55433/build$''',
+  '''^postgres://app@localhost:5432/[a-z0-9_]+$''',
+  '''^redis://localhost:6379$''',
+  # The Redis service name inside the production compose network.
+  '''^redis://redis:6379$''',
+  # The end-to-end signing key in TESTING.md. It says what it is.
+  '''^local-e2e-auth-secret-not-for-production$''',
+  # German page text beside the word "LinkedIn" matches a client-id rule.
+  '''^Considerations$''',
+  # Values that state they are synthetic.
+  '''^synthetic-[a-z0-9-]+$'''
+]
+
+# Git object ids and SHA-256 identities in reviewed data files. Limited to these
+# fields; titles and URLs stay scanned.
+[[allowlists]]
+description = "Provenance identifiers in seed data"
+condition = "AND"
+paths = ['''(^|/)data/prepkit-seed/(listing-acquisition|repository-catalog|listing-editorial|catalog-value-layer|editorial-prose-resolutions|listing-summary-rewrite-queue|listing-field-backfill)\.json$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*"sourceCommit": "[a-f0-9]{40}",?\s*$''',
+  '''^\s*"(sourceKey|identity)": "([a-z-]+:)?discovery:[^"\r\n]+:[a-f0-9]{64}",?\s*$''',
+  '''^\s*"[a-z-]+:discovery:[^"\r\n]+:[a-f0-9]{64}",?\s*$'''
+]

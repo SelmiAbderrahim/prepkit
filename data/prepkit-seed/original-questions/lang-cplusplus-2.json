@@ -1,0 +1,1019 @@
+{
+  "version": 1,
+  "batch": "lang-cplusplus-2",
+  "questions": [
+    {
+      "slug": "cplusplus-rule-of-five-owning-buffer",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "class Buffer {\npublic:\n    explicit Buffer(std::size_t n) : size_(n), data_(new char[n]) {}\n    ~Buffer() { delete[] data_; }\n    std::size_t size() const { return size_; }\n    char* data() { return data_; }\nprivate:\n    std::size_t size_;\n    char* data_;\n};\n\nvoid copy_buffer() {\n    Buffer a(64);\n    Buffer b = a;\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Fixing a C++ class that owns a raw buffer, with and without the rule of five",
+          "prompt": "What goes wrong when copy_buffer runs? Fix Buffer twice: once by writing the special member functions yourself, and once without writing any of them. Explain the trade-offs between the two versions.",
+          "hints": [
+            "What does the compiler-generated copy constructor do with data_?",
+            "Which standard library types already know how to copy, move and free a block of memory?"
+          ],
+          "goodAnswerOutline": [
+            "The implicit copy constructor copies the pointer, so a and b own the same array and both destructors call delete[] on it. That double free is undefined behavior.",
+            "Rule of three and five: a class that needs a custom destructor almost always needs a custom copy constructor and copy assignment, and should also provide a move constructor and move assignment.",
+            "Hand-written version: the copy constructor allocates and copies the bytes; copy assignment uses copy-and-swap, which handles self-assignment and gives the strong guarantee; the move operations take the pointer, leave the source with nullptr and size 0, and are noexcept.",
+            "Rule-of-zero version: store std::vector<char> and let the compiler generate everything, or store std::unique_ptr<char[]> if Buffer should be move-only. No destructor is needed in either case.",
+            "Decide whether copying a buffer should be allowed at all. If not, delete the copy operations so mistakes fail at compile time."
+          ],
+          "pitfalls": [
+            "Writing copy assignment that deletes the old array before allocating the new one. It breaks on self-assignment and loses data if the allocation throws.",
+            "Forgetting noexcept on the move operations, so std::vector<Buffer> copies instead of moving when it grows."
+          ],
+          "followUps": [
+            "What does copy-and-swap cost compared with a hand-tuned assignment operator?",
+            "How would returning std::span<char> from data() change the class's interface?"
+          ]
+        },
+        "es": {
+          "title": "Corregir una clase C++ que posee un búfer crudo, con y sin la regla de cinco",
+          "prompt": "¿Qué falla cuando se ejecuta copy_buffer? Corrige Buffer dos veces: una escribiendo tú las funciones miembro especiales y otra sin escribir ninguna. Explica las ventajas y desventajas de cada versión.",
+          "hints": [
+            "¿Qué hace con data_ el constructor de copia generado por el compilador?",
+            "¿Qué tipos de la biblioteca estándar ya saben copiar, mover y liberar un bloque de memoria?"
+          ],
+          "goodAnswerOutline": [
+            "El constructor de copia implícito copia el puntero, así que a y b poseen el mismo array y los dos destructores llaman a delete[] sobre él. Esa doble liberación es comportamiento indefinido.",
+            "Regla de tres y de cinco: una clase que necesita un destructor propio casi siempre necesita también constructor de copia y asignación de copia propios, y debería ofrecer constructor y asignación de movimiento.",
+            "Versión escrita a mano: el constructor de copia reserva y copia los bytes; la asignación de copia usa copy-and-swap, que maneja la autoasignación y da la garantía fuerte; las operaciones de movimiento toman el puntero, dejan el origen con nullptr y tamaño 0, y son noexcept.",
+            "Versión con regla del cero: guarda un std::vector<char> y deja que el compilador genere todo, o guarda un std::unique_ptr<char[]> si Buffer debe ser solo movible. En ningún caso hace falta destructor.",
+            "Decide si copiar un búfer debería estar permitido. Si no, elimina las operaciones de copia para que los errores fallen al compilar."
+          ],
+          "pitfalls": [
+            "Escribir una asignación de copia que libera el array antiguo antes de reservar el nuevo. Falla con la autoasignación y pierde datos si la reserva lanza.",
+            "Olvidar noexcept en las operaciones de movimiento, con lo que std::vector<Buffer> copia en lugar de mover al crecer."
+          ],
+          "followUps": [
+            "¿Qué cuesta copy-and-swap frente a un operador de asignación ajustado a mano?",
+            "¿Cómo cambiaría la interfaz de la clase si data() devolviera std::span<char>?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger une classe C++ qui possède un tampon brut, avec et sans la règle des cinq",
+          "prompt": "Que se passe-t-il quand copy_buffer s'exécute ? Corrigez Buffer deux fois : une fois en écrivant vous-même les fonctions membres spéciales, une fois sans en écrire aucune. Expliquez les compromis entre les deux versions.",
+          "hints": [
+            "Que fait le constructeur de copie généré par le compilateur avec data_ ?",
+            "Quels types de la bibliothèque standard savent déjà copier, déplacer et libérer un bloc de mémoire ?"
+          ],
+          "goodAnswerOutline": [
+            "Le constructeur de copie implicite copie le pointeur : a et b possèdent le même tableau et les deux destructeurs appellent delete[] dessus. Cette double libération est un comportement indéfini.",
+            "Règle des trois et des cinq : une classe qui a besoin d'un destructeur personnalisé a presque toujours besoin d'un constructeur de copie et d'une affectation de copie personnalisés, et devrait aussi fournir le constructeur et l'affectation de déplacement.",
+            "Version écrite à la main : le constructeur de copie alloue et copie les octets ; l'affectation de copie utilise copy-and-swap, qui gère l'auto-affectation et offre la garantie forte ; les opérations de déplacement prennent le pointeur, laissent la source avec nullptr et une taille 0, et sont noexcept.",
+            "Version règle du zéro : stocker un std::vector<char> et laisser le compilateur tout générer, ou stocker un std::unique_ptr<char[]> si Buffer doit être seulement déplaçable. Aucun destructeur n'est nécessaire dans les deux cas.",
+            "Décidez si la copie d'un tampon doit être permise. Sinon, supprimez les opérations de copie pour que les erreurs échouent à la compilation."
+          ],
+          "pitfalls": [
+            "Écrire une affectation de copie qui libère l'ancien tableau avant d'allouer le nouveau. Elle casse en cas d'auto-affectation et perd les données si l'allocation lève une exception.",
+            "Oublier noexcept sur les opérations de déplacement, si bien que std::vector<Buffer> copie au lieu de déplacer quand il grandit."
+          ],
+          "followUps": [
+            "Que coûte copy-and-swap par rapport à un opérateur d'affectation optimisé à la main ?",
+            "Comment l'interface de la classe changerait-elle si data() renvoyait std::span<char> ?"
+          ]
+        },
+        "de": {
+          "title": "Eine C++-Klasse mit rohem Puffer korrigieren, mit und ohne Rule of Five",
+          "prompt": "Was geht schief, wenn copy_buffer läuft? Korrigieren Sie Buffer zweimal: einmal, indem Sie die speziellen Member-Funktionen selbst schreiben, und einmal, ohne eine davon zu schreiben. Erklären Sie die Abwägungen zwischen beiden Versionen.",
+          "hints": [
+            "Was macht der vom Compiler erzeugte Kopierkonstruktor mit data_?",
+            "Welche Typen der Standardbibliothek können einen Speicherblock bereits kopieren, verschieben und freigeben?"
+          ],
+          "goodAnswerOutline": [
+            "Der implizite Kopierkonstruktor kopiert den Zeiger. a und b besitzen also dasselbe Array, und beide Destruktoren rufen delete[] darauf auf. Diese doppelte Freigabe ist undefiniertes Verhalten.",
+            "Rule of Three und Five: Eine Klasse, die einen eigenen Destruktor braucht, braucht fast immer auch einen eigenen Kopierkonstruktor und eine eigene Kopierzuweisung und sollte zusätzlich Move-Konstruktor und Move-Zuweisung anbieten.",
+            "Handgeschriebene Version: Der Kopierkonstruktor alloziert und kopiert die Bytes; die Kopierzuweisung nutzt Copy-and-Swap, das Selbstzuweisung abdeckt und die starke Garantie bietet; die Move-Operationen übernehmen den Zeiger, lassen die Quelle mit nullptr und Größe 0 zurück und sind noexcept.",
+            "Rule-of-Zero-Version: std::vector<char> speichern und den Compiler alles erzeugen lassen, oder std::unique_ptr<char[]> speichern, wenn Buffer nur verschiebbar sein soll. In beiden Fällen ist kein Destruktor nötig.",
+            "Entscheiden Sie, ob das Kopieren eines Puffers überhaupt erlaubt sein soll. Falls nicht, die Kopieroperationen löschen, damit Fehler schon beim Kompilieren auffallen."
+          ],
+          "pitfalls": [
+            "Eine Kopierzuweisung schreiben, die das alte Array löscht, bevor das neue alloziert ist. Sie bricht bei Selbstzuweisung und verliert Daten, wenn die Allokation wirft.",
+            "noexcept bei den Move-Operationen vergessen, sodass std::vector<Buffer> beim Wachsen kopiert statt verschiebt."
+          ],
+          "followUps": [
+            "Was kostet Copy-and-Swap im Vergleich zu einem handoptimierten Zuweisungsoperator?",
+            "Wie würde sich die Schnittstelle ändern, wenn data() std::span<char> zurückgäbe?"
+          ]
+        },
+        "ar": {
+          "title": "إصلاح صنف C++ يملك مخزنًا مؤقتًا خامًا، مع قاعدة الخمسة ومن دونها",
+          "prompt": "ما الخطأ الذي يحدث عند تشغيل copy_buffer؟ أصلح Buffer مرتين: مرة بكتابة الدوال الأعضاء الخاصة بنفسك، ومرة دون كتابة أي منها. اشرح المفاضلة بين النسختين.",
+          "hints": [
+            "ماذا يفعل مُنشئ النسخ الذي يولّده المترجم بـ data_؟",
+            "ما أنواع المكتبة القياسية التي تعرف أصلًا كيف تنسخ كتلة ذاكرة وتنقلها وتحررها؟"
+          ],
+          "goodAnswerOutline": [
+            "ينسخ مُنشئ النسخ الضمني المؤشر، فيملك a و b المصفوفة نفسها ويستدعي كلا المدمّرين delete[] عليها. هذا التحرير المزدوج سلوك غير معرّف.",
+            "قاعدة الثلاثة والخمسة: الصنف الذي يحتاج إلى مدمّر مخصص يحتاج غالبًا إلى مُنشئ نسخ وإسناد نسخ مخصصين، ويجب أن يوفّر أيضًا مُنشئ نقل وإسناد نقل.",
+            "النسخة المكتوبة يدويًا: مُنشئ النسخ يحجز البايتات وينسخها؛ وإسناد النسخ يستخدم copy-and-swap الذي يعالج الإسناد إلى الذات ويقدّم الضمان القوي؛ وعمليات النقل تأخذ المؤشر وتترك المصدر بـ nullptr وحجم 0، وتكون noexcept.",
+            "نسخة قاعدة الصفر: خزّن std::vector<char> ودع المترجم يولّد كل شيء، أو خزّن std::unique_ptr<char[]> إذا كان يجب أن يكون Buffer قابلًا للنقل فقط. لا حاجة إلى مدمّر في الحالتين.",
+            "قرّر ما إذا كان نسخ المخزن المؤقت مسموحًا أصلًا. إن لم يكن كذلك فاحذف عمليات النسخ كي تفشل الأخطاء وقت الترجمة."
+          ],
+          "pitfalls": [
+            "كتابة إسناد نسخ يحذف المصفوفة القديمة قبل حجز الجديدة، فينكسر عند الإسناد إلى الذات ويفقد البيانات إذا رمى الحجز استثناءً.",
+            "نسيان noexcept على عمليات النقل، فينسخ std::vector<Buffer> بدل النقل عندما يكبر."
+          ],
+          "followUps": [
+            "ما كلفة copy-and-swap مقارنة بعامل إسناد محسّن يدويًا؟",
+            "كيف ستتغير واجهة الصنف إذا أعادت data() قيمة std::span<char>؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправить класс C++, владеющий сырым буфером, с правилом пяти и без него",
+          "prompt": "Что идёт не так при выполнении copy_buffer? Исправьте Buffer дважды: один раз написав специальные функции-члены самостоятельно и один раз не написав ни одной. Объясните компромиссы между двумя вариантами.",
+          "hints": [
+            "Что сгенерированный компилятором конструктор копирования делает с data_?",
+            "Какие типы стандартной библиотеки уже умеют копировать, перемещать и освобождать блок памяти?"
+          ],
+          "goodAnswerOutline": [
+            "Неявный конструктор копирования копирует указатель, поэтому a и b владеют одним массивом, и оба деструктора вызывают для него delete[]. Двойное освобождение является неопределённым поведением.",
+            "Правило трёх и пяти: классу, которому нужен собственный деструктор, почти всегда нужны собственные конструктор копирования и копирующее присваивание, а также стоит добавить конструктор перемещения и перемещающее присваивание.",
+            "Ручной вариант: конструктор копирования выделяет память и копирует байты; копирующее присваивание использует copy-and-swap, который справляется с самоприсваиванием и даёт строгую гарантию; операции перемещения забирают указатель, оставляют источник с nullptr и размером 0 и объявлены noexcept.",
+            "Вариант по правилу нуля: хранить std::vector<char> и дать компилятору сгенерировать всё, либо хранить std::unique_ptr<char[]>, если Buffer должен быть только перемещаемым. Деструктор не нужен ни в одном случае.",
+            "Решите, должно ли копирование буфера вообще быть разрешено. Если нет, удалите копирующие операции, чтобы ошибки ловились при компиляции."
+          ],
+          "pitfalls": [
+            "Написать копирующее присваивание, которое удаляет старый массив до выделения нового. Оно ломается при самоприсваивании и теряет данные, если выделение бросит исключение.",
+            "Забыть noexcept у операций перемещения, из-за чего std::vector<Buffer> при росте копирует вместо перемещения."
+          ],
+          "followUps": [
+            "Чего стоит copy-and-swap по сравнению с вручную оптимизированным оператором присваивания?",
+            "Как изменится интерфейс класса, если data() будет возвращать std::span<char>?"
+          ]
+        },
+        "zh": {
+          "title": "修复持有裸缓冲区的 C++ 类：使用与不使用五法则两种写法",
+          "prompt": "运行 copy_buffer 时会出什么问题？请把 Buffer 修复两次：一次自己编写特殊成员函数，一次一个都不写。并解释两种版本之间的取舍。",
+          "hints": [
+            "编译器生成的拷贝构造函数会如何处理 data_？",
+            "标准库中哪些类型已经懂得如何拷贝、移动和释放一块内存？"
+          ],
+          "goodAnswerOutline": [
+            "隐式拷贝构造函数只复制指针，于是 a 和 b 拥有同一个数组，两个析构函数都会对它调用 delete[]。这种重复释放是未定义行为。",
+            "三法则与五法则：需要自定义析构函数的类，几乎总是也需要自定义拷贝构造函数和拷贝赋值，并且还应提供移动构造函数和移动赋值。",
+            "手写版本：拷贝构造函数分配内存并复制字节；拷贝赋值使用 copy-and-swap，既能处理自赋值又提供强异常保证；移动操作接管指针，把源对象置为 nullptr 且大小为 0，并声明为 noexcept。",
+            "零法则版本：存储 std::vector<char>，让编译器生成所有特殊成员；如果 Buffer 应当只能移动，就存储 std::unique_ptr<char[]>。两种情况都不需要析构函数。",
+            "先决定缓冲区到底是否允许拷贝。如果不允许，就删除拷贝操作，让错误在编译期暴露。"
+          ],
+          "pitfalls": [
+            "拷贝赋值在分配新数组之前就删除了旧数组。自赋值时会出错，分配抛异常时还会丢失数据。",
+            "移动操作忘了加 noexcept，导致 std::vector<Buffer> 扩容时拷贝而不是移动。"
+          ],
+          "followUps": [
+            "与手工优化的赋值运算符相比，copy-and-swap 有什么代价？",
+            "如果 data() 改为返回 std::span<char>，类的接口会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "生バッファーを所有する C++ クラスを rule of five あり・なしの両方で直す",
+          "prompt": "copy_buffer を実行すると何が問題になりますか。Buffer を 2 通りに直してください。1 つは特殊メンバー関数を自分で書く方法、もう 1 つは 1 つも書かない方法です。両者のトレードオフも説明してください。",
+          "hints": [
+            "コンパイラーが生成するコピーコンストラクターは data_ をどう扱いますか。",
+            "メモリーブロックのコピー、ムーブ、解放をすでに知っている標準ライブラリの型はどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "暗黙のコピーコンストラクターはポインターをコピーするので、a と b が同じ配列を所有し、両方のデストラクターがそれに delete[] を呼びます。この二重解放は未定義動作です。",
+            "rule of three と rule of five: 独自のデストラクターが必要なクラスは、ほぼ必ず独自のコピーコンストラクターとコピー代入も必要で、ムーブコンストラクターとムーブ代入も用意すべきです。",
+            "手書き版: コピーコンストラクターは領域を確保してバイト列をコピーします。コピー代入は copy-and-swap を使い、自己代入に対応し強い保証を与えます。ムーブ操作はポインターを引き取り、ムーブ元を nullptr とサイズ 0 にし、noexcept にします。",
+            "rule of zero 版: std::vector<char> を持ち、すべてをコンパイラーに生成させます。Buffer をムーブ専用にしたいなら std::unique_ptr<char[]> を持ちます。どちらの場合もデストラクターは不要です。",
+            "そもそもバッファーのコピーを許すべきかを決めます。許さないなら、コピー操作を削除してミスをコンパイル時に検出させます。"
+          ],
+          "pitfalls": [
+            "新しい配列を確保する前に古い配列を削除するコピー代入を書く。自己代入で壊れ、確保が例外を投げるとデータを失います。",
+            "ムーブ操作に noexcept を付け忘れ、std::vector<Buffer> が拡張時にムーブではなくコピーする。"
+          ],
+          "followUps": [
+            "copy-and-swap には、手で最適化した代入演算子と比べてどんなコストがありますか。",
+            "data() が std::span<char> を返すようにしたら、クラスのインターフェースはどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-concepts-constrain-average",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "template <typename T>\nT average(const std::vector<T>& xs) {\n    T sum{};\n    for (const auto& x : xs) sum += x;\n    return sum / static_cast<T>(xs.size());\n}\n\n// average(std::vector<std::string>{\"a\", \"b\"});\n// -> a long error pointing inside the template body"
+      },
+      "copies": {
+        "en": {
+          "title": "Constraining a C++ template with concepts to get errors at the call site",
+          "prompt": "Calling average with a vector of strings produces a long error that points deep inside the template body. Use C++20 concepts to constrain average, explain what the caller sees afterwards, and compare concepts with the older SFINAE approach.",
+          "hints": [
+            "When does the compiler currently notice that std::string is not a suitable T?",
+            "Which operations does the body actually need from T?"
+          ],
+          "goodAnswerOutline": [
+            "Without constraints the template accepts any T, and the error appears only when the body is instantiated, so the message points at template internals instead of the bad call.",
+            "Write a concept that states what the body needs, either by reusing a trait (std::is_arithmetic_v<T>) or with a requires-expression that checks the operations: requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }.",
+            "Apply it as template <Numeric T>, with a requires clause, or with the abbreviated form Numeric auto. The string call now fails at the call site with a message that names the unsatisfied constraint.",
+            "Concepts also take part in overload resolution. When two overloads both match, the more constrained one wins (subsumption), which replaces many std::enable_if and tag-dispatch tricks.",
+            "SFINAE with std::enable_if could remove a template from the overload set too, but the signatures and error messages were hard to read. Concepts put the requirement into the declaration.",
+            "A concept checks syntax, not meaning. average on ints still does integer division, so behavioral requirements still belong in documentation and tests."
+          ],
+          "pitfalls": [
+            "Assuming that because the requirements compile, the function behaves correctly for every accepted type.",
+            "Constraining too tightly, for example with std::integral, when floating-point types should also work."
+          ],
+          "followUps": [
+            "How does subsumption decide between two constrained overloads?",
+            "How would you constrain a function that accepts any range of numbers, not only std::vector?"
+          ]
+        },
+        "es": {
+          "title": "Restringir una plantilla de C++ con concepts para obtener errores en el punto de llamada",
+          "prompt": "Llamar a average con un vector de strings produce un error largo que apunta al interior del cuerpo de la plantilla. Usa concepts de C++20 para restringir average, explica qué ve después quien la llama y compara los concepts con el enfoque anterior basado en SFINAE.",
+          "hints": [
+            "¿En qué momento detecta ahora el compilador que std::string no es un T válido?",
+            "¿Qué operaciones necesita realmente el cuerpo de T?"
+          ],
+          "goodAnswerOutline": [
+            "Sin restricciones, la plantilla acepta cualquier T y el error solo aparece al instanciar el cuerpo, así que el mensaje apunta a detalles internos y no a la llamada errónea.",
+            "Escribe un concept que diga lo que necesita el cuerpo, reutilizando un trait (std::is_arithmetic_v<T>) o con una requires-expression que compruebe las operaciones: requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }.",
+            "Aplícalo como template <Numeric T>, con una cláusula requires o con la forma abreviada Numeric auto. La llamada con strings falla ahora en el punto de llamada con un mensaje que nombra la restricción no satisfecha.",
+            "Los concepts también participan en la resolución de sobrecarga. Si dos sobrecargas encajan, gana la más restringida (subsunción), lo que sustituye muchos trucos con std::enable_if y tag dispatch.",
+            "SFINAE con std::enable_if también podía sacar una plantilla del conjunto de sobrecargas, pero las firmas y los errores eran difíciles de leer. Los concepts ponen el requisito en la declaración.",
+            "Un concept comprueba la sintaxis, no el significado. average con ints sigue haciendo división entera, así que los requisitos de comportamiento siguen yendo en la documentación y en los tests."
+          ],
+          "pitfalls": [
+            "Suponer que, como los requisitos compilan, la función se comporta bien con todos los tipos aceptados.",
+            "Restringir demasiado, por ejemplo con std::integral, cuando también deberían funcionar los tipos de coma flotante."
+          ],
+          "followUps": [
+            "¿Cómo decide la subsunción entre dos sobrecargas restringidas?",
+            "¿Cómo restringirías una función que acepte cualquier rango de números y no solo std::vector?"
+          ]
+        },
+        "fr": {
+          "title": "Contraindre un template C++ avec des concepts pour obtenir l'erreur au point d'appel",
+          "prompt": "Appeler average avec un vecteur de chaînes produit une longue erreur qui pointe au fond du corps du template. Utilisez les concepts de C++20 pour contraindre average, expliquez ce que voit ensuite l'appelant et comparez les concepts à l'ancienne approche SFINAE.",
+          "hints": [
+            "À quel moment le compilateur remarque-t-il aujourd'hui que std::string n'est pas un T valable ?",
+            "De quelles opérations le corps a-t-il réellement besoin sur T ?"
+          ],
+          "goodAnswerOutline": [
+            "Sans contraintes, le template accepte n'importe quel T, et l'erreur n'apparaît qu'à l'instanciation du corps : le message pointe vers les détails internes au lieu de l'appel fautif.",
+            "Écrivez un concept qui exprime ce dont le corps a besoin, soit en réutilisant un trait (std::is_arithmetic_v<T>), soit avec une requires-expression qui vérifie les opérations : requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }.",
+            "Appliquez-le avec template <Numeric T>, une clause requires ou la forme abrégée Numeric auto. L'appel avec des chaînes échoue désormais au point d'appel, avec un message qui nomme la contrainte non satisfaite.",
+            "Les concepts participent aussi à la résolution de surcharge. Quand deux surcharges conviennent, la plus contrainte l'emporte (subsomption), ce qui remplace beaucoup d'astuces à base de std::enable_if et de tag dispatch.",
+            "SFINAE avec std::enable_if pouvait aussi retirer un template de l'ensemble des surcharges, mais les signatures et les messages étaient difficiles à lire. Les concepts placent l'exigence dans la déclaration.",
+            "Un concept vérifie la syntaxe, pas le sens. average sur des int fait toujours une division entière : les exigences de comportement restent du ressort de la documentation et des tests."
+          ],
+          "pitfalls": [
+            "Supposer que, puisque les exigences compilent, la fonction se comporte correctement pour tout type accepté.",
+            "Contraindre trop fort, par exemple avec std::integral, alors que les types flottants devraient aussi fonctionner."
+          ],
+          "followUps": [
+            "Comment la subsomption départage-t-elle deux surcharges contraintes ?",
+            "Comment contraindriez-vous une fonction qui accepte n'importe quel intervalle de nombres, pas seulement std::vector ?"
+          ]
+        },
+        "de": {
+          "title": "Ein C++-Template mit Concepts einschränken, damit Fehler an der Aufrufstelle erscheinen",
+          "prompt": "Ein Aufruf von average mit einem Vektor von Strings erzeugt einen langen Fehler, der tief in den Template-Rumpf zeigt. Schränken Sie average mit C++20-Concepts ein, erklären Sie, was der Aufrufer danach sieht, und vergleichen Sie Concepts mit dem älteren SFINAE-Ansatz.",
+          "hints": [
+            "Wann merkt der Compiler bisher, dass std::string kein passendes T ist?",
+            "Welche Operationen braucht der Rumpf tatsächlich von T?"
+          ],
+          "goodAnswerOutline": [
+            "Ohne Einschränkung akzeptiert das Template jedes T, und der Fehler tritt erst bei der Instanziierung des Rumpfs auf. Die Meldung zeigt deshalb auf Template-Interna statt auf den falschen Aufruf.",
+            "Schreiben Sie ein Concept, das ausdrückt, was der Rumpf braucht: entweder über einen vorhandenen Trait (std::is_arithmetic_v<T>) oder mit einer requires-Expression, die die Operationen prüft: requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }.",
+            "Anwenden lässt es sich als template <Numeric T>, mit einer requires-Klausel oder in der Kurzform Numeric auto. Der Aufruf mit Strings scheitert jetzt an der Aufrufstelle mit einer Meldung, die die verletzte Bedingung nennt.",
+            "Concepts wirken auch bei der Überladungsauflösung. Passen zwei Überladungen, gewinnt die stärker eingeschränkte (Subsumption). Das ersetzt viele Tricks mit std::enable_if und Tag Dispatch.",
+            "SFINAE mit std::enable_if konnte ein Template ebenfalls aus der Überladungsmenge entfernen, aber Signaturen und Fehlermeldungen waren schwer lesbar. Concepts machen die Anforderung zum Teil der Deklaration.",
+            "Ein Concept prüft Syntax, nicht Bedeutung. average auf int-Werten rechnet weiterhin mit Ganzzahldivision, inhaltliche Anforderungen gehören also weiterhin in Dokumentation und Tests."
+          ],
+          "pitfalls": [
+            "Annehmen, die Funktion verhalte sich für jeden akzeptierten Typ korrekt, nur weil die Anforderungen kompilieren.",
+            "Zu eng einschränken, etwa mit std::integral, obwohl auch Gleitkommatypen funktionieren sollen."
+          ],
+          "followUps": [
+            "Wie entscheidet Subsumption zwischen zwei eingeschränkten Überladungen?",
+            "Wie würden Sie eine Funktion einschränken, die jeden Range von Zahlen akzeptiert, nicht nur std::vector?"
+          ]
+        },
+        "ar": {
+          "title": "تقييد قالب C++ باستخدام concepts لإظهار الأخطاء عند موضع الاستدعاء",
+          "prompt": "استدعاء average بمتجه من السلاسل النصية ينتج خطأً طويلًا يشير إلى أعماق جسم القالب. استخدم concepts من C++20 لتقييد average، واشرح ما يراه المستدعي بعد ذلك، وقارن concepts بأسلوب SFINAE الأقدم.",
+          "hints": [
+            "متى يلاحظ المترجم حاليًا أن std::string ليس نوع T مناسبًا؟",
+            "ما العمليات التي يحتاجها جسم الدالة فعلًا من T؟"
+          ],
+          "goodAnswerOutline": [
+            "من دون قيود يقبل القالب أي T، ولا يظهر الخطأ إلا عند إنشاء نسخة من الجسم، فتشير الرسالة إلى تفاصيل القالب الداخلية لا إلى الاستدعاء الخاطئ.",
+            "اكتب concept يعبّر عما يحتاجه الجسم، إما بإعادة استخدام trait (std::is_arithmetic_v<T>) أو بتعبير requires يفحص العمليات: requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }.",
+            "طبّقه بصيغة template <Numeric T>، أو بعبارة requires، أو بالصيغة المختصرة Numeric auto. يفشل الاستدعاء بالسلاسل النصية الآن عند موضع الاستدعاء برسالة تسمّي القيد غير المتحقق.",
+            "تشارك concepts أيضًا في حل التحميل الزائد. إذا تطابق تحميلان فاز الأكثر تقييدًا (subsumption)، وهذا يغني عن كثير من حيل std::enable_if و tag dispatch.",
+            "كان SFINAE مع std::enable_if قادرًا أيضًا على إخراج القالب من مجموعة التحميلات، لكن التواقيع ورسائل الخطأ كانت صعبة القراءة. أما concepts فتضع الشرط داخل التصريح نفسه.",
+            "يفحص الـ concept الصياغة لا المعنى. ما زالت average على الأعداد الصحيحة تجري قسمة صحيحة، لذا تبقى متطلبات السلوك مكانها الوثائق والاختبارات."
+          ],
+          "pitfalls": [
+            "افتراض أن الدالة تتصرف بشكل صحيح مع كل نوع مقبول لمجرد أن المتطلبات تُترجم.",
+            "التقييد الزائد، مثل استخدام std::integral، بينما يجب أن تعمل الأنواع العشرية أيضًا."
+          ],
+          "followUps": [
+            "كيف تحسم الـ subsumption بين تحميلين مقيَّدين؟",
+            "كيف تقيّد دالة تقبل أي نطاق (range) من الأعداد وليس std::vector فقط؟"
+          ]
+        },
+        "ru": {
+          "title": "Ограничение шаблона C++ концептами, чтобы ошибка появлялась в месте вызова",
+          "prompt": "Вызов average с вектором строк даёт длинную ошибку, указывающую глубоко внутрь тела шаблона. Ограничьте average с помощью концептов C++20, объясните, что увидит вызывающий после этого, и сравните концепты со старым подходом на SFINAE.",
+          "hints": [
+            "В какой момент компилятор сейчас замечает, что std::string не подходит в качестве T?",
+            "Какие операции тело функции на самом деле требует от T?"
+          ],
+          "goodAnswerOutline": [
+            "Без ограничений шаблон принимает любой T, и ошибка появляется только при инстанцировании тела, поэтому сообщение указывает на внутренности шаблона, а не на неверный вызов.",
+            "Напишите концепт, выражающий потребности тела: через готовый трейт (std::is_arithmetic_v<T>) или через requires-выражение, проверяющее операции: requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }.",
+            "Примените его как template <Numeric T>, через requires-клаузу или в сокращённой форме Numeric auto. Вызов со строками теперь падает в месте вызова с сообщением, где названо невыполненное ограничение.",
+            "Концепты участвуют и в разрешении перегрузки. Если подходят две перегрузки, выигрывает более ограниченная (subsumption), что заменяет многие трюки с std::enable_if и tag dispatch.",
+            "SFINAE с std::enable_if тоже позволял убрать шаблон из набора перегрузок, но сигнатуры и сообщения об ошибках читались тяжело. Концепты делают требование частью объявления.",
+            "Концепт проверяет синтаксис, а не смысл. average для int по-прежнему выполняет целочисленное деление, поэтому требования к поведению остаются за документацией и тестами."
+          ],
+          "pitfalls": [
+            "Считать, что раз требования компилируются, функция корректно работает с любым принятым типом.",
+            "Ограничить слишком жёстко, например через std::integral, хотя типы с плавающей точкой тоже должны работать."
+          ],
+          "followUps": [
+            "Как subsumption выбирает между двумя ограниченными перегрузками?",
+            "Как ограничить функцию, принимающую любой диапазон чисел, а не только std::vector?"
+          ]
+        },
+        "zh": {
+          "title": "用 concepts 约束 C++ 模板，让错误出现在调用处",
+          "prompt": "用字符串 vector 调用 average 会产生一大段错误信息，指向模板函数体的深处。请用 C++20 concepts 约束 average，说明调用方此后会看到什么，并把 concepts 与旧的 SFINAE 做法进行比较。",
+          "hints": [
+            "目前编译器是在什么时候发现 std::string 不适合作为 T 的？",
+            "函数体实际上需要 T 支持哪些操作？"
+          ],
+          "goodAnswerOutline": [
+            "没有约束时模板接受任何 T，错误要到实例化函数体时才出现，所以错误信息指向模板内部，而不是出错的调用。",
+            "写一个 concept 表达函数体的需求：可以复用现有 trait（std::is_arithmetic_v<T>），也可以用 requires 表达式检查所需操作：requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); }。",
+            "用 template <Numeric T>、requires 子句或简写形式 Numeric auto 来应用它。用字符串调用时会直接在调用处失败，错误信息会指出哪个约束没有满足。",
+            "concepts 还会参与重载决议。两个重载都匹配时，约束更强的那个胜出（subsumption），这取代了许多 std::enable_if 和标签分派的技巧。",
+            "基于 std::enable_if 的 SFINAE 也能把模板从重载集中剔除，但签名和错误信息都难以阅读。concepts 则把要求直接写进声明。",
+            "concept 只检查语法，不检查语义。对 int 调用 average 仍然是整数除法，所以行为上的要求仍然要靠文档和测试来保证。"
+          ],
+          "pitfalls": [
+            "以为只要要求能通过编译，函数对所有被接受的类型就都能正确工作。",
+            "约束过紧，例如用了 std::integral，导致本应支持的浮点类型被排除在外。"
+          ],
+          "followUps": [
+            "subsumption 如何在两个受约束的重载之间做出选择？",
+            "如果函数要接受任意数值范围而不仅是 std::vector，你会如何约束它？"
+          ]
+        },
+        "ja": {
+          "title": "コンセプトで C++ テンプレートを制約し、エラーを呼び出し位置で出す",
+          "prompt": "文字列の vector で average を呼ぶと、テンプレート本体の奥深くを指す長いエラーが出ます。C++20 のコンセプトで average を制約し、その後に呼び出し側が何を見るかを説明し、従来の SFINAE によるやり方と比較してください。",
+          "hints": [
+            "現状では、コンパイラーはいつ std::string が T として不適切だと気づきますか。",
+            "本体は T に対して実際にどの操作を必要としていますか。"
+          ],
+          "goodAnswerOutline": [
+            "制約がないとテンプレートはどんな T でも受け入れ、本体をインスタンス化したときに初めてエラーになります。そのためメッセージは誤った呼び出しではなくテンプレートの内部を指します。",
+            "本体が必要とするものを表すコンセプトを書きます。既存のトレイト（std::is_arithmetic_v<T>）を使うか、操作を検査する requires 式を使います。requires (T a, T b, std::size_t n) { a += b; a / static_cast<T>(n); } のようにします。",
+            "template <Numeric T>、requires 節、または省略形の Numeric auto で適用します。文字列での呼び出しは呼び出し位置で失敗し、満たされなかった制約の名前がメッセージに出ます。",
+            "コンセプトはオーバーロード解決にも参加します。2 つのオーバーロードが両方合うときは、より強く制約された方が選ばれます（subsumption）。これで std::enable_if やタグディスパッチの多くの技巧が不要になります。",
+            "std::enable_if を使う SFINAE でもテンプレートをオーバーロード候補から外せましたが、シグネチャもエラーメッセージも読みにくいものでした。コンセプトは要件を宣言そのものに書けます。",
+            "コンセプトが検査するのは構文であって意味ではありません。int に対する average は相変わらず整数除算なので、振る舞いに関する要件はドキュメントとテストで担保します。"
+          ],
+          "pitfalls": [
+            "要件がコンパイルできるのだから、受け入れたすべての型で関数が正しく動くと考える。",
+            "浮動小数点型も動くべきなのに std::integral などで制約しすぎる。"
+          ],
+          "followUps": [
+            "subsumption は 2 つの制約付きオーバーロードの間でどう選びますか。",
+            "std::vector に限らず、任意の数値の範囲を受け取る関数をどう制約しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-release-acquire-config-publish",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "struct Config { int timeout_ms; int retries; };\n\nConfig cfg;\nstd::atomic<bool> ready{false};\n\nvoid writer() {\n    cfg = Config{250, 3};\n    ready.store(true, std::memory_order_relaxed);\n}\n\nvoid reader() {\n    while (!ready.load(std::memory_order_relaxed)) {}\n    use_timeout(cfg.timeout_ms);\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Publishing data between C++ threads with release and acquire instead of relaxed atomics",
+          "prompt": "One thread runs writer and another runs reader. On an x86 development machine it seems to work, but a reviewer says the code is broken. Who is right? Explain what the memory orders mean here, what can go wrong, and how you would fix it.",
+          "hints": [
+            "Is cfg itself atomic? What does the language say about a plain object written and read by different threads?",
+            "Does a relaxed store order anything other than the atomic it writes?"
+          ],
+          "goodAnswerOutline": [
+            "cfg is a plain object written by one thread and read by another. Without a happens-before relationship between the write and the read, that is a data race, which is undefined behavior.",
+            "Relaxed operations only guarantee atomicity and a single modification order for ready itself. They do not order the surrounding non-atomic writes, so the reader can see ready == true and still read old cfg values.",
+            "Fix: store with std::memory_order_release and load with std::memory_order_acquire. When the acquire load reads the value written by the release store, everything the writer did before the store happens-before everything the reader does after the load.",
+            "x86 hardware orders most memory operations strongly, so the bug rarely shows there. The compiler can still reorder or keep values in registers, and ARM hardware reorders more. Code has to follow the C++ memory model, not one CPU's behavior.",
+            "The default std::memory_order_seq_cst is also correct and easier to reason about; use weaker orders only with a measured reason. ThreadSanitizer reports the original race.",
+            "The busy loop burns a core. C++20 std::atomic::wait and notify_one, or a condition variable, avoid that."
+          ],
+          "pitfalls": [
+            "Declaring cfg volatile, which gives no ordering between threads in C++.",
+            "Using acquire on the store or release on the load. The standard does not allow those orders for those operations."
+          ],
+          "followUps": [
+            "How would you publish a new Config repeatedly instead of only once?",
+            "What did std::memory_order_consume promise, and why do compilers treat it as acquire?"
+          ]
+        },
+        "es": {
+          "title": "Publicar datos entre hilos de C++ con release y acquire en lugar de atómicos relaxed",
+          "prompt": "Un hilo ejecuta writer y otro ejecuta reader. En una máquina de desarrollo x86 parece funcionar, pero un revisor dice que el código está roto. ¿Quién tiene razón? Explica qué significan aquí los órdenes de memoria, qué puede salir mal y cómo lo corregirías.",
+          "hints": [
+            "¿Es atómico cfg? ¿Qué dice el lenguaje sobre un objeto normal que un hilo escribe y otro lee?",
+            "¿Un store relaxed ordena algo más que el propio atómico que escribe?"
+          ],
+          "goodAnswerOutline": [
+            "cfg es un objeto normal que escribe un hilo y lee otro. Sin una relación happens-before entre la escritura y la lectura hay una carrera de datos, que es comportamiento indefinido.",
+            "Las operaciones relaxed solo garantizan atomicidad y un único orden de modificación para ready. No ordenan las escrituras no atómicas de alrededor, así que el lector puede ver ready == true y aun así leer valores antiguos de cfg.",
+            "Solución: hacer el store con std::memory_order_release y el load con std::memory_order_acquire. Cuando el load acquire lee el valor escrito por el store release, todo lo que hizo el escritor antes del store ocurre antes (happens-before) de todo lo que hace el lector después del load.",
+            "El hardware x86 ordena con fuerza la mayoría de operaciones de memoria, así que el fallo rara vez aparece ahí. El compilador puede reordenar o mantener valores en registros, y el hardware ARM reordena más. El código debe seguir el modelo de memoria de C++, no el comportamiento de una CPU.",
+            "El orden por defecto std::memory_order_seq_cst también es correcto y más fácil de razonar; usa órdenes más débiles solo con un motivo medido. ThreadSanitizer informa de la carrera original.",
+            "El bucle activo consume un núcleo. std::atomic::wait y notify_one de C++20, o una variable de condición, lo evitan."
+          ],
+          "pitfalls": [
+            "Declarar cfg como volatile, que en C++ no da ningún orden entre hilos.",
+            "Usar acquire en el store o release en el load. El estándar no permite esos órdenes en esas operaciones."
+          ],
+          "followUps": [
+            "¿Cómo publicarías una Config nueva repetidas veces y no solo una?",
+            "¿Qué prometía std::memory_order_consume y por qué los compiladores lo tratan como acquire?"
+          ]
+        },
+        "fr": {
+          "title": "Publier des données entre threads C++ avec release et acquire plutôt qu'avec des atomiques relaxed",
+          "prompt": "Un thread exécute writer et un autre exécute reader. Sur une machine de développement x86, cela semble marcher, mais un relecteur affirme que le code est faux. Qui a raison ? Expliquez ce que signifient ici les ordres mémoire, ce qui peut mal tourner et comment vous corrigeriez le code.",
+          "hints": [
+            "cfg est-il atomique ? Que dit le langage d'un objet ordinaire écrit par un thread et lu par un autre ?",
+            "Un store relaxed ordonne-t-il autre chose que l'atomique qu'il écrit ?"
+          ],
+          "goodAnswerOutline": [
+            "cfg est un objet ordinaire écrit par un thread et lu par un autre. Sans relation happens-before entre l'écriture et la lecture, c'est une course de données, donc un comportement indéfini.",
+            "Les opérations relaxed garantissent seulement l'atomicité et un ordre de modification unique pour ready. Elles n'ordonnent pas les écritures non atomiques autour : le lecteur peut voir ready == true et lire quand même d'anciennes valeurs de cfg.",
+            "Correction : faire le store avec std::memory_order_release et le load avec std::memory_order_acquire. Quand le load acquire lit la valeur écrite par le store release, tout ce que l'écrivain a fait avant le store arrive avant (happens-before) tout ce que le lecteur fait après le load.",
+            "Le matériel x86 ordonne fortement la plupart des accès mémoire, donc le bogue y apparaît rarement. Le compilateur peut néanmoins réordonner ou garder des valeurs en registre, et le matériel ARM réordonne davantage. Le code doit suivre le modèle mémoire de C++, pas le comportement d'un processeur.",
+            "L'ordre par défaut std::memory_order_seq_cst est également correct et plus simple à raisonner ; n'utilisez des ordres plus faibles qu'avec une raison mesurée. ThreadSanitizer signale la course d'origine.",
+            "La boucle active consomme un cœur. std::atomic::wait et notify_one de C++20, ou une variable de condition, l'évitent."
+          ],
+          "pitfalls": [
+            "Déclarer cfg volatile, ce qui ne donne aucun ordre entre threads en C++.",
+            "Utiliser acquire sur le store ou release sur le load. La norme n'autorise pas ces ordres pour ces opérations."
+          ],
+          "followUps": [
+            "Comment publieriez-vous une nouvelle Config de manière répétée, et pas une seule fois ?",
+            "Que promettait std::memory_order_consume, et pourquoi les compilateurs le traitent-ils comme acquire ?"
+          ]
+        },
+        "de": {
+          "title": "Daten zwischen C++-Threads mit release und acquire statt relaxed-Atomics veröffentlichen",
+          "prompt": "Ein Thread führt writer aus, ein anderer reader. Auf einem x86-Entwicklungsrechner scheint es zu funktionieren, aber ein Reviewer sagt, der Code sei fehlerhaft. Wer hat recht? Erklären Sie, was die Memory Orders hier bedeuten, was schiefgehen kann und wie Sie es korrigieren würden.",
+          "hints": [
+            "Ist cfg selbst atomar? Was sagt die Sprache über ein gewöhnliches Objekt, das ein Thread schreibt und ein anderer liest?",
+            "Ordnet ein relaxed-Store irgendetwas außer dem Atomic, das er schreibt?"
+          ],
+          "goodAnswerOutline": [
+            "cfg ist ein gewöhnliches Objekt, das ein Thread schreibt und ein anderer liest. Ohne Happens-Before-Beziehung zwischen Schreiben und Lesen ist das ein Data Race und damit undefiniertes Verhalten.",
+            "Relaxed-Operationen garantieren nur Atomarität und eine einzige Änderungsreihenfolge für ready selbst. Sie ordnen die umgebenden nicht atomaren Schreibzugriffe nicht, daher kann der Leser ready == true sehen und trotzdem alte cfg-Werte lesen.",
+            "Korrektur: mit std::memory_order_release speichern und mit std::memory_order_acquire laden. Liest der acquire-Load den Wert des release-Stores, dann geschieht alles, was der Schreiber vor dem Store getan hat, vor allem, was der Leser nach dem Load tut (happens-before).",
+            "x86-Hardware ordnet die meisten Speicherzugriffe streng, deshalb zeigt sich der Fehler dort selten. Der Compiler darf trotzdem umordnen oder Werte in Registern halten, und ARM-Hardware ordnet stärker um. Code muss dem C++-Speichermodell folgen, nicht dem Verhalten einer CPU.",
+            "Der Standard std::memory_order_seq_cst ist ebenfalls korrekt und leichter zu durchdenken; schwächere Orders nur mit gemessenem Grund verwenden. ThreadSanitizer meldet das ursprüngliche Data Race.",
+            "Die Warteschleife verbrennt einen Kern. std::atomic::wait und notify_one aus C++20 oder eine Condition Variable vermeiden das."
+          ],
+          "pitfalls": [
+            "cfg als volatile deklarieren. Das liefert in C++ keinerlei Ordnung zwischen Threads.",
+            "acquire beim Store oder release beim Load verwenden. Der Standard erlaubt diese Orders für diese Operationen nicht."
+          ],
+          "followUps": [
+            "Wie würden Sie wiederholt eine neue Config veröffentlichen statt nur einmal?",
+            "Was versprach std::memory_order_consume, und warum behandeln Compiler es wie acquire?"
+          ]
+        },
+        "ar": {
+          "title": "نشر البيانات بين خيوط C++ باستخدام release و acquire بدلًا من العمليات الذرية relaxed",
+          "prompt": "يشغّل خيط الدالة writer ويشغّل خيط آخر reader. على جهاز تطوير x86 يبدو أنها تعمل، لكن أحد المراجعين يقول إن الشيفرة معطوبة. من على حق؟ اشرح ما تعنيه ترتيبات الذاكرة هنا، وما الذي قد يسوء، وكيف ستصلح ذلك.",
+          "hints": [
+            "هل cfg نفسه ذري؟ ماذا تقول اللغة عن كائن عادي يكتبه خيط ويقرؤه خيط آخر؟",
+            "هل يرتّب store من نوع relaxed أي شيء غير المتغير الذري الذي يكتبه؟"
+          ],
+          "goodAnswerOutline": [
+            "cfg كائن عادي يكتبه خيط ويقرؤه آخر. من دون علاقة happens-before بين الكتابة والقراءة يكون هذا سباق بيانات، أي سلوكًا غير معرّف.",
+            "عمليات relaxed تضمن فقط الذرية وترتيب تعديل واحدًا لـ ready نفسه. لا ترتّب عمليات الكتابة غير الذرية المحيطة، لذا قد يرى القارئ ready == true ومع ذلك يقرأ قيمًا قديمة من cfg.",
+            "الإصلاح: نفّذ الـ store باستخدام std::memory_order_release والـ load باستخدام std::memory_order_acquire. عندما يقرأ load من نوع acquire القيمة التي كتبها store من نوع release، يقع كل ما فعله الكاتب قبل الـ store قبل (happens-before) كل ما يفعله القارئ بعد الـ load.",
+            "عتاد x86 يرتّب معظم عمليات الذاكرة ترتيبًا صارمًا، لذا نادرًا ما يظهر الخلل عليه. لكن المترجم يستطيع إعادة الترتيب أو إبقاء القيم في المسجلات، وعتاد ARM يعيد الترتيب أكثر. يجب أن تتبع الشيفرة نموذج الذاكرة في C++ لا سلوك معالج بعينه.",
+            "الترتيب الافتراضي std::memory_order_seq_cst صحيح أيضًا وأسهل في الاستدلال؛ لا تستخدم ترتيبات أضعف إلا لسبب مقيس. ويبلّغ ThreadSanitizer عن السباق الأصلي.",
+            "حلقة الانتظار النشط تستهلك نواة كاملة. يتجنب ذلك std::atomic::wait و notify_one في C++20 أو متغير شرطي (condition variable)."
+          ],
+          "pitfalls": [
+            "التصريح بـ cfg على أنه volatile، وهذا لا يمنح أي ترتيب بين الخيوط في C++.",
+            "استخدام acquire على الـ store أو release على الـ load. المعيار لا يسمح بهذه الترتيبات لهذه العمليات."
+          ],
+          "followUps": [
+            "كيف تنشر Config جديدة بشكل متكرر بدلًا من مرة واحدة؟",
+            "ماذا كان يَعِد به std::memory_order_consume، ولماذا تعامله المترجمات على أنه acquire؟"
+          ]
+        },
+        "ru": {
+          "title": "Публикация данных между потоками C++ через release и acquire вместо relaxed-атомиков",
+          "prompt": "Один поток выполняет writer, другой reader. На машине разработчика с x86 всё вроде бы работает, но ревьюер говорит, что код сломан. Кто прав? Объясните, что здесь означают порядки памяти, что может пойти не так и как это исправить.",
+          "hints": [
+            "Является ли cfg атомарным? Что язык говорит об обычном объекте, который один поток пишет, а другой читает?",
+            "Упорядочивает ли relaxed-запись что-либо, кроме самого атомика, в который она пишет?"
+          ],
+          "goodAnswerOutline": [
+            "cfg является обычным объектом, который пишет один поток и читает другой. Без отношения happens-before между записью и чтением это гонка данных, то есть неопределённое поведение.",
+            "Relaxed-операции гарантируют лишь атомарность и единый порядок модификаций самого ready. Они не упорядочивают окружающие неатомарные записи, поэтому читатель может увидеть ready == true и всё равно прочитать старые значения cfg.",
+            "Исправление: записывать с std::memory_order_release и читать с std::memory_order_acquire. Когда acquire-чтение видит значение, записанное release-записью, всё, что писатель сделал до записи, происходит раньше (happens-before) всего, что читатель делает после чтения.",
+            "Железо x86 строго упорядочивает большинство обращений к памяти, поэтому там ошибка проявляется редко. Но компилятор всё равно может переставлять операции или держать значения в регистрах, а ARM переупорядочивает сильнее. Код должен следовать модели памяти C++, а не поведению одного процессора.",
+            "Порядок по умолчанию std::memory_order_seq_cst тоже корректен и проще для рассуждений; более слабые порядки берите только с измеренным обоснованием. ThreadSanitizer сообщает об исходной гонке.",
+            "Цикл активного ожидания занимает целое ядро. std::atomic::wait и notify_one из C++20 или условная переменная избавляют от этого."
+          ],
+          "pitfalls": [
+            "Объявить cfg как volatile, что в C++ не даёт никакого упорядочивания между потоками.",
+            "Использовать acquire для записи или release для чтения. Стандарт не допускает такие порядки для этих операций."
+          ],
+          "followUps": [
+            "Как публиковать новую Config многократно, а не один раз?",
+            "Что обещал std::memory_order_consume и почему компиляторы трактуют его как acquire?"
+          ]
+        },
+        "zh": {
+          "title": "在 C++ 线程间用 release 与 acquire 而非 relaxed 原子操作发布数据",
+          "prompt": "一个线程运行 writer，另一个运行 reader。在 x86 开发机上似乎没问题，但审查者说这段代码是错的。谁对？请解释这里各内存序的含义、可能出什么问题，以及你会如何修复。",
+          "hints": [
+            "cfg 本身是原子的吗？对于一个线程写、另一个线程读的普通对象，语言是怎么规定的？",
+            "relaxed 的 store 除了它写入的原子变量之外，还会约束其他内存操作的顺序吗？"
+          ],
+          "goodAnswerOutline": [
+            "cfg 是一个普通对象，由一个线程写入、另一个线程读取。写和读之间若没有 happens-before 关系，就构成数据竞争，属于未定义行为。",
+            "relaxed 操作只保证 ready 自身的原子性和单一修改顺序，并不约束周围非原子写入的顺序。所以读者可能看到 ready == true，却仍读到 cfg 的旧值。",
+            "修复：store 使用 std::memory_order_release，load 使用 std::memory_order_acquire。当 acquire load 读到 release store 写入的值时，写者在 store 之前做的一切，都 happens-before 读者在 load 之后做的一切。",
+            "x86 硬件对大多数内存操作有较强的顺序保证，所以这个 bug 在 x86 上很少暴露。但编译器仍可能重排或把值留在寄存器里，而 ARM 硬件的重排更多。代码必须遵循 C++ 内存模型，而不是某一种 CPU 的行为。",
+            "默认的 std::memory_order_seq_cst 同样正确，也更容易推理；只有在有实测理由时才使用更弱的内存序。ThreadSanitizer 能报告原来的数据竞争。",
+            "忙等循环会占满一个核。使用 C++20 的 std::atomic::wait 和 notify_one，或使用条件变量，可以避免这一点。"
+          ],
+          "pitfalls": [
+            "把 cfg 声明为 volatile，在 C++ 中它不提供任何线程间的顺序保证。",
+            "在 store 上用 acquire，或在 load 上用 release。标准不允许这些操作使用这样的内存序。"
+          ],
+          "followUps": [
+            "如果需要反复发布新的 Config 而不只是一次，你会怎么做？",
+            "std::memory_order_consume 原本承诺了什么？为什么编译器都把它当作 acquire 处理？"
+          ]
+        },
+        "ja": {
+          "title": "C++ のスレッド間でデータを公開するときに relaxed ではなく release と acquire を使う",
+          "prompt": "あるスレッドが writer を、別のスレッドが reader を実行します。x86 の開発マシンでは動いているように見えますが、レビュアーはこのコードは壊れていると言います。どちらが正しいでしょうか。ここでのメモリーオーダーの意味、何がまずいのか、どう直すかを説明してください。",
+          "hints": [
+            "cfg 自体はアトミックですか。あるスレッドが書き、別のスレッドが読む普通のオブジェクトについて、言語は何と言っていますか。",
+            "relaxed の store は、書き込むアトミック変数以外の順序を何か保証しますか。"
+          ],
+          "goodAnswerOutline": [
+            "cfg は、あるスレッドが書き別のスレッドが読む普通のオブジェクトです。書き込みと読み込みの間に happens-before 関係がなければデータ競合であり、未定義動作です。",
+            "relaxed の操作が保証するのは、ready 自体のアトミック性と単一の変更順序だけです。周囲の非アトミックな書き込みの順序は保証しないので、reader が ready == true を見ても cfg の古い値を読むことがあります。",
+            "修正: store を std::memory_order_release、load を std::memory_order_acquire にします。acquire の load が release の store で書かれた値を読めば、writer が store の前に行ったすべてのことが、reader が load の後に行うすべてのことより前に起きる（happens-before）ことになります。",
+            "x86 のハードウェアはほとんどのメモリー操作を強く順序付けるので、このバグはそこではめったに表に出ません。しかしコンパイラーは並べ替えたり値をレジスターに保持したりでき、ARM のハードウェアはさらに並べ替えます。コードは特定の CPU の動作ではなく、C++ のメモリーモデルに従う必要があります。",
+            "デフォルトの std::memory_order_seq_cst でも正しく、推論も簡単です。より弱いオーダーは、計測した理由があるときだけ使います。元のデータ競合は ThreadSanitizer が報告します。",
+            "ビジーループはコアを 1 つ使い切ります。C++20 の std::atomic::wait と notify_one、あるいは条件変数を使えば避けられます。"
+          ],
+          "pitfalls": [
+            "cfg を volatile にする。C++ では volatile はスレッド間の順序を何も保証しません。",
+            "store に acquire、load に release を指定する。規格はこれらの操作にそのオーダーを認めていません。"
+          ],
+          "followUps": [
+            "一度きりではなく、新しい Config を繰り返し公開するにはどうしますか。",
+            "std::memory_order_consume は何を約束していて、なぜコンパイラーはそれを acquire として扱うのですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-map-unordered-map-flat-lookup",
+      "kind": "language",
+      "topicId": "trees",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Comparing std::map, std::unordered_map and a sorted vector for a C++ lookup table",
+          "prompt": "You need a lookup table from 64-bit user IDs to small structs, with about 100,000 entries. Almost all operations are lookups, and once an hour a report iterates over the entries in ID order. Compare std::map, std::unordered_map and a sorted std::vector (or C++23 std::flat_map). Give the complexities and explain what actually dominates performance.",
+          "hints": [
+            "How is each container laid out in memory, and how many allocations does it make?",
+            "What is the worst case for a hash table, and what triggers it?"
+          ],
+          "goodAnswerOutline": [
+            "std::map is a balanced binary search tree (red-black in the major implementations): O(log n) lookup, insert and erase, in-order iteration, and one heap node per element. Lookups chase pointers across memory and miss the cache often.",
+            "std::unordered_map gives average O(1) lookup but O(n) in the worst case when many keys land in the same bucket. It also allocates a node per element. Rehashing invalidates iterators but not pointers or references to elements.",
+            "A sorted vector searched with std::lower_bound gives O(log n) lookups on contiguous memory, which is often faster than std::map in practice, but inserting in the middle is O(n). C++23 std::flat_map packages that layout.",
+            "For this workload, either a sorted vector or flat_map rebuilt in batches, or an unordered_map plus a sort of the keys when the hourly report runs, is reasonable. Measure with realistic data before choosing.",
+            "In libstdc++ and libc++, std::hash for integers is the identity function. That is fine for random IDs, but patterned keys can cluster, and input chosen by an attacker can force the worst case."
+          ],
+          "pitfalls": [
+            "Quoting O(1) for unordered_map without mentioning the worst case or the constant factors.",
+            "Comparing containers by big-O alone and ignoring memory layout and allocation count."
+          ],
+          "followUps": [
+            "How would calling reserve() change unordered_map's behavior while you load the initial data?",
+            "How would you protect a hash table that is keyed by user input from deliberately colliding keys?"
+          ]
+        },
+        "es": {
+          "title": "Comparar std::map, std::unordered_map y un vector ordenado para una tabla de búsqueda en C++",
+          "prompt": "Necesitas una tabla de búsqueda de IDs de usuario de 64 bits a structs pequeños, con unas 100.000 entradas. Casi todas las operaciones son búsquedas, y una vez por hora un informe recorre las entradas en orden de ID. Compara std::map, std::unordered_map y un std::vector ordenado (o std::flat_map de C++23). Da las complejidades y explica qué domina realmente el rendimiento.",
+          "hints": [
+            "¿Cómo se organiza en memoria cada contenedor y cuántas asignaciones hace?",
+            "¿Cuál es el peor caso de una tabla hash y qué lo provoca?"
+          ],
+          "goodAnswerOutline": [
+            "std::map es un árbol binario de búsqueda equilibrado (rojo-negro en las implementaciones principales): búsqueda, inserción y borrado en O(log n), iteración ordenada y un nodo en el heap por elemento. Las búsquedas saltan de puntero en puntero por la memoria y fallan a menudo en la caché.",
+            "std::unordered_map da búsqueda O(1) de media, pero O(n) en el peor caso cuando muchas claves caen en el mismo bucket. También reserva un nodo por elemento. El rehash invalida los iteradores, pero no los punteros ni las referencias a los elementos.",
+            "Un vector ordenado con std::lower_bound da búsquedas O(log n) sobre memoria contigua, a menudo más rápidas que std::map en la práctica, pero insertar en medio cuesta O(n). std::flat_map de C++23 empaqueta esa disposición.",
+            "Para esta carga son razonables tanto un vector ordenado o flat_map reconstruido por lotes como un unordered_map más una ordenación de las claves cuando se genera el informe horario. Mide con datos realistas antes de elegir.",
+            "En libstdc++ y libc++, std::hash para enteros es la función identidad. Va bien con IDs aleatorios, pero las claves con patrones pueden agruparse, y una entrada elegida por un atacante puede forzar el peor caso."
+          ],
+          "pitfalls": [
+            "Citar O(1) para unordered_map sin mencionar el peor caso ni los factores constantes.",
+            "Comparar contenedores solo por la notación O y olvidar la disposición en memoria y el número de asignaciones."
+          ],
+          "followUps": [
+            "¿Cómo cambiaría llamar a reserve() el comportamiento de unordered_map al cargar los datos iniciales?",
+            "¿Cómo protegerías una tabla hash cuyas claves vienen del usuario frente a colisiones provocadas a propósito?"
+          ]
+        },
+        "fr": {
+          "title": "Comparer std::map, std::unordered_map et un vecteur trié pour une table de recherche C++",
+          "prompt": "Il vous faut une table de recherche qui associe des identifiants utilisateur 64 bits à de petites structs, avec environ 100 000 entrées. Presque toutes les opérations sont des recherches, et une fois par heure un rapport parcourt les entrées dans l'ordre des identifiants. Comparez std::map, std::unordered_map et un std::vector trié (ou std::flat_map de C++23). Donnez les complexités et expliquez ce qui domine réellement les performances.",
+          "hints": [
+            "Comment chaque conteneur est-il disposé en mémoire, et combien d'allocations fait-il ?",
+            "Quel est le pire cas d'une table de hachage, et qu'est-ce qui le déclenche ?"
+          ],
+          "goodAnswerOutline": [
+            "std::map est un arbre binaire de recherche équilibré (rouge-noir dans les principales implémentations) : recherche, insertion et suppression en O(log n), parcours ordonné et un nœud sur le tas par élément. Les recherches suivent des pointeurs dans la mémoire et ratent souvent le cache.",
+            "std::unordered_map offre une recherche en O(1) en moyenne, mais en O(n) dans le pire cas quand beaucoup de clés tombent dans le même bucket. Il alloue aussi un nœud par élément. Le rehachage invalide les itérateurs, mais pas les pointeurs ni les références vers les éléments.",
+            "Un vecteur trié parcouru avec std::lower_bound donne des recherches en O(log n) sur une mémoire contiguë, souvent plus rapides que std::map en pratique, mais une insertion au milieu coûte O(n). std::flat_map de C++23 reprend cette disposition.",
+            "Pour cette charge, un vecteur trié ou un flat_map reconstruit par lots, ou bien un unordered_map avec un tri des clés au moment du rapport horaire, sont tous deux raisonnables. Mesurez avec des données réalistes avant de choisir.",
+            "Dans libstdc++ et libc++, std::hash pour les entiers est la fonction identité. Cela convient à des identifiants aléatoires, mais des clés régulières peuvent se regrouper, et une entrée choisie par un attaquant peut forcer le pire cas."
+          ],
+          "pitfalls": [
+            "Annoncer O(1) pour unordered_map sans parler du pire cas ni des facteurs constants.",
+            "Comparer les conteneurs uniquement par leur complexité asymptotique en ignorant la disposition mémoire et le nombre d'allocations."
+          ],
+          "followUps": [
+            "Comment un appel à reserve() changerait-il le comportement d'unordered_map pendant le chargement initial ?",
+            "Comment protégeriez-vous une table de hachage indexée par des données utilisateur contre des collisions provoquées exprès ?"
+          ]
+        },
+        "de": {
+          "title": "std::map, std::unordered_map und einen sortierten vector für eine C++-Nachschlagetabelle vergleichen",
+          "prompt": "Sie brauchen eine Nachschlagetabelle von 64-Bit-Nutzer-IDs auf kleine Structs mit etwa 100.000 Einträgen. Fast alle Operationen sind Lookups, und einmal pro Stunde durchläuft ein Bericht die Einträge in ID-Reihenfolge. Vergleichen Sie std::map, std::unordered_map und einen sortierten std::vector (oder std::flat_map aus C++23). Nennen Sie die Komplexitäten und erklären Sie, was die Performance tatsächlich bestimmt.",
+          "hints": [
+            "Wie ist jeder Container im Speicher angeordnet, und wie viele Allokationen macht er?",
+            "Was ist der schlimmste Fall einer Hashtabelle, und wodurch wird er ausgelöst?"
+          ],
+          "goodAnswerOutline": [
+            "std::map ist ein balancierter binärer Suchbaum (in den gängigen Implementierungen Rot-Schwarz): Lookup, Einfügen und Löschen in O(log n), sortierte Iteration und ein Heap-Knoten pro Element. Lookups folgen Zeigern quer durch den Speicher und verfehlen oft den Cache.",
+            "std::unordered_map bietet im Mittel O(1) beim Lookup, im schlimmsten Fall aber O(n), wenn viele Schlüssel im selben Bucket landen. Auch hier gibt es einen Knoten pro Element. Rehashing macht Iteratoren ungültig, Zeiger und Referenzen auf Elemente aber nicht.",
+            "Ein sortierter vector mit std::lower_bound bietet O(log n)-Lookups auf zusammenhängendem Speicher, in der Praxis oft schneller als std::map, aber Einfügen in der Mitte kostet O(n). std::flat_map aus C++23 verpackt genau dieses Layout.",
+            "Für diese Last sind ein sortierter vector oder flat_map, der stapelweise neu aufgebaut wird, oder eine unordered_map plus Sortieren der Schlüssel beim stündlichen Bericht beide vertretbar. Vor der Entscheidung mit realistischen Daten messen.",
+            "In libstdc++ und libc++ ist std::hash für Ganzzahlen die Identitätsfunktion. Für zufällige IDs ist das in Ordnung, aber Schlüssel mit Muster können sich häufen, und von Angreifern gewählte Eingaben können den schlimmsten Fall erzwingen."
+          ],
+          "pitfalls": [
+            "O(1) für unordered_map nennen, ohne den schlimmsten Fall oder die konstanten Faktoren zu erwähnen.",
+            "Container nur nach O-Notation vergleichen und Speicherlayout und Anzahl der Allokationen ignorieren."
+          ],
+          "followUps": [
+            "Wie würde ein Aufruf von reserve() das Verhalten von unordered_map beim initialen Laden ändern?",
+            "Wie würden Sie eine Hashtabelle mit Schlüsseln aus Nutzereingaben gegen absichtlich kollidierende Schlüssel schützen?"
+          ]
+        },
+        "ar": {
+          "title": "مقارنة std::map و std::unordered_map و vector مرتب لجدول بحث في C++",
+          "prompt": "تحتاج إلى جدول بحث يربط معرّفات مستخدمين بطول 64 بت بهياكل صغيرة، بنحو 100,000 مُدخل. معظم العمليات عمليات بحث، ومرة كل ساعة يمر تقرير على المُدخلات بترتيب المعرّف. قارن std::map و std::unordered_map و std::vector مرتبًا (أو std::flat_map في C++23). اذكر التعقيدات واشرح ما الذي يحدد الأداء فعليًا.",
+          "hints": [
+            "كيف تُرتَّب كل حاوية في الذاكرة، وكم عملية حجز تجري؟",
+            "ما أسوأ حالة لجدول التجزئة، وما الذي يسببها؟"
+          ],
+          "goodAnswerOutline": [
+            "std::map شجرة بحث ثنائية متوازنة (حمراء سوداء في التطبيقات الرئيسية): البحث والإدراج والحذف بتعقيد O(log n)، ومرور مرتب، وعقدة في الـ heap لكل عنصر. يتنقل البحث بين المؤشرات عبر الذاكرة ويخطئ الذاكرة المخبئية كثيرًا.",
+            "يقدم std::unordered_map بحثًا بمتوسط O(1) لكنه O(n) في أسوأ الحالات عندما تقع مفاتيح كثيرة في الدلو نفسه. ويحجز أيضًا عقدة لكل عنصر. إعادة التجزئة تُبطل المكررات لكنها لا تُبطل المؤشرات أو المراجع إلى العناصر.",
+            "الـ vector المرتب مع std::lower_bound يعطي بحثًا بتعقيد O(log n) على ذاكرة متجاورة، وغالبًا ما يكون أسرع من std::map عمليًا، لكن الإدراج في المنتصف يكلف O(n). ويقدم std::flat_map في C++23 هذا الترتيب جاهزًا.",
+            "لهذا الحمل يصلح خياران: vector مرتب أو flat_map يُعاد بناؤه على دفعات، أو unordered_map مع فرز المفاتيح عند تشغيل التقرير كل ساعة. قِس ببيانات واقعية قبل الاختيار.",
+            "في libstdc++ و libc++ تكون std::hash للأعداد الصحيحة هي دالة الهوية. هذا مناسب للمعرّفات العشوائية، لكن المفاتيح ذات الأنماط قد تتكتل، ويمكن لمدخلات يختارها مهاجم أن تفرض أسوأ حالة."
+          ],
+          "pitfalls": [
+            "ذكر O(1) لـ unordered_map دون الإشارة إلى أسوأ حالة أو العوامل الثابتة.",
+            "مقارنة الحاويات بتعقيد O فقط مع تجاهل ترتيب الذاكرة وعدد عمليات الحجز."
+          ],
+          "followUps": [
+            "كيف سيغيّر استدعاء reserve() سلوك unordered_map أثناء تحميل البيانات الأولية؟",
+            "كيف تحمي جدول تجزئة مفاتيحه من مدخلات المستخدم من مفاتيح متصادمة عمدًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Сравнение std::map, std::unordered_map и отсортированного vector для таблицы поиска в C++",
+          "prompt": "Нужна таблица поиска из 64-битных идентификаторов пользователей в небольшие структуры, около 100 000 записей. Почти все операции являются поиском, а раз в час отчёт обходит записи в порядке идентификаторов. Сравните std::map, std::unordered_map и отсортированный std::vector (или std::flat_map из C++23). Приведите сложности и объясните, что на самом деле определяет производительность.",
+          "hints": [
+            "Как каждый контейнер устроен в памяти и сколько выделений памяти он делает?",
+            "Каков худший случай для хеш-таблицы и что его вызывает?"
+          ],
+          "goodAnswerOutline": [
+            "std::map представляет собой сбалансированное двоичное дерево поиска (красно-чёрное в основных реализациях): поиск, вставка и удаление за O(log n), упорядоченный обход и по узлу в куче на элемент. Поиск прыгает по указателям через всю память и часто промахивается мимо кэша.",
+            "std::unordered_map даёт поиск за O(1) в среднем, но O(n) в худшем случае, когда много ключей попадает в один бакет. Он тоже выделяет узел на каждый элемент. Рехеширование инвалидирует итераторы, но не указатели и ссылки на элементы.",
+            "Отсортированный vector с std::lower_bound даёт поиск за O(log n) по непрерывной памяти, на практике часто быстрее std::map, но вставка в середину стоит O(n). std::flat_map из C++23 оформляет именно такую раскладку.",
+            "Для этой нагрузки разумны оба варианта: отсортированный vector или flat_map, перестраиваемый пакетами, либо unordered_map с сортировкой ключей при построении ежечасного отчёта. Перед выбором измерьте на реалистичных данных.",
+            "В libstdc++ и libc++ std::hash для целых чисел является тождественной функцией. Для случайных идентификаторов это нормально, но ключи с закономерностью могут скапливаться, а подобранный атакующим ввод может вызвать худший случай."
+          ],
+          "pitfalls": [
+            "Называть O(1) для unordered_map, не упоминая худший случай и константные множители.",
+            "Сравнивать контейнеры только по O-нотации, игнорируя раскладку в памяти и число выделений."
+          ],
+          "followUps": [
+            "Как вызов reserve() изменит поведение unordered_map при начальной загрузке данных?",
+            "Как защитить хеш-таблицу с ключами из пользовательского ввода от специально подобранных коллизий?"
+          ]
+        },
+        "zh": {
+          "title": "为 C++ 查找表比较 std::map、std::unordered_map 和有序 vector",
+          "prompt": "你需要一个查找表，把 64 位用户 ID 映射到小型结构体，大约 10 万条。几乎所有操作都是查找，每小时有一次报表按 ID 顺序遍历所有条目。请比较 std::map、std::unordered_map 和有序的 std::vector（或 C++23 的 std::flat_map），给出复杂度，并解释真正决定性能的是什么。",
+          "hints": [
+            "每种容器在内存中是如何布局的？各需要多少次分配？",
+            "哈希表的最坏情况是什么？什么会触发它？"
+          ],
+          "goodAnswerOutline": [
+            "std::map 是平衡二叉搜索树（主流实现中为红黑树）：查找、插入、删除都是 O(log n)，可以有序遍历，每个元素一个堆节点。查找时要在内存中跳来跳去地追指针，缓存命中率低。",
+            "std::unordered_map 平均查找为 O(1)，但当大量键落入同一个桶时最坏为 O(n)。它同样为每个元素分配一个节点。rehash 会使迭代器失效，但不会使指向元素的指针和引用失效。",
+            "有序 vector 配合 std::lower_bound 可以在连续内存上做 O(log n) 查找，实际中往往比 std::map 更快，但在中间插入是 O(n)。C++23 的 std::flat_map 就是这种布局的封装。",
+            "对这个负载来说，两种方案都合理：一是按批次重建的有序 vector 或 flat_map，二是 unordered_map，在每小时生成报表时再对键排序。做决定前应该用真实数据测量。",
+            "在 libstdc++ 和 libc++ 中，整数的 std::hash 是恒等函数。对于随机 ID 这没问题，但有规律的键可能聚集，攻击者精心挑选的输入还可能触发最坏情况。"
+          ],
+          "pitfalls": [
+            "只说 unordered_map 是 O(1)，却不提最坏情况和常数因子。",
+            "只按大 O 比较容器，忽略内存布局和分配次数。"
+          ],
+          "followUps": [
+            "在加载初始数据时调用 reserve()，会如何改变 unordered_map 的行为？",
+            "如果哈希表的键来自用户输入，你会如何防范故意制造的哈希冲突？"
+          ]
+        },
+        "ja": {
+          "title": "C++ のルックアップテーブルで std::map・std::unordered_map・ソート済み vector を比較する",
+          "prompt": "64 ビットのユーザー ID から小さな構造体を引くルックアップテーブルが必要で、件数は約 10 万件です。操作のほぼすべてが検索で、1 時間に 1 回、レポートが ID 順にエントリーを走査します。std::map、std::unordered_map、ソート済みの std::vector（または C++23 の std::flat_map）を比較し、計算量と、実際に性能を左右するものを説明してください。",
+          "hints": [
+            "各コンテナはメモリー上にどう配置され、何回メモリーを確保しますか。",
+            "ハッシュテーブルの最悪ケースは何で、何がそれを引き起こしますか。"
+          ],
+          "goodAnswerOutline": [
+            "std::map は平衡二分探索木（主要な実装では赤黒木）です。検索、挿入、削除は O(log n)、順序どおりに走査でき、要素ごとにヒープ上のノードを 1 つ持ちます。検索はメモリー中のポインターをたどるので、キャッシュミスが多くなります。",
+            "std::unordered_map の検索は平均 O(1) ですが、多くのキーが同じバケットに入る最悪ケースでは O(n) です。こちらも要素ごとにノードを確保します。リハッシュはイテレーターを無効にしますが、要素へのポインターや参照は無効にしません。",
+            "ソート済み vector を std::lower_bound で検索すると、連続したメモリー上で O(log n) の検索になり、実際には std::map より速いことがよくあります。ただし途中への挿入は O(n) です。C++23 の std::flat_map はこの配置をまとめたものです。",
+            "この負荷なら、バッチで再構築するソート済み vector や flat_map も、unordered_map を使って毎時のレポート時にキーをソートする方法も妥当です。決める前に実際に近いデータで計測します。",
+            "libstdc++ と libc++ では、整数の std::hash は恒等関数です。ランダムな ID なら問題ありませんが、規則性のあるキーは偏ることがあり、攻撃者が選んだ入力で最悪ケースを強制される恐れもあります。"
+          ],
+          "pitfalls": [
+            "unordered_map は O(1) と言うだけで、最悪ケースや定数倍に触れない。",
+            "コンテナをオーダー記法だけで比べ、メモリー配置や確保回数を無視する。"
+          ],
+          "followUps": [
+            "初期データの読み込み時に reserve() を呼ぶと、unordered_map の振る舞いはどう変わりますか。",
+            "ユーザー入力をキーにするハッシュテーブルを、意図的な衝突からどう守りますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-expected-vs-exceptions",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "#include <expected>\n\nstd::expected<int, ParseError> parse_port(std::string_view text);\nstd::expected<int, ParseError> check_range(int port);\n\nauto port = parse_port(raw)\n    .and_then(check_range)\n    .transform([](int p) { return static_cast<std::uint16_t>(p); });"
+      },
+      "copies": {
+        "en": {
+          "title": "Choosing between std::expected, exceptions and error codes in a C++ parser",
+          "prompt": "Your team is writing a parser for a configuration format and is debating exceptions, error codes and C++23 std::expected. Explain how std::expected works, compare the three approaches, and say which you would use for which kind of failure.",
+          "hints": [
+            "What does the caller get back from parse_port, and how does it find out what went wrong?",
+            "Which failures in a config parser are expected, and which are truly exceptional?"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E> (C++23, header <expected>) holds either a value or an error. has_value() and operator bool test it, value() and error() read it, and value_or() supplies a fallback. value() throws std::bad_expected_access if it holds an error.",
+            "C++23 also adds the monadic operations and_then, transform, or_else and transform_error, which chain fallible steps without nested if statements.",
+            "Exceptions keep the happy path clean and carry errors across many layers, but the failure path is expensive, the control flow is invisible at the call site, and some codebases build with exceptions disabled.",
+            "Error codes, including std::error_code, are cheap and explicit, but easy to ignore and awkward to combine with a return value. expected puts the error into the return type; marking functions [[nodiscard]] makes ignoring the result a warning.",
+            "A reasonable split for a parser: expected for failures the caller should handle, such as invalid input; exceptions for rare, non-local failures, such as running out of memory; assertions for programming errors."
+          ],
+          "pitfalls": [
+            "Calling value() without checking, which turns every error back into an exception.",
+            "Returning std::optional when the caller needs to know why parsing failed."
+          ],
+          "followUps": [
+            "How would you adapt an exception-based third-party library to an expected-based API at the boundary?",
+            "What would you put in ParseError so that a user can fix their configuration file?"
+          ]
+        },
+        "es": {
+          "title": "Elegir entre std::expected, excepciones y códigos de error en un parser de C++",
+          "prompt": "Tu equipo está escribiendo un parser para un formato de configuración y debate entre excepciones, códigos de error y std::expected de C++23. Explica cómo funciona std::expected, compara los tres enfoques y di cuál usarías para cada tipo de fallo.",
+          "hints": [
+            "¿Qué recibe el llamador de parse_port y cómo averigua qué salió mal?",
+            "¿Qué fallos de un parser de configuración son esperables y cuáles son de verdad excepcionales?"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E> (C++23, cabecera <expected>) contiene un valor o un error. has_value() y operator bool lo comprueban, value() y error() lo leen y value_or() da un valor alternativo. value() lanza std::bad_expected_access si contiene un error.",
+            "C++23 añade también las operaciones monádicas and_then, transform, or_else y transform_error, que encadenan pasos que pueden fallar sin if anidados.",
+            "Las excepciones mantienen limpio el camino feliz y llevan los errores a través de muchas capas, pero el camino de fallo es caro, el flujo de control no se ve en el punto de llamada y algunos proyectos compilan con las excepciones desactivadas.",
+            "Los códigos de error, incluido std::error_code, son baratos y explícitos, pero fáciles de ignorar e incómodos de combinar con un valor de retorno. expected mete el error en el tipo de retorno; marcar las funciones con [[nodiscard]] convierte ignorar el resultado en un aviso.",
+            "Un reparto razonable para un parser: expected para fallos que el llamador debe manejar, como una entrada no válida; excepciones para fallos raros y no locales, como quedarse sin memoria; aserciones para errores de programación."
+          ],
+          "pitfalls": [
+            "Llamar a value() sin comprobar, lo que vuelve a convertir cada error en una excepción.",
+            "Devolver std::optional cuando el llamador necesita saber por qué falló el análisis."
+          ],
+          "followUps": [
+            "¿Cómo adaptarías en la frontera una biblioteca externa basada en excepciones a una API basada en expected?",
+            "¿Qué incluirías en ParseError para que el usuario pueda corregir su archivo de configuración?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre std::expected, exceptions et codes d'erreur dans un parseur C++",
+          "prompt": "Votre équipe écrit un parseur pour un format de configuration et hésite entre exceptions, codes d'erreur et std::expected de C++23. Expliquez le fonctionnement de std::expected, comparez les trois approches et dites laquelle vous utiliseriez pour quel type d'échec.",
+          "hints": [
+            "Que reçoit l'appelant de parse_port, et comment sait-il ce qui a échoué ?",
+            "Quels échecs d'un parseur de configuration sont attendus, et lesquels sont vraiment exceptionnels ?"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E> (C++23, en-tête <expected>) contient soit une valeur, soit une erreur. has_value() et operator bool le testent, value() et error() le lisent, value_or() fournit une valeur de repli. value() lève std::bad_expected_access s'il contient une erreur.",
+            "C++23 ajoute aussi les opérations monadiques and_then, transform, or_else et transform_error, qui enchaînent des étapes susceptibles d'échouer sans if imbriqués.",
+            "Les exceptions gardent le chemin nominal lisible et transportent les erreurs à travers de nombreuses couches, mais le chemin d'échec est coûteux, le flux de contrôle est invisible au point d'appel et certains projets compilent sans exceptions.",
+            "Les codes d'erreur, y compris std::error_code, sont peu coûteux et explicites, mais faciles à ignorer et peu pratiques à combiner avec une valeur de retour. expected place l'erreur dans le type de retour ; marquer les fonctions [[nodiscard]] fait d'un résultat ignoré un avertissement.",
+            "Un partage raisonnable pour un parseur : expected pour les échecs que l'appelant doit traiter, comme une entrée invalide ; exceptions pour les échecs rares et non locaux, comme un manque de mémoire ; assertions pour les erreurs de programmation."
+          ],
+          "pitfalls": [
+            "Appeler value() sans vérifier, ce qui retransforme chaque erreur en exception.",
+            "Renvoyer std::optional alors que l'appelant a besoin de savoir pourquoi l'analyse a échoué."
+          ],
+          "followUps": [
+            "Comment adapteriez-vous, à la frontière, une bibliothèque tierce à base d'exceptions vers une API à base d'expected ?",
+            "Que mettriez-vous dans ParseError pour qu'un utilisateur puisse corriger son fichier de configuration ?"
+          ]
+        },
+        "de": {
+          "title": "In einem C++-Parser zwischen std::expected, Exceptions und Fehlercodes wählen",
+          "prompt": "Ihr Team schreibt einen Parser für ein Konfigurationsformat und diskutiert Exceptions, Fehlercodes und std::expected aus C++23. Erklären Sie, wie std::expected funktioniert, vergleichen Sie die drei Ansätze und sagen Sie, welchen Sie für welche Art von Fehler verwenden würden.",
+          "hints": [
+            "Was bekommt der Aufrufer von parse_port zurück, und wie erfährt er, was schiefging?",
+            "Welche Fehler sind in einem Konfigurationsparser erwartbar, und welche sind wirklich außergewöhnlich?"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E> (C++23, Header <expected>) enthält entweder einen Wert oder einen Fehler. has_value() und operator bool prüfen das, value() und error() lesen es, value_or() liefert einen Ersatzwert. value() wirft std::bad_expected_access, wenn ein Fehler enthalten ist.",
+            "C++23 ergänzt außerdem die monadischen Operationen and_then, transform, or_else und transform_error, mit denen sich fehleranfällige Schritte ohne verschachtelte if-Anweisungen verketten lassen.",
+            "Exceptions halten den Normalpfad übersichtlich und tragen Fehler über viele Schichten, aber der Fehlerpfad ist teuer, der Kontrollfluss ist an der Aufrufstelle unsichtbar, und manche Codebasen werden ohne Exceptions gebaut.",
+            "Fehlercodes, auch std::error_code, sind billig und explizit, aber leicht zu ignorieren und umständlich mit einem Rückgabewert zu kombinieren. expected macht den Fehler zum Teil des Rückgabetyps; mit [[nodiscard]] markierte Funktionen erzeugen eine Warnung, wenn das Ergebnis ignoriert wird.",
+            "Eine sinnvolle Aufteilung für einen Parser: expected für Fehler, die der Aufrufer behandeln soll, etwa ungültige Eingaben; Exceptions für seltene, nicht lokale Fehler wie Speichermangel; Assertions für Programmierfehler."
+          ],
+          "pitfalls": [
+            "value() ohne Prüfung aufrufen, wodurch jeder Fehler wieder zur Exception wird.",
+            "std::optional zurückgeben, obwohl der Aufrufer wissen muss, warum das Parsen fehlschlug."
+          ],
+          "followUps": [
+            "Wie würden Sie eine Exception-basierte Fremdbibliothek an der Grenze an eine expected-basierte API anpassen?",
+            "Was würden Sie in ParseError aufnehmen, damit Nutzer ihre Konfigurationsdatei korrigieren können?"
+          ]
+        },
+        "ar": {
+          "title": "الاختيار بين std::expected والاستثناءات ورموز الأخطاء في محلل C++",
+          "prompt": "يكتب فريقك محللًا لصيغة إعدادات، ويتناقش بين الاستثناءات ورموز الأخطاء و std::expected في C++23. اشرح كيف يعمل std::expected، وقارن الأساليب الثلاثة، وبيّن أيها ستستخدم لأي نوع من الإخفاقات.",
+          "hints": [
+            "ماذا يستلم المستدعي من parse_port، وكيف يعرف ما الذي حدث خطأ؟",
+            "ما الإخفاقات المتوقعة في محلل إعدادات، وما الإخفاقات الاستثنائية حقًا؟"
+          ],
+          "goodAnswerOutline": [
+            "يحمل std::expected<T, E> (من C++23، الترويسة <expected>) إما قيمة وإما خطأً. تفحصه has_value() و operator bool، وتقرؤه value() و error()، وتعطي value_or() قيمة بديلة. وترمي value() الاستثناء std::bad_expected_access إذا كان يحمل خطأً.",
+            "يضيف C++23 أيضًا العمليات الأحادية (monadic) and_then و transform و or_else و transform_error، التي تربط خطوات قابلة للفشل دون عبارات if متداخلة.",
+            "الاستثناءات تُبقي المسار الناجح نظيفًا وتنقل الأخطاء عبر طبقات كثيرة، لكن مسار الفشل مكلف، وتدفق التحكم غير مرئي عند موضع الاستدعاء، وبعض المشاريع تُبنى مع تعطيل الاستثناءات.",
+            "رموز الأخطاء، ومنها std::error_code، رخيصة وصريحة، لكن من السهل تجاهلها ومن المزعج دمجها مع قيمة مُعادة. يضع expected الخطأ داخل نوع القيمة المُعادة؛ ووسم الدوال بـ [[nodiscard]] يجعل تجاهل النتيجة يُنتج تحذيرًا.",
+            "تقسيم معقول لمحلل: expected للإخفاقات التي يجب أن يعالجها المستدعي مثل المدخلات غير الصالحة؛ والاستثناءات للإخفاقات النادرة وغير المحلية مثل نفاد الذاكرة؛ والتأكيدات (assertions) لأخطاء البرمجة."
+          ],
+          "pitfalls": [
+            "استدعاء value() دون فحص، فيعود كل خطأ استثناءً من جديد.",
+            "إعادة std::optional بينما يحتاج المستدعي إلى معرفة سبب فشل التحليل."
+          ],
+          "followUps": [
+            "كيف تكيّف مكتبة خارجية قائمة على الاستثناءات مع واجهة قائمة على expected عند الحدود بينهما؟",
+            "ماذا ستضع في ParseError كي يتمكن المستخدم من إصلاح ملف إعداداته؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор между std::expected, исключениями и кодами ошибок в парсере на C++",
+          "prompt": "Ваша команда пишет парсер для формата конфигурации и спорит, что выбрать: исключения, коды ошибок или std::expected из C++23. Объясните, как работает std::expected, сравните три подхода и скажите, какой вы бы использовали для какого вида сбоев.",
+          "hints": [
+            "Что вызывающий получает от parse_port и как узнаёт, что пошло не так?",
+            "Какие сбои в парсере конфигурации ожидаемы, а какие действительно исключительны?"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E> (C++23, заголовок <expected>) хранит либо значение, либо ошибку. has_value() и operator bool проверяют это, value() и error() читают, value_or() даёт значение по умолчанию. value() бросает std::bad_expected_access, если внутри ошибка.",
+            "В C++23 также появились монадические операции and_then, transform, or_else и transform_error, которые связывают шаги, способные завершиться ошибкой, без вложенных if.",
+            "Исключения оставляют основной путь чистым и переносят ошибки через много уровней, но путь ошибки дорогой, поток управления не виден в месте вызова, а некоторые проекты собираются с отключёнными исключениями.",
+            "Коды ошибок, включая std::error_code, дёшевы и явны, но их легко проигнорировать и неудобно совмещать с возвращаемым значением. expected делает ошибку частью возвращаемого типа; пометка функций [[nodiscard]] превращает игнорирование результата в предупреждение.",
+            "Разумное разделение для парсера: expected для сбоев, которые вызывающий должен обработать, например неверного ввода; исключения для редких нелокальных сбоев, например нехватки памяти; assertions для ошибок программиста."
+          ],
+          "pitfalls": [
+            "Вызывать value() без проверки, снова превращая каждую ошибку в исключение.",
+            "Возвращать std::optional, когда вызывающему нужно знать, почему разбор не удался."
+          ],
+          "followUps": [
+            "Как на границе адаптировать стороннюю библиотеку на исключениях к API на expected?",
+            "Что бы вы положили в ParseError, чтобы пользователь мог исправить свой файл конфигурации?"
+          ]
+        },
+        "zh": {
+          "title": "在 C++ 解析器中选择 std::expected、异常还是错误码",
+          "prompt": "你的团队正在为一种配置格式编写解析器，正在争论用异常、错误码还是 C++23 的 std::expected。请解释 std::expected 的工作方式，比较这三种做法，并说明你会针对哪类失败使用哪一种。",
+          "hints": [
+            "调用方从 parse_port 得到了什么？它如何知道哪里出了错？",
+            "配置解析器中哪些失败是可预期的，哪些才真正属于异常情况？"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E>（C++23，头文件 <expected>）要么保存一个值，要么保存一个错误。has_value() 和 operator bool 用于检查，value() 和 error() 用于读取，value_or() 提供后备值。如果其中是错误，value() 会抛出 std::bad_expected_access。",
+            "C++23 还增加了 and_then、transform、or_else 和 transform_error 等单子式操作，可以把可能失败的步骤串起来，而不需要层层嵌套的 if。",
+            "异常让正常路径保持简洁，能跨越多层传递错误，但失败路径开销大，调用处看不到控制流，而且有些代码库在构建时禁用了异常。",
+            "错误码（包括 std::error_code）开销小且显式，但容易被忽略，和返回值组合起来也不方便。expected 把错误放进返回类型；给函数加上 [[nodiscard]]，忽略结果时就会产生警告。",
+            "对解析器而言，一种合理的划分是：调用方应当处理的失败（如非法输入）用 expected；罕见且非局部的失败（如内存耗尽）用异常；编程错误用断言。"
+          ],
+          "pitfalls": [
+            "不检查就调用 value()，结果每个错误又变回了异常。",
+            "调用方需要知道解析失败的原因时，却返回 std::optional。"
+          ],
+          "followUps": [
+            "在边界处，你会如何把一个基于异常的第三方库适配成基于 expected 的 API？",
+            "你会在 ParseError 里放哪些信息，帮助用户修正配置文件？"
+          ]
+        },
+        "ja": {
+          "title": "C++ のパーサーで std::expected・例外・エラーコードのどれを選ぶか",
+          "prompt": "チームで設定ファイル形式のパーサーを書いており、例外、エラーコード、C++23 の std::expected のどれを使うかで議論しています。std::expected の仕組みを説明し、3 つの方法を比較し、どの種類の失敗にどれを使うかを述べてください。",
+          "hints": [
+            "呼び出し側は parse_port から何を受け取り、何が失敗したかをどう知りますか。",
+            "設定パーサーで想定内の失敗はどれで、本当に例外的な失敗はどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "std::expected<T, E>（C++23、ヘッダー <expected>）は値かエラーのどちらかを保持します。has_value() と operator bool で判定し、value() と error() で取り出し、value_or() で代替値を得ます。エラーを保持しているときに value() を呼ぶと std::bad_expected_access が投げられます。",
+            "C++23 ではモナド的な操作 and_then、transform、or_else、transform_error も追加され、失敗しうる処理を if のネストなしにつなげられます。",
+            "例外は正常系をすっきり保ち、多くの層を越えてエラーを運べますが、失敗時のコストが高く、呼び出し位置から制御の流れが見えず、例外を無効にしてビルドするコードベースもあります。",
+            "std::error_code を含むエラーコードは安価で明示的ですが、無視されやすく、戻り値との組み合わせも面倒です。expected はエラーを戻り値の型に含めます。関数に [[nodiscard]] を付ければ、結果を無視したときに警告が出ます。",
+            "パーサーでの妥当な使い分けは、無効な入力など呼び出し側が処理すべき失敗には expected、メモリー不足のようにまれで局所的でない失敗には例外、プログラミングの誤りにはアサーションです。"
+          ],
+          "pitfalls": [
+            "確認せずに value() を呼び、結局すべてのエラーを例外に戻してしまう。",
+            "呼び出し側が解析失敗の理由を知る必要があるのに std::optional を返す。"
+          ],
+          "followUps": [
+            "例外ベースのサードパーティーライブラリを、境界で expected ベースの API に合わせるにはどうしますか。",
+            "ユーザーが設定ファイルを直せるように、ParseError には何を入れますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

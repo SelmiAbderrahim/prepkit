@@ -1,0 +1,1016 @@
+{
+  "version": 1,
+  "batch": "lang-sql",
+  "questions": [
+    {
+      "slug": "sql-left-join-where-filter-trap",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "data-engineer", "full-stack-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "sql",
+        "code": "SELECT c.id, c.name, o.id AS order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid';"
+      },
+      "copies": {
+        "en": {
+          "title": "Why a WHERE filter on the right table turns a SQL LEFT JOIN into an inner join",
+          "prompt": "The goal is to list every customer together with their paid orders, and still show customers who have no paid orders. In the result, customers without paid orders are missing. Explain why, and fix the query. Assume any standard SQL engine.",
+          "hints": [
+            "What values do the o columns have for a customer with no matching order?",
+            "In which order are the join condition and the WHERE clause applied?"
+          ],
+          "goodAnswerOutline": [
+            "For a customer with no matching order, the LEFT JOIN produces one row with NULL in every o column.",
+            "WHERE is applied after the join. o.status = 'paid' evaluates to UNKNOWN for those NULL rows, and WHERE keeps only rows where the condition is TRUE, so they disappear. The query now behaves like an inner join.",
+            "Move the filter into the join condition: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'.",
+            "With that change, a customer whose orders are all unpaid also appears once, with NULL order columns, which matches the goal.",
+            "If the question were which customers have no paid orders at all, add WHERE o.id IS NULL to the corrected join, or use NOT EXISTS."
+          ],
+          "pitfalls": [
+            "Adding OR o.status IS NULL. That keeps customers with no orders at all, but still drops customers whose orders are all unpaid.",
+            "Assuming ON and WHERE are interchangeable. That is true for inner joins, not for outer joins."
+          ],
+          "followUps": [
+            "How would you count paid orders per customer and show 0 for customers with none?",
+            "Where does a filter on a customers column belong, and why is that different?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un filtro WHERE sobre la tabla derecha convierte un LEFT JOIN de SQL en un join interno",
+          "prompt": "El objetivo es listar todos los clientes junto con sus pedidos pagados, mostrando también a los clientes sin pedidos pagados. En el resultado faltan los clientes sin pedidos pagados. Explica por qué y corrige la consulta. Supón cualquier motor SQL estándar.",
+          "hints": [
+            "¿Qué valores tienen las columnas de o para un cliente sin pedido coincidente?",
+            "¿En qué orden se aplican la condición del join y la cláusula WHERE?"
+          ],
+          "goodAnswerOutline": [
+            "Para un cliente sin pedido coincidente, el LEFT JOIN produce una fila con NULL en todas las columnas de o.",
+            "WHERE se aplica después del join. o.status = 'paid' da UNKNOWN en esas filas con NULL, y WHERE solo conserva las filas en las que la condición es TRUE, así que desaparecen. La consulta se comporta como un join interno.",
+            "Lleva el filtro a la condición del join: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'.",
+            "Con ese cambio, un cliente cuyos pedidos están todos sin pagar también aparece una vez, con las columnas de pedido a NULL, como se pretendía.",
+            "Si la pregunta fuera qué clientes no tienen ningún pedido pagado, añade WHERE o.id IS NULL al join corregido o usa NOT EXISTS."
+          ],
+          "pitfalls": [
+            "Añadir OR o.status IS NULL. Eso conserva a los clientes sin ningún pedido, pero sigue eliminando a los que solo tienen pedidos sin pagar.",
+            "Suponer que ON y WHERE son intercambiables. Lo son en los joins internos, no en los externos."
+          ],
+          "followUps": [
+            "¿Cómo contarías los pedidos pagados por cliente mostrando 0 para quienes no tienen ninguno?",
+            "¿Dónde va un filtro sobre una columna de customers y por qué es distinto?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un filtre WHERE sur la table de droite transforme un LEFT JOIN SQL en jointure interne",
+          "prompt": "Le but est de lister chaque client avec ses commandes payées, en affichant aussi les clients sans commande payée. Dans le résultat, ces clients-là manquent. Expliquez pourquoi et corrigez la requête. Supposez un moteur SQL standard.",
+          "hints": [
+            "Quelles valeurs prennent les colonnes de o pour un client sans commande correspondante ?",
+            "Dans quel ordre la condition de jointure et la clause WHERE sont-elles appliquées ?"
+          ],
+          "goodAnswerOutline": [
+            "Pour un client sans commande correspondante, le LEFT JOIN produit une ligne avec NULL dans toutes les colonnes de o.",
+            "WHERE s'applique après la jointure. o.status = 'paid' vaut UNKNOWN pour ces lignes à NULL, et WHERE ne garde que les lignes où la condition est TRUE : elles disparaissent. La requête se comporte comme une jointure interne.",
+            "Déplacez le filtre dans la condition de jointure : LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'.",
+            "Avec ce changement, un client dont toutes les commandes sont impayées apparaît aussi une fois, avec des colonnes de commande à NULL, ce qui correspond au but.",
+            "Si la question était de trouver les clients sans aucune commande payée, ajoutez WHERE o.id IS NULL à la jointure corrigée, ou utilisez NOT EXISTS."
+          ],
+          "pitfalls": [
+            "Ajouter OR o.status IS NULL. Cela garde les clients sans aucune commande, mais élimine toujours ceux dont toutes les commandes sont impayées.",
+            "Supposer que ON et WHERE sont interchangeables. C'est vrai pour les jointures internes, pas pour les jointures externes."
+          ],
+          "followUps": [
+            "Comment compteriez-vous les commandes payées par client en affichant 0 pour ceux qui n'en ont aucune ?",
+            "Où placer un filtre sur une colonne de customers, et pourquoi est-ce différent ?"
+          ]
+        },
+        "de": {
+          "title": "Warum ein WHERE-Filter auf die rechte Tabelle einen SQL-LEFT JOIN zum Inner Join macht",
+          "prompt": "Ziel ist eine Liste aller Kunden mit ihren bezahlten Bestellungen, in der auch Kunden ohne bezahlte Bestellung erscheinen. Im Ergebnis fehlen genau diese Kunden. Erklären Sie warum und korrigieren Sie die Abfrage. Gehen Sie von einer beliebigen Standard-SQL-Engine aus.",
+          "hints": [
+            "Welche Werte haben die o-Spalten für einen Kunden ohne passende Bestellung?",
+            "In welcher Reihenfolge werden Join-Bedingung und WHERE-Klausel angewendet?"
+          ],
+          "goodAnswerOutline": [
+            "Für einen Kunden ohne passende Bestellung erzeugt der LEFT JOIN eine Zeile mit NULL in allen o-Spalten.",
+            "WHERE wird nach dem Join angewendet. o.status = 'paid' ergibt für diese NULL-Zeilen UNKNOWN, und WHERE behält nur Zeilen, für die die Bedingung TRUE ist. Sie fallen also weg, und die Abfrage verhält sich wie ein Inner Join.",
+            "Den Filter in die Join-Bedingung verschieben: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'.",
+            "Danach erscheint auch ein Kunde, dessen Bestellungen alle unbezahlt sind, einmal mit NULL in den Bestellspalten. Das entspricht dem Ziel.",
+            "Lautet die Frage, welche Kunden gar keine bezahlte Bestellung haben, dann WHERE o.id IS NULL an den korrigierten Join anhängen oder NOT EXISTS verwenden."
+          ],
+          "pitfalls": [
+            "OR o.status IS NULL ergänzen. Das behält Kunden ganz ohne Bestellungen, verwirft aber weiterhin Kunden, deren Bestellungen alle unbezahlt sind.",
+            "Annehmen, ON und WHERE seien austauschbar. Das gilt für Inner Joins, nicht für Outer Joins."
+          ],
+          "followUps": [
+            "Wie würden Sie bezahlte Bestellungen pro Kunde zählen und für Kunden ohne Bestellung 0 anzeigen?",
+            "Wohin gehört ein Filter auf eine Spalte von customers, und warum ist das anders?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يحوّل شرط WHERE على الجدول الأيمن عملية LEFT JOIN في SQL إلى ربط داخلي",
+          "prompt": "الهدف عرض كل العملاء مع طلباتهم المدفوعة، مع إظهار العملاء الذين ليست لديهم طلبات مدفوعة أيضًا. في النتيجة يغيب العملاء الذين لا طلبات مدفوعة لهم. اشرح السبب وأصلح الاستعلام. افترض أي محرك SQL قياسي.",
+          "hints": [
+            "ما قيم أعمدة o لعميل لا يوجد له طلب مطابق؟",
+            "بأي ترتيب يُطبَّق شرط الربط وعبارة WHERE؟"
+          ],
+          "goodAnswerOutline": [
+            "لعميل لا يوجد له طلب مطابق، ينتج LEFT JOIN صفًا واحدًا فيه NULL في كل أعمدة o.",
+            "تُطبَّق WHERE بعد الربط. الشرط o.status = 'paid' يعطي UNKNOWN لتلك الصفوف ذات NULL، و WHERE لا تُبقي إلا الصفوف التي يكون فيها الشرط TRUE، فتختفي. ويتصرف الاستعلام عندها كربط داخلي.",
+            "انقل الشرط إلى شرط الربط: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'.",
+            "بعد هذا التغيير يظهر أيضًا العميل الذي كل طلباته غير مدفوعة مرة واحدة، مع NULL في أعمدة الطلب، وهذا يطابق الهدف.",
+            "إذا كان السؤال عن العملاء الذين ليس لديهم أي طلب مدفوع، فأضف WHERE o.id IS NULL إلى الربط المصحح، أو استخدم NOT EXISTS."
+          ],
+          "pitfalls": [
+            "إضافة OR o.status IS NULL. هذا يُبقي العملاء الذين لا طلبات لهم إطلاقًا، لكنه ما زال يستبعد العملاء الذين كل طلباتهم غير مدفوعة.",
+            "افتراض أن ON و WHERE قابلتان للتبادل. هذا صحيح في الربط الداخلي فقط، وليس في الربط الخارجي."
+          ],
+          "followUps": [
+            "كيف تحسب عدد الطلبات المدفوعة لكل عميل مع إظهار 0 لمن ليس لديه أي طلب؟",
+            "أين يوضع شرط على عمود من customers، ولماذا يختلف الأمر؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему фильтр WHERE по правой таблице превращает LEFT JOIN в SQL во внутреннее соединение",
+          "prompt": "Цель: вывести всех клиентов вместе с их оплаченными заказами, включая клиентов без оплаченных заказов. В результате такие клиенты пропадают. Объясните почему и исправьте запрос. Считайте, что используется любая стандартная СУБД.",
+          "hints": [
+            "Какие значения в столбцах o у клиента без подходящего заказа?",
+            "В каком порядке применяются условие соединения и предложение WHERE?"
+          ],
+          "goodAnswerOutline": [
+            "Для клиента без подходящего заказа LEFT JOIN даёт одну строку с NULL во всех столбцах o.",
+            "WHERE применяется после соединения. o.status = 'paid' для таких строк с NULL даёт UNKNOWN, а WHERE оставляет только строки, где условие TRUE, поэтому они исчезают. Запрос ведёт себя как внутреннее соединение.",
+            "Перенесите фильтр в условие соединения: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'.",
+            "После этого клиент, у которого все заказы не оплачены, тоже появится один раз с NULL в столбцах заказа, что и требовалось.",
+            "Если вопрос в том, у каких клиентов вообще нет оплаченных заказов, добавьте WHERE o.id IS NULL к исправленному соединению или используйте NOT EXISTS."
+          ],
+          "pitfalls": [
+            "Добавить OR o.status IS NULL. Это сохранит клиентов совсем без заказов, но по-прежнему отбросит тех, у кого все заказы не оплачены.",
+            "Считать ON и WHERE взаимозаменяемыми. Это верно для внутренних соединений, но не для внешних."
+          ],
+          "followUps": [
+            "Как посчитать оплаченные заказы по каждому клиенту и показать 0 для клиентов без них?",
+            "Куда ставить фильтр по столбцу customers и почему это другое дело?"
+          ]
+        },
+        "zh": {
+          "title": "为什么对右表加 WHERE 过滤会把 SQL 的 LEFT JOIN 变成内连接",
+          "prompt": "目标是列出每位客户及其已支付的订单，同时也要显示没有已支付订单的客户。但结果中这些客户不见了。请解释原因并修正查询。假设使用任意标准 SQL 引擎。",
+          "hints": [
+            "对于没有匹配订单的客户，o 的各列是什么值？",
+            "连接条件和 WHERE 子句是按什么顺序生效的？"
+          ],
+          "goodAnswerOutline": [
+            "对于没有匹配订单的客户，LEFT JOIN 会产生一行，o 的所有列都是 NULL。",
+            "WHERE 在连接之后执行。对这些 NULL 行，o.status = 'paid' 的结果是 UNKNOWN，而 WHERE 只保留条件为 TRUE 的行，所以它们被过滤掉了，查询实际上变成了内连接。",
+            "把过滤条件移到连接条件里：LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'。",
+            "这样修改后，所有订单都未支付的客户也会出现一次，订单列为 NULL，符合预期。",
+            "如果问题是找出完全没有已支付订单的客户，就在修正后的连接上加 WHERE o.id IS NULL，或者使用 NOT EXISTS。"
+          ],
+          "pitfalls": [
+            "加上 OR o.status IS NULL。这样能保留完全没有订单的客户，但订单全部未支付的客户仍会被过滤掉。",
+            "以为 ON 和 WHERE 可以互换。对内连接成立，对外连接不成立。"
+          ],
+          "followUps": [
+            "如何统计每位客户的已支付订单数，并对没有订单的客户显示 0？",
+            "针对 customers 列的过滤条件应该放在哪里？为什么情况不同？"
+          ]
+        },
+        "ja": {
+          "title": "右側テーブルへの WHERE 条件が SQL の LEFT JOIN を内部結合に変えてしまう理由",
+          "prompt": "目的は、すべての顧客を支払い済みの注文とともに一覧にし、支払い済みの注文がない顧客も表示することです。ところが結果には、支払い済みの注文がない顧客が出てきません。理由を説明し、クエリを修正してください。標準的な SQL エンジンを想定してかまいません。",
+          "hints": [
+            "一致する注文がない顧客では、o の列はどんな値になりますか。",
+            "結合条件と WHERE 句はどの順序で適用されますか。"
+          ],
+          "goodAnswerOutline": [
+            "一致する注文がない顧客について、LEFT JOIN は o のすべての列が NULL の行を 1 行作ります。",
+            "WHERE は結合の後に適用されます。NULL の行では o.status = 'paid' が UNKNOWN になり、WHERE は条件が TRUE の行しか残さないので、その行は消えます。結果としてクエリは内部結合と同じ動きになります。",
+            "条件を結合条件に移します。LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid' とします。",
+            "こうすると、注文がすべて未払いの顧客も、注文列が NULL の行として 1 回現れ、目的に合います。",
+            "支払い済みの注文が 1 件もない顧客を求めたいなら、修正した結合に WHERE o.id IS NULL を加えるか、NOT EXISTS を使います。"
+          ],
+          "pitfalls": [
+            "OR o.status IS NULL を追加する。注文がまったくない顧客は残りますが、注文がすべて未払いの顧客は依然として消えます。",
+            "ON と WHERE は入れ替え可能だと思い込む。内部結合ではそうですが、外部結合では違います。"
+          ],
+          "followUps": [
+            "顧客ごとに支払い済み注文の件数を数え、注文がない顧客には 0 を表示するにはどうしますか。",
+            "customers の列に対する条件はどこに置くべきで、なぜ扱いが違うのですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-not-in-subquery-null-trap",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "data-engineer", "full-stack-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "-- recalls.product_id is nullable; one row has product_id = NULL\nSELECT p.id, p.title\nFROM products p\nWHERE p.id NOT IN (SELECT r.product_id FROM recalls r);"
+      },
+      "copies": {
+        "en": {
+          "title": "Why NOT IN over a subquery with one NULL returns no rows in SQL",
+          "prompt": "This query should list products that have never been recalled. Since someone inserted a recall row with a NULL product_id, it returns no rows at all, even though most products were never recalled. Explain why, using SQL's three-valued logic, and give a fix that is safe even if NULLs appear again.",
+          "hints": [
+            "Rewrite x NOT IN (a, b, NULL) as a chain of comparisons joined with AND.",
+            "What is the result of comparing any value with NULL using <>?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) means x <> a AND x <> b AND x <> NULL. The last comparison is UNKNOWN, so the whole condition can be FALSE or UNKNOWN but never TRUE.",
+            "WHERE keeps only rows whose condition is TRUE, so every product is filtered out.",
+            "Fix: WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id). A NULL product_id never equals p.id, so it does not affect the result.",
+            "Filtering WHERE r.product_id IS NOT NULL inside the subquery also works, but it is easy to forget the next time the query is copied.",
+            "Fix the data model too: if every recall must reference a product, make the column NOT NULL with a foreign key. In PostgreSQL, NOT EXISTS is also usually planned as an anti-join, while NOT IN over a nullable column often cannot be."
+          ],
+          "pitfalls": [
+            "Testing only with data that has no NULLs and concluding NOT IN is fine.",
+            "Assuming IN and NOT IN behave like membership checks in a programming language."
+          ],
+          "followUps": [
+            "Does a NULL in the list cause the same problem for IN? Why or why not?",
+            "How does LEFT JOIN recalls ... WHERE r.product_id IS NULL compare with NOT EXISTS?"
+          ]
+        },
+        "es": {
+          "title": "Por qué NOT IN sobre una subconsulta con un NULL no devuelve filas en SQL",
+          "prompt": "Esta consulta debería listar los productos que nunca se han retirado. Desde que alguien insertó una fila en recalls con product_id NULL, no devuelve ninguna fila, aunque la mayoría de productos nunca se retiraron. Explica por qué usando la lógica de tres valores de SQL y da una solución que siga siendo segura si vuelven a aparecer NULL.",
+          "hints": [
+            "Reescribe x NOT IN (a, b, NULL) como una cadena de comparaciones unidas con AND.",
+            "¿Cuál es el resultado de comparar cualquier valor con NULL usando <>?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) significa x <> a AND x <> b AND x <> NULL. La última comparación es UNKNOWN, así que la condición entera puede ser FALSE o UNKNOWN, pero nunca TRUE.",
+            "WHERE solo conserva las filas cuya condición es TRUE, así que se filtran todos los productos.",
+            "Solución: WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id). Un product_id NULL nunca es igual a p.id, así que no afecta al resultado.",
+            "Filtrar con WHERE r.product_id IS NOT NULL dentro de la subconsulta también funciona, pero es fácil olvidarlo la próxima vez que alguien copie la consulta.",
+            "Corrige también el modelo de datos: si toda retirada debe apuntar a un producto, haz la columna NOT NULL con clave foránea. En PostgreSQL, además, NOT EXISTS suele planificarse como anti-join, mientras que NOT IN sobre una columna que admite NULL a menudo no puede."
+          ],
+          "pitfalls": [
+            "Probar solo con datos sin NULL y concluir que NOT IN está bien.",
+            "Suponer que IN y NOT IN se comportan como comprobaciones de pertenencia en un lenguaje de programación."
+          ],
+          "followUps": [
+            "¿Un NULL en la lista causa el mismo problema con IN? ¿Por qué?",
+            "¿En qué se diferencia LEFT JOIN recalls ... WHERE r.product_id IS NULL de NOT EXISTS?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi NOT IN sur une sous-requête contenant un NULL ne renvoie aucune ligne en SQL",
+          "prompt": "Cette requête doit lister les produits jamais rappelés. Depuis que quelqu'un a inséré une ligne dans recalls avec un product_id NULL, elle ne renvoie plus rien, alors que la plupart des produits n'ont jamais été rappelés. Expliquez pourquoi à l'aide de la logique à trois valeurs de SQL, et proposez une correction qui reste sûre si des NULL réapparaissent.",
+          "hints": [
+            "Réécrivez x NOT IN (a, b, NULL) comme une suite de comparaisons reliées par AND.",
+            "Quel est le résultat de la comparaison d'une valeur quelconque avec NULL à l'aide de <> ?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) signifie x <> a AND x <> b AND x <> NULL. La dernière comparaison vaut UNKNOWN : la condition entière peut donc être FALSE ou UNKNOWN, mais jamais TRUE.",
+            "WHERE ne garde que les lignes dont la condition est TRUE : tous les produits sont filtrés.",
+            "Correction : WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id). Un product_id NULL n'est jamais égal à p.id et n'influence donc pas le résultat.",
+            "Filtrer avec WHERE r.product_id IS NOT NULL dans la sous-requête fonctionne aussi, mais on l'oublie facilement la prochaine fois que la requête est copiée.",
+            "Corrigez aussi le modèle de données : si chaque rappel doit référencer un produit, rendez la colonne NOT NULL avec une clé étrangère. Dans PostgreSQL, NOT EXISTS est en outre généralement planifié comme anti-jointure, alors que NOT IN sur une colonne nullable ne peut souvent pas l'être."
+          ],
+          "pitfalls": [
+            "Tester uniquement avec des données sans NULL et conclure que NOT IN convient.",
+            "Supposer qu'IN et NOT IN se comportent comme des tests d'appartenance dans un langage de programmation."
+          ],
+          "followUps": [
+            "Un NULL dans la liste pose-t-il le même problème avec IN ? Pourquoi ?",
+            "Comment LEFT JOIN recalls ... WHERE r.product_id IS NULL se compare-t-il à NOT EXISTS ?"
+          ]
+        },
+        "de": {
+          "title": "Warum NOT IN über eine Unterabfrage mit einem NULL in SQL keine Zeilen liefert",
+          "prompt": "Diese Abfrage soll Produkte auflisten, die nie zurückgerufen wurden. Seit jemand eine recalls-Zeile mit product_id NULL eingefügt hat, liefert sie gar keine Zeilen mehr, obwohl die meisten Produkte nie zurückgerufen wurden. Erklären Sie das mit der dreiwertigen Logik von SQL und nennen Sie eine Korrektur, die auch dann sicher ist, wenn wieder NULL-Werte auftauchen.",
+          "hints": [
+            "Schreiben Sie x NOT IN (a, b, NULL) als Kette von Vergleichen, die mit AND verbunden sind.",
+            "Was ergibt der Vergleich eines beliebigen Werts mit NULL über <>?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) bedeutet x <> a AND x <> b AND x <> NULL. Der letzte Vergleich ist UNKNOWN, daher kann die ganze Bedingung FALSE oder UNKNOWN sein, aber nie TRUE.",
+            "WHERE behält nur Zeilen, deren Bedingung TRUE ist, also wird jedes Produkt herausgefiltert.",
+            "Korrektur: WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id). Eine product_id mit NULL ist nie gleich p.id und beeinflusst das Ergebnis daher nicht.",
+            "WHERE r.product_id IS NOT NULL in der Unterabfrage funktioniert auch, wird aber leicht vergessen, wenn die Abfrage das nächste Mal kopiert wird.",
+            "Auch das Datenmodell korrigieren: Wenn jeder Rückruf auf ein Produkt verweisen muss, die Spalte NOT NULL mit Fremdschlüssel machen. In PostgreSQL wird NOT EXISTS zudem meist als Anti-Join geplant, NOT IN über eine NULL-fähige Spalte dagegen oft nicht."
+          ],
+          "pitfalls": [
+            "Nur mit Daten ohne NULL testen und daraus schließen, NOT IN sei in Ordnung.",
+            "Annehmen, IN und NOT IN verhielten sich wie Enthaltenseinsprüfungen in einer Programmiersprache."
+          ],
+          "followUps": [
+            "Verursacht ein NULL in der Liste dasselbe Problem bei IN? Warum oder warum nicht?",
+            "Wie verhält sich LEFT JOIN recalls ... WHERE r.product_id IS NULL im Vergleich zu NOT EXISTS?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا لا يعيد NOT IN على استعلام فرعي فيه NULL واحد أي صفوف في SQL",
+          "prompt": "يجب أن يعرض هذا الاستعلام المنتجات التي لم تُسحب قط. منذ أن أدرج أحدهم صفًا في recalls قيمة product_id فيه NULL، لم يعد الاستعلام يعيد أي صف، مع أن معظم المنتجات لم تُسحب أبدًا. اشرح السبب باستخدام المنطق ثلاثي القيم في SQL، وقدّم إصلاحًا يبقى آمنًا إذا ظهرت قيم NULL مجددًا.",
+          "hints": [
+            "أعد كتابة x NOT IN (a, b, NULL) كسلسلة مقارنات مربوطة بـ AND.",
+            "ما نتيجة مقارنة أي قيمة بـ NULL باستخدام <>؟"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) تعني x <> a AND x <> b AND x <> NULL. المقارنة الأخيرة UNKNOWN، فيمكن أن يكون الشرط كله FALSE أو UNKNOWN لكنه لا يكون TRUE أبدًا.",
+            "لا تُبقي WHERE إلا الصفوف التي يكون شرطها TRUE، لذلك تُستبعد كل المنتجات.",
+            "الإصلاح: WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id). قيمة product_id الفارغة لا تساوي p.id أبدًا، فلا تؤثر في النتيجة.",
+            "تصفية WHERE r.product_id IS NOT NULL داخل الاستعلام الفرعي تنجح أيضًا، لكن من السهل نسيانها في المرة القادمة التي يُنسخ فيها الاستعلام.",
+            "أصلح نموذج البيانات أيضًا: إذا كان كل سحب يجب أن يشير إلى منتج، فاجعل العمود NOT NULL مع مفتاح أجنبي. وفي PostgreSQL يُخطَّط NOT EXISTS عادةً كـ anti-join، بينما لا يمكن ذلك غالبًا مع NOT IN على عمود يقبل NULL."
+          ],
+          "pitfalls": [
+            "الاختبار فقط ببيانات لا تحتوي على NULL والاستنتاج بأن NOT IN سليم.",
+            "افتراض أن IN و NOT IN يتصرفان مثل فحص العضوية في لغات البرمجة."
+          ],
+          "followUps": [
+            "هل يسبب NULL في القائمة المشكلة نفسها مع IN؟ لماذا؟",
+            "كيف يقارَن LEFT JOIN recalls ... WHERE r.product_id IS NULL مع NOT EXISTS؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему NOT IN по подзапросу с одним NULL не возвращает ни одной строки в SQL",
+          "prompt": "Этот запрос должен выводить товары, которые ни разу не отзывались. С тех пор как кто-то вставил строку в recalls с product_id = NULL, он не возвращает вообще ничего, хотя большинство товаров никогда не отзывали. Объясните причину через трёхзначную логику SQL и предложите исправление, безопасное даже при повторном появлении NULL.",
+          "hints": [
+            "Перепишите x NOT IN (a, b, NULL) как цепочку сравнений, соединённых через AND.",
+            "Каков результат сравнения любого значения с NULL через <>?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) означает x <> a AND x <> b AND x <> NULL. Последнее сравнение даёт UNKNOWN, поэтому всё условие может быть FALSE или UNKNOWN, но никогда TRUE.",
+            "WHERE оставляет только строки, где условие TRUE, поэтому отфильтровываются все товары.",
+            "Исправление: WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id). product_id со значением NULL никогда не равен p.id и не влияет на результат.",
+            "Фильтр WHERE r.product_id IS NOT NULL внутри подзапроса тоже работает, но о нём легко забыть, когда запрос скопируют в следующий раз.",
+            "Исправьте и модель данных: если каждый отзыв обязан ссылаться на товар, сделайте столбец NOT NULL с внешним ключом. В PostgreSQL NOT EXISTS к тому же обычно планируется как anti-join, а NOT IN по столбцу, допускающему NULL, часто так спланировать нельзя."
+          ],
+          "pitfalls": [
+            "Проверять только на данных без NULL и делать вывод, что NOT IN работает.",
+            "Считать, что IN и NOT IN ведут себя как проверка принадлежности в языке программирования."
+          ],
+          "followUps": [
+            "Вызывает ли NULL в списке ту же проблему для IN? Почему?",
+            "Чем LEFT JOIN recalls ... WHERE r.product_id IS NULL отличается от NOT EXISTS?"
+          ]
+        },
+        "zh": {
+          "title": "为什么在 SQL 中对含一个 NULL 的子查询使用 NOT IN 会返回空结果",
+          "prompt": "这条查询应该列出从未被召回的产品。自从有人在 recalls 中插入了一行 product_id 为 NULL 的记录，它就一行也不返回了，尽管大多数产品从未被召回。请用 SQL 的三值逻辑解释原因，并给出一个即使将来再出现 NULL 也安全的修复方法。",
+          "hints": [
+            "把 x NOT IN (a, b, NULL) 改写成用 AND 连接的一串比较。",
+            "用 <> 把任意值和 NULL 比较，结果是什么？"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) 等价于 x <> a AND x <> b AND x <> NULL。最后一个比较是 UNKNOWN，所以整个条件只能是 FALSE 或 UNKNOWN，永远不会是 TRUE。",
+            "WHERE 只保留条件为 TRUE 的行，因此所有产品都被过滤掉了。",
+            "修复：WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id)。值为 NULL 的 product_id 永远不等于 p.id，因此不会影响结果。",
+            "在子查询里加 WHERE r.product_id IS NOT NULL 也可以，但下次有人复制这条查询时很容易漏掉。",
+            "同时修正数据模型：如果每条召回记录都必须对应一个产品，就把该列设为 NOT NULL 并加外键。此外，在 PostgreSQL 中 NOT EXISTS 通常会被规划为 anti-join，而对可为 NULL 的列使用 NOT IN 往往做不到。"
+          ],
+          "pitfalls": [
+            "只用不含 NULL 的数据测试，就断定 NOT IN 没问题。",
+            "以为 IN 和 NOT IN 的行为和编程语言里的成员判断一样。"
+          ],
+          "followUps": [
+            "列表中有 NULL 时，IN 也会有同样的问题吗？为什么？",
+            "LEFT JOIN recalls ... WHERE r.product_id IS NULL 与 NOT EXISTS 相比如何？"
+          ]
+        },
+        "ja": {
+          "title": "SQL で NULL を 1 つ含むサブクエリに NOT IN を使うと 1 行も返らない理由",
+          "prompt": "このクエリは一度もリコールされていない製品を一覧にするはずです。誰かが recalls に product_id が NULL の行を入れてから、ほとんどの製品はリコールされていないのに、1 行も返らなくなりました。SQL の 3 値論理を使って理由を説明し、今後 NULL が入っても安全な修正方法を示してください。",
+          "hints": [
+            "x NOT IN (a, b, NULL) を、AND でつないだ比較の並びに書き換えてください。",
+            "任意の値と NULL を <> で比較すると、結果はどうなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) は x <> a AND x <> b AND x <> NULL という意味です。最後の比較は UNKNOWN なので、条件全体は FALSE か UNKNOWN にはなっても、TRUE にはなりません。",
+            "WHERE は条件が TRUE の行しか残さないので、すべての製品が除外されます。",
+            "修正: WHERE NOT EXISTS (SELECT 1 FROM recalls r WHERE r.product_id = p.id) を使います。NULL の product_id は p.id と等しくならないので、結果に影響しません。",
+            "サブクエリ内で WHERE r.product_id IS NOT NULL と絞り込んでも動きますが、次にクエリをコピーしたときに忘れやすいです。",
+            "データモデルも直します。すべてのリコールが製品を参照すべきなら、列を NOT NULL にして外部キーを付けます。さらに PostgreSQL では NOT EXISTS は通常アンチ結合として計画されますが、NULL を許す列に対する NOT IN はそうできないことが多いです。"
+          ],
+          "pitfalls": [
+            "NULL を含まないデータでしかテストせず、NOT IN で問題ないと結論づける。",
+            "IN と NOT IN がプログラミング言語の要素チェックと同じように動くと考える。"
+          ],
+          "followUps": [
+            "リスト内の NULL は IN でも同じ問題を起こしますか。理由も説明してください。",
+            "LEFT JOIN recalls ... WHERE r.product_id IS NULL は NOT EXISTS と比べてどうですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-count-avg-null-semantics",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["data-engineer", "backend-engineer", "full-stack-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "How COUNT, AVG and SUM treat NULL ratings in a SQL survey table",
+          "prompt": "A table survey_responses has columns respondent_id, rating (nullable, 1 to 5) and comment (nullable). Explain what each of these returns and why they can differ: COUNT(*), COUNT(rating), COUNT(DISTINCT rating), AVG(rating) and SUM(rating) / COUNT(*). Name the dialect where behavior differs.",
+          "hints": [
+            "Which of these aggregates look at rows, and which look at values?",
+            "What does AVG divide by?",
+            "What type does integer divided by integer return in PostgreSQL?"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) counts rows, whatever their values. COUNT(rating) counts only rows where rating is not NULL. COUNT(DISTINCT rating) counts distinct non-NULL values, so at most 5 here.",
+            "AVG(rating) ignores NULLs; it equals SUM(rating) / COUNT(rating).",
+            "SUM(rating) / COUNT(*) treats a skipped rating as 0, so it is lower whenever NULLs exist. In PostgreSQL and SQL Server, dividing two integers also truncates; cast to numeric or decimal first. MySQL's / operator returns a decimal.",
+            "On an empty table, or when every rating is NULL, COUNT returns 0 while SUM and AVG return NULL. Wrap them in COALESCE if the report needs a number.",
+            "COUNT(comment) shows how many people wrote a comment, which is a different question from how many responded."
+          ],
+          "pitfalls": [
+            "Assuming AVG counts NULL as zero.",
+            "Forgetting integer division in PostgreSQL and reporting an average of 3 instead of 3.6."
+          ],
+          "followUps": [
+            "How would you report the share of respondents who skipped the rating, in one query?",
+            "How would you compute the median rating, and does your dialect have a built-in for it?"
+          ]
+        },
+        "es": {
+          "title": "Cómo tratan COUNT, AVG y SUM las valoraciones NULL en una tabla de encuestas SQL",
+          "prompt": "La tabla survey_responses tiene las columnas respondent_id, rating (admite NULL, de 1 a 5) y comment (admite NULL). Explica qué devuelve cada una de estas expresiones y por qué pueden diferir: COUNT(*), COUNT(rating), COUNT(DISTINCT rating), AVG(rating) y SUM(rating) / COUNT(*). Indica el dialecto cuando el comportamiento cambie.",
+          "hints": [
+            "¿Cuáles de estos agregados miran filas y cuáles miran valores?",
+            "¿Entre qué divide AVG?",
+            "¿Qué tipo devuelve en PostgreSQL un entero dividido entre un entero?"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) cuenta filas, sean cuales sean sus valores. COUNT(rating) cuenta solo las filas en las que rating no es NULL. COUNT(DISTINCT rating) cuenta valores distintos no NULL, así que aquí como máximo 5.",
+            "AVG(rating) ignora los NULL; equivale a SUM(rating) / COUNT(rating).",
+            "SUM(rating) / COUNT(*) trata una valoración omitida como 0, así que da menos siempre que haya NULL. En PostgreSQL y SQL Server, además, dividir dos enteros trunca; convierte antes a numeric o decimal. El operador / de MySQL devuelve un decimal.",
+            "En una tabla vacía, o si todas las valoraciones son NULL, COUNT devuelve 0 mientras que SUM y AVG devuelven NULL. Envuélvelos en COALESCE si el informe necesita un número.",
+            "COUNT(comment) indica cuántas personas escribieron un comentario, que es otra pregunta distinta de cuántas respondieron."
+          ],
+          "pitfalls": [
+            "Suponer que AVG cuenta NULL como cero.",
+            "Olvidar la división entera en PostgreSQL e informar una media de 3 en vez de 3,6."
+          ],
+          "followUps": [
+            "¿Cómo informarías en una sola consulta del porcentaje de encuestados que no dieron valoración?",
+            "¿Cómo calcularías la mediana de las valoraciones y tiene tu dialecto una función para ello?"
+          ]
+        },
+        "fr": {
+          "title": "Comment COUNT, AVG et SUM traitent les notes NULL dans une table d'enquête SQL",
+          "prompt": "La table survey_responses a les colonnes respondent_id, rating (nullable, de 1 à 5) et comment (nullable). Expliquez ce que renvoie chacune de ces expressions et pourquoi elles peuvent différer : COUNT(*), COUNT(rating), COUNT(DISTINCT rating), AVG(rating) et SUM(rating) / COUNT(*). Nommez le dialecte quand le comportement varie.",
+          "hints": [
+            "Lesquels de ces agrégats regardent des lignes, et lesquels regardent des valeurs ?",
+            "Par quoi AVG divise-t-il ?",
+            "Quel type renvoie en PostgreSQL un entier divisé par un entier ?"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) compte les lignes, quelles que soient leurs valeurs. COUNT(rating) ne compte que les lignes où rating n'est pas NULL. COUNT(DISTINCT rating) compte les valeurs distinctes non NULL, donc au plus 5 ici.",
+            "AVG(rating) ignore les NULL ; il vaut SUM(rating) / COUNT(rating).",
+            "SUM(rating) / COUNT(*) traite une note manquante comme 0 : le résultat est plus bas dès qu'il y a des NULL. En PostgreSQL et SQL Server, diviser deux entiers tronque en plus ; convertissez d'abord en numeric ou decimal. L'opérateur / de MySQL renvoie un décimal.",
+            "Sur une table vide, ou si toutes les notes sont NULL, COUNT renvoie 0 tandis que SUM et AVG renvoient NULL. Entourez-les de COALESCE si le rapport a besoin d'un nombre.",
+            "COUNT(comment) indique combien de personnes ont laissé un commentaire, ce qui est une autre question que le nombre de répondants."
+          ],
+          "pitfalls": [
+            "Supposer qu'AVG compte NULL comme zéro.",
+            "Oublier la division entière en PostgreSQL et annoncer une moyenne de 3 au lieu de 3,6."
+          ],
+          "followUps": [
+            "Comment indiqueriez-vous, en une seule requête, la part des répondants qui n'ont pas donné de note ?",
+            "Comment calculeriez-vous la note médiane, et votre dialecte a-t-il une fonction prévue pour cela ?"
+          ]
+        },
+        "de": {
+          "title": "Wie COUNT, AVG und SUM NULL-Bewertungen in einer SQL-Umfragetabelle behandeln",
+          "prompt": "Die Tabelle survey_responses hat die Spalten respondent_id, rating (NULL erlaubt, 1 bis 5) und comment (NULL erlaubt). Erklären Sie, was jeder dieser Ausdrücke liefert und warum sie sich unterscheiden können: COUNT(*), COUNT(rating), COUNT(DISTINCT rating), AVG(rating) und SUM(rating) / COUNT(*). Nennen Sie den Dialekt, wo sich das Verhalten unterscheidet.",
+          "hints": [
+            "Welche dieser Aggregate betrachten Zeilen und welche Werte?",
+            "Wodurch teilt AVG?",
+            "Welchen Typ liefert in PostgreSQL eine Ganzzahl geteilt durch eine Ganzzahl?"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) zählt Zeilen, egal welche Werte sie haben. COUNT(rating) zählt nur Zeilen, in denen rating nicht NULL ist. COUNT(DISTINCT rating) zählt verschiedene Werte ungleich NULL, hier also höchstens 5.",
+            "AVG(rating) ignoriert NULL-Werte; es entspricht SUM(rating) / COUNT(rating).",
+            "SUM(rating) / COUNT(*) behandelt eine ausgelassene Bewertung als 0 und ist daher niedriger, sobald NULL-Werte vorkommen. In PostgreSQL und SQL Server schneidet die Division zweier Ganzzahlen zusätzlich ab; vorher nach numeric oder decimal casten. Der Operator / in MySQL liefert einen Dezimalwert.",
+            "Bei einer leeren Tabelle oder wenn alle Bewertungen NULL sind, liefert COUNT 0, SUM und AVG dagegen NULL. Mit COALESCE umschließen, wenn der Bericht eine Zahl braucht.",
+            "COUNT(comment) zeigt, wie viele Personen einen Kommentar geschrieben haben. Das ist eine andere Frage als die, wie viele geantwortet haben."
+          ],
+          "pitfalls": [
+            "Annehmen, AVG zähle NULL als null.",
+            "Die Ganzzahldivision in PostgreSQL vergessen und einen Durchschnitt von 3 statt 3,6 melden."
+          ],
+          "followUps": [
+            "Wie würden Sie in einer Abfrage den Anteil der Befragten ausgeben, die keine Bewertung abgegeben haben?",
+            "Wie würden Sie den Median der Bewertungen berechnen, und hat Ihr Dialekt dafür eine eingebaute Funktion?"
+          ]
+        },
+        "ar": {
+          "title": "كيف تتعامل COUNT و AVG و SUM مع التقييمات الفارغة (NULL) في جدول استبيان SQL",
+          "prompt": "يحتوي الجدول survey_responses على الأعمدة respondent_id و rating (يقبل NULL، من 1 إلى 5) و comment (يقبل NULL). اشرح ما يعيده كل من التعابير التالية ولماذا قد تختلف: COUNT(*) و COUNT(rating) و COUNT(DISTINCT rating) و AVG(rating) و SUM(rating) / COUNT(*). اذكر اللهجة (dialect) حيث يختلف السلوك.",
+          "hints": [
+            "أيٌّ من هذه الدوال التجميعية ينظر إلى الصفوف، وأيها ينظر إلى القيم؟",
+            "على ماذا تقسم AVG؟",
+            "ما النوع الذي يعيده قسمة عدد صحيح على عدد صحيح في PostgreSQL؟"
+          ],
+          "goodAnswerOutline": [
+            "يعدّ COUNT(*) الصفوف أيًّا كانت قيمها. ويعدّ COUNT(rating) الصفوف التي ليست فيها rating قيمة NULL فقط. ويعدّ COUNT(DISTINCT rating) القيم المختلفة غير الفارغة، أي 5 على الأكثر هنا.",
+            "تتجاهل AVG(rating) قيم NULL؛ فهي تساوي SUM(rating) / COUNT(rating).",
+            "يعامل SUM(rating) / COUNT(*) التقييم المتروك على أنه 0، فتكون النتيجة أقل كلما وُجدت قيم NULL. وفي PostgreSQL و SQL Server تقطع قسمة عددين صحيحين الكسر أيضًا؛ فحوّل إلى numeric أو decimal أولًا. أما المعامل / في MySQL فيعيد قيمة عشرية.",
+            "في جدول فارغ، أو عندما تكون كل التقييمات NULL، يعيد COUNT القيمة 0 بينما يعيد SUM و AVG القيمة NULL. غلّفهما بـ COALESCE إذا احتاج التقرير إلى رقم.",
+            "يبيّن COUNT(comment) عدد من كتبوا تعليقًا، وهذا سؤال مختلف عن عدد من أجابوا."
+          ],
+          "pitfalls": [
+            "افتراض أن AVG تعدّ NULL صفرًا.",
+            "نسيان القسمة الصحيحة في PostgreSQL والإبلاغ عن متوسط 3 بدلًا من 3.6."
+          ],
+          "followUps": [
+            "كيف تعرض في استعلام واحد نسبة المشاركين الذين لم يقدّموا تقييمًا؟",
+            "كيف تحسب الوسيط للتقييمات، وهل في لهجتك دالة جاهزة لذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Как COUNT, AVG и SUM обрабатывают оценки NULL в таблице опроса SQL",
+          "prompt": "В таблице survey_responses есть столбцы respondent_id, rating (допускает NULL, от 1 до 5) и comment (допускает NULL). Объясните, что возвращает каждое из выражений и почему результаты могут различаться: COUNT(*), COUNT(rating), COUNT(DISTINCT rating), AVG(rating) и SUM(rating) / COUNT(*). Назовите диалект там, где поведение отличается.",
+          "hints": [
+            "Какие из этих агрегатов смотрят на строки, а какие на значения?",
+            "На что делит AVG?",
+            "Какой тип возвращает в PostgreSQL деление целого на целое?"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) считает строки независимо от значений. COUNT(rating) считает только строки, где rating не NULL. COUNT(DISTINCT rating) считает различные значения, отличные от NULL, то есть здесь не больше 5.",
+            "AVG(rating) игнорирует NULL и равен SUM(rating) / COUNT(rating).",
+            "SUM(rating) / COUNT(*) считает пропущенную оценку нулём, поэтому результат ниже, если есть NULL. В PostgreSQL и SQL Server деление двух целых к тому же отбрасывает дробную часть; сначала приведите к numeric или decimal. Оператор / в MySQL возвращает decimal.",
+            "Для пустой таблицы или если все оценки NULL, COUNT возвращает 0, а SUM и AVG возвращают NULL. Оберните их в COALESCE, если отчёту нужно число.",
+            "COUNT(comment) показывает, сколько человек оставили комментарий, а это другой вопрос, чем то, сколько человек ответили."
+          ],
+          "pitfalls": [
+            "Считать, что AVG учитывает NULL как ноль.",
+            "Забыть о целочисленном делении в PostgreSQL и сообщить среднее 3 вместо 3,6."
+          ],
+          "followUps": [
+            "Как одним запросом вывести долю респондентов, пропустивших оценку?",
+            "Как вычислить медиану оценок и есть ли в вашем диалекте встроенная функция для этого?"
+          ]
+        },
+        "zh": {
+          "title": "SQL 调查表中 COUNT、AVG 和 SUM 如何处理为 NULL 的评分",
+          "prompt": "表 survey_responses 有 respondent_id、rating（可为 NULL，取值 1 到 5）和 comment（可为 NULL）三列。请解释下列表达式各自返回什么，以及它们为什么可能不同：COUNT(*)、COUNT(rating)、COUNT(DISTINCT rating)、AVG(rating) 和 SUM(rating) / COUNT(*)。如果行为因方言而异，请指明方言。",
+          "hints": [
+            "这些聚合函数中，哪些看的是行，哪些看的是值？",
+            "AVG 的除数是什么？",
+            "在 PostgreSQL 中，整数除以整数返回什么类型？"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) 统计行数，不管值是什么。COUNT(rating) 只统计 rating 不为 NULL 的行。COUNT(DISTINCT rating) 统计不同的非 NULL 值，这里最多为 5。",
+            "AVG(rating) 会忽略 NULL，它等于 SUM(rating) / COUNT(rating)。",
+            "SUM(rating) / COUNT(*) 把未填的评分当作 0，所以只要存在 NULL，结果就会偏低。在 PostgreSQL 和 SQL Server 中，两个整数相除还会截断小数，需要先转换为 numeric 或 decimal。MySQL 的 / 运算符返回 decimal。",
+            "表为空或所有评分都是 NULL 时，COUNT 返回 0，而 SUM 和 AVG 返回 NULL。如果报表需要数字，就用 COALESCE 包一层。",
+            "COUNT(comment) 表示有多少人写了评论，这和有多少人作答是两个不同的问题。"
+          ],
+          "pitfalls": [
+            "以为 AVG 会把 NULL 当作 0 计算。",
+            "忘了 PostgreSQL 的整数除法，把平均值 3.6 报成了 3。"
+          ],
+          "followUps": [
+            "如何用一条查询算出未填写评分的受访者所占比例？",
+            "你会如何计算评分的中位数？你使用的方言有内置函数吗？"
+          ]
+        },
+        "ja": {
+          "title": "SQL のアンケート表で COUNT・AVG・SUM は NULL の評価をどう扱うか",
+          "prompt": "survey_responses テーブルには respondent_id、rating（NULL 可、1 から 5）、comment（NULL 可）の列があります。COUNT(*)、COUNT(rating)、COUNT(DISTINCT rating)、AVG(rating)、SUM(rating) / COUNT(*) がそれぞれ何を返し、なぜ値が異なりうるのかを説明してください。方言によって動作が違う場合は、その方言名を挙げてください。",
+          "hints": [
+            "これらの集約のうち、行を見るのはどれで、値を見るのはどれですか。",
+            "AVG は何で割っていますか。",
+            "PostgreSQL で整数を整数で割ると、どの型が返りますか。"
+          ],
+          "goodAnswerOutline": [
+            "COUNT(*) は値に関係なく行を数えます。COUNT(rating) は rating が NULL でない行だけを数えます。COUNT(DISTINCT rating) は NULL でない異なる値を数えるので、ここでは最大 5 です。",
+            "AVG(rating) は NULL を無視し、SUM(rating) / COUNT(rating) と等しくなります。",
+            "SUM(rating) / COUNT(*) は未回答の評価を 0 として扱うので、NULL があると低くなります。さらに PostgreSQL と SQL Server では整数どうしの割り算は切り捨てになるため、先に numeric や decimal に変換します。MySQL の / 演算子は decimal を返します。",
+            "テーブルが空の場合やすべての評価が NULL の場合、COUNT は 0 を返し、SUM と AVG は NULL を返します。レポートで数値が必要なら COALESCE で包みます。",
+            "COUNT(comment) はコメントを書いた人数を示します。回答した人数とは別の問いです。"
+          ],
+          "pitfalls": [
+            "AVG が NULL を 0 として数えると思い込む。",
+            "PostgreSQL の整数除算を忘れ、平均 3.6 を 3 と報告する。"
+          ],
+          "followUps": [
+            "評価を未回答にした回答者の割合を、1 つのクエリでどう出しますか。",
+            "評価の中央値はどう計算しますか。使っている方言に組み込み関数はありますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-running-total-window-frame-ties",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["data-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "-- PostgreSQL\nSELECT id, paid_on, amount,\n       SUM(amount) OVER (ORDER BY paid_on) AS running_total\nFROM payments\nORDER BY paid_on, id;"
+      },
+      "copies": {
+        "en": {
+          "title": "Why a SQL running total repeats the same value for rows with the same date",
+          "prompt": "The payments table can have several rows on the same day. Analysts expected running_total to increase on every row, but all rows on a given day show the same number, which equals the total up to the end of that day. Explain why, using PostgreSQL as the reference, and show how to get a row-by-row running total.",
+          "hints": [
+            "When a window has ORDER BY but no frame clause, what frame does the engine use?",
+            "Which rows count as peers of the current row?"
+          ],
+          "goodAnswerOutline": [
+            "With ORDER BY and no frame clause, the default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. RANGE includes all peers, meaning rows with the same ORDER BY value, so every row on a day sees the whole day.",
+            "Use ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW to count physical rows instead of value ranges.",
+            "Add a tie-breaker to the window's ORDER BY, for example ORDER BY paid_on, id. Without it, the order among rows on the same day is arbitrary and the running total is not reproducible.",
+            "If the goal is a daily running total, aggregate by day first, then apply the window over the daily sums.",
+            "PostgreSQL, MySQL 8 and SQL Server all use the RANGE default here. In SQL Server, an explicit ROWS frame is also often faster than the default RANGE frame."
+          ],
+          "pitfalls": [
+            "Switching to ROWS without a tie-breaker, so the result can change between runs.",
+            "Grouping by day and losing the individual payments when the report needs them."
+          ],
+          "followUps": [
+            "How would you compute a 7-day moving sum when some days have no payments?",
+            "How do ROW_NUMBER, RANK and DENSE_RANK differ on rows with the same paid_on?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un total acumulado en SQL repite el mismo valor en filas con la misma fecha",
+          "prompt": "La tabla payments puede tener varias filas el mismo día. Los analistas esperaban que running_total aumentara en cada fila, pero todas las filas de un día muestran el mismo número, que coincide con el total hasta el final de ese día. Explica por qué tomando PostgreSQL como referencia y muestra cómo obtener un total acumulado fila a fila.",
+          "hints": [
+            "Cuando una ventana tiene ORDER BY pero no cláusula de marco, ¿qué marco usa el motor?",
+            "¿Qué filas cuentan como pares (peers) de la fila actual?"
+          ],
+          "goodAnswerOutline": [
+            "Con ORDER BY y sin cláusula de marco, el marco por defecto es RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. RANGE incluye a todos los pares, es decir, las filas con el mismo valor en ORDER BY, así que cada fila del día ve el día entero.",
+            "Usa ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW para contar filas físicas en lugar de rangos de valores.",
+            "Añade un desempate al ORDER BY de la ventana, por ejemplo ORDER BY paid_on, id. Sin él, el orden entre filas del mismo día es arbitrario y el total acumulado no es reproducible.",
+            "Si lo que se busca es un total acumulado diario, agrega primero por día y aplica después la ventana sobre las sumas diarias.",
+            "PostgreSQL, MySQL 8 y SQL Server usan aquí RANGE por defecto. En SQL Server, un marco ROWS explícito suele ser además más rápido que el RANGE por defecto."
+          ],
+          "pitfalls": [
+            "Pasar a ROWS sin desempate, con lo que el resultado puede cambiar entre ejecuciones.",
+            "Agrupar por día y perder los pagos individuales cuando el informe los necesita."
+          ],
+          "followUps": [
+            "¿Cómo calcularías una suma móvil de 7 días si algunos días no hay pagos?",
+            "¿En qué se diferencian ROW_NUMBER, RANK y DENSE_RANK en filas con el mismo paid_on?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un cumul SQL répète la même valeur pour les lignes de même date",
+          "prompt": "La table payments peut contenir plusieurs lignes le même jour. Les analystes s'attendaient à ce que running_total augmente à chaque ligne, mais toutes les lignes d'un même jour affichent le même nombre, égal au total jusqu'à la fin de ce jour. Expliquez pourquoi en prenant PostgreSQL comme référence, et montrez comment obtenir un cumul ligne par ligne.",
+          "hints": [
+            "Quand une fenêtre a un ORDER BY mais pas de clause de cadre, quel cadre le moteur utilise-t-il ?",
+            "Quelles lignes sont considérées comme pairs (peers) de la ligne courante ?"
+          ],
+          "goodAnswerOutline": [
+            "Avec ORDER BY et sans clause de cadre, le cadre par défaut est RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. RANGE inclut tous les pairs, c'est-à-dire les lignes ayant la même valeur d'ORDER BY : chaque ligne du jour voit donc la journée entière.",
+            "Utilisez ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW pour compter des lignes physiques plutôt que des plages de valeurs.",
+            "Ajoutez un critère de départage à l'ORDER BY de la fenêtre, par exemple ORDER BY paid_on, id. Sans lui, l'ordre des lignes d'un même jour est arbitraire et le cumul n'est pas reproductible.",
+            "Si l'objectif est un cumul journalier, agrégez d'abord par jour, puis appliquez la fenêtre aux sommes journalières.",
+            "PostgreSQL, MySQL 8 et SQL Server utilisent tous RANGE par défaut ici. Dans SQL Server, un cadre ROWS explicite est en outre souvent plus rapide que le RANGE par défaut."
+          ],
+          "pitfalls": [
+            "Passer à ROWS sans critère de départage, si bien que le résultat peut changer d'une exécution à l'autre.",
+            "Grouper par jour et perdre les paiements individuels alors que le rapport en a besoin."
+          ],
+          "followUps": [
+            "Comment calculeriez-vous une somme glissante sur 7 jours quand certains jours n'ont aucun paiement ?",
+            "En quoi ROW_NUMBER, RANK et DENSE_RANK diffèrent-ils sur des lignes ayant le même paid_on ?"
+          ]
+        },
+        "de": {
+          "title": "Warum eine laufende SQL-Summe für Zeilen mit demselben Datum denselben Wert wiederholt",
+          "prompt": "Die Tabelle payments kann mehrere Zeilen am selben Tag enthalten. Die Analysten erwarteten, dass running_total mit jeder Zeile steigt, aber alle Zeilen eines Tages zeigen dieselbe Zahl, nämlich die Summe bis zum Ende dieses Tages. Erklären Sie das am Beispiel von PostgreSQL und zeigen Sie, wie man eine zeilenweise laufende Summe erhält.",
+          "hints": [
+            "Welchen Frame nutzt die Engine, wenn ein Fenster ORDER BY, aber keine Frame-Klausel hat?",
+            "Welche Zeilen zählen als Peers der aktuellen Zeile?"
+          ],
+          "goodAnswerOutline": [
+            "Mit ORDER BY und ohne Frame-Klausel ist der Standard-Frame RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. RANGE schließt alle Peers ein, also Zeilen mit demselben ORDER-BY-Wert. Jede Zeile eines Tages sieht deshalb den ganzen Tag.",
+            "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW verwenden, um physische Zeilen statt Wertebereiche zu zählen.",
+            "Einen Tie-Breaker in das ORDER BY des Fensters aufnehmen, etwa ORDER BY paid_on, id. Ohne ihn ist die Reihenfolge innerhalb eines Tages beliebig und die laufende Summe nicht reproduzierbar.",
+            "Ist eine tägliche laufende Summe gemeint, zuerst pro Tag aggregieren und dann das Fenster über die Tagessummen legen.",
+            "PostgreSQL, MySQL 8 und SQL Server verwenden hier alle RANGE als Standard. In SQL Server ist ein expliziter ROWS-Frame zudem oft schneller als der Standard-RANGE-Frame."
+          ],
+          "pitfalls": [
+            "Auf ROWS umstellen, aber ohne Tie-Breaker, sodass sich das Ergebnis zwischen Läufen ändern kann.",
+            "Nach Tag gruppieren und die einzelnen Zahlungen verlieren, obwohl der Bericht sie braucht."
+          ],
+          "followUps": [
+            "Wie würden Sie eine gleitende 7-Tage-Summe berechnen, wenn an manchen Tagen keine Zahlungen anfallen?",
+            "Wie unterscheiden sich ROW_NUMBER, RANK und DENSE_RANK bei Zeilen mit demselben paid_on?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يكرر المجموع التراكمي في SQL القيمة نفسها للصفوف ذات التاريخ نفسه",
+          "prompt": "قد يحتوي جدول payments على عدة صفوف في اليوم نفسه. توقّع المحللون أن يزداد running_total في كل صف، لكن كل صفوف اليوم الواحد تُظهر الرقم نفسه، وهو المجموع حتى نهاية ذلك اليوم. اشرح السبب مستندًا إلى PostgreSQL، وبيّن كيف تحصل على مجموع تراكمي صفًا بصف.",
+          "hints": [
+            "عندما يحتوي window على ORDER BY دون عبارة إطار، أي إطار يستخدمه المحرك؟",
+            "ما الصفوف التي تُعد نظيرة (peers) للصف الحالي؟"
+          ],
+          "goodAnswerOutline": [
+            "مع ORDER BY ودون عبارة إطار يكون الإطار الافتراضي RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. ويشمل RANGE كل النظراء، أي الصفوف التي لها قيمة ORDER BY نفسها، لذا يرى كل صف في اليوم اليوم كاملًا.",
+            "استخدم ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW لعدّ الصفوف الفعلية بدلًا من نطاقات القيم.",
+            "أضف معيارًا لكسر التعادل إلى ORDER BY الخاص بالنافذة، مثل ORDER BY paid_on, id. من دونه يكون ترتيب صفوف اليوم الواحد عشوائيًا ولا يمكن إعادة إنتاج المجموع التراكمي.",
+            "إذا كان المطلوب مجموعًا تراكميًا يوميًا، فاجمع حسب اليوم أولًا ثم طبّق النافذة على المجاميع اليومية.",
+            "يستخدم PostgreSQL و MySQL 8 و SQL Server كلها RANGE افتراضيًا هنا. وفي SQL Server يكون إطار ROWS الصريح غالبًا أسرع أيضًا من إطار RANGE الافتراضي."
+          ],
+          "pitfalls": [
+            "التحول إلى ROWS دون معيار لكسر التعادل، فقد تتغير النتيجة بين تشغيل وآخر.",
+            "التجميع حسب اليوم وفقدان الدفعات الفردية مع أن التقرير يحتاج إليها."
+          ],
+          "followUps": [
+            "كيف تحسب مجموعًا متحركًا لسبعة أيام عندما لا توجد دفعات في بعض الأيام؟",
+            "كيف تختلف ROW_NUMBER و RANK و DENSE_RANK على صفوف لها قيمة paid_on نفسها؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему накопительная сумма в SQL повторяет одно значение для строк с одинаковой датой",
+          "prompt": "В таблице payments может быть несколько строк за один день. Аналитики ждали, что running_total будет расти на каждой строке, но все строки одного дня показывают одно и то же число, равное сумме на конец этого дня. Объясните причину на примере PostgreSQL и покажите, как получить накопительную сумму построчно.",
+          "hints": [
+            "Какую рамку использует СУБД, если у окна есть ORDER BY, но нет предложения рамки?",
+            "Какие строки считаются равными (peers) текущей строке?"
+          ],
+          "goodAnswerOutline": [
+            "При ORDER BY без предложения рамки рамка по умолчанию равна RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. RANGE включает все равные строки, то есть строки с тем же значением ORDER BY, поэтому каждая строка дня видит весь день.",
+            "Используйте ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, чтобы считать физические строки, а не диапазоны значений.",
+            "Добавьте в ORDER BY окна разрешение ничьих, например ORDER BY paid_on, id. Без него порядок строк одного дня произволен, и накопительная сумма невоспроизводима.",
+            "Если нужна дневная накопительная сумма, сначала агрегируйте по дням, а затем примените окно к дневным суммам.",
+            "PostgreSQL, MySQL 8 и SQL Server здесь по умолчанию используют RANGE. В SQL Server явная рамка ROWS к тому же часто быстрее рамки RANGE по умолчанию."
+          ],
+          "pitfalls": [
+            "Перейти на ROWS без разрешения ничьих, из-за чего результат может меняться от запуска к запуску.",
+            "Сгруппировать по дням и потерять отдельные платежи, хотя отчёту они нужны."
+          ],
+          "followUps": [
+            "Как посчитать скользящую сумму за 7 дней, если в некоторые дни платежей нет?",
+            "Чем отличаются ROW_NUMBER, RANK и DENSE_RANK на строках с одинаковым paid_on?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 SQL 累计和在同一日期的多行上重复同一个值",
+          "prompt": "payments 表中同一天可能有多行。分析师期望 running_total 每一行都递增，但同一天的所有行都显示同一个数，等于截至当天结束的总额。请以 PostgreSQL 为参照解释原因，并给出逐行累计的写法。",
+          "hints": [
+            "当窗口有 ORDER BY 却没有框架子句时，引擎使用什么框架？",
+            "哪些行算作当前行的同级行（peers）？"
+          ],
+          "goodAnswerOutline": [
+            "有 ORDER BY 而没有框架子句时，默认框架是 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW。RANGE 会包含所有同级行，即 ORDER BY 值相同的行，所以同一天的每一行看到的都是整天的数据。",
+            "改用 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW，按物理行计数而不是按值的范围。",
+            "在窗口的 ORDER BY 中加入决胜字段，例如 ORDER BY paid_on, id。没有它，同一天内各行的顺序是任意的，累计和无法复现。",
+            "如果目标是按天累计，就先按天聚合，再对每日合计应用窗口函数。",
+            "PostgreSQL、MySQL 8 和 SQL Server 在这里默认都使用 RANGE。在 SQL Server 中，显式指定 ROWS 框架通常也比默认的 RANGE 框架更快。"
+          ],
+          "pitfalls": [
+            "改成 ROWS 却不加决胜字段，导致每次运行结果可能不同。",
+            "按天分组，丢掉了报表需要的单笔付款明细。"
+          ],
+          "followUps": [
+            "如果有些日期没有付款，你会如何计算 7 天滑动合计？",
+            "在 paid_on 相同的行上，ROW_NUMBER、RANK 和 DENSE_RANK 有什么区别？"
+          ]
+        },
+        "ja": {
+          "title": "SQL の累計が同じ日付の行で同じ値を繰り返す理由",
+          "prompt": "payments テーブルには同じ日に複数の行があることがあります。分析担当者は running_total が行ごとに増えると思っていましたが、同じ日の行はすべて同じ数値、つまりその日の終わりまでの合計を表示します。PostgreSQL を基準に理由を説明し、行ごとの累計を得る方法を示してください。",
+          "hints": [
+            "ウィンドウに ORDER BY があってフレーム句がない場合、エンジンはどのフレームを使いますか。",
+            "現在の行のピア（peers）とみなされるのはどの行ですか。"
+          ],
+          "goodAnswerOutline": [
+            "ORDER BY がありフレーム句がない場合、デフォルトのフレームは RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW です。RANGE はピア、つまり ORDER BY の値が同じ行をすべて含むので、その日の各行は 1 日分全体を見ます。",
+            "値の範囲ではなく物理的な行で数えるには、ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW を使います。",
+            "ウィンドウの ORDER BY にタイブレーカーを加えます。たとえば ORDER BY paid_on, id です。これがないと同じ日の行の順序は不定になり、累計を再現できません。",
+            "日ごとの累計が目的なら、先に日単位で集約し、その日次合計にウィンドウを適用します。",
+            "PostgreSQL、MySQL 8、SQL Server はいずれもここで RANGE をデフォルトにします。SQL Server では、明示的な ROWS フレームのほうがデフォルトの RANGE フレームより速いこともよくあります。"
+          ],
+          "pitfalls": [
+            "タイブレーカーなしで ROWS に切り替え、実行ごとに結果が変わりうる状態にする。",
+            "日単位でグループ化してしまい、レポートに必要な個々の支払いを失う。"
+          ],
+          "followUps": [
+            "支払いがない日もあるとき、7 日間の移動合計をどう計算しますか。",
+            "paid_on が同じ行で、ROW_NUMBER、RANK、DENSE_RANK はどう違いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-latest-row-per-group",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "data-engineer", "full-stack-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Returning each customer's most recent order in SQL, with ties handled",
+          "prompt": "Given orders(id, customer_id, created_at, total), return each customer's most recent order. Give a portable solution using a window function, a PostgreSQL-specific alternative, and explain how you handle two orders from the same customer with the same created_at.",
+          "hints": [
+            "Number each customer's orders from newest to oldest. Which number do you keep?",
+            "Why can't you filter on a window function in the same SELECT's WHERE clause?",
+            "What makes the choice between two orders with identical timestamps deterministic?"
+          ],
+          "goodAnswerOutline": [
+            "Portable: compute ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn in a subquery or CTE, then filter rn = 1 outside it. Window functions are evaluated after WHERE, so the filter has to be in an outer query.",
+            "Ties: adding id as a tie-breaker returns exactly one row per customer. If the business wants every tied order, use RANK() instead and keep rank 1.",
+            "PostgreSQL: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC. It is short but not standard SQL.",
+            "When a customers table exists, CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) can read one index entry per customer, which is fast when each customer has many orders.",
+            "An index on (customer_id, created_at DESC, id DESC) supports all three approaches. Some engines, such as Snowflake, BigQuery and DuckDB, also support QUALIFY to filter window results directly."
+          ],
+          "pitfalls": [
+            "Joining orders to MAX(created_at) per customer, which returns duplicates when timestamps tie.",
+            "Putting ROW_NUMBER() = 1 in the WHERE clause of the same query."
+          ],
+          "followUps": [
+            "How would you return the three most recent orders per customer?",
+            "Which approach would you pick to fetch the latest order for a single customer on a hot request path?"
+          ]
+        },
+        "es": {
+          "title": "Devolver el pedido más reciente de cada cliente en SQL, resolviendo los empates",
+          "prompt": "Dada orders(id, customer_id, created_at, total), devuelve el pedido más reciente de cada cliente. Da una solución portable con una función de ventana, una alternativa propia de PostgreSQL y explica cómo tratas dos pedidos del mismo cliente con el mismo created_at.",
+          "hints": [
+            "Numera los pedidos de cada cliente del más nuevo al más antiguo. ¿Qué número te quedas?",
+            "¿Por qué no puedes filtrar por una función de ventana en el WHERE del mismo SELECT?",
+            "¿Qué hace determinista la elección entre dos pedidos con la misma marca de tiempo?"
+          ],
+          "goodAnswerOutline": [
+            "Portable: calcula ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn en una subconsulta o CTE y filtra rn = 1 fuera. Las funciones de ventana se evalúan después de WHERE, así que el filtro tiene que ir en una consulta externa.",
+            "Empates: añadir id como desempate devuelve exactamente una fila por cliente. Si el negocio quiere todos los pedidos empatados, usa RANK() y quédate con el rango 1.",
+            "PostgreSQL: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC. Es corto, pero no es SQL estándar.",
+            "Si existe una tabla customers, CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) puede leer una entrada de índice por cliente, lo que es rápido cuando cada cliente tiene muchos pedidos.",
+            "Un índice sobre (customer_id, created_at DESC, id DESC) sirve a los tres enfoques. Algunos motores, como Snowflake, BigQuery y DuckDB, admiten además QUALIFY para filtrar directamente resultados de ventana."
+          ],
+          "pitfalls": [
+            "Hacer join de orders con el MAX(created_at) por cliente, que devuelve duplicados cuando las marcas de tiempo empatan.",
+            "Poner ROW_NUMBER() = 1 en el WHERE de la misma consulta."
+          ],
+          "followUps": [
+            "¿Cómo devolverías los tres pedidos más recientes de cada cliente?",
+            "¿Qué enfoque elegirías para obtener el último pedido de un solo cliente en una ruta de peticiones muy usada?"
+          ]
+        },
+        "fr": {
+          "title": "Renvoyer la commande la plus récente de chaque client en SQL, en gérant les égalités",
+          "prompt": "Avec orders(id, customer_id, created_at, total), renvoyez la commande la plus récente de chaque client. Donnez une solution portable avec une fonction de fenêtre, une variante propre à PostgreSQL, et expliquez comment vous traitez deux commandes d'un même client ayant le même created_at.",
+          "hints": [
+            "Numérotez les commandes de chaque client de la plus récente à la plus ancienne. Quel numéro gardez-vous ?",
+            "Pourquoi ne peut-on pas filtrer sur une fonction de fenêtre dans le WHERE du même SELECT ?",
+            "Qu'est-ce qui rend déterministe le choix entre deux commandes au même horodatage ?"
+          ],
+          "goodAnswerOutline": [
+            "Portable : calculez ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn dans une sous-requête ou une CTE, puis filtrez rn = 1 à l'extérieur. Les fonctions de fenêtre sont évaluées après WHERE : le filtre doit donc se trouver dans une requête externe.",
+            "Égalités : ajouter id comme critère de départage renvoie exactement une ligne par client. Si le métier veut toutes les commandes à égalité, utilisez RANK() et gardez le rang 1.",
+            "PostgreSQL : SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC. C'est court, mais ce n'est pas du SQL standard.",
+            "Quand une table customers existe, CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) peut lire une seule entrée d'index par client, ce qui est rapide quand chaque client a beaucoup de commandes.",
+            "Un index sur (customer_id, created_at DESC, id DESC) sert les trois approches. Certains moteurs, comme Snowflake, BigQuery et DuckDB, acceptent aussi QUALIFY pour filtrer directement les résultats de fenêtre."
+          ],
+          "pitfalls": [
+            "Joindre orders au MAX(created_at) par client, ce qui renvoie des doublons quand les horodatages sont égaux.",
+            "Placer ROW_NUMBER() = 1 dans le WHERE de la même requête."
+          ],
+          "followUps": [
+            "Comment renverriez-vous les trois commandes les plus récentes de chaque client ?",
+            "Quelle approche choisiriez-vous pour lire la dernière commande d'un seul client sur un chemin de requêtes très sollicité ?"
+          ]
+        },
+        "de": {
+          "title": "Die neueste Bestellung jedes Kunden in SQL liefern, inklusive Gleichstand",
+          "prompt": "Gegeben ist orders(id, customer_id, created_at, total). Liefern Sie die neueste Bestellung jedes Kunden. Geben Sie eine portable Lösung mit einer Fensterfunktion an, eine PostgreSQL-spezifische Alternative, und erklären Sie, wie Sie zwei Bestellungen desselben Kunden mit identischem created_at behandeln.",
+          "hints": [
+            "Nummerieren Sie die Bestellungen jedes Kunden von neu nach alt. Welche Nummer behalten Sie?",
+            "Warum können Sie im WHERE desselben SELECT nicht auf eine Fensterfunktion filtern?",
+            "Was macht die Wahl zwischen zwei Bestellungen mit gleichem Zeitstempel deterministisch?"
+          ],
+          "goodAnswerOutline": [
+            "Portabel: ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn in einer Unterabfrage oder CTE berechnen und außen auf rn = 1 filtern. Fensterfunktionen werden nach WHERE ausgewertet, daher muss der Filter in eine äußere Abfrage.",
+            "Gleichstand: id als Tie-Breaker liefert genau eine Zeile pro Kunde. Will das Fachteam alle gleichrangigen Bestellungen, RANK() verwenden und Rang 1 behalten.",
+            "PostgreSQL: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC. Das ist kurz, aber kein Standard-SQL.",
+            "Gibt es eine Tabelle customers, kann CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) einen Indexeintrag pro Kunde lesen. Das ist schnell, wenn jeder Kunde viele Bestellungen hat.",
+            "Ein Index auf (customer_id, created_at DESC, id DESC) unterstützt alle drei Ansätze. Manche Engines wie Snowflake, BigQuery und DuckDB kennen außerdem QUALIFY, um Fensterergebnisse direkt zu filtern."
+          ],
+          "pitfalls": [
+            "orders mit MAX(created_at) pro Kunde joinen, was bei gleichen Zeitstempeln Duplikate liefert.",
+            "ROW_NUMBER() = 1 in das WHERE derselben Abfrage schreiben."
+          ],
+          "followUps": [
+            "Wie würden Sie die drei neuesten Bestellungen pro Kunde liefern?",
+            "Welchen Ansatz würden Sie wählen, um auf einem stark genutzten Request-Pfad die letzte Bestellung eines einzelnen Kunden zu holen?"
+          ]
+        },
+        "ar": {
+          "title": "إرجاع أحدث طلب لكل عميل في SQL مع معالجة حالات التعادل",
+          "prompt": "لديك orders(id, customer_id, created_at, total). أعد أحدث طلب لكل عميل. قدّم حلًا قابلًا للنقل باستخدام دالة نافذة، وبديلًا خاصًا بـ PostgreSQL، واشرح كيف تتعامل مع طلبين للعميل نفسه لهما قيمة created_at نفسها.",
+          "hints": [
+            "رقّم طلبات كل عميل من الأحدث إلى الأقدم. أي رقم تحتفظ به؟",
+            "لماذا لا يمكنك التصفية على دالة نافذة في عبارة WHERE لنفس SELECT؟",
+            "ما الذي يجعل الاختيار بين طلبين بالطابع الزمني نفسه حتميًا؟"
+          ],
+          "goodAnswerOutline": [
+            "الحل القابل للنقل: احسب ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn في استعلام فرعي أو CTE، ثم صفِّ على rn = 1 خارجه. تُقيَّم دوال النافذة بعد WHERE، لذا يجب أن يكون الشرط في استعلام خارجي.",
+            "التعادل: إضافة id كمعيار لكسر التعادل تعيد صفًا واحدًا بالضبط لكل عميل. وإذا أراد العمل كل الطلبات المتعادلة فاستخدم RANK() واحتفظ بالرتبة 1.",
+            "في PostgreSQL: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC. صيغة قصيرة لكنها ليست SQL قياسيًا.",
+            "عند وجود جدول customers يمكن لـ CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) قراءة مُدخل فهرس واحد لكل عميل، وهذا سريع عندما يكون لكل عميل طلبات كثيرة.",
+            "فهرس على (customer_id, created_at DESC, id DESC) يخدم الأساليب الثلاثة. وبعض المحركات مثل Snowflake و BigQuery و DuckDB تدعم أيضًا QUALIFY لتصفية نتائج النافذة مباشرة."
+          ],
+          "pitfalls": [
+            "ربط orders بقيمة MAX(created_at) لكل عميل، مما يعيد صفوفًا مكررة عند تساوي الطوابع الزمنية.",
+            "وضع ROW_NUMBER() = 1 في عبارة WHERE للاستعلام نفسه."
+          ],
+          "followUps": [
+            "كيف تعيد أحدث ثلاثة طلبات لكل عميل؟",
+            "أي أسلوب تختار لجلب آخر طلب لعميل واحد في مسار طلبات كثيف الاستخدام؟"
+          ]
+        },
+        "ru": {
+          "title": "Вернуть последний заказ каждого клиента в SQL с учётом равных значений",
+          "prompt": "Дана таблица orders(id, customer_id, created_at, total). Верните последний заказ каждого клиента. Дайте переносимое решение с оконной функцией, альтернативу для PostgreSQL и объясните, как поступить с двумя заказами одного клиента с одинаковым created_at.",
+          "hints": [
+            "Пронумеруйте заказы каждого клиента от новых к старым. Какой номер вы оставляете?",
+            "Почему нельзя фильтровать по оконной функции в WHERE того же SELECT?",
+            "Что делает выбор между двумя заказами с одинаковой меткой времени детерминированным?"
+          ],
+          "goodAnswerOutline": [
+            "Переносимо: вычислите ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn в подзапросе или CTE и отфильтруйте rn = 1 снаружи. Оконные функции вычисляются после WHERE, поэтому фильтр должен быть во внешнем запросе.",
+            "Равенство: id в качестве разрешения ничьих даёт ровно одну строку на клиента. Если бизнесу нужны все заказы с одинаковым временем, используйте RANK() и оставьте ранг 1.",
+            "PostgreSQL: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC. Коротко, но это не стандартный SQL.",
+            "Если есть таблица customers, CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) может читать одну запись индекса на клиента, что быстро, когда у каждого клиента много заказов.",
+            "Индекс по (customer_id, created_at DESC, id DESC) поддерживает все три подхода. Некоторые СУБД, например Snowflake, BigQuery и DuckDB, также поддерживают QUALIFY для прямой фильтрации результатов оконных функций."
+          ],
+          "pitfalls": [
+            "Соединять orders с MAX(created_at) по клиенту, что даёт дубликаты при одинаковых метках времени.",
+            "Писать ROW_NUMBER() = 1 в WHERE того же запроса."
+          ],
+          "followUps": [
+            "Как вернуть три последних заказа каждого клиента?",
+            "Какой подход вы бы выбрали, чтобы получать последний заказ одного клиента на нагруженном пути обработки запросов?"
+          ]
+        },
+        "zh": {
+          "title": "在 SQL 中返回每位客户最近的一笔订单并处理时间相同的情况",
+          "prompt": "给定表 orders(id, customer_id, created_at, total)，请返回每位客户最近的一笔订单。给出一个使用窗口函数的可移植方案、一个 PostgreSQL 专用的替代方案，并说明同一客户有两笔 created_at 相同的订单时你如何处理。",
+          "hints": [
+            "把每位客户的订单从新到旧编号，你保留哪个编号？",
+            "为什么不能在同一个 SELECT 的 WHERE 子句里按窗口函数过滤？",
+            "两笔时间戳相同的订单，靠什么让选择结果确定？"
+          ],
+          "goodAnswerOutline": [
+            "可移植方案：在子查询或 CTE 中计算 ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn，然后在外层过滤 rn = 1。窗口函数在 WHERE 之后才求值，所以过滤必须放在外层查询。",
+            "并列：加上 id 作为决胜字段，每位客户就恰好返回一行。如果业务需要所有并列的订单，就改用 RANK() 并保留排名为 1 的行。",
+            "PostgreSQL：SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC。写法简短，但不是标准 SQL。",
+            "如果有 customers 表，可以用 CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1)，每位客户只读取一个索引项，在每位客户订单很多时速度很快。",
+            "在 (customer_id, created_at DESC, id DESC) 上建索引能同时支持这三种方法。Snowflake、BigQuery 和 DuckDB 等引擎还支持 QUALIFY，可以直接过滤窗口函数的结果。"
+          ],
+          "pitfalls": [
+            "把 orders 与每位客户的 MAX(created_at) 做连接，时间戳相同时会返回重复行。",
+            "在同一个查询的 WHERE 子句里写 ROW_NUMBER() = 1。"
+          ],
+          "followUps": [
+            "如何返回每位客户最近的三笔订单？",
+            "在高频请求路径上只为单个客户取最新订单时，你会选择哪种方法？"
+          ]
+        },
+        "ja": {
+          "title": "SQL で顧客ごとの最新注文を返し、同時刻の注文も正しく扱う",
+          "prompt": "orders(id, customer_id, created_at, total) があるとします。顧客ごとに最新の注文を返してください。ウィンドウ関数を使う移植性のある解法と、PostgreSQL 固有の代替案を示し、同じ顧客で created_at が同じ注文が 2 件あるときの扱いを説明してください。",
+          "hints": [
+            "顧客ごとに注文を新しい順に番号付けしてください。どの番号を残しますか。",
+            "同じ SELECT の WHERE 句でウィンドウ関数を条件にできないのはなぜですか。",
+            "タイムスタンプが同じ 2 件の注文から、どうすれば選択が決定的になりますか。"
+          ],
+          "goodAnswerOutline": [
+            "移植性のある方法: サブクエリか CTE で ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn を計算し、外側で rn = 1 に絞ります。ウィンドウ関数は WHERE の後に評価されるので、条件は外側のクエリに置く必要があります。",
+            "同順位: id をタイブレーカーに加えると、顧客ごとにちょうど 1 行になります。同順位の注文をすべて欲しいなら RANK() を使い、順位 1 を残します。",
+            "PostgreSQL: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC, id DESC です。短く書けますが標準 SQL ではありません。",
+            "customers テーブルがあるなら、CROSS JOIN LATERAL (SELECT ... WHERE o.customer_id = c.id ORDER BY created_at DESC LIMIT 1) で顧客ごとにインデックスのエントリーを 1 つ読むだけで済み、顧客あたりの注文が多い場合に高速です。",
+            "(customer_id, created_at DESC, id DESC) のインデックスは 3 つの方法すべてに効きます。Snowflake、BigQuery、DuckDB などのエンジンは、ウィンドウ関数の結果を直接絞り込める QUALIFY もサポートしています。"
+          ],
+          "pitfalls": [
+            "顧客ごとの MAX(created_at) と orders を結合し、タイムスタンプが同じときに重複行を返す。",
+            "同じクエリの WHERE 句に ROW_NUMBER() = 1 と書く。"
+          ],
+          "followUps": [
+            "顧客ごとに最新 3 件の注文を返すにはどうしますか。",
+            "アクセスの多いリクエスト経路で 1 人の顧客の最新注文を取るなら、どの方法を選びますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+CREATE INDEX "prepkit_seed_evidence_entity_idx" ON "prepkit_seed_evidence" USING btree ("entity_kind","entity_id","created_at","id");

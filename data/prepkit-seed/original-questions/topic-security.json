@@ -1,0 +1,881 @@
+{
+  "version": 1,
+  "batch": "topic-security",
+  "questions": [
+    {
+      "slug": "security-xss-kinds-and-layered-defenses",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "security-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Stored, reflected and DOM-based XSS and how to stop each",
+          "prompt": "A comment feature renders user text on a profile page, a search page echoes the query back in its heading, and a client-side router writes part of the URL fragment into the page. Explain which kind of cross-site scripting each one risks, and describe the defenses you would put in place for the whole app.",
+          "hints": [
+            "Ask where the untrusted data enters, where it is stored, and which code finally writes it into the page.",
+            "Output encoding depends on context: HTML body, attribute, JavaScript and URL each need different handling.",
+            "Think about a second layer that limits the damage if an encoding bug slips through."
+          ],
+          "goodAnswerOutline": [
+            "Stored XSS: the payload is saved (the comment) and served to every viewer. Reflected XSS: the server echoes request input (the search query) in the response. DOM-based XSS: client code moves data from a source such as location.hash into a sink such as innerHTML, and the server never sees it.",
+            "The main defense is context-aware output encoding at render time. Rely on framework auto-escaping and treat escape hatches such as dangerouslySetInnerHTML, v-html or innerHTML as reviewed exceptions.",
+            "When accepting HTML is a real requirement, clean it with a maintained allowlist sanitizer such as DOMPurify and keep that library updated.",
+            "Add a strict Content Security Policy based on nonces or hashes, with strict-dynamic and without unsafe-inline, so injected inline script does not run.",
+            "Trusted Types (require-trusted-types-for 'script') make dangerous DOM sinks reject plain strings, which shrinks DOM XSS sinks to a short list you can audit. Check browser support for your users and treat it as defense in depth.",
+            "Session cookies should be HttpOnly so scripts cannot read them, while accepting that XSS can still act as the user inside the page."
+          ],
+          "pitfalls": [
+            "Filtering input with a blocklist of tags or the word script and calling it done.",
+            "Encoding for HTML and then placing the value inside a JavaScript string or an href, where a different encoding applies.",
+            "Treating CSP as the main fix instead of a backup, or shipping a policy with unsafe-inline that blocks almost nothing."
+          ],
+          "followUps": [
+            "How would you roll out a strict CSP on a large app without breaking pages, and what does report-only mode give you?",
+            "A link field accepts user URLs. Which check stops a URL with the javascript: scheme from running?"
+          ]
+        },
+        "es": {
+          "title": "XSS almacenado, reflejado y basado en DOM, y cómo frenar cada uno",
+          "prompt": "Una función de comentarios muestra texto de usuarios en una página de perfil, una página de búsqueda repite la consulta en su encabezado y un enrutador del lado del cliente escribe parte del fragmento de la URL en la página. Explica qué tipo de cross-site scripting arriesga cada caso y describe las defensas que pondrías en toda la aplicación.",
+          "hints": [
+            "Pregúntate por dónde entra el dato no confiable, dónde se guarda y qué código lo escribe al final en la página.",
+            "La codificación de salida depende del contexto: el cuerpo HTML, un atributo, JavaScript y una URL necesitan tratamientos distintos.",
+            "Piensa en una segunda capa que limite el daño si se cuela un error de codificación."
+          ],
+          "goodAnswerOutline": [
+            "XSS almacenado: la carga se guarda (el comentario) y se sirve a cada visitante. XSS reflejado: el servidor devuelve la entrada de la petición (la búsqueda) en la respuesta. XSS basado en DOM: el código del cliente lleva datos de una fuente como location.hash a un sumidero como innerHTML sin que intervenga el servidor.",
+            "La defensa principal es codificar la salida según el contexto al renderizar. Apóyate en el escape automático del framework y trata vías de escape como dangerouslySetInnerHTML, v-html o innerHTML como excepciones revisadas.",
+            "Si de verdad hace falta aceptar HTML, límpialo con un sanitizador mantenido basado en lista de permitidos, como DOMPurify, y mantenlo actualizado.",
+            "Añade una Content Security Policy estricta basada en nonces o hashes, con strict-dynamic y sin unsafe-inline, para que el script en línea inyectado no se ejecute.",
+            "Trusted Types (require-trusted-types-for 'script') hace que los sumideros peligrosos del DOM rechacen cadenas simples, y así los puntos de XSS en DOM quedan en una lista corta y auditable. Comprueba el soporte en los navegadores de tus usuarios y úsalo como defensa en profundidad.",
+            "Las cookies de sesión deben ser HttpOnly para que ningún script las lea, sabiendo que un XSS aún puede actuar como el usuario dentro de la página."
+          ],
+          "pitfalls": [
+            "Filtrar la entrada con una lista negra de etiquetas o de la palabra script y darlo por resuelto.",
+            "Codificar para HTML y luego colocar el valor dentro de una cadena de JavaScript o de un href, donde se aplica otra codificación.",
+            "Tratar la CSP como la solución principal en lugar de un respaldo, o publicar una política con unsafe-inline que casi no bloquea nada."
+          ],
+          "followUps": [
+            "¿Cómo desplegarías una CSP estricta en una aplicación grande sin romper páginas, y qué te aporta el modo report-only?",
+            "Un campo de enlace acepta URL de los usuarios. ¿Qué comprobación impide que se ejecute una URL con el esquema javascript:?"
+          ]
+        },
+        "fr": {
+          "title": "XSS stocké, réfléchi et basé sur le DOM : comment bloquer chacun",
+          "prompt": "Une fonction de commentaires affiche le texte des utilisateurs sur une page de profil, une page de recherche reprend la requête dans son titre et un routeur côté client écrit une partie du fragment d'URL dans la page. Expliquez quel type de cross-site scripting chaque cas expose et décrivez les défenses que vous mettriez en place pour toute l'application.",
+          "hints": [
+            "Demandez-vous où la donnée non fiable entre, où elle est stockée et quel code l'écrit finalement dans la page.",
+            "L'encodage de sortie dépend du contexte : corps HTML, attribut, JavaScript et URL demandent chacun un traitement différent.",
+            "Pensez à une seconde couche qui limite les dégâts si une erreur d'encodage passe à travers."
+          ],
+          "goodAnswerOutline": [
+            "XSS stocké : la charge est enregistrée (le commentaire) et servie à chaque visiteur. XSS réfléchi : le serveur renvoie l'entrée de la requête (la recherche) dans la réponse. XSS basé sur le DOM : le code client transporte une donnée d'une source comme location.hash vers un point d'écriture comme innerHTML, sans passer par le serveur.",
+            "La défense principale est l'encodage de sortie adapté au contexte au moment du rendu. Appuyez-vous sur l'échappement automatique du framework et traitez les échappatoires comme dangerouslySetInnerHTML, v-html ou innerHTML comme des exceptions relues.",
+            "Si accepter du HTML est un vrai besoin, nettoyez-le avec un assainisseur maintenu à liste d'autorisation, comme DOMPurify, et tenez-le à jour.",
+            "Ajoutez une Content Security Policy stricte fondée sur des nonces ou des hashes, avec strict-dynamic et sans unsafe-inline, pour que le script en ligne injecté ne s'exécute pas.",
+            "Trusted Types (require-trusted-types-for 'script') oblige les points d'écriture dangereux du DOM à refuser les chaînes simples, ce qui ramène les risques de XSS DOM à une liste courte et vérifiable. Contrôlez la prise en charge par les navigateurs de vos utilisateurs et gardez-le comme défense en profondeur.",
+            "Les cookies de session doivent être HttpOnly pour qu'aucun script ne puisse les lire, tout en sachant qu'un XSS peut encore agir au nom de l'utilisateur dans la page."
+          ],
+          "pitfalls": [
+            "Filtrer l'entrée avec une liste de blocage de balises ou du mot script et s'arrêter là.",
+            "Encoder pour le HTML puis placer la valeur dans une chaîne JavaScript ou un href, où un autre encodage s'applique.",
+            "Voir la CSP comme le correctif principal plutôt que comme un filet de sécurité, ou déployer une politique avec unsafe-inline qui ne bloque presque rien."
+          ],
+          "followUps": [
+            "Comment déploieriez-vous une CSP stricte sur une grosse application sans casser de pages, et qu'apporte le mode report-only ?",
+            "Un champ de lien accepte des URL saisies par les utilisateurs. Quelle vérification empêche l'exécution d'une URL au schéma javascript: ?"
+          ]
+        },
+        "de": {
+          "title": "Gespeichertes, reflektiertes und DOM-basiertes XSS und wie Sie jedes stoppen",
+          "prompt": "Eine Kommentarfunktion zeigt Nutzertext auf einer Profilseite, eine Suchseite gibt die Suchanfrage in ihrer Überschrift wieder, und ein clientseitiger Router schreibt einen Teil des URL-Fragments in die Seite. Erklären Sie, welche Art von Cross-Site-Scripting in jedem Fall droht, und beschreiben Sie die Schutzmaßnahmen für die gesamte Anwendung.",
+          "hints": [
+            "Fragen Sie, wo die nicht vertrauenswürdigen Daten hereinkommen, wo sie gespeichert werden und welcher Code sie am Ende in die Seite schreibt.",
+            "Die Ausgabekodierung hängt vom Kontext ab: HTML-Body, Attribut, JavaScript und URL brauchen jeweils eine eigene Behandlung.",
+            "Denken Sie an eine zweite Schicht, die den Schaden begrenzt, falls ein Kodierungsfehler durchrutscht."
+          ],
+          "goodAnswerOutline": [
+            "Gespeichertes XSS: Die Nutzlast wird gespeichert (der Kommentar) und an jeden Besucher ausgeliefert. Reflektiertes XSS: Der Server gibt Eingaben aus der Anfrage (die Suche) in der Antwort zurück. DOM-basiertes XSS: Clientcode leitet Daten aus einer Quelle wie location.hash in eine Senke wie innerHTML, ohne dass der Server beteiligt ist.",
+            "Die wichtigste Abwehr ist kontextabhängige Ausgabekodierung beim Rendern. Verlassen Sie sich auf das automatische Escaping des Frameworks und behandeln Sie Hintertüren wie dangerouslySetInnerHTML, v-html oder innerHTML als geprüfte Ausnahmen.",
+            "Wenn HTML-Eingaben wirklich nötig sind, bereinigen Sie sie mit einem gepflegten Allowlist-Sanitizer wie DOMPurify und halten Sie ihn aktuell.",
+            "Ergänzen Sie eine strikte Content Security Policy mit Nonces oder Hashes, strict-dynamic und ohne unsafe-inline, damit eingeschleuste Inline-Skripte nicht laufen.",
+            "Mit Trusted Types (require-trusted-types-for 'script') nehmen gefährliche DOM-Senken keine einfachen Strings mehr an. So schrumpfen die DOM-XSS-Stellen auf eine kurze, prüfbare Liste. Prüfen Sie die Browserunterstützung Ihrer Nutzer und setzen Sie es als zusätzliche Schutzschicht ein.",
+            "Session-Cookies sollten HttpOnly sein, damit kein Skript sie lesen kann. XSS kann aber trotzdem im Namen des Nutzers innerhalb der Seite handeln."
+          ],
+          "pitfalls": [
+            "Eingaben mit einer Blocklist von Tags oder dem Wort script filtern und es dabei belassen.",
+            "Für HTML kodieren und den Wert dann in einen JavaScript-String oder ein href einsetzen, wo eine andere Kodierung gilt.",
+            "CSP als Hauptlösung statt als Absicherung sehen oder eine Richtlinie mit unsafe-inline ausliefern, die kaum etwas blockiert."
+          ],
+          "followUps": [
+            "Wie würden Sie eine strikte CSP in einer großen Anwendung einführen, ohne Seiten zu beschädigen, und was bringt der Report-only-Modus?",
+            "Ein Linkfeld akzeptiert URLs von Nutzern. Welche Prüfung verhindert, dass eine URL mit dem Schema javascript: ausgeführt wird?"
+          ]
+        },
+        "ar": {
+          "title": "XSS المخزَّن والمنعكس والقائم على DOM وكيف توقف كلًّا منها",
+          "prompt": "ميزة تعليقات تعرض نصوص المستخدمين في صفحة الملف الشخصي، وصفحة بحث تعيد عرض الاستعلام في عنوانها، وموجِّه يعمل في جهة العميل يكتب جزءًا من مقطع عنوان URL داخل الصفحة. اشرح نوع هجوم cross-site scripting الذي تتعرض له كل حالة، وصِف وسائل الحماية التي ستعتمدها للتطبيق كله.",
+          "hints": [
+            "اسأل من أين تدخل البيانات غير الموثوقة، وأين تُخزَّن، وأي شيفرة تكتبها في الصفحة في النهاية.",
+            "ترميز المخرجات يعتمد على السياق: جسم HTML والسمات وJavaScript وعناوين URL يحتاج كلٌّ منها إلى معالجة مختلفة.",
+            "فكّر في طبقة ثانية تحدّ من الضرر إذا تسلل خطأ في الترميز."
+          ],
+          "goodAnswerOutline": [
+            "XSS المخزَّن: تُحفظ الحمولة (التعليق) وتُقدَّم لكل زائر. XSS المنعكس: يعيد الخادم مدخلات الطلب (عبارة البحث) في الاستجابة. XSS القائم على DOM: تنقل شيفرة العميل بيانات من مصدر مثل location.hash إلى موضع كتابة مثل innerHTML دون أن يتدخل الخادم.",
+            "الدفاع الأساسي هو ترميز المخرجات بحسب السياق عند العرض. اعتمد على الهروب التلقائي في إطار العمل، وتعامل مع المنافذ الاستثنائية مثل dangerouslySetInnerHTML وv-html وinnerHTML على أنها استثناءات تخضع للمراجعة.",
+            "إذا كان قبول HTML حاجة فعلية، فنقِّه بأداة تنقية مُصانة تعتمد قائمة سماح مثل DOMPurify، وحافظ على تحديثها.",
+            "أضف Content Security Policy صارمة تعتمد على nonce أو hash، مع strict-dynamic ودون unsafe-inline، حتى لا تعمل السكربتات المضمَّنة المحقونة.",
+            "تجعل Trusted Types (require-trusted-types-for 'script') مواضع الكتابة الخطرة في DOM ترفض السلاسل النصية العادية، فتتقلص نقاط XSS في DOM إلى قائمة قصيرة يمكن تدقيقها. تحقّق من دعم المتصفحات لدى مستخدميك واستخدمها طبقة دفاع إضافية.",
+            "يجب أن تكون ملفات تعريف الارتباط الخاصة بالجلسة HttpOnly حتى لا يقرأها أي سكربت، مع إدراك أن XSS يظل قادرًا على التصرف باسم المستخدم داخل الصفحة."
+          ],
+          "pitfalls": [
+            "تصفية المدخلات بقائمة حظر للوسوم أو لكلمة script والاكتفاء بذلك.",
+            "الترميز لسياق HTML ثم وضع القيمة داخل سلسلة JavaScript أو سمة href حيث ينطبق ترميز آخر.",
+            "اعتبار CSP الحل الرئيسي بدل أن تكون خط دفاع احتياطيًا، أو نشر سياسة تتضمن unsafe-inline لا تمنع شيئًا يُذكر."
+          ],
+          "followUps": [
+            "كيف تطبّق CSP صارمة على تطبيق كبير دون أن تتعطل الصفحات، وما الذي يقدمه وضع report-only؟",
+            "حقل رابط يقبل عناوين URL من المستخدمين. أي فحص يمنع تنفيذ عنوان يستخدم المخطط javascript:؟"
+          ]
+        },
+        "ru": {
+          "title": "Хранимый, отражённый и DOM-based XSS и как остановить каждый",
+          "prompt": "Функция комментариев выводит текст пользователей на странице профиля, страница поиска повторяет запрос в заголовке, а клиентский роутер записывает часть фрагмента URL в страницу. Объясните, какой вид cross-site scripting грозит в каждом случае, и опишите защиту, которую вы выстроили бы для всего приложения.",
+          "hints": [
+            "Выясните, где недоверенные данные попадают в систему, где хранятся и какой код в итоге вставляет их в страницу.",
+            "Кодирование вывода зависит от контекста: тело HTML, атрибут, JavaScript и URL требуют разной обработки.",
+            "Подумайте о втором уровне защиты, который ограничит ущерб, если ошибка кодирования всё же проскочит."
+          ],
+          "goodAnswerOutline": [
+            "Хранимый XSS: полезная нагрузка сохраняется (комментарий) и отдаётся каждому посетителю. Отражённый XSS: сервер возвращает ввод из запроса (поисковую строку) в ответе. DOM-based XSS: клиентский код переносит данные из источника вроде location.hash в опасный приёмник вроде innerHTML без участия сервера.",
+            "Основная защита: кодирование вывода с учётом контекста при рендеринге. Опирайтесь на автоматическое экранирование фреймворка, а обходные пути вроде dangerouslySetInnerHTML, v-html или innerHTML считайте исключениями, которые проходят ревью.",
+            "Если принимать HTML действительно нужно, очищайте его поддерживаемым санитайзером на основе списка разрешённого, например DOMPurify, и вовремя его обновляйте.",
+            "Добавьте строгую Content Security Policy на основе nonce или хешей, со strict-dynamic и без unsafe-inline, чтобы внедрённый встроенный скрипт не выполнялся.",
+            "Trusted Types (require-trusted-types-for 'script') заставляют опасные приёмники DOM отклонять обычные строки, и места возможного DOM XSS сводятся к короткому проверяемому списку. Проверьте поддержку в браузерах ваших пользователей и используйте это как дополнительный уровень защиты.",
+            "Сессионные cookie должны быть HttpOnly, чтобы скрипт не мог их прочитать, но XSS всё равно может действовать от имени пользователя внутри страницы."
+          ],
+          "pitfalls": [
+            "Фильтровать ввод чёрным списком тегов или слова script и на этом остановиться.",
+            "Кодировать для HTML, а затем подставлять значение в строку JavaScript или в href, где нужно другое кодирование.",
+            "Считать CSP основным исправлением, а не страховкой, или выкатить политику с unsafe-inline, которая почти ничего не блокирует."
+          ],
+          "followUps": [
+            "Как внедрить строгую CSP в большое приложение, не сломав страницы, и что даёт режим report-only?",
+            "Поле ссылки принимает URL от пользователей. Какая проверка не даст выполниться URL со схемой javascript:?"
+          ]
+        },
+        "zh": {
+          "title": "存储型、反射型与基于 DOM 的 XSS，以及各自的防御方法",
+          "prompt": "评论功能会在个人主页上显示用户输入的文本，搜索页会在标题中回显查询词，客户端路由会把 URL 片段的一部分写入页面。请说明每种情况分别面临哪类跨站脚本（XSS）风险，并描述您会为整个应用部署哪些防御措施。",
+          "hints": [
+            "先弄清不可信数据从哪里进入、存放在哪里，以及最终由哪段代码写入页面。",
+            "输出编码取决于上下文：HTML 正文、属性、JavaScript 和 URL 各自需要不同的处理。",
+            "想一想，如果某处编码出错，还有哪一层防护可以限制损失。"
+          ],
+          "goodAnswerOutline": [
+            "存储型 XSS：恶意内容被保存下来（评论），并发送给每位访问者。反射型 XSS：服务器在响应中回显请求里的输入（搜索词）。基于 DOM 的 XSS：客户端代码把 location.hash 等来源的数据写入 innerHTML 等危险接收点，整个过程不经过服务器。",
+            "主要防线是在渲染时按上下文进行输出编码。依靠框架的自动转义，并把 dangerouslySetInnerHTML、v-html、innerHTML 等绕过手段视为需要审查的例外。",
+            "如果确实需要接收 HTML，就用持续维护、基于允许列表的清理库（例如 DOMPurify）进行净化，并及时更新。",
+            "部署基于 nonce 或哈希的严格 Content Security Policy，使用 strict-dynamic，不使用 unsafe-inline，让注入的内联脚本无法执行。",
+            "Trusted Types（require-trusted-types-for 'script'）会让危险的 DOM 接收点拒绝普通字符串，从而把 DOM XSS 风险点缩减为一份可审计的短清单。请确认用户所用浏览器的支持情况，并把它作为纵深防御的一层。",
+            "会话 Cookie 应设置 HttpOnly，使脚本无法读取；但要清楚，XSS 仍然可以在页面内以用户身份执行操作。"
+          ],
+          "pitfalls": [
+            "用标签黑名单或屏蔽 script 一词来过滤输入，就认为万事大吉。",
+            "按 HTML 规则编码后，又把值放进 JavaScript 字符串或 href 中，而那里适用的是另一种编码。",
+            "把 CSP 当作主要修复手段而不是兜底措施，或者上线一个包含 unsafe-inline、几乎拦不住任何东西的策略。"
+          ],
+          "followUps": [
+            "在大型应用中，您会如何推行严格的 CSP 而不破坏页面？report-only 模式能带来什么？",
+            "某个链接字段接受用户提交的 URL。什么样的检查能阻止 javascript: 协议的 URL 被执行？"
+          ]
+        },
+        "ja": {
+          "title": "格納型・反射型・DOM ベースの XSS とそれぞれの防ぎ方",
+          "prompt": "コメント機能はユーザーの文章をプロフィールページに表示し、検索ページは検索語を見出しにそのまま表示し、クライアント側のルーターは URL のフラグメントの一部をページに書き込みます。それぞれがどの種類のクロスサイトスクリプティングの危険を抱えているかを説明し、アプリ全体に導入する防御策を述べてください。",
+          "hints": [
+            "信頼できないデータがどこから入り、どこに保存され、最終的にどのコードがページに書き込むのかを確認しましょう。",
+            "出力エンコードはコンテキストによって変わります。HTML 本文、属性、JavaScript、URL はそれぞれ別の扱いが必要です。",
+            "エンコードの誤りがすり抜けたときに被害を抑える、二つ目の層を考えてみましょう。"
+          ],
+          "goodAnswerOutline": [
+            "格納型 XSS では、攻撃コードが保存され（コメント）、閲覧者全員に配信されます。反射型 XSS では、サーバーがリクエストの入力（検索語）をレスポンスに含めて返します。DOM ベース XSS では、クライアントのコードが location.hash などのソースから innerHTML などのシンクへデータを渡し、サーバーは関与しません。",
+            "主な防御は、描画時にコンテキストに応じて出力をエンコードすることです。フレームワークの自動エスケープに頼り、dangerouslySetInnerHTML、v-html、innerHTML などの抜け道はレビュー済みの例外として扱います。",
+            "HTML の受け入れが本当に必要な場合は、DOMPurify のような保守されている許可リスト型のサニタイザーで無害化し、常に更新しておきます。",
+            "nonce またはハッシュを使った厳格な Content Security Policy を strict-dynamic 付き、unsafe-inline なしで導入し、注入されたインラインスクリプトが実行されないようにします。",
+            "Trusted Types（require-trusted-types-for 'script'）を使うと、危険な DOM シンクは通常の文字列を受け付けなくなり、DOM XSS の危険箇所を監査しやすい短い一覧にまとめられます。利用者のブラウザでの対応状況を確認し、多層防御の一つとして使います。",
+            "セッション Cookie は HttpOnly にしてスクリプトから読めないようにします。ただし XSS があれば、ページ内でユーザーとして操作することはまだ可能です。"
+          ],
+          "pitfalls": [
+            "タグや script という単語のブロックリストで入力をフィルタリングし、それで済ませてしまう。",
+            "HTML 用にエンコードした値を、別のエンコードが必要な JavaScript 文字列や href の中に入れてしまう。",
+            "CSP を保険ではなく主要な対策とみなす、または unsafe-inline を含み、ほとんど何も防げないポリシーを公開してしまう。"
+          ],
+          "followUps": [
+            "大規模なアプリで、ページを壊さずに厳格な CSP を導入するにはどうしますか。report-only モードでは何が得られますか。",
+            "リンク欄がユーザーの URL を受け付けます。javascript: スキームの URL が実行されるのを防ぐには、どのような検査が必要ですか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-csrf-samesite-defenses",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "full-stack-engineer",
+        "backend-engineer",
+        "frontend-engineer",
+        "security-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "CSRF defenses when browsers already default to SameSite=Lax",
+          "prompt": "Your web app uses cookie-based sessions. A teammate says CSRF protection is no longer needed because modern browsers treat cookies as SameSite=Lax by default. Explain what CSRF is, what SameSite actually protects against, and what you would still put in place.",
+          "hints": [
+            "Check which browsers apply the Lax default, and to which cookies.",
+            "Compare same-site with same-origin. What else counts as the same site as your app?",
+            "Look at which requests change state and how the server can tell where a request came from."
+          ],
+          "goodAnswerOutline": [
+            "CSRF tricks a signed-in user's browser into sending a state-changing request to your site. The browser attaches the session cookie automatically, so the server sees a valid session.",
+            "Chromium-based browsers treat cookies without a SameSite attribute as Lax, but other browsers differ. Set SameSite explicitly (Lax or Strict) together with Secure and HttpOnly.",
+            "SameSite works on the site (scheme plus registrable domain), not the origin, so a compromised or user-controlled subdomain can still send same-site requests. Lax also allows top-level GET navigations, so GET handlers must never change state.",
+            "Keep a primary defense: synchronizer tokens or signed double-submit tokens for forms and fetch calls, or a check of the Origin header (and Sec-Fetch-Site from Fetch Metadata) against an allowlist.",
+            "For JSON APIs, require a JSON content type or a custom header so a cross-site form cannot send the request without a CORS preflight, and keep the CORS allowlist tight."
+          ],
+          "pitfalls": [
+            "Treating SameSite as a complete defense and ignoring subdomains, other browsers or state-changing GET endpoints.",
+            "Using an unsigned double-submit cookie that an attacker on a sibling subdomain can overwrite.",
+            "Moving the token to localStorage to avoid CSRF without noting that this trades CSRF exposure for XSS exposure."
+          ],
+          "followUps": [
+            "When would you choose SameSite=Strict, and what user experience does it break?",
+            "How does login CSRF work, and how would you protect the login form?"
+          ]
+        },
+        "es": {
+          "title": "Defensas contra CSRF cuando los navegadores ya usan SameSite=Lax por defecto",
+          "prompt": "Tu aplicación web usa sesiones basadas en cookies. Un compañero dice que ya no hace falta protección contra CSRF porque los navegadores modernos tratan las cookies como SameSite=Lax por defecto. Explica qué es CSRF, contra qué protege realmente SameSite y qué mantendrías de todos modos.",
+          "hints": [
+            "Comprueba qué navegadores aplican Lax por defecto y a qué cookies.",
+            "Compara mismo sitio con mismo origen. ¿Qué más cuenta como el mismo sitio que tu aplicación?",
+            "Fíjate en qué peticiones cambian estado y en cómo puede saber el servidor de dónde viene una petición."
+          ],
+          "goodAnswerOutline": [
+            "CSRF engaña al navegador de un usuario con sesión iniciada para que envíe a tu sitio una petición que cambia estado. El navegador adjunta la cookie de sesión automáticamente, así que el servidor ve una sesión válida.",
+            "Los navegadores basados en Chromium tratan como Lax las cookies sin atributo SameSite, pero otros navegadores se comportan distinto. Define SameSite de forma explícita (Lax o Strict) junto con Secure y HttpOnly.",
+            "SameSite trabaja con el sitio (esquema más dominio registrable), no con el origen, así que un subdominio comprometido o controlado por usuarios aún puede enviar peticiones del mismo sitio. Lax además permite navegaciones GET de nivel superior, por lo que un manejador GET nunca debe cambiar estado.",
+            "Mantén una defensa principal: tokens sincronizadores o tokens double-submit firmados para formularios y llamadas fetch, o una comprobación de la cabecera Origin (y de Sec-Fetch-Site de Fetch Metadata) contra una lista de permitidos.",
+            "En APIs JSON, exige un tipo de contenido JSON o una cabecera personalizada para que un formulario de otro sitio no pueda enviar la petición sin un preflight de CORS, y mantén estricta la lista de orígenes de CORS."
+          ],
+          "pitfalls": [
+            "Tomar SameSite como defensa completa e ignorar subdominios, otros navegadores o endpoints GET que cambian estado.",
+            "Usar una cookie double-submit sin firmar que un atacante en un subdominio hermano puede sobrescribir.",
+            "Pasar el token a localStorage para evitar CSRF sin reconocer que así se cambia la exposición a CSRF por exposición a XSS."
+          ],
+          "followUps": [
+            "¿Cuándo elegirías SameSite=Strict y qué parte de la experiencia de usuario rompe?",
+            "¿Cómo funciona un CSRF de inicio de sesión y cómo protegerías el formulario de login?"
+          ]
+        },
+        "fr": {
+          "title": "Se protéger du CSRF quand les navigateurs appliquent déjà SameSite=Lax par défaut",
+          "prompt": "Votre application web utilise des sessions par cookie. Un collègue affirme que la protection CSRF n'est plus utile, car les navigateurs modernes traitent les cookies comme SameSite=Lax par défaut. Expliquez ce qu'est le CSRF, ce contre quoi SameSite protège vraiment et ce que vous garderiez malgré tout.",
+          "hints": [
+            "Vérifiez quels navigateurs appliquent Lax par défaut, et à quels cookies.",
+            "Comparez même site et même origine. Qu'est-ce qui compte aussi comme le même site que votre application ?",
+            "Regardez quelles requêtes modifient l'état et comment le serveur peut savoir d'où vient une requête."
+          ],
+          "goodAnswerOutline": [
+            "Le CSRF pousse le navigateur d'un utilisateur connecté à envoyer à votre site une requête qui modifie l'état. Le navigateur joint automatiquement le cookie de session, donc le serveur voit une session valide.",
+            "Les navigateurs basés sur Chromium traitent comme Lax les cookies sans attribut SameSite, mais les autres navigateurs diffèrent. Définissez SameSite explicitement (Lax ou Strict), avec Secure et HttpOnly.",
+            "SameSite raisonne par site (schéma plus domaine enregistrable), pas par origine : un sous-domaine compromis ou contrôlé par des utilisateurs peut encore envoyer des requêtes du même site. Lax autorise aussi les navigations GET de premier niveau, donc un gestionnaire GET ne doit jamais modifier l'état.",
+            "Gardez une défense principale : jetons synchroniseurs ou jetons double-submit signés pour les formulaires et les appels fetch, ou vérification de l'en-tête Origin (et de Sec-Fetch-Site de Fetch Metadata) contre une liste d'autorisation.",
+            "Pour les API JSON, exigez un type de contenu JSON ou un en-tête personnalisé, afin qu'un formulaire d'un autre site ne puisse pas envoyer la requête sans preflight CORS, et gardez une liste CORS restreinte."
+          ],
+          "pitfalls": [
+            "Considérer SameSite comme une défense complète et oublier les sous-domaines, les autres navigateurs ou les points d'accès GET qui modifient l'état.",
+            "Utiliser un cookie double-submit non signé qu'un attaquant sur un sous-domaine voisin peut écraser.",
+            "Déplacer le jeton dans localStorage pour éviter le CSRF sans voir qu'on échange ainsi l'exposition au CSRF contre une exposition au XSS."
+          ],
+          "followUps": [
+            "Quand choisiriez-vous SameSite=Strict, et quelle partie de l'expérience utilisateur cela casse-t-il ?",
+            "Comment fonctionne un CSRF de connexion, et comment protégeriez-vous le formulaire de connexion ?"
+          ]
+        },
+        "de": {
+          "title": "CSRF-Schutz, wenn Browser bereits SameSite=Lax als Standard nutzen",
+          "prompt": "Ihre Webanwendung nutzt Cookie-basierte Sessions. Ein Kollege meint, CSRF-Schutz sei nicht mehr nötig, weil moderne Browser Cookies standardmäßig als SameSite=Lax behandeln. Erklären Sie, was CSRF ist, wovor SameSite tatsächlich schützt und was Sie trotzdem einsetzen würden.",
+          "hints": [
+            "Prüfen Sie, welche Browser Lax als Standard anwenden und für welche Cookies.",
+            "Vergleichen Sie Same-Site mit Same-Origin. Was zählt außerdem als dieselbe Site wie Ihre Anwendung?",
+            "Schauen Sie, welche Anfragen den Zustand ändern und wie der Server erkennen kann, woher eine Anfrage stammt."
+          ],
+          "goodAnswerOutline": [
+            "CSRF bringt den Browser eines angemeldeten Nutzers dazu, eine zustandsändernde Anfrage an Ihre Site zu senden. Der Browser hängt das Session-Cookie automatisch an, also sieht der Server eine gültige Session.",
+            "Chromium-basierte Browser behandeln Cookies ohne SameSite-Attribut als Lax, andere Browser verhalten sich anders. Setzen Sie SameSite ausdrücklich (Lax oder Strict), zusammen mit Secure und HttpOnly.",
+            "SameSite arbeitet mit der Site (Schema plus registrierbare Domain), nicht mit dem Origin. Eine kompromittierte oder von Nutzern kontrollierte Subdomain kann also weiter Same-Site-Anfragen senden. Lax erlaubt außerdem GET-Navigationen auf oberster Ebene, daher dürfen GET-Handler nie den Zustand ändern.",
+            "Behalten Sie eine primäre Abwehr: Synchronizer-Token oder signierte Double-Submit-Token für Formulare und fetch-Aufrufe, oder eine Prüfung des Origin-Headers (und von Sec-Fetch-Site aus Fetch Metadata) gegen eine Allowlist.",
+            "Verlangen Sie bei JSON-APIs einen JSON-Content-Type oder einen eigenen Header, damit ein fremdes Formular die Anfrage nicht ohne CORS-Preflight senden kann, und halten Sie die CORS-Allowlist knapp."
+          ],
+          "pitfalls": [
+            "SameSite als vollständigen Schutz betrachten und Subdomains, andere Browser oder zustandsändernde GET-Endpunkte übersehen.",
+            "Ein unsigniertes Double-Submit-Cookie verwenden, das ein Angreifer auf einer benachbarten Subdomain überschreiben kann.",
+            "Das Token in localStorage verschieben, um CSRF zu vermeiden, ohne zu sehen, dass man damit CSRF-Risiko gegen XSS-Risiko tauscht."
+          ],
+          "followUps": [
+            "Wann würden Sie SameSite=Strict wählen, und welche Nutzererfahrung geht dabei kaputt?",
+            "Wie funktioniert Login-CSRF, und wie würden Sie das Anmeldeformular schützen?"
+          ]
+        },
+        "ar": {
+          "title": "الحماية من CSRF عندما تعتمد المتصفحات SameSite=Lax افتراضيًا",
+          "prompt": "يستخدم تطبيق الويب الخاص بك جلسات قائمة على ملفات تعريف الارتباط. يقول زميل إن الحماية من CSRF لم تعد ضرورية لأن المتصفحات الحديثة تعامل ملفات تعريف الارتباط على أنها SameSite=Lax افتراضيًا. اشرح ما هو CSRF، وما الذي يحمي منه SameSite فعلًا، وما الذي ستبقيه رغم ذلك.",
+          "hints": [
+            "تحقّق من المتصفحات التي تطبق Lax افتراضيًا، وعلى أي ملفات تعريف ارتباط.",
+            "قارن بين الموقع نفسه (same-site) والأصل نفسه (same-origin). ما الذي يُعدّ أيضًا جزءًا من موقع تطبيقك؟",
+            "انظر إلى الطلبات التي تغيّر الحالة، وكيف يعرف الخادم مصدر الطلب."
+          ],
+          "goodAnswerOutline": [
+            "يخدع CSRF متصفح مستخدم مسجَّل الدخول ليرسل إلى موقعك طلبًا يغيّر الحالة. يرفق المتصفح ملف تعريف ارتباط الجلسة تلقائيًا، فيرى الخادم جلسة صالحة.",
+            "تعامل المتصفحات المبنية على Chromium ملفات تعريف الارتباط التي لا تحمل السمة SameSite على أنها Lax، لكن المتصفحات الأخرى تختلف. اضبط SameSite صراحةً (Lax أو Strict) مع Secure وHttpOnly.",
+            "يعمل SameSite على مستوى الموقع (المخطط مع النطاق القابل للتسجيل) لا على مستوى الأصل، لذا يستطيع نطاق فرعي مخترق أو يتحكم فيه المستخدمون إرسال طلبات من الموقع نفسه. كما يسمح Lax بالتنقل عبر GET في المستوى الأعلى، فلا يجوز أن يغيّر أي معالج GET الحالة.",
+            "أبقِ على دفاع أساسي: رموز مزامنة أو رموز double-submit موقَّعة للنماذج واستدعاءات fetch، أو فحص ترويسة Origin (وSec-Fetch-Site من Fetch Metadata) مقابل قائمة سماح.",
+            "في واجهات JSON، اشترط نوع محتوى JSON أو ترويسة مخصصة حتى لا يستطيع نموذج من موقع آخر إرسال الطلب دون طلب CORS تمهيدي، وأبقِ قائمة CORS محدودة."
+          ],
+          "pitfalls": [
+            "اعتبار SameSite دفاعًا كاملًا وتجاهل النطاقات الفرعية أو المتصفحات الأخرى أو نقاط GET التي تغيّر الحالة.",
+            "استخدام ملف double-submit غير موقَّع يستطيع مهاجم على نطاق فرعي مجاور الكتابة فوقه.",
+            "نقل الرمز إلى localStorage لتجنب CSRF دون الانتباه إلى أن ذلك يستبدل خطر CSRF بخطر XSS."
+          ],
+          "followUps": [
+            "متى تختار SameSite=Strict، وما الجانب الذي يتضرر في تجربة المستخدم؟",
+            "كيف يعمل CSRF في تسجيل الدخول، وكيف تحمي نموذج تسجيل الدخول؟"
+          ]
+        },
+        "ru": {
+          "title": "Защита от CSRF, когда браузеры уже используют SameSite=Lax по умолчанию",
+          "prompt": "Ваше веб-приложение использует сессии на cookie. Коллега говорит, что защита от CSRF больше не нужна, потому что современные браузеры по умолчанию считают cookie SameSite=Lax. Объясните, что такое CSRF, от чего на самом деле защищает SameSite и что вы всё равно оставили бы.",
+          "hints": [
+            "Проверьте, какие браузеры применяют Lax по умолчанию и к каким cookie.",
+            "Сравните same-site и same-origin. Что ещё считается тем же сайтом, что и ваше приложение?",
+            "Посмотрите, какие запросы меняют состояние и как сервер может понять, откуда пришёл запрос."
+          ],
+          "goodAnswerOutline": [
+            "CSRF заставляет браузер вошедшего пользователя отправить на ваш сайт запрос, меняющий состояние. Браузер сам прикрепляет сессионную cookie, поэтому сервер видит действительную сессию.",
+            "Браузеры на Chromium считают cookie без атрибута SameSite значением Lax, но другие браузеры ведут себя иначе. Задавайте SameSite явно (Lax или Strict) вместе с Secure и HttpOnly.",
+            "SameSite работает на уровне сайта (схема плюс регистрируемый домен), а не origin, поэтому скомпрометированный или подконтрольный пользователям поддомен всё ещё может отправлять same-site запросы. Lax также пропускает GET-переходы верхнего уровня, так что обработчики GET никогда не должны менять состояние.",
+            "Оставьте основную защиту: синхронизирующие токены или подписанные double-submit токены для форм и вызовов fetch, либо проверку заголовка Origin (и Sec-Fetch-Site из Fetch Metadata) по списку разрешённых.",
+            "Для JSON API требуйте тип содержимого JSON или собственный заголовок, чтобы форма с чужого сайта не могла отправить запрос без CORS preflight, и держите список CORS узким."
+          ],
+          "pitfalls": [
+            "Считать SameSite полной защитой и забывать о поддоменах, других браузерах или GET-эндпоинтах, меняющих состояние.",
+            "Использовать неподписанную double-submit cookie, которую злоумышленник на соседнем поддомене может перезаписать.",
+            "Переносить токен в localStorage, чтобы уйти от CSRF, не замечая, что так риск CSRF меняется на риск XSS."
+          ],
+          "followUps": [
+            "Когда вы выбрали бы SameSite=Strict и что при этом ломается в пользовательском опыте?",
+            "Как работает CSRF при входе в систему и как защитить форму входа?"
+          ]
+        },
+        "zh": {
+          "title": "浏览器已默认使用 SameSite=Lax 时如何防御 CSRF",
+          "prompt": "您的 Web 应用使用基于 Cookie 的会话。一位同事认为不再需要 CSRF 防护，因为现代浏览器默认把 Cookie 当作 SameSite=Lax 处理。请解释什么是 CSRF，SameSite 实际防护的是什么，以及您仍然会保留哪些措施。",
+          "hints": [
+            "先确认哪些浏览器默认采用 Lax，以及适用于哪些 Cookie。",
+            "比较同站（same-site）与同源（same-origin）。还有什么会被算作与您的应用同站？",
+            "看看哪些请求会改变状态，以及服务器如何判断请求来自哪里。"
+          ],
+          "goodAnswerOutline": [
+            "CSRF 诱使已登录用户的浏览器向您的网站发送会改变状态的请求。浏览器会自动附带会话 Cookie，所以服务器看到的是有效会话。",
+            "基于 Chromium 的浏览器会把未设置 SameSite 属性的 Cookie 当作 Lax，但其他浏览器的行为不同。应显式设置 SameSite（Lax 或 Strict），并同时设置 Secure 和 HttpOnly。",
+            "SameSite 以站点（协议加可注册域名）为单位，而不是以源为单位，因此被攻破或由用户控制的子域名仍可发出同站请求。Lax 还允许顶层 GET 导航，所以 GET 处理程序绝不能改变状态。",
+            "保留一道主要防线：为表单和 fetch 调用使用同步令牌或带签名的 double-submit 令牌，或者对照允许列表检查 Origin 请求头（以及 Fetch Metadata 中的 Sec-Fetch-Site）。",
+            "对于 JSON API，要求 JSON 内容类型或自定义请求头，使其他站点的表单无法在没有 CORS 预检的情况下发送请求，并保持 CORS 允许列表尽量精简。"
+          ],
+          "pitfalls": [
+            "把 SameSite 当作完整防御，忽略子域名、其他浏览器或会改变状态的 GET 接口。",
+            "使用未签名的 double-submit Cookie，相邻子域名上的攻击者可以覆盖它。",
+            "为了避开 CSRF 而把令牌放进 localStorage，却没有意识到这是把 CSRF 风险换成了 XSS 风险。"
+          ],
+          "followUps": [
+            "什么情况下您会选择 SameSite=Strict？它会破坏哪些用户体验？",
+            "登录 CSRF 是如何发生的？您会如何保护登录表单？"
+          ]
+        },
+        "ja": {
+          "title": "ブラウザが既定で SameSite=Lax を使う時代の CSRF 対策",
+          "prompt": "あなたの Web アプリは Cookie ベースのセッションを使っています。チームメイトは、最近のブラウザは Cookie を既定で SameSite=Lax として扱うので、CSRF 対策はもう不要だと言います。CSRF とは何か、SameSite が実際に何を防ぐのか、それでも残すべき対策は何かを説明してください。",
+          "hints": [
+            "どのブラウザが Lax を既定にしているのか、どの Cookie に適用されるのかを確認しましょう。",
+            "same-site と same-origin を比べてみましょう。ほかに何があなたのアプリと同じサイトとみなされますか。",
+            "どのリクエストが状態を変えるのか、サーバーがリクエストの送信元をどう判断できるのかを見てみましょう。"
+          ],
+          "goodAnswerOutline": [
+            "CSRF は、ログイン中のユーザーのブラウザをだまして、状態を変えるリクエストをあなたのサイトへ送らせる攻撃です。ブラウザはセッション Cookie を自動で付けるため、サーバーには有効なセッションに見えます。",
+            "Chromium 系ブラウザは SameSite 属性のない Cookie を Lax として扱いますが、他のブラウザは異なります。SameSite（Lax または Strict）を Secure、HttpOnly とともに明示的に設定します。",
+            "SameSite はオリジンではなくサイト（スキームと登録可能ドメイン）単位で働きます。そのため、侵害された、またはユーザーが管理できるサブドメインからは same-site リクエストを送れます。Lax はトップレベルの GET 遷移も許すので、GET ハンドラーで状態を変えてはいけません。",
+            "主な防御は残します。フォームや fetch 呼び出しには同期トークンか署名付き double-submit トークンを使うか、Origin ヘッダー（および Fetch Metadata の Sec-Fetch-Site）を許可リストと照合します。",
+            "JSON API では JSON のコンテンツタイプか独自ヘッダーを必須にし、他サイトのフォームが CORS プリフライトなしにリクエストを送れないようにします。CORS の許可リストも絞っておきます。"
+          ],
+          "pitfalls": [
+            "SameSite だけで十分だと考え、サブドメイン、他のブラウザ、状態を変える GET エンドポイントを見落とす。",
+            "隣のサブドメインにいる攻撃者が上書きできる、署名なしの double-submit Cookie を使う。",
+            "CSRF を避けるためにトークンを localStorage に移し、CSRF のリスクを XSS のリスクに置き換えただけだと気づかない。"
+          ],
+          "followUps": [
+            "どんなときに SameSite=Strict を選びますか。その場合、どのような使い勝手が損なわれますか。",
+            "ログイン CSRF はどのように成立し、ログインフォームをどう守りますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-sql-injection-bind-values-allowlist-identifiers",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "python",
+        "code": "def list_orders(conn, customer_id, sort_column):\n    # Both arguments come straight from query-string parameters\n    sql = (\n        \"SELECT id, total, created_at FROM orders \"\n        f\"WHERE customer_id = '{customer_id}' \"\n        f\"ORDER BY {sort_column}\"\n    )\n    return conn.execute(sql).fetchall()\n"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Fixing SQL injection in a filtered and sorted orders query",
+          "prompt": "The function shown builds a query from a customer id and a sort column, and both values come from the query string. Explain how an attacker could abuse it and how you would rewrite it safely.",
+          "hints": [
+            "Look at each value separately and ask whether the database treats it as data or as part of the SQL text.",
+            "Placeholders can bind values. Can they bind a column name?"
+          ],
+          "goodAnswerOutline": [
+            "Both values are pasted into the SQL text, so input can change the structure of the query: close the quote and add conditions, read other customers' rows or, depending on the driver and permissions, run extra statements.",
+            "Bind customer_id with a parameter placeholder so the driver sends it separately from the SQL text. Escaping quotes by hand is not a substitute.",
+            "Identifiers such as column names and sort directions cannot be bound. Map the user's choice through an allowlist, for example a dictionary from public sort keys to fixed column names, and reject anything else.",
+            "Add defense in depth: a database role that can only read the tables it needs, type validation on inputs, and no raw database errors returned to the client.",
+            "ORMs and query builders help, but their raw SQL escape hatches and string-built fragments need the same review."
+          ],
+          "pitfalls": [
+            "Escaping quotes by hand or stripping SQL keywords instead of using parameters.",
+            "Trying to bind the column name as a parameter, which either fails or sorts by a constant string.",
+            "Assuming stored procedures are safe even when they build dynamic SQL from their arguments."
+          ],
+          "followUps": [
+            "How would you safely support a user's search term inside a LIKE pattern?",
+            "What would you log or monitor to spot injection attempts in production?"
+          ]
+        },
+        "es": {
+          "title": "Corregir la inyección SQL en una consulta de pedidos filtrada y ordenada",
+          "prompt": "La función mostrada construye una consulta a partir de un id de cliente y una columna de ordenación, y ambos valores vienen de la query string. Explica cómo podría abusar de ella un atacante y cómo la reescribirías de forma segura.",
+          "hints": [
+            "Mira cada valor por separado y pregúntate si la base de datos lo trata como dato o como parte del texto SQL.",
+            "Los marcadores de parámetro enlazan valores. ¿Pueden enlazar el nombre de una columna?"
+          ],
+          "goodAnswerOutline": [
+            "Los dos valores se pegan en el texto SQL, así que la entrada puede cambiar la estructura de la consulta: cerrar la comilla y añadir condiciones, leer filas de otros clientes o, según el driver y los permisos, ejecutar sentencias adicionales.",
+            "Enlaza customer_id con un marcador de parámetro para que el driver lo envíe separado del texto SQL. Escapar comillas a mano no es un sustituto.",
+            "Los identificadores, como nombres de columna y dirección de ordenación, no se pueden enlazar. Pasa la elección del usuario por una lista de permitidos, por ejemplo un diccionario de claves públicas a nombres de columna fijos, y rechaza todo lo demás.",
+            "Añade defensa en profundidad: un rol de base de datos que solo pueda leer las tablas necesarias, validación de tipos en la entrada y ningún error crudo de la base de datos devuelto al cliente.",
+            "Los ORM y los constructores de consultas ayudan, pero sus vías para SQL crudo y los fragmentos construidos con cadenas necesitan la misma revisión."
+          ],
+          "pitfalls": [
+            "Escapar comillas a mano o eliminar palabras clave de SQL en lugar de usar parámetros.",
+            "Intentar enlazar el nombre de la columna como parámetro, lo que falla u ordena por una cadena constante.",
+            "Suponer que los procedimientos almacenados son seguros aunque construyan SQL dinámico con sus argumentos."
+          ],
+          "followUps": [
+            "¿Cómo admitirías de forma segura un término de búsqueda del usuario dentro de un patrón LIKE?",
+            "¿Qué registrarías o vigilarías para detectar intentos de inyección en producción?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger une injection SQL dans une requête de commandes filtrée et triée",
+          "prompt": "La fonction présentée construit une requête à partir d'un identifiant client et d'une colonne de tri, deux valeurs issues de la query string. Expliquez comment un attaquant pourrait en abuser et comment vous la réécririez de façon sûre.",
+          "hints": [
+            "Examinez chaque valeur séparément et demandez-vous si la base la traite comme une donnée ou comme une partie du texte SQL.",
+            "Les paramètres liés transmettent des valeurs. Peuvent-ils transmettre un nom de colonne ?"
+          ],
+          "goodAnswerOutline": [
+            "Les deux valeurs sont collées dans le texte SQL, donc l'entrée peut changer la structure de la requête : fermer l'apostrophe et ajouter des conditions, lire les lignes d'autres clients ou, selon le pilote et les droits, exécuter d'autres instructions.",
+            "Liez customer_id à un paramètre pour que le pilote l'envoie séparément du texte SQL. Échapper les apostrophes à la main ne le remplace pas.",
+            "Les identifiants, comme les noms de colonnes et le sens du tri, ne peuvent pas être liés. Faites passer le choix de l'utilisateur par une liste d'autorisation, par exemple un dictionnaire qui associe des clés de tri publiques à des noms de colonnes fixes, et rejetez le reste.",
+            "Ajoutez une défense en profondeur : un rôle de base qui ne lit que les tables nécessaires, une validation des types en entrée et aucune erreur brute de la base renvoyée au client.",
+            "Les ORM et les générateurs de requêtes aident, mais leurs échappatoires vers le SQL brut et les fragments construits par concaténation demandent la même relecture."
+          ],
+          "pitfalls": [
+            "Échapper les apostrophes à la main ou supprimer des mots-clés SQL au lieu d'utiliser des paramètres.",
+            "Essayer de lier le nom de colonne comme paramètre, ce qui échoue ou trie selon une chaîne constante.",
+            "Croire que les procédures stockées sont sûres même quand elles construisent du SQL dynamique à partir de leurs arguments."
+          ],
+          "followUps": [
+            "Comment accepteriez-vous sans risque un terme de recherche de l'utilisateur dans un motif LIKE ?",
+            "Que journaliseriez-vous ou surveilleriez-vous pour repérer des tentatives d'injection en production ?"
+          ]
+        },
+        "de": {
+          "title": "SQL-Injection in einer gefilterten und sortierten Bestellabfrage beheben",
+          "prompt": "Die gezeigte Funktion baut eine Abfrage aus einer Kunden-ID und einer Sortierspalte, und beide Werte stammen aus dem Query-String. Erklären Sie, wie ein Angreifer sie missbrauchen könnte und wie Sie sie sicher umschreiben würden.",
+          "hints": [
+            "Betrachten Sie jeden Wert einzeln und fragen Sie, ob die Datenbank ihn als Daten oder als Teil des SQL-Texts behandelt.",
+            "Platzhalter binden Werte. Können sie auch einen Spaltennamen binden?"
+          ],
+          "goodAnswerOutline": [
+            "Beide Werte werden direkt in den SQL-Text eingefügt, also kann die Eingabe die Struktur der Abfrage ändern: das Anführungszeichen schließen und Bedingungen anhängen, Zeilen anderer Kunden lesen oder, je nach Treiber und Rechten, weitere Anweisungen ausführen.",
+            "Binden Sie customer_id über einen Parameter-Platzhalter, damit der Treiber den Wert getrennt vom SQL-Text sendet. Manuelles Escapen ist kein Ersatz.",
+            "Bezeichner wie Spaltennamen und Sortierrichtung lassen sich nicht binden. Führen Sie die Auswahl des Nutzers über eine Allowlist, etwa ein Dictionary von öffentlichen Sortierschlüsseln auf feste Spaltennamen, und lehnen Sie alles andere ab.",
+            "Ergänzen Sie weitere Schutzschichten: eine Datenbankrolle, die nur die nötigen Tabellen lesen darf, Typprüfung der Eingaben und keine rohen Datenbankfehler an den Client.",
+            "ORMs und Query-Builder helfen, aber ihre Hintertüren für rohes SQL und per String zusammengesetzte Fragmente brauchen dieselbe Prüfung."
+          ],
+          "pitfalls": [
+            "Anführungszeichen von Hand escapen oder SQL-Schlüsselwörter entfernen, statt Parameter zu verwenden.",
+            "Den Spaltennamen als Parameter binden wollen, was entweder fehlschlägt oder nach einem konstanten String sortiert.",
+            "Gespeicherte Prozeduren für sicher halten, obwohl sie aus ihren Argumenten dynamisches SQL bauen."
+          ],
+          "followUps": [
+            "Wie würden Sie einen Suchbegriff des Nutzers sicher in einem LIKE-Muster verwenden?",
+            "Was würden Sie protokollieren oder überwachen, um Injection-Versuche in Produktion zu erkennen?"
+          ]
+        },
+        "ar": {
+          "title": "إصلاح حقن SQL في استعلام طلبات مُصفّى ومرتَّب",
+          "prompt": "تبني الدالة المعروضة استعلامًا من معرّف العميل ومن عمود الترتيب، وكلتا القيمتين تأتيان من سلسلة الاستعلام في الرابط. اشرح كيف يمكن لمهاجم إساءة استخدامها وكيف ستعيد كتابتها بأمان.",
+          "hints": [
+            "انظر إلى كل قيمة على حدة واسأل: هل تعاملها قاعدة البيانات على أنها بيانات أم جزء من نص SQL؟",
+            "العناصر النائبة تربط القيم. فهل يمكنها ربط اسم عمود؟"
+          ],
+          "goodAnswerOutline": [
+            "تُلصق القيمتان داخل نص SQL، فيستطيع الإدخال تغيير بنية الاستعلام: إغلاق علامة الاقتباس وإضافة شروط، أو قراءة صفوف عملاء آخرين، أو تنفيذ أوامر إضافية بحسب برنامج التشغيل والصلاحيات.",
+            "اربط customer_id بعنصر نائب للمعامِلات حتى يرسله برنامج التشغيل منفصلًا عن نص SQL. الهروب اليدوي لعلامات الاقتباس ليس بديلًا.",
+            "لا يمكن ربط المعرّفات مثل أسماء الأعمدة واتجاه الترتيب. مرِّر اختيار المستخدم عبر قائمة سماح، مثل قاموس يربط مفاتيح ترتيب عامة بأسماء أعمدة ثابتة، وارفض كل ما سواها.",
+            "أضف طبقات دفاع أخرى: دور في قاعدة البيانات لا يقرأ إلا الجداول اللازمة، والتحقق من أنواع المدخلات، وعدم إعادة أخطاء قاعدة البيانات الخام إلى العميل.",
+            "تساعد أدوات ORM ومنشئات الاستعلامات، لكن منافذها لكتابة SQL خام والأجزاء المبنية بدمج النصوص تحتاج إلى المراجعة نفسها."
+          ],
+          "pitfalls": [
+            "تهريب علامات الاقتباس يدويًا أو حذف الكلمات المحجوزة في SQL بدل استخدام المعامِلات.",
+            "محاولة ربط اسم العمود كمعامِل، فإما أن تفشل أو يصبح الترتيب بحسب نص ثابت.",
+            "افتراض أن الإجراءات المخزنة آمنة حتى عندما تبني SQL ديناميكيًا من وسائطها."
+          ],
+          "followUps": [
+            "كيف تدعم بأمان عبارة بحث من المستخدم داخل نمط LIKE؟",
+            "ما الذي ستسجله أو تراقبه لاكتشاف محاولات الحقن في بيئة الإنتاج؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправляем SQL-инъекцию в запросе заказов с фильтром и сортировкой",
+          "prompt": "Показанная функция собирает запрос из идентификатора клиента и столбца сортировки, и оба значения приходят из строки запроса. Объясните, как злоумышленник мог бы этим воспользоваться и как вы переписали бы функцию безопасно.",
+          "hints": [
+            "Рассмотрите каждое значение отдельно и спросите, считает ли его база данными или частью текста SQL.",
+            "Плейсхолдеры связывают значения. А могут ли они связать имя столбца?"
+          ],
+          "goodAnswerOutline": [
+            "Оба значения вклеиваются в текст SQL, поэтому ввод может изменить структуру запроса: закрыть кавычку и добавить условия, прочитать строки других клиентов или, в зависимости от драйвера и прав, выполнить дополнительные команды.",
+            "Передайте customer_id через параметр-плейсхолдер, чтобы драйвер отправил его отдельно от текста SQL. Ручное экранирование кавычек его не заменяет.",
+            "Идентификаторы, такие как имена столбцов и направление сортировки, связать нельзя. Пропускайте выбор пользователя через список разрешённого, например словарь из публичных ключей сортировки в фиксированные имена столбцов, а всё остальное отклоняйте.",
+            "Добавьте эшелонированную защиту: роль в базе, которая читает только нужные таблицы, проверку типов на входе и никаких сырых ошибок базы в ответе клиенту.",
+            "ORM и построители запросов помогают, но их лазейки для сырого SQL и фрагменты, собранные из строк, требуют такого же ревью."
+          ],
+          "pitfalls": [
+            "Экранировать кавычки вручную или вырезать ключевые слова SQL вместо параметров.",
+            "Пытаться передать имя столбца как параметр: запрос либо падает, либо сортирует по константной строке.",
+            "Считать хранимые процедуры безопасными, даже если они собирают динамический SQL из своих аргументов."
+          ],
+          "followUps": [
+            "Как безопасно поддержать поисковую строку пользователя внутри шаблона LIKE?",
+            "Что вы бы логировали или отслеживали, чтобы заметить попытки инъекций в продакшене?"
+          ]
+        },
+        "zh": {
+          "title": "修复带筛选和排序的订单查询中的 SQL 注入",
+          "prompt": "示例函数用客户 ID 和排序列拼出一条查询，两个值都来自查询字符串。请说明攻击者可以如何利用它，以及您会如何安全地重写它。",
+          "hints": [
+            "分别看每个值，问问数据库是把它当作数据，还是当作 SQL 文本的一部分。",
+            "占位符可以绑定值。它能绑定列名吗？"
+          ],
+          "goodAnswerOutline": [
+            "两个值都被直接拼进 SQL 文本，所以输入可以改变查询结构：闭合引号并追加条件、读取其他客户的数据行，或者视驱动和权限执行额外语句。",
+            "用参数占位符绑定 customer_id，让驱动把它与 SQL 文本分开发送。手动转义引号不能替代参数化。",
+            "列名和排序方向这类标识符无法绑定。应通过允许列表映射用户的选择，例如用字典把公开的排序键映射到固定的列名，其余一律拒绝。",
+            "再加几层防护：数据库角色只能读取所需的表，对输入做类型校验，不把数据库的原始错误返回给客户端。",
+            "ORM 和查询构建器有帮助，但它们的原生 SQL 接口和用字符串拼出的片段同样需要审查。"
+          ],
+          "pitfalls": [
+            "手动转义引号或删除 SQL 关键字，而不是使用参数。",
+            "试图把列名当作参数绑定，结果要么报错，要么按一个常量字符串排序。",
+            "以为存储过程一定安全，即使它用参数拼接动态 SQL。"
+          ],
+          "followUps": [
+            "如何在 LIKE 模式中安全地使用用户输入的搜索词？",
+            "在生产环境中，您会记录或监控什么来发现注入尝试？"
+          ]
+        },
+        "ja": {
+          "title": "絞り込みと並べ替えのある注文クエリの SQL インジェクションを直す",
+          "prompt": "示した関数は顧客 ID と並べ替え列からクエリを組み立てており、どちらの値もクエリ文字列から来ます。攻撃者がどう悪用できるかと、安全に書き直す方法を説明してください。",
+          "hints": [
+            "値を一つずつ見て、データベースがそれをデータとして扱うのか、SQL 文の一部として扱うのかを考えましょう。",
+            "プレースホルダーは値をバインドできます。では列名もバインドできるでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "二つの値はどちらも SQL 文にそのまま埋め込まれるため、入力によってクエリの構造を変えられます。引用符を閉じて条件を追加したり、他の顧客の行を読んだり、ドライバーや権限によっては別の文を実行したりできます。",
+            "customer_id はパラメータのプレースホルダーでバインドし、ドライバーが SQL 文とは別に送るようにします。手作業での引用符のエスケープは代わりになりません。",
+            "列名や並び順のような識別子はバインドできません。ユーザーの選択は許可リストを通して対応付けます。たとえば公開用の並べ替えキーから固定の列名への辞書を用意し、それ以外は拒否します。",
+            "多層防御も加えます。必要なテーブルだけを読めるデータベースロール、入力の型チェック、生のデータベースエラーをクライアントに返さないことです。",
+            "ORM やクエリビルダーは役立ちますが、生 SQL を書ける抜け道や文字列連結で作った断片は同じようにレビューが必要です。"
+          ],
+          "pitfalls": [
+            "パラメータを使わず、引用符を手でエスケープしたり SQL キーワードを削除したりする。",
+            "列名をパラメータとしてバインドしようとして、失敗するか定数文字列で並べ替えてしまう。",
+            "引数から動的 SQL を組み立てていても、ストアドプロシージャなら安全だと思い込む。"
+          ],
+          "followUps": [
+            "LIKE パターンの中でユーザーの検索語を安全に扱うにはどうしますか。",
+            "本番環境でインジェクションの試みに気づくには、何をログに残し、何を監視しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-password-storage-argon2id-bcrypt",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "security-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Storing user passwords: algorithm choice and parameters",
+          "prompt": "You are building sign-up and login for a new service and need to store user passwords. Which algorithm would you choose, how would you configure it, and what else belongs in the design? Explain why a fast hash such as SHA-256 is the wrong tool here.",
+          "hints": [
+            "Picture an attacker who has stolen the whole users table and can try guesses offline as fast as their hardware allows.",
+            "What is a salt for, and does it need to be secret?",
+            "Compare how the candidate algorithms handle long passwords and memory cost."
+          ],
+          "goodAnswerOutline": [
+            "Use a slow, memory-hard password hashing function. Argon2id is the usual first choice today. scrypt is a good alternative, bcrypt is acceptable on existing systems, and PBKDF2 with a high iteration count fits where FIPS-validated primitives are required.",
+            "Fast hashes let offline attackers test billions of guesses per second on GPUs. Work factor and memory cost slow down every guess. Tune them to your hardware, for example Argon2id with at least 19 MiB of memory, 2 iterations and parallelism 1 as a starting baseline.",
+            "Each password gets its own random salt, stored with the hash (the encoded hash string usually contains it), so equal passwords produce different hashes and precomputed tables stop working. The salt does not need to be secret.",
+            "bcrypt only uses the first 72 bytes of input. Enforce a length limit or choose Argon2id instead of pre-hashing without understanding the encoding issues.",
+            "An optional pepper, a secret kept outside the database in a secret manager or HSM, protects hashes if only the database leaks. Store parameters with each hash and rehash on the next login when you raise them."
+          ],
+          "pitfalls": [
+            "Using SHA-256 or MD5, even with a salt, because it looks standard.",
+            "Encrypting passwords with a reversible key instead of hashing them.",
+            "Choosing a work factor once and never revisiting it as hardware gets faster."
+          ],
+          "followUps": [
+            "How would you migrate a table of salted SHA-1 hashes without forcing every user to reset their password?",
+            "What would you add around the login endpoint to slow down online guessing and credential stuffing?"
+          ]
+        },
+        "es": {
+          "title": "Guardar contraseñas de usuarios: elección de algoritmo y parámetros",
+          "prompt": "Estás construyendo el registro y el inicio de sesión de un servicio nuevo y necesitas guardar las contraseñas de los usuarios. ¿Qué algoritmo elegirías, cómo lo configurarías y qué más forma parte del diseño? Explica por qué un hash rápido como SHA-256 es la herramienta equivocada aquí.",
+          "hints": [
+            "Imagina a un atacante que ha robado toda la tabla de usuarios y puede probar contraseñas sin conexión tan rápido como le permita su hardware.",
+            "¿Para qué sirve una sal y necesita ser secreta?",
+            "Compara cómo manejan los algoritmos candidatos las contraseñas largas y el coste de memoria."
+          ],
+          "goodAnswerOutline": [
+            "Usa una función de hash de contraseñas lenta y con uso intensivo de memoria. Argon2id es hoy la primera opción habitual. scrypt es una buena alternativa, bcrypt es aceptable en sistemas existentes y PBKDF2 con muchas iteraciones encaja cuando se exigen primitivas validadas por FIPS.",
+            "Los hashes rápidos permiten a un atacante sin conexión probar miles de millones de intentos por segundo con GPU. El factor de trabajo y el coste de memoria frenan cada intento. Ajústalos a tu hardware; por ejemplo, Argon2id con al menos 19 MiB de memoria, 2 iteraciones y paralelismo 1 como punto de partida.",
+            "Cada contraseña lleva su propia sal aleatoria, guardada junto al hash (la cadena codificada del hash suele incluirla), así que contraseñas iguales dan hashes distintos y las tablas precalculadas dejan de servir. La sal no necesita ser secreta.",
+            "bcrypt solo usa los primeros 72 bytes de la entrada. Impón un límite de longitud o elige Argon2id en lugar de aplicar un prehash sin entender los problemas de codificación.",
+            "Un pepper opcional, un secreto guardado fuera de la base de datos en un gestor de secretos o un HSM, protege los hashes si solo se filtra la base de datos. Guarda los parámetros con cada hash y vuelve a calcularlo en el siguiente inicio de sesión cuando los subas."
+          ],
+          "pitfalls": [
+            "Usar SHA-256 o MD5, incluso con sal, porque parece lo estándar.",
+            "Cifrar las contraseñas con una clave reversible en lugar de aplicarles un hash.",
+            "Elegir un factor de trabajo una vez y no revisarlo nunca aunque el hardware sea cada vez más rápido."
+          ],
+          "followUps": [
+            "¿Cómo migrarías una tabla de hashes SHA-1 con sal sin obligar a todos los usuarios a restablecer su contraseña?",
+            "¿Qué añadirías alrededor del endpoint de login para frenar los intentos en línea y el credential stuffing?"
+          ]
+        },
+        "fr": {
+          "title": "Stocker les mots de passe : choix de l'algorithme et paramètres",
+          "prompt": "Vous développez l'inscription et la connexion d'un nouveau service et devez stocker les mots de passe des utilisateurs. Quel algorithme choisiriez-vous, comment le configureriez-vous et que faut-il d'autre dans la conception ? Expliquez pourquoi un hachage rapide comme SHA-256 n'est pas le bon outil ici.",
+          "hints": [
+            "Imaginez un attaquant qui a volé toute la table des utilisateurs et peut tester des mots de passe hors ligne aussi vite que son matériel le permet.",
+            "À quoi sert un sel, et doit-il rester secret ?",
+            "Comparez la façon dont les algorithmes candidats gèrent les mots de passe longs et le coût mémoire."
+          ],
+          "goodAnswerOutline": [
+            "Utilisez une fonction de hachage de mots de passe lente et gourmande en mémoire. Argon2id est aujourd'hui le premier choix habituel. scrypt est une bonne alternative, bcrypt reste acceptable sur un système existant et PBKDF2 avec beaucoup d'itérations convient quand des primitives validées FIPS sont exigées.",
+            "Un hachage rapide permet à un attaquant hors ligne de tester des milliards d'essais par seconde sur GPU. Le facteur de travail et le coût mémoire ralentissent chaque essai. Réglez-les selon votre matériel, par exemple Argon2id avec au moins 19 Mio de mémoire, 2 itérations et un parallélisme de 1 comme base de départ.",
+            "Chaque mot de passe reçoit son propre sel aléatoire, stocké avec le hachage (la chaîne encodée le contient en général) : deux mots de passe identiques donnent des hachages différents et les tables précalculées ne servent plus. Le sel n'a pas besoin d'être secret.",
+            "bcrypt n'utilise que les 72 premiers octets de l'entrée. Imposez une longueur maximale ou choisissez Argon2id plutôt que de pré-hacher sans comprendre les problèmes d'encodage.",
+            "Un poivre optionnel, secret conservé hors de la base dans un gestionnaire de secrets ou un HSM, protège les hachages si seule la base fuit. Stockez les paramètres avec chaque hachage et recalculez-le à la connexion suivante quand vous les augmentez."
+          ],
+          "pitfalls": [
+            "Utiliser SHA-256 ou MD5, même salé, parce que cela paraît standard.",
+            "Chiffrer les mots de passe avec une clé réversible au lieu de les hacher.",
+            "Choisir un facteur de travail une fois pour toutes sans le revoir alors que le matériel accélère."
+          ],
+          "followUps": [
+            "Comment migreriez-vous une table de hachages SHA-1 salés sans forcer chaque utilisateur à réinitialiser son mot de passe ?",
+            "Qu'ajouteriez-vous autour du point de connexion pour ralentir les essais en ligne et le credential stuffing ?"
+          ]
+        },
+        "de": {
+          "title": "Passwörter speichern: Wahl des Algorithmus und der Parameter",
+          "prompt": "Sie bauen Registrierung und Anmeldung für einen neuen Dienst und müssen Nutzerpasswörter speichern. Welchen Algorithmus würden Sie wählen, wie würden Sie ihn konfigurieren und was gehört sonst noch zum Design? Erklären Sie, warum ein schneller Hash wie SHA-256 hier das falsche Werkzeug ist.",
+          "hints": [
+            "Stellen Sie sich einen Angreifer vor, der die gesamte Nutzertabelle gestohlen hat und offline so schnell raten kann, wie seine Hardware es erlaubt.",
+            "Wozu dient ein Salt, und muss er geheim sein?",
+            "Vergleichen Sie, wie die infrage kommenden Algorithmen mit langen Passwörtern und Speicherkosten umgehen."
+          ],
+          "goodAnswerOutline": [
+            "Nutzen Sie eine langsame, speicherintensive Passwort-Hashfunktion. Argon2id ist heute meist die erste Wahl. scrypt ist eine gute Alternative, bcrypt ist in bestehenden Systemen vertretbar, und PBKDF2 mit hoher Iterationszahl passt, wo FIPS-validierte Primitive vorgeschrieben sind.",
+            "Schnelle Hashes erlauben Angreifern offline Milliarden Versuche pro Sekunde auf GPUs. Arbeitsfaktor und Speicherkosten bremsen jeden Versuch. Stimmen Sie sie auf Ihre Hardware ab, zum Beispiel Argon2id mit mindestens 19 MiB Speicher, 2 Iterationen und Parallelität 1 als Ausgangswert.",
+            "Jedes Passwort bekommt einen eigenen zufälligen Salt, der mit dem Hash gespeichert wird (der kodierte Hash-String enthält ihn meist). Gleiche Passwörter ergeben so unterschiedliche Hashes, und vorberechnete Tabellen nützen nichts mehr. Der Salt muss nicht geheim sein.",
+            "bcrypt verwendet nur die ersten 72 Byte der Eingabe. Setzen Sie eine Längengrenze oder wählen Sie Argon2id, statt ohne Verständnis der Kodierungsprobleme vorab zu hashen.",
+            "Ein optionaler Pepper, ein Geheimnis außerhalb der Datenbank in einem Secret Manager oder HSM, schützt die Hashes, wenn nur die Datenbank abfließt. Speichern Sie die Parameter mit jedem Hash und hashen Sie beim nächsten Login neu, wenn Sie sie erhöhen."
+          ],
+          "pitfalls": [
+            "SHA-256 oder MD5 verwenden, auch mit Salt, weil es nach Standard aussieht.",
+            "Passwörter umkehrbar verschlüsseln, statt sie zu hashen.",
+            "Den Arbeitsfaktor einmal festlegen und nie anpassen, obwohl Hardware schneller wird."
+          ],
+          "followUps": [
+            "Wie würden Sie eine Tabelle mit gesalzenen SHA-1-Hashes migrieren, ohne alle Nutzer zum Zurücksetzen zu zwingen?",
+            "Was würden Sie rund um den Login-Endpunkt ergänzen, um Online-Raten und Credential Stuffing zu bremsen?"
+          ]
+        },
+        "ar": {
+          "title": "تخزين كلمات مرور المستخدمين: اختيار الخوارزمية وضبط معاملاتها",
+          "prompt": "تبني التسجيل وتسجيل الدخول لخدمة جديدة وتحتاج إلى تخزين كلمات مرور المستخدمين. أي خوارزمية ستختار، وكيف ستضبطها، وما الذي يدخل أيضًا في التصميم؟ اشرح لماذا تُعدّ دالة تجزئة سريعة مثل SHA-256 أداة غير مناسبة هنا.",
+          "hints": [
+            "تخيّل مهاجمًا سرق جدول المستخدمين كاملًا ويستطيع تجربة التخمينات دون اتصال بأقصى سرعة يسمح بها عتاده.",
+            "ما فائدة الملح (salt)، وهل يجب أن يبقى سرًّا؟",
+            "قارن كيف تتعامل الخوارزميات المرشحة مع كلمات المرور الطويلة ومع كلفة الذاكرة."
+          ],
+          "goodAnswerOutline": [
+            "استخدم دالة تجزئة لكلمات المرور بطيئة وكثيفة الاستهلاك للذاكرة. Argon2id هو الخيار الأول المعتاد اليوم، وscrypt بديل جيد، وbcrypt مقبول في الأنظمة القائمة، وPBKDF2 بعدد تكرارات مرتفع يناسب الحالات التي تشترط عناصر معتمدة وفق FIPS.",
+            "الدوال السريعة تسمح للمهاجم دون اتصال بتجربة مليارات التخمينات في الثانية باستخدام وحدات GPU. معامل العمل وكلفة الذاكرة يبطئان كل تخمين. اضبطهما بحسب عتادك، فمثلًا Argon2id بذاكرة لا تقل عن 19 MiB وتكرارين وتوازٍ بقيمة 1 نقطة بداية.",
+            "تحصل كل كلمة مرور على ملح عشوائي خاص بها يُخزَّن مع التجزئة (وعادةً ما تتضمنه سلسلة التجزئة المرمَّزة)، فتنتج كلمات المرور المتطابقة تجزئات مختلفة وتفقد الجداول المحسوبة مسبقًا فائدتها. لا يلزم أن يكون الملح سرًّا.",
+            "لا يستخدم bcrypt إلا أول 72 بايت من المدخل. ضع حدًّا للطول أو اختر Argon2id بدل التجزئة المسبقة دون فهم مشكلات الترميز.",
+            "الفلفل (pepper) الاختياري سرّ يُحفظ خارج قاعدة البيانات في مدير أسرار أو HSM، ويحمي التجزئات إذا تسربت قاعدة البيانات وحدها. خزّن المعاملات مع كل تجزئة وأعد حسابها عند تسجيل الدخول التالي إذا رفعت قيمها."
+          ],
+          "pitfalls": [
+            "استخدام SHA-256 أو MD5 ولو مع ملح لأنه يبدو الخيار المعتاد.",
+            "تشفير كلمات المرور بمفتاح قابل للعكس بدل تجزئتها.",
+            "اختيار معامل العمل مرة واحدة وعدم مراجعته مع تسارع العتاد."
+          ],
+          "followUps": [
+            "كيف تنقل جدولًا من تجزئات SHA-1 المملّحة دون إجبار كل المستخدمين على إعادة تعيين كلمات مرورهم؟",
+            "ما الذي ستضيفه حول نقطة تسجيل الدخول لإبطاء التخمين عبر الشبكة وهجمات credential stuffing؟"
+          ]
+        },
+        "ru": {
+          "title": "Хранение паролей пользователей: выбор алгоритма и параметров",
+          "prompt": "Вы делаете регистрацию и вход для нового сервиса, и нужно хранить пароли пользователей. Какой алгоритм вы выберете, как его настроите и что ещё должно войти в дизайн? Объясните, почему быстрый хеш вроде SHA-256 здесь не подходит.",
+          "hints": [
+            "Представьте злоумышленника, который украл всю таблицу пользователей и может перебирать пароли офлайн так быстро, как позволяет его железо.",
+            "Зачем нужна соль и должна ли она быть секретной?",
+            "Сравните, как алгоритмы-кандидаты обращаются с длинными паролями и затратами памяти."
+          ],
+          "goodAnswerOutline": [
+            "Используйте медленную функцию хеширования паролей с высокими затратами памяти. Argon2id сегодня обычно первый выбор. scrypt хорошая альтернатива, bcrypt допустим в существующих системах, а PBKDF2 с большим числом итераций подходит там, где требуются примитивы с валидацией FIPS.",
+            "Быстрые хеши позволяют офлайн-атакующему проверять миллиарды вариантов в секунду на GPU. Фактор работы и затраты памяти замедляют каждую попытку. Подберите их под своё железо, например Argon2id с памятью не меньше 19 MiB, 2 итерациями и параллелизмом 1 как стартовую точку.",
+            "Каждый пароль получает свою случайную соль, которая хранится вместе с хешем (закодированная строка хеша обычно её содержит). Одинаковые пароли дают разные хеши, и заранее вычисленные таблицы перестают работать. Соль не обязана быть секретной.",
+            "bcrypt использует только первые 72 байта входа. Ограничьте длину или выберите Argon2id, а не предварительное хеширование без понимания проблем с кодировкой.",
+            "Необязательный перец (pepper), то есть секрет вне базы данных в менеджере секретов или HSM, защищает хеши, если утекла только база. Храните параметры вместе с каждым хешем и перехешируйте при следующем входе, когда повышаете их."
+          ],
+          "pitfalls": [
+            "Использовать SHA-256 или MD5, даже с солью, потому что это выглядит стандартно.",
+            "Шифровать пароли обратимым ключом вместо хеширования.",
+            "Выбрать фактор работы один раз и не пересматривать его, хотя железо становится быстрее."
+          ],
+          "followUps": [
+            "Как вы мигрировали бы таблицу солёных хешей SHA-1, не заставляя всех пользователей сбрасывать пароль?",
+            "Что вы добавили бы вокруг эндпоинта входа, чтобы замедлить онлайн-перебор и credential stuffing?"
+          ]
+        },
+        "zh": {
+          "title": "存储用户密码：算法选择与参数配置",
+          "prompt": "您正在为一项新服务开发注册和登录功能，需要存储用户密码。您会选择哪种算法、如何配置，设计中还应包括什么？请解释为什么 SHA-256 这类快速哈希不适合这里。",
+          "hints": [
+            "设想攻击者已经窃取了整张用户表，可以离线猜测，速度只受其硬件限制。",
+            "盐（salt）的作用是什么？它需要保密吗？",
+            "比较候选算法如何处理长密码以及内存开销。"
+          ],
+          "goodAnswerOutline": [
+            "使用慢速、消耗内存的密码哈希函数。Argon2id 是目前常见的首选，scrypt 是不错的替代，bcrypt 在现有系统中可以接受，而在要求 FIPS 认证原语的场景下可使用高迭代次数的 PBKDF2。",
+            "快速哈希让离线攻击者能用 GPU 每秒尝试数十亿次。工作因子和内存开销会拖慢每一次猜测。应根据硬件调优，例如以 Argon2id 至少 19 MiB 内存、2 次迭代、并行度 1 作为起点。",
+            "每个密码都使用独立的随机盐，与哈希一起存储（编码后的哈希字符串通常已包含盐），这样相同密码会得到不同哈希，预计算表也就失效了。盐不需要保密。",
+            "bcrypt 只使用输入的前 72 个字节。应限制长度或改用 Argon2id，而不是在不了解编码问题的情况下先做一次预哈希。",
+            "可选的 pepper 是保存在数据库之外（例如密钥管理服务或 HSM 中）的秘密，在只有数据库泄露时能保护哈希。为每个哈希存储参数，提高参数后在用户下次登录时重新计算哈希。"
+          ],
+          "pitfalls": [
+            "因为看起来很常用，就使用 SHA-256 或 MD5，即使加了盐。",
+            "用可逆的密钥加密密码，而不是做哈希。",
+            "工作因子定一次就不再调整，尽管硬件越来越快。"
+          ],
+          "followUps": [
+            "如何迁移一张加盐 SHA-1 哈希的表，而不强制所有用户重置密码？",
+            "您会在登录接口周围增加哪些措施来减缓在线猜测和撞库攻击？"
+          ]
+        },
+        "ja": {
+          "title": "ユーザーのパスワード保存：アルゴリズムとパラメータの選び方",
+          "prompt": "新しいサービスの登録とログインを作っており、ユーザーのパスワードを保存する必要があります。どのアルゴリズムを選び、どう設定し、設計に他に何を含めますか。SHA-256 のような高速なハッシュがここでは不適切な理由も説明してください。",
+          "hints": [
+            "ユーザーテーブル全体を盗み、手元のハードウェアが許す限りの速さでオフライン推測できる攻撃者を想定しましょう。",
+            "ソルトは何のためにあり、秘密にする必要はあるでしょうか。",
+            "候補のアルゴリズムが長いパスワードとメモリコストをどう扱うかを比べてみましょう。"
+          ],
+          "goodAnswerOutline": [
+            "低速でメモリを多く使うパスワードハッシュ関数を使います。現在は Argon2id が一般的な第一候補です。scrypt も良い選択肢で、既存システムでは bcrypt も許容でき、FIPS 認証済みのプリミティブが必要な場合は反復回数を大きくした PBKDF2 が適しています。",
+            "高速なハッシュでは、オフラインの攻撃者が GPU で毎秒数十億回の推測を試せます。ワークファクターとメモリコストは一回ごとの推測を遅くします。ハードウェアに合わせて調整し、たとえば Argon2id でメモリ 19 MiB 以上、反復 2 回、並列度 1 を出発点にします。",
+            "パスワードごとに専用のランダムなソルトを使い、ハッシュと一緒に保存します（エンコード済みのハッシュ文字列に通常含まれます）。同じパスワードでも異なるハッシュになり、事前計算テーブルが使えなくなります。ソルトは秘密である必要はありません。",
+            "bcrypt は入力の先頭 72 バイトしか使いません。長さに上限を設けるか、エンコードの問題を理解しないまま事前ハッシュするのではなく Argon2id を選びます。",
+            "任意のペッパーは、データベースの外（シークレットマネージャーや HSM）に置く秘密で、データベースだけが漏れた場合にハッシュを守ります。パラメータを各ハッシュと一緒に保存し、引き上げたときは次回ログイン時にハッシュを作り直します。"
+          ],
+          "pitfalls": [
+            "標準的に見えるという理由で、ソルト付きであっても SHA-256 や MD5 を使う。",
+            "ハッシュ化せず、復号できる鍵でパスワードを暗号化する。",
+            "ワークファクターを一度決めたきりで、ハードウェアが速くなっても見直さない。"
+          ],
+          "followUps": [
+            "ソルト付き SHA-1 ハッシュのテーブルを、全ユーザーにパスワードリセットを強いることなく移行するにはどうしますか。",
+            "オンラインでの推測やクレデンシャルスタッフィングを遅らせるため、ログインエンドポイントの周りに何を追加しますか。"
+          ]
+        }
+      }
+    }
+  ]
+}

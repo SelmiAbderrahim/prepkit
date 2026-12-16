@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "batch": "lang-swift-3",
+  "questions": [
+    {
+      "slug": "swift-task-cancellation-cooperative",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "swift",
+        "code": "struct ThumbnailScreen: View {\n    let urls: [URL]\n    @State private var images: [UIImage] = []\n\n    var body: some View {\n        ThumbnailGrid(images: images)\n            .task { images = await loadThumbnails(urls) }\n    }\n}\n\nfunc loadThumbnails(_ urls: [URL]) async -> [UIImage] {\n    var result: [UIImage] = []\n    for url in urls {\n        let data = try? Data(contentsOf: url) // synchronous read\n        if let data { result.append(makeThumbnail(data)) } // CPU heavy\n    }\n    return result\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Thumbnail work that keeps running after the screen closes",
+          "prompt": "Users who leave this screen quickly still see high CPU and battery use for several seconds. The .task modifier cancels its task when the view disappears, so why does the work keep going? Explain how cancellation works in Swift concurrency and change loadThumbnails so it stops promptly.",
+          "hints": [
+            "What does cancelling a task actually change? Does it interrupt running code?",
+            "Does Data(contentsOf:) know anything about the current task?",
+            "Think about which tasks are cancelled together with their parent and which are not."
+          ],
+          "goodAnswerOutline": [
+            "Cancellation is cooperative. Cancelling a task sets a flag; it does not stop running code. loadThumbnails never checks the flag, and Data(contentsOf:) is a synchronous call that ignores it, so the loop runs to the end.",
+            "Check inside the loop with try Task.checkCancellation(), which throws CancellationError, or with Task.isCancelled if returning partial results makes sense. The function then becomes async throws.",
+            "Prefer cancellation-aware APIs: URLSession's async data(from:) throws when its task is cancelled. Keep the CPU-heavy thumbnail work off the main actor.",
+            "Child tasks created with async let or a TaskGroup are cancelled automatically with their parent. A Task { } created inside the function is not a child: it inherits priority and actor context but not cancellation, so you must keep it and cancel it yourself.",
+            "withTaskCancellationHandler runs code as soon as cancellation happens, which helps when wrapping a callback-based API that has its own cancel method."
+          ],
+          "pitfalls": [
+            "Treating CancellationError like any other failure and showing the user an error alert.",
+            "Wrapping the loop in Task.detached or Task { } inside the function, which cuts it off from the caller's cancellation.",
+            "Assuming cancel() kills the thread or works like a timeout."
+          ],
+          "followUps": [
+            "How would you load thumbnails in parallel while capping the work at four at a time?",
+            "Should a cancelled load write its partial results to the cache? What could go wrong if it does?"
+          ]
+        },
+        "es": {
+          "title": "Trabajo de miniaturas que sigue tras cerrar la pantalla",
+          "prompt": "Los usuarios que salen rápido de esta pantalla siguen viendo un uso alto de CPU y batería durante varios segundos. El modificador .task cancela su tarea cuando la vista desaparece, así que ¿por qué continúa el trabajo? Explica cómo funciona la cancelación en Swift concurrency y cambia loadThumbnails para que se detenga enseguida.",
+          "hints": [
+            "¿Qué cambia realmente al cancelar una tarea? ¿Interrumpe el código en ejecución?",
+            "¿Sabe Data(contentsOf:) algo de la tarea actual?",
+            "Piensa en qué tareas se cancelan junto con su padre y cuáles no."
+          ],
+          "goodAnswerOutline": [
+            "La cancelación es cooperativa. Cancelar una tarea activa un indicador; no detiene el código en ejecución. loadThumbnails nunca lo comprueba y Data(contentsOf:) es una llamada síncrona que lo ignora, así que el bucle llega hasta el final.",
+            "Comprueba dentro del bucle con try Task.checkCancellation(), que lanza CancellationError, o con Task.isCancelled si tiene sentido devolver resultados parciales. La función pasa entonces a ser async throws.",
+            "Prefiere APIs que respeten la cancelación: data(from:) async de URLSession lanza un error cuando su tarea se cancela. Mantén el trabajo pesado de CPU de las miniaturas fuera del main actor.",
+            "Las tareas hijas creadas con async let o con un TaskGroup se cancelan automáticamente con su padre. Un Task { } creado dentro de la función no es hijo: hereda prioridad y contexto de actor, pero no la cancelación, así que tienes que guardarlo y cancelarlo tú.",
+            "withTaskCancellationHandler ejecuta código en cuanto se produce la cancelación, lo que ayuda al envolver una API basada en callbacks que tiene su propio método de cancelar."
+          ],
+          "pitfalls": [
+            "Tratar CancellationError como cualquier otro fallo y mostrar al usuario una alerta de error.",
+            "Envolver el bucle en Task.detached o Task { } dentro de la función, lo que lo desconecta de la cancelación del llamador.",
+            "Suponer que cancel() mata el hilo o funciona como un timeout."
+          ],
+          "followUps": [
+            "¿Cómo cargarías las miniaturas en paralelo limitando el trabajo a cuatro a la vez?",
+            "¿Debería una carga cancelada guardar sus resultados parciales en la caché? ¿Qué podría salir mal?"
+          ]
+        },
+        "fr": {
+          "title": "Des miniatures qui continuent à se calculer après la fermeture de l'écran",
+          "prompt": "Les utilisateurs qui quittent vite cet écran constatent encore une forte consommation de CPU et de batterie pendant plusieurs secondes. Le modificateur .task annule sa tâche quand la vue disparaît : pourquoi le travail continue-t-il ? Expliquez le fonctionnement de l'annulation dans Swift concurrency et modifiez loadThumbnails pour qu'elle s'arrête rapidement.",
+          "hints": [
+            "Que change réellement l'annulation d'une tâche ? Interrompt-elle le code en cours ?",
+            "Data(contentsOf:) sait-elle quoi que ce soit de la tâche courante ?",
+            "Réfléchissez aux tâches annulées en même temps que leur parent, et à celles qui ne le sont pas."
+          ],
+          "goodAnswerOutline": [
+            "L'annulation est coopérative. Annuler une tâche lève un indicateur ; cela n'arrête pas le code en cours. loadThumbnails ne le vérifie jamais et Data(contentsOf:) est un appel synchrone qui l'ignore, donc la boucle va jusqu'au bout.",
+            "Vérifiez dans la boucle avec try Task.checkCancellation(), qui lance CancellationError, ou avec Task.isCancelled s'il est pertinent de renvoyer un résultat partiel. La fonction devient alors async throws.",
+            "Préférez les API qui tiennent compte de l'annulation : data(from:) async de URLSession lance une erreur quand sa tâche est annulée. Gardez le calcul lourd des miniatures hors du main actor.",
+            "Les tâches enfants créées avec async let ou un TaskGroup sont annulées automatiquement avec leur parent. Un Task { } créé dans la fonction n'est pas un enfant : il hérite de la priorité et du contexte d'actor, mais pas de l'annulation, il faut donc le garder et l'annuler soi-même.",
+            "withTaskCancellationHandler exécute du code dès que l'annulation survient, ce qui aide pour envelopper une API à callbacks qui possède sa propre méthode d'annulation."
+          ],
+          "pitfalls": [
+            "Traiter CancellationError comme n'importe quel échec et afficher une alerte d'erreur à l'utilisateur.",
+            "Envelopper la boucle dans Task.detached ou Task { } à l'intérieur de la fonction, ce qui la coupe de l'annulation de l'appelant.",
+            "Croire que cancel() tue le thread ou fonctionne comme un timeout."
+          ],
+          "followUps": [
+            "Comment chargeriez-vous les miniatures en parallèle en limitant le travail à quatre à la fois ?",
+            "Un chargement annulé doit-il écrire ses résultats partiels dans le cache ? Qu'est-ce qui pourrait mal tourner ?"
+          ]
+        },
+        "de": {
+          "title": "Thumbnail-Arbeit, die nach dem Schließen des Bildschirms weiterläuft",
+          "prompt": "Nutzer, die diesen Bildschirm schnell verlassen, sehen trotzdem mehrere Sekunden lang hohe CPU-Last und Akkuverbrauch. Der .task-Modifier bricht seinen Task ab, wenn die View verschwindet. Warum läuft die Arbeit trotzdem weiter? Erklären Sie, wie Abbruch in Swift Concurrency funktioniert, und ändern Sie loadThumbnails so, dass es zügig stoppt.",
+          "hints": [
+            "Was ändert der Abbruch eines Tasks tatsächlich? Unterbricht er laufenden Code?",
+            "Weiß Data(contentsOf:) irgendetwas über den aktuellen Task?",
+            "Überlegen Sie, welche Tasks zusammen mit ihrem Eltern-Task abgebrochen werden und welche nicht."
+          ],
+          "goodAnswerOutline": [
+            "Abbruch ist kooperativ. Ein abgebrochener Task bekommt ein Flag gesetzt, laufender Code wird nicht angehalten. loadThumbnails prüft das Flag nie, und Data(contentsOf:) ist ein synchroner Aufruf, der es ignoriert. Die Schleife läuft also bis zum Ende.",
+            "Prüfen Sie in der Schleife mit try Task.checkCancellation(), das CancellationError wirft, oder mit Task.isCancelled, wenn Teilergebnisse sinnvoll sind. Die Funktion wird dann async throws.",
+            "Bevorzugen Sie APIs, die Abbruch beachten: Das async data(from:) von URLSession wirft, wenn sein Task abgebrochen wird. Halten Sie die CPU-lastige Thumbnail-Berechnung vom Main Actor fern.",
+            "Child Tasks aus async let oder einer TaskGroup werden mit ihrem Eltern-Task automatisch abgebrochen. Ein Task { } innerhalb der Funktion ist kein Child: Er erbt Priorität und Actor-Kontext, aber nicht den Abbruch. Sie müssen ihn also selbst speichern und abbrechen.",
+            "withTaskCancellationHandler führt Code aus, sobald der Abbruch eintritt. Das hilft beim Kapseln einer Callback-API, die eine eigene cancel-Methode hat."
+          ],
+          "pitfalls": [
+            "CancellationError wie jeden anderen Fehler zu behandeln und dem Nutzer einen Fehlerdialog zu zeigen.",
+            "Die Schleife in der Funktion in Task.detached oder Task { } zu packen und sie damit vom Abbruch des Aufrufers abzukoppeln.",
+            "Anzunehmen, cancel() beende den Thread oder wirke wie ein Timeout."
+          ],
+          "followUps": [
+            "Wie würden Sie Thumbnails parallel laden und dabei höchstens vier gleichzeitig verarbeiten?",
+            "Sollte ein abgebrochener Ladevorgang seine Teilergebnisse in den Cache schreiben? Was könnte dabei schiefgehen?"
+          ]
+        },
+        "ar": {
+          "title": "معالجة صور مصغّرة تستمر بعد إغلاق الشاشة",
+          "prompt": "المستخدمون الذين يغادرون هذه الشاشة بسرعة ما زالوا يلاحظون استهلاكًا مرتفعًا للمعالج والبطارية لعدة ثوانٍ. يلغي المعدِّل .task مهمته عند اختفاء العرض، فلماذا يستمر العمل؟ اشرح كيف يعمل الإلغاء في Swift concurrency، وعدّل loadThumbnails كي تتوقف سريعًا.",
+          "hints": [
+            "ما الذي يتغير فعلًا عند إلغاء مهمة؟ هل يقاطع الكود الجاري؟",
+            "هل تعرف Data(contentsOf:) أي شيء عن المهمة الحالية؟",
+            "فكّر في المهام التي تُلغى مع المهمة الأم وتلك التي لا تُلغى."
+          ],
+          "goodAnswerOutline": [
+            "الإلغاء تعاوني. إلغاء المهمة يرفع علامة فقط ولا يوقف الكود الجاري. لا تفحص loadThumbnails هذه العلامة أبدًا، وData(contentsOf:) استدعاء متزامن يتجاهلها، فتستمر الحلقة حتى النهاية.",
+            "افحص داخل الحلقة باستخدام try Task.checkCancellation() التي ترمي CancellationError، أو باستخدام Task.isCancelled إذا كان إرجاع نتائج جزئية منطقيًا. تصبح الدالة عندها async throws.",
+            "فضّل الواجهات التي تراعي الإلغاء: دالة data(from:) غير المتزامنة في URLSession ترمي خطأً عند إلغاء مهمتها. وأبقِ معالجة الصور المصغّرة الثقيلة على المعالج خارج الـ main actor.",
+            "المهام الفرعية المنشأة عبر async let أو TaskGroup تُلغى تلقائيًا مع المهمة الأم. أما Task { } المنشأة داخل الدالة فليست مهمة فرعية: ترث الأولوية وسياق الـ actor لكن لا ترث الإلغاء، لذا عليك الاحتفاظ بها وإلغاؤها بنفسك.",
+            "تنفّذ withTaskCancellationHandler كودًا فور حدوث الإلغاء، وهذا مفيد عند تغليف واجهة قائمة على callbacks لها دالة إلغاء خاصة بها."
+          ],
+          "pitfalls": [
+            "معاملة CancellationError كأي فشل آخر وعرض تنبيه خطأ للمستخدم.",
+            "تغليف الحلقة داخل الدالة بـ Task.detached أو Task { }، ما يفصلها عن إلغاء المستدعي.",
+            "افتراض أن cancel() تُنهي الخيط أو تعمل كمهلة زمنية."
+          ],
+          "followUps": [
+            "كيف تحمّل الصور المصغّرة بالتوازي مع حدّ أقصى أربع عمليات في الوقت نفسه؟",
+            "هل يجب أن يكتب التحميل الملغى نتائجه الجزئية في الذاكرة المؤقتة؟ وما الذي قد يسوء إن فعل؟"
+          ]
+        },
+        "ru": {
+          "title": "Обработка миниатюр продолжается после закрытия экрана",
+          "prompt": "Пользователи, которые быстро уходят с этого экрана, ещё несколько секунд видят высокую нагрузку на CPU и расход батареи. Модификатор .task отменяет свою задачу, когда view исчезает, так почему работа продолжается? Объясните, как устроена отмена в Swift concurrency, и измените loadThumbnails так, чтобы она быстро останавливалась.",
+          "hints": [
+            "Что на самом деле меняется при отмене задачи? Прерывает ли она выполняющийся код?",
+            "Знает ли Data(contentsOf:) что-нибудь о текущей задаче?",
+            "Подумайте, какие задачи отменяются вместе с родителем, а какие нет."
+          ],
+          "goodAnswerOutline": [
+            "Отмена кооперативная. Отмена задачи лишь выставляет флаг и не останавливает выполняющийся код. loadThumbnails этот флаг не проверяет, а Data(contentsOf:) синхронный вызов, который его игнорирует, поэтому цикл доходит до конца.",
+            "Проверяйте флаг в цикле через try Task.checkCancellation(), который бросает CancellationError, или через Task.isCancelled, если есть смысл вернуть частичный результат. Функция при этом становится async throws.",
+            "Используйте API, учитывающие отмену: асинхронный data(from:) у URLSession бросает ошибку, когда его задачу отменяют. Тяжёлую для CPU обработку миниатюр держите вне main actor.",
+            "Дочерние задачи из async let или TaskGroup отменяются автоматически вместе с родителем. Task { }, созданный внутри функции, дочерним не является: он наследует приоритет и контекст актора, но не отмену, поэтому его нужно сохранить и отменить самостоятельно.",
+            "withTaskCancellationHandler выполняет код сразу при отмене. Это удобно, когда вы оборачиваете API на колбэках со своим методом отмены."
+          ],
+          "pitfalls": [
+            "Обрабатывать CancellationError как любую другую ошибку и показывать пользователю алерт.",
+            "Оборачивать цикл внутри функции в Task.detached или Task { }, тем самым отрывая его от отмены вызывающего.",
+            "Считать, что cancel() убивает поток или работает как таймаут."
+          ],
+          "followUps": [
+            "Как загружать миниатюры параллельно, ограничив работу четырьмя одновременно?",
+            "Должна ли отменённая загрузка записывать частичные результаты в кеш? Что может пойти не так?"
+          ]
+        },
+        "zh": {
+          "title": "离开页面后缩略图处理仍在继续",
+          "prompt": "快速离开这个页面的用户，仍会在几秒内看到较高的 CPU 占用和耗电。.task 修饰符会在视图消失时取消它的任务，那为什么工作还在继续？请解释 Swift 并发中取消是如何工作的，并修改 loadThumbnails，让它能及时停止。",
+          "hints": [
+            "取消一个任务到底改变了什么？它会打断正在运行的代码吗？",
+            "Data(contentsOf:) 知道当前任务的任何情况吗？",
+            "想一想哪些任务会随父任务一起取消，哪些不会。"
+          ],
+          "goodAnswerOutline": [
+            "取消是协作式的。取消任务只是设置一个标志，并不会停止正在运行的代码。loadThumbnails 从不检查这个标志，而 Data(contentsOf:) 是会忽略它的同步调用，所以循环会一直跑到结束。",
+            "在循环中用 try Task.checkCancellation() 检查，它会抛出 CancellationError；如果返回部分结果有意义，也可以用 Task.isCancelled。这样函数就要改为 async throws。",
+            "优先使用支持取消的 API：URLSession 的 async data(from:) 在任务被取消时会抛出错误。把占用大量 CPU 的缩略图处理放在 main actor 之外。",
+            "用 async let 或 TaskGroup 创建的子任务会随父任务自动取消。在函数内部创建的 Task { } 不是子任务：它继承优先级和 actor 上下文，但不继承取消状态，所以你必须自己保存并取消它。",
+            "withTaskCancellationHandler 会在取消发生时立即执行代码，适合包装自带取消方法的回调式 API。"
+          ],
+          "pitfalls": [
+            "把 CancellationError 当成普通失败处理，给用户弹出错误提示。",
+            "在函数内部用 Task.detached 或 Task { } 包住循环，使它与调用方的取消脱钩。",
+            "以为 cancel() 会杀死线程，或者像超时一样起作用。"
+          ],
+          "followUps": [
+            "你会如何并行加载缩略图，同时把并发数限制在四个以内？",
+            "被取消的加载是否应该把部分结果写入缓存？这样做可能出什么问题？"
+          ]
+        },
+        "ja": {
+          "title": "画面を閉じた後も続くサムネイル処理",
+          "prompt": "この画面からすぐに離れたユーザーでも、数秒間 CPU とバッテリーの消費が高いままです。.task モディファイアはビューが消えるとタスクをキャンセルするのに、なぜ処理が続くのでしょうか。Swift Concurrency のキャンセルの仕組みを説明し、loadThumbnails がすぐに止まるよう修正してください。",
+          "hints": [
+            "タスクをキャンセルすると実際に何が変わりますか。実行中のコードは中断されますか。",
+            "Data(contentsOf:) は現在のタスクについて何か知っていますか。",
+            "親と一緒にキャンセルされるタスクと、そうでないタスクを考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "キャンセルは協調的です。タスクをキャンセルするとフラグが立つだけで、実行中のコードは止まりません。loadThumbnails はフラグを確認せず、Data(contentsOf:) もフラグを無視する同期呼び出しなので、ループは最後まで回ります。",
+            "ループ内で CancellationError を投げる try Task.checkCancellation() を呼ぶか、途中までの結果を返す意味があるなら Task.isCancelled を確認します。関数は async throws になります。",
+            "キャンセルに対応した API を使います。URLSession の async な data(from:) は、タスクがキャンセルされるとエラーを投げます。CPU を多く使うサムネイル生成は main actor の外で行います。",
+            "async let や TaskGroup で作った子タスクは、親と一緒に自動でキャンセルされます。関数内で作った Task { } は子タスクではありません。優先度と actor のコンテキストは引き継ぎますが、キャンセルは引き継がないため、自分で保持してキャンセルする必要があります。",
+            "withTaskCancellationHandler はキャンセルされた瞬間にコードを実行します。独自のキャンセルメソッドを持つコールバック型 API を包むときに役立ちます。"
+          ],
+          "pitfalls": [
+            "CancellationError を他の失敗と同じように扱い、ユーザーにエラーのアラートを出すこと。",
+            "関数内でループを Task.detached や Task { } で包み、呼び出し元のキャンセルから切り離してしまうこと。",
+            "cancel() がスレッドを止める、あるいはタイムアウトのように働くと思い込むこと。"
+          ],
+          "followUps": [
+            "同時実行数を 4 つまでに抑えながら、サムネイルを並列に読み込むにはどうしますか。",
+            "キャンセルされた読み込みは途中までの結果をキャッシュに書くべきでしょうか。書いた場合、何が問題になり得ますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-some-vs-any-existentials",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "swift",
+        "code": "protocol Shape { func area() -> Double }\nstruct Circle: Shape {\n    var r: Double\n    func area() -> Double { .pi * r * r }\n}\nstruct Square: Shape {\n    var side: Double\n    func area() -> Double { side * side }\n}\n\nfunc makeShape(big: Bool) -> some Shape {\n    if big { return Square(side: 10) }\n    return Circle(r: 1) // does this compile?\n}\n\nlet shapes: [any Shape] = [Circle(r: 1), Square(side: 2)]\nlet total = shapes.reduce(0) { $0 + $1.area() }"
+      },
+      "copies": {
+        "en": {
+          "title": "When some Shape and any Shape are not interchangeable",
+          "prompt": "Does makeShape compile? Explain the difference between some Shape and any Shape in this snippet, what each costs at runtime, and how you would decide which one to use in an API you are designing.",
+          "hints": [
+            "With an opaque return type, who chooses the concrete type: the caller or the function?",
+            "How can one array hold both a Circle and a Square?",
+            "Think about dispatch and allocation for each form."
+          ],
+          "goodAnswerOutline": [
+            "makeShape does not compile. An opaque result type must be a single concrete type on every return path, and here one branch returns Square and the other Circle. Returning any Shape, returning the same type from both branches, or using an enum would fix it.",
+            "some Shape hides the concrete type from the caller, but the compiler still knows it. Calls can be dispatched statically and specialized, and no box is needed. In parameter position (Swift 5.7), some Shape is shorthand for a generic parameter.",
+            "any Shape is an existential box that can hold a different conforming type at runtime, which is why [any Shape] can mix circles and squares. Calls go through a witness table, and values too large for the box's inline buffer of three words are allocated on the heap.",
+            "Swift 5.6 introduced the any keyword, and Swift 5.7 added primary associated types such as some Collection<Int> and implicit opening of existentials when they are passed to generic functions. any is required for protocols with associated types or Self requirements; elsewhere it is optional unless the ExistentialAny upcoming feature is on.",
+            "Default to some or generics, and use any when you need values of different types side by side, such as a heterogeneous collection or a stored property whose type changes at runtime."
+          ],
+          "pitfalls": [
+            "Thinking some Shape means the function may return a different conforming type on each call.",
+            "Claiming existentials are always slow without measuring, or forcing generics everywhere and making the API hard to read.",
+            "Saying a protocol with associated types can never be used as a value type. Since Swift 5.7, any Collection<Int> works."
+          ],
+          "followUps": [
+            "How would you make makeShape compile while keeping static dispatch?",
+            "In SwiftUI, when do you reach for @ViewBuilder versus AnyView, and what does each cost?"
+          ]
+        },
+        "es": {
+          "title": "Cuándo some Shape y any Shape no son intercambiables",
+          "prompt": "¿Compila makeShape? Explica la diferencia entre some Shape y any Shape en este fragmento, cuánto cuesta cada uno en tiempo de ejecución y cómo decidirías cuál usar en una API que estás diseñando.",
+          "hints": [
+            "Con un tipo de retorno opaco, ¿quién elige el tipo concreto: el llamador o la función?",
+            "¿Cómo puede un mismo array contener un Circle y un Square?",
+            "Piensa en el despacho y en la asignación de memoria de cada forma."
+          ],
+          "goodAnswerOutline": [
+            "makeShape no compila. Un tipo de resultado opaco debe ser un único tipo concreto en todos los caminos de retorno, y aquí una rama devuelve Square y la otra Circle. Se arregla devolviendo any Shape, devolviendo el mismo tipo en ambas ramas o usando un enum.",
+            "some Shape oculta el tipo concreto al llamador, pero el compilador lo sigue conociendo. Las llamadas se pueden despachar de forma estática y especializar, y no hace falta caja. En posición de parámetro (Swift 5.7), some Shape es una forma abreviada de un parámetro genérico.",
+            "any Shape es una caja existencial que puede contener en tiempo de ejecución distintos tipos conformes; por eso [any Shape] puede mezclar círculos y cuadrados. Las llamadas pasan por una witness table y los valores que no caben en el búfer interno de tres palabras de la caja se asignan en el heap.",
+            "Swift 5.6 introdujo la palabra clave any, y Swift 5.7 añadió los tipos asociados primarios, como some Collection<Int>, y la apertura implícita de existenciales al pasarlos a funciones genéricas. any es obligatorio con protocolos que tienen tipos asociados o requisitos de Self; en el resto es opcional salvo que esté activa la función próxima ExistentialAny.",
+            "Por defecto usa some o genéricos, y recurre a any cuando necesites valores de tipos distintos juntos, como una colección heterogénea o una propiedad cuyo tipo cambia en tiempo de ejecución."
+          ],
+          "pitfalls": [
+            "Pensar que some Shape significa que la función puede devolver un tipo conforme distinto en cada llamada.",
+            "Afirmar que los existenciales siempre son lentos sin medir, o imponer genéricos en todas partes hasta hacer la API difícil de leer.",
+            "Decir que un protocolo con tipos asociados nunca puede usarse como tipo de un valor. Desde Swift 5.7, any Collection<Int> funciona."
+          ],
+          "followUps": [
+            "¿Cómo harías que makeShape compile manteniendo el despacho estático?",
+            "En SwiftUI, ¿cuándo recurres a @ViewBuilder y cuándo a AnyView, y qué cuesta cada uno?"
+          ]
+        },
+        "fr": {
+          "title": "Quand some Shape et any Shape ne sont pas interchangeables",
+          "prompt": "makeShape compile-t-elle ? Expliquez la différence entre some Shape et any Shape dans cet extrait, ce que coûte chacun à l'exécution, et comment vous choisiriez entre les deux dans une API que vous concevez.",
+          "hints": [
+            "Avec un type de retour opaque, qui choisit le type concret : l'appelant ou la fonction ?",
+            "Comment un même tableau peut-il contenir à la fois un Circle et un Square ?",
+            "Pensez au dispatch et à l'allocation mémoire pour chaque forme."
+          ],
+          "goodAnswerOutline": [
+            "makeShape ne compile pas. Un type de résultat opaque doit être un seul type concret sur tous les chemins de retour, or une branche renvoie Square et l'autre Circle. On corrige en renvoyant any Shape, en renvoyant le même type dans les deux branches ou en utilisant un enum.",
+            "some Shape cache le type concret à l'appelant, mais le compilateur le connaît toujours. Les appels peuvent être dispatchés statiquement et spécialisés, sans boîte. En position de paramètre (Swift 5.7), some Shape est un raccourci pour un paramètre générique.",
+            "any Shape est une boîte existentielle qui peut contenir différents types conformes à l'exécution ; c'est pourquoi [any Shape] peut mélanger cercles et carrés. Les appels passent par une witness table, et les valeurs trop grandes pour le tampon interne de trois mots de la boîte sont allouées sur le tas.",
+            "Swift 5.6 a introduit le mot-clé any, et Swift 5.7 a ajouté les types associés primaires comme some Collection<Int> ainsi que l'ouverture implicite des existentiels passés à des fonctions génériques. any est obligatoire pour les protocoles avec types associés ou exigences sur Self ; ailleurs il reste facultatif, sauf si la fonctionnalité à venir ExistentialAny est activée.",
+            "Par défaut, utilisez some ou des génériques, et passez à any quand il faut des valeurs de types différents côte à côte, comme une collection hétérogène ou une propriété stockée dont le type change à l'exécution."
+          ],
+          "pitfalls": [
+            "Penser que some Shape permet à la fonction de renvoyer un type conforme différent à chaque appel.",
+            "Affirmer que les existentiels sont toujours lents sans mesurer, ou imposer des génériques partout au point de rendre l'API illisible.",
+            "Dire qu'un protocole avec types associés ne peut jamais servir de type de valeur. Depuis Swift 5.7, any Collection<Int> fonctionne."
+          ],
+          "followUps": [
+            "Comment feriez-vous compiler makeShape tout en gardant un dispatch statique ?",
+            "En SwiftUI, quand utilisez-vous @ViewBuilder plutôt qu'AnyView, et que coûte chacun ?"
+          ]
+        },
+        "de": {
+          "title": "Wann some Shape und any Shape nicht austauschbar sind",
+          "prompt": "Kompiliert makeShape? Erklären Sie den Unterschied zwischen some Shape und any Shape in diesem Snippet, was beide zur Laufzeit kosten und wie Sie in einer API, die Sie entwerfen, zwischen ihnen entscheiden.",
+          "hints": [
+            "Wer wählt bei einem opaken Rückgabetyp den konkreten Typ: der Aufrufer oder die Funktion?",
+            "Wie kann ein einziges Array sowohl einen Circle als auch einen Square enthalten?",
+            "Denken Sie bei beiden Formen an Dispatch und Speicherallokation."
+          ],
+          "goodAnswerOutline": [
+            "makeShape kompiliert nicht. Ein opaker Rückgabetyp muss auf allen Rückgabepfaden ein einziger konkreter Typ sein, hier liefert ein Zweig Square und der andere Circle. Abhilfe schafft any Shape als Rückgabetyp, derselbe Typ in beiden Zweigen oder ein Enum.",
+            "some Shape verbirgt den konkreten Typ vor dem Aufrufer, der Compiler kennt ihn aber weiterhin. Aufrufe können statisch dispatcht und spezialisiert werden, eine Box ist nicht nötig. In Parameterposition (Swift 5.7) ist some Shape eine Kurzform für einen generischen Parameter.",
+            "any Shape ist eine Existential-Box, die zur Laufzeit verschiedene konforme Typen aufnehmen kann. Deshalb kann [any Shape] Kreise und Quadrate mischen. Aufrufe laufen über eine Witness Table, und Werte, die nicht in den Inline-Puffer der Box von drei Wörtern passen, landen auf dem Heap.",
+            "Swift 5.6 führte das Schlüsselwort any ein, Swift 5.7 brachte Primary Associated Types wie some Collection<Int> und das implizite Öffnen von Existentials bei der Übergabe an generische Funktionen. Für Protokolle mit Associated Types oder Self-Anforderungen ist any Pflicht, sonst optional, solange das Upcoming Feature ExistentialAny nicht aktiv ist.",
+            "Nehmen Sie standardmäßig some oder Generics und greifen Sie zu any, wenn Werte verschiedener Typen nebeneinander nötig sind, etwa in einer heterogenen Collection oder einer gespeicherten Property, deren Typ sich zur Laufzeit ändert."
+          ],
+          "pitfalls": [
+            "Zu glauben, some Shape erlaube der Funktion, bei jedem Aufruf einen anderen konformen Typ zurückzugeben.",
+            "Ohne Messung zu behaupten, Existentials seien immer langsam, oder überall Generics zu erzwingen, bis die API schwer lesbar ist.",
+            "Zu sagen, ein Protokoll mit Associated Types lasse sich nie als Werttyp verwenden. Seit Swift 5.7 funktioniert any Collection<Int>."
+          ],
+          "followUps": [
+            "Wie bringen Sie makeShape zum Kompilieren und behalten dabei statischen Dispatch?",
+            "Wann greifen Sie in SwiftUI zu @ViewBuilder und wann zu AnyView, und was kostet jeweils?"
+          ]
+        },
+        "ar": {
+          "title": "متى لا يكون some Shape وany Shape قابلين للتبادل",
+          "prompt": "هل تُترجَم makeShape؟ اشرح الفرق بين some Shape وany Shape في هذا المقتطف، وما تكلفة كلٍّ منهما أثناء التشغيل، وكيف تقرر أيهما تستخدم في واجهة برمجية تصممها.",
+          "hints": [
+            "مع نوع إرجاع معتم (opaque)، من يختار النوع الفعلي: المستدعي أم الدالة؟",
+            "كيف يمكن لمصفوفة واحدة أن تحوي Circle وSquare معًا؟",
+            "فكّر في طريقة استدعاء الدوال وتخصيص الذاكرة في كل صيغة."
+          ],
+          "goodAnswerOutline": [
+            "لا تُترجَم makeShape. يجب أن يكون نوع الإرجاع المعتم نوعًا فعليًا واحدًا في كل مسارات الإرجاع، وهنا يعيد فرع Square والآخر Circle. يُصلَح ذلك بإرجاع any Shape، أو بإرجاع النوع نفسه في الفرعين، أو باستخدام enum.",
+            "يخفي some Shape النوع الفعلي عن المستدعي، لكن المترجم يظل يعرفه. يمكن توجيه الاستدعاءات توجيهًا ساكنًا وتخصيصها، ولا حاجة إلى صندوق. وفي موضع المعامل (منذ Swift 5.7) يكون some Shape اختصارًا لمعامل عام (generic).",
+            "أما any Shape فصندوق وجودي (existential) يمكنه أن يحمل أنواعًا مطابقة مختلفة أثناء التشغيل، ولهذا تستطيع [any Shape] أن تجمع دوائر ومربعات. تمر الاستدعاءات عبر witness table، والقيم الأكبر من المخزن الداخلي للصندوق البالغ ثلاث كلمات تُخصَّص في الـ heap.",
+            "قدّم Swift 5.6 الكلمة المفتاحية any، وأضاف Swift 5.7 الأنواع المرتبطة الأساسية مثل some Collection<Int> والفتح الضمني للقيم الوجودية عند تمريرها إلى دوال عامة. الكلمة any إلزامية للبروتوكولات ذات الأنواع المرتبطة أو متطلبات Self، واختيارية في غير ذلك ما لم تُفعَّل الميزة القادمة ExistentialAny.",
+            "اجعل some أو الأنواع العامة خيارك الافتراضي، واستخدم any حين تحتاج إلى قيم من أنواع مختلفة جنبًا إلى جنب، مثل مجموعة غير متجانسة أو خاصية مخزنة يتغير نوعها أثناء التشغيل."
+          ],
+          "pitfalls": [
+            "الظن أن some Shape يسمح للدالة بإرجاع نوع مطابق مختلف في كل استدعاء.",
+            "الادعاء بأن القيم الوجودية بطيئة دائمًا دون قياس، أو فرض الأنواع العامة في كل مكان حتى تصعب قراءة الواجهة.",
+            "القول إن البروتوكول ذا الأنواع المرتبطة لا يمكن استخدامه نوعًا لقيمة أبدًا. منذ Swift 5.7 يعمل any Collection<Int>."
+          ],
+          "followUps": [
+            "كيف تجعل makeShape تُترجَم مع الإبقاء على التوجيه الساكن؟",
+            "في SwiftUI، متى تلجأ إلى @ViewBuilder ومتى إلى AnyView، وما تكلفة كلٍّ منهما؟"
+          ]
+        },
+        "ru": {
+          "title": "Когда some Shape и any Shape не взаимозаменяемы",
+          "prompt": "Скомпилируется ли makeShape? Объясните разницу между some Shape и any Shape в этом фрагменте, во что обходится каждый вариант во время выполнения и как вы будете выбирать между ними в проектируемом API.",
+          "hints": [
+            "Кто выбирает конкретный тип при непрозрачном возвращаемом типе: вызывающий или функция?",
+            "Как один массив может содержать и Circle, и Square?",
+            "Подумайте о диспетчеризации и выделении памяти в каждом случае."
+          ],
+          "goodAnswerOutline": [
+            "makeShape не скомпилируется. Непрозрачный тип результата должен быть одним конкретным типом на всех путях возврата, а здесь одна ветка возвращает Square, другая Circle. Исправить можно, вернув any Shape, возвращая один и тот же тип в обеих ветках или используя enum.",
+            "some Shape скрывает конкретный тип от вызывающего, но компилятор его знает. Вызовы можно диспетчеризовать статически и специализировать, упаковка не нужна. В позиции параметра (Swift 5.7) some Shape является сокращением для обобщённого параметра.",
+            "any Shape это экзистенциальный контейнер, который во время выполнения может хранить разные соответствующие типы, поэтому [any Shape] может смешивать круги и квадраты. Вызовы идут через witness table, а значения, не помещающиеся во встроенный буфер контейнера размером три слова, размещаются в куче.",
+            "Swift 5.6 ввёл ключевое слово any, а Swift 5.7 добавил первичные ассоциированные типы, например some Collection<Int>, и неявное открытие экзистенциалов при передаче в обобщённые функции. any обязателен для протоколов с ассоциированными типами или требованиями к Self, в остальных случаях необязателен, если не включена upcoming feature ExistentialAny.",
+            "По умолчанию используйте some или обобщения, а any берите, когда нужны значения разных типов рядом, например в разнородной коллекции или в хранимом свойстве, тип которого меняется во время выполнения."
+          ],
+          "pitfalls": [
+            "Думать, что some Shape позволяет функции возвращать при каждом вызове другой соответствующий тип.",
+            "Утверждать без измерений, что экзистенциалы всегда медленные, или навязывать обобщения повсюду, пока API не станет трудно читать.",
+            "Говорить, что протокол с ассоциированными типами никогда нельзя использовать как тип значения. Начиная со Swift 5.7 any Collection<Int> работает."
+          ],
+          "followUps": [
+            "Как заставить makeShape компилироваться, сохранив статическую диспетчеризацию?",
+            "Когда в SwiftUI вы выберете @ViewBuilder, а когда AnyView, и во что обходится каждый вариант?"
+          ]
+        },
+        "zh": {
+          "title": "some Shape 与 any Shape 何时不能互换",
+          "prompt": "makeShape 能编译通过吗？请解释这段代码中 some Shape 和 any Shape 的区别、两者各自的运行时开销，以及在你设计的 API 中如何决定用哪一个。",
+          "hints": [
+            "对于不透明返回类型，由谁选择具体类型：调用方还是函数？",
+            "同一个数组怎样才能同时容纳 Circle 和 Square？",
+            "考虑每种写法的派发方式和内存分配。"
+          ],
+          "goodAnswerOutline": [
+            "makeShape 无法编译。不透明结果类型在所有返回路径上必须是同一个具体类型，而这里一个分支返回 Square，另一个返回 Circle。可以改为返回 any Shape、让两个分支返回同一类型，或者使用 enum。",
+            "some Shape 对调用方隐藏了具体类型，但编译器仍然知道它。调用可以静态派发并被特化，也不需要装箱。在参数位置（Swift 5.7 起），some Shape 是泛型参数的简写。",
+            "any Shape 是一个存在类型容器，运行时可以装入不同的遵循类型，所以 [any Shape] 能混放圆和正方形。调用要经过 witness table，超出容器三个字大小内联缓冲区的值会分配在堆上。",
+            "Swift 5.6 引入了 any 关键字，Swift 5.7 增加了主关联类型（如 some Collection<Int>），以及把存在类型传给泛型函数时的隐式打开。对于带关联类型或 Self 要求的协议，any 是必需的；其他情况下它是可选的，除非开启了即将启用的特性 ExistentialAny。",
+            "默认使用 some 或泛型；当需要把不同类型的值放在一起时再用 any，例如异构集合，或类型会在运行时变化的存储属性。"
+          ],
+          "pitfalls": [
+            "以为 some Shape 表示函数每次调用都可以返回不同的遵循类型。",
+            "不做测量就断言存在类型一定很慢，或者到处强推泛型，让 API 变得难以阅读。",
+            "声称带关联类型的协议永远不能作为值的类型。从 Swift 5.7 起，any Collection<Int> 就可以使用。"
+          ],
+          "followUps": [
+            "你会如何让 makeShape 编译通过，同时保持静态派发？",
+            "在 SwiftUI 中，你什么时候用 @ViewBuilder，什么时候用 AnyView？各自的代价是什么？"
+          ]
+        },
+        "ja": {
+          "title": "some Shape と any Shape が置き換えられないとき",
+          "prompt": "makeShape はコンパイルできますか。このスニペットにおける some Shape と any Shape の違い、それぞれの実行時コスト、そして設計中の API でどちらを使うかをどう判断するかを説明してください。",
+          "hints": [
+            "Opaque な戻り値型では、具体的な型を選ぶのは呼び出し側ですか、それとも関数ですか。",
+            "1 つの配列に Circle と Square の両方を入れるにはどうすればよいでしょうか。",
+            "それぞれの書き方について、ディスパッチとメモリ確保を考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "makeShape はコンパイルできません。Opaque な戻り値型は、すべての return で同じ 1 つの具体型でなければなりませんが、ここでは一方の分岐が Square、もう一方が Circle を返しています。any Shape を返す、両方の分岐で同じ型を返す、enum を使う、のいずれかで直せます。",
+            "some Shape は具体的な型を呼び出し側から隠しますが、コンパイラは型を把握しています。呼び出しは静的にディスパッチでき、特殊化も可能で、ボックスも不要です。引数の位置（Swift 5.7 以降）では、some Shape はジェネリックパラメーターの省略形です。",
+            "any Shape は実行時に異なる準拠型を入れられる existential のボックスです。そのため [any Shape] には円と正方形を混在させられます。呼び出しは witness table を経由し、ボックスの 3 ワード分のインラインバッファに収まらない値はヒープに確保されます。",
+            "Swift 5.6 で any キーワードが導入され、Swift 5.7 で some Collection<Int> のようなプライマリ関連型と、ジェネリック関数に渡すときの existential の暗黙的なオープンが加わりました。関連型や Self 要件を持つプロトコルでは any が必須で、それ以外では今後有効化予定の機能 ExistentialAny をオンにしない限り省略できます。",
+            "基本は some かジェネリクスを使い、異なる型の値を並べて扱う必要があるとき、たとえば異種混在のコレクションや、実行時に型が変わる保存プロパティで any を使います。"
+          ],
+          "pitfalls": [
+            "some Shape なら関数が呼び出しごとに別の準拠型を返せると考えること。",
+            "計測せずに existential は常に遅いと言い切ること、あるいはあらゆる場所にジェネリクスを強いて API を読みにくくすること。",
+            "関連型を持つプロトコルは値の型として決して使えないと答えること。Swift 5.7 以降は any Collection<Int> が使えます。"
+          ],
+          "followUps": [
+            "静的ディスパッチを保ったまま makeShape をコンパイルできるようにするにはどうしますか。",
+            "SwiftUI で @ViewBuilder と AnyView をそれぞれいつ使いますか。コストはどう違いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-testing-vs-xctest",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "swift",
+        "code": "import Testing\n\n@Suite(\"Port parsing\")\nstruct PortParsingTests {\n    @Test(arguments: [\"\", \"abc\", \"0\", \"65536\"])\n    func rejectsInvalidInput(_ text: String) {\n        #expect(throws: PortError.self) {\n            try parsePort(text)\n        }\n    }\n\n    @Test func acceptsHTTPSPort() throws {\n        #expect(try parsePort(\"443\") == 443)\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Reading a Swift Testing suite next to an XCTest codebase",
+          "prompt": "Your team is adding Swift Testing to a project that already has a large XCTest suite. Explain what this file does when it runs, how it differs from the XCTest version you would have written before, and which kinds of tests you would leave in XCTest.",
+          "hints": [
+            "How many test cases does rejectsInvalidInput produce?",
+            "What happens after a failed #expect? Compare it with #require.",
+            "Consider whether these tests run one at a time."
+          ],
+          "goodAnswerOutline": [
+            "@Test marks a test function without an XCTestCase subclass or a test name prefix, and @Suite groups tests in a struct. Each test runs on a fresh instance of the suite type, so stored properties are set up again for every test.",
+            "arguments: makes rejectsInvalidInput a parameterized test. It runs once per string, each run is reported as its own case, and a failure names the argument that caused it.",
+            "#expect records a failure and lets the test continue, showing the values of the subexpressions. #expect(throws:) checks the thrown error type. #require stops the test when it fails, which suits preconditions in the same way XCTUnwrap does.",
+            "Swift Testing runs tests in parallel by default, including tests in the same suite, unless a suite opts out with the .serialized trait. Tests that share mutable state, such as a static mock, start to interfere.",
+            "Swift Testing ships with Xcode 16 and the Swift 6 toolchain, and both frameworks can live in one test target. UI tests that use XCUIApplication and performance tests that use measure still need XCTest, and XCTAssert should not be called inside a Swift Testing test."
+          ],
+          "pitfalls": [
+            "Sharing a static mock or singleton between tests and assuming they run one after another.",
+            "Planning to move UI automation tests to Swift Testing."
+          ],
+          "followUps": [
+            "How would you test that a delegate callback fires exactly twice during an async operation?",
+            "How would you turn off a test that fails intermittently while keeping a reason and a link to the bug report?"
+          ]
+        },
+        "es": {
+          "title": "Leer una suite de Swift Testing junto a un código con XCTest",
+          "prompt": "Tu equipo está incorporando Swift Testing a un proyecto que ya tiene una suite grande de XCTest. Explica qué hace este archivo al ejecutarse, en qué se diferencia de la versión XCTest que habrías escrito antes y qué tipos de tests dejarías en XCTest.",
+          "hints": [
+            "¿Cuántos casos de prueba produce rejectsInvalidInput?",
+            "¿Qué pasa después de un #expect que falla? Compáralo con #require.",
+            "Piensa si estos tests se ejecutan de uno en uno."
+          ],
+          "goodAnswerOutline": [
+            "@Test marca una función de test sin subclase de XCTestCase ni prefijo test en el nombre, y @Suite agrupa los tests en un struct. Cada test se ejecuta sobre una instancia nueva del tipo de la suite, así que las propiedades almacenadas se preparan de nuevo en cada test.",
+            "arguments: convierte rejectsInvalidInput en un test parametrizado. Se ejecuta una vez por cadena, cada ejecución aparece como un caso propio y un fallo indica qué argumento lo provocó.",
+            "#expect registra un fallo y deja que el test continúe, mostrando los valores de las subexpresiones. #expect(throws:) comprueba el tipo de error lanzado. #require detiene el test si falla, lo que encaja con precondiciones igual que XCTUnwrap.",
+            "Swift Testing ejecuta los tests en paralelo por defecto, incluidos los de una misma suite, salvo que la suite lo desactive con el trait .serialized. Los tests que comparten estado mutable, como un mock estático, empiezan a interferir entre sí.",
+            "Swift Testing viene con Xcode 16 y la toolchain de Swift 6, y ambos frameworks pueden convivir en un mismo target de tests. Los tests de UI con XCUIApplication y los de rendimiento con measure siguen necesitando XCTest, y no se debe llamar a XCTAssert dentro de un test de Swift Testing."
+          ],
+          "pitfalls": [
+            "Compartir un mock estático o un singleton entre tests dando por hecho que se ejecutan uno tras otro.",
+            "Planear migrar los tests de automatización de UI a Swift Testing."
+          ],
+          "followUps": [
+            "¿Cómo comprobarías que un callback de un delegate se dispara exactamente dos veces durante una operación async?",
+            "¿Cómo desactivarías un test que falla de forma intermitente conservando un motivo y un enlace al informe del bug?"
+          ]
+        },
+        "fr": {
+          "title": "Lire une suite Swift Testing à côté d'un code base XCTest",
+          "prompt": "Votre équipe ajoute Swift Testing à un projet qui possède déjà une grosse suite XCTest. Expliquez ce que fait ce fichier à l'exécution, en quoi il diffère de la version XCTest que vous auriez écrite avant, et quels types de tests vous laisseriez dans XCTest.",
+          "hints": [
+            "Combien de cas de test rejectsInvalidInput produit-il ?",
+            "Que se passe-t-il après un #expect qui échoue ? Comparez avec #require.",
+            "Demandez-vous si ces tests s'exécutent un par un."
+          ],
+          "goodAnswerOutline": [
+            "@Test marque une fonction de test sans sous-classe de XCTestCase ni préfixe test dans le nom, et @Suite regroupe les tests dans un struct. Chaque test s'exécute sur une nouvelle instance du type de la suite : les propriétés stockées sont réinitialisées pour chaque test.",
+            "arguments: fait de rejectsInvalidInput un test paramétré. Il s'exécute une fois par chaîne, chaque exécution est rapportée comme un cas distinct, et un échec indique l'argument en cause.",
+            "#expect enregistre un échec et laisse le test continuer, en affichant les valeurs des sous-expressions. #expect(throws:) vérifie le type d'erreur lancée. #require arrête le test en cas d'échec, ce qui convient aux préconditions, comme XCTUnwrap.",
+            "Swift Testing exécute les tests en parallèle par défaut, y compris ceux d'une même suite, sauf si la suite s'en exclut avec le trait .serialized. Les tests qui partagent un état mutable, comme un mock statique, commencent alors à se gêner.",
+            "Swift Testing est livré avec Xcode 16 et la toolchain Swift 6, et les deux frameworks peuvent cohabiter dans une même cible de test. Les tests d'UI avec XCUIApplication et les tests de performance avec measure nécessitent toujours XCTest, et il ne faut pas appeler XCTAssert dans un test Swift Testing."
+          ],
+          "pitfalls": [
+            "Partager un mock statique ou un singleton entre tests en supposant qu'ils s'exécutent l'un après l'autre.",
+            "Prévoir de migrer les tests d'automatisation d'UI vers Swift Testing."
+          ],
+          "followUps": [
+            "Comment vérifieriez-vous qu'un callback de delegate est appelé exactement deux fois pendant une opération async ?",
+            "Comment désactiveriez-vous un test qui échoue par intermittence tout en gardant une raison et un lien vers le rapport de bug ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Swift-Testing-Suite neben einer XCTest-Codebasis lesen",
+          "prompt": "Ihr Team führt Swift Testing in ein Projekt ein, das bereits eine große XCTest-Suite hat. Erklären Sie, was diese Datei bei der Ausführung tut, worin sie sich von der XCTest-Version unterscheidet, die Sie früher geschrieben hätten, und welche Arten von Tests Sie in XCTest belassen würden.",
+          "hints": [
+            "Wie viele Testfälle erzeugt rejectsInvalidInput?",
+            "Was passiert nach einem fehlgeschlagenen #expect? Vergleichen Sie es mit #require.",
+            "Überlegen Sie, ob diese Tests nacheinander laufen."
+          ],
+          "goodAnswerOutline": [
+            "@Test markiert eine Testfunktion ohne XCTestCase-Unterklasse und ohne test-Präfix im Namen, @Suite gruppiert Tests in einem Struct. Jeder Test läuft auf einer frischen Instanz des Suite-Typs, gespeicherte Properties werden also für jeden Test neu aufgesetzt.",
+            "arguments: macht rejectsInvalidInput zu einem parametrisierten Test. Er läuft einmal pro String, jeder Lauf erscheint als eigener Fall, und ein Fehler nennt das verursachende Argument.",
+            "#expect protokolliert einen Fehler und lässt den Test weiterlaufen, wobei die Werte der Teilausdrücke angezeigt werden. #expect(throws:) prüft den Typ des geworfenen Fehlers. #require beendet den Test bei einem Fehler und eignet sich damit wie XCTUnwrap für Vorbedingungen.",
+            "Swift Testing führt Tests standardmäßig parallel aus, auch innerhalb derselben Suite, sofern die Suite das nicht mit dem Trait .serialized abschaltet. Tests mit geteiltem veränderlichem Zustand, etwa einem statischen Mock, stören sich dann gegenseitig.",
+            "Swift Testing wird mit Xcode 16 und der Swift-6-Toolchain ausgeliefert, und beide Frameworks können in einem Test-Target nebeneinander existieren. UI-Tests mit XCUIApplication und Performance-Tests mit measure brauchen weiterhin XCTest, und XCTAssert sollte in einem Swift-Testing-Test nicht aufgerufen werden."
+          ],
+          "pitfalls": [
+            "Einen statischen Mock oder ein Singleton zwischen Tests zu teilen und davon auszugehen, dass sie nacheinander laufen.",
+            "UI-Automatisierungstests nach Swift Testing migrieren zu wollen."
+          ],
+          "followUps": [
+            "Wie würden Sie testen, dass ein Delegate-Callback während einer async-Operation genau zweimal ausgelöst wird?",
+            "Wie würden Sie einen sporadisch fehlschlagenden Test deaktivieren und dabei einen Grund und einen Link zum Bug-Report festhalten?"
+          ]
+        },
+        "ar": {
+          "title": "قراءة مجموعة اختبارات Swift Testing إلى جانب قاعدة كود تعتمد XCTest",
+          "prompt": "يضيف فريقك Swift Testing إلى مشروع لديه أصلًا مجموعة كبيرة من اختبارات XCTest. اشرح ما يفعله هذا الملف عند تشغيله، وكيف يختلف عن نسخة XCTest التي كنت ستكتبها سابقًا، وأي أنواع الاختبارات ستبقيها في XCTest.",
+          "hints": [
+            "كم حالة اختبار تنتج rejectsInvalidInput؟",
+            "ماذا يحدث بعد فشل #expect؟ قارنه بـ #require.",
+            "فكّر في ما إذا كانت هذه الاختبارات تعمل واحدًا تلو الآخر."
+          ],
+          "goodAnswerOutline": [
+            "تَسِم @Test دالة اختبار دون الحاجة إلى صنف فرعي من XCTestCase أو بادئة test في الاسم، وتجمع @Suite الاختبارات في struct. يعمل كل اختبار على نسخة جديدة من نوع المجموعة، فتُهيَّأ الخصائص المخزنة من جديد لكل اختبار.",
+            "تجعل arguments: من rejectsInvalidInput اختبارًا ذا معاملات. يعمل مرة لكل نص، وتظهر كل مرة كحالة مستقلة، ويذكر الفشل المعامل الذي تسبب فيه.",
+            "تسجّل #expect الفشل وتترك الاختبار يكمل، مع عرض قيم التعابير الفرعية. وتتحقق #expect(throws:) من نوع الخطأ المرمي. أما #require فتوقف الاختبار عند الفشل، فتناسب الشروط المسبقة كما تفعل XCTUnwrap.",
+            "يشغّل Swift Testing الاختبارات بالتوازي افتراضيًا، حتى داخل المجموعة نفسها، ما لم تُلغِ المجموعة ذلك بسمة .serialized. وتبدأ الاختبارات التي تتشارك حالة قابلة للتعديل، مثل كائن mock ساكن، بالتداخل فيما بينها.",
+            "يأتي Swift Testing مع Xcode 16 وسلسلة أدوات Swift 6، ويمكن لإطاري الاختبار التعايش في هدف اختبار واحد. ما زالت اختبارات الواجهة التي تستخدم XCUIApplication واختبارات الأداء التي تستخدم measure تحتاج إلى XCTest، ولا ينبغي استدعاء XCTAssert داخل اختبار Swift Testing."
+          ],
+          "pitfalls": [
+            "مشاركة كائن mock ساكن أو singleton بين الاختبارات مع افتراض أنها تعمل واحدًا تلو الآخر.",
+            "التخطيط لنقل اختبارات أتمتة الواجهة إلى Swift Testing."
+          ],
+          "followUps": [
+            "كيف تختبر أن دالة استدعاء في delegate تُستدعى مرتين بالضبط أثناء عملية غير متزامنة؟",
+            "كيف تعطّل اختبارًا يفشل بشكل متقطع مع الاحتفاظ بسبب ورابط إلى تقرير الخلل؟"
+          ]
+        },
+        "ru": {
+          "title": "Разбор набора тестов Swift Testing рядом с кодом на XCTest",
+          "prompt": "Ваша команда добавляет Swift Testing в проект, где уже есть большой набор тестов на XCTest. Объясните, что делает этот файл при запуске, чем он отличается от версии на XCTest, которую вы написали бы раньше, и какие виды тестов вы оставили бы в XCTest.",
+          "hints": [
+            "Сколько тестовых случаев порождает rejectsInvalidInput?",
+            "Что происходит после проваленного #expect? Сравните с #require.",
+            "Подумайте, выполняются ли эти тесты по одному."
+          ],
+          "goodAnswerOutline": [
+            "@Test помечает тестовую функцию без наследования от XCTestCase и без префикса test в имени, а @Suite группирует тесты в структуре. Каждый тест выполняется на новом экземпляре типа набора, так что хранимые свойства заново настраиваются для каждого теста.",
+            "arguments: делает rejectsInvalidInput параметризованным тестом. Он выполняется по разу на каждую строку, каждый запуск отображается как отдельный случай, а при провале указывается аргумент, который его вызвал.",
+            "#expect фиксирует провал и даёт тесту продолжиться, показывая значения подвыражений. #expect(throws:) проверяет тип брошенной ошибки. #require останавливает тест при провале, поэтому подходит для предусловий, как XCTUnwrap.",
+            "Swift Testing по умолчанию запускает тесты параллельно, в том числе внутри одного набора, если набор не отказывается от этого через trait .serialized. Тесты с общим изменяемым состоянием, например статическим моком, начинают мешать друг другу.",
+            "Swift Testing поставляется с Xcode 16 и тулчейном Swift 6, и оба фреймворка могут жить в одном тестовом таргете. UI-тестам с XCUIApplication и тестам производительности с measure по-прежнему нужен XCTest, а XCTAssert не следует вызывать внутри теста Swift Testing."
+          ],
+          "pitfalls": [
+            "Делить статический мок или синглтон между тестами, считая, что они выполняются по очереди.",
+            "Планировать перенос тестов автоматизации UI на Swift Testing."
+          ],
+          "followUps": [
+            "Как проверить, что колбэк делегата срабатывает ровно два раза во время асинхронной операции?",
+            "Как отключить нестабильный тест, сохранив причину и ссылку на баг-репорт?"
+          ]
+        },
+        "zh": {
+          "title": "在 XCTest 代码库旁阅读 Swift Testing 测试套件",
+          "prompt": "你的团队正在给一个已有大量 XCTest 测试的项目引入 Swift Testing。请解释这个文件运行时做了什么、它与你以前会写的 XCTest 版本有何不同，以及哪些类型的测试你会继续留在 XCTest 中。",
+          "hints": [
+            "rejectsInvalidInput 会产生多少个测试用例？",
+            "#expect 失败之后会发生什么？和 #require 比较一下。",
+            "想一想这些测试是否是逐个运行的。"
+          ],
+          "goodAnswerOutline": [
+            "@Test 标记测试函数，不需要继承 XCTestCase，也不需要以 test 作为名称前缀；@Suite 把测试组织在一个结构体里。每个测试都在套件类型的新实例上运行，所以存储属性会为每个测试重新初始化。",
+            "arguments: 让 rejectsInvalidInput 成为参数化测试。它对每个字符串运行一次，每次运行都作为独立用例报告，失败时会指出是哪个参数导致的。",
+            "#expect 记录失败后让测试继续执行，并显示各个子表达式的值。#expect(throws:) 检查抛出的错误类型。#require 失败时会终止测试，因此适合用于前置条件，作用类似 XCTUnwrap。",
+            "Swift Testing 默认并行运行测试，同一个套件内的测试也是如此，除非套件用 .serialized 特性关闭并行。共享可变状态的测试（比如共用一个静态 mock）就会互相干扰。",
+            "Swift Testing 随 Xcode 16 和 Swift 6 工具链一起提供，两个框架可以放在同一个测试目标中。使用 XCUIApplication 的 UI 测试和使用 measure 的性能测试仍然需要 XCTest，而且不应在 Swift Testing 测试中调用 XCTAssert。"
+          ],
+          "pitfalls": [
+            "在测试之间共享静态 mock 或单例，并假设它们会依次运行。",
+            "打算把 UI 自动化测试迁移到 Swift Testing。"
+          ],
+          "followUps": [
+            "你会如何测试某个 delegate 回调在一次异步操作中恰好被触发两次？",
+            "对于一个偶尔失败的测试，你会如何在禁用它的同时保留原因和缺陷报告的链接？"
+          ]
+        },
+        "ja": {
+          "title": "XCTest のコードベースと並べて Swift Testing のスイートを読む",
+          "prompt": "チームは、すでに大きな XCTest のスイートを持つプロジェクトに Swift Testing を導入しようとしています。このファイルが実行時に何をするか、以前なら書いていた XCTest 版とどう違うか、どの種類のテストを XCTest に残すかを説明してください。",
+          "hints": [
+            "rejectsInvalidInput はいくつのテストケースになりますか。",
+            "#expect が失敗した後はどうなりますか。#require と比べてください。",
+            "これらのテストが 1 つずつ順番に実行されるか考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "@Test は、XCTestCase のサブクラスや名前の test 接頭辞なしでテスト関数を示し、@Suite はテストを構造体にまとめます。各テストはスイート型の新しいインスタンス上で実行されるため、保存プロパティはテストごとに初期化し直されます。",
+            "arguments: によって rejectsInvalidInput はパラメーター化テストになります。文字列ごとに 1 回実行され、それぞれが個別のケースとして報告され、失敗時にはどの引数が原因かが示されます。",
+            "#expect は失敗を記録してもテストを続け、部分式の値を表示します。#expect(throws:) は投げられたエラーの型を確認します。#require は失敗するとテストを止めるので、XCTUnwrap と同じように前提条件のチェックに向いています。",
+            "Swift Testing は、スイートが .serialized トレイトで無効にしない限り、同じスイート内も含めてテストをデフォルトで並列実行します。静的なモックのように可変状態を共有するテストは、互いに干渉し始めます。",
+            "Swift Testing は Xcode 16 と Swift 6 のツールチェーンに含まれており、2 つのフレームワークは 1 つのテストターゲットに共存できます。XCUIApplication を使う UI テストや measure を使うパフォーマンステストには引き続き XCTest が必要で、Swift Testing のテスト内で XCTAssert を呼ぶべきではありません。"
+          ],
+          "pitfalls": [
+            "テストが順番に実行される前提で、静的なモックやシングルトンをテスト間で共有すること。",
+            "UI 自動化テストを Swift Testing に移行しようと計画すること。"
+          ],
+          "followUps": [
+            "非同期処理の間に delegate のコールバックがちょうど 2 回呼ばれることを、どうテストしますか。",
+            "ときどき失敗するテストを、理由とバグ報告へのリンクを残したまま無効にするにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

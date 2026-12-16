@@ -1,0 +1,1793 @@
+{
+  "version": 1,
+  "batch": "topic-behavioral-5",
+  "questions": [
+    {
+      "slug": "fde-learning-a-users-workflow-before-building",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "software-engineer",
+        "full-stack-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Watching how a user really worked before you built for them",
+          "prompt": "As a Forward Deployed Engineer or in another customer-facing engineering role, you often build for people whose jobs you have never done. Tell me about a time you watched or otherwise learned how a user actually did their work before you built something for them. How did you get that access, what did you see that the request or ticket did not tell you, and how did it change what you built?",
+          "hints": [
+            "Pick a case where you saw the work yourself, by sitting with someone, shadowing a shift or reviewing real records, rather than reading a spec.",
+            "Name one specific thing you observed, such as a workaround, a spreadsheet kept on the side or a step people skipped.",
+            "Connect what you saw to a concrete decision in the build, and say what you would have built without it."
+          ],
+          "goodAnswerOutline": [
+            "Context in a sentence or two: who the users were, what they were asking for, and the candidate's role.",
+            "How the candidate got time with real users, including any permission they asked for and how they kept it short and respectful of the users' work.",
+            "A specific observation that contradicted or sharpened the written request, for example a requested spreadsheet export that turned out to feed a manual reconciliation step.",
+            "The change it caused: a feature dropped, a default changed, a screen redesigned or scope cut, with the reason.",
+            "Evidence of the result after release, such as usage, time saved or fewer support requests, and what the candidate still did not know."
+          ],
+          "pitfalls": [
+            "Describing a requirements meeting with managers as if it were watching users work.",
+            "A story where the observation changed nothing, so it shows curiosity but no judgement.",
+            "Speaking as if the users were wrong or slow instead of explaining why their workaround made sense to them."
+          ],
+          "followUps": [
+            "What would you do if the customer would not let you near the end users?",
+            "How did you check that what you saw with one or two users held for the rest?"
+          ]
+        },
+        "es": {
+          "title": "Ver cómo trabajaba de verdad un usuario antes de construir algo para él",
+          "prompt": "Como Ingeniero Forward Deployed, o en otro puesto de ingeniería de cara al cliente, a menudo construyes para personas cuyo trabajo nunca has hecho. Cuéntame una ocasión en la que observaste, o averiguaste de otro modo, cómo hacía realmente su trabajo un usuario antes de construirle algo. ¿Cómo conseguiste ese acceso, qué viste que la solicitud o el ticket no contaban y cómo cambió eso lo que construiste?",
+          "hints": [
+            "Elige un caso en el que vieras el trabajo con tus propios ojos, sentándote con alguien, acompañando un turno o revisando registros reales, no leyendo una especificación.",
+            "Nombra una cosa concreta que observaste, como un apaño, una hoja de cálculo paralela o un paso que la gente se saltaba.",
+            "Relaciona lo que viste con una decisión concreta del desarrollo y di qué habrías construido sin esa información."
+          ],
+          "goodAnswerOutline": [
+            "Contexto en una o dos frases: quiénes eran los usuarios, qué pedían y cuál era el papel del candidato.",
+            "Cómo consiguió tiempo con usuarios reales, incluido el permiso que pidió y cómo lo mantuvo breve y respetuoso con su trabajo.",
+            "Una observación concreta que contradecía o precisaba la petición escrita, por ejemplo una exportación a hoja de cálculo que en realidad alimentaba una conciliación manual.",
+            "El cambio que provocó: una función descartada, un valor por defecto distinto, una pantalla rediseñada o un alcance recortado, con el motivo.",
+            "Pruebas del resultado tras la entrega, como uso, tiempo ahorrado o menos consultas a soporte, y lo que el candidato seguía sin saber."
+          ],
+          "pitfalls": [
+            "Describir una reunión de requisitos con responsables como si fuera observar a los usuarios trabajar.",
+            "Contar una historia en la que la observación no cambió nada: demuestra curiosidad, pero no criterio.",
+            "Hablar como si los usuarios estuvieran equivocados o fueran lentos, en lugar de explicar por qué su apaño tenía sentido para ellos."
+          ],
+          "followUps": [
+            "¿Qué harías si el cliente no te dejara acercarte a los usuarios finales?",
+            "¿Cómo comprobaste que lo que viste en uno o dos usuarios valía también para los demás?"
+          ]
+        },
+        "fr": {
+          "title": "Observer comment un utilisateur travaillait vraiment avant de construire pour lui",
+          "prompt": "En tant qu'Ingénieur Forward Deployed, ou dans un autre poste d'ingénierie au contact des clients, vous construisez souvent pour des personnes dont vous n'avez jamais exercé le métier. Parlez-moi d'une fois où vous avez observé, ou appris d'une autre manière, comment un utilisateur faisait réellement son travail avant de construire quelque chose pour lui. Comment avez-vous obtenu cet accès, qu'avez-vous vu que la demande ou le ticket ne disait pas, et qu'est-ce que cela a changé dans ce que vous avez construit ?",
+          "hints": [
+            "Choisissez un cas où vous avez vu le travail vous-même, en vous asseyant à côté de quelqu'un, en suivant une équipe pendant son service ou en examinant de vrais dossiers, plutôt qu'en lisant une spécification.",
+            "Citez une chose précise que vous avez observée, comme un contournement, un tableur tenu à côté ou une étape que les gens sautaient.",
+            "Reliez ce que vous avez vu à une décision concrète dans la réalisation, et dites ce que vous auriez construit sans cela."
+          ],
+          "goodAnswerOutline": [
+            "Le contexte en une ou deux phrases : qui étaient les utilisateurs, ce qu'ils demandaient et le rôle du candidat.",
+            "Comment le candidat a obtenu du temps avec de vrais utilisateurs, y compris l'autorisation demandée et la façon dont il a gardé ce temps court et respectueux de leur travail.",
+            "Une observation précise qui contredisait ou affinait la demande écrite, par exemple un export vers un tableur qui servait en réalité à un rapprochement manuel.",
+            "Le changement qui en a découlé : une fonctionnalité abandonnée, une valeur par défaut modifiée, un écran repensé ou un périmètre réduit, avec la raison.",
+            "Des éléments sur le résultat après la mise en service, comme l'usage, le temps gagné ou moins de demandes au support, et ce que le candidat ignorait encore."
+          ],
+          "pitfalls": [
+            "Présenter une réunion de recueil des besoins avec des managers comme s'il s'agissait d'observer des utilisateurs au travail.",
+            "Raconter une histoire où l'observation n'a rien changé : elle montre de la curiosité, mais pas de jugement.",
+            "Parler des utilisateurs comme s'ils avaient tort ou étaient lents, au lieu d'expliquer pourquoi leur contournement avait du sens pour eux."
+          ],
+          "followUps": [
+            "Que feriez-vous si le client refusait de vous laisser approcher les utilisateurs finaux ?",
+            "Comment avez-vous vérifié que ce que vous aviez vu chez un ou deux utilisateurs valait aussi pour les autres ?"
+          ]
+        },
+        "de": {
+          "title": "Beobachten, wie ein Nutzer wirklich arbeitet, bevor Sie für ihn bauen",
+          "prompt": "Als Forward Deployed Engineer (FDE) oder in einer anderen kundennahen Engineering-Rolle bauen Sie oft für Menschen, deren Arbeit Sie selbst nie gemacht haben. Erzählen Sie von einer Situation, in der Sie beobachtet oder auf andere Weise herausgefunden haben, wie ein Nutzer seine Arbeit tatsächlich erledigt, bevor Sie etwas für ihn gebaut haben. Wie haben Sie diesen Zugang bekommen, was haben Sie gesehen, das in der Anfrage oder im Ticket nicht stand, und wie hat das verändert, was Sie gebaut haben?",
+          "hints": [
+            "Wählen Sie einen Fall, in dem Sie die Arbeit selbst gesehen haben, etwa neben jemandem sitzend, eine Schicht begleitend oder echte Vorgänge durchgehend, statt nur eine Spezifikation zu lesen.",
+            "Nennen Sie eine konkrete Beobachtung, zum Beispiel einen Workaround, eine nebenher geführte Tabelle oder einen Schritt, den alle übersprangen.",
+            "Verbinden Sie das Gesehene mit einer konkreten Entscheidung beim Bauen und sagen Sie, was Sie ohne diese Beobachtung gebaut hätten."
+          ],
+          "goodAnswerOutline": [
+            "Kontext in ein, zwei Sätzen: wer die Nutzer waren, was sie wollten und welche Rolle die Person hatte.",
+            "Wie die Person Zeit mit echten Nutzern bekam, welche Erlaubnis sie dafür einholte und wie sie die Zeit kurz und rücksichtsvoll gegenüber deren Arbeit hielt.",
+            "Eine konkrete Beobachtung, die der schriftlichen Anfrage widersprach oder sie schärfte, etwa ein gewünschter Tabellenexport, der in Wahrheit einen manuellen Abgleich speiste.",
+            "Die daraus folgende Änderung: eine gestrichene Funktion, ein anderer Standardwert, ein neu gestalteter Bildschirm oder ein kleinerer Umfang, jeweils mit Begründung.",
+            "Belege für das Ergebnis nach dem Release, etwa Nutzung, eingesparte Zeit oder weniger Supportanfragen, und was die Person weiterhin nicht wusste."
+          ],
+          "pitfalls": [
+            "Ein Anforderungsmeeting mit Vorgesetzten so darstellen, als hätte man Nutzern bei der Arbeit zugesehen.",
+            "Eine Geschichte, in der die Beobachtung nichts verändert hat: Sie zeigt Neugier, aber kein Urteilsvermögen.",
+            "Über die Nutzer sprechen, als lägen sie falsch oder seien langsam, statt zu erklären, warum ihr Workaround aus ihrer Sicht sinnvoll war."
+          ],
+          "followUps": [
+            "Was würden Sie tun, wenn der Kunde Sie nicht an die Endnutzer heranlässt?",
+            "Wie haben Sie geprüft, ob das, was Sie bei ein oder zwei Nutzern gesehen haben, auch für die übrigen galt?"
+          ]
+        },
+        "ar": {
+          "title": "مراقبة طريقة عمل المستخدم الفعلية قبل أن تبني له شيئًا",
+          "prompt": "بصفتك مهندس النشر الأمامي (FDE) أو في دور هندسي آخر يتعامل مباشرة مع العملاء، كثيرًا ما تبني لأشخاص لم تمارس عملهم قط. حدّثني عن موقف راقبت فيه مستخدمًا، أو عرفت بطريقة أخرى، كيف يؤدي عمله فعلًا قبل أن تبني له شيئًا. كيف حصلت على هذه الفرصة، وما الذي رأيته ولم يذكره الطلب أو التذكرة، وكيف غيّر ذلك ما بنيته؟",
+          "hints": [
+            "اختر حالة رأيت فيها العمل بنفسك، بالجلوس مع شخص أو مرافقة نوبة عمل أو مراجعة سجلات حقيقية، لا بقراءة مواصفات مكتوبة.",
+            "اذكر شيئًا محددًا لاحظته، مثل حل التفافي أو جدول بيانات جانبي أو خطوة يتخطاها الناس.",
+            "اربط ما رأيته بقرار محدد في البناء، وقل ما كنت ستبنيه لولا ذلك."
+          ],
+          "goodAnswerOutline": [
+            "سياق في جملة أو جملتين: من هم المستخدمون، وماذا طلبوا، وما دور المرشح.",
+            "كيف حصل المرشح على وقت مع مستخدمين حقيقيين، بما في ذلك الإذن الذي طلبه، وكيف أبقى ذلك قصيرًا ومراعيًا لعملهم.",
+            "ملاحظة محددة ناقضت الطلب المكتوب أو وضّحته، مثل تصدير مطلوب إلى جدول بيانات تبيّن أنه يغذي خطوة مطابقة يدوية.",
+            "التغيير الذي ترتب على ذلك: ميزة أُلغيت، أو قيمة افتراضية تغيّرت، أو شاشة أُعيد تصميمها، أو نطاق قُلّص، مع ذكر السبب.",
+            "دليل على النتيجة بعد الإطلاق، مثل حجم الاستخدام أو الوقت الموفَّر أو انخفاض طلبات الدعم، وما ظل المرشح لا يعرفه."
+          ],
+          "pitfalls": [
+            "وصف اجتماع متطلبات مع المديرين كأنه مراقبة للمستخدمين أثناء عملهم.",
+            "قصة لم تغيّر فيها الملاحظة شيئًا، فتُظهر الفضول دون حسن التقدير.",
+            "الحديث عن المستخدمين كأنهم مخطئون أو بطيئون، بدلًا من شرح سبب منطقية حلهم الالتفافي من وجهة نظرهم."
+          ],
+          "followUps": [
+            "ماذا كنت ستفعل لو رفض العميل أن تقترب من المستخدمين النهائيين؟",
+            "كيف تحققت من أن ما رأيته عند مستخدم أو اثنين ينطبق على البقية؟"
+          ]
+        },
+        "ru": {
+          "title": "Как вы изучили реальную работу пользователя, прежде чем что-то для него строить",
+          "prompt": "В роли Инженера Forward Deployed (FDE) или в другой инженерной роли с постоянной работой с клиентами вы часто строите решения для людей, чью работу сами никогда не выполняли. Расскажите о случае, когда вы понаблюдали или иначе выяснили, как пользователь на самом деле выполняет свою работу, прежде чем что-то для него построить. Как вы получили такой доступ, что увидели такого, о чём не говорили запрос или тикет, и как это изменило то, что вы построили?",
+          "hints": [
+            "Выберите случай, когда вы видели работу своими глазами: сидели рядом с человеком, провели с командой смену или разбирали реальные записи, а не читали спецификацию.",
+            "Назовите одну конкретную вещь, которую заметили, например обходной путь, таблицу, которую вели параллельно, или шаг, который все пропускали.",
+            "Свяжите увиденное с конкретным решением при разработке и скажите, что вы построили бы без этого."
+          ],
+          "goodAnswerOutline": [
+            "Контекст в одном-двух предложениях: кто были пользователи, что они просили и какова была роль кандидата.",
+            "Как кандидат получил время с реальными пользователями, включая разрешение, которое он запросил, и как сделал это коротко и с уважением к их работе.",
+            "Конкретное наблюдение, которое противоречило письменному запросу или уточняло его, например запрошенный экспорт в таблицу, который на деле питал ручную сверку.",
+            "Изменение, к которому это привело: отброшенная функция, другое значение по умолчанию, переделанный экран или урезанный объём работ, с причиной.",
+            "Подтверждение результата после выпуска, например использование, сэкономленное время или меньше обращений в поддержку, и то, чего кандидат всё ещё не знал."
+          ],
+          "pitfalls": [
+            "Выдавать встречу по сбору требований с руководителями за наблюдение за работой пользователей.",
+            "История, в которой наблюдение ничего не изменило: она показывает любопытство, но не умение принимать решения.",
+            "Говорить о пользователях так, будто они ошибались или медленно работали, вместо того чтобы объяснить, почему их обходной путь был для них разумным."
+          ],
+          "followUps": [
+            "Что бы вы сделали, если бы клиент не подпускал вас к конечным пользователям?",
+            "Как вы проверили, что увиденное у одного-двух пользователей верно и для остальных?"
+          ]
+        },
+        "zh": {
+          "title": "在动手开发之前，先观察用户真实的工作方式",
+          "prompt": "作为前线部署工程师（FDE）或从事其他面向客户的工程岗位，您经常要为自己从未做过其工作的人开发东西。请讲一次您在为用户开发之前，亲自观察或通过其他方式了解他们实际如何工作的经历。您是怎样获得这种接触机会的？看到了哪些需求或工单里没有写的东西？这又如何改变了您最终做出的东西？",
+          "hints": [
+            "选一个您亲眼看到工作过程的例子，比如坐在用户旁边、跟一个班次，或查看真实记录，而不是只读需求文档。",
+            "说出一个具体的观察，比如一个变通做法、一张私下维护的电子表格，或大家都会跳过的某个步骤。",
+            "把您看到的东西和开发中的一个具体决定联系起来，并说明如果没有这次观察，您原本会做成什么样。"
+          ],
+          "goodAnswerOutline": [
+            "用一两句话交代背景：用户是谁、他们提出了什么需求、候选人担任什么角色。",
+            "候选人如何争取到与真实用户相处的时间，包括征求了谁的许可，以及如何控制时间、不打扰用户的工作。",
+            "一个与书面需求相矛盾或让需求更清晰的具体观察，例如用户要求的电子表格导出，实际上是为了做手工对账。",
+            "这次观察带来的改变：砍掉一个功能、修改默认值、重新设计某个界面或缩小范围，并说明原因。",
+            "上线后的结果证据，例如使用情况、节省的时间或支持请求的减少，以及候选人仍然不清楚的地方。"
+          ],
+          "pitfalls": [
+            "把和管理者开的需求会说成是观察用户工作。",
+            "讲的故事里观察什么也没改变，只体现了好奇心，体现不出判断力。",
+            "把用户说成做错了或动作慢，而不是解释他们的变通做法在他们看来为什么合理。"
+          ],
+          "followUps": [
+            "如果客户不让您接触最终用户，您会怎么办？",
+            "您如何确认在一两个用户身上看到的情况，同样适用于其他用户？"
+          ]
+        },
+        "ja": {
+          "title": "作る前に、ユーザーが実際にどう働いているかを見に行った経験",
+          "prompt": "フォワードデプロイドエンジニア（FDE）や、顧客と直接向き合う他のエンジニア職では、自分がやったことのない仕事をしている人のために何かを作ることがよくあります。ユーザーのために何かを作る前に、その人が実際にどう仕事をしているかを観察したり、別の方法で把握したりした経験について話してください。どうやってその機会を得ましたか？依頼内容やチケットには書かれていなかった何が見えましたか？それによって作ったものはどう変わりましたか？",
+          "hints": [
+            "仕様書を読んだだけではなく、隣に座る、シフトに同行する、実際の記録を確認するなどして、自分の目で仕事を見た事例を選びましょう。",
+            "回避策、手元で管理していたスプレッドシート、誰もが飛ばしていた手順など、具体的に気づいたことを一つ挙げましょう。",
+            "見たことを開発上の具体的な判断に結びつけ、それがなければ何を作っていたかを話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "一、二文で状況を説明している。ユーザーは誰で、何を求めていて、候補者の役割は何だったか。",
+            "実際のユーザーと過ごす時間をどう確保したか。誰に許可を取ったか、相手の仕事の邪魔にならないよう短く済ませたかを含む。",
+            "書面の依頼と食い違う、または依頼を明確にする具体的な観察。たとえば依頼されたスプレッドシートへのエクスポートが、実は手作業の突き合わせに使われていた、など。",
+            "その観察による変更。機能の取りやめ、デフォルト値の変更、画面の再設計、範囲の縮小などと、その理由。",
+            "リリース後の結果を示す根拠（利用状況、削減できた時間、サポート問い合わせの減少など）と、候補者がまだ分かっていなかったこと。"
+          ],
+          "pitfalls": [
+            "管理職との要件定義の打ち合わせを、ユーザーの仕事を観察したかのように話す。",
+            "観察しても何も変わらなかった話をする。好奇心は伝わっても判断力は伝わらない。",
+            "ユーザーの回避策がなぜ本人たちにとって理にかなっていたかを説明せず、ユーザーが間違っている、遅いかのように話す。"
+          ],
+          "followUps": [
+            "顧客がエンドユーザーに近づかせてくれなかったら、どうしますか？",
+            "一人か二人のユーザーで見たことが他のユーザーにも当てはまると、どう確かめましたか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-prototype-that-became-production",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "software-engineer",
+        "backend-engineer",
+        "data-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "A prototype or quick fix of yours that quietly became production",
+          "prompt": "Engineers who work on customer sites often build a quick demo, script or workaround to unblock someone, and sometimes the customer starts relying on it. Tell me about a prototype or quick fix of yours that ended up in production use. How did you notice, what risks did you see in it, what did you do about them, and who did you involve?",
+          "hints": [
+            "Start with what the prototype was built for and what it was never designed to handle.",
+            "Be specific about how you found out it was in real use, and how long that took.",
+            "Describe the options you weighed, such as hardening it, replacing it or switching it off, and who had to agree.",
+            "Say what you now build into prototypes because of this."
+          ],
+          "goodAnswerOutline": [
+            "A clear account of the original purpose and its shortcuts: hard-coded credentials, no tests, no monitoring, a single machine or no owner.",
+            "How the candidate discovered production use and how quickly they acted, rather than hoping nobody would notice.",
+            "A risk assessment in plain terms: what could break, who would be affected, and how badly.",
+            "The action taken and the trade-off behind it, for example a short hardening pass with an agreed end date, a handover to the customer's team or a planned replacement, plus how the customer was told.",
+            "Ownership settled: who runs it now, where the runbook lives, and evidence that the risk actually went down.",
+            "A lasting change in habit, such as labelling demos, giving them an expiry date or agreeing up front what happens to throwaway code."
+          ],
+          "pitfalls": [
+            "Telling it as a success story (they liked it so much they kept using it) and skipping the risk.",
+            "Blaming the customer for using something that was never meant for production.",
+            "Quietly fixing it alone without telling the customer or their own team what had been running."
+          ],
+          "followUps": [
+            "If the customer had refused to pay for hardening or replacement, what would you have done?",
+            "How do you build a prototype now so that it is safe if it ends up in production anyway?"
+          ]
+        },
+        "es": {
+          "title": "Un prototipo o arreglo rápido tuyo que acabó en producción sin que nadie lo decidiera",
+          "prompt": "Quienes trabajan en las instalaciones del cliente suelen montar una demo, un script o un apaño rápido para desbloquear a alguien, y a veces el cliente empieza a depender de ello. Cuéntame un prototipo o arreglo rápido tuyo que acabó usándose en producción. ¿Cómo te diste cuenta, qué riesgos viste, qué hiciste al respecto y a quién involucraste?",
+          "hints": [
+            "Empieza por para qué se hizo el prototipo y qué no estaba pensado para soportar.",
+            "Sé concreto sobre cómo descubriste que se usaba de verdad y cuánto tardaste en enterarte.",
+            "Describe las opciones que valoraste, como reforzarlo, sustituirlo o apagarlo, y quién tenía que aprobarlas.",
+            "Di qué incluyes ahora en tus prototipos por lo que pasó."
+          ],
+          "goodAnswerOutline": [
+            "Un relato claro del propósito original y sus atajos: credenciales en el código, sin pruebas, sin monitorización, una sola máquina o sin responsable.",
+            "Cómo descubrió el candidato el uso en producción y con qué rapidez actuó, en vez de esperar a que nadie se diera cuenta.",
+            "Una evaluación del riesgo en lenguaje llano: qué podía fallar, a quién afectaría y con qué gravedad.",
+            "La acción tomada y el compromiso detrás de ella, por ejemplo un refuerzo breve con fecha de fin acordada, un traspaso al equipo del cliente o una sustitución planificada, y cómo se informó al cliente.",
+            "La responsabilidad resuelta: quién lo opera ahora, dónde está el runbook y pruebas de que el riesgo bajó de verdad.",
+            "Un cambio de hábito duradero, como etiquetar las demos, ponerles fecha de caducidad o acordar de antemano qué pasa con el código desechable."
+          ],
+          "pitfalls": [
+            "Contarlo como un éxito (les gustó tanto que lo siguieron usando) y saltarse el riesgo.",
+            "Culpar al cliente por usar algo que nunca se pensó para producción.",
+            "Arreglarlo a escondidas sin contar al cliente ni al propio equipo qué había estado funcionando."
+          ],
+          "followUps": [
+            "Si el cliente se hubiera negado a pagar el refuerzo o la sustitución, ¿qué habrías hecho?",
+            "¿Cómo construyes ahora un prototipo para que sea seguro si acaba en producción de todos modos?"
+          ]
+        },
+        "fr": {
+          "title": "Un prototype ou correctif rapide de votre part qui a fini en production",
+          "prompt": "Les ingénieurs qui travaillent chez le client montent souvent une démo, un script ou un contournement rapide pour débloquer quelqu'un, et il arrive que le client se mette à en dépendre. Parlez-moi d'un prototype ou d'un correctif rapide de votre part qui a fini par servir en production. Comment l'avez-vous remarqué, quels risques y avez-vous vus, qu'avez-vous fait et qui avez-vous impliqué ?",
+          "hints": [
+            "Commencez par ce à quoi servait le prototype et ce qu'il n'était pas conçu pour supporter.",
+            "Soyez précis sur la façon dont vous avez découvert qu'il servait réellement, et au bout de combien de temps.",
+            "Décrivez les options envisagées, comme le consolider, le remplacer ou l'arrêter, et qui devait donner son accord.",
+            "Dites ce que vous intégrez désormais à vos prototypes à cause de cet épisode."
+          ],
+          "goodAnswerOutline": [
+            "Un récit clair du but initial et des raccourcis pris : identifiants en dur, pas de tests, pas de supervision, une seule machine ou aucun responsable.",
+            "Comment le candidat a découvert l'usage en production et la rapidité de sa réaction, au lieu d'espérer que personne ne s'en aperçoive.",
+            "Une évaluation du risque en termes simples : ce qui pouvait casser, qui serait touché et à quel point.",
+            "L'action menée et l'arbitrage derrière, par exemple une consolidation courte avec une date de fin convenue, un transfert à l'équipe du client ou un remplacement planifié, et la façon dont le client a été informé.",
+            "La question de la responsabilité réglée : qui l'exploite désormais, où se trouve le runbook, et des preuves que le risque a réellement baissé.",
+            "Une habitude durable, comme étiqueter les démos, leur fixer une date d'expiration ou convenir dès le départ du sort du code jetable."
+          ],
+          "pitfalls": [
+            "Le raconter comme une réussite (ils l'aimaient tant qu'ils ont continué à s'en servir) en passant le risque sous silence.",
+            "Reprocher au client d'utiliser quelque chose qui n'avait jamais été prévu pour la production.",
+            "Corriger discrètement, seul, sans dire au client ni à sa propre équipe ce qui tournait."
+          ],
+          "followUps": [
+            "Si le client avait refusé de payer la consolidation ou le remplacement, qu'auriez-vous fait ?",
+            "Comment construisez-vous un prototype aujourd'hui pour qu'il reste sûr s'il finit malgré tout en production ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Prototyp oder Quick Fix von Ihnen, der unbemerkt in Produktion gelandet ist",
+          "prompt": "Wer beim Kunden vor Ort arbeitet, baut oft schnell eine Demo, ein Skript oder einen Workaround, um jemanden weiterzubringen, und manchmal verlässt sich der Kunde dann darauf. Erzählen Sie von einem Prototyp oder Quick Fix von Ihnen, der schließlich produktiv genutzt wurde. Wie haben Sie das bemerkt, welche Risiken haben Sie darin gesehen, was haben Sie dagegen getan und wen haben Sie einbezogen?",
+          "hints": [
+            "Beginnen Sie damit, wofür der Prototyp gebaut wurde und wofür er nie ausgelegt war.",
+            "Beschreiben Sie genau, wie Sie von der echten Nutzung erfahren haben und wie lange das gedauert hat.",
+            "Schildern Sie die Optionen, die Sie abgewogen haben, etwa absichern, ersetzen oder abschalten, und wer zustimmen musste.",
+            "Sagen Sie, was Sie deshalb heute in jeden Prototyp einbauen."
+          ],
+          "goodAnswerOutline": [
+            "Eine klare Darstellung des ursprünglichen Zwecks und der Abkürzungen: fest eincodierte Zugangsdaten, keine Tests, kein Monitoring, eine einzelne Maschine oder kein Verantwortlicher.",
+            "Wie die Person die produktive Nutzung entdeckte und wie schnell sie handelte, statt zu hoffen, dass es niemand merkt.",
+            "Eine Risikoeinschätzung in klaren Worten: was ausfallen konnte, wen es treffen würde und wie schwer.",
+            "Die gewählte Maßnahme und die Abwägung dahinter, etwa eine kurze Absicherung mit vereinbartem Enddatum, eine Übergabe an das Team des Kunden oder ein geplanter Ersatz, und wie der Kunde informiert wurde.",
+            "Geklärte Verantwortung: wer es jetzt betreibt, wo das Runbook liegt und Belege, dass das Risiko tatsächlich gesunken ist.",
+            "Eine dauerhafte Gewohnheit, etwa Demos zu kennzeichnen, ihnen ein Ablaufdatum zu geben oder vorab zu vereinbaren, was mit Wegwerfcode passiert."
+          ],
+          "pitfalls": [
+            "Es als Erfolgsgeschichte erzählen (es gefiel so gut, dass sie es weiter nutzten) und das Risiko auslassen.",
+            "Dem Kunden vorwerfen, etwas zu nutzen, das nie für die Produktion gedacht war.",
+            "Es still und allein reparieren, ohne dem Kunden oder dem eigenen Team zu sagen, was da gelaufen war."
+          ],
+          "followUps": [
+            "Was hätten Sie getan, wenn der Kunde weder Absicherung noch Ersatz bezahlen wollte?",
+            "Wie bauen Sie heute einen Prototyp, damit er sicher ist, falls er doch in Produktion landet?"
+          ]
+        },
+        "ar": {
+          "title": "نموذج أولي أو إصلاح سريع من عملك انتهى به المطاف في بيئة الإنتاج",
+          "prompt": "المهندسون الذين يعملون في مواقع العملاء كثيرًا ما يبنون عرضًا توضيحيًا أو سكربتًا أو حلًا التفافيًا سريعًا لإزالة عائق أمام أحدهم، وأحيانًا يبدأ العميل في الاعتماد عليه. حدّثني عن نموذج أولي أو إصلاح سريع من عملك انتهى به الأمر مستخدَمًا في الإنتاج. كيف لاحظت ذلك، وما المخاطر التي رأيتها فيه، وماذا فعلت حيالها، ومن أشركت معك؟",
+          "hints": [
+            "ابدأ بالغرض الذي بُني من أجله النموذج الأولي وما لم يُصمَّم لتحمّله أصلًا.",
+            "كن محددًا في كيف اكتشفت أنه يُستخدم فعلًا، وكم استغرق ذلك.",
+            "صف الخيارات التي وازنت بينها، مثل تقويته أو استبداله أو إيقافه، ومن كان يجب أن يوافق.",
+            "قل ما الذي تضيفه إلى نماذجك الأولية الآن بسبب هذه التجربة."
+          ],
+          "goodAnswerOutline": [
+            "وصف واضح للغرض الأصلي والاختصارات التي اتُّخذت: بيانات اعتماد مكتوبة في الشيفرة، أو غياب الاختبارات، أو غياب المراقبة، أو جهاز واحد، أو عدم وجود مسؤول عنه.",
+            "كيف اكتشف المرشح الاستخدام في الإنتاج ومدى سرعة تصرفه، بدلًا من أن يأمل ألا يلاحظ أحد.",
+            "تقييم للمخاطر بلغة بسيطة: ما الذي قد يتعطل، ومن سيتأثر، وبأي درجة.",
+            "الإجراء المتخذ والمفاضلة وراءه، مثل تقوية قصيرة بتاريخ انتهاء متفق عليه، أو تسليمه لفريق العميل، أو استبدال مخطط له، وكيف أُبلغ العميل.",
+            "حسم مسألة المسؤولية: من يشغّله الآن، وأين يوجد الـ runbook، ودليل على أن الخطر انخفض فعلًا.",
+            "تغيير دائم في العادات، مثل وسم العروض التوضيحية، أو تحديد تاريخ انتهاء لها، أو الاتفاق مسبقًا على مصير الشيفرة المؤقتة."
+          ],
+          "pitfalls": [
+            "روايتها كقصة نجاح (أعجبهم إلى حد أنهم استمروا في استخدامه) وتجاهل المخاطر.",
+            "لوم العميل على استخدام شيء لم يُصمَّم للإنتاج قط.",
+            "إصلاحه بصمت ودون إخبار العميل أو فريقه هو بما كان يعمل."
+          ],
+          "followUps": [
+            "لو رفض العميل دفع تكلفة التقوية أو الاستبدال، ماذا كنت ستفعل؟",
+            "كيف تبني نموذجًا أوليًا اليوم بحيث يكون آمنًا إن انتهى به الأمر في الإنتاج رغم كل شيء؟"
+          ]
+        },
+        "ru": {
+          "title": "Ваш прототип или быстрый фикс, который незаметно оказался в продакшене",
+          "prompt": "Инженеры, работающие на стороне клиента, часто на скорую руку делают демо, скрипт или обходное решение, чтобы кого-то разблокировать, и иногда клиент начинает на это полагаться. Расскажите о своём прототипе или быстром фиксе, который в итоге стали использовать в продакшене. Как вы это заметили, какие риски в нём увидели, что с ними сделали и кого привлекли?",
+          "hints": [
+            "Начните с того, для чего делался прототип и на что он никогда не был рассчитан.",
+            "Расскажите конкретно, как вы узнали о реальном использовании и сколько времени на это ушло.",
+            "Опишите варианты, которые вы взвешивали: доработать, заменить или отключить, и чьё согласие требовалось.",
+            "Скажите, что вы теперь закладываете в прототипы из-за этой истории."
+          ],
+          "goodAnswerOutline": [
+            "Ясное описание исходной цели и срезанных углов: учётные данные прямо в коде, нет тестов, нет мониторинга, одна машина или нет владельца.",
+            "Как кандидат обнаружил использование в продакшене и как быстро начал действовать, вместо того чтобы надеяться, что никто не заметит.",
+            "Оценка риска простыми словами: что может сломаться, кого это затронет и насколько серьёзно.",
+            "Принятое решение и компромисс за ним, например короткая доработка с согласованной датой окончания, передача команде клиента или запланированная замена, и то, как сообщили клиенту.",
+            "Решённый вопрос владения: кто теперь это эксплуатирует, где лежит runbook, и подтверждение, что риск действительно снизился.",
+            "Устойчивая привычка, например помечать демо, задавать им срок жизни или заранее договариваться, что будет с временным кодом."
+          ],
+          "pitfalls": [
+            "Подавать это как историю успеха (им так понравилось, что они продолжили пользоваться) и обходить риск.",
+            "Винить клиента в том, что он использует то, что никогда не предназначалось для продакшена.",
+            "Тихо исправить всё в одиночку, не сказав ни клиенту, ни своей команде, что на самом деле работало."
+          ],
+          "followUps": [
+            "Что бы вы сделали, если бы клиент отказался платить за доработку или замену?",
+            "Как вы теперь делаете прототип, чтобы он был безопасным, если всё же попадёт в продакшен?"
+          ]
+        },
+        "zh": {
+          "title": "您做的原型或临时修复，不知不觉进了生产环境",
+          "prompt": "在客户现场工作的工程师，常常会为了帮人解燃眉之急而快速做一个演示、脚本或变通方案，有时客户就开始依赖它了。请讲一次您做的原型或临时修复最终被用于生产环境的经历。您是怎么发现的？您看到了哪些风险？您采取了什么行动？又让哪些人参与进来？",
+          "hints": [
+            "先说明这个原型当初是为了什么而做，以及它从未被设计用来承受什么。",
+            "具体说说您是如何发现它在被真正使用的，以及过了多久才发现。",
+            "描述您权衡过的选项，例如加固、替换或下线，以及需要谁同意。",
+            "说说因为这件事，您现在会在原型里预先加入什么。"
+          ],
+          "goodAnswerOutline": [
+            "清楚交代最初的用途和走过的捷径：凭据写死在代码里、没有测试、没有监控、只有一台机器，或者没有负责人。",
+            "候选人如何发现它已用于生产，以及反应有多快，而不是指望没人注意到。",
+            "用平实的话做风险评估：什么可能出问题、会影响谁、影响有多严重。",
+            "采取的行动及其背后的取舍，例如约定截止日期的短期加固、移交给客户团队或有计划的替换，以及如何告知客户。",
+            "明确归属：现在由谁运维、runbook 放在哪里，以及风险确实降低了的证据。",
+            "一个长期保持的习惯，例如给演示加标注、设定失效日期，或事先约定临时代码的去留。"
+          ],
+          "pitfalls": [
+            "把它讲成成功故事（他们太喜欢了，一直用下去），却跳过风险。",
+            "责怪客户使用了本来就不是为生产准备的东西。",
+            "自己悄悄修好，却没告诉客户或自己的团队之前一直在运行的是什么。"
+          ],
+          "followUps": [
+            "如果客户拒绝为加固或替换付费，您会怎么做？",
+            "现在您如何构建原型，让它即使最终进入生产环境也是安全的？"
+          ]
+        },
+        "ja": {
+          "title": "自分のプロトタイプや応急処置が、いつの間にか本番で使われていた経験",
+          "prompt": "顧客の現場で働くエンジニアは、誰かの作業を止めないために、デモやスクリプト、回避策を急いで作ることがよくあります。そして顧客がそれに頼り始めることもあります。自分が作ったプロトタイプや応急処置が、結果的に本番で使われていた経験について話してください。どう気づきましたか？どんなリスクがありましたか？それに対して何をし、誰を巻き込みましたか？",
+          "hints": [
+            "まず、そのプロトタイプが何のために作られ、何に耐えるようには作られていなかったかを説明しましょう。",
+            "実際に使われていると知った経緯と、気づくまでにかかった時間を具体的に話しましょう。",
+            "強化する、置き換える、停止するなど検討した選択肢と、誰の合意が必要だったかを説明しましょう。",
+            "この経験から、今はプロトタイプに何を組み込んでいるかを話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "当初の目的と、省いたことの明確な説明。認証情報のハードコード、テストなし、監視なし、マシン1台だけ、担当者不在など。",
+            "本番利用にどう気づき、どれだけ早く動いたか。誰も気づかないことを期待して放置しなかった。",
+            "平易な言葉でのリスク評価。何が壊れうるか、誰に影響するか、どの程度深刻か。",
+            "取った行動とその背景にあるトレードオフ。終了日を合意した短期の強化、顧客チームへの引き継ぎ、計画的な置き換えなどと、顧客への伝え方。",
+            "責任の所在の整理。今は誰が運用しているか、runbook はどこにあるか、リスクが実際に下がった根拠。",
+            "その後も続けている習慣。デモに明示的なラベルを付ける、有効期限を決める、使い捨てコードの扱いを最初に合意しておく、など。"
+          ],
+          "pitfalls": [
+            "成功談として話し（気に入られて使い続けられた）、リスクに触れない。",
+            "本番用ではなかったものを使った顧客を責める。",
+            "顧客にも自分のチームにも、何が動いていたかを伝えずに一人でこっそり直す。"
+          ],
+          "followUps": [
+            "顧客が強化や置き換えの費用を払わないと言ったら、どうしていましたか？",
+            "結局本番で使われても安全なように、今はプロトタイプをどう作っていますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-delivering-bad-news-to-a-sponsor",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "engineering-manager",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Telling a senior sponsor that a promised date or result would slip",
+          "prompt": "In a customer-facing engineering role you often answer to a sponsor on the customer side, someone senior who championed the project and has made promises of their own. Tell me about a time you had to tell a sponsor or senior stakeholder that a deadline or promised result would not be met. When did you first suspect it, how and when did you tell them, what did you offer, and how did they react?",
+          "hints": [
+            "Start the timeline at the moment you first had a doubt, not the moment you were certain.",
+            "Say exactly what you told them and in what setting: a call, a meeting or a written note.",
+            "Describe the options you brought, not only the problem."
+          ],
+          "goodAnswerOutline": [
+            "The commitment and why it mattered to the sponsor, including what they had promised to others.",
+            "An honest timeline from the first warning sign to the conversation, with the candidate's reasoning about when the evidence was strong enough to raise it, and an admission if they waited too long.",
+            "How the news was delivered: early, directly, with the cause stated plainly and without blaming the customer's team or the candidate's own colleagues.",
+            "Concrete options with their trade-offs, such as a smaller scope on the original date, the full scope later, or extra effort with named risks, plus a recommendation.",
+            "The sponsor's reaction and what happened to the relationship and the project afterwards, including what the candidate did to help the sponsor pass the news upward."
+          ],
+          "pitfalls": [
+            "Softening the message so much that the sponsor did not realise the date had moved.",
+            "Waiting until the deadline to speak up, then presenting it as a surprise.",
+            "Arriving with only the problem, or with a new date that has no more basis than the old one."
+          ],
+          "followUps": [
+            "How did you make sure the new date was more reliable than the one you missed?",
+            "What would you have done if your own manager had asked you to hold the news for another week?"
+          ]
+        },
+        "es": {
+          "title": "Decirle a un patrocinador sénior que una fecha o un resultado prometido no se cumpliría",
+          "prompt": "En un puesto de ingeniería de cara al cliente sueles rendir cuentas a un patrocinador del lado del cliente: alguien sénior que impulsó el proyecto y que ha hecho sus propias promesas. Cuéntame una ocasión en la que tuviste que decirle a un patrocinador o a una persona sénior que no se cumpliría un plazo o un resultado prometido. ¿Cuándo empezaste a sospecharlo, cómo y cuándo se lo dijiste, qué le ofreciste y cómo reaccionó?",
+          "hints": [
+            "Empieza la cronología en el momento de la primera duda, no cuando ya estabas seguro.",
+            "Di exactamente qué le dijiste y en qué contexto: una llamada, una reunión o un mensaje por escrito.",
+            "Describe las opciones que llevaste, no solo el problema."
+          ],
+          "goodAnswerOutline": [
+            "El compromiso y por qué importaba al patrocinador, incluido lo que él mismo había prometido a otros.",
+            "Una cronología honesta desde la primera señal de alarma hasta la conversación, con el razonamiento del candidato sobre cuándo hubo pruebas suficientes para plantearlo, y el reconocimiento si esperó demasiado.",
+            "Cómo dio la noticia: pronto, de forma directa, con la causa explicada sin rodeos y sin culpar al equipo del cliente ni a sus propios compañeros.",
+            "Opciones concretas con sus contrapartidas, como un alcance menor en la fecha original, el alcance completo más tarde o un esfuerzo extra con riesgos explícitos, y una recomendación.",
+            "La reacción del patrocinador y qué pasó después con la relación y el proyecto, incluido lo que hizo el candidato para ayudarle a trasladar la noticia hacia arriba."
+          ],
+          "pitfalls": [
+            "Suavizar tanto el mensaje que el patrocinador no se dio cuenta de que la fecha había cambiado.",
+            "Esperar a la fecha límite para hablar y presentarlo como una sorpresa.",
+            "Llegar solo con el problema, o con una nueva fecha que no tiene más fundamento que la anterior."
+          ],
+          "followUps": [
+            "¿Cómo te aseguraste de que la nueva fecha fuera más fiable que la que no se cumplió?",
+            "¿Qué habrías hecho si tu propio responsable te hubiera pedido callarlo una semana más?"
+          ]
+        },
+        "fr": {
+          "title": "Annoncer à un sponsor senior qu'une date ou un résultat promis ne serait pas tenu",
+          "prompt": "Dans un poste d'ingénierie au contact des clients, vous rendez souvent compte à un sponsor côté client : une personne senior qui a porté le projet et qui a elle-même pris des engagements. Parlez-moi d'une fois où vous avez dû annoncer à un sponsor ou à une partie prenante senior qu'une échéance ou un résultat promis ne serait pas tenu. Quand avez-vous commencé à vous en douter, comment et quand le lui avez-vous dit, que lui avez-vous proposé et comment a-t-il réagi ?",
+          "hints": [
+            "Faites démarrer la chronologie au premier doute, pas au moment où vous en étiez certain.",
+            "Dites exactement ce que vous lui avez dit et dans quel cadre : un appel, une réunion ou un message écrit.",
+            "Décrivez les options que vous avez apportées, pas seulement le problème."
+          ],
+          "goodAnswerOutline": [
+            "L'engagement et son importance pour le sponsor, y compris ce qu'il avait lui-même promis à d'autres.",
+            "Une chronologie honnête du premier signal d'alerte jusqu'à la conversation, avec le raisonnement du candidat sur le moment où les éléments étaient assez solides pour en parler, et la reconnaissance s'il a trop attendu.",
+            "La manière d'annoncer la nouvelle : tôt, directement, avec la cause dite clairement, sans accuser l'équipe du client ni ses propres collègues.",
+            "Des options concrètes avec leurs contreparties, comme un périmètre réduit à la date prévue, le périmètre complet plus tard ou un effort supplémentaire avec des risques nommés, et une recommandation.",
+            "La réaction du sponsor et la suite pour la relation et le projet, y compris ce que le candidat a fait pour l'aider à faire remonter la nouvelle."
+          ],
+          "pitfalls": [
+            "Adoucir le message au point que le sponsor ne comprenne pas que la date avait bougé.",
+            "Attendre l'échéance pour parler, puis présenter la chose comme une surprise.",
+            "Arriver avec le seul problème, ou avec une nouvelle date qui n'est pas mieux fondée que l'ancienne."
+          ],
+          "followUps": [
+            "Comment vous êtes-vous assuré que la nouvelle date était plus fiable que celle que vous aviez manquée ?",
+            "Qu'auriez-vous fait si votre propre manager vous avait demandé de garder la nouvelle pour vous une semaine de plus ?"
+          ]
+        },
+        "de": {
+          "title": "Einem Sponsor sagen, dass ein zugesagter Termin oder ein zugesagtes Ergebnis nicht zu halten ist",
+          "prompt": "In einer kundennahen Engineering-Rolle berichten Sie oft an einen Sponsor auf Kundenseite: eine erfahrene Führungskraft, die das Projekt vorangetrieben und selbst Zusagen gemacht hat. Erzählen Sie von einer Situation, in der Sie einem Sponsor oder einer leitenden Person sagen mussten, dass ein Termin oder ein zugesagtes Ergebnis nicht erreicht wird. Wann hatten Sie den ersten Verdacht, wie und wann haben Sie es gesagt, was haben Sie angeboten und wie war die Reaktion?",
+          "hints": [
+            "Beginnen Sie die Zeitleiste beim ersten Zweifel, nicht erst, als Sie sicher waren.",
+            "Sagen Sie genau, was Sie gesagt haben und in welchem Rahmen: Anruf, Meeting oder schriftliche Nachricht.",
+            "Beschreiben Sie die Optionen, die Sie mitgebracht haben, nicht nur das Problem."
+          ],
+          "goodAnswerOutline": [
+            "Die Zusage und warum sie dem Sponsor wichtig war, einschließlich dessen, was er selbst anderen versprochen hatte.",
+            "Eine ehrliche Zeitleiste vom ersten Warnsignal bis zum Gespräch, mit der Überlegung, ab wann die Belege stark genug waren, und dem Eingeständnis, falls die Person zu lange gewartet hat.",
+            "Wie die Nachricht überbracht wurde: früh, direkt, mit klar benannter Ursache und ohne dem Team des Kunden oder den eigenen Kollegen die Schuld zu geben.",
+            "Konkrete Optionen mit ihren Kosten, etwa kleinerer Umfang zum ursprünglichen Termin, voller Umfang später oder Mehraufwand mit benannten Risiken, dazu eine Empfehlung.",
+            "Die Reaktion des Sponsors und wie es mit Beziehung und Projekt weiterging, einschließlich dessen, wie die Person dem Sponsor half, die Nachricht nach oben weiterzugeben."
+          ],
+          "pitfalls": [
+            "Die Botschaft so stark abschwächen, dass der Sponsor nicht merkt, dass sich der Termin verschoben hat.",
+            "Bis zum Stichtag schweigen und es dann als Überraschung präsentieren.",
+            "Nur mit dem Problem kommen oder mit einem neuen Termin, der nicht besser begründet ist als der alte."
+          ],
+          "followUps": [
+            "Wie haben Sie dafür gesorgt, dass der neue Termin verlässlicher war als der verpasste?",
+            "Was hätten Sie getan, wenn Ihre eigene Führungskraft Sie gebeten hätte, die Nachricht noch eine Woche zurückzuhalten?"
+          ]
+        },
+        "ar": {
+          "title": "إبلاغ راعٍ رفيع المستوى بأن موعدًا أو نتيجة موعودة لن تتحقق",
+          "prompt": "في الأدوار الهندسية التي تتعامل مباشرة مع العملاء، كثيرًا ما تقدّم تقاريرك إلى راعٍ من جهة العميل: شخص رفيع المستوى تبنّى المشروع وقطع هو نفسه وعودًا لغيره. حدّثني عن موقف اضطررت فيه إلى إبلاغ راعٍ أو صاحب مصلحة رفيع المستوى بأن موعدًا نهائيًا أو نتيجة موعودة لن تتحقق. متى بدأت تشك في ذلك، وكيف ومتى أبلغته، وماذا عرضت عليه، وكيف كان رد فعله؟",
+          "hints": [
+            "ابدأ التسلسل الزمني من لحظة الشك الأولى، لا من لحظة اليقين.",
+            "قل بالضبط ما قلته له وفي أي إطار: مكالمة أو اجتماع أو رسالة مكتوبة.",
+            "صف الخيارات التي حملتها معك، لا المشكلة وحدها."
+          ],
+          "goodAnswerOutline": [
+            "الالتزام وسبب أهميته للراعي، بما في ذلك ما وعد به هو الآخرين.",
+            "تسلسل زمني صادق من أول علامة تحذير حتى المحادثة، مع تفكير المرشح في متى أصبحت الأدلة كافية لطرح الأمر، والاعتراف إن كان قد تأخر أكثر مما ينبغي.",
+            "طريقة إيصال الخبر: مبكرًا، وبشكل مباشر، مع ذكر السبب بوضوح ودون لوم فريق العميل أو زملاء المرشح.",
+            "خيارات محددة مع ما يقابل كلًا منها، مثل نطاق أصغر في الموعد الأصلي، أو النطاق الكامل لاحقًا، أو جهد إضافي مع مخاطر مسمّاة، مع توصية واضحة.",
+            "رد فعل الراعي وما حدث للعلاقة والمشروع بعد ذلك، بما في ذلك ما فعله المرشح لمساعدة الراعي على نقل الخبر إلى من فوقه."
+          ],
+          "pitfalls": [
+            "تلطيف الرسالة إلى حد أن الراعي لم يدرك أن الموعد قد تغيّر.",
+            "الانتظار حتى الموعد النهائي للكلام، ثم تقديم الأمر كأنه مفاجأة.",
+            "الحضور بالمشكلة وحدها، أو بموعد جديد لا يستند إلى أساس أقوى من الموعد القديم."
+          ],
+          "followUps": [
+            "كيف تأكدت من أن الموعد الجديد أكثر موثوقية من الموعد الذي فاتك؟",
+            "ماذا كنت ستفعل لو طلب منك مديرك المباشر أن تؤجل إبلاغ الخبر أسبوعًا آخر؟"
+          ]
+        },
+        "ru": {
+          "title": "Как вы сообщили спонсору, что обещанный срок или результат не будет достигнут",
+          "prompt": "В инженерной роли с постоянной работой с клиентами вы часто отчитываетесь перед спонсором на стороне клиента: старшим руководителем, который продвигал проект и сам давал обещания. Расскажите о случае, когда вам пришлось сказать спонсору или другому старшему участнику проекта, что срок или обещанный результат не будут выполнены. Когда вы впервые это заподозрили, как и когда сообщили, что предложили и как он отреагировал?",
+          "hints": [
+            "Начните хронологию с момента первого сомнения, а не с момента, когда вы уже были уверены.",
+            "Скажите, что именно вы сказали и в каком формате: звонок, встреча или письменное сообщение.",
+            "Опишите варианты, с которыми вы пришли, а не только проблему."
+          ],
+          "goodAnswerOutline": [
+            "Само обязательство и почему оно было важно спонсору, включая то, что он сам успел пообещать другим.",
+            "Честная хронология от первого тревожного сигнала до разговора, с рассуждением кандидата о том, когда данных стало достаточно, чтобы поднять вопрос, и признанием, если он затянул.",
+            "Как была подана новость: рано, прямо, с ясно названной причиной и без обвинений в адрес команды клиента или своих коллег.",
+            "Конкретные варианты с их ценой, например меньший объём к исходной дате, полный объём позже или дополнительные усилия с названными рисками, и рекомендация.",
+            "Реакция спонсора и то, что потом стало с отношениями и проектом, включая то, как кандидат помог спонсору донести новость выше."
+          ],
+          "pitfalls": [
+            "Смягчить сообщение настолько, что спонсор не понял, что срок сдвинулся.",
+            "Молчать до самого дедлайна, а потом преподнести это как неожиданность.",
+            "Прийти только с проблемой или с новой датой, у которой не больше оснований, чем у старой."
+          ],
+          "followUps": [
+            "Как вы добились того, чтобы новая дата была надёжнее сорванной?",
+            "Что бы вы сделали, если бы ваш собственный руководитель попросил придержать новость ещё неделю?"
+          ]
+        },
+        "zh": {
+          "title": "告诉高层发起人：承诺的日期或成果无法兑现",
+          "prompt": "在面向客户的工程岗位上，您通常要向客户方的发起人汇报：一位推动了这个项目、自己也对别人做过承诺的高层。请讲一次您不得不告诉发起人或高层相关方，某个截止日期或承诺的成果无法兑现的经历。您最早是什么时候开始怀疑的？您是如何、在何时告诉对方的？您提供了哪些方案？对方是什么反应？",
+          "hints": [
+            "时间线从您第一次产生怀疑时讲起，而不是从您已经确定时讲起。",
+            "具体说出您当时说了什么、在什么场合说的：电话、会议还是书面消息。",
+            "描述您带去的方案，而不只是问题。"
+          ],
+          "goodAnswerOutline": [
+            "承诺的内容以及它对发起人为什么重要，包括发起人自己已经向别人承诺了什么。",
+            "从第一个预警信号到那次谈话的真实时间线，说明候选人如何判断证据何时足以提出问题；如果拖得太久，也坦白承认。",
+            "传达坏消息的方式：尽早、直接，把原因说清楚，不指责客户团队或自己的同事。",
+            "带有取舍的具体方案，例如按原定日期交付较小的范围、稍后交付完整范围，或在说明风险的前提下额外投入，并给出建议。",
+            "发起人的反应，以及之后关系和项目的走向，包括候选人如何帮助发起人向上级传达这个消息。"
+          ],
+          "pitfalls": [
+            "把话说得太委婉，以至于发起人根本没意识到日期已经变了。",
+            "拖到截止日期才开口，然后把它当作意外情况来讲。",
+            "只带着问题去，或者给出一个和旧日期一样没有依据的新日期。"
+          ],
+          "followUps": [
+            "您如何确保新日期比错过的那个更可靠？",
+            "如果您自己的经理让您把这个消息再压一周，您会怎么做？"
+          ]
+        },
+        "ja": {
+          "title": "上位のスポンサーに、約束した期日や成果が守れないと伝えた経験",
+          "prompt": "顧客と直接向き合うエンジニア職では、顧客側のスポンサーに報告することがよくあります。プロジェクトを推進し、自身も周囲に約束をしている上位の人です。スポンサーや上位の関係者に、期日や約束した成果が守れないと伝えなければならなかった経験について話してください。最初にそう疑ったのはいつですか？いつ、どのように伝えましたか？何を提案し、相手はどう反応しましたか？",
+          "hints": [
+            "確信した時点ではなく、最初に疑いを持った時点から時系列を始めましょう。",
+            "何を、どんな場で伝えたか（電話、会議、文書など）を具体的に話しましょう。",
+            "問題だけでなく、持っていった選択肢を説明しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "約束の内容と、それがスポンサーにとってなぜ重要だったか。スポンサー自身が他の人に何を約束していたかを含む。",
+            "最初の警告サインから会話までの正直な時系列。いつ根拠が十分になったと判断したかの考え方と、待ちすぎたならその自覚。",
+            "伝え方。早く、率直に、原因をはっきり述べ、顧客チームや自分の同僚のせいにしない。",
+            "トレードオフを伴う具体的な選択肢（元の期日で範囲を縮小、後日に全範囲、リスクを明示したうえでの追加投入など）と推奨案。",
+            "スポンサーの反応と、その後の関係やプロジェクトの行方。スポンサーが上に報告するのを候補者がどう手助けしたかを含む。"
+          ],
+          "pitfalls": [
+            "メッセージを和らげすぎて、スポンサーが期日の変更に気づかなかった。",
+            "期限当日まで黙っていて、突然の出来事のように伝える。",
+            "問題だけを持っていく、または前の期日と同じくらい根拠のない新しい期日を出す。"
+          ],
+          "followUps": [
+            "新しい期日が守れなかった期日より確かなものになるよう、どうしましたか？",
+            "自分の上司に、あと1週間伝えるのを待てと言われたら、どうしていましたか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-disagreeing-with-a-customer-architect",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "software-engineer",
+        "backend-engineer",
+        "data-engineer",
+        "security-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "A technical disagreement with a customer's architect who had the final say",
+          "prompt": "Forward Deployed Engineers and others in customer-facing engineering roles often build inside systems they do not control, where someone on the customer's side, such as their lead architect, approves the design. Tell me about a technical disagreement with someone outside your team who had authority over the decision. What was the disagreement, how did you make your case, what did they decide, and what did you do afterwards, especially if the decision went against you?",
+          "hints": [
+            "Describe the technical point precisely enough that the interviewer could judge it, for example where data should live or how two systems should integrate.",
+            "Show that you understood the other person's constraints before you argued.",
+            "Explain what you did once the decision was made, whichever way it went.",
+            "If you turned out to be wrong, say so."
+          ],
+          "goodAnswerOutline": [
+            "A clear technical disagreement with both positions stated fairly, including what the architect knew that the candidate did not, such as internal standards, a security review or the operations staff who would run it.",
+            "How the candidate made their case: data, a small spike or prototype, written trade-offs, or a risk framed in terms the architect cared about, rather than repeating the same argument more loudly.",
+            "Respect for the decision right: the candidate accepted that the customer owns their architecture and escalated only when there was a real risk, through agreed channels.",
+            "Disagree and commit where it applied: how they built the chosen design well and recorded the known risk so it could be revisited.",
+            "The outcome over time, including evidence about who turned out to be right and what the candidate learned about influence without authority."
+          ],
+          "pitfalls": [
+            "Telling the story so that the architect is simply an obstacle, or wrong about everything.",
+            "Going around the architect to their manager or to the candidate's own sales team without telling them.",
+            "Building the rejected design anyway, or doing the chosen one poorly to prove a point."
+          ],
+          "followUps": [
+            "Where is the line for you between accepting a decision you dislike and escalating it?",
+            "What if the architect's design would have created a security or data-loss risk for the customer's users?"
+          ]
+        },
+        "es": {
+          "title": "Un desacuerdo técnico con el arquitecto del cliente, que tenía la última palabra",
+          "prompt": "Los Ingenieros Forward Deployed y otros perfiles de ingeniería de cara al cliente suelen construir dentro de sistemas que no controlan, donde alguien del lado del cliente, como su arquitecto principal, aprueba el diseño. Cuéntame un desacuerdo técnico con alguien de fuera de tu equipo que tenía autoridad sobre la decisión. ¿En qué consistía el desacuerdo, cómo defendiste tu postura, qué decidió esa persona y qué hiciste después, sobre todo si la decisión fue en tu contra?",
+          "hints": [
+            "Describe el punto técnico con suficiente precisión para que el entrevistador pueda juzgarlo, por ejemplo dónde debían residir los datos o cómo debían integrarse dos sistemas.",
+            "Muestra que entendiste las restricciones de la otra persona antes de discutir.",
+            "Explica qué hiciste una vez tomada la decisión, fuera cual fuera.",
+            "Si al final el equivocado eras tú, dilo."
+          ],
+          "goodAnswerOutline": [
+            "Un desacuerdo técnico claro con ambas posturas expuestas con justicia, incluido lo que el arquitecto sabía y el candidato no, como normas internas, una revisión de seguridad o el personal de operaciones que lo iba a mantener.",
+            "Cómo defendió su postura: datos, una pequeña prueba técnica o prototipo, contrapartidas por escrito o un riesgo expresado en términos que le importaran al arquitecto, en lugar de repetir el mismo argumento más alto.",
+            "Respeto por quién decide: el candidato asumió que la arquitectura es del cliente y solo escaló cuando había un riesgo real, por los canales acordados.",
+            "Discrepar y comprometerse cuando procedía: cómo construyó bien el diseño elegido y dejó constancia del riesgo conocido para poder revisarlo.",
+            "El resultado con el tiempo, incluidas pruebas de quién tenía razón y lo que aprendió sobre influir sin autoridad."
+          ],
+          "pitfalls": [
+            "Contar la historia como si el arquitecto fuera solo un obstáculo o se equivocara en todo.",
+            "Saltarse al arquitecto e ir a su jefe o al propio equipo comercial sin decírselo.",
+            "Construir de todos modos el diseño rechazado, o hacer mal el elegido para demostrar algo."
+          ],
+          "followUps": [
+            "¿Dónde pones el límite entre aceptar una decisión que no te gusta y escalarla?",
+            "¿Y si el diseño del arquitecto hubiera supuesto un riesgo de seguridad o de pérdida de datos para los usuarios del cliente?"
+          ]
+        },
+        "fr": {
+          "title": "Un désaccord technique avec l'architecte du client, qui avait le dernier mot",
+          "prompt": "Les Ingénieurs Forward Deployed et les autres ingénieurs au contact des clients construisent souvent à l'intérieur de systèmes qu'ils ne contrôlent pas, où quelqu'un côté client, par exemple l'architecte principal, valide la conception. Parlez-moi d'un désaccord technique avec une personne extérieure à votre équipe qui avait autorité sur la décision. Quel était le désaccord, comment avez-vous défendu votre position, qu'a-t-elle décidé, et qu'avez-vous fait ensuite, surtout si la décision vous a été défavorable ?",
+          "hints": [
+            "Décrivez le point technique avec assez de précision pour que l'intervieweur puisse en juger, par exemple où les données devaient résider ou comment deux systèmes devaient s'intégrer.",
+            "Montrez que vous aviez compris les contraintes de l'autre personne avant d'argumenter.",
+            "Expliquez ce que vous avez fait une fois la décision prise, dans un sens comme dans l'autre.",
+            "Si vous aviez tort au final, dites-le."
+          ],
+          "goodAnswerOutline": [
+            "Un désaccord technique clair, avec les deux positions présentées loyalement, y compris ce que l'architecte savait et que le candidat ignorait, comme des normes internes, une revue de sécurité ou les équipes d'exploitation qui allaient le faire tourner.",
+            "La façon dont le candidat a plaidé sa cause : des données, un petit prototype exploratoire, des compromis écrits ou un risque formulé dans les termes qui comptaient pour l'architecte, plutôt que de répéter le même argument plus fort.",
+            "Le respect du droit de décision : le candidat a admis que l'architecture appartient au client et n'a escaladé qu'en cas de risque réel, par les canaux convenus.",
+            "Exprimer son désaccord puis s'engager quand c'était pertinent : comment il a bien réalisé la conception retenue et consigné le risque connu pour qu'on puisse y revenir.",
+            "Le résultat dans la durée, y compris des éléments sur qui avait raison et ce que le candidat a appris sur l'influence sans autorité."
+          ],
+          "pitfalls": [
+            "Raconter l'histoire comme si l'architecte n'était qu'un obstacle ou avait tort sur tout.",
+            "Contourner l'architecte en allant voir son responsable ou sa propre équipe commerciale sans le prévenir.",
+            "Construire malgré tout la conception rejetée, ou mal réaliser celle retenue pour prouver quelque chose."
+          ],
+          "followUps": [
+            "Où placez-vous la limite entre accepter une décision qui vous déplaît et la faire remonter ?",
+            "Et si la conception de l'architecte avait créé un risque de sécurité ou de perte de données pour les utilisateurs du client ?"
+          ]
+        },
+        "de": {
+          "title": "Eine technische Meinungsverschiedenheit mit dem Architekten des Kunden, der das letzte Wort hatte",
+          "prompt": "Forward Deployed Engineers (FDE) und andere kundennahe Engineers bauen oft in Systemen, die sie nicht kontrollieren, und jemand auf Kundenseite, etwa der leitende Architekt, gibt das Design frei. Erzählen Sie von einer technischen Meinungsverschiedenheit mit jemandem außerhalb Ihres Teams, der über die Entscheidung bestimmen konnte. Worum ging es, wie haben Sie Ihre Position vertreten, wie wurde entschieden und was haben Sie danach getan, besonders wenn die Entscheidung gegen Sie ausfiel?",
+          "hints": [
+            "Beschreiben Sie den technischen Punkt so genau, dass Ihr Gegenüber ihn beurteilen kann, etwa wo Daten liegen sollten oder wie zwei Systeme zu integrieren waren.",
+            "Zeigen Sie, dass Sie die Zwänge der anderen Person verstanden hatten, bevor Sie argumentierten.",
+            "Erklären Sie, was Sie nach der Entscheidung getan haben, egal wie sie ausfiel.",
+            "Wenn Sie am Ende falsch lagen, sagen Sie es."
+          ],
+          "goodAnswerOutline": [
+            "Eine klare technische Meinungsverschiedenheit, beide Positionen fair dargestellt, einschließlich dessen, was der Architekt wusste und die Person nicht, etwa interne Standards, eine Sicherheitsprüfung oder das Betriebsteam, das es später betreiben würde.",
+            "Wie die Person argumentierte: mit Daten, einem kleinen Spike oder Prototyp, schriftlich festgehaltenen Abwägungen oder einem Risiko, formuliert in den Begriffen, die dem Architekten wichtig waren, statt dasselbe Argument lauter zu wiederholen.",
+            "Respekt vor dem Entscheidungsrecht: Die Person akzeptierte, dass die Architektur dem Kunden gehört, und eskalierte nur bei einem echten Risiko über vereinbarte Wege.",
+            "Disagree and commit, wo es passte: wie sie das gewählte Design sauber umsetzte und das bekannte Risiko dokumentierte, damit man darauf zurückkommen konnte.",
+            "Das Ergebnis über die Zeit, einschließlich Belegen dafür, wer recht behielt, und was die Person über Einfluss ohne Weisungsbefugnis gelernt hat."
+          ],
+          "pitfalls": [
+            "Den Architekten nur als Hindernis darstellen oder als jemanden, der in allem falsch lag.",
+            "Am Architekten vorbei zu dessen Vorgesetztem oder zum eigenen Vertrieb gehen, ohne ihn zu informieren.",
+            "Das abgelehnte Design trotzdem bauen oder das gewählte absichtlich schlecht umsetzen, um recht zu behalten."
+          ],
+          "followUps": [
+            "Wo ziehen Sie die Grenze zwischen dem Akzeptieren einer ungeliebten Entscheidung und einer Eskalation?",
+            "Was, wenn das Design des Architekten ein Sicherheits- oder Datenverlustrisiko für die Nutzer des Kunden bedeutet hätte?"
+          ]
+        },
+        "ar": {
+          "title": "خلاف تقني مع كبير مهندسي الأنظمة لدى العميل وكانت له الكلمة الأخيرة",
+          "prompt": "كثيرًا ما يعمل مهندسو النشر الأمامي (FDE) وغيرهم ممن يشغلون أدوارًا هندسية تتعامل مباشرة مع العملاء داخل أنظمة لا يتحكمون فيها، حيث يعتمد التصميمَ شخصٌ من جهة العميل، مثل كبير مهندسي الأنظمة لديه. حدّثني عن خلاف تقني مع شخص من خارج فريقك كانت له سلطة القرار. ما موضوع الخلاف، وكيف عرضت حجتك، وماذا قرر، وماذا فعلت بعد ذلك، خصوصًا إن جاء القرار على غير ما تريد؟",
+          "hints": [
+            "صف النقطة التقنية بدقة تكفي ليحكم عليها المحاور، مثل أين ينبغي أن تُخزَّن البيانات أو كيف ينبغي أن يتكامل نظامان.",
+            "أظهر أنك فهمت قيود الطرف الآخر قبل أن تجادل.",
+            "اشرح ما فعلته بعد صدور القرار، أيًّا كان اتجاهه.",
+            "إن تبيّن في النهاية أنك كنت مخطئًا، فقل ذلك."
+          ],
+          "goodAnswerOutline": [
+            "خلاف تقني واضح مع عرض الموقفين بإنصاف، بما في ذلك ما كان يعرفه كبير مهندسي الأنظمة ولم يكن المرشح يعرفه، مثل المعايير الداخلية أو مراجعة الأمان أو فريق التشغيل الذي سيدير النظام.",
+            "كيف عرض المرشح حجته: بيانات، أو تجربة صغيرة أو نموذج أولي، أو مفاضلات مكتوبة، أو خطر صيغ بلغة تهم كبير المهندسين، بدلًا من تكرار الحجة نفسها بصوت أعلى.",
+            "احترام صاحب القرار: قبل المرشح بأن البنية ملك للعميل، ولم يصعّد إلا عند وجود خطر حقيقي وعبر القنوات المتفق عليها.",
+            "الاختلاف ثم الالتزام حين يكون ذلك مناسبًا: كيف نفّذ التصميم المختار بإتقان، ووثّق الخطر المعروف لتمكن مراجعته لاحقًا.",
+            "النتيجة مع مرور الوقت، بما في ذلك ما يدل على من كان محقًا، وما تعلّمه المرشح عن التأثير دون سلطة."
+          ],
+          "pitfalls": [
+            "رواية القصة كأن كبير مهندسي الأنظمة مجرد عائق أو مخطئ في كل شيء.",
+            "تجاوزه إلى مديره أو إلى فريق المبيعات في شركة المرشح دون إبلاغه.",
+            "بناء التصميم المرفوض على أي حال، أو تنفيذ التصميم المختار بشكل سيئ لإثبات وجهة نظر."
+          ],
+          "followUps": [
+            "أين ترسم الحد بين قبول قرار لا يعجبك وتصعيده؟",
+            "ماذا لو كان تصميم كبير مهندسي الأنظمة سيعرّض مستخدمي العميل لخطر أمني أو لفقدان البيانات؟"
+          ]
+        },
+        "ru": {
+          "title": "Технический спор с архитектором клиента, за которым было последнее слово",
+          "prompt": "Инженеры Forward Deployed (FDE) и другие инженеры, работающие с клиентами, часто строят решения внутри чужих систем, где дизайн утверждает кто-то со стороны клиента, например ведущий архитектор. Расскажите о техническом разногласии с человеком вне вашей команды, у которого было право принимать решение. В чём состояло разногласие, как вы отстаивали свою позицию, что он решил и что вы делали потом, особенно если решение было не в вашу пользу?",
+          "hints": [
+            "Опишите технический вопрос достаточно точно, чтобы интервьюер мог его оценить, например где должны храниться данные или как должны интегрироваться две системы.",
+            "Покажите, что поняли ограничения другой стороны, прежде чем спорить.",
+            "Объясните, что вы делали после решения, каким бы оно ни было.",
+            "Если в итоге ошиблись вы, так и скажите."
+          ],
+          "goodAnswerOutline": [
+            "Чёткое техническое разногласие, обе позиции изложены честно, включая то, что архитектор знал, а кандидат нет: внутренние стандарты, проверку безопасности или команду эксплуатации, которой предстояло это сопровождать.",
+            "Как кандидат отстаивал позицию: данные, небольшой спайк или прототип, письменный разбор компромиссов или риск, сформулированный в понятных архитектору терминах, а не тот же аргумент, только громче.",
+            "Уважение к праву решения: кандидат признавал, что архитектура принадлежит клиенту, и эскалировал только при реальном риске и по согласованным каналам.",
+            "Принцип disagree and commit там, где он уместен: как кандидат качественно реализовал выбранный дизайн и зафиксировал известный риск, чтобы к нему можно было вернуться.",
+            "Результат со временем, включая данные о том, кто оказался прав, и что кандидат понял о влиянии без формальных полномочий."
+          ],
+          "pitfalls": [
+            "Рассказывать так, будто архитектор был просто препятствием или ошибался во всём.",
+            "Действовать в обход архитектора, через его руководителя или свой отдел продаж, не предупредив его.",
+            "Всё равно построить отклонённый вариант или плохо реализовать выбранный, чтобы что-то доказать."
+          ],
+          "followUps": [
+            "Где для вас граница между тем, чтобы принять неприятное решение, и тем, чтобы его эскалировать?",
+            "А если бы дизайн архитектора создавал риск для безопасности или потери данных у пользователей клиента?"
+          ]
+        },
+        "zh": {
+          "title": "与拥有最终决定权的客户架构师发生技术分歧",
+          "prompt": "前线部署工程师（FDE）和其他面向客户的工程师，经常要在自己无法掌控的系统里开发，设计由客户方的某个人审批，比如他们的首席架构师。请讲一次您与团队以外、对决策有拍板权的人发生技术分歧的经历。分歧是什么？您如何陈述自己的观点？对方最终怎么决定？之后您做了什么，尤其是当决定与您的意见相反时？",
+          "hints": [
+            "把技术问题讲得足够具体，让面试官能做出判断，比如数据应该放在哪里，或者两个系统应该如何集成。",
+            "表明您在争论之前就理解了对方的约束。",
+            "说明决定做出之后您做了什么，无论结果偏向哪一方。",
+            "如果最后证明是您错了，就直说。"
+          ],
+          "goodAnswerOutline": [
+            "一个清楚的技术分歧，公平地陈述双方立场，包括架构师知道而候选人不知道的情况，比如内部规范、安全评审或日后负责运维的团队。",
+            "候选人如何陈述观点：用数据、一个小型验证或原型、书面的取舍分析，或用架构师关心的角度说明风险，而不是更大声地重复同一个论点。",
+            "尊重决策权：候选人接受架构归客户所有，只有在存在真实风险时才通过约定的渠道升级。",
+            "在适用时做到“保留意见但全力执行”：如何把选定的方案做好，并记录已知风险，以便日后复查。",
+            "一段时间后的结果，包括谁对谁错的证据，以及候选人在没有职权的情况下施加影响方面学到了什么。"
+          ],
+          "pitfalls": [
+            "把架构师讲成纯粹的障碍，或者什么都错。",
+            "绕过架构师去找他的上级或自己公司的销售团队，却不告诉他。",
+            "仍然去做被否决的方案，或者故意把选定的方案做差来证明自己。"
+          ],
+          "followUps": [
+            "对您来说，接受一个不喜欢的决定和把它升级之间的界线在哪里？",
+            "如果架构师的设计会给客户的用户带来安全或数据丢失风险呢？"
+          ]
+        },
+        "ja": {
+          "title": "最終決定権を持つ顧客側アーキテクトとの技術的な意見の対立",
+          "prompt": "フォワードデプロイドエンジニア（FDE）など顧客と直接向き合うエンジニアは、自分が管理していないシステムの中で開発することが多く、設計は顧客側の誰か、たとえばリードアーキテクトが承認します。チームの外にいて、その決定の権限を持つ人と技術的に意見が対立した経験について話してください。何について対立しましたか？どのように自分の考えを伝えましたか？相手はどう決め、その後あなたは何をしましたか？特に、決定が自分の意見と違った場合について聞かせてください。",
+          "hints": [
+            "面接官が判断できるくらい具体的に技術的な論点を説明しましょう。たとえばデータをどこに置くべきか、二つのシステムをどう連携させるべきか、など。",
+            "反論する前に、相手の制約を理解していたことを示しましょう。",
+            "決定がどちらに転んだにせよ、決定後に何をしたかを説明しましょう。",
+            "最終的に自分が間違っていたのなら、そう言いましょう。"
+          ],
+          "goodAnswerOutline": [
+            "明確な技術的対立と、双方の立場の公平な説明。社内標準、セキュリティレビュー、後で運用を担う担当者など、アーキテクトが知っていて候補者が知らなかったことも含む。",
+            "主張の仕方。データ、小さな検証やプロトタイプ、トレードオフを書いた文書、アーキテクトが重視する観点でのリスク説明などを使い、同じ主張を声高に繰り返さない。",
+            "決定権の尊重。アーキテクチャは顧客のものだと受け入れ、本当のリスクがあるときだけ、合意された経路でエスカレーションした。",
+            "必要な場面では、反対意見を述べたうえで決定に従った（disagree and commit）。選ばれた設計をきちんと実装し、既知のリスクを後で見直せるよう記録した。",
+            "時間がたってからの結果。どちらが正しかったかの根拠と、権限なしに影響を与えることについて学んだこと。"
+          ],
+          "pitfalls": [
+            "アーキテクトを単なる障害、またはすべて間違っていた人として描く。",
+            "アーキテクトに知らせず、その上司や自社の営業チームに直接持ち込む。",
+            "却下された設計をそのまま作る、または自分の正しさを示すために選ばれた設計をわざと雑に作る。"
+          ],
+          "followUps": [
+            "気に入らない決定を受け入れることと、エスカレーションすることの境界をどこに引きますか？",
+            "もしアーキテクトの設計が顧客のユーザーにセキュリティやデータ損失のリスクをもたらすものだったら、どうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-saying-no-to-added-scope",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "software-engineer",
+        "full-stack-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Declining or deferring a customer's request for extra scope",
+          "prompt": "When you work closely with a customer, new requests arrive in meetings, in chat and in passing, often from people you want to keep happy. Tell me about a time you declined or deferred a request for more scope. How did you decide, who did you consult, how did you say it, and what happened to the request and to the relationship?",
+          "hints": [
+            "Describe the request and who asked, then what was already committed.",
+            "Explain the criteria you used, such as the agreed goal, the deadline, the risk or the cost of maintaining it.",
+            "Quote or paraphrase what you actually said, and what you offered instead."
+          ],
+          "goodAnswerOutline": [
+            "The request, the requester's reason, and the commitments it would have pushed aside.",
+            "A decision based on the agreed goal, cost and risk, made with the right people, such as the candidate's own lead or the customer's sponsor, rather than alone on the spot.",
+            "A clear no or not yet, given with the reason and an alternative: a later phase, a smaller version, a workaround or a route to the product team.",
+            "Follow-through: the request was written down and tracked so it did not just disappear.",
+            "The result for the project and the relationship, and honesty about any cost, such as an unhappy stakeholder."
+          ],
+          "pitfalls": [
+            "Saying yes to everything and calling it customer focus, then missing the main deadline.",
+            "Refusing by pointing at the contract without understanding why the customer wanted it.",
+            "Promising a future date or product feature the candidate had no authority to promise."
+          ],
+          "followUps": [
+            "Tell me about a time you said yes to added scope and it was the right call.",
+            "How would you handle it if the requester were more senior than your sponsor?"
+          ]
+        },
+        "es": {
+          "title": "Rechazar o aplazar una petición de alcance adicional de un cliente",
+          "prompt": "Cuando trabajas codo con codo con un cliente, las peticiones nuevas llegan en reuniones, por chat o de pasada, y a menudo de personas a las que quieres tener contentas. Cuéntame una ocasión en la que rechazaste o aplazaste una petición de más alcance. ¿Cómo lo decidiste, a quién consultaste, cómo lo dijiste y qué pasó con la petición y con la relación?",
+          "hints": [
+            "Describe la petición y quién la hizo, y después lo que ya estaba comprometido.",
+            "Explica los criterios que usaste, como el objetivo acordado, el plazo, el riesgo o el coste de mantenerlo.",
+            "Cita o resume lo que dijiste de verdad y qué ofreciste a cambio."
+          ],
+          "goodAnswerOutline": [
+            "La petición, el motivo de quien la hizo y los compromisos que habría desplazado.",
+            "Una decisión basada en el objetivo acordado, el coste y el riesgo, tomada con las personas adecuadas, como su responsable o el patrocinador del cliente, y no a solas en el momento.",
+            "Un no o un todavía no claros, con el motivo y una alternativa: una fase posterior, una versión más pequeña, un apaño o derivarlo al equipo de producto.",
+            "Seguimiento: la petición quedó anotada y registrada para que no desapareciera sin más.",
+            "El resultado para el proyecto y la relación, con honestidad sobre cualquier coste, como una persona interesada descontenta."
+          ],
+          "pitfalls": [
+            "Decir que sí a todo, llamarlo orientación al cliente y luego incumplir el plazo principal.",
+            "Negarse señalando el contrato sin entender por qué el cliente lo quería.",
+            "Prometer una fecha o una función de producto futura sin tener autoridad para ello."
+          ],
+          "followUps": [
+            "Cuéntame una ocasión en la que aceptaste más alcance y fue la decisión correcta.",
+            "¿Cómo lo gestionarías si quien lo pide tuviera más rango que tu patrocinador?"
+          ]
+        },
+        "fr": {
+          "title": "Refuser ou reporter une demande de périmètre supplémentaire d'un client",
+          "prompt": "Quand on travaille au plus près d'un client, les nouvelles demandes arrivent en réunion, par messagerie ou au détour d'une conversation, souvent de la part de personnes qu'on tient à satisfaire. Parlez-moi d'une fois où vous avez refusé ou reporté une demande d'élargissement du périmètre. Comment avez-vous décidé, qui avez-vous consulté, comment l'avez-vous formulé, et qu'est-il advenu de la demande et de la relation ?",
+          "hints": [
+            "Décrivez la demande et son auteur, puis ce qui était déjà engagé.",
+            "Expliquez les critères utilisés, comme l'objectif convenu, l'échéance, le risque ou le coût de maintenance.",
+            "Citez ou résumez ce que vous avez réellement dit, et ce que vous avez proposé à la place."
+          ],
+          "goodAnswerOutline": [
+            "La demande, la raison de son auteur et les engagements qu'elle aurait repoussés.",
+            "Une décision fondée sur l'objectif convenu, le coût et le risque, prise avec les bonnes personnes, comme son propre responsable ou le sponsor du client, et non seul sur le moment.",
+            "Un non ou un pas maintenant clair, avec la raison et une alternative : une phase ultérieure, une version réduite, un contournement ou un renvoi vers l'équipe produit.",
+            "Le suivi : la demande a été notée et suivie pour ne pas simplement disparaître.",
+            "Le résultat pour le projet et la relation, avec honnêteté sur un éventuel coût, comme une partie prenante mécontente."
+          ],
+          "pitfalls": [
+            "Dire oui à tout en appelant cela l'orientation client, puis manquer l'échéance principale.",
+            "Refuser en brandissant le contrat sans comprendre pourquoi le client voulait cela.",
+            "Promettre une date ou une future fonctionnalité produit sans en avoir l'autorité."
+          ],
+          "followUps": [
+            "Parlez-moi d'une fois où vous avez accepté un périmètre supplémentaire et où c'était le bon choix.",
+            "Comment feriez-vous si l'auteur de la demande était plus haut placé que votre sponsor ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Kundenanfrage nach zusätzlichem Umfang ablehnen oder verschieben",
+          "prompt": "Wenn Sie eng mit einem Kunden arbeiten, kommen neue Wünsche in Meetings, im Chat oder nebenbei, oft von Menschen, die Sie zufriedenstellen wollen. Erzählen Sie von einer Situation, in der Sie eine Anfrage nach mehr Umfang abgelehnt oder verschoben haben. Wie haben Sie entschieden, wen haben Sie gefragt, wie haben Sie es formuliert und was wurde aus der Anfrage und aus der Beziehung?",
+          "hints": [
+            "Beschreiben Sie die Anfrage und wer sie gestellt hat, dann, was bereits zugesagt war.",
+            "Erklären Sie Ihre Kriterien, etwa das vereinbarte Ziel, die Frist, das Risiko oder den Wartungsaufwand.",
+            "Geben Sie wörtlich oder sinngemäß wieder, was Sie gesagt haben und was Sie stattdessen angeboten haben."
+          ],
+          "goodAnswerOutline": [
+            "Die Anfrage, der Grund der anfragenden Person und die Zusagen, die sie verdrängt hätte.",
+            "Eine Entscheidung auf Basis von vereinbartem Ziel, Kosten und Risiko, getroffen mit den richtigen Leuten, etwa der eigenen Leitung oder dem Sponsor des Kunden, und nicht allein aus dem Stegreif.",
+            "Ein klares Nein oder Noch nicht, mit Begründung und Alternative: eine spätere Phase, eine kleinere Version, ein Workaround oder ein Verweis an das Produktteam.",
+            "Nachverfolgung: Die Anfrage wurde notiert und weiterverfolgt, damit sie nicht einfach verschwand.",
+            "Das Ergebnis für Projekt und Beziehung, ehrlich auch mit möglichen Kosten, etwa einem verärgerten Stakeholder."
+          ],
+          "pitfalls": [
+            "Zu allem Ja sagen, das Kundenorientierung nennen und dann die Hauptfrist verpassen.",
+            "Mit Verweis auf den Vertrag ablehnen, ohne zu verstehen, warum der Kunde das wollte.",
+            "Einen Termin oder ein künftiges Produktfeature zusagen, ohne dazu befugt zu sein."
+          ],
+          "followUps": [
+            "Erzählen Sie von einem Fall, in dem Sie zusätzlichem Umfang zugestimmt haben und das richtig war.",
+            "Wie würden Sie vorgehen, wenn die anfragende Person ranghöher wäre als Ihr Sponsor?"
+          ]
+        },
+        "ar": {
+          "title": "رفض طلب عميل لتوسيع النطاق أو تأجيله",
+          "prompt": "عندما تعمل عن قرب مع عميل، تصلك طلبات جديدة في الاجتماعات وعبر المحادثات وفي الأحاديث العابرة، وغالبًا من أشخاص تريد إرضاءهم. حدّثني عن موقف رفضت فيه طلبًا لتوسيع النطاق أو أجّلته. كيف اتخذت القرار، ومن استشرت، وكيف عبّرت عنه، وماذا حدث للطلب وللعلاقة؟",
+          "hints": [
+            "صف الطلب ومن تقدّم به، ثم ما كان ملتزمًا به أصلًا.",
+            "اشرح المعايير التي استخدمتها، مثل الهدف المتفق عليه أو الموعد النهائي أو المخاطر أو تكلفة الصيانة.",
+            "انقل ما قلته فعلًا بنصه أو بمعناه، وما عرضته بديلًا."
+          ],
+          "goodAnswerOutline": [
+            "الطلب وسبب صاحبه والالتزامات التي كان سيزيحها.",
+            "قرار مبني على الهدف المتفق عليه والتكلفة والمخاطر، اتُّخذ مع الأشخاص المناسبين، مثل المسؤول المباشر عن المرشح أو راعي المشروع لدى العميل، لا منفردًا وعلى الفور.",
+            "رفض أو تأجيل واضح، مع السبب وبديل: مرحلة لاحقة، أو نسخة أصغر، أو حل التفافي، أو إحالة إلى فريق المنتج.",
+            "المتابعة: سُجّل الطلب وجرت متابعته حتى لا يختفي ببساطة.",
+            "النتيجة على المشروع والعلاقة، مع الصدق بشأن أي تكلفة، مثل صاحب مصلحة غير راضٍ."
+          ],
+          "pitfalls": [
+            "الموافقة على كل شيء وتسمية ذلك اهتمامًا بالعميل، ثم تفويت الموعد الأساسي.",
+            "الرفض بالإشارة إلى العقد دون فهم سبب رغبة العميل في الطلب.",
+            "الوعد بموعد أو بميزة مستقبلية في المنتج دون صلاحية لذلك."
+          ],
+          "followUps": [
+            "حدّثني عن موقف وافقت فيه على نطاق إضافي وكان ذلك القرار الصحيح.",
+            "كيف ستتعامل مع الأمر لو كان صاحب الطلب أعلى منصبًا من راعي المشروع؟"
+          ]
+        },
+        "ru": {
+          "title": "Как вы отказали клиенту в расширении объёма работ или отложили его",
+          "prompt": "Когда вы плотно работаете с клиентом, новые запросы приходят на встречах, в чате и мимоходом, часто от людей, с которыми хочется сохранить хорошие отношения. Расскажите о случае, когда вы отклонили или отложили запрос на расширение объёма работ. Как вы принимали решение, с кем советовались, как это сформулировали и что стало с запросом и с отношениями?",
+          "hints": [
+            "Опишите запрос и кто его сделал, а затем то, что уже было обещано.",
+            "Объясните, по каким критериям вы решали: согласованная цель, срок, риск или стоимость поддержки.",
+            "Процитируйте или перескажите, что вы на самом деле сказали и что предложили взамен."
+          ],
+          "goodAnswerOutline": [
+            "Запрос, причина, по которой его сделали, и обязательства, которые он бы вытеснил.",
+            "Решение исходя из согласованной цели, стоимости и риска, принятое вместе с нужными людьми, например своим руководителем или спонсором со стороны клиента, а не в одиночку на ходу.",
+            "Ясное «нет» или «не сейчас» с причиной и альтернативой: более поздний этап, урезанная версия, обходной путь или передача запроса продуктовой команде.",
+            "Доведение до конца: запрос записали и отслеживали, чтобы он не пропал.",
+            "Результат для проекта и отношений, с честным рассказом о цене, например о недовольном участнике проекта."
+          ],
+          "pitfalls": [
+            "Соглашаться на всё, называть это клиентоориентированностью и в итоге сорвать главный срок.",
+            "Отказывать со ссылкой на договор, не разобравшись, зачем клиенту это было нужно.",
+            "Обещать дату или будущую функцию продукта, не имея на это полномочий."
+          ],
+          "followUps": [
+            "Расскажите о случае, когда вы согласились на дополнительный объём и это было верным решением.",
+            "Как бы вы поступили, если бы запрос исходил от человека выше по должности, чем ваш спонсор?"
+          ]
+        },
+        "zh": {
+          "title": "拒绝或推迟客户提出的额外范围",
+          "prompt": "与客户紧密合作时，新需求会在会议上、聊天里或随口闲谈中冒出来，提出的人往往是您希望维持好关系的人。请讲一次您拒绝或推迟了扩大范围请求的经历。您是如何做决定的？征求了谁的意见？您是怎么说的？这个请求和双方关系后来怎样了？",
+          "hints": [
+            "先描述请求内容和提出人，再说明当时已经承诺了什么。",
+            "说明您用的判断标准，例如约定的目标、截止日期、风险或后续维护成本。",
+            "复述或概括您实际说的话，以及您提出的替代方案。"
+          ],
+          "goodAnswerOutline": [
+            "请求本身、提出人的理由，以及它会挤占的既有承诺。",
+            "基于约定目标、成本和风险做出的决定，并且与合适的人一起商定，例如自己的负责人或客户方发起人，而不是当场一个人拍板。",
+            "清楚的“不做”或“暂时不做”，附上理由和替代方案：放到后续阶段、做一个更小的版本、提供变通方法，或转给产品团队。",
+            "后续跟进：把请求记录下来并持续跟踪，不让它不了了之。",
+            "对项目和关系的影响，并坦诚说明代价，比如有相关方不满意。"
+          ],
+          "pitfalls": [
+            "什么都答应，美其名曰以客户为中心，结果错过了主要截止日期。",
+            "拿合同说事来拒绝，却没弄明白客户为什么想要。",
+            "在没有权限的情况下承诺某个日期或未来的产品功能。"
+          ],
+          "followUps": [
+            "讲一次您接受了额外范围、而且事后证明这是正确决定的经历。",
+            "如果提出请求的人职位比您的发起人还高，您会怎么处理？"
+          ]
+        },
+        "ja": {
+          "title": "顧客からの追加スコープの依頼を断った、または先送りした経験",
+          "prompt": "顧客と密に働いていると、新しい依頼は会議でも、チャットでも、雑談の中でもやってきます。しかも良い関係を保ちたい相手からであることが多いものです。スコープを広げてほしいという依頼を断った、または先送りした経験について話してください。どう判断しましたか？誰に相談しましたか？どう伝えましたか？その依頼と相手との関係はその後どうなりましたか？",
+          "hints": [
+            "依頼の内容と依頼者、そしてすでに約束していたことを説明しましょう。",
+            "合意済みの目的、期限、リスク、保守のコストなど、判断に使った基準を説明しましょう。",
+            "実際に言ったことをそのまま、または要約して伝え、代わりに何を提案したかを話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "依頼内容、依頼者の理由、そしてそれによって押しのけられるはずだった約束。",
+            "合意済みの目的、コスト、リスクに基づく判断を、その場で一人で決めるのではなく、自分の上長や顧客側スポンサーなど適切な人と一緒に下した。",
+            "明確な「やらない」または「今はやらない」を、理由と代案（後のフェーズ、小さな版、回避策、プロダクトチームへの橋渡しなど）とともに伝えた。",
+            "フォローアップ。依頼を記録して追跡し、うやむやにしなかった。",
+            "プロジェクトと関係への結果。不満を持った関係者が出たなど、代償についても正直に話している。"
+          ],
+          "pitfalls": [
+            "何でも引き受けて顧客志向だと言い、結局本来の期限に間に合わない。",
+            "顧客がなぜそれを求めたかを理解せず、契約を盾に断る。",
+            "権限がないのに、期日や将来のプロダクト機能を約束する。"
+          ],
+          "followUps": [
+            "追加スコープを引き受けて、それが正しい判断だった経験を話してください。",
+            "依頼者がスポンサーより上の立場だったら、どう対応しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-only-engineer-when-it-broke",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "site-reliability-engineer",
+        "devops-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "The only engineer available when something important broke",
+          "prompt": "Engineers who work on customer sites or in small teams are sometimes the only technical person available when a system fails. Tell me about a time you were the only engineer available when something important broke, for example out of hours, on site without your team, or in a system you did not know well. What happened, how did you decide what to do first, who did you keep informed, and what changed afterwards?",
+          "hints": [
+            "Set the scene: what broke, who was affected, and why nobody else could help right away.",
+            "Walk through your first few decisions in order, including anything you chose not to touch.",
+            "Say how you got help or permission when you reached the limit of what you knew or were allowed to do.",
+            "End with what you changed so the next person would not be alone in the same way."
+          ],
+          "goodAnswerOutline": [
+            "Impact first: the candidate sized the problem and chose between restoring service and finding the cause.",
+            "Safe, reversible steps before risky ones, such as a rollback, a failover or disabling a feature, with a reason for each, and a stated line they would not cross without approval, such as deleting data or changing the customer's production database.",
+            "Regular, plain updates to the people affected and to their own team, even when there was little news, and a clear moment when they asked for help or escalated.",
+            "Calm handling of uncertainty: what they did not know, how they found out, and any mistake made under pressure, told honestly.",
+            "Afterwards: a written timeline, a blameless review and concrete changes such as a runbook, access, monitoring or an on-call rota, with evidence they were done."
+          ],
+          "pitfalls": [
+            "A hero story where the candidate fixed everything alone and told nobody until it was over.",
+            "Making untested changes in production without saying what would happen if they were wrong.",
+            "Skipping the follow-up, so the same single point of failure remained."
+          ],
+          "followUps": [
+            "What would you have done if the fix needed access you did not have, and nobody who had it could be reached?",
+            "How do you decide when to stop looking for the cause and just restore service?"
+          ]
+        },
+        "es": {
+          "title": "El único ingeniero disponible cuando algo importante se rompió",
+          "prompt": "Quienes trabajan en las instalaciones del cliente o en equipos pequeños a veces son la única persona técnica disponible cuando falla un sistema. Cuéntame una ocasión en la que eras el único ingeniero disponible cuando se rompió algo importante, por ejemplo fuera de horario, en las instalaciones del cliente sin tu equipo o en un sistema que no conocías bien. ¿Qué pasó, cómo decidiste qué hacer primero, a quién mantuviste informado y qué cambió después?",
+          "hints": [
+            "Sitúa la escena: qué se rompió, a quién afectaba y por qué nadie más podía ayudar enseguida.",
+            "Recorre tus primeras decisiones en orden, incluido lo que decidiste no tocar.",
+            "Cuenta cómo conseguiste ayuda o permiso al llegar al límite de lo que sabías o de lo que se te permitía hacer.",
+            "Termina con lo que cambiaste para que la próxima persona no se quedara sola de la misma manera."
+          ],
+          "goodAnswerOutline": [
+            "El impacto primero: el candidato dimensionó el problema y decidió entre restablecer el servicio o buscar la causa.",
+            "Pasos seguros y reversibles antes que los arriesgados, como un rollback, un failover o desactivar una función, con un motivo para cada uno, y un límite explícito que no cruzaría sin aprobación, como borrar datos o modificar la base de datos de producción del cliente.",
+            "Actualizaciones regulares y claras a los afectados y a su propio equipo, aunque hubiera pocas novedades, y un momento claro en el que pidió ayuda o escaló.",
+            "Manejo sereno de la incertidumbre: qué no sabía, cómo lo averiguó y cualquier error cometido bajo presión, contado con honestidad.",
+            "Después: una cronología escrita, una revisión sin culpables y cambios concretos, como un runbook, accesos, monitorización o un turno de guardia, con pruebas de que se hicieron."
+          ],
+          "pitfalls": [
+            "Una historia de héroe en la que el candidato lo arregló todo solo y no avisó a nadie hasta el final.",
+            "Hacer cambios sin probar en producción sin decir qué pasaría si se equivocaba.",
+            "Saltarse el seguimiento, de modo que el mismo punto único de fallo siguió ahí."
+          ],
+          "followUps": [
+            "¿Qué habrías hecho si el arreglo necesitaba accesos que no tenías y no podías localizar a nadie que los tuviera?",
+            "¿Cómo decides cuándo dejar de buscar la causa y simplemente restablecer el servicio?"
+          ]
+        },
+        "fr": {
+          "title": "Le seul ingénieur disponible quand quelque chose d'important a cassé",
+          "prompt": "Les ingénieurs qui travaillent chez le client ou dans de petites équipes sont parfois la seule personne technique disponible quand un système tombe en panne. Parlez-moi d'une fois où vous étiez le seul ingénieur disponible quand quelque chose d'important a cassé, par exemple en dehors des heures de travail, sur site sans votre équipe ou dans un système que vous connaissiez mal. Que s'est-il passé, comment avez-vous décidé quoi faire en premier, qui avez-vous tenu informé et qu'est-ce qui a changé ensuite ?",
+          "hints": [
+            "Plantez le décor : ce qui a cassé, qui était touché et pourquoi personne d'autre ne pouvait aider tout de suite.",
+            "Déroulez vos premières décisions dans l'ordre, y compris ce que vous avez choisi de ne pas toucher.",
+            "Dites comment vous avez obtenu de l'aide ou une autorisation une fois arrivé à la limite de ce que vous saviez ou aviez le droit de faire.",
+            "Terminez par ce que vous avez changé pour que la personne suivante ne se retrouve pas seule de la même façon."
+          ],
+          "goodAnswerOutline": [
+            "L'impact d'abord : le candidat a mesuré le problème et choisi entre rétablir le service et chercher la cause.",
+            "Des actions sûres et réversibles avant les risquées, comme un rollback, un failover ou la désactivation d'une fonctionnalité, chacune justifiée, et une limite énoncée qu'il ne franchirait pas sans accord, comme supprimer des données ou modifier la base de production du client.",
+            "Des points réguliers et clairs aux personnes touchées et à sa propre équipe, même sans grande nouvelle, et un moment net où il a demandé de l'aide ou escaladé.",
+            "Une gestion calme de l'incertitude : ce qu'il ne savait pas, comment il l'a découvert, et toute erreur commise sous pression, racontée honnêtement.",
+            "Ensuite : une chronologie écrite, une revue sans recherche de coupable et des changements concrets, comme un runbook, des accès, de la supervision ou une astreinte, avec la preuve qu'ils ont été faits."
+          ],
+          "pitfalls": [
+            "Un récit héroïque où le candidat a tout réparé seul sans prévenir personne avant la fin.",
+            "Faire des changements non testés en production sans dire ce qui arriverait s'il se trompait.",
+            "Négliger le suivi, si bien que le même point de défaillance unique est resté en place."
+          ],
+          "followUps": [
+            "Qu'auriez-vous fait si la correction exigeait des accès que vous n'aviez pas, et que personne les ayant n'était joignable ?",
+            "Comment décidez-vous d'arrêter de chercher la cause pour simplement rétablir le service ?"
+          ]
+        },
+        "de": {
+          "title": "Der einzige verfügbare Engineer, als etwas Wichtiges ausfiel",
+          "prompt": "Wer beim Kunden vor Ort oder in kleinen Teams arbeitet, ist manchmal die einzige technische Person, die verfügbar ist, wenn ein System ausfällt. Erzählen Sie von einer Situation, in der Sie der einzige verfügbare Engineer waren, als etwas Wichtiges kaputtging, zum Beispiel außerhalb der Arbeitszeit, beim Kunden ohne Ihr Team oder in einem System, das Sie kaum kannten. Was ist passiert, wie haben Sie entschieden, was zuerst zu tun war, wen haben Sie auf dem Laufenden gehalten und was hat sich danach geändert?",
+          "hints": [
+            "Beschreiben Sie die Lage: was ausfiel, wen es traf und warum niemand sonst sofort helfen konnte.",
+            "Gehen Sie Ihre ersten Entscheidungen der Reihe nach durch, auch das, was Sie bewusst nicht angefasst haben.",
+            "Sagen Sie, wie Sie Hilfe oder eine Freigabe bekamen, als Sie an die Grenze dessen stießen, was Sie wussten oder tun durften.",
+            "Schließen Sie mit dem, was Sie geändert haben, damit die nächste Person nicht auf dieselbe Weise allein dasteht."
+          ],
+          "goodAnswerOutline": [
+            "Zuerst die Auswirkung: Die Person schätzte das Problem ein und entschied zwischen Wiederherstellung des Dienstes und Ursachensuche.",
+            "Sichere, umkehrbare Schritte vor riskanten, etwa ein Rollback, ein Failover oder das Abschalten einer Funktion, jeweils begründet, und eine klar benannte Grenze, die sie ohne Freigabe nicht überschreiten würde, etwa Daten löschen oder die Produktionsdatenbank des Kunden ändern.",
+            "Regelmäßige, klare Updates an die Betroffenen und an das eigene Team, auch wenn es wenig Neues gab, und ein klarer Moment, in dem sie Hilfe holte oder eskalierte.",
+            "Ruhiger Umgang mit Unsicherheit: was sie nicht wusste, wie sie es herausfand und jeder Fehler unter Druck, ehrlich erzählt.",
+            "Danach: eine schriftliche Zeitleiste, ein Review ohne Schuldzuweisung und konkrete Änderungen wie ein Runbook, Zugänge, Monitoring oder eine Rufbereitschaft, mit Belegen, dass sie umgesetzt wurden."
+          ],
+          "pitfalls": [
+            "Eine Heldengeschichte, in der die Person alles allein repariert und bis zum Ende niemandem Bescheid gesagt hat.",
+            "Ungetestete Änderungen in Produktion vornehmen, ohne zu sagen, was passiert, wenn man falsch liegt.",
+            "Die Nacharbeit auslassen, sodass derselbe Single Point of Failure bestehen blieb."
+          ],
+          "followUps": [
+            "Was hätten Sie getan, wenn die Lösung Zugänge erfordert hätte, die Sie nicht hatten, und niemand mit diesen Zugängen erreichbar gewesen wäre?",
+            "Wie entscheiden Sie, wann Sie die Ursachensuche abbrechen und einfach den Dienst wiederherstellen?"
+          ]
+        },
+        "ar": {
+          "title": "المهندس الوحيد المتاح عندما تعطّل شيء مهم",
+          "prompt": "المهندسون الذين يعملون في مواقع العملاء أو في فرق صغيرة يكونون أحيانًا الشخص التقني الوحيد المتاح عندما يتعطل نظام ما. حدّثني عن موقف كنت فيه المهندس الوحيد المتاح عندما تعطّل شيء مهم، مثل خارج ساعات العمل، أو في موقع العميل دون فريقك، أو في نظام لم تكن تعرفه جيدًا. ماذا حدث، وكيف قررت ما تفعله أولًا، ومن أبقيته على اطلاع، وما الذي تغيّر بعد ذلك؟",
+          "hints": [
+            "صف المشهد: ما الذي تعطّل، ومن تأثر، ولماذا لم يستطع أحد غيرك المساعدة فورًا.",
+            "استعرض قراراتك الأولى بالترتيب، بما في ذلك ما اخترت ألا تلمسه.",
+            "قل كيف حصلت على المساعدة أو الإذن حين بلغت حدود ما تعرفه أو ما يُسمح لك بفعله.",
+            "اختم بما غيّرته كي لا يجد الشخص التالي نفسه وحيدًا بالطريقة نفسها."
+          ],
+          "goodAnswerOutline": [
+            "الأثر أولًا: قدّر المرشح حجم المشكلة وقرر بين استعادة الخدمة والبحث عن السبب.",
+            "خطوات آمنة وقابلة للتراجع قبل الخطوات الخطرة، مثل rollback أو failover أو تعطيل ميزة، مع سبب لكل منها، وحدّ واضح لن يتجاوزه دون موافقة، مثل حذف بيانات أو تعديل قاعدة بيانات الإنتاج لدى العميل.",
+            "تحديثات منتظمة وواضحة للمتأثرين ولفريقه، حتى حين لا يكون هناك جديد يُذكر، ولحظة واضحة طلب فيها المساعدة أو صعّد الأمر.",
+            "تعامل هادئ مع عدم اليقين: ما الذي لم يكن يعرفه، وكيف عرفه، وأي خطأ ارتكبه تحت الضغط، يُروى بصدق.",
+            "بعد ذلك: تسلسل زمني مكتوب، ومراجعة لا تلقي اللوم على أحد، وتغييرات ملموسة مثل runbook أو صلاحيات وصول أو مراقبة أو جدول مناوبة، مع دليل على تنفيذها."
+          ],
+          "pitfalls": [
+            "قصة بطولية أصلح فيها المرشح كل شيء وحده ولم يخبر أحدًا حتى انتهى الأمر.",
+            "إجراء تغييرات غير مختبرة في الإنتاج دون توضيح ما سيحدث إن كان مخطئًا.",
+            "إهمال المتابعة، فتبقى نقطة الإخفاق الوحيدة نفسها قائمة."
+          ],
+          "followUps": [
+            "ماذا كنت ستفعل لو احتاج الإصلاح إلى صلاحيات لا تملكها، ولم يكن ممكنًا الوصول إلى أي شخص يملكها؟",
+            "كيف تقرر متى تتوقف عن البحث عن السبب وتكتفي باستعادة الخدمة؟"
+          ]
+        },
+        "ru": {
+          "title": "Единственный инженер на месте, когда сломалось что-то важное",
+          "prompt": "Инженеры, работающие на площадке клиента или в небольших командах, иногда оказываются единственным техническим специалистом, когда отказывает система. Расскажите о случае, когда вы были единственным доступным инженером в момент, когда сломалось что-то важное: например, в нерабочее время, у клиента без своей команды или в системе, которую вы плохо знали. Что произошло, как вы решили, что делать в первую очередь, кого держали в курсе и что изменилось после?",
+          "hints": [
+            "Опишите обстановку: что сломалось, кого это затронуло и почему никто другой не мог сразу помочь.",
+            "Пройдитесь по первым решениям по порядку, включая то, что вы сознательно не стали трогать.",
+            "Расскажите, как вы получили помощь или разрешение, когда упёрлись в предел своих знаний или полномочий.",
+            "Закончите тем, что вы изменили, чтобы следующий человек не остался один в такой же ситуации."
+          ],
+          "goodAnswerOutline": [
+            "Сначала влияние: кандидат оценил масштаб проблемы и выбрал между восстановлением сервиса и поиском причины.",
+            "Безопасные и обратимые шаги раньше рискованных, например rollback, failover или отключение функции, с обоснованием каждого, и названная граница, которую он не перешёл бы без согласования, например удаление данных или изменение продакшен-базы клиента.",
+            "Регулярные понятные обновления для затронутых людей и своей команды, даже когда новостей мало, и чёткий момент, когда он позвал на помощь или эскалировал.",
+            "Спокойная работа с неопределённостью: чего он не знал, как это выяснил, и честный рассказ о любой ошибке, сделанной под давлением.",
+            "Потом: письменная хронология, разбор без поиска виноватых и конкретные изменения, такие как runbook, доступы, мониторинг или график дежурств, с подтверждением, что они сделаны."
+          ],
+          "pitfalls": [
+            "Геройская история, где кандидат всё починил в одиночку и никому не говорил, пока всё не закончилось.",
+            "Вносить непроверенные изменения в продакшен, не сказав, что будет, если он ошибается.",
+            "Пропустить работу после инцидента, так что та же единая точка отказа осталась."
+          ],
+          "followUps": [
+            "Что бы вы сделали, если бы для исправления нужен был доступ, которого у вас не было, а связаться ни с кем, у кого он есть, не получалось?",
+            "Как вы решаете, когда перестать искать причину и просто восстановить сервис?"
+          ]
+        },
+        "zh": {
+          "title": "重要系统出故障时，您是唯一在场的工程师",
+          "prompt": "在客户现场或小团队里工作的工程师，有时会在系统出故障时成为唯一能找到的技术人员。请讲一次重要的东西坏了、而您是唯一能处理的工程师的经历，比如在下班时间、在客户现场身边没有自己的团队，或者在一个您不太熟悉的系统里。发生了什么？您如何决定先做什么？您让哪些人随时了解进展？之后有哪些改变？",
+          "hints": [
+            "交代场景：什么坏了、影响到谁，以及为什么其他人没法马上帮忙。",
+            "按顺序讲您最初的几个决定，包括您选择不去动的东西。",
+            "说明当您碰到自己知识或权限的边界时，是如何获得帮助或许可的。",
+            "最后讲讲您做了哪些改变，让下一个人不会以同样的方式孤立无援。"
+          ],
+          "goodAnswerOutline": [
+            "先看影响：候选人评估了问题规模，并在恢复服务和查找原因之间做出选择。",
+            "先做安全、可回退的操作，再做有风险的操作，例如回滚、故障切换或关闭某个功能，每一步都有理由；并明确一条未经批准不会跨越的红线，比如删除数据或修改客户的生产数据库。",
+            "定期、清楚地向受影响的人和自己的团队通报进展，即使没什么新消息也一样，并且有一个明确的时间点去求助或升级。",
+            "沉着应对不确定性：哪些是他不知道的、他是怎么弄清楚的，以及在压力下犯过的任何错误，都如实讲出来。",
+            "事后：书面时间线、无责复盘，以及具体改进，例如 runbook、访问权限、监控或值班安排，并有证据表明这些已经落实。"
+          ],
+          "pitfalls": [
+            "讲成英雄故事：候选人一个人搞定一切，直到结束都没告诉任何人。",
+            "在生产环境做未经测试的改动，却不说明如果判断错了会怎样。",
+            "省略后续跟进，导致同一个单点故障依然存在。"
+          ],
+          "followUps": [
+            "如果修复需要您没有的权限，而有权限的人一个都联系不上，您会怎么做？",
+            "您如何决定什么时候停止查找原因、直接恢复服务？"
+          ]
+        },
+        "ja": {
+          "title": "重要なものが壊れたとき、対応できるエンジニアが自分だけだった経験",
+          "prompt": "顧客の現場や小さなチームで働くエンジニアは、システムが止まったときに対応できる技術者が自分しかいない、という状況になることがあります。重要なものが壊れたとき、対応できるエンジニアが自分だけだった経験について話してください。たとえば業務時間外、チームのいない顧客先、よく知らないシステムなどです。何が起きましたか？最初に何をするかをどう決めましたか？誰に状況を伝え続けましたか？その後何が変わりましたか？",
+          "hints": [
+            "状況を説明しましょう。何が壊れ、誰に影響し、なぜ他の人がすぐに助けられなかったのか。",
+            "最初のいくつかの判断を順番に話しましょう。あえて触らなかったものも含めて。",
+            "自分の知識や権限の限界に達したとき、どうやって助けや許可を得たかを話しましょう。",
+            "次の人が同じように一人で抱え込まないよう、何を変えたかで締めくくりましょう。"
+          ],
+          "goodAnswerOutline": [
+            "まず影響。問題の大きさを見積もり、サービスの復旧と原因究明のどちらを優先するかを決めた。",
+            "危険な手順より先に、安全で元に戻せる手順（ロールバック、フェイルオーバー、機能の無効化など）を理由とともに実施し、承認なしには越えない一線（データの削除、顧客の本番データベースの変更など）を明言している。",
+            "新しい情報が少なくても、影響を受ける人と自分のチームに定期的に分かりやすく状況を伝え、助けを求める、またはエスカレーションする明確なタイミングがあった。",
+            "不確実さへの落ち着いた対処。何が分からなかったか、どう突き止めたか、プレッシャーの中で犯したミスも正直に話している。",
+            "事後。書面の時系列、誰も責めない振り返り、runbook、アクセス権、監視、オンコール体制などの具体的な改善と、それが実施された根拠。"
+          ],
+          "pitfalls": [
+            "候補者が一人ですべてを直し、終わるまで誰にも知らせなかった英雄譚。",
+            "間違っていたら何が起きるかを言わずに、テストしていない変更を本番に入れる。",
+            "事後対応を省き、同じ単一障害点が残ったままになる。"
+          ],
+          "followUps": [
+            "修正に自分が持っていない権限が必要で、権限を持つ人に誰も連絡がつかなかったら、どうしていましたか？",
+            "原因究明をやめてとにかく復旧させる判断は、どうやって下しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-why-a-customer-facing-engineering-role",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "software-engineer",
+        "full-stack-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Why you want a customer-facing engineering role, and what will be hard about it",
+          "prompt": "A Forward Deployed Engineer role, like other customer-facing engineering roles, is still an engineering job, but much of the time goes to customers: understanding their problems, working inside their systems, sometimes travelling to their sites, and explaining trade-offs to people who are not engineers. Why do you want that kind of role rather than one on an internal product team, and what parts of it do you expect to find hard?",
+          "hints": [
+            "Base your reason on something you have done, such as a time you worked directly with users, rather than on the job title.",
+            "Be honest about a real difficulty, and say how you already deal with it or plan to.",
+            "Show that you know what the day-to-day work involves, including the less appealing parts."
+          ],
+          "goodAnswerOutline": [
+            "A motivation tied to evidence from the candidate's past: a project where working directly with users changed what they built, or a support rotation they found energising.",
+            "An accurate picture of the job, including context switching, ambiguity, travel or on-site work, and less time for deep work in a single codebase.",
+            "One or two real difficulties named honestly, for example saying no to customers, writing code that will be handed over to others, or long stretches away from a home team.",
+            "What the candidate does about those difficulties, with an example of handling something similar.",
+            "What they want to learn or become in the role, so the move sounds deliberate."
+          ],
+          "pitfalls": [
+            "Naming a fake weakness, such as caring too much about customers.",
+            "A reason that is only about leaving the current job or wanting a fashionable title.",
+            "Describing the role as sales or as pure coding, which suggests the candidate has not looked into it."
+          ],
+          "followUps": [
+            "Tell me about a time working directly with a user was frustrating. What did you do?",
+            "How would you keep your engineering skills sharp in a role with this much customer time?"
+          ]
+        },
+        "es": {
+          "title": "Por qué quieres un puesto de ingeniería de cara al cliente y qué te costará de él",
+          "prompt": "Un puesto de Ingeniero Forward Deployed, como otros puestos de ingeniería de cara al cliente, sigue siendo un trabajo de ingeniería, pero buena parte del tiempo se dedica a los clientes: entender sus problemas, trabajar dentro de sus sistemas, a veces viajar a sus instalaciones y explicar contrapartidas a personas que no son ingenieras. ¿Por qué quieres un puesto así en lugar de uno en un equipo de producto interno, y qué partes esperas que te resulten difíciles?",
+          "hints": [
+            "Basa tu motivo en algo que hayas hecho, como una vez que trabajaste directamente con usuarios, y no en el nombre del puesto.",
+            "Sé honesto sobre una dificultad real y explica cómo la gestionas ya o cómo piensas hacerlo.",
+            "Demuestra que sabes en qué consiste el día a día, incluidas las partes menos atractivas."
+          ],
+          "goodAnswerOutline": [
+            "Una motivación respaldada por algo de su trayectoria: un proyecto en el que trabajar directamente con usuarios cambió lo que construyó, o una rotación de soporte que le dio energía.",
+            "Una idea precisa del trabajo, con cambios de contexto, ambigüedad, viajes o trabajo en las instalaciones del cliente, y menos tiempo para el trabajo profundo en una única base de código.",
+            "Una o dos dificultades reales dichas con honestidad, por ejemplo decir que no a clientes, escribir código que se entregará a otros o pasar largas temporadas lejos de su equipo.",
+            "Lo que hace el candidato con esas dificultades, con un ejemplo de algo parecido que ya resolvió.",
+            "Lo que quiere aprender o llegar a ser en el puesto, de modo que el cambio suene meditado."
+          ],
+          "pitfalls": [
+            "Mencionar un falso defecto, como preocuparse demasiado por los clientes.",
+            "Un motivo que solo trata de dejar el trabajo actual o de tener un título de moda.",
+            "Describir el puesto como ventas o como programación pura, lo que sugiere que no se ha informado."
+          ],
+          "followUps": [
+            "Cuéntame una ocasión en la que trabajar directamente con un usuario te resultó frustrante. ¿Qué hiciste?",
+            "¿Cómo mantendrías al día tus habilidades de ingeniería en un puesto con tanto tiempo dedicado a clientes?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un poste d'ingénierie au contact des clients, et ce qui vous y sera difficile",
+          "prompt": "Un poste d'Ingénieur Forward Deployed, comme d'autres postes d'ingénierie au contact des clients, reste un métier d'ingénieur, mais une grande partie du temps va aux clients : comprendre leurs problèmes, travailler dans leurs systèmes, parfois se déplacer sur leurs sites et expliquer des compromis à des personnes qui ne sont pas ingénieurs. Pourquoi voulez-vous ce type de poste plutôt qu'un poste dans une équipe produit interne, et quelles parties pensez-vous trouver difficiles ?",
+          "hints": [
+            "Appuyez votre motivation sur quelque chose que vous avez fait, comme une fois où vous avez travaillé directement avec des utilisateurs, plutôt que sur l'intitulé du poste.",
+            "Soyez honnête sur une vraie difficulté, et dites comment vous la gérez déjà ou comptez la gérer.",
+            "Montrez que vous savez ce qu'implique le quotidien, y compris les aspects moins attrayants."
+          ],
+          "goodAnswerOutline": [
+            "Une motivation appuyée sur le parcours du candidat : un projet où le travail direct avec des utilisateurs a changé ce qu'il a construit, ou une rotation au support qui l'a stimulé.",
+            "Une image juste du poste : changements de contexte, ambiguïté, déplacements ou travail sur site, et moins de temps pour un travail approfondi sur une seule base de code.",
+            "Une ou deux vraies difficultés nommées honnêtement, par exemple dire non aux clients, écrire du code qui sera transmis à d'autres ou passer de longues périodes loin de son équipe.",
+            "Ce que le candidat fait face à ces difficultés, avec un exemple d'une situation comparable.",
+            "Ce qu'il veut apprendre ou devenir dans ce poste, pour que le changement paraisse réfléchi."
+          ],
+          "pitfalls": [
+            "Citer un faux défaut, comme trop se soucier des clients.",
+            "Une motivation qui se résume à quitter son poste actuel ou à vouloir un titre à la mode.",
+            "Décrire le poste comme de la vente ou comme du pur développement, ce qui laisse penser que le candidat ne s'est pas renseigné."
+          ],
+          "followUps": [
+            "Parlez-moi d'une fois où travailler directement avec un utilisateur vous a frustré. Qu'avez-vous fait ?",
+            "Comment entretiendriez-vous vos compétences d'ingénieur dans un poste qui laisse autant de place aux clients ?"
+          ]
+        },
+        "de": {
+          "title": "Warum eine kundennahe Engineering-Rolle, und was Ihnen daran schwerfallen wird",
+          "prompt": "Eine Rolle als Forward Deployed Engineer (FDE) ist wie andere kundennahe Engineering-Rollen immer noch ein Engineering-Job, aber ein großer Teil der Zeit gehört den Kunden: ihre Probleme verstehen, in ihren Systemen arbeiten, manchmal zu ihnen reisen und Abwägungen für Menschen erklären, die keine Engineers sind. Warum wollen Sie eine solche Rolle statt einer in einem internen Produktteam, und welche Teile davon werden Ihnen voraussichtlich schwerfallen?",
+          "hints": [
+            "Begründen Sie Ihre Motivation mit etwas, das Sie getan haben, etwa einer Zeit, in der Sie direkt mit Nutzern gearbeitet haben, und nicht mit dem Jobtitel.",
+            "Nennen Sie ehrlich eine echte Schwierigkeit und sagen Sie, wie Sie bereits damit umgehen oder umgehen wollen.",
+            "Zeigen Sie, dass Sie den Arbeitsalltag kennen, auch die weniger attraktiven Seiten."
+          ],
+          "goodAnswerOutline": [
+            "Eine Motivation, die sich auf die eigene Erfahrung stützt: ein Projekt, in dem die direkte Arbeit mit Nutzern verändert hat, was gebaut wurde, oder eine Support-Rotation, die Energie gegeben hat.",
+            "Ein zutreffendes Bild der Rolle: Kontextwechsel, Unklarheit, Reisen oder Arbeit vor Ort und weniger Zeit für tiefe Arbeit in einer einzigen Codebasis.",
+            "Eine oder zwei echte Schwierigkeiten, ehrlich benannt, etwa Kunden Nein sagen, Code schreiben, der an andere übergeben wird, oder lange Phasen fern vom eigenen Team.",
+            "Was die Person mit diesen Schwierigkeiten macht, mit einem Beispiel für eine ähnliche Situation.",
+            "Was sie in der Rolle lernen oder werden möchte, sodass der Wechsel überlegt wirkt."
+          ],
+          "pitfalls": [
+            "Eine vorgeschobene Schwäche nennen, etwa dass man sich zu sehr um Kunden kümmert.",
+            "Ein Grund, bei dem es nur darum geht, den aktuellen Job zu verlassen oder einen angesagten Titel zu tragen.",
+            "Die Rolle als Vertrieb oder als reines Programmieren beschreiben, was zeigt, dass man sich nicht informiert hat."
+          ],
+          "followUps": [
+            "Erzählen Sie von einer Situation, in der die direkte Arbeit mit einem Nutzer frustrierend war. Was haben Sie getan?",
+            "Wie würden Sie Ihre Engineering-Fähigkeiten in einer Rolle mit so viel Kundenzeit auf dem aktuellen Stand halten?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا تريد دورًا هندسيًا يتعامل مباشرة مع العملاء، وما الذي سيكون صعبًا عليك فيه",
+          "prompt": "دور مهندس النشر الأمامي (FDE)، مثل غيره من الأدوار الهندسية التي تتعامل مباشرة مع العملاء، يظل عملًا هندسيًا، لكن جزءًا كبيرًا من الوقت يذهب إلى العملاء: فهم مشكلاتهم، والعمل داخل أنظمتهم، والسفر أحيانًا إلى مواقعهم، وشرح المفاضلات لأشخاص ليسوا مهندسين. لماذا تريد دورًا كهذا بدلًا من دور في فريق منتج داخلي، وما الجوانب التي تتوقع أن تجدها صعبة؟",
+          "hints": [
+            "اجعل سببك قائمًا على شيء فعلته، مثل مرة عملت فيها مباشرة مع المستخدمين، لا على المسمى الوظيفي.",
+            "كن صادقًا بشأن صعوبة حقيقية، وقل كيف تتعامل معها الآن أو كيف تنوي ذلك.",
+            "أظهر أنك تعرف طبيعة العمل اليومي، بما في ذلك جوانبه الأقل جاذبية."
+          ],
+          "goodAnswerOutline": [
+            "دافع مدعوم بشيء من تجربة المرشح: مشروع غيّر فيه العمل المباشر مع المستخدمين ما بناه، أو فترة دعم فني وجدها محفزة.",
+            "تصور دقيق للوظيفة: تبديل السياق، والغموض، والسفر أو العمل في موقع العميل، ووقت أقل للعمل المعمّق على قاعدة شيفرة واحدة.",
+            "صعوبة أو صعوبتان حقيقيتان مذكورتان بصدق، مثل قول لا للعملاء، أو كتابة شيفرة ستُسلَّم لآخرين، أو قضاء فترات طويلة بعيدًا عن فريقه.",
+            "ما يفعله المرشح حيال هذه الصعوبات، مع مثال على تعامله مع موقف مشابه.",
+            "ما يريد تعلّمه أو أن يصبحه في هذا الدور، بحيث يبدو الانتقال مدروسًا."
+          ],
+          "pitfalls": [
+            "ذكر نقطة ضعف زائفة، مثل الاهتمام الزائد بالعملاء.",
+            "سبب يقتصر على ترك الوظيفة الحالية أو الرغبة في مسمى رائج.",
+            "وصف الدور بأنه مبيعات أو برمجة بحتة، ما يوحي بأن المرشح لم يبحث فيه."
+          ],
+          "followUps": [
+            "حدّثني عن موقف كان فيه العمل المباشر مع مستخدم محبطًا. ماذا فعلت؟",
+            "كيف ستحافظ على مهاراتك الهندسية في دور يستهلك فيه العملاء هذا القدر من الوقت؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему вы хотите инженерную роль с работой с клиентами и что в ней будет для вас трудным",
+          "prompt": "Роль Инженера Forward Deployed (FDE), как и другие инженерные роли с постоянной работой с клиентами, остаётся инженерной, но большая часть времени уходит на клиентов: понять их задачи, работать внутри их систем, иногда ездить к ним и объяснять компромиссы людям, которые не являются инженерами. Почему вы хотите такую роль, а не работу во внутренней продуктовой команде, и какие её стороны, по-вашему, будут для вас трудными?",
+          "hints": [
+            "Опирайтесь на то, что вы уже делали, например на опыт прямой работы с пользователями, а не на название должности.",
+            "Честно назовите реальную трудность и скажите, как вы уже с ней справляетесь или собираетесь справляться.",
+            "Покажите, что представляете повседневную работу, включая не самые привлекательные её стороны."
+          ],
+          "goodAnswerOutline": [
+            "Мотивация, подкреплённая опытом кандидата: проект, где прямая работа с пользователями изменила то, что он построил, или ротация в поддержке, которая его вдохновила.",
+            "Точное представление о работе: переключение контекста, неопределённость, командировки или работа у клиента и меньше времени на глубокую работу в одной кодовой базе.",
+            "Одна-две реальные трудности, названные честно, например отказывать клиентам, писать код, который потом передадут другим, или долго работать вдали от своей команды.",
+            "Что кандидат делает с этими трудностями, с примером похожей ситуации.",
+            "Чему он хочет научиться или кем стать в этой роли, чтобы переход выглядел осознанным."
+          ],
+          "pitfalls": [
+            "Назвать фальшивый недостаток вроде «слишком забочусь о клиентах».",
+            "Причина, которая сводится к желанию уйти с текущей работы или получить модную должность.",
+            "Описывать роль как продажи или как чистое программирование, что выдаёт, что кандидат в ней не разбирался."
+          ],
+          "followUps": [
+            "Расскажите о случае, когда прямая работа с пользователем вас раздражала. Что вы сделали?",
+            "Как вы будете поддерживать свои инженерные навыки в роли, где так много времени уходит на клиентов?"
+          ]
+        },
+        "zh": {
+          "title": "为什么想做面向客户的工程岗位，其中哪些部分对您来说会比较难",
+          "prompt": "前线部署工程师（FDE）和其他面向客户的工程岗位一样，本质上仍是工程工作，但很大一部分时间花在客户身上：理解他们的问题、在他们的系统里工作、有时要去客户现场，还要向非工程背景的人解释取舍。您为什么想做这样的岗位，而不是在内部产品团队工作？您预计其中哪些部分会比较难？",
+          "hints": [
+            "让理由建立在您做过的事情上，比如一次直接与用户合作的经历，而不是岗位头衔。",
+            "坦诚说出一个真实的难点，并说明您现在如何应对或打算如何应对。",
+            "表明您了解日常工作的样子，包括不那么有吸引力的部分。"
+          ],
+          "goodAnswerOutline": [
+            "有经历支撑的动机：某个项目中直接与用户合作改变了他做出的东西，或者一段让他充满干劲的技术支持轮岗。",
+            "对岗位的准确认识：频繁切换上下文、不确定性、出差或驻场，以及更少时间深耕单一代码库。",
+            "坦诚说出一两个真实的难点，例如对客户说不、写要移交给别人的代码，或长时间远离自己的团队。",
+            "候选人如何应对这些难点，并举一个处理过类似情况的例子。",
+            "他希望在这个岗位上学到什么、成长为什么样的人，让这次转向显得经过深思熟虑。"
+          ],
+          "pitfalls": [
+            "说一个假缺点，比如“太在乎客户”。",
+            "理由只是想离开现在的工作，或者想要一个时髦的头衔。",
+            "把这个岗位说成销售或纯写代码，暴露出候选人没有做过了解。"
+          ],
+          "followUps": [
+            "讲一次直接与用户合作让您感到沮丧的经历。您是怎么做的？",
+            "在一个花这么多时间在客户身上的岗位上，您会如何保持自己的工程能力？"
+          ]
+        },
+        "ja": {
+          "title": "なぜ顧客と向き合うエンジニア職を選ぶのか、そして何が難しくなりそうか",
+          "prompt": "フォワードデプロイドエンジニア（FDE）は、顧客と直接向き合う他のエンジニア職と同じく、あくまでエンジニアリングの仕事です。ただし時間の多くは顧客のために使われます。顧客の課題を理解し、顧客のシステムの中で作業し、ときには現地に出向き、エンジニアではない人にトレードオフを説明します。社内のプロダクトチームではなく、こうした職種を希望するのはなぜですか？また、どの部分が自分にとって難しいと思いますか？",
+          "hints": [
+            "職種名ではなく、ユーザーと直接働いた経験など、自分が実際にやったことを理由の土台にしましょう。",
+            "本当の難しさを正直に一つ挙げ、すでにどう対処しているか、どう対処するつもりかを話しましょう。",
+            "あまり魅力的でない部分も含め、日々の仕事の実態を理解していることを示しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "経験に裏打ちされた動機。ユーザーと直接働いたことで作るものが変わったプロジェクトや、やりがいを感じたサポート当番など。",
+            "仕事の正確な理解。頻繁なコンテキストの切り替え、曖昧さ、出張や客先常駐、一つのコードベースにじっくり取り組む時間が減ること。",
+            "正直に挙げた本当の難しさを一つか二つ。顧客に断る、他の人に引き継ぐコードを書く、自分のチームから長く離れる、など。",
+            "その難しさに候補者がどう対処しているか。似た状況を乗り切った例とともに。",
+            "この職種で何を学び、どうなりたいか。転身が熟慮の結果だと伝わる。"
+          ],
+          "pitfalls": [
+            "「顧客のことを気にかけすぎる」のような見せかけの弱みを挙げる。",
+            "今の仕事を辞めたい、流行りの肩書きが欲しいというだけの理由。",
+            "職種を営業や純粋なプログラミングとして説明し、調べていないことが分かってしまう。"
+          ],
+          "followUps": [
+            "ユーザーと直接働いていて苛立ちを感じた経験を話してください。どうしましたか？",
+            "これだけ顧客に時間を使う職種で、エンジニアとしてのスキルをどう維持しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-declining-something-that-should-not-be-built",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "security-engineer",
+        "ml-engineer",
+        "data-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Pushing back on building something for privacy, safety or ethical reasons",
+          "prompt": "Engineers embedded with customers are often asked to build exactly what the customer wants, quickly. Sometimes a request raises privacy, safety or ethical concerns, for example collecting more personal data than needed, monitoring staff without their knowledge, or automating a decision about people with no human review. Tell me about a time you pushed back on, or declined, building something for reasons like these. What was the concern, who did you raise it with, and what happened?",
+          "hints": [
+            "Pick a real case. A small, concrete concern you handled well is a better answer than an invented dramatic one.",
+            "Separate what you knew from what you suspected, and say how you checked.",
+            "Describe who you involved, such as your manager, a legal or security contact, or the customer's data protection lead.",
+            "Say whether you offered a safer way to meet the underlying need."
+          ],
+          "goodAnswerOutline": [
+            "A specific concern, with who could be harmed and how, stated without exaggeration.",
+            "Checking before acting: reading the relevant policy, contract or law with the right experts rather than ruling on it alone, and naming the part they were unsure of.",
+            "Raising it early, through proper channels, in terms the customer could act on, without lecturing or accusing.",
+            "An alternative that met the legitimate goal with less risk, such as aggregated or pseudonymised data, a consent step, a human review step or a narrower scope.",
+            "The outcome, including any cost to the candidate or the deal, and what they would do if it happened again."
+          ],
+          "pitfalls": [
+            "Building it anyway and later saying it was not their decision.",
+            "Refusing on personal opinion without checking the actual rules or offering an alternative.",
+            "Exaggerating the stakes or casting the customer as a villain."
+          ],
+          "followUps": [
+            "What would you have done if your own leadership had told you to build it as requested?",
+            "Where do you draw the line between a customer's legitimate business choice and something you will not build?"
+          ]
+        },
+        "es": {
+          "title": "Oponerse a construir algo por motivos de privacidad, seguridad o ética",
+          "prompt": "A los ingenieros que trabajan integrados con clientes se les suele pedir que construyan justo lo que el cliente quiere, y rápido. A veces una petición plantea dudas de privacidad, seguridad o ética, por ejemplo recoger más datos personales de los necesarios, vigilar al personal sin que lo sepa o automatizar una decisión sobre personas sin revisión humana. Cuéntame una ocasión en la que te opusiste a construir algo, o te negaste, por motivos como estos. ¿Cuál era la preocupación, a quién se lo planteaste y qué pasó?",
+          "hints": [
+            "Elige un caso real. Una preocupación pequeña y concreta bien gestionada es mejor respuesta que una dramática inventada.",
+            "Separa lo que sabías de lo que sospechabas y explica cómo lo comprobaste.",
+            "Describe a quién involucraste, como tu responsable, un contacto legal o de seguridad o la persona responsable de protección de datos del cliente.",
+            "Di si ofreciste una forma más segura de cubrir la necesidad de fondo."
+          ],
+          "goodAnswerOutline": [
+            "Una preocupación concreta, con quién podía salir perjudicado y cómo, dicha sin exagerar.",
+            "Comprobar antes de actuar: revisar la política, el contrato o la ley aplicable con las personas expertas adecuadas en lugar de dictaminar solo, y decir de qué parte no estaba seguro.",
+            "Plantearlo pronto, por los canales adecuados y en términos sobre los que el cliente pudiera actuar, sin sermonear ni acusar.",
+            "Una alternativa que cumplía el objetivo legítimo con menos riesgo, como datos agregados o seudonimizados, un paso de consentimiento, una revisión humana o un alcance más acotado.",
+            "El resultado, incluido cualquier coste para el candidato o para el acuerdo comercial, y qué haría si volviera a pasar."
+          ],
+          "pitfalls": [
+            "Construirlo de todos modos y decir después que no era decisión suya.",
+            "Negarse por opinión personal sin comprobar las normas reales ni ofrecer una alternativa.",
+            "Exagerar lo que estaba en juego o pintar al cliente como el villano."
+          ],
+          "followUps": [
+            "¿Qué habrías hecho si tu propia dirección te hubiera pedido construirlo tal como se pidió?",
+            "¿Dónde trazas la línea entre una decisión de negocio legítima del cliente y algo que no vas a construir?"
+          ]
+        },
+        "fr": {
+          "title": "S'opposer à construire quelque chose pour des raisons de confidentialité, de sécurité ou d'éthique",
+          "prompt": "Les ingénieurs intégrés chez les clients sont souvent censés construire exactement ce que le client veut, et vite. Parfois, une demande soulève des questions de confidentialité, de sécurité ou d'éthique, par exemple collecter plus de données personnelles que nécessaire, surveiller le personnel à son insu ou automatiser une décision concernant des personnes sans contrôle humain. Parlez-moi d'une fois où vous vous êtes opposé à construire quelque chose, ou avez refusé, pour ce type de raison. Quelle était l'inquiétude, à qui l'avez-vous signalée, et que s'est-il passé ?",
+          "hints": [
+            "Choisissez un cas réel. Une petite inquiétude concrète bien gérée vaut mieux qu'un cas spectaculaire inventé.",
+            "Distinguez ce que vous saviez de ce que vous soupçonniez, et dites comment vous avez vérifié.",
+            "Décrivez qui vous avez impliqué, comme votre manager, un contact juridique ou sécurité, ou le délégué à la protection des données du client.",
+            "Dites si vous avez proposé une manière plus sûre de répondre au besoin réel."
+          ],
+          "goodAnswerOutline": [
+            "Une inquiétude précise, avec les personnes qui pouvaient en pâtir et comment, formulée sans exagération.",
+            "Vérifier avant d'agir : relire la politique, le contrat ou la loi applicable avec les bons experts plutôt que trancher seul, et dire sur quel point il avait un doute.",
+            "En parler tôt, par les canaux appropriés, en des termes sur lesquels le client pouvait agir, sans sermonner ni accuser.",
+            "Une alternative qui atteignait l'objectif légitime avec moins de risque, comme des données agrégées ou pseudonymisées, une étape de consentement, un contrôle humain ou un périmètre plus étroit.",
+            "Le résultat, y compris un éventuel coût pour le candidat ou pour le contrat, et ce qu'il ferait si la situation se reproduisait."
+          ],
+          "pitfalls": [
+            "Le construire quand même, puis dire que ce n'était pas sa décision.",
+            "Refuser sur la base d'une opinion personnelle sans vérifier les règles réelles ni proposer d'alternative.",
+            "Exagérer les enjeux ou faire du client le méchant de l'histoire."
+          ],
+          "followUps": [
+            "Qu'auriez-vous fait si votre propre direction vous avait demandé de le construire tel quel ?",
+            "Où placez-vous la limite entre un choix commercial légitime du client et quelque chose que vous ne construirez pas ?"
+          ]
+        },
+        "de": {
+          "title": "Sich weigern, etwas aus Datenschutz-, Sicherheits- oder ethischen Gründen zu bauen",
+          "prompt": "Von Engineers, die eng beim Kunden arbeiten, wird oft erwartet, genau das zu bauen, was der Kunde will, und zwar schnell. Manchmal wirft eine Anfrage Bedenken zu Datenschutz, Sicherheit oder Ethik auf, etwa mehr personenbezogene Daten zu sammeln als nötig, Beschäftigte ohne ihr Wissen zu überwachen oder eine Entscheidung über Menschen ohne menschliche Prüfung zu automatisieren. Erzählen Sie von einer Situation, in der Sie aus solchen Gründen widersprochen oder abgelehnt haben, etwas zu bauen. Worin bestand die Sorge, bei wem haben Sie sie angesprochen und was ist passiert?",
+          "hints": [
+            "Wählen Sie einen echten Fall. Ein kleines, konkretes Bedenken, das Sie gut gelöst haben, ist eine bessere Antwort als ein erfundener dramatischer Fall.",
+            "Trennen Sie, was Sie wussten, von dem, was Sie vermuteten, und sagen Sie, wie Sie es geprüft haben.",
+            "Beschreiben Sie, wen Sie einbezogen haben, etwa Ihre Führungskraft, einen Ansprechpartner aus Recht oder Security oder den Datenschutzbeauftragten des Kunden.",
+            "Sagen Sie, ob Sie einen sichereren Weg angeboten haben, das eigentliche Bedürfnis zu erfüllen."
+          ],
+          "goodAnswerOutline": [
+            "Ein konkretes Bedenken: wer geschädigt werden konnte und wie, ohne Übertreibung.",
+            "Prüfen vor dem Handeln: die einschlägige Richtlinie, den Vertrag oder das Gesetz mit den richtigen Fachleuten lesen, statt allein zu urteilen, und offen sagen, bei welchem Punkt man unsicher war.",
+            "Früh ansprechen, über die richtigen Wege und so, dass der Kunde damit etwas anfangen konnte, ohne zu belehren oder zu beschuldigen.",
+            "Eine Alternative, die das berechtigte Ziel mit weniger Risiko erreichte, etwa aggregierte oder pseudonymisierte Daten, ein Einwilligungsschritt, eine menschliche Prüfung oder ein engerer Umfang.",
+            "Das Ergebnis, einschließlich möglicher Kosten für die Person oder den Auftrag, und was sie beim nächsten Mal tun würde."
+          ],
+          "pitfalls": [
+            "Es trotzdem bauen und hinterher sagen, es sei nicht die eigene Entscheidung gewesen.",
+            "Aus persönlicher Meinung ablehnen, ohne die tatsächlichen Regeln zu prüfen oder eine Alternative anzubieten.",
+            "Die Tragweite übertreiben oder den Kunden als Bösewicht darstellen."
+          ],
+          "followUps": [
+            "Was hätten Sie getan, wenn Ihre eigene Unternehmensleitung verlangt hätte, es wie gewünscht zu bauen?",
+            "Wo ziehen Sie die Grenze zwischen einer legitimen Geschäftsentscheidung des Kunden und etwas, das Sie nicht bauen?"
+          ]
+        },
+        "ar": {
+          "title": "الاعتراض على بناء شيء لأسباب تتعلق بالخصوصية أو السلامة أو الأخلاق",
+          "prompt": "كثيرًا ما يُطلب من المهندسين الذين يعملون ضمن فرق العملاء أن يبنوا ما يريده العميل بالضبط، وبسرعة. وأحيانًا يثير طلبٌ ما مخاوف تتعلق بالخصوصية أو السلامة أو الأخلاق، مثل جمع بيانات شخصية أكثر مما يلزم، أو مراقبة الموظفين دون علمهم، أو أتمتة قرار يخص أشخاصًا دون مراجعة بشرية. حدّثني عن موقف اعترضت فيه على بناء شيء، أو رفضت بناءه، لأسباب كهذه. ما الذي كان يقلقك، ولمن رفعت الأمر، وماذا حدث؟",
+          "hints": [
+            "اختر حالة حقيقية. مخاوف صغيرة ومحددة تعاملت معها جيدًا أفضل من قصة درامية مختلقة.",
+            "افصل بين ما كنت تعرفه وما كنت تشك فيه، وقل كيف تحققت.",
+            "صف من أشركت، مثل مديرك، أو جهة اتصال قانونية أو أمنية، أو مسؤول حماية البيانات لدى العميل.",
+            "قل إن كنت قد عرضت طريقة أكثر أمانًا لتلبية الحاجة الأساسية."
+          ],
+          "goodAnswerOutline": [
+            "مخاوف محددة، مع من قد يتضرر وكيف، تُذكر دون مبالغة.",
+            "التحقق قبل التصرف: مراجعة السياسة أو العقد أو القانون المعني مع الخبراء المناسبين بدلًا من الحكم منفردًا، وذكر الجزء الذي لم يكن متأكدًا منه.",
+            "طرح الأمر مبكرًا، عبر القنوات المناسبة، وبصيغة يستطيع العميل التصرف بناءً عليها، دون وعظ أو اتهام.",
+            "بديل يحقق الهدف المشروع بمخاطر أقل، مثل بيانات مجمّعة أو مستعارة الهوية، أو خطوة موافقة، أو مراجعة بشرية، أو نطاق أضيق.",
+            "النتيجة، بما في ذلك أي تكلفة على المرشح أو على الصفقة، وما سيفعله لو تكرر الموقف."
+          ],
+          "pitfalls": [
+            "بناؤه على أي حال ثم القول لاحقًا إن القرار لم يكن قراره.",
+            "الرفض بناءً على رأي شخصي دون التحقق من القواعد الفعلية أو تقديم بديل.",
+            "تضخيم ما هو على المحك أو تصوير العميل كأنه شرير."
+          ],
+          "followUps": [
+            "ماذا كنت ستفعل لو طلبت منك إدارة شركتك أن تبنيه كما طُلب؟",
+            "أين ترسم الحد بين قرار تجاري مشروع للعميل وشيء لن تبنيه؟"
+          ]
+        },
+        "ru": {
+          "title": "Как вы отказались строить что-то из-за приватности, безопасности или этики",
+          "prompt": "От инженеров, работающих внутри команды клиента, часто ждут, что они быстро построят ровно то, что хочет клиент. Иногда запрос вызывает вопросы о приватности, безопасности или этике: например, собирать больше персональных данных, чем нужно, следить за сотрудниками без их ведома или автоматизировать решение о людях без проверки человеком. Расскажите о случае, когда вы возражали против того, чтобы что-то строить, или отказались по таким причинам. В чём состояло опасение, кому вы о нём сообщили и что произошло?",
+          "hints": [
+            "Выберите реальный случай. Небольшое конкретное опасение, с которым вы хорошо справились, лучше выдуманной драмы.",
+            "Отделите то, что вы знали, от того, что подозревали, и скажите, как проверяли.",
+            "Опишите, кого вы привлекли: своего руководителя, юриста или специалиста по безопасности либо ответственного за защиту данных у клиента.",
+            "Скажите, предложили ли вы более безопасный способ решить исходную задачу."
+          ],
+          "goodAnswerOutline": [
+            "Конкретное опасение: кто мог пострадать и как, без преувеличений.",
+            "Проверка до действий: изучить применимую политику, договор или закон вместе с нужными специалистами, а не выносить вердикт в одиночку, и назвать, в чём кандидат сомневался.",
+            "Поднять вопрос рано, по правильным каналам и так, чтобы клиент мог на это отреагировать, без нравоучений и обвинений.",
+            "Альтернатива, которая достигала законной цели с меньшим риском: агрегированные или псевдонимизированные данные, шаг получения согласия, проверка человеком или более узкий объём.",
+            "Результат, включая цену для кандидата или для сделки, и что он сделал бы, если бы ситуация повторилась."
+          ],
+          "pitfalls": [
+            "Всё равно построить, а потом сказать, что решение было не его.",
+            "Отказаться по личному мнению, не проверив реальные правила и не предложив альтернативы.",
+            "Преувеличивать ставки или изображать клиента злодеем."
+          ],
+          "followUps": [
+            "Что бы вы сделали, если бы ваше собственное руководство велело построить всё как просили?",
+            "Где вы проводите границу между законным бизнес-решением клиента и тем, что вы строить не будете?"
+          ]
+        },
+        "zh": {
+          "title": "出于隐私、安全或伦理考虑，反对或拒绝开发某个东西",
+          "prompt": "深入客户团队工作的工程师，常常被要求又快又准地做出客户想要的东西。有时某个需求会引发隐私、安全或伦理方面的担忧，比如收集超出需要的个人数据、在员工不知情的情况下监控他们，或在没有人工审核的情况下自动做出关于人的决定。请讲一次您出于这类原因反对开发、或拒绝开发某个东西的经历。您担心的是什么？您向谁提出了这个问题？结果怎样？",
+          "hints": [
+            "选一个真实的例子。一个处理得当的小而具体的担忧，比编造的戏剧性故事更有说服力。",
+            "区分您确定知道的和您只是怀疑的，并说明您是如何核实的。",
+            "说明您让哪些人参与了进来，例如您的经理、法务或安全方面的联系人，或客户的数据保护负责人。",
+            "说说您是否提出了一个更安全的方式来满足背后的真实需求。"
+          ],
+          "goodAnswerOutline": [
+            "一个具体的担忧：谁可能受到伤害、怎样受到伤害，表述不夸大。",
+            "行动前先核实：与合适的专家一起查阅相关政策、合同或法律，而不是自己下结论，并说明自己对哪一部分没有把握。",
+            "尽早、通过正当渠道提出，用客户能据此采取行动的方式表达，不说教、不指责。",
+            "一个以更低风险实现正当目标的替代方案，例如汇总或假名化的数据、增加同意步骤、加入人工审核，或缩小范围。",
+            "结果，包括对候选人本人或对这笔合作造成的代价，以及如果再遇到会怎么做。"
+          ],
+          "pitfalls": [
+            "照做不误，事后说这不是自己的决定。",
+            "凭个人看法拒绝，既不核实实际规定，也不提供替代方案。",
+            "夸大事态的严重性，或把客户描绘成反派。"
+          ],
+          "followUps": [
+            "如果您自己公司的管理层要求您按原样开发，您会怎么做？",
+            "您如何区分客户正当的商业选择和您不会去做的东西？"
+          ]
+        },
+        "ja": {
+          "title": "プライバシー、安全、倫理上の理由で、何かを作ることに反対した経験",
+          "prompt": "顧客の中に入って働くエンジニアは、顧客が望むものをそのまま、すばやく作ることを求められがちです。ときには、必要以上の個人データを集める、従業員に知らせずに監視する、人に関する判断を人間の確認なしに自動化するなど、プライバシー、安全、倫理の面で懸念のある依頼が来ることもあります。こうした理由で、何かを作ることに反対した、または断った経験について話してください。何が懸念でしたか？誰にそれを伝えましたか？結果はどうなりましたか？",
+          "hints": [
+            "実際の事例を選びましょう。作り話の劇的な事例より、小さくても具体的な懸念にうまく対処した話のほうが良い答えになります。",
+            "知っていたことと疑っていただけのことを分け、どう確かめたかを話しましょう。",
+            "上司、法務やセキュリティの担当者、顧客側のデータ保護責任者など、誰を巻き込んだかを説明しましょう。",
+            "根底にあるニーズを満たす、より安全な方法を提案したかどうかを話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "具体的な懸念。誰がどのように害を受けうるかを、誇張せずに述べている。",
+            "動く前の確認。一人で判断せず、関連する方針、契約、法律を適切な専門家と確認し、自分が確信を持てなかった点を明らかにしている。",
+            "早めに、適切な経路で、顧客が行動に移せる形で伝えた。説教や非難はしていない。",
+            "正当な目的をより低いリスクで達成する代案。集計データや仮名化データ、同意の手順、人間による確認、範囲の縮小など。",
+            "結果と、候補者自身や取引に生じた代償。同じことが起きたらどうするか。"
+          ],
+          "pitfalls": [
+            "結局そのまま作り、後から自分の判断ではなかったと言う。",
+            "実際のルールを確認せず、代案も出さずに、個人的な意見だけで断る。",
+            "事の重大さを誇張する、または顧客を悪者として描く。"
+          ],
+          "followUps": [
+            "自社の経営陣から、依頼どおりに作れと言われていたらどうしていましたか？",
+            "顧客の正当なビジネス上の判断と、自分が作らないものとの境界をどこに引きますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

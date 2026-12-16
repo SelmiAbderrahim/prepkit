@@ -1,0 +1,643 @@
+{
+  "version": 1,
+  "batch": "lang-csharp-2",
+  "questions": [
+    {
+      "slug": "csharp-nullable-reference-types-migration",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "csharp",
+        "code": "#nullable enable\npublic sealed class UserDirectory\n{\n    private readonly Dictionary<string, User> _users = new();\n\n    public User Find(string id) => _users.GetValueOrDefault(id)!;\n\n    public bool TryFind(string id, out User? user) =>\n        _users.TryGetValue(id, out user);\n}\n\n// Caller\nif (directory.TryFind(id, out var user))\n    Console.WriteLine(user.Name);   // warning CS8602\n\nvar admin = directory.Find(\"admin\");\nConsole.WriteLine(admin.Name);      // no warning"
+      },
+      "copies": {
+        "en": {
+          "title": "Nullable reference types that warn in the wrong places",
+          "prompt": "A team turned on nullable reference types and got the result in the snippet: a warning where the value is safe, and silence where a NullReferenceException can happen. Explain what the compiler knows in each case, fix both methods, and say what nullable reference types do and do not guarantee at runtime.",
+          "hints": [
+            "What does the ! operator after GetValueOrDefault tell the compiler, and is it true?",
+            "How can a Try method tell the compiler that its out value is non-null only when it returns true?"
+          ],
+          "goodAnswerOutline": [
+            "Nullable reference types (C# 8 and later, enabled with <Nullable>enable</Nullable> or #nullable enable) are compile-time flow analysis. They add annotations and warnings, not runtime checks.",
+            "Find uses the null-forgiving operator to silence a real problem. GetValueOrDefault returns null for a missing id, so callers get no warning and crash later. Return User? or throw a clear exception for a missing id.",
+            "TryFind should declare [NotNullWhen(true)] out User? user from System.Diagnostics.CodeAnalysis. The compiler then treats user as non-null inside the if branch.",
+            "Public APIs still need runtime validation, because callers may have nullable analysis off, use reflection or come from other languages. ArgumentNullException.ThrowIfNull is the short form.",
+            "Migrate a large codebase gradually: enable it per project or per file, fix warnings at the boundaries first, and promote nullable warnings to errors once a project is clean."
+          ],
+          "pitfalls": [
+            "Sprinkling ! to clear warnings. Each one is an unchecked claim that hides a possible crash.",
+            "Believing a non-nullable parameter type stops null from arriving at runtime.",
+            "Turning the feature on for the whole solution at once and suppressing thousands of warnings, which teaches the team to ignore them."
+          ],
+          "followUps": [
+            "When would you use [MemberNotNull] or [NotNullIfNotNull]?",
+            "How do generic type parameters interact with nullable annotations, for example T? with an unconstrained T?"
+          ]
+        },
+        "es": {
+          "title": "Tipos de referencia anulables que avisan donde no toca",
+          "prompt": "Un equipo activó los tipos de referencia anulables y obtuvo lo que muestra el fragmento: un aviso donde el valor es seguro y silencio donde puede saltar una NullReferenceException. Explica qué sabe el compilador en cada caso, corrige ambos métodos y di qué garantizan y qué no los tipos de referencia anulables en tiempo de ejecución.",
+          "hints": [
+            "¿Qué le dice al compilador el operador ! después de GetValueOrDefault? ¿Es cierto?",
+            "¿Cómo puede un método Try indicar al compilador que su valor out no es nulo solo cuando devuelve true?"
+          ],
+          "goodAnswerOutline": [
+            "Los tipos de referencia anulables (C# 8 en adelante, activados con <Nullable>enable</Nullable> o #nullable enable) son un análisis de flujo en compilación. Añaden anotaciones y avisos, no comprobaciones en tiempo de ejecución.",
+            "Find usa el operador null-forgiving para silenciar un problema real. GetValueOrDefault devuelve null si el id no existe, así que quien llama no recibe aviso y falla más tarde. Devuelve User? o lanza una excepción clara cuando falta el id.",
+            "TryFind debería declarar [NotNullWhen(true)] out User? user, de System.Diagnostics.CodeAnalysis. Así el compilador trata user como no nulo dentro de la rama del if.",
+            "Las API públicas siguen necesitando validación en tiempo de ejecución, porque quien llama puede tener el análisis desactivado, usar reflexión o venir de otro lenguaje. ArgumentNullException.ThrowIfNull es la forma corta.",
+            "En una base de código grande, migra poco a poco: actívalo por proyecto o por archivo, corrige primero los avisos en los límites y convierte los avisos de nulabilidad en errores cuando un proyecto quede limpio."
+          ],
+          "pitfalls": [
+            "Repartir ! para quitar avisos. Cada uno es una afirmación sin comprobar que esconde un posible fallo.",
+            "Creer que un parámetro de tipo no anulable impide que llegue null en tiempo de ejecución.",
+            "Activar la función en toda la solución de golpe y suprimir miles de avisos, con lo que el equipo aprende a ignorarlos."
+          ],
+          "followUps": [
+            "¿Cuándo usarías [MemberNotNull] o [NotNullIfNotNull]?",
+            "¿Cómo interactúan los parámetros de tipo genéricos con las anotaciones de nulabilidad, por ejemplo T? con un T sin restricciones?"
+          ]
+        },
+        "fr": {
+          "title": "Des types référence nullables qui avertissent au mauvais endroit",
+          "prompt": "Une équipe a activé les types référence nullables et obtient ce que montre l'extrait : un avertissement là où la valeur est sûre, et le silence là où une NullReferenceException peut survenir. Expliquez ce que sait le compilateur dans chaque cas, corrigez les deux méthodes et dites ce que les types référence nullables garantissent, ou non, à l'exécution.",
+          "hints": [
+            "Que dit l'opérateur ! après GetValueOrDefault au compilateur, et est-ce vrai ?",
+            "Comment une méthode Try peut-elle indiquer au compilateur que sa valeur out n'est non nulle que lorsqu'elle renvoie true ?"
+          ],
+          "goodAnswerOutline": [
+            "Les types référence nullables (C# 8 et suivants, activés par <Nullable>enable</Nullable> ou #nullable enable) sont une analyse de flux à la compilation. Ils ajoutent des annotations et des avertissements, pas de vérifications à l'exécution.",
+            "Find utilise l'opérateur null-forgiving pour faire taire un vrai problème. GetValueOrDefault renvoie null pour un id absent : l'appelant n'a aucun avertissement et plante plus tard. Renvoyez User? ou levez une exception explicite quand l'id manque.",
+            "TryFind devrait déclarer [NotNullWhen(true)] out User? user, de System.Diagnostics.CodeAnalysis. Le compilateur considère alors user comme non nul dans la branche du if.",
+            "Les API publiques ont toujours besoin d'une validation à l'exécution, car l'appelant peut avoir désactivé l'analyse, passer par la réflexion ou venir d'un autre langage. ArgumentNullException.ThrowIfNull en est la forme courte.",
+            "Sur une grosse base de code, migrez progressivement : activez par projet ou par fichier, corrigez d'abord les avertissements aux frontières, puis transformez les avertissements de nullabilité en erreurs une fois un projet propre."
+          ],
+          "pitfalls": [
+            "Semer des ! pour faire disparaître les avertissements. Chacun est une affirmation non vérifiée qui cache un plantage possible.",
+            "Croire qu'un paramètre de type non nullable empêche null d'arriver à l'exécution.",
+            "Activer la fonctionnalité sur toute la solution d'un coup et supprimer des milliers d'avertissements, ce qui apprend à l'équipe à les ignorer."
+          ],
+          "followUps": [
+            "Quand utiliseriez-vous [MemberNotNull] ou [NotNullIfNotNull] ?",
+            "Comment les paramètres de type génériques interagissent-ils avec les annotations de nullabilité, par exemple T? avec un T sans contrainte ?"
+          ]
+        },
+        "de": {
+          "title": "Nullable Reference Types, die an den falschen Stellen warnen",
+          "prompt": "Ein Team hat Nullable Reference Types aktiviert und erhält das Ergebnis aus dem Snippet: eine Warnung dort, wo der Wert sicher ist, und Stille dort, wo eine NullReferenceException passieren kann. Erklären Sie, was der Compiler jeweils weiß, korrigieren Sie beide Methoden und sagen Sie, was Nullable Reference Types zur Laufzeit garantieren und was nicht.",
+          "hints": [
+            "Was teilt der Operator ! nach GetValueOrDefault dem Compiler mit, und stimmt das?",
+            "Wie kann eine Try-Methode dem Compiler sagen, dass ihr out-Wert nur bei Rückgabe von true nicht null ist?"
+          ],
+          "goodAnswerOutline": [
+            "Nullable Reference Types (ab C# 8, aktiviert mit <Nullable>enable</Nullable> oder #nullable enable) sind eine Flussanalyse zur Compile-Zeit. Sie fügen Annotationen und Warnungen hinzu, keine Laufzeitprüfungen.",
+            "Find nutzt den Null-Forgiving-Operator, um ein echtes Problem stummzuschalten. GetValueOrDefault liefert für eine fehlende id null, also bekommen Aufrufer keine Warnung und stürzen später ab. Geben Sie User? zurück oder werfen Sie bei fehlender id eine klare Ausnahme.",
+            "TryFind sollte [NotNullWhen(true)] out User? user aus System.Diagnostics.CodeAnalysis deklarieren. Dann behandelt der Compiler user im if-Zweig als nicht null.",
+            "Öffentliche APIs brauchen trotzdem Laufzeitvalidierung, denn Aufrufer können die Analyse deaktiviert haben, Reflection nutzen oder aus anderen Sprachen kommen. ArgumentNullException.ThrowIfNull ist die Kurzform.",
+            "Migrieren Sie eine große Codebasis schrittweise: pro Projekt oder Datei aktivieren, zuerst die Warnungen an den Grenzen beheben und Nullable-Warnungen zu Fehlern machen, sobald ein Projekt sauber ist."
+          ],
+          "pitfalls": [
+            "Überall ! zu verteilen, um Warnungen loszuwerden. Jedes davon ist eine ungeprüfte Behauptung, die einen möglichen Absturz verdeckt.",
+            "Zu glauben, ein nicht-nullbarer Parametertyp verhindere, dass zur Laufzeit null ankommt.",
+            "Das Feature für die ganze Solution auf einmal einzuschalten und Tausende Warnungen zu unterdrücken, womit das Team lernt, sie zu ignorieren."
+          ],
+          "followUps": [
+            "Wann würden Sie [MemberNotNull] oder [NotNullIfNotNull] einsetzen?",
+            "Wie wirken generische Typparameter mit Nullable-Annotationen zusammen, etwa T? bei einem T ohne Constraint?"
+          ]
+        },
+        "ar": {
+          "title": "أنواع مرجعية قابلة لـ null تحذّر في الأماكن الخطأ",
+          "prompt": "فعّل فريقٌ الأنواع المرجعية القابلة لـ null فحصل على ما يظهر في المقتطف: تحذير حيث القيمة آمنة، وصمت حيث يمكن أن يقع NullReferenceException. اشرح ما يعرفه المترجم في كل حالة، وأصلح الدالتين، وبيّن ما تضمنه هذه الأنواع وقت التشغيل وما لا تضمنه.",
+          "hints": [
+            "ماذا يقول المعامل ! بعد GetValueOrDefault للمترجم، وهل هذا صحيح؟",
+            "كيف تخبر دالة Try المترجم بأن قيمة out ليست null إلا عندما تُعيد true؟"
+          ],
+          "goodAnswerOutline": [
+            "الأنواع المرجعية القابلة لـ null (منذ C# 8، وتُفعَّل عبر <Nullable>enable</Nullable> أو #nullable enable) تحليلٌ لتدفق البيانات وقت الترجمة. تضيف تعليقات توضيحية وتحذيرات، لا فحوصًا وقت التشغيل.",
+            "تستخدم Find معامل null-forgiving لإسكات مشكلة حقيقية. يُعيد GetValueOrDefault قيمة null عند غياب المعرّف، فلا يتلقى المستدعي أي تحذير وينهار لاحقًا. أعِد User? أو ارمِ استثناءً واضحًا عند غياب المعرّف.",
+            "يجب أن تعلن TryFind عن [NotNullWhen(true)] out User? user من System.Diagnostics.CodeAnalysis. عندها يعامل المترجم user على أنه ليس null داخل فرع if.",
+            "تحتاج الواجهات البرمجية العامة إلى تحقق وقت التشغيل رغم ذلك، لأن المستدعي قد يكون عطّل التحليل أو يستخدم الانعكاس (reflection) أو يأتي من لغة أخرى. والصيغة المختصرة هي ArgumentNullException.ThrowIfNull.",
+            "في قاعدة كود كبيرة انتقل تدريجيًا: فعّل الميزة لكل مشروع أو ملف، وأصلح تحذيرات الحدود أولًا، ثم حوّل تحذيرات قابلية null إلى أخطاء حين يصبح المشروع نظيفًا."
+          ],
+          "pitfalls": [
+            "نثر ! لإزالة التحذيرات. كل واحدة منها ادعاء غير مُتحقَّق منه يخفي انهيارًا محتملًا.",
+            "الاعتقاد بأن نوع معامل غير قابل لـ null يمنع وصول null وقت التشغيل.",
+            "تفعيل الميزة على الحل كله دفعة واحدة وكتم آلاف التحذيرات، فيتعلم الفريق تجاهلها."
+          ],
+          "followUps": [
+            "متى تستخدم [MemberNotNull] أو [NotNullIfNotNull]؟",
+            "كيف تتفاعل معاملات النوع العامة مع تعليقات قابلية null، مثل T? مع T بلا قيود؟"
+          ]
+        },
+        "ru": {
+          "title": "Nullable reference types, которые предупреждают не там",
+          "prompt": "Команда включила nullable reference types и получила то, что видно во фрагменте: предупреждение там, где значение безопасно, и тишину там, где возможен NullReferenceException. Объясните, что знает компилятор в каждом случае, исправьте оба метода и скажите, что nullable reference types гарантируют во время выполнения, а что нет.",
+          "hints": [
+            "Что сообщает компилятору оператор ! после GetValueOrDefault, и правда ли это?",
+            "Как метод Try может сообщить компилятору, что значение out не null только при возврате true?"
+          ],
+          "goodAnswerOutline": [
+            "Nullable reference types (C# 8 и новее, включаются через <Nullable>enable</Nullable> или #nullable enable) это анализ потока на этапе компиляции. Они добавляют аннотации и предупреждения, а не проверки во время выполнения.",
+            "Find использует оператор подавления null (null-forgiving), чтобы заглушить реальную проблему. GetValueOrDefault возвращает null для отсутствующего id, поэтому вызывающий код не получает предупреждения и падает позже. Возвращайте User? или бросайте понятное исключение, если id нет.",
+            "TryFind должен объявлять [NotNullWhen(true)] out User? user из System.Diagnostics.CodeAnalysis. Тогда компилятор считает user не null внутри ветки if.",
+            "Публичным API всё равно нужна проверка во время выполнения: у вызывающего кода анализ может быть выключен, он может использовать рефлексию или быть написан на другом языке. Короткий вариант: ArgumentNullException.ThrowIfNull.",
+            "Большую кодовую базу переводите постепенно: включайте по проектам или файлам, сначала исправляйте предупреждения на границах, а когда проект чист, делайте предупреждения о null ошибками."
+          ],
+          "pitfalls": [
+            "Расставлять ! ради снятия предупреждений. Каждый из них это непроверенное утверждение, скрывающее возможное падение.",
+            "Считать, что ненулевой тип параметра не пропустит null во время выполнения.",
+            "Включить функцию сразу во всём решении и подавить тысячи предупреждений, приучив команду их игнорировать."
+          ],
+          "followUps": [
+            "Когда бы вы использовали [MemberNotNull] или [NotNullIfNotNull]?",
+            "Как обобщённые параметры типа взаимодействуют с аннотациями nullable, например T? при T без ограничений?"
+          ]
+        },
+        "zh": {
+          "title": "在错误位置报警的可空引用类型",
+          "prompt": "某团队启用了可空引用类型，得到了代码片段中的结果：值安全的地方出现警告，可能抛出 NullReferenceException 的地方却毫无提示。请解释编译器在每种情况下知道什么，修复这两个方法，并说明可空引用类型在运行时能保证什么、不能保证什么。",
+          "hints": [
+            "GetValueOrDefault 后面的 ! 运算符告诉了编译器什么？这个说法成立吗？",
+            "Try 方法如何告诉编译器：只有返回 true 时，out 值才不为 null？"
+          ],
+          "goodAnswerOutline": [
+            "可空引用类型（C# 8 起，通过 <Nullable>enable</Nullable> 或 #nullable enable 启用）是编译期的流分析。它只增加注解和警告，不会增加运行时检查。",
+            "Find 用 null 包容运算符压住了一个真实问题。id 不存在时 GetValueOrDefault 返回 null，调用方收不到任何警告，之后才崩溃。应返回 User?，或在 id 缺失时抛出明确的异常。",
+            "TryFind 应声明 [NotNullWhen(true)] out User? user（来自 System.Diagnostics.CodeAnalysis）。这样编译器在 if 分支内就会把 user 视为非 null。",
+            "公共 API 仍需运行时校验，因为调用方可能关闭了分析、使用反射，或来自其他语言。ArgumentNullException.ThrowIfNull 是简洁的写法。",
+            "大型代码库应逐步迁移：按项目或按文件启用，先修复边界处的警告，项目清理干净后再把可空警告提升为错误。"
+          ],
+          "pitfalls": [
+            "到处加 ! 来消除警告。每一个都是未经验证的断言，掩盖了可能的崩溃。",
+            "以为参数类型不可空，运行时就不会收到 null。",
+            "一次性在整个解决方案启用该功能，再压制成千上万条警告，结果团队学会了无视它们。"
+          ],
+          "followUps": [
+            "你会在什么时候使用 [MemberNotNull] 或 [NotNullIfNotNull]？",
+            "泛型类型参数如何与可空注解配合，例如无约束 T 的 T? 是什么意思？"
+          ]
+        },
+        "ja": {
+          "title": "警告が出る場所を間違える null 許容参照型",
+          "prompt": "あるチームが null 許容参照型を有効にしたところ、スニペットのような結果になりました。値が安全な箇所で警告が出て、NullReferenceException が起こり得る箇所では何も言われません。それぞれの場面でコンパイラーが何を知っているかを説明し、2 つのメソッドを直し、null 許容参照型が実行時に何を保証し何を保証しないかを述べてください。",
+          "hints": [
+            "GetValueOrDefault の後の ! 演算子はコンパイラーに何を伝えていますか。それは本当ですか。",
+            "Try メソッドが、true を返したときだけ out の値が null でないとコンパイラーに伝えるにはどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "null 許容参照型（C# 8 以降、<Nullable>enable</Nullable> または #nullable enable で有効化）はコンパイル時のフロー解析です。追加されるのは注釈と警告で、実行時のチェックではありません。",
+            "Find は null 免除演算子で本当の問題を黙らせています。id が存在しないと GetValueOrDefault は null を返すため、呼び出し側は警告を受けず後でクラッシュします。User? を返すか、id がないときは明確な例外を投げます。",
+            "TryFind は System.Diagnostics.CodeAnalysis の [NotNullWhen(true)] out User? user と宣言すべきです。そうすればコンパイラーは if の分岐内で user を非 null として扱います。",
+            "公開 API には実行時の検証も必要です。呼び出し側が解析を無効にしていたり、リフレクションを使ったり、別の言語から呼んだりするからです。短く書くなら ArgumentNullException.ThrowIfNull です。",
+            "大きなコードベースでは段階的に移行します。プロジェクト単位やファイル単位で有効にし、まず境界の警告を直し、プロジェクトがきれいになったら null 関連の警告をエラーに格上げします。"
+          ],
+          "pitfalls": [
+            "警告を消すために ! をばらまくこと。1 つ 1 つが検証されていない主張で、起こり得るクラッシュを隠します。",
+            "引数の型が null 非許容なら実行時に null は来ないと考えること。",
+            "ソリューション全体で一気に有効にして何千もの警告を抑制し、チームに警告を無視する習慣をつけてしまうこと。"
+          ],
+          "followUps": [
+            "[MemberNotNull] や [NotNullIfNotNull] はどんなときに使いますか。",
+            "ジェネリック型パラメーターは null 許容の注釈とどう関係しますか。たとえば制約のない T に対する T? はどうなりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-gc-loh-latency-spikes",
+      "kind": "language",
+      "topicId": "system-design",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "site-reliability-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Gen 2 collections and large buffers behind ASP.NET Core latency spikes",
+          "prompt": "An ASP.NET Core API on .NET 8 accepts document uploads of 1 to 4 MB. Each handler copies the body into a MemoryStream, calls ToArray, and parses the bytes. Under steady load, p99 latency spikes every few seconds and memory use keeps climbing. Explain the likely garbage collection cause, how you would confirm it, and what you would change in the code and the runtime settings.",
+          "hints": [
+            "Where does the runtime allocate an array that is a few megabytes long?",
+            "Which generation's collection reclaims that memory, and how expensive is it compared with a gen 0 collection?",
+            "Which dotnet global tools show collection counts per generation and allocation hot spots?"
+          ],
+          "goodAnswerOutline": [
+            "Objects of 85,000 bytes or more go on the large object heap (LOH). Every MemoryStream growth step and the ToArray copy create LOH allocations, and the LOH is only collected during gen 2 collections, which are the most expensive.",
+            "The LOH is not compacted by default, so a mix of buffer sizes fragments it and memory keeps growing. GCSettings.LargeObjectHeapCompactionMode can request a one-off compaction, but that treats the symptom.",
+            "Confirm with dotnet-counters (gen 2 count, LOH size, allocation rate, time in GC) and dotnet-trace or PerfView to see which call sites allocate the large arrays.",
+            "Fix the allocations: stream the body into the parser instead of buffering it, or rent buffers from ArrayPool<byte>.Shared and return them in a finally block. System.IO.Pipelines and RecyclableMemoryStream are other options.",
+            "Check the GC mode. ASP.NET Core uses Server GC by default. Since .NET 9, Server GC enables DATAS by default, which adapts the heap count to the load and trades some throughput for lower memory, so measure after an upgrade rather than assuming the same profile."
+          ],
+          "pitfalls": [
+            "Calling GC.Collect from the request path to free memory, which forces the expensive collections you were trying to avoid.",
+            "Raising the LOH threshold (GCLOHThreshold) as the main fix instead of cutting the large allocations.",
+            "Renting from ArrayPool and forgetting that the rented array can be larger than requested and may hold old data."
+          ],
+          "followUps": [
+            "When would you choose Workstation GC for a server process?",
+            "How would you set up an alert that catches this regression before users notice it?"
+          ]
+        },
+        "es": {
+          "title": "Colecciones de gen 2 y buffers grandes detrás de los picos de latencia en ASP.NET Core",
+          "prompt": "Una API de ASP.NET Core en .NET 8 recibe documentos de 1 a 4 MB. Cada handler copia el cuerpo en un MemoryStream, llama a ToArray y analiza los bytes. Con carga estable, la latencia p99 tiene picos cada pocos segundos y el uso de memoria no deja de subir. Explica la causa probable relacionada con el GC, cómo la confirmarías y qué cambiarías en el código y en la configuración del runtime.",
+          "hints": [
+            "¿Dónde asigna el runtime un array de varios megabytes?",
+            "¿Qué generación recupera esa memoria y cuánto cuesta esa colección comparada con una de gen 0?",
+            "¿Qué herramientas globales de dotnet muestran el número de colecciones por generación y los puntos calientes de asignación?"
+          ],
+          "goodAnswerOutline": [
+            "Los objetos de 85.000 bytes o más van al large object heap (LOH). Cada crecimiento del MemoryStream y la copia de ToArray crean asignaciones en el LOH, y el LOH solo se recolecta en colecciones de gen 2, que son las más caras.",
+            "El LOH no se compacta por defecto, así que una mezcla de tamaños de buffer lo fragmenta y la memoria sigue creciendo. GCSettings.LargeObjectHeapCompactionMode permite pedir una compactación puntual, pero eso trata el síntoma.",
+            "Confírmalo con dotnet-counters (número de gen 2, tamaño del LOH, tasa de asignación, tiempo en GC) y con dotnet-trace o PerfView para ver qué llamadas asignan los arrays grandes.",
+            "Corrige las asignaciones: pasa el cuerpo en streaming al parser en lugar de cargarlo entero, o alquila buffers de ArrayPool<byte>.Shared y devuélvelos en un bloque finally. System.IO.Pipelines y RecyclableMemoryStream son otras opciones.",
+            "Revisa el modo de GC. ASP.NET Core usa Server GC por defecto. Desde .NET 9, Server GC activa DATAS por defecto, que ajusta el número de heaps a la carga y cambia algo de rendimiento por menos memoria, así que mide después de actualizar en lugar de suponer el mismo perfil."
+          ],
+          "pitfalls": [
+            "Llamar a GC.Collect desde la ruta de la petición para liberar memoria, lo que fuerza justo las colecciones caras que querías evitar.",
+            "Subir el umbral del LOH (GCLOHThreshold) como solución principal en lugar de reducir las asignaciones grandes.",
+            "Alquilar de ArrayPool y olvidar que el array alquilado puede ser más grande de lo pedido y contener datos antiguos."
+          ],
+          "followUps": [
+            "¿Cuándo elegirías Workstation GC para un proceso de servidor?",
+            "¿Cómo configurarías una alerta que detecte esta regresión antes de que la noten los usuarios?"
+          ]
+        },
+        "fr": {
+          "title": "Collectes gen 2 et gros buffers derrière les pics de latence d'ASP.NET Core",
+          "prompt": "Une API ASP.NET Core sous .NET 8 reçoit des documents de 1 à 4 Mo. Chaque handler copie le corps dans un MemoryStream, appelle ToArray et analyse les octets. Sous charge stable, la latence p99 connaît des pics toutes les quelques secondes et la mémoire ne cesse d'augmenter. Expliquez la cause probable côté GC, comment vous la confirmeriez, et ce que vous changeriez dans le code et dans la configuration du runtime.",
+          "hints": [
+            "Où le runtime alloue-t-il un tableau de plusieurs mégaoctets ?",
+            "Quelle génération récupère cette mémoire, et combien coûte cette collecte par rapport à une collecte gen 0 ?",
+            "Quels outils globaux dotnet montrent le nombre de collectes par génération et les points chauds d'allocation ?"
+          ],
+          "goodAnswerOutline": [
+            "Les objets de 85 000 octets ou plus vont sur le large object heap (LOH). Chaque agrandissement du MemoryStream et la copie faite par ToArray allouent sur le LOH, et le LOH n'est collecté que lors des collectes gen 2, les plus coûteuses.",
+            "Le LOH n'est pas compacté par défaut : un mélange de tailles de buffers le fragmente et la mémoire grimpe. GCSettings.LargeObjectHeapCompactionMode permet de demander une compaction ponctuelle, mais cela ne traite que le symptôme.",
+            "Confirmez avec dotnet-counters (nombre de gen 2, taille du LOH, taux d'allocation, temps passé dans le GC) et avec dotnet-trace ou PerfView pour voir quels appels allouent les gros tableaux.",
+            "Corrigez les allocations : transmettez le corps en flux au parseur au lieu de le mettre en mémoire, ou louez des buffers à ArrayPool<byte>.Shared et rendez-les dans un bloc finally. System.IO.Pipelines et RecyclableMemoryStream sont d'autres options.",
+            "Vérifiez le mode du GC. ASP.NET Core utilise Server GC par défaut. Depuis .NET 9, Server GC active DATAS par défaut : le nombre de heaps s'adapte à la charge, au prix d'un peu de débit pour moins de mémoire. Mesurez donc après une mise à niveau au lieu de supposer le même profil."
+          ],
+          "pitfalls": [
+            "Appeler GC.Collect dans le traitement de la requête pour libérer de la mémoire, ce qui déclenche justement les collectes coûteuses qu'on voulait éviter.",
+            "Relever le seuil du LOH (GCLOHThreshold) comme correction principale au lieu de réduire les grosses allocations.",
+            "Louer à ArrayPool en oubliant que le tableau loué peut être plus grand que demandé et contenir d'anciennes données."
+          ],
+          "followUps": [
+            "Quand choisiriez-vous Workstation GC pour un processus serveur ?",
+            "Comment mettriez-vous en place une alerte qui détecte cette régression avant les utilisateurs ?"
+          ]
+        },
+        "de": {
+          "title": "Gen-2-Collections und große Puffer hinter Latenzspitzen in ASP.NET Core",
+          "prompt": "Eine ASP.NET-Core-API auf .NET 8 nimmt Dokument-Uploads von 1 bis 4 MB an. Jeder Handler kopiert den Body in einen MemoryStream, ruft ToArray auf und parst die Bytes. Bei gleichmäßiger Last zeigt die p99-Latenz alle paar Sekunden Spitzen, und der Speicherverbrauch steigt stetig. Erklären Sie die wahrscheinliche GC-Ursache, wie Sie sie nachweisen und was Sie am Code und an den Runtime-Einstellungen ändern würden.",
+          "hints": [
+            "Wo alloziert die Runtime ein Array, das mehrere Megabyte groß ist?",
+            "Welche Generation gibt diesen Speicher frei, und wie teuer ist diese Collection im Vergleich zu einer Gen-0-Collection?",
+            "Welche globalen dotnet-Tools zeigen Collections pro Generation und Allokations-Hotspots?"
+          ],
+          "goodAnswerOutline": [
+            "Objekte ab 85.000 Bytes landen auf dem Large Object Heap (LOH). Jeder Wachstumsschritt des MemoryStream und die Kopie durch ToArray allozieren auf dem LOH, und der LOH wird nur bei Gen-2-Collections aufgeräumt, den teuersten.",
+            "Der LOH wird standardmäßig nicht kompaktiert. Unterschiedlich große Puffer fragmentieren ihn, und der Speicher wächst weiter. Mit GCSettings.LargeObjectHeapCompactionMode lässt sich eine einmalige Kompaktierung anfordern, aber das behandelt nur das Symptom.",
+            "Nachweisen lässt sich das mit dotnet-counters (Gen-2-Anzahl, LOH-Größe, Allokationsrate, Zeit im GC) und mit dotnet-trace oder PerfView, um zu sehen, welche Aufrufstellen die großen Arrays allozieren.",
+            "Beheben Sie die Allokationen: Streamen Sie den Body direkt in den Parser, statt ihn zu puffern, oder mieten Sie Puffer aus ArrayPool<byte>.Shared und geben Sie sie in einem finally-Block zurück. System.IO.Pipelines und RecyclableMemoryStream sind weitere Optionen.",
+            "Prüfen Sie den GC-Modus. ASP.NET Core nutzt standardmäßig Server GC. Seit .NET 9 aktiviert Server GC standardmäßig DATAS, das die Zahl der Heaps an die Last anpasst und etwas Durchsatz gegen weniger Speicher tauscht. Messen Sie nach einem Upgrade also neu, statt dasselbe Profil anzunehmen."
+          ],
+          "pitfalls": [
+            "GC.Collect im Request-Pfad aufzurufen, um Speicher freizugeben. Das erzwingt genau die teuren Collections, die man vermeiden wollte.",
+            "Die LOH-Schwelle (GCLOHThreshold) als Hauptlösung anzuheben, statt die großen Allokationen zu reduzieren.",
+            "Aus dem ArrayPool zu mieten und zu vergessen, dass das gemietete Array größer als angefordert sein und alte Daten enthalten kann."
+          ],
+          "followUps": [
+            "Wann würden Sie für einen Serverprozess Workstation GC wählen?",
+            "Wie würden Sie einen Alarm einrichten, der diese Regression erkennt, bevor Benutzer sie bemerken?"
+          ]
+        },
+        "ar": {
+          "title": "عمليات جمع الجيل 2 والمخازن الكبيرة وراء قفزات زمن الاستجابة في ASP.NET Core",
+          "prompt": "تستقبل واجهة برمجية مبنية على ASP.NET Core وتعمل على .NET 8 مستندات مرفوعة بحجم 1 إلى 4 MB. ينسخ كل معالج جسم الطلب إلى MemoryStream، ثم يستدعي ToArray ويحلّل البايتات. تحت حمل ثابت يقفز زمن الاستجابة p99 كل بضع ثوانٍ، ويستمر استهلاك الذاكرة في الارتفاع. اشرح السبب المرجّح المتعلق بجمع البيانات المهملة، وكيف تتحقق منه، وما الذي تغيّره في الكود وفي إعدادات وقت التشغيل.",
+          "hints": [
+            "أين يخصّص وقت التشغيل مصفوفة طولها بضعة ميغابايتات؟",
+            "أي جيل يستعيد تلك الذاكرة، وما تكلفة عملية الجمع هذه مقارنةً بجمع الجيل 0؟",
+            "ما أدوات dotnet العامة التي تُظهر عدد عمليات الجمع لكل جيل ومواضع التخصيص الكثيف؟"
+          ],
+          "goodAnswerOutline": [
+            "الكائنات التي يبلغ حجمها 85,000 بايت أو أكثر تُخصَّص في كومة الكائنات الكبيرة (LOH). كل خطوة نمو في MemoryStream والنسخة التي يصنعها ToArray تُنشئ تخصيصات في LOH، ولا تُجمع LOH إلا ضمن عمليات جمع الجيل 2، وهي الأغلى.",
+            "لا تُضغط LOH افتراضيًا، لذا يؤدي خليط أحجام المخازن إلى تجزئتها فتواصل الذاكرة النمو. يمكن عبر GCSettings.LargeObjectHeapCompactionMode طلب ضغط لمرة واحدة، لكن هذا يعالج العَرَض فقط.",
+            "تحقّق عبر dotnet-counters (عدد عمليات الجيل 2، وحجم LOH، ومعدل التخصيص، والوقت المستغرق في GC)، وعبر dotnet-trace أو PerfView لمعرفة مواضع الاستدعاء التي تخصص المصفوفات الكبيرة.",
+            "عالج التخصيصات: مرّر جسم الطلب كتدفق إلى المحلّل بدل تخزينه كاملًا، أو استأجر مخازن من ArrayPool<byte>.Shared وأعِدها داخل كتلة finally. ومن الخيارات الأخرى System.IO.Pipelines وRecyclableMemoryStream.",
+            "افحص وضع GC. يستخدم ASP.NET Core وضع Server GC افتراضيًا. ومنذ .NET 9 يفعّل Server GC ميزة DATAS افتراضيًا، فتكيّف عدد الأكوام مع الحمل وتقايض بعض الإنتاجية بذاكرة أقل، لذا قِس بعد الترقية ولا تفترض السلوك نفسه."
+          ],
+          "pitfalls": [
+            "استدعاء GC.Collect أثناء معالجة الطلب لتحرير الذاكرة، مما يفرض عمليات الجمع المكلفة نفسها التي كنت تحاول تجنبها.",
+            "رفع عتبة LOH (GCLOHThreshold) كحل رئيسي بدل تقليل التخصيصات الكبيرة.",
+            "الاستئجار من ArrayPool مع نسيان أن المصفوفة المستأجرة قد تكون أكبر من المطلوب وقد تحتوي بيانات قديمة."
+          ],
+          "followUps": [
+            "متى تختار Workstation GC لعملية خادم؟",
+            "كيف تُعدّ تنبيهًا يلتقط هذا التراجع قبل أن يلاحظه المستخدمون؟"
+          ]
+        },
+        "ru": {
+          "title": "Сборки gen 2 и крупные буферы за всплесками задержки в ASP.NET Core",
+          "prompt": "API на ASP.NET Core под .NET 8 принимает загрузку документов размером от 1 до 4 МБ. Каждый обработчик копирует тело запроса в MemoryStream, вызывает ToArray и разбирает байты. При ровной нагрузке задержка p99 подскакивает каждые несколько секунд, а потребление памяти постоянно растёт. Объясните вероятную причину со стороны сборщика мусора, как вы её подтвердите и что измените в коде и в настройках среды выполнения.",
+          "hints": [
+            "Где среда выполнения размещает массив размером в несколько мегабайт?",
+            "Сборка какого поколения освобождает эту память и насколько она дороже сборки gen 0?",
+            "Какие глобальные инструменты dotnet показывают число сборок по поколениям и горячие точки аллокаций?"
+          ],
+          "goodAnswerOutline": [
+            "Объекты размером от 85 000 байт попадают в кучу больших объектов (LOH). Каждый шаг роста MemoryStream и копия в ToArray выделяют память в LOH, а LOH собирается только при сборках gen 2, самых дорогих.",
+            "По умолчанию LOH не уплотняется, поэтому буферы разных размеров его фрагментируют, и память продолжает расти. Через GCSettings.LargeObjectHeapCompactionMode можно запросить разовое уплотнение, но это лечит симптом.",
+            "Подтвердите через dotnet-counters (число сборок gen 2, размер LOH, скорость аллокаций, время в GC), а dotnet-trace или PerfView покажут, какие места в коде выделяют большие массивы.",
+            "Исправьте аллокации: передавайте тело в парсер потоком, а не буферизуйте его целиком, или арендуйте буферы из ArrayPool<byte>.Shared и возвращайте их в блоке finally. Другие варианты: System.IO.Pipelines и RecyclableMemoryStream.",
+            "Проверьте режим GC. ASP.NET Core по умолчанию использует Server GC. Начиная с .NET 9 Server GC по умолчанию включает DATAS: число куч подстраивается под нагрузку, а часть пропускной способности обменивается на меньший расход памяти. Поэтому после обновления измеряйте заново, а не рассчитывайте на прежний профиль."
+          ],
+          "pitfalls": [
+            "Вызывать GC.Collect в обработке запроса, чтобы освободить память. Это запускает именно те дорогие сборки, которых вы хотели избежать.",
+            "Поднимать порог LOH (GCLOHThreshold) как основное решение вместо того, чтобы сократить крупные аллокации.",
+            "Арендовать из ArrayPool и забыть, что арендованный массив может быть больше запрошенного и содержать старые данные."
+          ],
+          "followUps": [
+            "Когда вы бы выбрали Workstation GC для серверного процесса?",
+            "Как настроить оповещение, которое поймает эту регрессию раньше, чем её заметят пользователи?"
+          ]
+        },
+        "zh": {
+          "title": "ASP.NET Core 延迟尖峰背后的二代回收与大缓冲区",
+          "prompt": "一个运行在 .NET 8 上的 ASP.NET Core API 接收 1 到 4 MB 的文档上传。每个处理程序都把请求体复制到 MemoryStream，调用 ToArray，再解析字节。在稳定负载下，p99 延迟每隔几秒出现一次尖峰，内存占用持续上升。请解释可能的垃圾回收原因、你会如何确认，以及会在代码和运行时设置中做哪些修改。",
+          "hints": [
+            "运行时会把长度为几兆字节的数组分配在哪里？",
+            "哪一代的回收会释放这块内存？与 0 代回收相比开销如何？",
+            "哪些 dotnet 全局工具可以显示每代的回收次数和分配热点？"
+          ],
+          "goodAnswerOutline": [
+            "85,000 字节及以上的对象会分配到大对象堆（LOH）。MemoryStream 的每次扩容和 ToArray 的复制都会在 LOH 上分配，而 LOH 只在 2 代回收时清理，这是代价最高的回收。",
+            "LOH 默认不压缩，大小不一的缓冲区会让它产生碎片，内存不断增长。GCSettings.LargeObjectHeapCompactionMode 可以请求一次性压缩，但这只是治标。",
+            "用 dotnet-counters 确认（2 代回收次数、LOH 大小、分配速率、GC 耗时），再用 dotnet-trace 或 PerfView 找出分配大数组的调用位置。",
+            "从分配入手：把请求体以流的方式交给解析器，而不是整个缓冲；或者从 ArrayPool<byte>.Shared 租用缓冲区，并在 finally 块中归还。System.IO.Pipelines 和 RecyclableMemoryStream 也是可选方案。",
+            "检查 GC 模式。ASP.NET Core 默认使用 Server GC。从 .NET 9 起，Server GC 默认启用 DATAS，它会按负载调整堆的数量，用一些吞吐量换取更低的内存占用。因此升级后要重新测量，而不是假设表现不变。"
+          ],
+          "pitfalls": [
+            "在请求处理路径里调用 GC.Collect 来释放内存，结果恰好触发了你想避免的高代价回收。",
+            "把调高 LOH 阈值（GCLOHThreshold）当作主要修复手段，而不去减少大对象分配。",
+            "从 ArrayPool 租用缓冲区，却忘了租到的数组可能比请求的大，还可能残留旧数据。"
+          ],
+          "followUps": [
+            "什么情况下你会为服务器进程选择 Workstation GC？",
+            "你会如何设置告警，在用户察觉之前发现这种性能回退？"
+          ]
+        },
+        "ja": {
+          "title": "ASP.NET Core のレイテンシスパイクの裏にある第 2 世代 GC と大きなバッファー",
+          "prompt": ".NET 8 上の ASP.NET Core API が 1 から 4 MB の文書アップロードを受け付けています。各ハンドラーはボディを MemoryStream にコピーし、ToArray を呼んでバイト列を解析します。負荷が一定でも p99 レイテンシが数秒ごとに跳ね上がり、メモリ使用量は増え続けます。GC 由来の原因として考えられるもの、それをどう確かめるか、コードとランタイム設定で何を変えるかを説明してください。",
+          "hints": [
+            "数メガバイトの配列はランタイムのどこに割り当てられますか。",
+            "そのメモリを回収するのはどの世代の GC で、第 0 世代の GC と比べてどれくらい高コストですか。",
+            "世代ごとの GC 回数や割り当てのホットスポットを表示する dotnet のグローバルツールはどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "85,000 バイト以上のオブジェクトはラージオブジェクトヒープ（LOH）に置かれます。MemoryStream が拡張されるたび、また ToArray がコピーするたびに LOH への割り当てが発生し、LOH は最も高コストな第 2 世代 GC のときにしか回収されません。",
+            "LOH はデフォルトでは圧縮されないため、サイズの異なるバッファーが混ざると断片化し、メモリが増え続けます。GCSettings.LargeObjectHeapCompactionMode で 1 回限りの圧縮を要求できますが、症状への対処にすぎません。",
+            "dotnet-counters（第 2 世代の回数、LOH のサイズ、割り当て速度、GC に費やした時間）で確認し、dotnet-trace や PerfView で大きな配列を割り当てている呼び出し箇所を特定します。",
+            "割り当てを直します。ボディをバッファーにため込まずストリームのままパーサーに渡すか、ArrayPool<byte>.Shared からバッファーを借りて finally ブロックで返却します。System.IO.Pipelines や RecyclableMemoryStream も選択肢です。",
+            "GC モードを確認します。ASP.NET Core はデフォルトで Server GC を使います。.NET 9 以降の Server GC では DATAS がデフォルトで有効になり、負荷に合わせてヒープ数を調整し、スループットを少し犠牲にしてメモリを減らします。アップグレード後は同じ特性を前提にせず、測り直してください。"
+          ],
+          "pitfalls": [
+            "メモリを空けるためにリクエスト処理の中で GC.Collect を呼ぶこと。避けたかった高コストな GC をわざわざ起こすことになります。",
+            "大きな割り当てを減らす代わりに、LOH のしきい値（GCLOHThreshold）を上げることを主な対策にすること。",
+            "ArrayPool から借りた配列が要求より大きいことや、古いデータが残っていることを忘れること。"
+          ],
+          "followUps": [
+            "サーバープロセスで Workstation GC を選ぶのはどんなときですか。",
+            "ユーザーが気づく前にこの劣化を検知するアラートをどう設定しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-span-zero-allocation-parsing",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "csharp",
+        "code": "// Called once per line of a multi-gigabyte export file\nstatic decimal SumAmounts(string line)\n{\n    decimal total = 0;\n    foreach (string field in line.Split(','))\n    {\n        if (field.StartsWith(\"amt=\"))\n            total += decimal.Parse(field.Substring(4), CultureInfo.InvariantCulture);\n    }\n    return total;\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Parsing log fields without allocating a string per field",
+          "prompt": "Profiling shows that SumAmounts allocates far more than the export's size suggests and keeps the GC busy. Explain where the allocations come from and rewrite the approach with ReadOnlySpan<char>. Then explain the limits on Span: where you cannot store or use it, and what changes if the method has to become async.",
+          "hints": [
+            "Count the objects created per line: the array from Split, each field, and each Substring.",
+            "Many parsing APIs, including decimal.Parse, have overloads that take ReadOnlySpan<char>.",
+            "Span<T> is a ref struct. What does that rule out?"
+          ],
+          "goodAnswerOutline": [
+            "Split allocates an array plus one string per field, and Substring allocates another string for each amount. For millions of lines that is a steady stream of short-lived garbage.",
+            "Take line.AsSpan() and walk it with IndexOf(',') and slicing. Check fields with StartsWith on the span and call decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider). Slicing a span only adjusts an offset and length, so no new strings are created. .NET 9 also adds a span Split that yields Range values.",
+            "Span<T> and ReadOnlySpan<T> are ref structs that may point at stack memory. They cannot be fields of a class, cannot be boxed or cast to an interface, and cannot be captured by lambdas.",
+            "Before C# 13, async methods and iterators could not declare Span locals at all. Since C# 13 (.NET 9) they can, but a span still cannot be alive across an await or yield. For data that must survive an await, use Memory<T> or ReadOnlyMemory<T> and call .Span inside synchronous sections.",
+            "Measure with BenchmarkDotNet and its memory diagnoser so the change is backed by allocation and time numbers, not intuition."
+          ],
+          "pitfalls": [
+            "Converting the slice back with ToString() for every field, which brings the allocations back.",
+            "Assuming span code is always faster. For small inputs the difference can be noise, and readability has a cost.",
+            "Keeping a span over a pooled or stackalloc buffer after the buffer has been returned or the method has exited."
+          ],
+          "followUps": [
+            "When would you use stackalloc with a span, and how do you guard against large sizes?",
+            "How would you handle quoted fields that contain commas without giving up the zero-allocation approach?"
+          ]
+        },
+        "es": {
+          "title": "Analizar campos de log sin asignar un string por campo",
+          "prompt": "El profiling muestra que SumAmounts asigna mucha más memoria de lo que sugiere el tamaño de la exportación y mantiene ocupado al GC. Explica de dónde vienen las asignaciones y reescribe el enfoque con ReadOnlySpan<char>. Después explica los límites de Span: dónde no puedes guardarlo ni usarlo y qué cambia si el método tiene que ser async.",
+          "hints": [
+            "Cuenta los objetos creados por línea: el array de Split, cada campo y cada Substring.",
+            "Muchas API de análisis, incluida decimal.Parse, tienen sobrecargas que aceptan ReadOnlySpan<char>.",
+            "Span<T> es un ref struct. ¿Qué descarta eso?"
+          ],
+          "goodAnswerOutline": [
+            "Split asigna un array más un string por campo, y Substring asigna otro string por cada importe. Con millones de líneas, eso es un flujo constante de basura de vida corta.",
+            "Usa line.AsSpan() y recórrelo con IndexOf(',') y slicing. Comprueba los campos con StartsWith sobre el span y llama a decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider). Hacer slice de un span solo ajusta un desplazamiento y una longitud, así que no se crean strings nuevos. .NET 9 añade además un Split para spans que devuelve valores Range.",
+            "Span<T> y ReadOnlySpan<T> son ref structs que pueden apuntar a memoria de la pila. No pueden ser campos de una clase, no admiten boxing ni conversión a interfaz y no pueden capturarse en lambdas.",
+            "Antes de C# 13, los métodos async y los iteradores no podían declarar variables Span. Desde C# 13 (.NET 9) sí pueden, pero un span no puede seguir vivo a través de un await o un yield. Para datos que deben sobrevivir a un await, usa Memory<T> o ReadOnlyMemory<T> y llama a .Span dentro de las partes síncronas.",
+            "Mide con BenchmarkDotNet y su memory diagnoser para que el cambio se apoye en cifras de asignación y tiempo, no en la intuición."
+          ],
+          "pitfalls": [
+            "Volver a convertir el slice con ToString() en cada campo, con lo que regresan las asignaciones.",
+            "Suponer que el código con span siempre es más rápido. Con entradas pequeñas la diferencia puede ser ruido, y la legibilidad también cuesta.",
+            "Conservar un span sobre un buffer del pool o de stackalloc después de devolver el buffer o de salir del método."
+          ],
+          "followUps": [
+            "¿Cuándo usarías stackalloc con un span y cómo te protegerías de tamaños grandes?",
+            "¿Cómo manejarías campos entre comillas que contienen comas sin renunciar a no asignar memoria?"
+          ]
+        },
+        "fr": {
+          "title": "Analyser des champs de log sans allouer une chaîne par champ",
+          "prompt": "Le profilage montre que SumAmounts alloue bien plus que ne le laisse penser la taille de l'export et occupe le GC en permanence. Expliquez d'où viennent les allocations et réécrivez l'approche avec ReadOnlySpan<char>. Expliquez ensuite les limites de Span : où l'on ne peut pas le stocker ni l'utiliser, et ce qui change si la méthode doit devenir async.",
+          "hints": [
+            "Comptez les objets créés par ligne : le tableau de Split, chaque champ et chaque Substring.",
+            "Beaucoup d'API d'analyse, dont decimal.Parse, ont des surcharges qui acceptent ReadOnlySpan<char>.",
+            "Span<T> est un ref struct. Qu'est-ce que cela interdit ?"
+          ],
+          "goodAnswerOutline": [
+            "Split alloue un tableau et une chaîne par champ, et Substring alloue une chaîne de plus pour chaque montant. Sur des millions de lignes, cela produit un flux continu de déchets à courte durée de vie.",
+            "Prenez line.AsSpan() et parcourez-le avec IndexOf(',') et du slicing. Testez les champs avec StartsWith sur le span et appelez decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider). Découper un span ne fait qu'ajuster un décalage et une longueur : aucune nouvelle chaîne n'est créée. .NET 9 ajoute aussi un Split pour les spans qui renvoie des valeurs Range.",
+            "Span<T> et ReadOnlySpan<T> sont des ref structs qui peuvent pointer vers la pile. Ils ne peuvent pas être des champs d'une classe, ni être boxés ou convertis en interface, ni être capturés par une lambda.",
+            "Avant C# 13, les méthodes async et les itérateurs ne pouvaient pas du tout déclarer de variables Span. Depuis C# 13 (.NET 9), c'est permis, mais un span ne peut pas rester vivant au-delà d'un await ou d'un yield. Pour des données qui doivent survivre à un await, utilisez Memory<T> ou ReadOnlyMemory<T> et appelez .Span dans les parties synchrones.",
+            "Mesurez avec BenchmarkDotNet et son memory diagnoser, pour appuyer le changement sur des chiffres d'allocation et de temps plutôt que sur l'intuition."
+          ],
+          "pitfalls": [
+            "Reconvertir chaque tranche avec ToString(), ce qui ramène les allocations.",
+            "Supposer que le code à base de span est toujours plus rapide. Sur de petites entrées, l'écart peut être du bruit, et la lisibilité a un coût.",
+            "Garder un span sur un buffer issu d'un pool ou de stackalloc après avoir rendu le buffer ou quitté la méthode."
+          ],
+          "followUps": [
+            "Quand utiliseriez-vous stackalloc avec un span, et comment vous protéger des grandes tailles ?",
+            "Comment géreriez-vous des champs entre guillemets contenant des virgules sans renoncer à l'approche sans allocation ?"
+          ]
+        },
+        "de": {
+          "title": "Log-Felder parsen, ohne pro Feld einen String zu allozieren",
+          "prompt": "Profiling zeigt, dass SumAmounts weit mehr alloziert, als die Größe des Exports vermuten lässt, und den GC dauerhaft beschäftigt. Erklären Sie, woher die Allokationen kommen, und schreiben Sie den Ansatz mit ReadOnlySpan<char> neu. Erklären Sie dann die Grenzen von Span: wo Sie ihn nicht speichern oder verwenden können und was sich ändert, wenn die Methode async werden muss.",
+          "hints": [
+            "Zählen Sie die pro Zeile erzeugten Objekte: das Array aus Split, jedes Feld und jeden Substring.",
+            "Viele Parsing-APIs, darunter decimal.Parse, haben Überladungen mit ReadOnlySpan<char>.",
+            "Span<T> ist ein ref struct. Was schließt das aus?"
+          ],
+          "goodAnswerOutline": [
+            "Split alloziert ein Array plus einen String pro Feld, und Substring alloziert für jeden Betrag einen weiteren String. Bei Millionen Zeilen entsteht ein ständiger Strom kurzlebigen Mülls.",
+            "Nehmen Sie line.AsSpan() und gehen Sie mit IndexOf(',') und Slicing durch die Zeile. Prüfen Sie Felder mit StartsWith auf dem Span und rufen Sie decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider) auf. Slicing passt nur Offset und Länge an, es entstehen keine neuen Strings. .NET 9 bringt zusätzlich ein Split für Spans, das Range-Werte liefert.",
+            "Span<T> und ReadOnlySpan<T> sind ref structs, die auf Stack-Speicher zeigen können. Sie dürfen keine Felder einer Klasse sein, nicht geboxt oder in ein Interface umgewandelt und nicht von Lambdas erfasst werden.",
+            "Vor C# 13 durften async-Methoden und Iteratoren überhaupt keine Span-Variablen deklarieren. Seit C# 13 (.NET 9) ist das erlaubt, aber ein Span darf nicht über ein await oder yield hinweg leben. Für Daten, die ein await überdauern müssen, nutzen Sie Memory<T> oder ReadOnlyMemory<T> und rufen .Span in den synchronen Abschnitten auf.",
+            "Messen Sie mit BenchmarkDotNet und dessen Memory Diagnoser, damit die Änderung auf Allokations- und Zeitwerten beruht, nicht auf Bauchgefühl."
+          ],
+          "pitfalls": [
+            "Jeden Slice per ToString() zurückzuwandeln, womit die Allokationen wieder da sind.",
+            "Anzunehmen, Span-Code sei immer schneller. Bei kleinen Eingaben kann der Unterschied im Rauschen liegen, und Lesbarkeit hat ihren Preis.",
+            "Einen Span auf einen gepoolten oder per stackalloc erzeugten Puffer zu behalten, nachdem der Puffer zurückgegeben oder die Methode verlassen wurde."
+          ],
+          "followUps": [
+            "Wann würden Sie stackalloc mit einem Span verwenden, und wie schützen Sie sich vor großen Größen?",
+            "Wie würden Sie Felder in Anführungszeichen behandeln, die Kommas enthalten, ohne den allokationsfreien Ansatz aufzugeben?"
+          ]
+        },
+        "ar": {
+          "title": "تحليل حقول السجلات دون تخصيص سلسلة نصية لكل حقل",
+          "prompt": "يُظهر التحليل الأدائي أن SumAmounts تخصص ذاكرة أكثر بكثير مما يوحي به حجم ملف التصدير، وتُبقي جامع البيانات المهملة مشغولًا. اشرح مصدر هذه التخصيصات، وأعد كتابة النهج باستخدام ReadOnlySpan<char>. ثم اشرح حدود Span: أين لا يمكنك تخزينه أو استخدامه، وما الذي يتغير إذا وجب أن تصبح الدالة async.",
+          "hints": [
+            "احسب الكائنات المنشأة في كل سطر: المصفوفة التي يُعيدها Split، وكل حقل، وكل Substring.",
+            "لدى كثير من واجهات التحليل، ومنها decimal.Parse، نسخ محمّلة تقبل ReadOnlySpan<char>.",
+            "Span<T> من نوع ref struct. ما الذي يستبعده ذلك؟"
+          ],
+          "goodAnswerOutline": [
+            "يخصص Split مصفوفة وسلسلة نصية لكل حقل، ويخصص Substring سلسلة أخرى لكل مبلغ. مع ملايين الأسطر ينتج ذلك تدفقًا مستمرًا من بيانات مهملة قصيرة العمر.",
+            "استخدم line.AsSpan() وتنقّل فيه بـ IndexOf(',') والتقطيع (slicing). افحص الحقول بـ StartsWith على الـ span، واستدعِ decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider). التقطيع يعدّل الإزاحة والطول فقط، فلا تُنشأ سلاسل جديدة. ويضيف .NET 9 أيضًا Split خاصًا بالـ span يُعيد قيمًا من نوع Range.",
+            "Span<T> وReadOnlySpan<T> من نوع ref struct وقد يشيران إلى ذاكرة المكدّس. لا يمكن أن يكونا حقلين في صنف، ولا يمكن تغليفهما أو تحويلهما إلى واجهة، ولا يمكن لتعبير lambda أن يلتقطهما.",
+            "قبل C# 13 لم يكن مسموحًا للدوال async والمكررات بتعريف متغيرات Span إطلاقًا. منذ C# 13 (.NET 9) صار ذلك ممكنًا، لكن لا يجوز أن يبقى الـ span حيًا عبر await أو yield. للبيانات التي يجب أن تبقى بعد await استخدم Memory<T> أو ReadOnlyMemory<T> واستدعِ .Span داخل الأجزاء المتزامنة.",
+            "قِس باستخدام BenchmarkDotNet وأداة memory diagnoser فيه، حتى يستند التغيير إلى أرقام التخصيص والزمن لا إلى الحدس."
+          ],
+          "pitfalls": [
+            "تحويل كل مقطع مجددًا بـ ToString()، فتعود التخصيصات.",
+            "افتراض أن الكود المبني على span أسرع دائمًا. مع المدخلات الصغيرة قد يكون الفرق ضمن هامش الضجيج، وللقراءة كلفتها أيضًا.",
+            "الاحتفاظ بـ span يشير إلى مخزن من pool أو من stackalloc بعد إعادة المخزن أو الخروج من الدالة."
+          ],
+          "followUps": [
+            "متى تستخدم stackalloc مع span، وكيف تحمي نفسك من الأحجام الكبيرة؟",
+            "كيف تتعامل مع حقول بين علامتي اقتباس تحتوي فواصل دون التخلي عن نهج عدم التخصيص؟"
+          ]
+        },
+        "ru": {
+          "title": "Разбор полей лога без отдельной строки на каждое поле",
+          "prompt": "Профилирование показывает, что SumAmounts выделяет гораздо больше памяти, чем подсказывает размер выгрузки, и постоянно загружает GC. Объясните, откуда берутся аллокации, и перепишите подход на ReadOnlySpan<char>. Затем расскажите об ограничениях Span: где его нельзя хранить или использовать и что меняется, если метод должен стать async.",
+          "hints": [
+            "Посчитайте объекты, создаваемые на строку: массив из Split, каждое поле и каждый Substring.",
+            "У многих API разбора, включая decimal.Parse, есть перегрузки, принимающие ReadOnlySpan<char>.",
+            "Span<T> это ref struct. Что это исключает?"
+          ],
+          "goodAnswerOutline": [
+            "Split выделяет массив и по строке на каждое поле, а Substring выделяет ещё одну строку на каждую сумму. На миллионах строк это постоянный поток короткоживущего мусора.",
+            "Возьмите line.AsSpan() и проходите его через IndexOf(',') и срезы. Проверяйте поля через StartsWith на span и вызывайте decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider). Срез span меняет только смещение и длину, новые строки не создаются. В .NET 9 также появился Split для span, который возвращает значения Range.",
+            "Span<T> и ReadOnlySpan<T> это ref struct, которые могут указывать на стек. Они не могут быть полями класса, их нельзя упаковать или привести к интерфейсу, и их нельзя захватить в лямбду.",
+            "До C# 13 в async-методах и итераторах вообще нельзя было объявлять переменные Span. Начиная с C# 13 (.NET 9) можно, но span не может жить через await или yield. Для данных, которые должны пережить await, используйте Memory<T> или ReadOnlyMemory<T> и вызывайте .Span в синхронных участках.",
+            "Измеряйте с BenchmarkDotNet и его memory diagnoser, чтобы изменение опиралось на цифры аллокаций и времени, а не на интуицию."
+          ],
+          "pitfalls": [
+            "Превращать каждый срез обратно в строку через ToString(), возвращая аллокации.",
+            "Считать, что код на span всегда быстрее. На маленьких входных данных разница может быть на уровне шума, а читаемость тоже чего-то стоит.",
+            "Держать span на буфер из пула или из stackalloc после того, как буфер возвращён или метод завершился."
+          ],
+          "followUps": [
+            "Когда вы бы использовали stackalloc вместе со span и как защититься от больших размеров?",
+            "Как обработать поля в кавычках, содержащие запятые, не отказываясь от подхода без аллокаций?"
+          ]
+        },
+        "zh": {
+          "title": "解析日志字段时不为每个字段分配字符串",
+          "prompt": "性能分析显示，SumAmounts 的内存分配量远超导出文件大小所暗示的水平，GC 一直忙个不停。请解释这些分配从何而来，并用 ReadOnlySpan<char> 重写实现思路。然后说明 Span 的限制：哪些地方不能存放或使用它，以及方法必须改成 async 时会有什么变化。",
+          "hints": [
+            "数一数每行创建了多少对象：Split 返回的数组、每个字段、每次 Substring。",
+            "很多解析 API（包括 decimal.Parse）都有接受 ReadOnlySpan<char> 的重载。",
+            "Span<T> 是 ref struct。这排除了哪些用法？"
+          ],
+          "goodAnswerOutline": [
+            "Split 会分配一个数组，并为每个字段分配一个字符串；Substring 又为每个金额再分配一个字符串。几百万行下来，就是源源不断的短命垃圾。",
+            "使用 line.AsSpan()，借助 IndexOf(',') 和切片逐段遍历。用 span 上的 StartsWith 检查字段，并调用 decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider)。切片只调整偏移量和长度，不会创建新字符串。.NET 9 还新增了针对 span 的 Split，返回 Range 值。",
+            "Span<T> 和 ReadOnlySpan<T> 是 ref struct，可能指向栈内存。它们不能作为类的字段，不能装箱或转换为接口，也不能被 lambda 捕获。",
+            "在 C# 13 之前，async 方法和迭代器根本不能声明 Span 局部变量。从 C# 13（.NET 9）开始可以了，但 span 仍不能跨越 await 或 yield 存活。需要跨 await 保留的数据，应使用 Memory<T> 或 ReadOnlyMemory<T>，并在同步代码段中调用 .Span。",
+            "用 BenchmarkDotNet 及其内存诊断器测量，让改动有分配量和耗时数据支撑，而不是凭直觉。"
+          ],
+          "pitfalls": [
+            "对每个切片都调用 ToString() 转回字符串，分配又回来了。",
+            "以为基于 span 的代码总是更快。输入很小时差异可能只是噪声，而且可读性也有代价。",
+            "在缓冲区已归还池或方法已返回之后，仍然持有指向池化缓冲区或 stackalloc 缓冲区的 span。"
+          ],
+          "followUps": [
+            "你会在什么时候把 stackalloc 和 span 一起使用？如何防范过大的尺寸？",
+            "如何处理带引号且内部含逗号的字段，同时保持零分配的做法？"
+          ]
+        },
+        "ja": {
+          "title": "フィールドごとに文字列を割り当てずにログを解析する",
+          "prompt": "プロファイリングの結果、SumAmounts はエクスポートのサイズから想像されるよりはるかに多くのメモリを割り当て、GC を常に忙しくさせていました。割り当てがどこから来るかを説明し、ReadOnlySpan<char> を使って書き直してください。そのうえで Span の制約、つまり保存も使用もできない場所と、メソッドを async にしなければならない場合に何が変わるかを説明してください。",
+          "hints": [
+            "1 行あたりに作られるオブジェクトを数えてください。Split の配列、各フィールド、各 Substring です。",
+            "decimal.Parse を含め、多くの解析 API には ReadOnlySpan<char> を受け取るオーバーロードがあります。",
+            "Span<T> は ref struct です。それによって何ができなくなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "Split は配列とフィールドごとの文字列を割り当て、Substring は金額ごとにさらに文字列を割り当てます。数百万行になると、短命なゴミが絶え間なく生まれます。",
+            "line.AsSpan() を取り、IndexOf(',') とスライスでたどります。フィールドは span の StartsWith で判定し、decimal.Parse(ReadOnlySpan<char>, NumberStyles, IFormatProvider) を呼びます。span のスライスはオフセットと長さを変えるだけなので、新しい文字列は作られません。.NET 9 では Range の値を返す span 用の Split も追加されています。",
+            "Span<T> と ReadOnlySpan<T> はスタック上のメモリを指すこともある ref struct です。クラスのフィールドにはできず、ボックス化もインターフェースへの変換もできず、ラムダでキャプチャすることもできません。",
+            "C# 13 より前は、async メソッドやイテレーターでは Span のローカル変数を宣言することすらできませんでした。C# 13（.NET 9）以降は宣言できますが、await や yield をまたいで span を生かしておくことはできません。await の後まで必要なデータには Memory<T> か ReadOnlyMemory<T> を使い、同期的な区間で .Span を呼びます。",
+            "BenchmarkDotNet とそのメモリ診断機能で計測し、直感ではなく割り当て量と時間の数値で変更を裏付けます。"
+          ],
+          "pitfalls": [
+            "スライスのたびに ToString() で文字列に戻してしまい、割り当てが元に戻ること。",
+            "span を使えば必ず速くなると考えること。入力が小さいと差はノイズ程度のこともあり、読みやすさにもコストがあります。",
+            "プールのバッファーや stackalloc のバッファーを返却した後、あるいはメソッドを抜けた後も、それを指す span を持ち続けること。"
+          ],
+          "followUps": [
+            "span と一緒に stackalloc を使うのはどんなときで、大きなサイズからどう身を守りますか。",
+            "カンマを含む引用符付きフィールドを、割り当てなしの方針を捨てずにどう扱いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

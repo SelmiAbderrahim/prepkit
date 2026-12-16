@@ -1,0 +1,827 @@
+{
+  "version": 1,
+  "batch": "lang-kotlin",
+  "questions": [
+    {
+      "slug": "kotlin-platform-types-java-interop-npe",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "kotlin",
+        "code": "// UserDirectory is a Java class: public String findEmail(String userId)\nfun sendReceipt(directory: UserDirectory, userId: String) {\n    val email = directory.findEmail(userId)    // inferred type?\n    val domain = email.substringAfter('@')     // compiles\n    val required: String = directory.findEmail(userId)\n    mailer.send(required, \"Receipt for $domain\")\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Kotlin null safety breaks at a Java method boundary",
+          "prompt": "This Kotlin function calls a Java method that returns null for unknown users. It compiles without warnings, yet production logs show NullPointerException from this code. Explain why the compiler did not stop it, where exactly each line can fail, and how you would make the boundary safe.",
+          "hints": [
+            "What type does Kotlin give to a value returned from unannotated Java code?",
+            "Compare the line with an inferred type and the line with a declared String type. Where does the check happen?"
+          ],
+          "goodAnswerOutline": [
+            "Unannotated Java returns a platform type, shown as String! in tooling. Kotlin lets you treat it as nullable or non-null and does not force a check.",
+            "With the inferred type, email stays a platform type, so the failure appears later, at the first use such as substringAfter.",
+            "Assigning to a declared non-null String makes the compiler insert a null check, so the NullPointerException is thrown at that assignment, close to the source.",
+            "Fix the boundary: annotate the Java code with nullability annotations Kotlin understands (JSpecify, JetBrains or AndroidX), or declare the result as String? in Kotlin and handle null explicitly.",
+            "Adding !! does not fix anything. It only moves the crash and hides the decision about what an unknown user should mean."
+          ],
+          "pitfalls": [
+            "Saying Kotlin guarantees no NullPointerException at all. Java interop, !! and lateinit are known ways to get one.",
+            "Wrapping every Java call in ?. and ?: without deciding what the fallback should mean for the business logic."
+          ],
+          "followUps": [
+            "You cannot change the Java library. How would you build a thin Kotlin wrapper that fixes nullability once?",
+            "What happens when a Java collection of platform types, such as List<String!>, holds a null element?"
+          ]
+        },
+        "es": {
+          "title": "La seguridad frente a null de Kotlin se rompe en un método de Java",
+          "prompt": "Esta función de Kotlin llama a un método de Java que devuelve null para usuarios desconocidos. Compila sin advertencias, pero los logs de producción muestran NullPointerException en este código. Explica por qué el compilador no lo evitó, dónde puede fallar exactamente cada línea y cómo harías segura esa frontera.",
+          "hints": [
+            "¿Qué tipo asigna Kotlin a un valor devuelto por código Java sin anotaciones?",
+            "Compara la línea con tipo inferido y la línea con tipo String declarado. ¿Dónde se hace la comprobación?"
+          ],
+          "goodAnswerOutline": [
+            "Java sin anotaciones devuelve un tipo de plataforma, que las herramientas muestran como String!. Kotlin te deja tratarlo como anulable o no anulable y no obliga a comprobarlo.",
+            "Con el tipo inferido, email sigue siendo un tipo de plataforma, así que el fallo aparece más tarde, en el primer uso, por ejemplo en substringAfter.",
+            "Al asignarlo a un String no anulable declarado, el compilador inserta una comprobación de null y la NullPointerException salta en esa asignación, cerca del origen.",
+            "Arregla la frontera: anota el código Java con anotaciones de nulabilidad que Kotlin entiende (JSpecify, JetBrains o AndroidX), o declara el resultado como String? en Kotlin y trata el null de forma explícita.",
+            "Añadir !! no arregla nada. Solo mueve el fallo y esconde la decisión sobre qué significa un usuario desconocido."
+          ],
+          "pitfalls": [
+            "Decir que Kotlin garantiza que nunca habrá NullPointerException. La interoperabilidad con Java, !! y lateinit son formas conocidas de provocarla.",
+            "Envolver cada llamada a Java con ?. y ?: sin decidir qué significa el valor alternativo para la lógica de negocio."
+          ],
+          "followUps": [
+            "No puedes cambiar la librería Java. ¿Cómo crearías un envoltorio fino en Kotlin que fije la nulabilidad una sola vez?",
+            "¿Qué pasa cuando una colección Java de tipos de plataforma, como List<String!>, contiene un elemento null?"
+          ]
+        },
+        "fr": {
+          "title": "La sûreté vis-à-vis de null en Kotlin cède à la frontière d'une méthode Java",
+          "prompt": "Cette fonction Kotlin appelle une méthode Java qui renvoie null pour les utilisateurs inconnus. Elle compile sans avertissement, pourtant les logs de production montrent des NullPointerException dans ce code. Expliquez pourquoi le compilateur ne l'a pas empêché, où chaque ligne peut échouer exactement, et comment vous sécuriseriez cette frontière.",
+          "hints": [
+            "Quel type Kotlin donne-t-il à une valeur renvoyée par du code Java non annoté ?",
+            "Comparez la ligne au type inféré et celle au type String déclaré. Où la vérification a-t-elle lieu ?"
+          ],
+          "goodAnswerOutline": [
+            "Le code Java non annoté renvoie un type de plateforme, affiché String! par l'outillage. Kotlin vous laisse le traiter comme nullable ou non nullable sans imposer de vérification.",
+            "Avec le type inféré, email reste un type de plateforme : l'échec survient plus tard, à la première utilisation, par exemple dans substringAfter.",
+            "L'affectation à un String non nullable déclaré fait insérer une vérification par le compilateur, donc la NullPointerException est levée à cette affectation, près de la source.",
+            "Corrigez la frontière : annotez le code Java avec des annotations de nullabilité que Kotlin comprend (JSpecify, JetBrains ou AndroidX), ou déclarez le résultat en String? côté Kotlin et traitez null explicitement.",
+            "Ajouter !! ne corrige rien. Cela déplace le plantage et masque la décision sur ce que signifie un utilisateur inconnu."
+          ],
+          "pitfalls": [
+            "Affirmer que Kotlin garantit l'absence totale de NullPointerException. L'interopérabilité Java, !! et lateinit sont des moyens connus d'en obtenir une.",
+            "Entourer chaque appel Java de ?. et ?: sans décider ce que la valeur de repli signifie pour la logique métier."
+          ],
+          "followUps": [
+            "Vous ne pouvez pas modifier la bibliothèque Java. Comment écririez-vous une fine couche Kotlin qui fixe la nullabilité une fois pour toutes ?",
+            "Que se passe-t-il quand une collection Java de types de plateforme, comme List<String!>, contient un élément null ?"
+          ]
+        },
+        "de": {
+          "title": "Kotlins Null-Sicherheit bricht an einer Java-Methode",
+          "prompt": "Diese Kotlin-Funktion ruft eine Java-Methode auf, die für unbekannte Nutzer null zurückgibt. Sie kompiliert ohne Warnung, trotzdem zeigen die Produktionslogs NullPointerException aus diesem Code. Erklären Sie, warum der Compiler das nicht verhindert hat, wo genau jede Zeile scheitern kann und wie Sie diese Grenze absichern würden.",
+          "hints": [
+            "Welchen Typ gibt Kotlin einem Wert, der aus nicht annotiertem Java-Code kommt?",
+            "Vergleichen Sie die Zeile mit abgeleitetem Typ und die Zeile mit deklariertem String. Wo findet die Prüfung statt?"
+          ],
+          "goodAnswerOutline": [
+            "Nicht annotiertes Java liefert einen Plattformtyp, den Tools als String! anzeigen. Kotlin erlaubt, ihn als nullable oder non-null zu behandeln, und erzwingt keine Prüfung.",
+            "Beim abgeleiteten Typ bleibt email ein Plattformtyp. Der Fehler tritt erst später auf, bei der ersten Verwendung wie substringAfter.",
+            "Bei der Zuweisung an einen deklarierten non-null String fügt der Compiler eine Null-Prüfung ein, sodass die NullPointerException genau dort fliegt, nahe an der Quelle.",
+            "Sichern Sie die Grenze ab: Annotieren Sie den Java-Code mit Nullability-Annotationen, die Kotlin versteht (JSpecify, JetBrains oder AndroidX), oder deklarieren Sie das Ergebnis in Kotlin als String? und behandeln Sie null ausdrücklich.",
+            "!! behebt nichts. Es verschiebt nur den Absturz und verdeckt die Entscheidung, was ein unbekannter Nutzer bedeuten soll."
+          ],
+          "pitfalls": [
+            "Zu behaupten, Kotlin schließe NullPointerException vollständig aus. Java-Interop, !! und lateinit sind bekannte Wege dorthin.",
+            "Jeden Java-Aufruf mit ?. und ?: zu umhüllen, ohne zu klären, was der Ersatzwert für die Geschäftslogik bedeutet."
+          ],
+          "followUps": [
+            "Sie können die Java-Bibliothek nicht ändern. Wie bauen Sie eine dünne Kotlin-Hülle, die die Nullability an einer Stelle festlegt?",
+            "Was passiert, wenn eine Java-Collection mit Plattformtypen wie List<String!> ein null-Element enthält?"
+          ]
+        },
+        "ar": {
+          "title": "أمان القيم الفارغة في Kotlin ينكسر عند حدود دالة Java",
+          "prompt": "تستدعي دالة Kotlin هذه دالةً في Java تُرجع null للمستخدمين غير المعروفين. يُترجَم الكود دون أي تحذير، ومع ذلك تُظهر سجلات الإنتاج NullPointerException من هذا الكود. اشرح لماذا لم يمنع المترجم ذلك، وأين قد يفشل كل سطر بالضبط، وكيف تجعل هذه الحدود آمنة.",
+          "hints": [
+            "ما النوع الذي يعطيه Kotlin لقيمة تعيدها شيفرة Java غير موسومة بتعليقات توضيحية؟",
+            "قارن السطر ذا النوع المستنتَج بالسطر الذي صُرّح فيه بالنوع String. أين يحدث الفحص؟"
+          ],
+          "goodAnswerOutline": [
+            "تُرجع شيفرة Java غير الموسومة نوع منصة (platform type)، تعرضه الأدوات بالشكل String!. يسمح Kotlin بمعاملته كقابل للفراغ أو غير قابل له، ولا يفرض أي فحص.",
+            "مع النوع المستنتَج يبقى email من نوع المنصة، فيظهر الفشل لاحقًا عند أول استخدام مثل substringAfter.",
+            "عند الإسناد إلى String غير قابل للفراغ مصرَّح به، يُدرج المترجم فحصًا للقيمة الفارغة، فتُرمى NullPointerException عند هذا الإسناد قريبًا من المصدر.",
+            "أصلح الحدود: أضف إلى شيفرة Java تعليقات قابلية الفراغ التي يفهمها Kotlin (JSpecify أو JetBrains أو AndroidX)، أو صرّح بالنتيجة على أنها String? في Kotlin وتعامل مع null صراحةً.",
+            "إضافة !! لا تصلح شيئًا. إنها تنقل الانهيار إلى مكان آخر وتخفي قرار ما يعنيه المستخدم غير المعروف."
+          ],
+          "pitfalls": [
+            "القول إن Kotlin يضمن عدم حدوث NullPointerException إطلاقًا. التشغيل البيني مع Java و!! وlateinit طرق معروفة لحدوثه.",
+            "تغليف كل استدعاء لـ Java بـ ?. و?: دون تحديد ما تعنيه القيمة البديلة لمنطق العمل."
+          ],
+          "followUps": [
+            "لا تستطيع تعديل مكتبة Java. كيف تبني غلافًا رقيقًا في Kotlin يحدد قابلية الفراغ مرة واحدة؟",
+            "ماذا يحدث عندما تحتوي مجموعة Java من أنواع المنصة، مثل List<String!>، على عنصر null؟"
+          ]
+        },
+        "ru": {
+          "title": "Null-безопасность Kotlin ломается на границе с Java-методом",
+          "prompt": "Эта функция на Kotlin вызывает Java-метод, который возвращает null для неизвестных пользователей. Код компилируется без предупреждений, но в продакшен-логах видны NullPointerException из этого места. Объясните, почему компилятор этого не предотвратил, где именно может упасть каждая строка и как сделать эту границу безопасной.",
+          "hints": [
+            "Какой тип Kotlin даёт значению, которое вернул Java-код без аннотаций?",
+            "Сравните строку с выведенным типом и строку с объявленным типом String. Где происходит проверка?"
+          ],
+          "goodAnswerOutline": [
+            "Java без аннотаций возвращает платформенный тип, который инструменты показывают как String!. Kotlin разрешает считать его и nullable, и non-null и не требует проверки.",
+            "При выведенном типе email остаётся платформенным, поэтому ошибка проявится позже, при первом использовании, например в substringAfter.",
+            "При присваивании в объявленный non-null String компилятор вставляет проверку на null, и NullPointerException вылетает прямо в этом присваивании, рядом с источником.",
+            "Исправьте границу: добавьте в Java-код аннотации nullability, которые понимает Kotlin (JSpecify, JetBrains или AndroidX), или объявите результат в Kotlin как String? и обработайте null явно.",
+            "!! ничего не исправляет. Он лишь переносит падение и прячет решение о том, что должен означать неизвестный пользователь."
+          ],
+          "pitfalls": [
+            "Говорить, что Kotlin полностью исключает NullPointerException. Взаимодействие с Java, !! и lateinit давно известные способы её получить.",
+            "Оборачивать каждый вызов Java в ?. и ?:, не решив, что запасное значение означает для бизнес-логики."
+          ],
+          "followUps": [
+            "Менять Java-библиотеку нельзя. Как вы напишете тонкую обёртку на Kotlin, которая один раз зафиксирует nullability?",
+            "Что будет, если Java-коллекция платформенных типов, например List<String!>, содержит элемент null?"
+          ]
+        },
+        "zh": {
+          "title": "Kotlin 的空安全在 Java 方法边界失效",
+          "prompt": "这个 Kotlin 函数调用了一个 Java 方法，该方法对未知用户返回 null。代码编译时没有任何警告，但生产日志显示这里抛出了 NullPointerException。请解释编译器为什么没有拦住它、每一行具体会在哪里失败，以及你会如何让这个边界变得安全。",
+          "hints": [
+            "对于没有注解的 Java 代码返回的值，Kotlin 会给它什么类型？",
+            "比较类型由推断得出的那一行和显式声明为 String 的那一行。检查发生在哪里？"
+          ],
+          "goodAnswerOutline": [
+            "没有注解的 Java 返回的是平台类型，工具中显示为 String!。Kotlin 允许你把它当作可空或非空来用，并不强制检查。",
+            "使用推断类型时，email 仍是平台类型，所以失败会推迟到第一次使用时才出现，例如调用 substringAfter 时。",
+            "赋值给显式声明的非空 String 时，编译器会插入空检查，因此 NullPointerException 在这次赋值处抛出，离源头更近。",
+            "修好边界：给 Java 代码加上 Kotlin 能识别的可空性注解（JSpecify、JetBrains 或 AndroidX），或者在 Kotlin 中把结果声明为 String? 并显式处理 null。",
+            "加上 !! 什么也没修好。它只是把崩溃挪了位置，并掩盖了未知用户该如何处理这个决定。"
+          ],
+          "pitfalls": [
+            "声称 Kotlin 能完全杜绝 NullPointerException。Java 互操作、!! 和 lateinit 都是已知的出错途径。",
+            "给每个 Java 调用都套上 ?. 和 ?:，却没想清楚默认值对业务逻辑意味着什么。"
+          ],
+          "followUps": [
+            "你无法修改这个 Java 库。你会如何写一层很薄的 Kotlin 包装，一次性确定可空性？",
+            "如果平台类型的 Java 集合（例如 List<String!>）里有 null 元素，会发生什么？"
+          ]
+        },
+        "ja": {
+          "title": "Java メソッドとの境界で Kotlin の null 安全が崩れる",
+          "prompt": "この Kotlin 関数は、未知のユーザーに対して null を返す Java メソッドを呼んでいます。警告なしでコンパイルできますが、本番ログにはこのコードからの NullPointerException が出ています。コンパイラが止めなかった理由、各行が正確にどこで失敗しうるか、そしてこの境界をどう安全にするかを説明してください。",
+          "hints": [
+            "アノテーションのない Java コードが返した値に、Kotlin はどんな型を付けますか。",
+            "型推論に任せた行と、String と明示した行を比べてください。チェックはどこで行われますか。"
+          ],
+          "goodAnswerOutline": [
+            "アノテーションのない Java はプラットフォーム型を返し、ツール上では String! と表示されます。Kotlin は nullable としても非 null としても扱えるようにし、チェックを強制しません。",
+            "型推論の場合、email はプラットフォーム型のままなので、失敗は後になって、substringAfter のような最初の使用箇所で起きます。",
+            "明示した非 null の String に代入すると、コンパイラが null チェックを挿入するため、NullPointerException はその代入の時点、つまり発生源の近くで投げられます。",
+            "境界を直します。Kotlin が理解する nullability アノテーション（JSpecify、JetBrains、AndroidX）を Java 側に付けるか、Kotlin 側で結果を String? と宣言して null を明示的に扱います。",
+            "!! を付けても何も直りません。クラッシュの場所が移るだけで、未知のユーザーをどう扱うかという判断が見えなくなります。"
+          ],
+          "pitfalls": [
+            "Kotlin なら NullPointerException は絶対に起きないと言うこと。Java との相互運用、!!、lateinit は起きうる経路として知られています。",
+            "代替値がビジネスロジック上何を意味するか決めないまま、すべての Java 呼び出しを ?. と ?: で包むこと。"
+          ],
+          "followUps": [
+            "Java ライブラリは変更できません。nullability を一か所で確定させる薄い Kotlin ラッパーをどう作りますか。",
+            "List<String!> のようなプラットフォーム型の Java コレクションに null 要素が入っていたらどうなりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-globalscope-leak-structured-concurrency",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "kotlin",
+        "code": "class OrderActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        GlobalScope.launch(Dispatchers.Main) {\n            val order = api.loadOrder(intent.getStringExtra(\"id\")!!)\n            findViewById<TextView>(R.id.total).text = order.totalLabel\n        }\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why GlobalScope.launch in an Android screen causes leaks",
+          "prompt": "A reviewer flags the GlobalScope.launch call in this Activity. The code works in a quick manual test. Explain what goes wrong when the user rotates the device or leaves the screen during a slow request, and how you would rewrite it using structured concurrency.",
+          "hints": [
+            "Who cancels a coroutine started in GlobalScope, and when?",
+            "What does the lambda capture, and how long does that reference stay alive?"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope is not tied to any lifecycle, so the coroutine keeps running after the Activity is destroyed. Nothing cancels it.",
+            "The lambda captures the Activity through intent and findViewById, so the destroyed Activity and its view tree stay in memory until the request finishes.",
+            "Rotation creates a new Activity and starts a second request, while the old one may update views that are no longer on screen.",
+            "Load the data in a ViewModel with viewModelScope, which is cancelled in onCleared and survives rotation. Use lifecycleScope with repeatOnLifecycle for UI work tied to the screen.",
+            "Structured concurrency means every coroutine has a parent scope: cancelling the parent cancels its children, the parent waits for them, and failures propagate up instead of disappearing."
+          ],
+          "pitfalls": [
+            "Fixing it by checking isFinishing before updating the view. The leak and the wasted request remain.",
+            "Replacing GlobalScope with a new CoroutineScope(Dispatchers.Main) field that is never cancelled. It is the same problem with a different name."
+          ],
+          "followUps": [
+            "The order must still be submitted even if the user leaves the screen. Where should that work run instead?",
+            "How would you show that the Activity actually leaks, for example with LeakCanary or a heap dump?"
+          ]
+        },
+        "es": {
+          "title": "Por qué GlobalScope.launch en una pantalla Android provoca fugas",
+          "prompt": "Un revisor marca la llamada a GlobalScope.launch de esta Activity. El código funciona en una prueba manual rápida. Explica qué falla cuando el usuario gira el dispositivo o sale de la pantalla durante una petición lenta, y cómo lo reescribirías con concurrencia estructurada.",
+          "hints": [
+            "¿Quién cancela una corrutina lanzada en GlobalScope, y cuándo?",
+            "¿Qué captura la lambda y cuánto tiempo sigue viva esa referencia?"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope no está ligado a ningún ciclo de vida, así que la corrutina sigue ejecutándose cuando la Activity se destruye. Nadie la cancela.",
+            "La lambda captura la Activity a través de intent y findViewById, de modo que la Activity destruida y su árbol de vistas siguen en memoria hasta que termina la petición.",
+            "Al girar se crea una Activity nueva que lanza una segunda petición, mientras la anterior puede actualizar vistas que ya no están en pantalla.",
+            "Carga los datos en un ViewModel con viewModelScope, que se cancela en onCleared y sobrevive a la rotación. Usa lifecycleScope con repeatOnLifecycle para el trabajo de interfaz ligado a la pantalla.",
+            "Concurrencia estructurada significa que cada corrutina tiene un scope padre: cancelar el padre cancela a los hijos, el padre los espera y los fallos se propagan hacia arriba en vez de perderse."
+          ],
+          "pitfalls": [
+            "Arreglarlo comprobando isFinishing antes de tocar la vista. La fuga y la petición desperdiciada siguen ahí.",
+            "Cambiar GlobalScope por un campo CoroutineScope(Dispatchers.Main) que nunca se cancela. Es el mismo problema con otro nombre."
+          ],
+          "followUps": [
+            "El pedido debe enviarse aunque el usuario salga de la pantalla. ¿Dónde debería ejecutarse ese trabajo?",
+            "¿Cómo demostrarías que la Activity se filtra de verdad, por ejemplo con LeakCanary o un volcado del heap?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi GlobalScope.launch dans un écran Android provoque des fuites",
+          "prompt": "Un relecteur signale l'appel à GlobalScope.launch dans cette Activity. Le code fonctionne lors d'un test manuel rapide. Expliquez ce qui se passe quand l'utilisateur fait pivoter l'appareil ou quitte l'écran pendant une requête lente, et comment vous le réécririez avec la concurrence structurée.",
+          "hints": [
+            "Qui annule une coroutine lancée dans GlobalScope, et quand ?",
+            "Que capture la lambda, et combien de temps cette référence reste-t-elle vivante ?"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope n'est lié à aucun cycle de vie : la coroutine continue après la destruction de l'Activity. Rien ne l'annule.",
+            "La lambda capture l'Activity via intent et findViewById, donc l'Activity détruite et son arbre de vues restent en mémoire jusqu'à la fin de la requête.",
+            "La rotation crée une nouvelle Activity qui lance une seconde requête, tandis que l'ancienne peut mettre à jour des vues qui ne sont plus affichées.",
+            "Chargez les données dans un ViewModel avec viewModelScope, annulé dans onCleared et qui survit à la rotation. Utilisez lifecycleScope avec repeatOnLifecycle pour le travail d'interface lié à l'écran.",
+            "La concurrence structurée veut dire que chaque coroutine a un scope parent : annuler le parent annule ses enfants, le parent les attend, et les erreurs remontent au lieu de disparaître."
+          ],
+          "pitfalls": [
+            "Corriger en testant isFinishing avant de toucher la vue. La fuite et la requête inutile restent.",
+            "Remplacer GlobalScope par un champ CoroutineScope(Dispatchers.Main) jamais annulé. C'est le même problème sous un autre nom."
+          ],
+          "followUps": [
+            "La commande doit être envoyée même si l'utilisateur quitte l'écran. Où ce travail devrait-il s'exécuter ?",
+            "Comment prouveriez-vous que l'Activity fuit réellement, par exemple avec LeakCanary ou un heap dump ?"
+          ]
+        },
+        "de": {
+          "title": "Warum GlobalScope.launch in einem Android-Screen Leaks verursacht",
+          "prompt": "Ein Reviewer bemängelt den Aufruf von GlobalScope.launch in dieser Activity. Bei einem kurzen manuellen Test funktioniert der Code. Erklären Sie, was schiefgeht, wenn der Nutzer das Gerät dreht oder den Screen während einer langsamen Anfrage verlässt, und wie Sie den Code mit strukturierter Nebenläufigkeit umschreiben würden.",
+          "hints": [
+            "Wer bricht eine in GlobalScope gestartete Koroutine ab, und wann?",
+            "Was fängt das Lambda ein, und wie lange bleibt diese Referenz am Leben?"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope hängt an keinem Lebenszyklus. Die Koroutine läuft also weiter, nachdem die Activity zerstört wurde, und nichts bricht sie ab.",
+            "Das Lambda hält die Activity über intent und findViewById fest. Die zerstörte Activity und ihr View-Baum bleiben im Speicher, bis die Anfrage endet.",
+            "Beim Drehen entsteht eine neue Activity mit einer zweiten Anfrage, während die alte womöglich Views aktualisiert, die nicht mehr angezeigt werden.",
+            "Laden Sie die Daten in einem ViewModel mit viewModelScope, das in onCleared abgebrochen wird und das Drehen übersteht. Für UI-Arbeit am Screen nutzen Sie lifecycleScope mit repeatOnLifecycle.",
+            "Strukturierte Nebenläufigkeit heißt: Jede Koroutine hat einen Eltern-Scope. Bricht man den Eltern-Scope ab, werden die Kinder abgebrochen, der Eltern-Scope wartet auf sie, und Fehler wandern nach oben, statt zu verschwinden."
+          ],
+          "pitfalls": [
+            "Vor dem View-Update isFinishing zu prüfen und das als Lösung zu sehen. Leak und überflüssige Anfrage bleiben.",
+            "GlobalScope durch ein Feld CoroutineScope(Dispatchers.Main) zu ersetzen, das nie abgebrochen wird. Das ist dasselbe Problem unter anderem Namen."
+          ],
+          "followUps": [
+            "Die Bestellung soll auch dann abgeschickt werden, wenn der Nutzer den Screen verlässt. Wo sollte diese Arbeit stattdessen laufen?",
+            "Wie würden Sie nachweisen, dass die Activity tatsächlich leakt, etwa mit LeakCanary oder einem Heap-Dump?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يسبب GlobalScope.launch تسرّبًا في شاشة Android",
+          "prompt": "أشار مراجع إلى استدعاء GlobalScope.launch في هذا الـ Activity. يعمل الكود في اختبار يدوي سريع. اشرح ما الذي يفشل عندما يدير المستخدم الجهاز أو يغادر الشاشة أثناء طلب بطيء، وكيف تعيد كتابته باستخدام التزامن المنظَّم.",
+          "hints": [
+            "من يلغي coroutine بدأت في GlobalScope، ومتى؟",
+            "ما الذي تلتقطه دالة lambda، وكم يبقى هذا المرجع حيًا؟"
+          ],
+          "goodAnswerOutline": [
+            "لا يرتبط GlobalScope بأي دورة حياة، فتستمر الـ coroutine في العمل بعد تدمير الـ Activity، ولا شيء يلغيها.",
+            "تلتقط الـ lambda الـ Activity عبر intent وfindViewById، فيبقى الـ Activity المدمَّر وشجرة عروضه في الذاكرة حتى ينتهي الطلب.",
+            "يؤدي التدوير إلى إنشاء Activity جديد يبدأ طلبًا ثانيًا، بينما قد يحدّث الطلب القديم عروضًا لم تعد ظاهرة.",
+            "حمّل البيانات في ViewModel باستخدام viewModelScope الذي يُلغى في onCleared ويصمد أمام التدوير. واستخدم lifecycleScope مع repeatOnLifecycle لأعمال الواجهة المرتبطة بالشاشة.",
+            "التزامن المنظَّم يعني أن لكل coroutine نطاقًا أبًا: إلغاء الأب يلغي الأبناء، والأب ينتظرهم، والأخطاء تنتقل إلى الأعلى بدل أن تضيع."
+          ],
+          "pitfalls": [
+            "إصلاح المشكلة بفحص isFinishing قبل تحديث العرض. يبقى التسرّب والطلب المهدور.",
+            "استبدال GlobalScope بحقل CoroutineScope(Dispatchers.Main) لا يُلغى أبدًا. إنها المشكلة نفسها باسم مختلف."
+          ],
+          "followUps": [
+            "يجب إرسال الطلب حتى لو غادر المستخدم الشاشة. أين ينبغي أن يعمل هذا العمل إذن؟",
+            "كيف تثبت أن الـ Activity يتسرّب فعلًا، مثلًا باستخدام LeakCanary أو تفريغ للذاكرة؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему GlobalScope.launch на Android-экране приводит к утечкам",
+          "prompt": "Ревьюер отметил вызов GlobalScope.launch в этой Activity. При быстрой ручной проверке код работает. Объясните, что идёт не так, если пользователь поворачивает устройство или уходит с экрана во время медленного запроса, и как вы перепишете код с помощью структурированной конкурентности.",
+          "hints": [
+            "Кто и когда отменяет корутину, запущенную в GlobalScope?",
+            "Что захватывает лямбда и как долго живёт эта ссылка?"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope не привязан ни к какому жизненному циклу, поэтому корутина продолжает работать после уничтожения Activity. Её никто не отменяет.",
+            "Лямбда захватывает Activity через intent и findViewById, так что уничтоженная Activity и её дерево View остаются в памяти, пока не завершится запрос.",
+            "Поворот создаёт новую Activity со вторым запросом, а старый запрос может обновлять View, которых уже нет на экране.",
+            "Загружайте данные во ViewModel через viewModelScope: он отменяется в onCleared и переживает поворот. Для UI-работы, привязанной к экрану, используйте lifecycleScope с repeatOnLifecycle.",
+            "Структурированная конкурентность означает, что у каждой корутины есть родительский scope: отмена родителя отменяет детей, родитель их дожидается, а ошибки поднимаются вверх, а не теряются."
+          ],
+          "pitfalls": [
+            "Чинить это проверкой isFinishing перед обновлением View. Утечка и лишний запрос никуда не деваются.",
+            "Заменить GlobalScope полем CoroutineScope(Dispatchers.Main), которое никогда не отменяется. Это та же проблема под другим именем."
+          ],
+          "followUps": [
+            "Заказ нужно отправить, даже если пользователь ушёл с экрана. Где тогда должна выполняться эта работа?",
+            "Как вы докажете, что Activity действительно утекает, например с помощью LeakCanary или дампа кучи?"
+          ]
+        },
+        "zh": {
+          "title": "为什么在 Android 页面中使用 GlobalScope.launch 会造成泄漏",
+          "prompt": "评审者指出了这个 Activity 中的 GlobalScope.launch 调用。快速手动测试时代码能正常工作。请解释在慢请求进行中用户旋转设备或离开页面时会出什么问题，以及你会如何用结构化并发重写它。",
+          "hints": [
+            "在 GlobalScope 中启动的协程由谁取消？什么时候取消？",
+            "这个 lambda 捕获了什么？这个引用会存活多久？"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope 不绑定任何生命周期，所以 Activity 销毁后协程仍在运行，没有任何东西会取消它。",
+            "lambda 通过 intent 和 findViewById 捕获了 Activity，因此已销毁的 Activity 及其视图树会一直留在内存中，直到请求结束。",
+            "旋转会创建新的 Activity 并发起第二个请求，而旧请求可能去更新已经不在屏幕上的视图。",
+            "在 ViewModel 中用 viewModelScope 加载数据，它会在 onCleared 时取消，并且能跨越旋转。与页面绑定的界面工作用 lifecycleScope 配合 repeatOnLifecycle。",
+            "结构化并发意味着每个协程都有父作用域：取消父作用域会取消子协程，父作用域会等待子协程完成，失败会向上传播而不是悄悄消失。"
+          ],
+          "pitfalls": [
+            "通过在更新视图前检查 isFinishing 来修复。泄漏和白白发出的请求依然存在。",
+            "把 GlobalScope 换成一个从不取消的 CoroutineScope(Dispatchers.Main) 字段。这只是换了个名字的同一个问题。"
+          ],
+          "followUps": [
+            "即使用户离开页面，订单也必须提交。那这项工作应该放在哪里运行？",
+            "你会如何证明 Activity 确实发生了泄漏，比如使用 LeakCanary 或堆转储？"
+          ]
+        },
+        "ja": {
+          "title": "Android の画面で GlobalScope.launch を使うとリークする理由",
+          "prompt": "レビュアーがこの Activity 内の GlobalScope.launch 呼び出しを指摘しました。手早く手動で試した限りでは動いています。遅いリクエストの最中にユーザーが端末を回転させたり画面を離れたりすると何が起きるか、そして構造化された並行性を使ってどう書き直すかを説明してください。",
+          "hints": [
+            "GlobalScope で起動したコルーチンは、誰がいつキャンセルしますか。",
+            "ラムダは何をキャプチャしていて、その参照はいつまで生き続けますか。"
+          ],
+          "goodAnswerOutline": [
+            "GlobalScope はどのライフサイクルにも結び付いていないため、Activity が破棄されてもコルーチンは動き続けます。キャンセルするものは何もありません。",
+            "ラムダは intent と findViewById を通じて Activity をキャプチャしているので、破棄された Activity とそのビューツリーはリクエストが終わるまでメモリに残ります。",
+            "回転すると新しい Activity が作られて 2 つ目のリクエストが始まり、古いほうはもう表示されていないビューを更新するかもしれません。",
+            "データは ViewModel で viewModelScope を使って読み込みます。onCleared でキャンセルされ、回転をまたいで生き残ります。画面に結び付いた UI 処理には lifecycleScope と repeatOnLifecycle を使います。",
+            "構造化された並行性とは、すべてのコルーチンが親スコープを持つことです。親をキャンセルすると子もキャンセルされ、親は子の完了を待ち、失敗は消えずに上へ伝わります。"
+          ],
+          "pitfalls": [
+            "ビューを更新する前に isFinishing を確認して直したことにすること。リークと無駄なリクエストは残ります。",
+            "GlobalScope を、キャンセルされることのない CoroutineScope(Dispatchers.Main) のフィールドに置き換えること。名前が変わっただけで同じ問題です。"
+          ],
+          "followUps": [
+            "ユーザーが画面を離れても注文は送信しなければなりません。その処理はどこで動かすべきですか。",
+            "LeakCanary やヒープダンプなどで、Activity が実際にリークしていることをどう示しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-cancellation-exception-swallowed",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "kotlin",
+        "code": "fun CoroutineScope.startSync(repo: SyncRepository): Job = launch {\n    while (true) {\n        try {\n            repo.pushPending()      // suspending network call\n            delay(30_000)\n        } catch (e: Exception) {\n            log(\"sync failed: $e\")\n        }\n    }\n}\n\n// Later, when the user signs out:\nsyncJob.cancel()"
+      },
+      "copies": {
+        "en": {
+          "title": "A cancelled sync loop that keeps running and floods the logs",
+          "prompt": "After sign-out the app calls syncJob.cancel(), but the logs fill with \"sync failed: ...CancellationException\" lines and CPU usage spikes. Explain exactly why the coroutine does not stop, then fix it. Also explain what would happen if the loop body were pure CPU work with no suspending calls.",
+          "hints": [
+            "How does a coroutine learn that it has been cancelled? What does a suspending call do in a cancelled coroutine?",
+            "Which exception type does catch (e: Exception) also catch?",
+            "Once the coroutine is cancelled, how long does each later delay call take?"
+          ],
+          "goodAnswerOutline": [
+            "Cancellation is cooperative. Suspending functions such as delay check for it and throw CancellationException, which is a subclass of Exception, so the catch block swallows it.",
+            "The job stays in the cancelling state, so every later delay or pushPending call throws again at once. The loop turns into a busy loop that logs as fast as it can.",
+            "Fix: rethrow CancellationException before the generic catch (catch (e: CancellationException) { throw e }), or catch only the specific I/O exceptions you expect. runCatching around suspend calls has the same trap.",
+            "A loop with no suspension points never notices cancellation. Call ensureActive(), check isActive, or call yield() between iterations.",
+            "Cleanup in finally that must itself suspend, such as writing a final state, needs withContext(NonCancellable), because a cancelled coroutine cannot suspend normally."
+          ],
+          "pitfalls": [
+            "Assuming cancel() stops the coroutine immediately, like killing a thread.",
+            "Adding a delay before retrying as the fix. In a cancelled coroutine that delay throws too.",
+            "Catching Throwable to be extra safe, which swallows cancellation and errors you should not handle."
+          ],
+          "followUps": [
+            "How would you add exponential backoff for real network failures without breaking cancellation?",
+            "Where does withTimeout fit in, and why does catching its TimeoutCancellationException need care?"
+          ]
+        },
+        "es": {
+          "title": "Un bucle de sincronización cancelado que sigue corriendo y llena los logs",
+          "prompt": "Tras cerrar sesión, la app llama a syncJob.cancel(), pero los logs se llenan de líneas \"sync failed: ...CancellationException\" y el uso de CPU se dispara. Explica exactamente por qué la corrutina no se detiene y arréglalo. Explica también qué pasaría si el cuerpo del bucle fuera puro cálculo de CPU sin llamadas suspendibles.",
+          "hints": [
+            "¿Cómo se entera una corrutina de que la han cancelado? ¿Qué hace una llamada suspendible en una corrutina cancelada?",
+            "¿Qué tipo de excepción atrapa también catch (e: Exception)?",
+            "Una vez cancelada la corrutina, ¿cuánto tarda cada llamada posterior a delay?"
+          ],
+          "goodAnswerOutline": [
+            "La cancelación es cooperativa. Las funciones suspendibles como delay la comprueban y lanzan CancellationException, que es subclase de Exception, así que el catch se la traga.",
+            "El job sigue en estado de cancelación, por lo que cada delay o pushPending posterior vuelve a lanzar al instante. El bucle se convierte en una espera activa que escribe logs lo más rápido posible.",
+            "Solución: relanza CancellationException antes del catch genérico (catch (e: CancellationException) { throw e }) o atrapa solo las excepciones de E/S que esperas. runCatching alrededor de llamadas suspendibles tiene la misma trampa.",
+            "Un bucle sin puntos de suspensión nunca se entera de la cancelación. Llama a ensureActive(), comprueba isActive o llama a yield() entre iteraciones.",
+            "La limpieza en finally que necesite suspender, como guardar un estado final, requiere withContext(NonCancellable), porque una corrutina cancelada no puede suspender con normalidad."
+          ],
+          "pitfalls": [
+            "Suponer que cancel() detiene la corrutina al instante, como si se matara un hilo.",
+            "Añadir un delay antes de reintentar como solución. En una corrutina cancelada ese delay también lanza.",
+            "Atrapar Throwable por seguridad, lo que se traga la cancelación y errores que no deberías manejar."
+          ],
+          "followUps": [
+            "¿Cómo añadirías un backoff exponencial para fallos de red reales sin romper la cancelación?",
+            "¿Dónde encaja withTimeout y por qué hay que tener cuidado al atrapar su TimeoutCancellationException?"
+          ]
+        },
+        "fr": {
+          "title": "Une boucle de synchronisation annulée qui continue et inonde les logs",
+          "prompt": "Après la déconnexion, l'application appelle syncJob.cancel(), mais les logs se remplissent de lignes \"sync failed: ...CancellationException\" et l'utilisation CPU s'envole. Expliquez précisément pourquoi la coroutine ne s'arrête pas, puis corrigez-la. Expliquez aussi ce qui se passerait si le corps de la boucle était du pur calcul CPU, sans appel suspendant.",
+          "hints": [
+            "Comment une coroutine apprend-elle qu'elle a été annulée ? Que fait un appel suspendant dans une coroutine annulée ?",
+            "Quel type d'exception catch (e: Exception) attrape-t-il aussi ?",
+            "Une fois la coroutine annulée, combien de temps dure chaque appel suivant à delay ?"
+          ],
+          "goodAnswerOutline": [
+            "L'annulation est coopérative. Les fonctions suspendantes comme delay la vérifient et lèvent CancellationException, sous-classe d'Exception : le bloc catch l'avale.",
+            "Le job reste dans l'état d'annulation, donc chaque delay ou pushPending suivant relève immédiatement. La boucle devient une attente active qui écrit des logs aussi vite que possible.",
+            "Correction : relancez CancellationException avant le catch générique (catch (e: CancellationException) { throw e }), ou n'attrapez que les exceptions d'E/S attendues. runCatching autour d'appels suspendants a le même piège.",
+            "Une boucle sans point de suspension ne voit jamais l'annulation. Appelez ensureActive(), testez isActive ou appelez yield() entre les itérations.",
+            "Un nettoyage dans finally qui doit lui-même suspendre, comme l'écriture d'un état final, demande withContext(NonCancellable), car une coroutine annulée ne peut pas suspendre normalement."
+          ],
+          "pitfalls": [
+            "Supposer que cancel() arrête la coroutine immédiatement, comme si on tuait un thread.",
+            "Ajouter un delay avant de réessayer en guise de correction. Dans une coroutine annulée, ce delay lève aussi.",
+            "Attraper Throwable par prudence, ce qui avale l'annulation et des erreurs qu'il ne faut pas traiter."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous un backoff exponentiel pour les vraies erreurs réseau sans casser l'annulation ?",
+            "Où se place withTimeout, et pourquoi faut-il être prudent en attrapant sa TimeoutCancellationException ?"
+          ]
+        },
+        "de": {
+          "title": "Eine abgebrochene Sync-Schleife, die weiterläuft und die Logs flutet",
+          "prompt": "Nach dem Abmelden ruft die App syncJob.cancel() auf, doch die Logs füllen sich mit Zeilen \"sync failed: ...CancellationException\" und die CPU-Last steigt stark an. Erklären Sie genau, warum die Koroutine nicht stoppt, und beheben Sie das. Erklären Sie außerdem, was passieren würde, wenn der Schleifenrumpf reine CPU-Arbeit ohne suspendierende Aufrufe wäre.",
+          "hints": [
+            "Wie erfährt eine Koroutine, dass sie abgebrochen wurde? Was tut ein suspendierender Aufruf in einer abgebrochenen Koroutine?",
+            "Welchen Ausnahmetyp fängt catch (e: Exception) ebenfalls?",
+            "Wie lange dauert nach dem Abbruch jeder weitere delay-Aufruf?"
+          ],
+          "goodAnswerOutline": [
+            "Abbruch ist kooperativ. Suspendierende Funktionen wie delay prüfen ihn und werfen CancellationException, eine Unterklasse von Exception. Der catch-Block verschluckt sie.",
+            "Der Job bleibt im Zustand cancelling, deshalb wirft jeder weitere Aufruf von delay oder pushPending sofort erneut. Die Schleife wird zu einer Busy-Loop, die so schnell wie möglich loggt.",
+            "Lösung: CancellationException vor dem allgemeinen catch weiterwerfen (catch (e: CancellationException) { throw e }) oder nur die erwarteten I/O-Ausnahmen fangen. runCatching um suspendierende Aufrufe hat dieselbe Falle.",
+            "Eine Schleife ohne Suspendierungspunkte bemerkt den Abbruch nie. Rufen Sie zwischen den Iterationen ensureActive() oder yield() auf oder prüfen Sie isActive.",
+            "Aufräumcode in finally, der selbst suspendieren muss, etwa um einen Endzustand zu speichern, braucht withContext(NonCancellable), weil eine abgebrochene Koroutine nicht normal suspendieren kann."
+          ],
+          "pitfalls": [
+            "Anzunehmen, cancel() stoppe die Koroutine sofort wie das Beenden eines Threads.",
+            "Vor dem erneuten Versuch ein delay einzubauen und das als Lösung zu sehen. In einer abgebrochenen Koroutine wirft auch dieses delay.",
+            "Zur Sicherheit Throwable zu fangen. Das verschluckt den Abbruch und Fehler, die Sie gar nicht behandeln sollten."
+          ],
+          "followUps": [
+            "Wie würden Sie exponentielles Backoff für echte Netzwerkfehler einbauen, ohne den Abbruch zu stören?",
+            "Wo passt withTimeout hinein, und warum ist beim Fangen von TimeoutCancellationException Vorsicht nötig?"
+          ]
+        },
+        "ar": {
+          "title": "حلقة مزامنة أُلغيت لكنها تستمر وتُغرق السجلات",
+          "prompt": "بعد تسجيل الخروج يستدعي التطبيق syncJob.cancel()، لكن السجلات تمتلئ بأسطر \"sync failed: ...CancellationException\" ويرتفع استهلاك المعالج بشدة. اشرح بدقة لماذا لا تتوقف الـ coroutine ثم أصلحها. واشرح أيضًا ما الذي سيحدث لو كان جسم الحلقة عملًا حسابيًا خالصًا دون استدعاءات قابلة للتعليق.",
+          "hints": [
+            "كيف تعرف الـ coroutine أنها أُلغيت؟ وماذا يفعل الاستدعاء القابل للتعليق داخل coroutine ملغاة؟",
+            "ما نوع الاستثناء الذي يلتقطه catch (e: Exception) أيضًا؟",
+            "بعد إلغاء الـ coroutine، كم يستغرق كل استدعاء لاحق لـ delay؟"
+          ],
+          "goodAnswerOutline": [
+            "الإلغاء تعاوني. الدوال القابلة للتعليق مثل delay تتحقق منه وترمي CancellationException، وهو صنف فرعي من Exception، فتبتلعه كتلة catch.",
+            "تبقى المهمة (job) في حالة الإلغاء، فيرمي كل استدعاء لاحق لـ delay أو pushPending الاستثناء فورًا. تتحول الحلقة إلى انتظار نشط يكتب السجلات بأقصى سرعة.",
+            "الإصلاح: أعد رمي CancellationException قبل الالتقاط العام (catch (e: CancellationException) { throw e })، أو التقط فقط استثناءات الإدخال والإخراج المتوقعة. استخدام runCatching حول استدعاءات قابلة للتعليق يقع في الفخ نفسه.",
+            "الحلقة التي لا تحتوي على نقاط تعليق لا تلاحظ الإلغاء أبدًا. استدعِ ensureActive() أو افحص isActive أو استدعِ yield() بين التكرارات.",
+            "التنظيف داخل finally الذي يحتاج هو نفسه إلى التعليق، مثل حفظ حالة نهائية، يتطلب withContext(NonCancellable)، لأن الـ coroutine الملغاة لا تستطيع التعليق بشكل طبيعي."
+          ],
+          "pitfalls": [
+            "افتراض أن cancel() يوقف الـ coroutine فورًا كما لو أُنهي خيط.",
+            "إضافة delay قبل إعادة المحاولة كحل. في coroutine ملغاة يرمي هذا الـ delay استثناءً أيضًا.",
+            "التقاط Throwable من باب الحيطة، مما يبتلع الإلغاء وأخطاء لا ينبغي لك معالجتها."
+          ],
+          "followUps": [
+            "كيف تضيف تراجعًا أُسيًا (exponential backoff) لأخطاء الشبكة الحقيقية دون كسر الإلغاء؟",
+            "أين يأتي دور withTimeout، ولماذا يحتاج التقاط TimeoutCancellationException الخاص به إلى حذر؟"
+          ]
+        },
+        "ru": {
+          "title": "Отменённый цикл синхронизации продолжает работать и забивает логи",
+          "prompt": "После выхода из аккаунта приложение вызывает syncJob.cancel(), но логи заполняются строками \"sync failed: ...CancellationException\", а загрузка CPU резко растёт. Объясните, почему именно корутина не останавливается, и исправьте код. Также объясните, что было бы, если бы тело цикла было чистой вычислительной работой без suspend-вызовов.",
+          "hints": [
+            "Как корутина узнаёт, что её отменили? Что делает suspend-вызов в отменённой корутине?",
+            "Какой тип исключения тоже ловит catch (e: Exception)?",
+            "Сколько длится каждый следующий вызов delay после отмены корутины?"
+          ],
+          "goodAnswerOutline": [
+            "Отмена кооперативная. Suspend-функции вроде delay проверяют её и бросают CancellationException, а это подкласс Exception, поэтому блок catch её проглатывает.",
+            "Job остаётся в состоянии отмены, и каждый следующий вызов delay или pushPending сразу бросает исключение снова. Цикл превращается в активное ожидание, которое пишет логи с максимальной скоростью.",
+            "Исправление: пробрасывайте CancellationException до общего catch (catch (e: CancellationException) { throw e }) или ловите только ожидаемые исключения ввода-вывода. У runCatching вокруг suspend-вызовов та же ловушка.",
+            "Цикл без точек приостановки никогда не заметит отмену. Вызывайте ensureActive(), проверяйте isActive или вызывайте yield() между итерациями.",
+            "Очистке в finally, которой самой нужно приостанавливаться, например чтобы записать финальное состояние, нужен withContext(NonCancellable): отменённая корутина не может нормально приостановиться."
+          ],
+          "pitfalls": [
+            "Считать, что cancel() останавливает корутину мгновенно, как убийство потока.",
+            "Добавить delay перед повтором и считать это исправлением. В отменённой корутине этот delay тоже бросит исключение.",
+            "Ловить Throwable на всякий случай: так проглатывается и отмена, и ошибки, которые вам обрабатывать не следует."
+          ],
+          "followUps": [
+            "Как добавить экспоненциальную задержку между повторами для настоящих сетевых сбоев, не сломав отмену?",
+            "Где здесь место withTimeout и почему перехват его TimeoutCancellationException требует осторожности?"
+          ]
+        },
+        "zh": {
+          "title": "已取消的同步循环仍在运行并刷爆日志",
+          "prompt": "用户退出登录后，应用调用了 syncJob.cancel()，但日志里不断出现 \"sync failed: ...CancellationException\"，CPU 占用也飙升。请准确解释协程为什么没有停止，并修复它。另外说明：如果循环体是没有任何挂起调用的纯 CPU 计算，会发生什么？",
+          "hints": [
+            "协程如何得知自己被取消了？在已取消的协程中，挂起调用会做什么？",
+            "catch (e: Exception) 还会捕获哪种异常？",
+            "协程被取消后，之后每次调用 delay 要花多长时间？"
+          ],
+          "goodAnswerOutline": [
+            "取消是协作式的。delay 等挂起函数会检查取消状态并抛出 CancellationException，而它是 Exception 的子类，所以被 catch 块吞掉了。",
+            "Job 一直处于取消中状态，之后每次调用 delay 或 pushPending 都会立刻再次抛出异常。循环变成忙等，以最快速度写日志。",
+            "修复方法：在通用 catch 之前重新抛出 CancellationException（catch (e: CancellationException) { throw e }），或者只捕获预期的 I/O 异常。在挂起调用外包 runCatching 也有同样的陷阱。",
+            "没有挂起点的循环永远察觉不到取消。在每次迭代之间调用 ensureActive()、检查 isActive 或调用 yield()。",
+            "如果 finally 中的清理工作本身需要挂起（比如写入最终状态），要用 withContext(NonCancellable)，因为已取消的协程无法正常挂起。"
+          ],
+          "pitfalls": [
+            "以为 cancel() 会像杀死线程一样立即停止协程。",
+            "把重试前加一个 delay 当作修复。在已取消的协程里，这个 delay 同样会抛异常。",
+            "为了保险去捕获 Throwable，结果把取消和本不该处理的错误都吞掉了。"
+          ],
+          "followUps": [
+            "你会如何为真实的网络失败加上指数退避，同时不破坏取消机制？",
+            "withTimeout 在这里扮演什么角色？为什么捕获它的 TimeoutCancellationException 需要小心？"
+          ]
+        },
+        "ja": {
+          "title": "キャンセルしたはずの同期ループが動き続けてログを埋め尽くす",
+          "prompt": "サインアウト後にアプリは syncJob.cancel() を呼びますが、ログには \"sync failed: ...CancellationException\" の行が大量に出て、CPU 使用率も跳ね上がります。コルーチンが止まらない理由を正確に説明し、修正してください。あわせて、ループ本体が suspend 呼び出しを含まない純粋な CPU 処理だった場合に何が起きるかも説明してください。",
+          "hints": [
+            "コルーチンは自分がキャンセルされたことをどうやって知りますか。キャンセル済みのコルーチンで suspend 呼び出しは何をしますか。",
+            "catch (e: Exception) は、ほかにどの例外型を捕まえますか。",
+            "コルーチンがキャンセルされた後、以降の delay 呼び出しはそれぞれどれくらい時間がかかりますか。"
+          ],
+          "goodAnswerOutline": [
+            "キャンセルは協調的です。delay のような suspend 関数はキャンセルを確認して CancellationException を投げますが、これは Exception のサブクラスなので catch ブロックに飲み込まれます。",
+            "Job はキャンセル中の状態のままなので、以降の delay や pushPending はすぐにまた例外を投げます。ループはビジーループになり、全力でログを書き続けます。",
+            "修正方法は、汎用の catch より前で CancellationException を再スローする（catch (e: CancellationException) { throw e }）か、想定する I/O 例外だけを捕まえることです。suspend 呼び出しを runCatching で包むのも同じ罠にはまります。",
+            "中断ポイントのないループはキャンセルに気づきません。反復の合間に ensureActive() を呼ぶ、isActive を確認する、または yield() を呼びます。",
+            "最終状態の書き込みのように、finally 内の後始末自体が中断を必要とする場合は withContext(NonCancellable) が必要です。キャンセル済みのコルーチンは通常どおり中断できないからです。"
+          ],
+          "pitfalls": [
+            "スレッドを強制終了するように、cancel() でコルーチンが即座に止まると考えること。",
+            "再試行の前に delay を入れて解決とすること。キャンセル済みのコルーチンではその delay も例外を投げます。",
+            "念のため Throwable を捕まえること。キャンセルや、扱うべきでないエラーまで飲み込んでしまいます。"
+          ],
+          "followUps": [
+            "キャンセルを壊さずに、本当のネットワーク障害に対して指数バックオフを入れるにはどうしますか。",
+            "withTimeout はここでどう関わりますか。また、その TimeoutCancellationException を捕まえるときに注意が必要なのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-dispatchers-blocking-io-starvation",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["backend-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Blocking JDBC calls on Dispatchers.Default slow down a Kotlin service",
+          "prompt": "A Ktor service runs a legacy JDBC query inside launch(Dispatchers.Default) for each request. At about 20 concurrent requests on an 8-core machine, even endpoints that only do JSON work become slow. Explain why, which dispatcher each kind of work belongs on, and how you would protect a database pool that allows only 10 connections.",
+          "hints": [
+            "How many threads does Dispatchers.Default have, and what is it designed for?",
+            "What happens to other coroutines on a dispatcher when its threads sit in a blocking call?",
+            "Look at limitedParallelism for the connection limit."
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default is sized for CPU work, with as many threads as CPU cores (at least two). Blocking JDBC calls park those threads, so CPU-bound coroutines queue behind them.",
+            "Dispatchers.IO is meant for blocking I/O. By default it allows 64 threads or the number of cores, whichever is larger, and shares threads with Default, so switching does not create a whole new pool.",
+            "Wrap the blocking call in withContext(Dispatchers.IO) inside the repository, so callers get a main-safe suspend function and do not need to know about dispatchers.",
+            "For the 10-connection pool, use a view such as Dispatchers.IO.limitedParallelism(10), or a Semaphore, so no more than 10 blocking queries run at once and extra requests wait instead of piling up on threads.",
+            "Better long-term options are a non-blocking driver such as R2DBC, or running the blocking work on virtual threads on a recent JDK, measured before and after."
+          ],
+          "pitfalls": [
+            "Using runBlocking inside request handlers to call the query, which blocks the server's own event loop or worker threads.",
+            "Creating a new fixed thread pool per request or per repository and never closing it."
+          ],
+          "followUps": [
+            "On Android, what does main-safe mean for a repository function, and how would you check it in code review?",
+            "How would you notice dispatcher starvation in production metrics before users complain?"
+          ]
+        },
+        "es": {
+          "title": "Llamadas JDBC bloqueantes en Dispatchers.Default ralentizan un servicio Kotlin",
+          "prompt": "Un servicio Ktor ejecuta una consulta JDBC heredada dentro de launch(Dispatchers.Default) en cada petición. Con unas 20 peticiones concurrentes en una máquina de 8 núcleos, incluso los endpoints que solo procesan JSON se vuelven lentos. Explica por qué, en qué dispatcher debe ir cada tipo de trabajo y cómo protegerías un pool de base de datos que solo admite 10 conexiones.",
+          "hints": [
+            "¿Cuántos hilos tiene Dispatchers.Default y para qué está pensado?",
+            "¿Qué les pasa a las demás corrutinas de un dispatcher cuando sus hilos están en una llamada bloqueante?",
+            "Mira limitedParallelism para el límite de conexiones."
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default está dimensionado para trabajo de CPU, con tantos hilos como núcleos (como mínimo dos). Las llamadas JDBC bloqueantes dejan esos hilos parados y las corrutinas de CPU hacen cola detrás.",
+            "Dispatchers.IO está pensado para E/S bloqueante. Por defecto admite 64 hilos o el número de núcleos, lo que sea mayor, y comparte hilos con Default, así que cambiar no crea un pool completamente nuevo.",
+            "Envuelve la llamada bloqueante en withContext(Dispatchers.IO) dentro del repositorio, para que quien llama reciba una función suspendible segura y no tenga que saber de dispatchers.",
+            "Para el pool de 10 conexiones, usa una vista como Dispatchers.IO.limitedParallelism(10) o un Semaphore, de modo que nunca corran más de 10 consultas bloqueantes a la vez y el resto espere sin acaparar hilos.",
+            "A largo plazo hay mejores opciones, como un driver no bloqueante tipo R2DBC o ejecutar el trabajo bloqueante en hilos virtuales con un JDK reciente, midiendo antes y después."
+          ],
+          "pitfalls": [
+            "Usar runBlocking dentro de los manejadores de peticiones para llamar a la consulta, lo que bloquea el event loop o los hilos de trabajo del propio servidor.",
+            "Crear un pool de hilos fijo nuevo por petición o por repositorio y no cerrarlo nunca."
+          ],
+          "followUps": [
+            "En Android, ¿qué significa que una función de repositorio sea main-safe y cómo lo comprobarías en una revisión de código?",
+            "¿Cómo detectarías en las métricas de producción que un dispatcher está saturado antes de que se quejen los usuarios?"
+          ]
+        },
+        "fr": {
+          "title": "Des appels JDBC bloquants sur Dispatchers.Default ralentissent un service Kotlin",
+          "prompt": "Un service Ktor exécute une ancienne requête JDBC dans launch(Dispatchers.Default) pour chaque requête HTTP. Vers 20 requêtes simultanées sur une machine à 8 cœurs, même les endpoints qui ne font que du JSON ralentissent. Expliquez pourquoi, sur quel dispatcher placer chaque type de travail, et comment protéger un pool de base de données limité à 10 connexions.",
+          "hints": [
+            "Combien de threads Dispatchers.Default possède-t-il, et pour quoi est-il conçu ?",
+            "Que deviennent les autres coroutines d'un dispatcher quand ses threads sont pris dans un appel bloquant ?",
+            "Regardez limitedParallelism pour la limite de connexions."
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default est dimensionné pour le calcul, avec autant de threads que de cœurs (au moins deux). Les appels JDBC bloquants immobilisent ces threads et les coroutines de calcul font la queue derrière.",
+            "Dispatchers.IO est prévu pour les E/S bloquantes. Par défaut il autorise 64 threads ou le nombre de cœurs, selon le plus grand, et partage ses threads avec Default : en changer ne crée pas un pool entièrement nouveau.",
+            "Encapsulez l'appel bloquant dans withContext(Dispatchers.IO) à l'intérieur du repository, pour que l'appelant obtienne une fonction suspendante sûre sans avoir à connaître les dispatchers.",
+            "Pour le pool de 10 connexions, utilisez une vue comme Dispatchers.IO.limitedParallelism(10) ou un Semaphore, afin que jamais plus de 10 requêtes bloquantes ne tournent en même temps et que les autres attendent sans occuper de threads.",
+            "À plus long terme, un driver non bloquant comme R2DBC ou l'exécution du travail bloquant sur des threads virtuels avec un JDK récent sont de meilleures options, à mesurer avant et après."
+          ],
+          "pitfalls": [
+            "Appeler la requête avec runBlocking dans les handlers, ce qui bloque la boucle d'événements ou les threads de travail du serveur lui-même.",
+            "Créer un nouveau pool de threads fixe par requête ou par repository sans jamais le fermer."
+          ],
+          "followUps": [
+            "Sur Android, que signifie main-safe pour une fonction de repository, et comment le vérifieriez-vous en revue de code ?",
+            "Comment repéreriez-vous la saturation d'un dispatcher dans les métriques de production avant que les utilisateurs ne se plaignent ?"
+          ]
+        },
+        "de": {
+          "title": "Blockierende JDBC-Aufrufe auf Dispatchers.Default bremsen einen Kotlin-Dienst",
+          "prompt": "Ein Ktor-Dienst führt pro Anfrage eine alte JDBC-Abfrage in launch(Dispatchers.Default) aus. Bei etwa 20 gleichzeitigen Anfragen auf einer 8-Kern-Maschine werden sogar Endpunkte langsam, die nur JSON verarbeiten. Erklären Sie die Ursache, auf welchen Dispatcher welche Art von Arbeit gehört und wie Sie einen Datenbank-Pool schützen, der nur 10 Verbindungen erlaubt.",
+          "hints": [
+            "Wie viele Threads hat Dispatchers.Default, und wofür ist er gedacht?",
+            "Was passiert mit anderen Koroutinen eines Dispatchers, wenn seine Threads in einem blockierenden Aufruf stecken?",
+            "Sehen Sie sich limitedParallelism für das Verbindungslimit an."
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default ist für CPU-Arbeit ausgelegt und hat so viele Threads wie CPU-Kerne (mindestens zwei). Blockierende JDBC-Aufrufe legen diese Threads lahm, und CPU-gebundene Koroutinen stauen sich dahinter.",
+            "Dispatchers.IO ist für blockierende I/O gedacht. Standardmäßig erlaubt er 64 Threads oder die Anzahl der Kerne, je nachdem, was größer ist, und teilt sich Threads mit Default. Ein Wechsel erzeugt also keinen völlig neuen Pool.",
+            "Verpacken Sie den blockierenden Aufruf im Repository in withContext(Dispatchers.IO). So bekommen Aufrufer eine main-safe suspend-Funktion und müssen nichts über Dispatcher wissen.",
+            "Für den Pool mit 10 Verbindungen nutzen Sie eine Sicht wie Dispatchers.IO.limitedParallelism(10) oder einen Semaphore. Dann laufen nie mehr als 10 blockierende Abfragen gleichzeitig, und weitere Anfragen warten, ohne Threads zu belegen.",
+            "Langfristig sind ein nicht blockierender Treiber wie R2DBC oder blockierende Arbeit auf virtuellen Threads mit einem aktuellen JDK bessere Optionen, jeweils mit Messung vorher und nachher."
+          ],
+          "pitfalls": [
+            "Die Abfrage in Request-Handlern mit runBlocking aufzurufen. Das blockiert die Event-Loop oder die Worker-Threads des Servers selbst.",
+            "Pro Anfrage oder pro Repository einen neuen festen Thread-Pool anzulegen und ihn nie zu schließen."
+          ],
+          "followUps": [
+            "Was bedeutet main-safe auf Android für eine Repository-Funktion, und wie prüfen Sie das im Code-Review?",
+            "Woran würden Sie in Produktionsmetriken erkennen, dass ein Dispatcher ausgehungert ist, bevor Nutzer sich beschweren?"
+          ]
+        },
+        "ar": {
+          "title": "استدعاءات JDBC حاجبة على Dispatchers.Default تُبطئ خدمة Kotlin",
+          "prompt": "تنفّذ خدمة Ktor استعلام JDBC قديمًا داخل launch(Dispatchers.Default) لكل طلب. عند نحو 20 طلبًا متزامنًا على جهاز بثماني أنوية، تصبح حتى النقاط الطرفية التي تعالج JSON فقط بطيئة. اشرح السبب، وأي موزِّع (dispatcher) يناسب كل نوع من العمل، وكيف تحمي مجموعة اتصالات قاعدة بيانات لا تسمح إلا بعشرة اتصالات.",
+          "hints": [
+            "كم خيطًا يملك Dispatchers.Default، ولأي نوع من العمل صُمّم؟",
+            "ماذا يحدث لبقية الـ coroutines على موزِّع ما عندما تكون خيوطه عالقة في استدعاء حاجب؟",
+            "انظر إلى limitedParallelism لمعالجة حد الاتصالات."
+          ],
+          "goodAnswerOutline": [
+            "صُمّم Dispatchers.Default للعمل الحسابي، وعدد خيوطه يساوي عدد أنوية المعالج (اثنان على الأقل). استدعاءات JDBC الحاجبة تعطّل هذه الخيوط، فتصطف الـ coroutines الحسابية خلفها.",
+            "صُمّم Dispatchers.IO لعمليات الإدخال والإخراج الحاجبة. يسمح افتراضيًا بـ 64 خيطًا أو بعدد الأنوية أيهما أكبر، ويتشارك الخيوط مع Default، فالانتقال إليه لا ينشئ مجموعة خيوط جديدة بالكامل.",
+            "غلّف الاستدعاء الحاجب بـ withContext(Dispatchers.IO) داخل المستودع (repository)، ليحصل المستدعي على دالة قابلة للتعليق آمنة ولا يحتاج إلى معرفة الموزِّعات.",
+            "لمجموعة الاتصالات العشرة، استخدم عرضًا مثل Dispatchers.IO.limitedParallelism(10) أو Semaphore، بحيث لا تعمل أكثر من عشرة استعلامات حاجبة في الوقت نفسه وتنتظر الطلبات الإضافية دون حجز خيوط.",
+            "على المدى الطويل هناك خيارات أفضل، مثل برنامج تشغيل غير حاجب كـ R2DBC، أو تشغيل العمل الحاجب على خيوط افتراضية في إصدار حديث من JDK، مع القياس قبل التغيير وبعده."
+          ],
+          "pitfalls": [
+            "استدعاء الاستعلام عبر runBlocking داخل معالجات الطلبات، مما يحجب حلقة الأحداث أو خيوط العمل في الخادم نفسه.",
+            "إنشاء مجموعة خيوط ثابتة جديدة لكل طلب أو لكل مستودع دون إغلاقها أبدًا."
+          ],
+          "followUps": [
+            "على Android، ماذا يعني أن تكون دالة المستودع main-safe، وكيف تتحقق من ذلك في مراجعة الكود؟",
+            "كيف تلاحظ في مقاييس الإنتاج أن أحد الموزِّعات مُجوَّع قبل أن يشتكي المستخدمون؟"
+          ]
+        },
+        "ru": {
+          "title": "Блокирующие JDBC-вызовы на Dispatchers.Default тормозят Kotlin-сервис",
+          "prompt": "Сервис на Ktor на каждый запрос выполняет старый JDBC-запрос внутри launch(Dispatchers.Default). Примерно при 20 одновременных запросах на 8-ядерной машине тормозить начинают даже эндпоинты, которые только работают с JSON. Объясните почему, на каком диспетчере должна выполняться каждая работа и как защитить пул базы данных, допускающий только 10 соединений.",
+          "hints": [
+            "Сколько потоков у Dispatchers.Default и для чего он предназначен?",
+            "Что происходит с остальными корутинами диспетчера, когда его потоки висят в блокирующем вызове?",
+            "Посмотрите на limitedParallelism для ограничения по соединениям."
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default рассчитан на вычисления: в нём столько потоков, сколько ядер CPU (минимум два). Блокирующие JDBC-вызовы занимают эти потоки, и вычислительные корутины выстраиваются в очередь за ними.",
+            "Dispatchers.IO предназначен для блокирующего ввода-вывода. По умолчанию он допускает 64 потока или число ядер, если оно больше, и делит потоки с Default, так что переключение не создаёт полностью новый пул.",
+            "Оберните блокирующий вызов в withContext(Dispatchers.IO) внутри репозитория: вызывающий код получит безопасную suspend-функцию и не должен знать о диспетчерах.",
+            "Для пула на 10 соединений используйте представление вроде Dispatchers.IO.limitedParallelism(10) или Semaphore, чтобы одновременно шло не больше 10 блокирующих запросов, а остальные ждали, не занимая потоки.",
+            "В долгосрочной перспективе лучше неблокирующий драйвер вроде R2DBC или выполнение блокирующей работы на виртуальных потоках в свежем JDK, с замерами до и после."
+          ],
+          "pitfalls": [
+            "Вызывать запрос через runBlocking в обработчиках запросов: это блокирует цикл событий или рабочие потоки самого сервера.",
+            "Создавать новый фиксированный пул потоков на каждый запрос или репозиторий и никогда его не закрывать."
+          ],
+          "followUps": [
+            "Что на Android означает main-safe для функции репозитория и как вы проверите это на ревью?",
+            "Как по метрикам продакшена заметить голодание диспетчера раньше, чем пожалуются пользователи?"
+          ]
+        },
+        "zh": {
+          "title": "Dispatchers.Default 上的阻塞 JDBC 调用拖慢了 Kotlin 服务",
+          "prompt": "一个 Ktor 服务对每个请求都在 launch(Dispatchers.Default) 里执行一个遗留的 JDBC 查询。在 8 核机器上并发达到约 20 个请求时，连只处理 JSON 的接口也变慢了。请解释原因、每类工作应该放在哪个调度器上，以及你会如何保护一个只允许 10 个连接的数据库连接池。",
+          "hints": [
+            "Dispatchers.Default 有多少个线程？它是为哪类工作设计的？",
+            "当调度器的线程都卡在阻塞调用里时，它上面的其他协程会怎样？",
+            "针对连接上限，看看 limitedParallelism。"
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default 是为 CPU 计算设计的，线程数等于 CPU 核数（至少两个）。阻塞的 JDBC 调用把这些线程占住，CPU 密集型协程只能在后面排队。",
+            "Dispatchers.IO 用于阻塞 I/O。默认允许 64 个线程或 CPU 核数中较大的那个，并且与 Default 共享线程，所以切换过去并不会创建一个全新的线程池。",
+            "在仓库层用 withContext(Dispatchers.IO) 包住阻塞调用，让调用方拿到一个主线程安全的挂起函数，无需了解调度器。",
+            "对于 10 个连接的连接池，使用 Dispatchers.IO.limitedParallelism(10) 这样的视图或 Semaphore，确保同时运行的阻塞查询不超过 10 个，其余请求等待而不占用线程。",
+            "长期来看，更好的选择是 R2DBC 这类非阻塞驱动，或在较新的 JDK 上用虚拟线程执行阻塞工作，并在改动前后做测量。"
+          ],
+          "pitfalls": [
+            "在请求处理器里用 runBlocking 调用查询，这会阻塞服务器自身的事件循环或工作线程。",
+            "为每个请求或每个仓库新建固定线程池，却从不关闭。"
+          ],
+          "followUps": [
+            "在 Android 上，仓库函数做到 main-safe 是什么意思？你在代码评审中如何检查？",
+            "在用户抱怨之前，你如何从生产指标中发现调度器线程被耗尽？"
+          ]
+        },
+        "ja": {
+          "title": "Dispatchers.Default 上のブロッキング JDBC 呼び出しが Kotlin サービスを遅くする",
+          "prompt": "ある Ktor サービスは、リクエストごとに launch(Dispatchers.Default) の中でレガシーな JDBC クエリを実行しています。8 コアのマシンで同時リクエストが 20 件ほどになると、JSON を処理するだけのエンドポイントまで遅くなります。理由、各種の処理をどのディスパッチャーで動かすべきか、そして接続数が 10 に制限されたデータベースプールをどう守るかを説明してください。",
+          "hints": [
+            "Dispatchers.Default のスレッド数はいくつで、何のために設計されていますか。",
+            "ディスパッチャーのスレッドがブロッキング呼び出しで止まっているとき、そのディスパッチャー上の他のコルーチンはどうなりますか。",
+            "接続数の制限には limitedParallelism を見てください。"
+          ],
+          "goodAnswerOutline": [
+            "Dispatchers.Default は CPU 処理向けで、スレッド数は CPU コア数（最低 2）です。ブロッキングする JDBC 呼び出しがそのスレッドを止めるため、CPU を使うコルーチンが後ろで待たされます。",
+            "Dispatchers.IO はブロッキング I/O 向けです。デフォルトでは 64 とコア数の大きいほうまでスレッドを使え、Default とスレッドを共有するので、切り替えてもまったく新しいプールができるわけではありません。",
+            "リポジトリの中でブロッキング呼び出しを withContext(Dispatchers.IO) で包みます。呼び出し側はメインセーフな suspend 関数として使え、ディスパッチャーを意識する必要がなくなります。",
+            "接続数 10 のプールには Dispatchers.IO.limitedParallelism(10) のようなビューか Semaphore を使い、ブロッキングクエリが同時に 10 件を超えないようにします。残りのリクエストはスレッドを占有せずに待ちます。",
+            "長期的には、R2DBC のようなノンブロッキングドライバーや、新しい JDK での仮想スレッドによるブロッキング処理の実行がより良い選択肢です。導入前後で計測します。"
+          ],
+          "pitfalls": [
+            "リクエストハンドラー内で runBlocking を使ってクエリを呼ぶこと。サーバー自身のイベントループやワーカースレッドをブロックします。",
+            "リクエストやリポジトリごとに固定サイズのスレッドプールを新しく作り、閉じないこと。"
+          ],
+          "followUps": [
+            "Android でリポジトリ関数がメインセーフであるとはどういう意味ですか。コードレビューでどう確認しますか。",
+            "ユーザーから苦情が来る前に、ディスパッチャーのスレッド枯渇を本番のメトリクスでどう察知しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

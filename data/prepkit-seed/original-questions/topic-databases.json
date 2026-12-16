@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "batch": "topic-databases",
+  "questions": [
+    {
+      "slug": "db-composite-index-ticket-inbox",
+      "kind": "coding",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "-- About 80 million rows across 3,000 tenants; most tickets are closed\nCREATE TABLE support_tickets (\n  id          bigint PRIMARY KEY,\n  tenant_id   bigint NOT NULL,\n  status      text   NOT NULL,  -- 'open', 'pending', 'closed'\n  priority    int    NOT NULL,\n  created_at  timestamptz NOT NULL,\n  subject     text   NOT NULL\n);\n\n-- The inbox runs this on every page load\nSELECT id, subject, priority, created_at\nFROM support_tickets\nWHERE tenant_id = $1 AND status = 'open'\nORDER BY created_at DESC\nLIMIT 50;"
+      },
+      "copies": {
+        "en": {
+          "title": "Choose a composite index for a multi-tenant ticket inbox query",
+          "prompt": "The support inbox of a multi-tenant app runs the query shown on every page load. The table has about 80 million rows across 3,000 tenants, and most tickets are closed. The page is slow for large tenants. A teammate proposes three separate indexes, one each on tenant_id, status and created_at. Write the index you would create instead, explain why its column order matters, and say how you would confirm the database uses it. Assume PostgreSQL 16.",
+          "hints": [
+            "Which columns are filtered by equality, and which one is used for sorting?",
+            "A multi-column B-tree is sorted by the first column, then the second, and so on. Which order lets the database read the first 50 matching rows and stop?",
+            "Could the query be answered from the index alone?"
+          ],
+          "goodAnswerOutline": [
+            "One composite B-tree index on (tenant_id, status, created_at DESC) matches the query: equality columns first, then the sort column. The database seeks to the tenant's open tickets, reads them already in created_at order and stops after 50 rows, with no sort step.",
+            "Column order follows the leftmost-prefix rule: the index serves filters on tenant_id, or tenant_id plus status, but not status alone. Equality columns go before range or sort columns.",
+            "Three single-column indexes fit poorly. The planner can combine them in a bitmap scan, but it must then fetch and sort every matching row before applying LIMIT, which for a large tenant means thousands of rows per page load.",
+            "Because most tickets are closed, a partial index on (tenant_id, created_at DESC) WHERE status = 'open' is smaller and faster. INCLUDE (subject, priority) can allow an index-only scan when the visibility map is current, at the cost of a bigger index.",
+            "Confirm with EXPLAIN (ANALYZE, BUFFERS): expect an Index Scan or Index Only Scan, no Sort node, and few rows and buffers. Build it with CREATE INDEX CONCURRENTLY in production, and remember that every index adds write cost."
+          ],
+          "pitfalls": [
+            "Putting created_at first because it is the sort column, which makes the database walk across all tenants.",
+            "Assuming more indexes always help and ignoring the write and storage cost of each one.",
+            "Testing on a small development database where a sequential scan is cheaper and the plan looks nothing like production."
+          ],
+          "followUps": [
+            "The inbox adds a filter priority >= 3. Where would priority go in the index, and why?",
+            "How would you page past the first 50 rows without OFFSET getting slower on every page?"
+          ]
+        },
+        "es": {
+          "title": "Elige un índice compuesto para la bandeja de tickets de una app multitenant",
+          "prompt": "La bandeja de soporte de una app multitenant ejecuta la consulta mostrada en cada carga de página. La tabla tiene unos 80 millones de filas repartidas entre 3.000 tenants y la mayoría de tickets están cerrados. La página va lenta para los tenants grandes. Un compañero propone tres índices separados, uno en tenant_id, otro en status y otro en created_at. Escribe el índice que crearías en su lugar, explica por qué importa el orden de las columnas y cómo comprobarías que la base de datos lo usa. Supón PostgreSQL 16.",
+          "hints": [
+            "¿Qué columnas se filtran por igualdad y cuál se usa para ordenar?",
+            "Un B-tree de varias columnas se ordena por la primera, luego por la segunda, y así sucesivamente. ¿Qué orden permite leer las primeras 50 filas que cumplen y parar?",
+            "¿Podría responderse la consulta solo con el índice?"
+          ],
+          "goodAnswerOutline": [
+            "Un único índice B-tree compuesto en (tenant_id, status, created_at DESC) encaja con la consulta: primero las columnas de igualdad, luego la de orden. La base de datos salta a los tickets abiertos del tenant, los lee ya ordenados por created_at y para tras 50 filas, sin paso de ordenación.",
+            "El orden sigue la regla del prefijo izquierdo: el índice sirve para filtrar por tenant_id, o por tenant_id y status, pero no solo por status. Las columnas de igualdad van antes que las de rango u orden.",
+            "Tres índices de una columna encajan mal. El planificador puede combinarlos con un bitmap scan, pero entonces tiene que leer y ordenar todas las filas que cumplen antes de aplicar LIMIT, lo que para un tenant grande son miles de filas por carga de página.",
+            "Como casi todos los tickets están cerrados, un índice parcial en (tenant_id, created_at DESC) WHERE status = 'open' es más pequeño y rápido. INCLUDE (subject, priority) puede permitir un index-only scan si el visibility map está al día, a costa de un índice mayor.",
+            "Compruébalo con EXPLAIN (ANALYZE, BUFFERS): debería salir un Index Scan o Index Only Scan, sin nodo Sort y con pocas filas y buffers. En producción créalo con CREATE INDEX CONCURRENTLY y recuerda que cada índice encarece las escrituras."
+          ],
+          "pitfalls": [
+            "Poner created_at primero por ser la columna de orden, lo que obliga a recorrer todos los tenants.",
+            "Suponer que más índices siempre ayudan e ignorar el coste de escritura y almacenamiento de cada uno.",
+            "Probar en una base de datos de desarrollo pequeña, donde el sequential scan sale más barato y el plan no se parece al de producción."
+          ],
+          "followUps": [
+            "La bandeja añade el filtro priority >= 3. ¿Dónde pondrías priority en el índice y por qué?",
+            "¿Cómo paginarías más allá de las primeras 50 filas sin que OFFSET sea más lento en cada página?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir un index composite pour la boîte de tickets d’une application multi-tenant",
+          "prompt": "La boîte de support d’une application multi-tenant exécute la requête ci-dessus à chaque chargement de page. La table compte environ 80 millions de lignes réparties sur 3 000 tenants, et la plupart des tickets sont fermés. La page est lente pour les gros tenants. Un collègue propose trois index séparés, sur tenant_id, status et created_at. Écrivez l’index que vous créeriez à la place, expliquez pourquoi l’ordre des colonnes compte et comment vérifier que la base l’utilise. On suppose PostgreSQL 16.",
+          "hints": [
+            "Quelles colonnes sont filtrées par égalité, et laquelle sert au tri ?",
+            "Un B-tree multicolonne est trié par la première colonne, puis la deuxième, et ainsi de suite. Quel ordre permet de lire les 50 premières lignes correspondantes puis de s’arrêter ?",
+            "La requête pourrait-elle être servie par l’index seul ?"
+          ],
+          "goodAnswerOutline": [
+            "Un seul index B-tree composite sur (tenant_id, status, created_at DESC) correspond à la requête : colonnes d’égalité d’abord, colonne de tri ensuite. La base va directement aux tickets ouverts du tenant, les lit déjà triés par created_at et s’arrête après 50 lignes, sans étape de tri.",
+            "L’ordre suit la règle du préfixe gauche : l’index sert les filtres sur tenant_id, ou tenant_id et status, mais pas sur status seul. Les colonnes d’égalité passent avant les colonnes de plage ou de tri.",
+            "Trois index monocolonnes conviennent mal. Le planificateur peut les combiner en bitmap scan, mais il doit alors lire et trier toutes les lignes correspondantes avant LIMIT, soit des milliers de lignes par chargement pour un gros tenant.",
+            "Comme la plupart des tickets sont fermés, un index partiel sur (tenant_id, created_at DESC) WHERE status = 'open' est plus petit et plus rapide. INCLUDE (subject, priority) peut permettre un index-only scan si la visibility map est à jour, au prix d’un index plus gros.",
+            "Vérifiez avec EXPLAIN (ANALYZE, BUFFERS) : on attend un Index Scan ou Index Only Scan, sans nœud Sort, avec peu de lignes et de buffers. En production, créez-le avec CREATE INDEX CONCURRENTLY, et gardez en tête que chaque index alourdit les écritures."
+          ],
+          "pitfalls": [
+            "Mettre created_at en premier parce que c’est la colonne de tri, ce qui oblige la base à parcourir tous les tenants.",
+            "Croire que plus d’index aide toujours, en ignorant le coût en écriture et en stockage de chacun.",
+            "Tester sur une petite base de développement où le sequential scan coûte moins cher et où le plan ne ressemble en rien à la production."
+          ],
+          "followUps": [
+            "La boîte ajoute un filtre priority >= 3. Où placeriez-vous priority dans l’index, et pourquoi ?",
+            "Comment paginer au-delà des 50 premières lignes sans qu’OFFSET ralentisse à chaque page ?"
+          ]
+        },
+        "de": {
+          "title": "Einen zusammengesetzten Index für die Ticket-Inbox einer Multi-Tenant-App wählen",
+          "prompt": "Die Support-Inbox einer Multi-Tenant-App führt die gezeigte Abfrage bei jedem Seitenaufruf aus. Die Tabelle hat rund 80 Millionen Zeilen über 3.000 Mandanten, und die meisten Tickets sind geschlossen. Für große Mandanten ist die Seite langsam. Ein Kollege schlägt drei einzelne Indizes vor, je einen auf tenant_id, status und created_at. Schreiben Sie den Index, den Sie stattdessen anlegen würden, erklären Sie, warum die Spaltenreihenfolge zählt, und wie Sie prüfen, dass die Datenbank ihn nutzt. Gehen Sie von PostgreSQL 16 aus.",
+          "hints": [
+            "Welche Spalten werden auf Gleichheit gefiltert, und welche dient zum Sortieren?",
+            "Ein mehrspaltiger B-Tree ist nach der ersten Spalte sortiert, dann nach der zweiten und so weiter. Welche Reihenfolge erlaubt es, die ersten 50 Treffer zu lesen und aufzuhören?",
+            "Ließe sich die Abfrage allein aus dem Index beantworten?"
+          ],
+          "goodAnswerOutline": [
+            "Ein zusammengesetzter B-Tree-Index auf (tenant_id, status, created_at DESC) passt zur Abfrage: erst die Gleichheitsspalten, dann die Sortierspalte. Die Datenbank springt zu den offenen Tickets des Mandanten, liest sie bereits nach created_at sortiert und stoppt nach 50 Zeilen, ganz ohne Sortierschritt.",
+            "Die Reihenfolge folgt der Leftmost-Prefix-Regel: Der Index hilft bei Filtern auf tenant_id oder tenant_id plus status, nicht aber auf status allein. Gleichheitsspalten stehen vor Bereichs- oder Sortierspalten.",
+            "Drei Einzelspalten-Indizes passen schlecht. Der Planner kann sie per Bitmap Scan kombinieren, muss dann aber alle Treffer holen und sortieren, bevor LIMIT greift. Bei einem großen Mandanten sind das Tausende Zeilen pro Seitenaufruf.",
+            "Da die meisten Tickets geschlossen sind, ist ein partieller Index auf (tenant_id, created_at DESC) WHERE status = 'open' kleiner und schneller. INCLUDE (subject, priority) kann einen Index Only Scan ermöglichen, wenn die Visibility Map aktuell ist, macht den Index aber größer.",
+            "Prüfen mit EXPLAIN (ANALYZE, BUFFERS): Erwartet wird ein Index Scan oder Index Only Scan ohne Sort-Knoten und mit wenigen Zeilen und Buffers. In Produktion mit CREATE INDEX CONCURRENTLY anlegen und bedenken, dass jeder Index Schreibkosten verursacht."
+          ],
+          "pitfalls": [
+            "created_at an die erste Stelle setzen, weil es die Sortierspalte ist. Dann muss die Datenbank über alle Mandanten laufen.",
+            "Annehmen, dass mehr Indizes immer helfen, und die Schreib- und Speicherkosten jedes Index übersehen.",
+            "Auf einer kleinen Entwicklungsdatenbank testen, wo ein Sequential Scan billiger ist und der Plan nichts mit der Produktion zu tun hat."
+          ],
+          "followUps": [
+            "Die Inbox bekommt den Filter priority >= 3. Wo käme priority in den Index, und warum?",
+            "Wie blättern Sie über die ersten 50 Zeilen hinaus, ohne dass OFFSET mit jeder Seite langsamer wird?"
+          ]
+        },
+        "ar": {
+          "title": "اختر فهرسًا مركّبًا لاستعلام صندوق التذاكر في تطبيق متعدد المستأجرين",
+          "prompt": "يشغّل صندوق الدعم في تطبيق متعدد المستأجرين الاستعلام المعروض عند كل تحميل للصفحة. في الجدول نحو 80 مليون صف موزعة على 3,000 مستأجر، ومعظم التذاكر مغلقة. الصفحة بطيئة لدى المستأجرين الكبار. يقترح زميل ثلاثة فهارس منفصلة على tenant_id وstatus وcreated_at. اكتب الفهرس الذي ستنشئه بدلًا منها، واشرح لماذا يهم ترتيب الأعمدة، وكيف تتأكد أن قاعدة البيانات تستخدمه. افترض PostgreSQL 16.",
+          "hints": [
+            "أي الأعمدة تُرشَّح بالمساواة، وأيها يُستخدم للترتيب؟",
+            "فهرس B-tree متعدد الأعمدة مرتب حسب العمود الأول ثم الثاني وهكذا. أي ترتيب يسمح بقراءة أول 50 صفًا مطابقًا ثم التوقف؟",
+            "هل يمكن الإجابة عن الاستعلام من الفهرس وحده؟"
+          ],
+          "goodAnswerOutline": [
+            "فهرس B-tree مركب واحد على (tenant_id, status, created_at DESC) يطابق الاستعلام: أعمدة المساواة أولًا ثم عمود الترتيب. تقفز قاعدة البيانات إلى التذاكر المفتوحة للمستأجر، وتقرؤها مرتبة حسب created_at، وتتوقف بعد 50 صفًا دون خطوة فرز.",
+            "يتبع ترتيب الأعمدة قاعدة البادئة اليسرى: يخدم الفهرس الترشيح على tenant_id، أو tenant_id مع status، لكن ليس status وحده. أعمدة المساواة تأتي قبل أعمدة النطاق أو الترتيب.",
+            "الفهارس الثلاثة أحادية العمود لا تناسب. يستطيع المخطط دمجها في bitmap scan، لكنه يضطر حينها إلى جلب كل الصفوف المطابقة وفرزها قبل تطبيق LIMIT، أي آلاف الصفوف في كل تحميل للصفحة لدى مستأجر كبير.",
+            "بما أن معظم التذاكر مغلقة، فإن فهرسًا جزئيًا على (tenant_id, created_at DESC) WHERE status = 'open' أصغر وأسرع. وقد تسمح إضافة INCLUDE (subject, priority) بـ index-only scan إذا كانت visibility map محدّثة، مقابل فهرس أكبر.",
+            "تحقق عبر EXPLAIN (ANALYZE, BUFFERS): يُتوقع Index Scan أو Index Only Scan دون عقدة Sort، مع عدد قليل من الصفوف والكتل المقروءة. أنشئه في الإنتاج بـ CREATE INDEX CONCURRENTLY، وتذكر أن كل فهرس يزيد كلفة الكتابة."
+          ],
+          "pitfalls": [
+            "وضع created_at أولًا لأنه عمود الترتيب، فتضطر قاعدة البيانات إلى المرور على كل المستأجرين.",
+            "افتراض أن زيادة الفهارس تفيد دائمًا وتجاهل كلفة الكتابة والتخزين لكل فهرس.",
+            "الاختبار على قاعدة بيانات تطوير صغيرة يكون فيها sequential scan أرخص، فلا تشبه الخطة ما يحدث في الإنتاج."
+          ],
+          "followUps": [
+            "أضاف الصندوق ترشيحًا priority >= 3. أين تضع priority في الفهرس ولماذا؟",
+            "كيف تنتقل إلى ما بعد أول 50 صفًا دون أن يزداد OFFSET بطئًا مع كل صفحة؟"
+          ]
+        },
+        "ru": {
+          "title": "Подберите составной индекс для запроса входящих тикетов в мультитенантном приложении",
+          "prompt": "Входящие обращения в мультитенантном приложении выполняют показанный запрос при каждой загрузке страницы. В таблице около 80 миллионов строк на 3 000 тенантов, и большинство тикетов закрыты. У крупных тенантов страница тормозит. Коллега предлагает три отдельных индекса: на tenant_id, на status и на created_at. Напишите индекс, который вы создадите вместо них, объясните, почему важен порядок столбцов и как убедиться, что база его использует. Считайте, что это PostgreSQL 16.",
+          "hints": [
+            "Какие столбцы фильтруются по равенству, а какой используется для сортировки?",
+            "Многостолбцовый B-tree упорядочен по первому столбцу, затем по второму и так далее. Какой порядок позволяет прочитать первые 50 подходящих строк и остановиться?",
+            "Можно ли ответить на запрос только по индексу?"
+          ],
+          "goodAnswerOutline": [
+            "Один составной B-tree индекс на (tenant_id, status, created_at DESC) соответствует запросу: сначала столбцы равенства, потом столбец сортировки. База переходит к открытым тикетам тенанта, читает их уже в порядке created_at и останавливается после 50 строк без отдельной сортировки.",
+            "Порядок подчиняется правилу левого префикса: индекс помогает фильтрам по tenant_id или по tenant_id и status, но не по одному status. Столбцы равенства ставят перед столбцами диапазона или сортировки.",
+            "Три одностолбцовых индекса подходят плохо. Планировщик может объединить их через bitmap scan, но тогда придётся прочитать и отсортировать все подходящие строки до LIMIT, а у крупного тенанта это тысячи строк на каждую загрузку.",
+            "Раз большинство тикетов закрыто, частичный индекс на (tenant_id, created_at DESC) WHERE status = 'open' меньше и быстрее. INCLUDE (subject, priority) может дать index-only scan, если visibility map актуальна, ценой более крупного индекса.",
+            "Проверка через EXPLAIN (ANALYZE, BUFFERS): ожидаем Index Scan или Index Only Scan без узла Sort, с малым числом строк и буферов. В продакшене создавайте индекс через CREATE INDEX CONCURRENTLY и помните, что каждый индекс удорожает запись."
+          ],
+          "pitfalls": [
+            "Ставить created_at первым, потому что по нему сортируют, из-за чего база проходит по всем тенантам.",
+            "Считать, что больше индексов всегда лучше, и забывать о цене записи и хранения каждого.",
+            "Проверять на маленькой базе разработки, где sequential scan дешевле и план совсем не похож на продакшен."
+          ],
+          "followUps": [
+            "В запрос добавили фильтр priority >= 3. Куда вы поставите priority в индексе и почему?",
+            "Как листать дальше первых 50 строк так, чтобы OFFSET не замедлялся с каждой страницей?"
+          ]
+        },
+        "zh": {
+          "title": "为多租户工单收件箱查询选择复合索引",
+          "prompt": "某多租户应用的客服收件箱每次加载页面都会执行图中的查询。表中约有 8,000 万行，分属 3,000 个租户，大多数工单已关闭。大租户打开页面很慢。一位同事提议建三个独立索引，分别建在 tenant_id、status 和 created_at 上。请写出你会改建的索引，说明列顺序为什么重要，以及如何确认数据库确实用上了它。假设使用 PostgreSQL 16。",
+          "hints": [
+            "哪些列是等值过滤，哪一列用于排序？",
+            "多列 B-tree 先按第一列排序，再按第二列，依此类推。哪种顺序能让数据库读到前 50 条匹配行就停下？",
+            "这个查询能否只靠索引完成？"
+          ],
+          "goodAnswerOutline": [
+            "在 (tenant_id, status, created_at DESC) 上建一个复合 B-tree 索引，与查询正好匹配：先放等值列，再放排序列。数据库直接定位到该租户的未关闭工单，按 created_at 顺序读取，读满 50 行即停止，不需要排序步骤。",
+            "列顺序遵循最左前缀原则：索引能服务于 tenant_id，或 tenant_id 加 status 的过滤，但不能服务于只按 status 过滤。等值列要放在范围列或排序列之前。",
+            "三个单列索引不合适。规划器可以用 bitmap scan 把它们组合起来，但这样必须先取出并排序所有匹配行，再应用 LIMIT；对大租户来说，每次加载页面都要处理成千上万行。",
+            "由于大多数工单已关闭，在 (tenant_id, created_at DESC) 上建 WHERE status = 'open' 的部分索引更小也更快。加上 INCLUDE (subject, priority) 后，如果 visibility map 是最新的，就可能走 index-only scan，代价是索引变大。",
+            "用 EXPLAIN (ANALYZE, BUFFERS) 验证：应看到 Index Scan 或 Index Only Scan，没有 Sort 节点，行数和读取的缓冲块都很少。生产环境用 CREATE INDEX CONCURRENTLY 创建，并记住每个索引都会增加写入成本。"
+          ],
+          "pitfalls": [
+            "因为 created_at 是排序列就把它放在最前面，导致数据库要跨所有租户扫描。",
+            "以为索引越多越好，忽略了每个索引的写入和存储成本。",
+            "在小型开发库上测试，那里顺序扫描更便宜，执行计划和生产环境完全不同。"
+          ],
+          "followUps": [
+            "收件箱新增过滤条件 priority >= 3。priority 应该放在索引的什么位置？为什么？",
+            "如何翻到前 50 行之后的页面，而不让 OFFSET 每翻一页就更慢？"
+          ]
+        },
+        "ja": {
+          "title": "マルチテナントのチケット受信箱クエリに合う複合インデックスを選ぶ",
+          "prompt": "マルチテナントアプリのサポート受信箱は、ページを読み込むたびに図のクエリを実行します。テーブルは 3,000 テナント分で約 8,000 万行あり、チケットの大半はクローズ済みです。大きなテナントではページが遅くなっています。同僚は tenant_id、status、created_at にそれぞれ別のインデックスを張ることを提案しています。代わりに作るインデックスを書き、列の順序がなぜ重要か、データベースがそれを使っていることをどう確かめるかを説明してください。PostgreSQL 16 を前提とします。",
+          "hints": [
+            "等値で絞り込む列はどれで、並べ替えに使う列はどれですか。",
+            "複数列の B-tree は第 1 列、次に第 2 列という順で並んでいます。条件に合う最初の 50 行を読んで止まれるのはどの順序ですか。",
+            "インデックスだけでクエリに答えられないでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "(tenant_id, status, created_at DESC) の複合 B-tree インデックス 1 つがクエリに合います。等値条件の列を先に、並べ替えの列を後に置きます。データベースはそのテナントのオープンなチケットに直接移動し、created_at 順のまま読み、50 行で止まるので、ソート処理が要りません。",
+            "列の順序は左端プレフィックスのルールに従います。このインデックスは tenant_id、または tenant_id と status での絞り込みには使えますが、status だけには使えません。等値条件の列は範囲や並べ替えの列より前に置きます。",
+            "単一列のインデックス 3 つは不向きです。プランナーは bitmap scan で組み合わせられますが、その場合は LIMIT の前に該当行をすべて取得してソートする必要があり、大きなテナントではページ読み込みのたびに数千行になります。",
+            "チケットの大半はクローズ済みなので、WHERE status = 'open' を付けた (tenant_id, created_at DESC) の部分インデックスの方が小さく速くなります。INCLUDE (subject, priority) を加えると、visibility map が最新なら index-only scan も可能ですが、インデックスは大きくなります。",
+            "EXPLAIN (ANALYZE, BUFFERS) で確認します。Index Scan か Index Only Scan で、Sort ノードがなく、行数とバッファ数が少ないことを見ます。本番では CREATE INDEX CONCURRENTLY で作成し、インデックスごとに書き込みコストが増える点も忘れないでください。"
+          ],
+          "pitfalls": [
+            "並べ替えの列だからと created_at を先頭に置き、全テナントをまたいで走査させてしまう。",
+            "インデックスは多いほどよいと考え、それぞれの書き込みコストと容量を無視する。",
+            "シーケンシャルスキャンの方が安い小さな開発用 DB で試し、本番とまったく違う実行計画を見て判断する。"
+          ],
+          "followUps": [
+            "受信箱に priority >= 3 の条件が加わりました。priority はインデックスのどこに置きますか。理由も説明してください。",
+            "OFFSET がページごとに遅くならないように、最初の 50 行より先をどうページングしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "db-write-skew-last-approver",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "sql",
+        "code": "-- Runs when an approver leaves a project\nBEGIN ISOLATION LEVEL REPEATABLE READ;\n\nSELECT count(*) FROM approvers\nWHERE project_id = 42 AND active = true;   -- both sessions see 2\n\n-- application check: continue only if count > 1\nUPDATE approvers SET active = false\nWHERE project_id = 42 AND user_id = $1;\n\nCOMMIT;"
+      },
+      "copies": {
+        "en": {
+          "title": "Explain how a project lost its last approver despite a count check",
+          "prompt": "A project must always keep at least one active approver. The transaction shown runs when an approver leaves: it counts active approvers and deactivates the caller only if more than one remains. The database is PostgreSQL at REPEATABLE READ. Two approvers of the same project leave at the same moment, both transactions commit, and the project ends up with no approver. Name the anomaly, explain why REPEATABLE READ did not stop it, and describe how you would fix it.",
+          "hints": [
+            "Each transaction works from a snapshot taken at its first query. What does each one see when it counts?",
+            "The two transactions update different rows. Is there any row both of them write?",
+            "Make the conflict concrete: either lock something both transactions must touch, or let the database detect the dependency."
+          ],
+          "goodAnswerOutline": [
+            "This is write skew. Both transactions read the same snapshot (count 2), each decides the rule still holds, and each updates a different row. Each transaction was valid alone, but together they break the invariant.",
+            "In PostgreSQL, REPEATABLE READ is snapshot isolation. It prevents dirty reads, non-repeatable reads and lost updates to the same row, but the two updates touch different rows, so there is no write-write conflict to detect and both commit.",
+            "Fix 1: use SERIALIZABLE. PostgreSQL's serializable snapshot isolation tracks read-write dependencies and aborts one transaction with a serialization failure (SQLSTATE 40001), which the application must catch and retry.",
+            "Fix 2: lock a shared row, for example SELECT ... FROM projects WHERE id = 42 FOR UPDATE before counting, which serializes leaves per project. Locking the active approver rows also works, but lock the rows and count in the application, because PostgreSQL does not allow FOR UPDATE with aggregates.",
+            "Fix 3: let the database enforce the rule, for example a counter column on projects with CHECK (active_approvers >= 1) updated in the same transaction. Whatever the fix, add a test that runs two leaves concurrently."
+          ],
+          "pitfalls": [
+            "Calling it a lost update or a phantom without explaining that two different rows were written.",
+            "Assuming REPEATABLE READ means serializable, which is not true in PostgreSQL or MySQL.",
+            "Switching to SERIALIZABLE without adding retry logic for serialization failures."
+          ],
+          "followUps": [
+            "How would the same code behave on MySQL InnoDB at its default REPEATABLE READ level?",
+            "Which other business rules in a typical app are exposed to write skew?"
+          ]
+        },
+        "es": {
+          "title": "Explica cómo un proyecto se quedó sin aprobadores pese a la comprobación del recuento",
+          "prompt": "Un proyecto siempre debe tener al menos un aprobador activo. La transacción mostrada se ejecuta cuando un aprobador se va: cuenta los aprobadores activos y solo desactiva a quien llama si queda más de uno. La base de datos es PostgreSQL en REPEATABLE READ. Dos aprobadores del mismo proyecto se van en el mismo instante, ambas transacciones confirman y el proyecto se queda sin aprobadores. Nombra la anomalía, explica por qué REPEATABLE READ no la evitó y cómo lo arreglarías.",
+          "hints": [
+            "Cada transacción trabaja con una instantánea tomada en su primera consulta. ¿Qué ve cada una al contar?",
+            "Las dos transacciones actualizan filas distintas. ¿Hay alguna fila que escriban ambas?",
+            "Haz el conflicto explícito: bloquea algo que ambas transacciones tengan que tocar o deja que la base de datos detecte la dependencia."
+          ],
+          "goodAnswerOutline": [
+            "Es write skew (sesgo de escritura). Las dos transacciones leen la misma instantánea (recuento 2), cada una decide que la regla se sigue cumpliendo y cada una actualiza una fila distinta. Por separado eran válidas, pero juntas rompen el invariante.",
+            "En PostgreSQL, REPEATABLE READ es aislamiento por instantánea. Evita lecturas sucias, lecturas no repetibles y actualizaciones perdidas sobre la misma fila, pero aquí las actualizaciones tocan filas distintas, así que no hay conflicto de escritura que detectar y ambas confirman.",
+            "Solución 1: usar SERIALIZABLE. El aislamiento serializable por instantánea de PostgreSQL sigue las dependencias de lectura y escritura y aborta una transacción con un error de serialización (SQLSTATE 40001), que la aplicación debe capturar y reintentar.",
+            "Solución 2: bloquear una fila común, por ejemplo SELECT ... FROM projects WHERE id = 42 FOR UPDATE antes de contar, lo que serializa las bajas por proyecto. Bloquear las filas de aprobadores activos también sirve, pero bloqueando filas y contando en la aplicación, porque PostgreSQL no admite FOR UPDATE con agregados.",
+            "Solución 3: que la base de datos haga cumplir la regla, por ejemplo con una columna contador en projects y CHECK (active_approvers >= 1), actualizada en la misma transacción. Sea cual sea la solución, añade una prueba que ejecute dos bajas a la vez."
+          ],
+          "pitfalls": [
+            "Llamarlo actualización perdida o lectura fantasma sin explicar que se escribieron dos filas distintas.",
+            "Suponer que REPEATABLE READ equivale a serializable, algo que no es cierto ni en PostgreSQL ni en MySQL.",
+            "Pasar a SERIALIZABLE sin añadir lógica de reintento para los errores de serialización."
+          ],
+          "followUps": [
+            "¿Cómo se comportaría el mismo código en MySQL InnoDB con su nivel por defecto, REPEATABLE READ?",
+            "¿Qué otras reglas de negocio de una app típica están expuestas al write skew?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer comment un projet a perdu son dernier approbateur malgré un comptage",
+          "prompt": "Un projet doit toujours garder au moins un approbateur actif. La transaction ci-dessus s’exécute quand un approbateur part : elle compte les approbateurs actifs et ne désactive l’appelant que s’il en reste plus d’un. La base est PostgreSQL en REPEATABLE READ. Deux approbateurs du même projet partent au même instant, les deux transactions sont validées et le projet n’a plus aucun approbateur. Nommez l’anomalie, expliquez pourquoi REPEATABLE READ ne l’a pas empêchée et comment vous la corrigeriez.",
+          "hints": [
+            "Chaque transaction travaille sur un instantané pris à sa première requête. Que voit chacune quand elle compte ?",
+            "Les deux transactions modifient des lignes différentes. Existe-t-il une ligne que les deux écrivent ?",
+            "Rendez le conflit concret : verrouillez quelque chose que les deux transactions doivent toucher, ou laissez la base détecter la dépendance."
+          ],
+          "goodAnswerOutline": [
+            "C’est un write skew (écriture biaisée). Les deux transactions lisent le même instantané (compte 2), chacune conclut que la règle tient encore et chacune modifie une ligne différente. Chacune était valide seule, mais ensemble elles cassent l’invariant.",
+            "Dans PostgreSQL, REPEATABLE READ correspond à l’isolation par instantané. Elle empêche les lectures sales, les lectures non répétables et les mises à jour perdues sur une même ligne, mais ici les deux mises à jour touchent des lignes différentes : aucun conflit d’écriture n’est détecté et les deux sont validées.",
+            "Correction 1 : passer en SERIALIZABLE. L’isolation sérialisable par instantané de PostgreSQL suit les dépendances lecture-écriture et annule une transaction avec une erreur de sérialisation (SQLSTATE 40001), que l’application doit intercepter et relancer.",
+            "Correction 2 : verrouiller une ligne commune, par exemple SELECT ... FROM projects WHERE id = 42 FOR UPDATE avant de compter, ce qui sérialise les départs par projet. Verrouiller les lignes d’approbateurs actifs marche aussi, à condition de verrouiller les lignes et de compter dans l’application, car PostgreSQL refuse FOR UPDATE avec un agrégat.",
+            "Correction 3 : confier la règle à la base, par exemple une colonne compteur dans projects avec CHECK (active_approvers >= 1), mise à jour dans la même transaction. Quelle que soit la correction, ajoutez un test qui lance deux départs en parallèle."
+          ],
+          "pitfalls": [
+            "Parler de mise à jour perdue ou de lecture fantôme sans expliquer que deux lignes différentes ont été écrites.",
+            "Croire que REPEATABLE READ équivaut à sérialisable, ce qui est faux dans PostgreSQL comme dans MySQL.",
+            "Passer en SERIALIZABLE sans ajouter de relance en cas d’erreur de sérialisation."
+          ],
+          "followUps": [
+            "Comment le même code se comporterait-il sous MySQL InnoDB avec son niveau par défaut, REPEATABLE READ ?",
+            "Quelles autres règles métier d’une application courante sont exposées au write skew ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, wie ein Projekt trotz Zählprüfung seinen letzten Freigeber verlor",
+          "prompt": "Ein Projekt muss immer mindestens einen aktiven Freigeber haben. Die gezeigte Transaktion läuft, wenn ein Freigeber das Projekt verlässt: Sie zählt die aktiven Freigeber und deaktiviert den Aufrufer nur, wenn mehr als einer übrig ist. Die Datenbank ist PostgreSQL mit REPEATABLE READ. Zwei Freigeber desselben Projekts gehen im selben Moment, beide Transaktionen committen, und das Projekt hat keinen Freigeber mehr. Benennen Sie die Anomalie, erklären Sie, warum REPEATABLE READ sie nicht verhindert hat, und wie Sie das beheben.",
+          "hints": [
+            "Jede Transaktion arbeitet mit einem Snapshot vom Zeitpunkt ihrer ersten Abfrage. Was sieht jede beim Zählen?",
+            "Die beiden Transaktionen ändern verschiedene Zeilen. Gibt es eine Zeile, die beide schreiben?",
+            "Machen Sie den Konflikt greifbar: Sperren Sie etwas, das beide anfassen müssen, oder lassen Sie die Datenbank die Abhängigkeit erkennen."
+          ],
+          "goodAnswerOutline": [
+            "Das ist Write Skew. Beide Transaktionen lesen denselben Snapshot (Anzahl 2), beide schließen, dass die Regel noch gilt, und jede ändert eine andere Zeile. Einzeln war jede gültig, zusammen verletzen sie die Invariante.",
+            "In PostgreSQL ist REPEATABLE READ Snapshot Isolation. Sie verhindert Dirty Reads, nicht wiederholbare Lesevorgänge und verlorene Updates auf derselben Zeile. Hier betreffen die Updates aber verschiedene Zeilen, also gibt es keinen Schreibkonflikt, und beide committen.",
+            "Lösung 1: SERIALIZABLE verwenden. PostgreSQLs Serializable Snapshot Isolation verfolgt Lese-Schreib-Abhängigkeiten und bricht eine Transaktion mit einem Serialisierungsfehler (SQLSTATE 40001) ab, den die Anwendung abfangen und wiederholen muss.",
+            "Lösung 2: eine gemeinsame Zeile sperren, etwa SELECT ... FROM projects WHERE id = 42 FOR UPDATE vor dem Zählen. Das serialisiert Austritte pro Projekt. Die aktiven Freigeberzeilen zu sperren geht auch, aber Zeilen sperren und in der Anwendung zählen, weil PostgreSQL FOR UPDATE nicht mit Aggregaten erlaubt.",
+            "Lösung 3: die Regel der Datenbank überlassen, etwa mit einer Zählerspalte in projects und CHECK (active_approvers >= 1), aktualisiert in derselben Transaktion. Egal welche Lösung: einen Test ergänzen, der zwei Austritte parallel ausführt."
+          ],
+          "pitfalls": [
+            "Von Lost Update oder Phantom sprechen, ohne zu erklären, dass zwei verschiedene Zeilen geschrieben wurden.",
+            "Annehmen, REPEATABLE READ sei serialisierbar. Das stimmt weder in PostgreSQL noch in MySQL.",
+            "Auf SERIALIZABLE umstellen, ohne Wiederholungslogik für Serialisierungsfehler einzubauen."
+          ],
+          "followUps": [
+            "Wie verhielte sich derselbe Code in MySQL InnoDB mit dem Standardlevel REPEATABLE READ?",
+            "Welche anderen Geschäftsregeln einer typischen App sind für Write Skew anfällig?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح كيف فقد مشروع آخر مُعتمِد لديه رغم التحقق من العدد",
+          "prompt": "يجب أن يبقى لكل مشروع مُعتمِد نشط واحد على الأقل. تعمل المعاملة المعروضة عندما يغادر مُعتمِد: تعدّ المعتمِدين النشطين ولا تعطّل المستدعي إلا إذا بقي أكثر من واحد. قاعدة البيانات PostgreSQL بمستوى REPEATABLE READ. غادر معتمِدان من المشروع نفسه في اللحظة ذاتها، فاعتُمدت المعاملتان، وبقي المشروع دون أي معتمِد. سمِّ هذا الخلل، واشرح لماذا لم يمنعه REPEATABLE READ، وكيف تصلحه.",
+          "hints": [
+            "تعمل كل معاملة على لقطة أُخذت عند أول استعلام فيها. ماذا ترى كل منهما عند العد؟",
+            "تحدّث المعاملتان صفين مختلفين. هل هناك صف تكتبه كلتاهما؟",
+            "اجعل التعارض ملموسًا: إما أن تقفل شيئًا يجب أن تلمسه المعاملتان، أو تدع قاعدة البيانات تكتشف الاعتمادية."
+          ],
+          "goodAnswerOutline": [
+            "هذا write skew. تقرأ المعاملتان اللقطة نفسها (العدد 2)، وتقرر كل منهما أن القاعدة ما زالت متحققة، وتحدّث كل منهما صفًا مختلفًا. كل معاملة كانت صحيحة بمفردها، لكنهما معًا تكسران الشرط الثابت.",
+            "في PostgreSQL يعني REPEATABLE READ عزل اللقطات. يمنع القراءة القذرة والقراءة غير القابلة للتكرار وضياع التحديث على الصف نفسه، لكن التحديثين هنا على صفين مختلفين، فلا يوجد تعارض كتابة يُكتشف، وتُعتمد المعاملتان.",
+            "الحل الأول: استخدام SERIALIZABLE. يتتبع عزل اللقطات القابل للتسلسل في PostgreSQL اعتماديات القراءة والكتابة، ويلغي إحدى المعاملتين بخطأ تسلسل (SQLSTATE 40001) يجب أن يلتقطه التطبيق ويعيد المحاولة.",
+            "الحل الثاني: قفل صف مشترك، مثل SELECT ... FROM projects WHERE id = 42 FOR UPDATE قبل العد، فتصبح المغادرات متسلسلة لكل مشروع. قفل صفوف المعتمِدين النشطين يصلح أيضًا، بشرط قفل الصفوف ثم العد في التطبيق، لأن PostgreSQL لا يسمح بـ FOR UPDATE مع دوال التجميع.",
+            "الحل الثالث: جعل قاعدة البيانات تفرض القاعدة، مثل عمود عدّاد في projects مع CHECK (active_approvers >= 1) يُحدَّث في المعاملة نفسها. وأيًا كان الحل، أضف اختبارًا يشغّل مغادرتين في الوقت نفسه."
+          ],
+          "pitfalls": [
+            "تسميته تحديثًا ضائعًا أو قراءة شبحية دون شرح أن صفين مختلفين كُتبا.",
+            "افتراض أن REPEATABLE READ يعني القابلية للتسلسل، وهذا غير صحيح في PostgreSQL ولا MySQL.",
+            "الانتقال إلى SERIALIZABLE دون إضافة منطق إعادة المحاولة عند أخطاء التسلسل."
+          ],
+          "followUps": [
+            "كيف سيتصرف الكود نفسه على MySQL InnoDB بمستواه الافتراضي REPEATABLE READ؟",
+            "ما قواعد العمل الأخرى في تطبيق معتاد المعرّضة لـ write skew؟"
+          ]
+        },
+        "ru": {
+          "title": "Объясните, как проект остался без последнего согласующего, несмотря на проверку количества",
+          "prompt": "В проекте всегда должен быть хотя бы один активный согласующий. Показанная транзакция выполняется, когда согласующий уходит: она считает активных согласующих и деактивирует вызывающего, только если их больше одного. База данных PostgreSQL на уровне REPEATABLE READ. Два согласующих одного проекта уходят в один момент, обе транзакции фиксируются, и проект остаётся без согласующих. Назовите аномалию, объясните, почему REPEATABLE READ её не предотвратил, и как вы это исправите.",
+          "hints": [
+            "Каждая транзакция работает со снимком, сделанным при первом запросе. Что видит каждая при подсчёте?",
+            "Две транзакции обновляют разные строки. Есть ли строка, в которую пишут обе?",
+            "Сделайте конфликт явным: заблокируйте то, что обе транзакции обязаны затронуть, или дайте базе отследить зависимость."
+          ],
+          "goodAnswerOutline": [
+            "Это write skew (асимметрия записи). Обе транзакции читают один снимок (количество 2), каждая решает, что правило соблюдается, и каждая обновляет свою строку. По отдельности они корректны, а вместе нарушают инвариант.",
+            "В PostgreSQL REPEATABLE READ означает изоляцию снимков. Она защищает от грязного чтения, неповторяемого чтения и потерянного обновления одной строки, но здесь обновляются разные строки, конфликта записи нет, и обе транзакции фиксируются.",
+            "Решение 1: SERIALIZABLE. Сериализуемая изоляция снимков в PostgreSQL отслеживает зависимости чтения и записи и прерывает одну транзакцию с ошибкой сериализации (SQLSTATE 40001), которую приложение должно перехватить и повторить.",
+            "Решение 2: заблокировать общую строку, например SELECT ... FROM projects WHERE id = 42 FOR UPDATE перед подсчётом, что выстраивает уходы в очередь в пределах проекта. Можно блокировать и строки активных согласующих, но блокировать строки и считать в приложении: PostgreSQL не разрешает FOR UPDATE с агрегатами.",
+            "Решение 3: переложить правило на базу, например столбец-счётчик в projects с CHECK (active_approvers >= 1), обновляемый в той же транзакции. Какое бы решение ни выбрали, добавьте тест, который запускает два ухода параллельно."
+          ],
+          "pitfalls": [
+            "Называть это потерянным обновлением или фантомом, не объясняя, что записаны две разные строки.",
+            "Считать, что REPEATABLE READ равен сериализуемости, что неверно и для PostgreSQL, и для MySQL.",
+            "Перейти на SERIALIZABLE и не добавить повтор при ошибках сериализации."
+          ],
+          "followUps": [
+            "Как поведёт себя тот же код в MySQL InnoDB на уровне по умолчанию REPEATABLE READ?",
+            "Какие ещё бизнес-правила обычного приложения уязвимы для write skew?"
+          ]
+        },
+        "zh": {
+          "title": "解释项目为何在有数量检查的情况下仍失去最后一位审批人",
+          "prompt": "每个项目必须始终至少有一位活跃审批人。图中的事务在审批人退出时执行：先统计活跃审批人数，只有多于一人时才停用调用者。数据库是 PostgreSQL，隔离级别为 REPEATABLE READ。同一项目的两位审批人在同一时刻退出，两个事务都提交成功，结果项目一个审批人都没有了。请说出这是哪种异常，解释 REPEATABLE READ 为什么没能阻止它，以及你会如何修复。",
+          "hints": [
+            "每个事务使用第一次查询时建立的快照。两个事务各自统计时看到的是什么？",
+            "两个事务更新的是不同的行。有没有哪一行是两者都写的？",
+            "把冲突变得具体：要么锁住两个事务都必须访问的东西，要么让数据库检测这种依赖。"
+          ],
+          "goodAnswerOutline": [
+            "这是写偏斜（write skew）。两个事务读到同一个快照（人数为 2），都认为规则仍然成立，然后各自更新了不同的行。单看每个事务都没问题，合在一起就破坏了不变量。",
+            "在 PostgreSQL 中，REPEATABLE READ 就是快照隔离。它能防止脏读、不可重复读和同一行上的更新丢失，但这里两个更新落在不同的行上，不存在可检测的写写冲突，所以两者都会提交。",
+            "修复一：使用 SERIALIZABLE。PostgreSQL 的可串行化快照隔离会跟踪读写依赖，并以序列化失败（SQLSTATE 40001）中止其中一个事务，应用必须捕获并重试。",
+            "修复二：锁住一个共享的行，例如在统计前执行 SELECT ... FROM projects WHERE id = 42 FOR UPDATE，使同一项目的退出操作串行化。锁住活跃审批人行也可以，但要先锁行再在应用中计数，因为 PostgreSQL 不允许 FOR UPDATE 与聚合函数一起使用。",
+            "修复三：让数据库来保证规则，例如在 projects 上加一个计数列和 CHECK (active_approvers >= 1)，并在同一事务中更新。无论选哪种方案，都要加一个并发执行两次退出的测试。"
+          ],
+          "pitfalls": [
+            "称之为更新丢失或幻读，却没说明写入的是两条不同的行。",
+            "以为 REPEATABLE READ 就等于可串行化，这在 PostgreSQL 和 MySQL 中都不成立。",
+            "切换到 SERIALIZABLE 却没有为序列化失败加上重试逻辑。"
+          ],
+          "followUps": [
+            "同样的代码在 MySQL InnoDB 默认的 REPEATABLE READ 级别下会怎样？",
+            "一个典型应用里还有哪些业务规则容易受到写偏斜影响？"
+          ]
+        },
+        "ja": {
+          "title": "件数チェックがあるのにプロジェクトから最後の承認者がいなくなった理由を説明する",
+          "prompt": "プロジェクトには常に 1 人以上のアクティブな承認者が必要です。図のトランザクションは承認者が抜けるときに実行され、アクティブな承認者を数えて、2 人以上いる場合だけ呼び出し元を無効にします。データベースは PostgreSQL で、分離レベルは REPEATABLE READ です。同じプロジェクトの承認者 2 人が同時に抜けたところ、両方のトランザクションがコミットされ、承認者が 1 人もいなくなりました。この異常の名前を挙げ、REPEATABLE READ で防げなかった理由と修正方法を説明してください。",
+          "hints": [
+            "各トランザクションは最初のクエリ時点のスナップショットで動きます。数えたとき、それぞれには何が見えていますか。",
+            "2 つのトランザクションは別々の行を更新します。両方が書き込む行はありますか。",
+            "競合を具体的な形にしましょう。両方が必ず触るものをロックするか、データベースに依存関係を検出させます。"
+          ],
+          "goodAnswerOutline": [
+            "これは write skew です。両トランザクションは同じスナップショット（件数 2）を読み、それぞれルールはまだ守られていると判断し、別々の行を更新します。単独ではどちらも正しいのに、合わさると不変条件が破れます。",
+            "PostgreSQL の REPEATABLE READ はスナップショット分離です。ダーティリード、ノンリピータブルリード、同じ行の更新消失は防げますが、今回の更新は別々の行なので検出すべき書き込み競合がなく、両方コミットされます。",
+            "修正 1：SERIALIZABLE を使います。PostgreSQL のシリアライザブル・スナップショット分離は読み書きの依存関係を追跡し、一方をシリアライゼーション失敗（SQLSTATE 40001）で中止させます。アプリケーションはそれを捕捉してリトライする必要があります。",
+            "修正 2：共通の行をロックします。たとえば数える前に SELECT ... FROM projects WHERE id = 42 FOR UPDATE を実行すれば、プロジェクト単位で離脱処理が直列化されます。アクティブな承認者の行をロックしても構いませんが、PostgreSQL では FOR UPDATE と集約関数を併用できないため、行をロックしてからアプリケーション側で数えます。",
+            "修正 3：ルールをデータベースに守らせます。たとえば projects に件数の列と CHECK (active_approvers >= 1) を設け、同じトランザクションで更新します。どの修正を選んでも、2 件の離脱を並行実行するテストを追加します。"
+          ],
+          "pitfalls": [
+            "別々の 2 行が書かれたことを説明せずに、更新消失やファントムと呼んでしまう。",
+            "REPEATABLE READ はシリアライザブルと同じだと思い込む。PostgreSQL でも MySQL でも違います。",
+            "シリアライゼーション失敗のリトライ処理を入れずに SERIALIZABLE に切り替える。"
+          ],
+          "followUps": [
+            "同じコードは、MySQL InnoDB のデフォルトである REPEATABLE READ ではどう動きますか。",
+            "一般的なアプリで、ほかにどんな業務ルールが write skew の影響を受けやすいですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

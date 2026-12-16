@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "batch": "lang-sql-3",
+  "questions": [
+    {
+      "slug": "sql-not-in-with-null-returns-nothing",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE manifest_lines (\n  line_id    int PRIMARY KEY,\n  parcel_ref text            -- NULL when a line was typed in by hand\n);\nCREATE TABLE carrier_scans (\n  scan_id    int PRIMARY KEY,\n  parcel_ref text            -- NULL when the label was unreadable\n);\nINSERT INTO manifest_lines VALUES\n  (1, 'P-1'), (2, 'P-2'), (3, 'P-3'), (4, 'P-4'), (5, NULL);\nINSERT INTO carrier_scans VALUES\n  (100, 'P-1'), (101, 'P-3'), (102, NULL);\n\n-- Query A: manifest lines the carrier never scanned\nSELECT m.line_id, m.parcel_ref\nFROM manifest_lines m\nWHERE m.parcel_ref NOT IN (SELECT s.parcel_ref FROM carrier_scans s);\n\n-- Query B: a colleague's rewrite\nSELECT m.line_id, m.parcel_ref\nFROM manifest_lines m\nWHERE NOT EXISTS (SELECT 1 FROM carrier_scans s\n                  WHERE s.parcel_ref = m.parcel_ref);\n"
+      },
+      "copies": {
+        "en": {
+          "title": "NOT IN against NOT EXISTS when both sides of a parcel reconciliation contain NULLs",
+          "prompt": "A medical-supplies distributor (call it Brindlemoor) reconciles its dispatch manifest against carrier scans. Query A should list manifest lines the carrier never scanned. Since the carrier started sending unreadable labels as scans with a NULL parcel_ref, Query A returns no rows. A colleague's rewrite, Query B, returns three rows on the sample data: lines 2, 4 and 5. Line 5 has no reference because it was typed in by hand. Using SQL's three-valued logic, explain the result of each query, say what NOT IN returns if you only filter NULLs out of the subquery, and propose what the reconciliation report should show.",
+          "hints": [
+            "Expand m.parcel_ref NOT IN ('P-1', 'P-3', NULL) into comparisons joined with AND.",
+            "WHERE keeps a row only when its condition is TRUE. What happens to UNKNOWN?",
+            "Now look at line 5 from the other side. What is NULL = 'P-1', and what does NOT EXISTS do with a subquery that finds no rows?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) means x <> a AND x <> b AND x <> NULL. The last term is UNKNOWN, so the condition is FALSE for P-1 and P-3 and UNKNOWN for P-2 and P-4, never TRUE. Query A keeps nothing.",
+            "In Query B, s.parcel_ref = m.parcel_ref is never TRUE when either side is NULL, so the NULL scan matches no line and line 5 finds no scan. NOT EXISTS over an empty result is TRUE, so lines 2, 4 and 5 come back.",
+            "Adding WHERE s.parcel_ref IS NOT NULL to the subquery returns lines 2 and 4 only: NULL NOT IN ('P-1', 'P-3') is still UNKNOWN, so line 5 drops out. The two forms also differ when the outer column is NULL.",
+            "Treats line 5 as a business question: it is not an unscanned parcel but a line that cannot be matched. The report lists lines 2 and 4 as not scanned and line 5 under a separate reason for a manual check.",
+            "Prefers NOT EXISTS for anti-joins. PostgreSQL 16 plans it as a Hash Anti Join here, while NOT IN over a nullable column stays a hashed SubPlan filter, and the planner falls back to a plain SubPlan when it expects the subquery result to be too large to hash in memory."
+          ],
+          "pitfalls": [
+            "Fixing Query A by filtering NULLs in the subquery and assuming it now matches Query B, which silently loses line 5.",
+            "Wrapping both sides in COALESCE(parcel_ref, ''), which makes the hand-typed line match the unreadable scan.",
+            "Reporting the hand-typed line as an unscanned parcel and raising a claim with the carrier for it."
+          ],
+          "followUps": [
+            "What does Query A return for line 5 on a day when the carrier sent no scans at all?",
+            "How would you write the same check with a LEFT JOIN, and which column must the IS NULL test use?"
+          ]
+        },
+        "es": {
+          "title": "NOT IN frente a NOT EXISTS cuando ambos lados de una conciliación de paquetes tienen NULL",
+          "prompt": "Un distribuidor de material médico (llamémoslo Brindlemoor) concilia su manifiesto de expedición con los escaneos del transportista. La consulta A debería listar las líneas del manifiesto que el transportista nunca escaneó. Desde que el transportista empezó a enviar las etiquetas ilegibles como escaneos con parcel_ref NULL, la consulta A no devuelve filas. La reescritura de un compañero, la consulta B, devuelve tres filas con los datos de muestra: las líneas 2, 4 y 5. La línea 5 no tiene referencia porque se tecleó a mano. Con la lógica de tres valores de SQL, explica el resultado de cada consulta, di qué devuelve NOT IN si solo filtras los NULL de la subconsulta y propón qué debería mostrar el informe de conciliación.",
+          "hints": [
+            "Desarrolla m.parcel_ref NOT IN ('P-1', 'P-3', NULL) como comparaciones unidas con AND.",
+            "WHERE solo conserva una fila cuando su condición es TRUE. ¿Qué pasa con UNKNOWN?",
+            "Mira ahora la línea 5 desde el otro lado. ¿Cuánto vale NULL = 'P-1' y qué hace NOT EXISTS con una subconsulta que no encuentra filas?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) significa x <> a AND x <> b AND x <> NULL. El último término es UNKNOWN, así que la condición es FALSE para P-1 y P-3 y UNKNOWN para P-2 y P-4, nunca TRUE. La consulta A no conserva nada.",
+            "En la consulta B, s.parcel_ref = m.parcel_ref nunca es TRUE si algún lado es NULL, así que el escaneo NULL no coincide con ninguna línea y la línea 5 no encuentra escaneo. NOT EXISTS sobre un resultado vacío es TRUE, por eso vuelven las líneas 2, 4 y 5.",
+            "Añadir WHERE s.parcel_ref IS NOT NULL a la subconsulta devuelve solo las líneas 2 y 4: NULL NOT IN ('P-1', 'P-3') sigue siendo UNKNOWN y la línea 5 desaparece. Las dos formas también difieren cuando la columna externa es NULL.",
+            "Trata la línea 5 como una cuestión de negocio: no es un paquete sin escanear, sino una línea que no se puede emparejar. El informe muestra las líneas 2 y 4 como no escaneadas y la 5 con un motivo aparte para revisión manual.",
+            "Prefiere NOT EXISTS para anti-joins. PostgreSQL 16 lo planifica aquí como Hash Anti Join, mientras que NOT IN sobre una columna que admite NULL queda como filtro con SubPlan hash, y el planificador pasa a un SubPlan simple si prevé que el resultado de la subconsulta no cabe en memoria como tabla hash."
+          ],
+          "pitfalls": [
+            "Arreglar la consulta A filtrando los NULL de la subconsulta y suponer que ahora equivale a la B, con lo que se pierde la línea 5 sin aviso.",
+            "Envolver ambos lados en COALESCE(parcel_ref, ''), lo que hace coincidir la línea tecleada a mano con el escaneo ilegible.",
+            "Informar de la línea tecleada a mano como paquete sin escanear y abrir una reclamación al transportista por ella."
+          ],
+          "followUps": [
+            "¿Qué devuelve la consulta A para la línea 5 un día en que el transportista no envió ningún escaneo?",
+            "¿Cómo escribirías la misma comprobación con LEFT JOIN y qué columna debe usar la prueba IS NULL?"
+          ]
+        },
+        "fr": {
+          "title": "NOT IN face à NOT EXISTS quand les deux côtés d'un rapprochement de colis contiennent des NULL",
+          "prompt": "Un distributeur de fournitures médicales (appelons-le Brindlemoor) rapproche son manifeste d'expédition des scans du transporteur. La requête A doit lister les lignes du manifeste jamais scannées. Depuis que le transporteur envoie les étiquettes illisibles comme des scans avec un parcel_ref NULL, la requête A ne renvoie plus aucune ligne. La réécriture d'un collègue, la requête B, renvoie trois lignes sur l'échantillon : les lignes 2, 4 et 5. La ligne 5 n'a pas de référence car elle a été saisie à la main. À l'aide de la logique à trois valeurs de SQL, expliquez le résultat de chaque requête, dites ce que renvoie NOT IN si l'on filtre seulement les NULL dans la sous-requête, et proposez ce que le rapport de rapprochement doit afficher.",
+          "hints": [
+            "Développez m.parcel_ref NOT IN ('P-1', 'P-3', NULL) en comparaisons reliées par AND.",
+            "WHERE ne garde une ligne que si sa condition vaut TRUE. Que devient UNKNOWN ?",
+            "Regardez maintenant la ligne 5 de l'autre côté. Que vaut NULL = 'P-1', et que fait NOT EXISTS d'une sous-requête qui ne trouve aucune ligne ?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) signifie x <> a AND x <> b AND x <> NULL. Le dernier terme vaut UNKNOWN, donc la condition est FALSE pour P-1 et P-3 et UNKNOWN pour P-2 et P-4, jamais TRUE. La requête A ne garde rien.",
+            "Dans la requête B, s.parcel_ref = m.parcel_ref n'est jamais TRUE si un côté est NULL : le scan NULL ne correspond à aucune ligne et la ligne 5 ne trouve aucun scan. NOT EXISTS sur un résultat vide vaut TRUE, d'où les lignes 2, 4 et 5.",
+            "Ajouter WHERE s.parcel_ref IS NOT NULL dans la sous-requête ne renvoie que les lignes 2 et 4 : NULL NOT IN ('P-1', 'P-3') reste UNKNOWN, donc la ligne 5 disparaît. Les deux formes diffèrent aussi quand la colonne externe est NULL.",
+            "Traite la ligne 5 comme une question métier : ce n'est pas un colis non scanné mais une ligne impossible à rapprocher. Le rapport liste les lignes 2 et 4 comme non scannées et la ligne 5 sous un motif distinct, à vérifier à la main.",
+            "Préfère NOT EXISTS pour les anti-jointures. PostgreSQL 16 le planifie ici en Hash Anti Join, alors que NOT IN sur une colonne nullable reste un filtre par SubPlan haché, et le planificateur retombe sur un SubPlan simple s'il prévoit que le résultat de la sous-requête ne tiendra pas en mémoire sous forme de table de hachage."
+          ],
+          "pitfalls": [
+            "Corriger la requête A en filtrant les NULL dans la sous-requête et supposer qu'elle équivaut désormais à B, ce qui perd la ligne 5 sans prévenir.",
+            "Entourer les deux côtés de COALESCE(parcel_ref, ''), ce qui fait correspondre la ligne saisie à la main au scan illisible.",
+            "Signaler la ligne saisie à la main comme colis non scanné et ouvrir une réclamation auprès du transporteur."
+          ],
+          "followUps": [
+            "Que renvoie la requête A pour la ligne 5 un jour où le transporteur n'a envoyé aucun scan ?",
+            "Comment écrire le même contrôle avec un LEFT JOIN, et sur quelle colonne doit porter le test IS NULL ?"
+          ]
+        },
+        "de": {
+          "title": "NOT IN gegen NOT EXISTS, wenn beide Seiten eines Paketabgleichs NULL enthalten",
+          "prompt": "Ein Händler für Medizinbedarf (nennen wir ihn Brindlemoor) gleicht sein Versandmanifest mit den Scans des Paketdienstes ab. Abfrage A soll Manifestzeilen liefern, die nie gescannt wurden. Seit der Paketdienst unlesbare Etiketten als Scans mit parcel_ref NULL schickt, liefert Abfrage A keine Zeilen mehr. Die Umformulierung eines Kollegen, Abfrage B, liefert auf den Beispieldaten drei Zeilen: 2, 4 und 5. Zeile 5 hat keine Referenz, weil sie von Hand erfasst wurde. Erklären Sie mit der dreiwertigen Logik von SQL das Ergebnis beider Abfragen, sagen Sie, was NOT IN liefert, wenn Sie nur die NULLs aus der Unterabfrage filtern, und schlagen Sie vor, was der Abgleichsbericht zeigen soll.",
+          "hints": [
+            "Schreiben Sie m.parcel_ref NOT IN ('P-1', 'P-3', NULL) als Vergleiche aus, die mit AND verbunden sind.",
+            "WHERE behält eine Zeile nur, wenn die Bedingung TRUE ist. Was passiert mit UNKNOWN?",
+            "Betrachten Sie Zeile 5 jetzt von der anderen Seite. Was ergibt NULL = 'P-1', und was macht NOT EXISTS mit einer Unterabfrage ohne Treffer?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) bedeutet x <> a AND x <> b AND x <> NULL. Der letzte Term ist UNKNOWN, also ist die Bedingung für P-1 und P-3 FALSE und für P-2 und P-4 UNKNOWN, nie TRUE. Abfrage A behält nichts.",
+            "In Abfrage B ist s.parcel_ref = m.parcel_ref nie TRUE, wenn eine Seite NULL ist. Der NULL-Scan passt zu keiner Zeile, und Zeile 5 findet keinen Scan. NOT EXISTS über ein leeres Ergebnis ist TRUE, daher kommen 2, 4 und 5 zurück.",
+            "Mit WHERE s.parcel_ref IS NOT NULL in der Unterabfrage kommen nur die Zeilen 2 und 4: NULL NOT IN ('P-1', 'P-3') bleibt UNKNOWN, also fällt Zeile 5 weg. Die beiden Formen unterscheiden sich auch bei NULL in der äußeren Spalte.",
+            "Behandelt Zeile 5 als fachliche Frage: Sie ist kein ungescanntes Paket, sondern eine Zeile, die sich nicht zuordnen lässt. Der Bericht führt 2 und 4 als nicht gescannt und Zeile 5 unter einem eigenen Grund zur manuellen Prüfung.",
+            "Bevorzugt NOT EXISTS für Anti-Joins. PostgreSQL 16 plant es hier als Hash Anti Join, während NOT IN über eine nullable Spalte ein gehashter SubPlan-Filter bleibt und der Planer auf einen einfachen SubPlan zurückfällt, wenn er erwartet, dass das Ergebnis der Unterabfrage nicht als Hashtabelle in den Speicher passt."
+          ],
+          "pitfalls": [
+            "Abfrage A reparieren, indem man NULLs in der Unterabfrage filtert, und annehmen, sie entspreche jetzt Abfrage B. Dabei geht Zeile 5 still verloren.",
+            "Beide Seiten in COALESCE(parcel_ref, '') packen, wodurch die von Hand erfasste Zeile zum unlesbaren Scan passt.",
+            "Die von Hand erfasste Zeile als ungescanntes Paket melden und dafür eine Reklamation beim Paketdienst einreichen."
+          ],
+          "followUps": [
+            "Was liefert Abfrage A für Zeile 5 an einem Tag, an dem der Paketdienst überhaupt keine Scans geschickt hat?",
+            "Wie schreiben Sie dieselbe Prüfung mit LEFT JOIN, und auf welche Spalte muss sich der IS NULL-Test beziehen?"
+          ]
+        },
+        "ar": {
+          "title": "NOT IN مقابل NOT EXISTS حين يحتوي طرفا مطابقة الطرود على NULL",
+          "prompt": "يطابق موزّع للمستلزمات الطبية (لنسمّه Brindlemoor) بيان الإرسال لديه مع عمليات مسح شركة الشحن. يفترض أن يسرد الاستعلام A أسطر البيان التي لم تمسحها شركة الشحن قط. ومنذ أن بدأت شركة الشحن ترسل الملصقات غير المقروءة كعمليات مسح بقيمة parcel_ref تساوي NULL، لم يعد الاستعلام A يعيد أي صفوف. أما إعادة كتابة زميلك، الاستعلام B، فتعيد ثلاثة صفوف على بيانات العينة: الأسطر 2 و4 و5. السطر 5 بلا مرجع لأنه أُدخل يدويًا. باستخدام المنطق الثلاثي القيم في SQL، اشرح نتيجة كل استعلام، وبيّن ماذا يعيد NOT IN إذا اكتفيت بتصفية قيم NULL من الاستعلام الفرعي، واقترح ما ينبغي أن يعرضه تقرير المطابقة.",
+          "hints": [
+            "افكك m.parcel_ref NOT IN ('P-1', 'P-3', NULL) إلى مقارنات مربوطة بـ AND.",
+            "لا يُبقي WHERE الصف إلا إذا كان شرطه TRUE. ماذا يحدث للقيمة UNKNOWN؟",
+            "انظر الآن إلى السطر 5 من الجهة الأخرى. ما قيمة NULL = 'P-1'، وماذا يفعل NOT EXISTS مع استعلام فرعي لا يجد أي صف؟"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) تعني x <> a AND x <> b AND x <> NULL. الحد الأخير UNKNOWN، فيكون الشرط FALSE لـ P-1 وP-3 وUNKNOWN لـ P-2 وP-4، ولا يكون TRUE أبدًا. فلا يُبقي الاستعلام A شيئًا.",
+            "في الاستعلام B لا يكون s.parcel_ref = m.parcel_ref صحيحًا أبدًا إذا كان أحد الطرفين NULL، فلا يطابق مسح NULL أي سطر ولا يجد السطر 5 أي مسح. وNOT EXISTS على نتيجة فارغة يساوي TRUE، لذلك تعود الأسطر 2 و4 و5.",
+            "إضافة WHERE s.parcel_ref IS NOT NULL إلى الاستعلام الفرعي تعيد السطرين 2 و4 فقط: يبقى NULL NOT IN ('P-1', 'P-3') بقيمة UNKNOWN، فيسقط السطر 5. والصيغتان تختلفان أيضًا حين يكون العمود الخارجي NULL.",
+            "يعامل السطر 5 كمسألة عمل: ليس طردًا لم يُمسح بل سطرًا لا يمكن مطابقته. يعرض التقرير السطرين 2 و4 على أنهما لم يُمسحا، والسطر 5 تحت سبب منفصل للمراجعة اليدوية.",
+            "يفضّل NOT EXISTS لعمليات الربط العكسي (anti-join). يخطط له PostgreSQL 16 هنا كـ Hash Anti Join، بينما يبقى NOT IN على عمود يقبل NULL مرشّحًا بـ SubPlan مجزّأ، ويتحول المخطِّط إلى SubPlan عادي حين يتوقع أن نتيجة الاستعلام الفرعي أكبر من أن تُحفظ في الذاكرة كجدول تجزئة."
+          ],
+          "pitfalls": [
+            "إصلاح الاستعلام A بتصفية قيم NULL في الاستعلام الفرعي وافتراض أنه صار مطابقًا لـ B، فيضيع السطر 5 بصمت.",
+            "تغليف الطرفين بـ COALESCE(parcel_ref, '')، فيتطابق السطر المُدخل يدويًا مع المسح غير المقروء.",
+            "الإبلاغ عن السطر المُدخل يدويًا كطرد لم يُمسح وفتح مطالبة بشأنه لدى شركة الشحن."
+          ],
+          "followUps": [
+            "ماذا يعيد الاستعلام A للسطر 5 في يوم لم ترسل فيه شركة الشحن أي عملية مسح؟",
+            "كيف تكتب الفحص نفسه باستخدام LEFT JOIN، وعلى أي عمود يجب أن يكون اختبار IS NULL؟"
+          ]
+        },
+        "ru": {
+          "title": "NOT IN против NOT EXISTS, когда обе стороны сверки посылок содержат NULL",
+          "prompt": "Дистрибьютор медицинских товаров (назовём его Brindlemoor) сверяет свой отгрузочный манифест со сканированиями перевозчика. Запрос A должен выводить строки манифеста, которые перевозчик так и не отсканировал. С тех пор как перевозчик стал присылать нечитаемые этикетки как сканы с parcel_ref, равным NULL, запрос A не возвращает ни одной строки. Переписанный коллегой запрос B на тестовых данных возвращает три строки: 2, 4 и 5. У строки 5 нет номера, потому что её ввели вручную. С помощью трёхзначной логики SQL объясните результат каждого запроса, скажите, что вернёт NOT IN, если только отфильтровать NULL в подзапросе, и предложите, что должен показывать отчёт сверки.",
+          "hints": [
+            "Разверните m.parcel_ref NOT IN ('P-1', 'P-3', NULL) в сравнения, соединённые через AND.",
+            "WHERE оставляет строку, только если условие равно TRUE. Что происходит с UNKNOWN?",
+            "Теперь посмотрите на строку 5 с другой стороны. Чему равно NULL = 'P-1' и что делает NOT EXISTS с подзапросом, который не нашёл строк?"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) означает x <> a AND x <> b AND x <> NULL. Последнее слагаемое UNKNOWN, поэтому условие равно FALSE для P-1 и P-3 и UNKNOWN для P-2 и P-4, но никогда не TRUE. Запрос A ничего не оставляет.",
+            "В запросе B условие s.parcel_ref = m.parcel_ref никогда не TRUE, если одна из сторон NULL: скан с NULL не совпадает ни с одной строкой, а строка 5 не находит скана. NOT EXISTS от пустого результата равно TRUE, поэтому возвращаются строки 2, 4 и 5.",
+            "Если добавить WHERE s.parcel_ref IS NOT NULL в подзапрос, вернутся только строки 2 и 4: NULL NOT IN ('P-1', 'P-3') по-прежнему UNKNOWN, и строка 5 выпадает. Две формы различаются и при NULL во внешнем столбце.",
+            "Рассматривает строку 5 как вопрос бизнеса: это не неотсканированная посылка, а строка, которую нельзя сопоставить. Отчёт показывает строки 2 и 4 как неотсканированные, а строку 5 с отдельной причиной для ручной проверки.",
+            "Предпочитает NOT EXISTS для антисоединений. PostgreSQL 16 планирует его здесь как Hash Anti Join, а NOT IN по столбцу, допускающему NULL, остаётся фильтром с хешированным SubPlan а планировщик переходит на обычный SubPlan, если ожидает, что результат подзапроса не поместится в памяти в виде хеш-таблицы."
+          ],
+          "pitfalls": [
+            "Исправить запрос A фильтрацией NULL в подзапросе и считать, что теперь он равен запросу B: строка 5 молча теряется.",
+            "Обернуть обе стороны в COALESCE(parcel_ref, ''), из-за чего строка, введённая вручную, совпадает с нечитаемым сканом.",
+            "Показать строку, введённую вручную, как неотсканированную посылку и выставить по ней претензию перевозчику."
+          ],
+          "followUps": [
+            "Что вернёт запрос A для строки 5 в день, когда перевозчик вообще не прислал сканов?",
+            "Как записать ту же проверку через LEFT JOIN и какой столбец должна проверять условие IS NULL?"
+          ]
+        },
+        "zh": {
+          "title": "包裹对账两侧都有 NULL 时，NOT IN 与 NOT EXISTS 的区别",
+          "prompt": "一家医疗用品经销商（暂且叫它 Brindlemoor）把发货清单与承运商的扫描记录对账。查询 A 应该列出承运商从未扫描过的清单行。自从承运商开始把无法识别的标签作为 parcel_ref 为 NULL 的扫描记录发过来，查询 A 就不再返回任何行。同事改写的查询 B 在样例数据上返回三行：第 2、4、5 行。第 5 行没有单号，因为它是手工录入的。请用 SQL 的三值逻辑解释每个查询的结果，说明如果只在子查询中过滤掉 NULL，NOT IN 会返回什么，并提出对账报告应该显示什么。",
+          "hints": [
+            "把 m.parcel_ref NOT IN ('P-1', 'P-3', NULL) 展开成用 AND 连接的比较。",
+            "WHERE 只保留条件为 TRUE 的行。UNKNOWN 会怎样？",
+            "再从另一侧看第 5 行。NULL = 'P-1' 的结果是什么？对于一个找不到任何行的子查询，NOT EXISTS 会得到什么？"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) 等价于 x <> a AND x <> b AND x <> NULL。最后一项是 UNKNOWN，所以条件对 P-1 和 P-3 为 FALSE，对 P-2 和 P-4 为 UNKNOWN，永远不会是 TRUE。查询 A 什么也留不下。",
+            "在查询 B 中，只要任一侧为 NULL，s.parcel_ref = m.parcel_ref 就不会为 TRUE，所以 NULL 扫描记录不匹配任何行，第 5 行也找不到扫描记录。对空结果做 NOT EXISTS 为 TRUE，于是返回第 2、4、5 行。",
+            "在子查询中加上 WHERE s.parcel_ref IS NOT NULL，只返回第 2 和第 4 行：NULL NOT IN ('P-1', 'P-3') 仍是 UNKNOWN，所以第 5 行被丢掉。外层列为 NULL 时，两种写法同样不同。",
+            "把第 5 行当作业务问题处理：它不是未扫描的包裹，而是无法匹配的清单行。报告把第 2、4 行列为未扫描，把第 5 行列在单独的原因下，留待人工核查。",
+            "反连接优先用 NOT EXISTS。PostgreSQL 16 在这里把它规划为 Hash Anti Join；而对可为 NULL 的列使用 NOT IN 时，只能是哈希 SubPlan 过滤，如果规划器预计子查询结果太大、无法在内存中建哈希表，还会退化为普通 SubPlan。"
+          ],
+          "pitfalls": [
+            "通过在子查询里过滤 NULL 来修复查询 A，并以为它现在与查询 B 等价，结果第 5 行被悄悄漏掉。",
+            "两侧都包上 COALESCE(parcel_ref, '')，使手工录入的行与无法识别的扫描记录匹配上。",
+            "把手工录入的行当成未扫描包裹上报，并为此向承运商提出索赔。"
+          ],
+          "followUps": [
+            "如果某天承运商一条扫描记录都没发，查询 A 对第 5 行会返回什么？",
+            "如何用 LEFT JOIN 写出同样的检查？IS NULL 判断应该针对哪一列？"
+          ]
+        },
+        "ja": {
+          "title": "荷物の照合で両側に NULL があるときの NOT IN と NOT EXISTS",
+          "prompt": "医療用品の卸売業者（仮に Brindlemoor と呼びます）は、出荷マニフェストを配送業者のスキャン記録と照合しています。クエリ A は、配送業者が一度もスキャンしていないマニフェスト行を一覧にするはずのものです。配送業者が読み取れないラベルを parcel_ref が NULL のスキャンとして送ってくるようになってから、クエリ A は1行も返さなくなりました。同僚が書き直したクエリ B は、サンプルデータで3行（2、4、5行目）を返します。5行目は手入力されたため参照番号がありません。SQL の3値論理を使って各クエリの結果を説明し、サブクエリから NULL を除くだけなら NOT IN が何を返すかを述べ、照合レポートに何を表示すべきかを提案してください。",
+          "hints": [
+            "m.parcel_ref NOT IN ('P-1', 'P-3', NULL) を、AND でつないだ比較に展開してください。",
+            "WHERE は条件が TRUE の行だけを残します。UNKNOWN はどうなりますか。",
+            "今度は5行目を反対側から見てください。NULL = 'P-1' は何になりますか。1行も見つからないサブクエリに対して NOT EXISTS は何を返しますか。"
+          ],
+          "goodAnswerOutline": [
+            "x NOT IN (a, b, NULL) は x <> a AND x <> b AND x <> NULL と同じです。最後の項は UNKNOWN なので、条件は P-1 と P-3 では FALSE、P-2 と P-4 では UNKNOWN になり、TRUE にはなりません。クエリ A には何も残りません。",
+            "クエリ B では、どちらかが NULL なら s.parcel_ref = m.parcel_ref は TRUE になりません。NULL のスキャンはどの行とも一致せず、5行目もスキャンを見つけられません。空の結果に対する NOT EXISTS は TRUE なので、2、4、5行目が返ります。",
+            "サブクエリに WHERE s.parcel_ref IS NOT NULL を加えると、返るのは2行目と4行目だけです。NULL NOT IN ('P-1', 'P-3') は依然として UNKNOWN なので5行目は落ちます。外側の列が NULL の場合も2つの書き方は結果が違います。",
+            "5行目は業務上の問題として扱います。これは未スキャンの荷物ではなく、照合できない行です。レポートでは2行目と4行目を未スキャンとし、5行目は別の理由で手作業の確認対象として示します。",
+            "アンチ結合には NOT EXISTS を選びます。PostgreSQL 16 はここで Hash Anti Join を使いますが、NULL を許す列への NOT IN はハッシュ化された SubPlan のフィルタのままで、サブクエリの結果が大きすぎてメモリ上でハッシュ化できないとプランナーが見積もれば、通常の SubPlan に戻ります。"
+          ],
+          "pitfalls": [
+            "サブクエリで NULL を除いてクエリ A を直し、これでクエリ B と同じになったと思い込むこと。5行目が黙って消えます。",
+            "両側を COALESCE(parcel_ref, '') で包むこと。手入力の行が読み取れないスキャンと一致してしまいます。",
+            "手入力の行を未スキャンの荷物として報告し、配送業者に補償請求を出してしまうこと。"
+          ],
+          "followUps": [
+            "配送業者からスキャンが1件も届かなかった日、クエリ A は5行目について何を返しますか。",
+            "同じチェックを LEFT JOIN で書くにはどうしますか。IS NULL の判定はどの列に対して行うべきですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-daily-counts-across-time-zones",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "sql",
+        "code": "SET TimeZone = 'UTC';  -- what the reporting service's pool sets\n\nCREATE TABLE events (\n  event_id    int PRIMARY KEY,\n  occurred_at timestamptz NOT NULL\n);\n-- Inputs carry New York offsets (EST, UTC-5)\nINSERT INTO events VALUES\n  (1, '2026-01-14 13:00-05'),\n  (2, '2026-01-14 21:30-05'),\n  (3, '2026-01-14 23:59-05'),\n  (4, '2026-01-15 08:00-05');\n\n-- Legacy copy from an older export: UTC wall-clock time, no zone\nCREATE TABLE events_legacy (\n  event_id    int PRIMARY KEY,\n  occurred_at timestamp NOT NULL\n);\nINSERT INTO events_legacy\n  SELECT event_id, occurred_at AT TIME ZONE 'UTC' FROM events;\n\nSELECT occurred_at::date AS day, count(*)\nFROM events\nGROUP BY 1\nORDER BY 1;\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Daily event counts that land on the wrong day for a New York customer in PostgreSQL",
+          "prompt": "You run a reporting service for a concert venue in New York (call it Ferrocourt Hall). The service's connection pool sets TimeZone to UTC, and the venue says the daily counts are wrong: on the sample data the query shows 1 event on January 14 and 3 on January 15, while in New York time there were 3 on January 14 and 1 on January 15. Explain what timestamptz stores and what ::date does with it, then fix the query so it groups by the New York day whatever the session setting. Also fix the same report for events_legacy, whose timestamp column holds UTC wall-clock time without a zone. It must also give 3 and 1.",
+          "hints": [
+            "A timestamptz value is a single instant. At which step does a time zone come into play when you turn it into a date?",
+            "AT TIME ZONE returns a different type depending on its input. What does it return for timestamptz, and what for timestamp?",
+            "For the legacy column, first say which instant each value stands for, then convert it."
+          ],
+          "goodAnswerOutline": [
+            "timestamptz stores an absolute instant (internally UTC) and keeps no zone; the input offset is used only to compute that instant. Casting to date, or printing, uses the session TimeZone, which is UTC here, so the 21:30 and 23:59 events fall on January 15.",
+            "Fixes the main table with (occurred_at AT TIME ZONE 'America/New_York')::date. On timestamptz, AT TIME ZONE returns the local wall-clock timestamp in that zone, so the grouping no longer depends on the session.",
+            "Knows that AT TIME ZONE on a timestamp does the opposite: it reads the value as local time in the named zone and returns timestamptz. Applying the New York zone once to events_legacy shifts values the wrong way and gives 1 and 3 again. The fix is (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'.",
+            "Uses a zone name, not a fixed offset such as minus five hours, so the day boundary follows daylight saving time. At 04:30 UTC on 2026-03-09 it is already March 9 in New York, but minus five hours gives March 8.",
+            "For a filter on one local day, compares the raw column with timestamptz bounds such as '2026-01-14 00:00 America/New_York' so a plain index on occurred_at still works, and mentions date_trunc('day', occurred_at, 'America/New_York') (PostgreSQL 12+) for bucketing.",
+            "Recommends migrating events_legacy to timestamptz and storing each customer's IANA zone with the account instead of hard-coding it in queries."
+          ],
+          "pitfalls": [
+            "Believing timestamptz keeps the offset it was written with, and expecting ::date to return the New York day.",
+            "Applying AT TIME ZONE 'America/New_York' once to the legacy timestamp column, which moves values five hours later instead of earlier.",
+            "Fixing it with SET TimeZone in the session, which breaks when a pooled connection is reused with a different setting.",
+            "Wrapping the column in a conversion inside WHERE, so the planner can no longer use a plain index on occurred_at."
+          ],
+          "followUps": [
+            "Ferrocourt opens a second venue in Los Angeles. How do you produce one report where each venue counts by its own local day?",
+            "On the day clocks fall back, a New York day has 25 hours. What changes if the report shows events per hour?"
+          ]
+        },
+        "es": {
+          "title": "Recuentos diarios de eventos que caen en el día equivocado para un cliente de Nueva York en PostgreSQL",
+          "prompt": "Mantienes un servicio de informes para una sala de conciertos de Nueva York (llamémosla Ferrocourt Hall). El pool de conexiones del servicio fija TimeZone en UTC, y la sala dice que los recuentos diarios están mal: con los datos de muestra la consulta muestra 1 evento el 14 de enero y 3 el 15, mientras que en hora de Nueva York hubo 3 el 14 y 1 el 15. Explica qué guarda timestamptz y qué hace ::date con él, y corrige la consulta para que agrupe por día de Nueva York sea cual sea la configuración de la sesión. Corrige también el mismo informe para events_legacy, cuya columna timestamp guarda la hora de reloj UTC sin zona. También debe dar 3 y 1.",
+          "hints": [
+            "Un valor timestamptz es un único instante. ¿En qué paso entra en juego una zona horaria cuando lo conviertes en fecha?",
+            "AT TIME ZONE devuelve un tipo distinto según su entrada. ¿Qué devuelve para timestamptz y qué para timestamp?",
+            "Para la columna antigua, di primero qué instante representa cada valor y después conviértelo."
+          ],
+          "goodAnswerOutline": [
+            "timestamptz guarda un instante absoluto (internamente en UTC) y no conserva zona; el desfase de entrada solo sirve para calcular ese instante. Convertirlo a date, o mostrarlo, usa el TimeZone de la sesión, aquí UTC, así que los eventos de las 21:30 y las 23:59 caen el 15 de enero.",
+            "Corrige la tabla principal con (occurred_at AT TIME ZONE 'America/New_York')::date. Sobre timestamptz, AT TIME ZONE devuelve la hora de reloj local en esa zona, de modo que la agrupación ya no depende de la sesión.",
+            "Sabe que AT TIME ZONE sobre timestamp hace lo contrario: interpreta el valor como hora local de esa zona y devuelve timestamptz. Aplicar una vez la zona de Nueva York a events_legacy desplaza los valores en sentido erróneo y vuelve a dar 1 y 3. Lo correcto es (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'.",
+            "Usa un nombre de zona y no un desfase fijo como restar cinco horas, para que el límite del día siga el horario de verano. A las 04:30 UTC del 2026-03-09 ya es 9 de marzo en Nueva York, pero restando cinco horas sale 8 de marzo.",
+            "Para filtrar un día local, compara la columna sin transformar con límites timestamptz como '2026-01-14 00:00 America/New_York', para que un índice simple sobre occurred_at siga sirviendo, y menciona date_trunc('day', occurred_at, 'America/New_York') (PostgreSQL 12 o posterior) para agrupar.",
+            "Recomienda migrar events_legacy a timestamptz y guardar la zona IANA de cada cliente con su cuenta en lugar de escribirla a fuego en las consultas."
+          ],
+          "pitfalls": [
+            "Creer que timestamptz conserva el desfase con el que se escribió y esperar que ::date devuelva el día de Nueva York.",
+            "Aplicar una sola vez AT TIME ZONE 'America/New_York' a la columna timestamp antigua, lo que mueve los valores cinco horas hacia delante en vez de hacia atrás.",
+            "Arreglarlo con SET TimeZone en la sesión, que falla cuando el pool reutiliza una conexión con otra configuración.",
+            "Envolver la columna en una conversión dentro del WHERE, de modo que el planificador ya no puede usar un índice simple sobre occurred_at."
+          ],
+          "followUps": [
+            "Ferrocourt abre una segunda sala en Los Ángeles. ¿Cómo produces un único informe en el que cada sala cuente por su propio día local?",
+            "El día en que se retrasan los relojes, un día de Nueva York tiene 25 horas. ¿Qué cambia si el informe muestra eventos por hora?"
+          ]
+        },
+        "fr": {
+          "title": "Des comptages quotidiens d'événements qui tombent le mauvais jour pour un client new-yorkais dans PostgreSQL",
+          "prompt": "Vous gérez un service de reporting pour une salle de concert à New York (appelons-la Ferrocourt Hall). Le pool de connexions du service règle TimeZone sur UTC, et la salle signale que les comptages quotidiens sont faux : sur l'échantillon, la requête affiche 1 événement le 14 janvier et 3 le 15, alors qu'à l'heure de New York il y en a eu 3 le 14 et 1 le 15. Expliquez ce que stocke timestamptz et ce que ::date en fait, puis corrigez la requête pour qu'elle regroupe par jour new-yorkais quel que soit le réglage de session. Corrigez aussi le même rapport pour events_legacy, dont la colonne timestamp contient l'heure murale UTC sans fuseau. Il doit aussi donner 3 et 1.",
+          "hints": [
+            "Une valeur timestamptz est un instant unique. À quelle étape un fuseau horaire intervient-il quand vous la transformez en date ?",
+            "AT TIME ZONE renvoie un type différent selon son entrée. Que renvoie-t-il pour timestamptz, et pour timestamp ?",
+            "Pour la colonne héritée, dites d'abord quel instant représente chaque valeur, puis convertissez."
+          ],
+          "goodAnswerOutline": [
+            "timestamptz stocke un instant absolu (en UTC en interne) sans garder de fuseau ; le décalage saisi sert seulement à calculer cet instant. La conversion en date, ou l'affichage, utilise le TimeZone de session, ici UTC, donc les événements de 21:30 et 23:59 tombent le 15 janvier.",
+            "Corrige la table principale avec (occurred_at AT TIME ZONE 'America/New_York')::date. Sur un timestamptz, AT TIME ZONE renvoie l'heure murale locale dans ce fuseau, et le regroupement ne dépend plus de la session.",
+            "Sait que AT TIME ZONE sur un timestamp fait l'inverse : il lit la valeur comme une heure locale du fuseau nommé et renvoie un timestamptz. Appliquer une fois le fuseau de New York à events_legacy décale dans le mauvais sens et redonne 1 et 3. La bonne forme est (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'.",
+            "Utilise un nom de fuseau et non un décalage fixe comme moins cinq heures, pour que la limite du jour suive l'heure d'été. À 04:30 UTC le 2026-03-09, il est déjà le 9 mars à New York, mais moins cinq heures donne le 8 mars.",
+            "Pour filtrer un jour local, compare la colonne brute à des bornes timestamptz comme '2026-01-14 00:00 America/New_York', afin qu'un index simple sur occurred_at reste utilisable, et cite date_trunc('day', occurred_at, 'America/New_York') (PostgreSQL 12 et plus) pour regrouper.",
+            "Recommande de migrer events_legacy vers timestamptz et de stocker le fuseau IANA de chaque client avec son compte plutôt que de le coder en dur dans les requêtes."
+          ],
+          "pitfalls": [
+            "Croire que timestamptz garde le décalage avec lequel il a été écrit, et attendre de ::date qu'il renvoie le jour new-yorkais.",
+            "Appliquer une seule fois AT TIME ZONE 'America/New_York' à la colonne timestamp héritée, ce qui avance les valeurs de cinq heures au lieu de les reculer.",
+            "Corriger avec SET TimeZone dans la session, ce qui casse quand le pool réutilise une connexion avec un autre réglage.",
+            "Envelopper la colonne dans une conversion dans le WHERE, si bien que le planificateur ne peut plus utiliser un index simple sur occurred_at."
+          ],
+          "followUps": [
+            "Ferrocourt ouvre une deuxième salle à Los Angeles. Comment produire un seul rapport où chaque salle compte selon son propre jour local ?",
+            "Le jour du passage à l'heure d'hiver, une journée new-yorkaise dure 25 heures. Qu'est-ce qui change si le rapport affiche les événements par heure ?"
+          ]
+        },
+        "de": {
+          "title": "Tägliche Event-Zahlen, die für einen Kunden in New York in PostgreSQL auf den falschen Tag fallen",
+          "prompt": "Sie betreiben einen Reporting-Dienst für einen Konzertsaal in New York (nennen wir ihn Ferrocourt Hall). Der Connection-Pool des Dienstes setzt TimeZone auf UTC, und der Saal meldet falsche Tageszahlen: Auf den Beispieldaten zeigt die Abfrage 1 Event am 14. Januar und 3 am 15. Januar, nach New Yorker Zeit waren es aber 3 am 14. und 1 am 15. Erklären Sie, was timestamptz speichert und was ::date damit macht, und korrigieren Sie die Abfrage so, dass sie unabhängig von der Sitzungseinstellung nach New Yorker Tag gruppiert. Korrigieren Sie denselben Bericht auch für events_legacy, deren timestamp-Spalte UTC-Uhrzeit ohne Zone enthält. Auch dort muss 3 und 1 herauskommen.",
+          "hints": [
+            "Ein timestamptz-Wert ist ein einzelner Zeitpunkt. An welcher Stelle kommt eine Zeitzone ins Spiel, wenn Sie daraus ein Datum machen?",
+            "AT TIME ZONE liefert je nach Eingabe einen anderen Typ. Was liefert es für timestamptz und was für timestamp?",
+            "Klären Sie bei der Altspalte zuerst, für welchen Zeitpunkt jeder Wert steht, und rechnen Sie dann um."
+          ],
+          "goodAnswerOutline": [
+            "timestamptz speichert einen absoluten Zeitpunkt (intern in UTC) und keine Zone; der eingegebene Offset dient nur zur Berechnung dieses Zeitpunkts. Die Umwandlung in date und die Ausgabe nutzen die TimeZone der Sitzung, hier UTC, also fallen die Events um 21:30 und 23:59 auf den 15. Januar.",
+            "Korrigiert die Haupttabelle mit (occurred_at AT TIME ZONE 'America/New_York')::date. Auf timestamptz liefert AT TIME ZONE die lokale Uhrzeit in dieser Zone, die Gruppierung hängt damit nicht mehr von der Sitzung ab.",
+            "Weiß, dass AT TIME ZONE auf timestamp das Gegenteil tut: Es liest den Wert als Ortszeit der genannten Zone und liefert timestamptz. Einmal die New Yorker Zone auf events_legacy angewandt, verschiebt die Werte falsch herum und ergibt wieder 1 und 3. Richtig ist (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'.",
+            "Nutzt einen Zonennamen statt eines festen Offsets wie minus fünf Stunden, damit die Tagesgrenze der Sommerzeit folgt. Um 04:30 UTC am 2026-03-09 ist in New York schon der 9. März, minus fünf Stunden ergibt aber den 8. März.",
+            "Vergleicht für einen Filter auf einen Ortstag die unveränderte Spalte mit timestamptz-Grenzen wie '2026-01-14 00:00 America/New_York', damit ein einfacher Index auf occurred_at nutzbar bleibt, und nennt date_trunc('day', occurred_at, 'America/New_York') (ab PostgreSQL 12) zum Gruppieren.",
+            "Empfiehlt, events_legacy auf timestamptz zu migrieren und die IANA-Zone jedes Kunden beim Konto zu speichern, statt sie fest in Abfragen zu schreiben."
+          ],
+          "pitfalls": [
+            "Glauben, timestamptz behalte den Offset, mit dem der Wert geschrieben wurde, und erwarten, dass ::date den New Yorker Tag liefert.",
+            "AT TIME ZONE 'America/New_York' nur einmal auf die alte timestamp-Spalte anwenden, wodurch die Werte fünf Stunden nach vorn statt zurück wandern.",
+            "Das Problem mit SET TimeZone in der Sitzung lösen, was bricht, sobald der Pool eine Verbindung mit anderer Einstellung wiederverwendet.",
+            "Die Spalte im WHERE in eine Umrechnung einpacken, sodass der Planer keinen einfachen Index auf occurred_at mehr nutzen kann."
+          ],
+          "followUps": [
+            "Ferrocourt eröffnet einen zweiten Saal in Los Angeles. Wie erstellen Sie einen Bericht, in dem jeder Saal nach seinem eigenen Ortstag zählt?",
+            "Am Tag der Zeitumstellung im Herbst hat ein New Yorker Tag 25 Stunden. Was ändert sich, wenn der Bericht Events pro Stunde zeigt?"
+          ]
+        },
+        "ar": {
+          "title": "أعداد أحداث يومية تقع في اليوم الخطأ لعميل في نيويورك على PostgreSQL",
+          "prompt": "تدير خدمة تقارير لقاعة حفلات في نيويورك (لنسمّها Ferrocourt Hall). يضبط مجمّع الاتصالات في الخدمة TimeZone على UTC، وتقول القاعة إن الأعداد اليومية خاطئة: على بيانات العينة يعرض الاستعلام حدثًا واحدًا في 14 يناير و3 في 15 يناير، بينما بتوقيت نيويورك كان هناك 3 في 14 يناير وواحد في 15 يناير. اشرح ما الذي يخزّنه timestamptz وماذا يفعل به ::date، ثم أصلح الاستعلام ليجمّع حسب يوم نيويورك أيًّا كان إعداد الجلسة. وأصلح التقرير نفسه للجدول events_legacy، الذي يحمل عمود timestamp فيه وقت الساعة بتوقيت UTC دون منطقة زمنية. ويجب أن يعطي هو أيضًا 3 و1.",
+          "hints": [
+            "قيمة timestamptz هي لحظة واحدة. في أي خطوة تدخل المنطقة الزمنية حين تحوّلها إلى تاريخ؟",
+            "يعيد AT TIME ZONE نوعًا مختلفًا حسب مدخله. ماذا يعيد مع timestamptz، وماذا يعيد مع timestamp؟",
+            "في العمود القديم، حدّد أولًا اللحظة التي تمثّلها كل قيمة، ثم حوّلها."
+          ],
+          "goodAnswerOutline": [
+            "يخزّن timestamptz لحظة مطلقة (بتوقيت UTC داخليًا) ولا يحتفظ بأي منطقة زمنية؛ وتُستخدم الإزاحة المدخلة لحساب تلك اللحظة فقط. التحويل إلى date أو العرض يستخدم TimeZone الجلسة، وهو UTC هنا، فيقع حدثا 21:30 و23:59 في 15 يناير.",
+            "يصلح الجدول الرئيسي بـ (occurred_at AT TIME ZONE 'America/New_York')::date. مع timestamptz يعيد AT TIME ZONE وقت الساعة المحلي في تلك المنطقة، فلا يعود التجميع معتمدًا على الجلسة.",
+            "يعرف أن AT TIME ZONE مع timestamp يفعل العكس: يقرأ القيمة كوقت محلي في المنطقة المذكورة ويعيد timestamptz. تطبيق منطقة نيويورك مرة واحدة على events_legacy يزيح القيم في الاتجاه الخطأ ويعطي 1 و3 من جديد. والصحيح هو (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'.",
+            "يستخدم اسم منطقة لا إزاحة ثابتة مثل طرح خمس ساعات، حتى يتبع حدّ اليوم التوقيت الصيفي. في 04:30 UTC يوم 2026-03-09 يكون اليوم في نيويورك 9 مارس، لكن طرح خمس ساعات يعطي 8 مارس.",
+            "لتصفية يوم محلي واحد، يقارن العمود كما هو بحدود من نوع timestamptz مثل '2026-01-14 00:00 America/New_York' ليبقى فهرس بسيط على occurred_at صالحًا، ويذكر date_trunc('day', occurred_at, 'America/New_York') (PostgreSQL 12 وما بعده) للتجميع.",
+            "يوصي بترحيل events_legacy إلى timestamptz وتخزين منطقة IANA لكل عميل مع حسابه بدل كتابتها ثابتة في الاستعلامات."
+          ],
+          "pitfalls": [
+            "الاعتقاد بأن timestamptz يحتفظ بالإزاحة التي كُتب بها، وتوقّع أن يعيد ::date يوم نيويورك.",
+            "تطبيق AT TIME ZONE 'America/New_York' مرة واحدة على عمود timestamp القديم، فتتحرك القيم خمس ساعات إلى الأمام بدل الخلف.",
+            "الإصلاح بـ SET TimeZone في الجلسة، وهو ما ينكسر حين يعيد المجمّع استخدام اتصال بإعداد مختلف.",
+            "تغليف العمود بتحويل داخل WHERE، فلا يعود المخطِّط قادرًا على استخدام فهرس بسيط على occurred_at."
+          ],
+          "followUps": [
+            "تفتتح Ferrocourt قاعة ثانية في لوس أنجلوس. كيف تُنتج تقريرًا واحدًا تعدّ فيه كل قاعة حسب يومها المحلي؟",
+            "في يوم إرجاع الساعة إلى الوراء يكون يوم نيويورك 25 ساعة. ما الذي يتغير إذا عرض التقرير الأحداث لكل ساعة؟"
+          ]
+        },
+        "ru": {
+          "title": "Ежедневные счётчики событий, которые попадают не в тот день для клиента из Нью-Йорка в PostgreSQL",
+          "prompt": "Вы ведёте сервис отчётов для концертного зала в Нью-Йорке (назовём его Ferrocourt Hall). Пул соединений сервиса выставляет TimeZone в UTC, и зал жалуется на неверные дневные счётчики: на тестовых данных запрос показывает 1 событие 14 января и 3 события 15 января, а по нью-йоркскому времени было 3 события 14-го и 1 событие 15-го. Объясните, что хранит timestamptz и что с ним делает ::date, затем исправьте запрос так, чтобы он группировал по нью-йоркскому дню при любой настройке сессии. Исправьте тот же отчёт и для events_legacy, где столбец timestamp хранит время по часам UTC без зоны. Он тоже должен дать 3 и 1.",
+          "hints": [
+            "Значение timestamptz обозначает один момент времени. На каком шаге в дело вступает часовой пояс, когда вы превращаете его в дату?",
+            "AT TIME ZONE возвращает разный тип в зависимости от входа. Что он возвращает для timestamptz, а что для timestamp?",
+            "Для старого столбца сначала скажите, какой момент обозначает каждое значение, а потом преобразуйте его."
+          ],
+          "goodAnswerOutline": [
+            "timestamptz хранит абсолютный момент (внутри в UTC) и не хранит зону; смещение на входе нужно только для вычисления этого момента. Приведение к date и вывод используют TimeZone сессии, здесь UTC, поэтому события в 21:30 и 23:59 попадают на 15 января.",
+            "Исправляет основную таблицу через (occurred_at AT TIME ZONE 'America/New_York')::date. Для timestamptz AT TIME ZONE возвращает местное время по часам в этой зоне, и группировка больше не зависит от сессии.",
+            "Знает, что AT TIME ZONE для timestamp делает обратное: читает значение как местное время в указанной зоне и возвращает timestamptz. Один раз применённая к events_legacy зона Нью-Йорка сдвигает значения не в ту сторону и снова даёт 1 и 3. Правильно: (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'.",
+            "Использует имя зоны, а не фиксированное смещение вроде минус пяти часов, чтобы граница дня следовала летнему времени. В 04:30 UTC 2026-03-09 в Нью-Йорке уже 9 марта, а минус пять часов даёт 8 марта.",
+            "Для фильтра по одному местному дню сравнивает исходный столбец с границами timestamptz вроде '2026-01-14 00:00 America/New_York', чтобы обычный индекс по occurred_at работал, и упоминает date_trunc('day', occurred_at, 'America/New_York') (PostgreSQL 12 и новее) для группировки.",
+            "Рекомендует перевести events_legacy на timestamptz и хранить IANA-зону каждого клиента в его учётной записи, а не зашивать её в запросы."
+          ],
+          "pitfalls": [
+            "Считать, что timestamptz хранит смещение, с которым значение записали, и ждать, что ::date вернёт нью-йоркский день.",
+            "Применить AT TIME ZONE 'America/New_York' один раз к старому столбцу timestamp, из-за чего значения сдвигаются на пять часов вперёд, а не назад.",
+            "Чинить через SET TimeZone в сессии: это ломается, когда пул отдаёт соединение с другой настройкой.",
+            "Обернуть столбец в преобразование внутри WHERE, так что планировщик больше не может использовать обычный индекс по occurred_at."
+          ],
+          "followUps": [
+            "Ferrocourt открывает второй зал в Лос-Анджелесе. Как сделать один отчёт, где каждый зал считает по своему местному дню?",
+            "В день перевода часов назад нью-йоркские сутки длятся 25 часов. Что меняется, если отчёт показывает события по часам?"
+          ]
+        },
+        "zh": {
+          "title": "在 PostgreSQL 中，纽约客户的每日事件数被算到了错误的日期",
+          "prompt": "你为纽约的一家音乐厅（暂且叫它 Ferrocourt Hall）运行报表服务。服务的连接池把 TimeZone 设为 UTC，而音乐厅反映每日计数不对：在样例数据上，查询显示 1 月 14 日有 1 个事件、1 月 15 日有 3 个，而按纽约时间，14 日有 3 个、15 日有 1 个。请解释 timestamptz 存储的是什么，以及 ::date 如何处理它，然后修改查询，使其无论会话如何设置都按纽约的日期分组。另外请为 events_legacy 修复同一份报表，它的 timestamp 列保存的是不带时区的 UTC 时钟时间。它也必须得到 3 和 1。",
+          "hints": [
+            "一个 timestamptz 值是一个确定的时刻。把它转换成日期时，时区是在哪一步起作用的？",
+            "AT TIME ZONE 根据输入不同返回不同类型。对 timestamptz 返回什么？对 timestamp 又返回什么？",
+            "对于旧表的列，先说清每个值代表哪个时刻，再做转换。"
+          ],
+          "goodAnswerOutline": [
+            "timestamptz 存储的是一个绝对时刻（内部为 UTC），不保存时区；输入时的偏移只用于计算这个时刻。转换为 date 或显示时使用会话的 TimeZone，这里是 UTC，所以 21:30 和 23:59 的事件落在 1 月 15 日。",
+            "用 (occurred_at AT TIME ZONE 'America/New_York')::date 修复主表。对 timestamptz 使用 AT TIME ZONE 会返回该时区的本地时钟时间，分组从此不再依赖会话设置。",
+            "知道对 timestamp 使用 AT TIME ZONE 的效果正好相反：它把值当作指定时区的本地时间，返回 timestamptz。对 events_legacy 只套一次纽约时区，会把值往错误的方向移动，结果又是 1 和 3。正确写法是 (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York'。",
+            "使用时区名称而不是固定偏移（比如减五小时），这样日期边界会跟随夏令时变化。2026-03-09 UTC 04:30 时纽约已经是 3 月 9 日，但减五小时得到的是 3 月 8 日。",
+            "按某个本地日期过滤时，用未经转换的列与 '2026-01-14 00:00 America/New_York' 这样的 timestamptz 边界比较，使 occurred_at 上的普通索引仍然可用；并提到分桶可用 date_trunc('day', occurred_at, 'America/New_York')（PostgreSQL 12 及以上）。",
+            "建议把 events_legacy 迁移到 timestamptz，并把每个客户的 IANA 时区存放在账户信息中，而不是写死在查询里。"
+          ],
+          "pitfalls": [
+            "以为 timestamptz 会保留写入时的偏移，并期望 ::date 返回纽约的日期。",
+            "对旧的 timestamp 列只套一次 AT TIME ZONE 'America/New_York'，结果把值往后推了五小时，而不是往前。",
+            "在会话中用 SET TimeZone 来修复，一旦连接池复用了设置不同的连接就会出错。",
+            "在 WHERE 中把列包进转换函数，导致规划器无法再使用 occurred_at 上的普通索引。"
+          ],
+          "followUps": [
+            "Ferrocourt 在洛杉矶开了第二家场馆。如何生成一份报表，让每家场馆都按自己的本地日期计数？",
+            "在时钟回拨的那天，纽约的一天有 25 小时。如果报表按小时显示事件，会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "PostgreSQL でニューヨークの顧客の日次イベント数が別の日に入ってしまう",
+          "prompt": "ニューヨークのコンサートホール（仮に Ferrocourt Hall と呼びます）向けにレポートサービスを運用しています。サービスのコネクションプールは TimeZone を UTC に設定しており、ホールから日次の件数がおかしいと言われました。サンプルデータでは、クエリは1月14日に1件、1月15日に3件と表示しますが、ニューヨーク時間では14日に3件、15日に1件でした。timestamptz が何を保存し、::date がそれをどう扱うかを説明し、セッションの設定にかかわらずニューヨークの日付で集計するようにクエリを直してください。また、timestamp 列にゾーンなしの UTC の時計時刻を持つ events_legacy についても、同じレポートを直してください。こちらも3と1になる必要があります。",
+          "hints": [
+            "timestamptz の値はひとつの時点です。それを日付に変えるとき、タイムゾーンはどの段階で関わってきますか。",
+            "AT TIME ZONE は入力によって返す型が変わります。timestamptz なら何を、timestamp なら何を返しますか。",
+            "古い列については、まず各値がどの時点を表しているかをはっきりさせてから変換してください。"
+          ],
+          "goodAnswerOutline": [
+            "timestamptz は絶対的な時点（内部では UTC）を保存し、ゾーンは保持しません。入力時のオフセットはその時点を計算するためだけに使われます。date への変換や表示はセッションの TimeZone（ここでは UTC）を使うので、21:30 と 23:59 のイベントは1月15日になります。",
+            "メインのテーブルは (occurred_at AT TIME ZONE 'America/New_York')::date で直します。timestamptz に AT TIME ZONE を使うと、そのゾーンでの現地の時計時刻が返るので、集計はセッションに左右されなくなります。",
+            "timestamp に対する AT TIME ZONE は逆の動きをすることを知っています。値を指定ゾーンの現地時刻として読み、timestamptz を返します。events_legacy にニューヨークのゾーンを1回だけ適用すると値が逆方向にずれ、また1と3になります。正しくは (occurred_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/New_York' です。",
+            "5時間引くといった固定オフセットではなくゾーン名を使い、日の境目が夏時間に従うようにします。2026-03-09 の 04:30 UTC はニューヨークではすでに3月9日ですが、5時間引くと3月8日になります。",
+            "現地の1日で絞り込むときは、変換しない列を '2026-01-14 00:00 America/New_York' のような timestamptz の境界と比べ、occurred_at の通常のインデックスが使えるようにします。集計には date_trunc('day', occurred_at, 'America/New_York')（PostgreSQL 12 以降）も挙げます。",
+            "events_legacy を timestamptz に移行し、各顧客の IANA ゾーンをクエリに埋め込まずアカウントと一緒に保存するよう勧めます。"
+          ],
+          "pitfalls": [
+            "timestamptz は書き込まれたときのオフセットを保持していると思い込み、::date がニューヨークの日付を返すと期待すること。",
+            "古い timestamp 列に AT TIME ZONE 'America/New_York' を1回だけ適用し、値を5時間戻すつもりが5時間進めてしまうこと。",
+            "セッションで SET TimeZone を実行して直すこと。プールが別の設定の接続を再利用すると壊れます。",
+            "WHERE の中で列を変換関数で包み、プランナーが occurred_at の通常のインデックスを使えなくすること。"
+          ],
+          "followUps": [
+            "Ferrocourt がロサンゼルスに2つ目の会場を開きます。各会場がそれぞれの現地の日付で数える1つのレポートを、どう作りますか。",
+            "時計を戻す日には、ニューヨークの1日は25時間になります。レポートが1時間ごとのイベント数を表示する場合、何が変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

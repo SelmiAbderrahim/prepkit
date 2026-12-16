@@ -1,0 +1,1085 @@
+{
+  "version": 1,
+  "batch": "lang-go-2",
+  "questions": [
+    {
+      "slug": "go-context-cancel-worker-pool",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Making a Go worker pool stop when the request context is cancelled",
+          "prompt": "An HTTP handler fans out N URL fetches to a fixed pool of worker goroutines and collects the results. When the client disconnects, the workers keep fetching and some goroutines never exit. Describe how you would restructure the pool so that cancellation stops the work quickly and nothing leaks.",
+          "hints": [
+            "Where does the request's context come from, and which functions should receive it?",
+            "List every blocking operation inside a worker. Which of them can wait forever?",
+            "Who closes the results channel, and when?"
+          ],
+          "goodAnswerOutline": [
+            "Pass r.Context() into the pool and into each outbound call through http.NewRequestWithContext, so in-flight fetches are aborted when the client goes away.",
+            "Every blocking send or receive in a worker goes through a select with a <-ctx.Done() case, including the send on the results channel. Otherwise a worker blocks forever once the collector stops reading.",
+            "The producer closes the jobs channel. A sync.WaitGroup tracks workers, and a single goroutine closes the results channel after Wait returns.",
+            "errgroup.WithContext from golang.org/x/sync is a common shortcut: it cancels the derived context on the first error, Wait returns that error, and SetLimit bounds concurrency.",
+            "After collecting, check ctx.Err() so the handler reports cancellation instead of returning partial results as if they were complete."
+          ],
+          "pitfalls": [
+            "Checking ctx.Done() only at the top of the loop while the worker is actually blocked on a channel send.",
+            "Closing the results channel from inside a worker, which panics when another worker sends afterwards.",
+            "Creating a context with WithTimeout and never calling cancel, which holds its resources until the timeout fires. go vet reports this."
+          ],
+          "followUps": [
+            "How would you write a test that proves no goroutines leak?",
+            "How would you report why the work was cancelled, for example with context.WithCancelCause from Go 1.20?"
+          ]
+        },
+        "es": {
+          "title": "Hacer que un pool de workers en Go se detenga al cancelarse el contexto de la petición",
+          "prompt": "Un handler HTTP reparte N descargas de URL entre un pool fijo de goroutines y recoge los resultados. Cuando el cliente se desconecta, los workers siguen descargando y algunas goroutines nunca terminan. Describe cómo reestructurarías el pool para que la cancelación detenga el trabajo enseguida y nada quede filtrado.",
+          "hints": [
+            "¿De dónde sale el contexto de la petición y qué funciones deberían recibirlo?",
+            "Enumera todas las operaciones bloqueantes dentro de un worker. ¿Cuáles pueden esperar para siempre?",
+            "¿Quién cierra el canal de resultados y cuándo?"
+          ],
+          "goodAnswerOutline": [
+            "Pasa r.Context() al pool y a cada llamada saliente mediante http.NewRequestWithContext, para que las descargas en curso se aborten cuando el cliente se va.",
+            "Cada envío o recepción bloqueante en un worker pasa por un select con un caso <-ctx.Done(), incluido el envío al canal de resultados. Si no, el worker se queda bloqueado para siempre cuando el colector deja de leer.",
+            "El productor cierra el canal de trabajos. Un sync.WaitGroup sigue a los workers y una sola goroutine cierra el canal de resultados cuando Wait retorna.",
+            "errgroup.WithContext de golang.org/x/sync es un atajo habitual: cancela el contexto derivado con el primer error, Wait devuelve ese error y SetLimit acota la concurrencia.",
+            "Tras recoger, comprueba ctx.Err() para que el handler informe de la cancelación en vez de devolver resultados parciales como si estuvieran completos."
+          ],
+          "pitfalls": [
+            "Comprobar ctx.Done() solo al principio del bucle mientras el worker está bloqueado en realidad en un envío por canal.",
+            "Cerrar el canal de resultados desde un worker, lo que provoca un panic cuando otro worker envía después.",
+            "Crear un contexto con WithTimeout y no llamar nunca a cancel, con lo que sus recursos se retienen hasta que vence el plazo. go vet lo detecta."
+          ],
+          "followUps": [
+            "¿Cómo escribirías un test que demuestre que no se filtran goroutines?",
+            "¿Cómo informarías del motivo de la cancelación, por ejemplo con context.WithCancelCause de Go 1.20?"
+          ]
+        },
+        "fr": {
+          "title": "Arrêter un pool de workers Go quand le contexte de la requête est annulé",
+          "prompt": "Un handler HTTP répartit N téléchargements d'URL sur un pool fixe de goroutines et collecte les résultats. Quand le client se déconnecte, les workers continuent de télécharger et certaines goroutines ne se terminent jamais. Décrivez comment vous restructureriez le pool pour que l'annulation arrête vite le travail sans aucune fuite.",
+          "hints": [
+            "D'où vient le contexte de la requête, et quelles fonctions doivent le recevoir ?",
+            "Listez toutes les opérations bloquantes d'un worker. Lesquelles peuvent attendre indéfiniment ?",
+            "Qui ferme le canal de résultats, et à quel moment ?"
+          ],
+          "goodAnswerOutline": [
+            "Transmettez r.Context() au pool et à chaque appel sortant via http.NewRequestWithContext, pour que les téléchargements en cours soient interrompus quand le client part.",
+            "Chaque envoi ou réception bloquant dans un worker passe par un select avec un cas <-ctx.Done(), y compris l'envoi sur le canal de résultats. Sinon le worker reste bloqué pour toujours dès que le collecteur cesse de lire.",
+            "Le producteur ferme le canal de tâches. Un sync.WaitGroup suit les workers, et une seule goroutine ferme le canal de résultats après le retour de Wait.",
+            "errgroup.WithContext de golang.org/x/sync est un raccourci courant : il annule le contexte dérivé à la première erreur, Wait renvoie cette erreur et SetLimit borne la concurrence.",
+            "Après la collecte, vérifiez ctx.Err() pour que le handler signale l'annulation au lieu de renvoyer des résultats partiels comme s'ils étaient complets."
+          ],
+          "pitfalls": [
+            "Vérifier ctx.Done() seulement en haut de la boucle alors que le worker est en fait bloqué sur un envoi de canal.",
+            "Fermer le canal de résultats depuis un worker, ce qui provoque un panic quand un autre worker envoie ensuite.",
+            "Créer un contexte avec WithTimeout sans jamais appeler cancel, ce qui garde ses ressources jusqu'à l'expiration. go vet le signale."
+          ],
+          "followUps": [
+            "Comment écririez-vous un test qui prouve qu'aucune goroutine ne fuit ?",
+            "Comment indiqueriez-vous la raison de l'annulation, par exemple avec context.WithCancelCause de Go 1.20 ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Go-Worker-Pool stoppen, wenn der Request-Kontext abgebrochen wird",
+          "prompt": "Ein HTTP-Handler verteilt N URL-Abrufe auf einen festen Pool von Worker-Goroutinen und sammelt die Ergebnisse. Wenn der Client die Verbindung trennt, laden die Worker weiter, und manche Goroutinen enden nie. Beschreiben Sie, wie Sie den Pool umbauen würden, damit ein Abbruch die Arbeit schnell stoppt und nichts leckt.",
+          "hints": [
+            "Woher kommt der Kontext des Requests, und welche Funktionen sollten ihn bekommen?",
+            "Zählen Sie alle blockierenden Operationen in einem Worker auf. Welche davon können ewig warten?",
+            "Wer schließt den Ergebnis-Channel, und wann?"
+          ],
+          "goodAnswerOutline": [
+            "r.Context() an den Pool und über http.NewRequestWithContext an jeden ausgehenden Aufruf weitergeben, damit laufende Abrufe abbrechen, sobald der Client weg ist.",
+            "Jedes blockierende Senden oder Empfangen im Worker läuft über ein select mit einem Fall <-ctx.Done(), auch das Senden auf den Ergebnis-Channel. Sonst blockiert ein Worker für immer, sobald der Sammler nicht mehr liest.",
+            "Der Produzent schließt den Job-Channel. Eine sync.WaitGroup verfolgt die Worker, und genau eine Goroutine schließt den Ergebnis-Channel, nachdem Wait zurückkehrt.",
+            "errgroup.WithContext aus golang.org/x/sync ist eine übliche Abkürzung: Es bricht den abgeleiteten Kontext beim ersten Fehler ab, Wait liefert diesen Fehler, und SetLimit begrenzt die Parallelität.",
+            "Nach dem Sammeln ctx.Err() prüfen, damit der Handler den Abbruch meldet, statt Teilergebnisse als vollständig auszugeben."
+          ],
+          "pitfalls": [
+            "ctx.Done() nur am Schleifenanfang prüfen, während der Worker tatsächlich beim Senden auf einen Channel blockiert.",
+            "Den Ergebnis-Channel in einem Worker schließen, was eine Panic auslöst, wenn ein anderer Worker danach sendet.",
+            "Einen Kontext mit WithTimeout erzeugen und cancel nie aufrufen, sodass seine Ressourcen bis zum Ablauf gebunden bleiben. go vet meldet das."
+          ],
+          "followUps": [
+            "Wie würden Sie einen Test schreiben, der beweist, dass keine Goroutinen lecken?",
+            "Wie würden Sie den Grund des Abbruchs melden, etwa mit context.WithCancelCause aus Go 1.20?"
+          ]
+        },
+        "ar": {
+          "title": "إيقاف مجموعة عمّال في Go عند إلغاء سياق الطلب",
+          "prompt": "معالج HTTP يوزّع N عملية جلب لعناوين URL على مجموعة ثابتة من goroutines العاملة ويجمع النتائج. عندما يقطع العميل الاتصال، يستمر العمّال في الجلب ولا تنتهي بعض الـ goroutines أبدًا. صف كيف ستعيد هيكلة المجموعة بحيث يوقف الإلغاء العمل بسرعة ولا يتسرب شيء.",
+          "hints": [
+            "من أين يأتي سياق الطلب، وأي الدوال يجب أن تستلمه؟",
+            "عدّد كل عملية حاجبة داخل العامل. أيها يمكن أن ينتظر إلى الأبد؟",
+            "من يغلق قناة النتائج، ومتى؟"
+          ],
+          "goodAnswerOutline": [
+            "مرّر r.Context() إلى المجموعة وإلى كل استدعاء خارجي عبر http.NewRequestWithContext، حتى تُلغى عمليات الجلب الجارية عند مغادرة العميل.",
+            "كل إرسال أو استقبال حاجب داخل العامل يمر عبر select فيها حالة <-ctx.Done()، بما في ذلك الإرسال إلى قناة النتائج. وإلا سيتوقف العامل إلى الأبد بمجرد أن يكف الجامع عن القراءة.",
+            "المنتِج يغلق قناة المهام. وتتتبع sync.WaitGroup العمّال، وتغلق goroutine واحدة قناة النتائج بعد عودة Wait.",
+            "errgroup.WithContext من golang.org/x/sync اختصار شائع: يلغي السياق المشتق عند أول خطأ، وتعيد Wait ذلك الخطأ، وتحدّ SetLimit من التوازي.",
+            "بعد الجمع افحص ctx.Err() حتى يبلّغ المعالج عن الإلغاء بدلًا من إعادة نتائج جزئية كأنها كاملة."
+          ],
+          "pitfalls": [
+            "فحص ctx.Done() في بداية الحلقة فقط بينما العامل متوقف فعليًا عند إرسال إلى قناة.",
+            "إغلاق قناة النتائج من داخل عامل، مما يسبب panic عندما يرسل عامل آخر بعد ذلك.",
+            "إنشاء سياق باستخدام WithTimeout دون استدعاء cancel أبدًا، فتبقى موارده محجوزة حتى انتهاء المهلة. وتنبّه go vet إلى ذلك."
+          ],
+          "followUps": [
+            "كيف تكتب اختبارًا يثبت عدم تسرب أي goroutine؟",
+            "كيف تبلّغ عن سبب الإلغاء، مثلًا باستخدام context.WithCancelCause من Go 1.20؟"
+          ]
+        },
+        "ru": {
+          "title": "Остановить пул воркеров в Go при отмене контекста запроса",
+          "prompt": "HTTP-обработчик раздаёт N загрузок URL фиксированному пулу горутин и собирает результаты. Когда клиент отключается, воркеры продолжают загрузку, а часть горутин так и не завершается. Опишите, как перестроить пул, чтобы отмена быстро останавливала работу и ничего не утекало.",
+          "hints": [
+            "Откуда берётся контекст запроса и каким функциям его нужно передать?",
+            "Перечислите все блокирующие операции внутри воркера. Какие из них могут ждать вечно?",
+            "Кто закрывает канал результатов и когда?"
+          ],
+          "goodAnswerOutline": [
+            "Передайте r.Context() в пул и в каждый исходящий вызов через http.NewRequestWithContext, чтобы текущие загрузки прерывались, когда клиент ушёл.",
+            "Каждая блокирующая отправка или приём в воркере идёт через select с веткой <-ctx.Done(), включая отправку в канал результатов. Иначе воркер навсегда зависнет, как только сборщик перестанет читать.",
+            "Канал задач закрывает производитель. sync.WaitGroup отслеживает воркеры, и одна горутина закрывает канал результатов после возврата из Wait.",
+            "errgroup.WithContext из golang.org/x/sync упрощает дело: отменяет производный контекст при первой ошибке, Wait возвращает эту ошибку, а SetLimit ограничивает параллелизм.",
+            "После сбора проверьте ctx.Err(), чтобы обработчик сообщил об отмене, а не вернул частичные результаты как полные."
+          ],
+          "pitfalls": [
+            "Проверять ctx.Done() только в начале цикла, когда воркер на самом деле заблокирован на отправке в канал.",
+            "Закрывать канал результатов внутри воркера: если другой воркер потом отправит значение, будет panic.",
+            "Создать контекст через WithTimeout и не вызвать cancel, из-за чего ресурсы удерживаются до истечения таймаута. go vet об этом предупреждает."
+          ],
+          "followUps": [
+            "Как написать тест, доказывающий, что горутины не утекают?",
+            "Как сообщить причину отмены, например через context.WithCancelCause из Go 1.20?"
+          ]
+        },
+        "zh": {
+          "title": "请求上下文被取消时让 Go 工作池及时停止",
+          "prompt": "一个 HTTP 处理函数把 N 个 URL 下载任务分发给固定数量的 worker goroutine，并收集结果。客户端断开后，worker 仍在继续下载，有些 goroutine 永远不会退出。请描述你会如何重构这个工作池，让取消能迅速停止工作且不留下任何泄漏。",
+          "hints": [
+            "请求的 context 从哪里来？哪些函数应该接收它？",
+            "列出 worker 内部所有会阻塞的操作，哪些可能永远等下去？",
+            "由谁在什么时候关闭结果通道？"
+          ],
+          "goodAnswerOutline": [
+            "把 r.Context() 传给工作池，并通过 http.NewRequestWithContext 传给每个外部请求，这样客户端离开时正在进行的下载会被中止。",
+            "worker 中每个会阻塞的发送或接收都放进带 <-ctx.Done() 分支的 select，包括向结果通道发送。否则收集方一旦停止读取，worker 就会永远阻塞。",
+            "由生产者关闭任务通道。用 sync.WaitGroup 跟踪 worker，在 Wait 返回后由唯一一个 goroutine 关闭结果通道。",
+            "golang.org/x/sync 中的 errgroup.WithContext 是常用的简化方式：第一个错误发生时取消派生的 context，Wait 返回该错误，SetLimit 限制并发数。",
+            "收集完成后检查 ctx.Err()，让处理函数报告取消，而不是把部分结果当作完整结果返回。"
+          ],
+          "pitfalls": [
+            "只在循环开头检查 ctx.Done()，而 worker 实际上阻塞在通道发送上。",
+            "在 worker 内部关闭结果通道，之后其他 worker 再发送就会 panic。",
+            "用 WithTimeout 创建 context 却从不调用 cancel，资源会一直占用到超时为止。go vet 会报告这个问题。"
+          ],
+          "followUps": [
+            "你会如何编写测试来证明没有 goroutine 泄漏？",
+            "你会如何报告取消的原因，例如使用 Go 1.20 引入的 context.WithCancelCause？"
+          ]
+        },
+        "ja": {
+          "title": "リクエストのコンテキストがキャンセルされたら Go のワーカープールを止める",
+          "prompt": "HTTP ハンドラーが N 件の URL 取得を固定数のワーカー goroutine に振り分け、結果を集めています。クライアントが切断してもワーカーは取得を続け、終了しない goroutine も残ります。キャンセルで作業がすぐ止まり、何もリークしないように、プールをどう作り直すかを説明してください。",
+          "hints": [
+            "リクエストのコンテキストはどこから来て、どの関数に渡すべきですか。",
+            "ワーカー内でブロックする操作をすべて挙げてください。永遠に待ちうるのはどれですか。",
+            "結果チャネルは誰がいつ close しますか。"
+          ],
+          "goodAnswerOutline": [
+            "r.Context() をプールに渡し、http.NewRequestWithContext で各外部呼び出しにも渡します。クライアントが去ると実行中の取得が中断されます。",
+            "ワーカー内のブロックする送受信はすべて <-ctx.Done() のケースを持つ select を通します。結果チャネルへの送信も同様です。そうしないと、集計側が読むのをやめた時点でワーカーが永遠に止まります。",
+            "ジョブチャネルは生産者が close します。sync.WaitGroup でワーカーを追跡し、Wait が戻った後に 1 つの goroutine だけが結果チャネルを close します。",
+            "golang.org/x/sync の errgroup.WithContext はよく使う近道です。最初のエラーで派生コンテキストをキャンセルし、Wait がそのエラーを返し、SetLimit で並行数を制限できます。",
+            "集計後に ctx.Err() を確認し、部分的な結果を完全なものとして返さず、キャンセルされたことをハンドラーが報告するようにします。"
+          ],
+          "pitfalls": [
+            "ループの先頭でしか ctx.Done() を確認せず、実際にはワーカーがチャネル送信でブロックしている。",
+            "ワーカーの中で結果チャネルを close し、その後に別のワーカーが送信して panic する。",
+            "WithTimeout でコンテキストを作って cancel を呼ばず、タイムアウトまでリソースを保持し続ける。go vet が警告します。"
+          ],
+          "followUps": [
+            "goroutine がリークしていないことを証明するテストをどう書きますか。",
+            "キャンセルの理由をどう伝えますか。たとえば Go 1.20 の context.WithCancelCause を使う場合は？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-generic-constraint-tilde",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "go",
+        "code": "type Number interface {\n\t~int | ~int64 | ~float64\n}\n\nfunc Sum[T Number](values []T) T {\n\tvar total T\n\tfor _, v := range values {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\ntype Celsius float64\n\nvar readings = []Celsius{21.5, 22.0, 20.75}\nvar total = Sum(readings)"
+      },
+      "copies": {
+        "en": {
+          "title": "Reading a Go generic constraint that uses the tilde operator",
+          "prompt": "Walk through this generic Sum function. Why does the constraint use the tilde, what breaks if you remove it, and when would you use a plain interface parameter instead of a type parameter for code like this?",
+          "hints": [
+            "Remove each ~ in your head and try to compile Sum(readings).",
+            "Which operators can the body use on a value of type T, and where does that permission come from?"
+          ],
+          "goodAnswerOutline": [
+            "A constraint is an interface that describes a type set. ~float64 includes every type whose underlying type is float64, such as Celsius. Without the tilde only float64 itself qualifies, so Sum(readings) stops compiling.",
+            "The body may use + because every type in the set supports it. Methods are only available if the constraint declares them.",
+            "An interface that contains a union like this can only be used as a constraint, not as the type of a variable or parameter.",
+            "Since Go 1.21 the standard library has cmp.Ordered plus the slices and maps packages, which replace many hand-written helpers.",
+            "Type parameters fit code that is identical for every type and should keep the element type, such as containers and slice helpers. Interfaces fit behavior that differs per type.",
+            "Go implements generics with GC-shape stenciling and dictionaries, so generic code is not always as fast as a hand-specialized version."
+          ],
+          "pitfalls": [
+            "Trying to declare var n Number, which does not compile.",
+            "Making everything generic when a concrete function or an ordinary interface would read more clearly."
+          ],
+          "followUps": [
+            "Why can't a method on a generic type declare its own extra type parameter, and how do you work around it?",
+            "How would you write a generic Map function over slices?"
+          ]
+        },
+        "es": {
+          "title": "Leer una restricción genérica de Go que usa el operador tilde",
+          "prompt": "Recorre esta función genérica Sum. ¿Por qué la restricción usa la tilde, qué se rompe si la quitas y cuándo usarías un parámetro de interfaz normal en lugar de un parámetro de tipo para un código así?",
+          "hints": [
+            "Quita mentalmente cada ~ e intenta compilar Sum(readings).",
+            "¿Qué operadores puede usar el cuerpo con un valor de tipo T y de dónde sale ese permiso?"
+          ],
+          "goodAnswerOutline": [
+            "Una restricción es una interfaz que describe un conjunto de tipos. ~float64 incluye todo tipo cuyo tipo subyacente sea float64, como Celsius. Sin la tilde solo vale float64, así que Sum(readings) deja de compilar.",
+            "El cuerpo puede usar + porque todos los tipos del conjunto lo admiten. Los métodos solo están disponibles si la restricción los declara.",
+            "Una interfaz con una unión como esta solo puede usarse como restricción, no como tipo de una variable o de un parámetro.",
+            "Desde Go 1.21 la biblioteca estándar incluye cmp.Ordered y los paquetes slices y maps, que sustituyen muchas utilidades escritas a mano.",
+            "Los parámetros de tipo encajan con código idéntico para todos los tipos que debe conservar el tipo del elemento, como contenedores o utilidades de slices. Las interfaces encajan cuando el comportamiento cambia según el tipo.",
+            "Go implementa los genéricos con stenciling por forma de GC y diccionarios, así que el código genérico no siempre es tan rápido como una versión especializada a mano."
+          ],
+          "pitfalls": [
+            "Intentar declarar var n Number, que no compila.",
+            "Hacerlo todo genérico cuando una función concreta o una interfaz normal se leería mejor."
+          ],
+          "followUps": [
+            "¿Por qué un método de un tipo genérico no puede declarar su propio parámetro de tipo adicional y cómo se sortea?",
+            "¿Cómo escribirías una función genérica Map sobre slices?"
+          ]
+        },
+        "fr": {
+          "title": "Lire une contrainte générique Go qui utilise l'opérateur tilde",
+          "prompt": "Parcourez cette fonction générique Sum. Pourquoi la contrainte utilise-t-elle le tilde, qu'est-ce qui casse si on le retire, et quand utiliseriez-vous un simple paramètre d'interface plutôt qu'un paramètre de type pour ce genre de code ?",
+          "hints": [
+            "Retirez mentalement chaque ~ et essayez de compiler Sum(readings).",
+            "Quels opérateurs le corps peut-il appliquer à une valeur de type T, et d'où vient cette autorisation ?"
+          ],
+          "goodAnswerOutline": [
+            "Une contrainte est une interface qui décrit un ensemble de types. ~float64 inclut tout type dont le type sous-jacent est float64, comme Celsius. Sans tilde, seul float64 convient et Sum(readings) ne compile plus.",
+            "Le corps peut utiliser + parce que tous les types de l'ensemble le supportent. Les méthodes ne sont disponibles que si la contrainte les déclare.",
+            "Une interface contenant une union comme celle-ci ne peut servir que de contrainte, pas de type de variable ou de paramètre.",
+            "Depuis Go 1.21, la bibliothèque standard fournit cmp.Ordered ainsi que les packages slices et maps, qui remplacent beaucoup d'utilitaires écrits à la main.",
+            "Les paramètres de type conviennent au code identique pour tous les types qui doit conserver le type d'élément, comme les conteneurs ou les utilitaires de slices. Les interfaces conviennent quand le comportement varie selon le type.",
+            "Go implémente les génériques par stenciling selon la forme GC et dictionnaires : le code générique n'est donc pas toujours aussi rapide qu'une version spécialisée à la main."
+          ],
+          "pitfalls": [
+            "Essayer de déclarer var n Number, ce qui ne compile pas.",
+            "Tout rendre générique alors qu'une fonction concrète ou une interface ordinaire serait plus lisible."
+          ],
+          "followUps": [
+            "Pourquoi une méthode d'un type générique ne peut-elle pas déclarer son propre paramètre de type supplémentaire, et comment contourner cela ?",
+            "Comment écririez-vous une fonction générique Map sur des slices ?"
+          ]
+        },
+        "de": {
+          "title": "Eine generische Go-Einschränkung mit Tilde-Operator lesen",
+          "prompt": "Gehen Sie diese generische Funktion Sum durch. Warum nutzt die Einschränkung die Tilde, was bricht ohne sie, und wann würden Sie für solchen Code einen normalen Interface-Parameter statt eines Typparameters verwenden?",
+          "hints": [
+            "Streichen Sie gedanklich jede ~ und versuchen Sie, Sum(readings) zu kompilieren.",
+            "Welche Operatoren darf der Rumpf auf einen Wert vom Typ T anwenden, und woher kommt diese Erlaubnis?"
+          ],
+          "goodAnswerOutline": [
+            "Eine Einschränkung ist ein Interface, das eine Typmenge beschreibt. ~float64 umfasst jeden Typ mit dem zugrunde liegenden Typ float64, etwa Celsius. Ohne Tilde passt nur float64 selbst, und Sum(readings) kompiliert nicht mehr.",
+            "Der Rumpf darf + verwenden, weil jeder Typ der Menge es unterstützt. Methoden stehen nur zur Verfügung, wenn die Einschränkung sie deklariert.",
+            "Ein Interface mit einer solchen Union darf nur als Einschränkung dienen, nicht als Typ einer Variablen oder eines Parameters.",
+            "Seit Go 1.21 bietet die Standardbibliothek cmp.Ordered sowie die Pakete slices und maps, die viele handgeschriebene Hilfsfunktionen ersetzen.",
+            "Typparameter passen zu Code, der für alle Typen gleich ist und den Elementtyp behalten soll, etwa Container und Slice-Helfer. Interfaces passen, wenn sich das Verhalten je Typ unterscheidet.",
+            "Go setzt Generics mit GC-Shape-Stenciling und Dictionaries um, daher ist generischer Code nicht immer so schnell wie eine von Hand spezialisierte Version."
+          ],
+          "pitfalls": [
+            "var n Number deklarieren wollen, was nicht kompiliert.",
+            "Alles generisch machen, obwohl eine konkrete Funktion oder ein gewöhnliches Interface besser lesbar wäre."
+          ],
+          "followUps": [
+            "Warum kann eine Methode eines generischen Typs keinen eigenen zusätzlichen Typparameter deklarieren, und wie umgehen Sie das?",
+            "Wie würden Sie eine generische Map-Funktion für Slices schreiben?"
+          ]
+        },
+        "ar": {
+          "title": "قراءة قيد عام (generic constraint) في Go يستخدم عامل التلدة ~",
+          "prompt": "اشرح دالة Sum العامة هذه خطوة بخطوة. لماذا يستخدم القيد التلدة، وما الذي ينكسر إذا حذفتها، ومتى تستخدم معامل واجهة عاديًا بدلًا من معامل نوع في شيفرة كهذه؟",
+          "hints": [
+            "احذف كل ~ في ذهنك وحاول ترجمة Sum(readings).",
+            "ما العوامل التي يمكن لجسم الدالة استخدامها على قيمة من النوع T، ومن أين يأتي هذا الإذن؟"
+          ],
+          "goodAnswerOutline": [
+            "القيد واجهة تصف مجموعة أنواع. يشمل ~float64 كل نوع نوعه الأساسي float64، مثل Celsius. ومن دون التلدة لا يصلح إلا float64 نفسه، فتتوقف Sum(readings) عن الترجمة.",
+            "يمكن لجسم الدالة استخدام + لأن كل أنواع المجموعة تدعمه. أما الدوال (methods) فلا تتاح إلا إذا صرّح بها القيد.",
+            "الواجهة التي تحتوي على اتحاد كهذا لا تُستخدم إلا كقيد، ولا يمكن أن تكون نوعًا لمتغير أو معامل.",
+            "منذ Go 1.21 تضم المكتبة القياسية cmp.Ordered والحزمتين slices و maps، وهي تغني عن كثير من الدوال المساعدة المكتوبة يدويًا.",
+            "معاملات النوع تناسب الشيفرة المتطابقة لكل الأنواع والتي يجب أن تحتفظ بنوع العنصر، مثل الحاويات ودوال الـ slices المساعدة. والواجهات تناسب السلوك الذي يختلف حسب النوع.",
+            "ينفّذ Go الأنواع العامة بأسلوب GC-shape stenciling مع قواميس، لذا لا تكون الشيفرة العامة دائمًا بسرعة نسخة مخصصة يدويًا."
+          ],
+          "pitfalls": [
+            "محاولة التصريح var n Number، وهو لا يُترجم.",
+            "جعل كل شيء عامًا بينما تكون دالة محددة أو واجهة عادية أوضح للقراءة."
+          ],
+          "followUps": [
+            "لماذا لا يمكن لدالة على نوع عام أن تصرّح بمعامل نوع إضافي خاص بها، وكيف تتجاوز ذلك؟",
+            "كيف تكتب دالة Map عامة تعمل على الـ slices؟"
+          ]
+        },
+        "ru": {
+          "title": "Разобрать обобщённое ограничение в Go с оператором тильда",
+          "prompt": "Разберите эту обобщённую функцию Sum. Зачем в ограничении тильда, что сломается без неё и когда для подобного кода вы бы выбрали обычный параметр-интерфейс вместо параметра типа?",
+          "hints": [
+            "Мысленно уберите каждую ~ и попробуйте скомпилировать Sum(readings).",
+            "Какие операторы тело функции может применять к значению типа T и откуда берётся это разрешение?"
+          ],
+          "goodAnswerOutline": [
+            "Ограничение в Go является интерфейсом, который описывает множество типов. ~float64 включает любой тип с базовым типом float64, например Celsius. Без тильды подходит только сам float64, и Sum(readings) перестаёт компилироваться.",
+            "Тело может использовать +, потому что его поддерживает каждый тип множества. Методы доступны, только если ограничение их объявляет.",
+            "Интерфейс с таким объединением можно использовать только как ограничение, но не как тип переменной или параметра.",
+            "Начиная с Go 1.21 в стандартной библиотеке есть cmp.Ordered и пакеты slices и maps, которые заменяют многие самописные помощники.",
+            "Параметры типа подходят для кода, одинакового для всех типов и сохраняющего тип элемента: контейнеры, помощники для slice. Интерфейсы подходят, когда поведение зависит от типа.",
+            "Go реализует обобщения через GC-shape stenciling и словари, поэтому обобщённый код не всегда так же быстр, как вручную специализированная версия."
+          ],
+          "pitfalls": [
+            "Пытаться объявить var n Number, что не компилируется.",
+            "Делать всё обобщённым там, где конкретная функция или обычный интерфейс читались бы проще."
+          ],
+          "followUps": [
+            "Почему метод обобщённого типа не может объявить собственный дополнительный параметр типа и как это обойти?",
+            "Как бы вы написали обобщённую функцию Map для slice?"
+          ]
+        },
+        "zh": {
+          "title": "读懂使用波浪号的 Go 泛型约束",
+          "prompt": "请逐步讲解这个泛型函数 Sum。约束里为什么要用波浪号？去掉后会出什么问题？对于这类代码，什么时候你会改用普通的接口参数而不是类型参数？",
+          "hints": [
+            "在脑中去掉每个 ~，再尝试编译 Sum(readings)。",
+            "函数体可以对类型 T 的值使用哪些运算符？这种许可来自哪里？"
+          ],
+          "goodAnswerOutline": [
+            "约束是描述类型集合的接口。~float64 包含所有底层类型为 float64 的类型，比如 Celsius。去掉波浪号后只有 float64 本身符合，Sum(readings) 就无法编译。",
+            "函数体可以使用 +，因为集合中的每个类型都支持它。只有约束中声明了的方法才能调用。",
+            "含有这种联合的接口只能用作约束，不能作为变量或参数的类型。",
+            "从 Go 1.21 起，标准库提供了 cmp.Ordered 以及 slices 和 maps 包，可以替代很多手写的辅助函数。",
+            "类型参数适合对所有类型都相同、且需要保留元素类型的代码，例如容器和 slice 辅助函数；接口适合按类型表现不同行为的场景。",
+            "Go 使用 GC shape stenciling 加字典来实现泛型，因此泛型代码不一定和手工特化的版本一样快。"
+          ],
+          "pitfalls": [
+            "试图声明 var n Number，这无法编译。",
+            "本来具体函数或普通接口更易读，却把一切都写成泛型。"
+          ],
+          "followUps": [
+            "为什么泛型类型的方法不能再声明自己额外的类型参数？如何绕过？",
+            "你会如何为 slice 编写一个泛型的 Map 函数？"
+          ]
+        },
+        "ja": {
+          "title": "チルダ演算子を使う Go のジェネリクス制約を読み解く",
+          "prompt": "このジェネリック関数 Sum を順に説明してください。制約にチルダを使うのはなぜか、外すと何が壊れるか、そしてこの種のコードで型パラメーターではなく通常のインターフェース引数を選ぶのはどんなときかを述べてください。",
+          "hints": [
+            "頭の中で ~ をすべて外し、Sum(readings) をコンパイルしてみてください。",
+            "関数本体は T 型の値にどの演算子を使えますか。その許可はどこから来ますか。"
+          ],
+          "goodAnswerOutline": [
+            "制約は型集合を表すインターフェースです。~float64 は、基底型が float64 であるすべての型を含み、Celsius もその一つです。チルダがなければ float64 そのものしか該当せず、Sum(readings) はコンパイルできなくなります。",
+            "集合内のすべての型が + をサポートしているので、本体で + を使えます。メソッドは制約が宣言している場合にだけ使えます。",
+            "このようなユニオンを含むインターフェースは制約としてしか使えず、変数や引数の型にはできません。",
+            "Go 1.21 以降、標準ライブラリには cmp.Ordered と slices・maps パッケージがあり、手書きしていた多くのヘルパーを置き換えられます。",
+            "型パラメーターは、どの型でも同じ処理で要素型を保ちたいコード、たとえばコンテナや slice のヘルパーに向きます。型ごとに振る舞いが変わるならインターフェースです。",
+            "Go は GC shape stenciling と辞書でジェネリクスを実装しているため、ジェネリックなコードが手で特化した版と同じ速さになるとは限りません。"
+          ],
+          "pitfalls": [
+            "var n Number と宣言しようとする。これはコンパイルできません。",
+            "具体的な関数や普通のインターフェースのほうが読みやすいのに、何でもジェネリックにする。"
+          ],
+          "followUps": [
+            "ジェネリック型のメソッドが独自の型パラメーターを追加で宣言できないのはなぜですか。どう回避しますか。",
+            "slice に対するジェネリックな Map 関数をどう書きますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-select-nil-channel-merge",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "go",
+        "code": "// merge forwards every value from a and b to the returned channel.\n// The returned channel is closed after both a and b are closed.\nfunc merge(a, b <-chan int) <-chan int {\n\tout := make(chan int)\n\t// TODO\n\treturn out\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Merging two Go channels without spinning after one closes",
+          "prompt": "Implement merge so that it forwards every value from both inputs and closes its output only after both inputs are closed. It must not burn CPU when one input is closed and the other is still open, and it should use a single goroutine. Explain the technique you rely on.",
+          "hints": [
+            "What does a receive from a closed channel return, and how often?",
+            "What happens to a select case whose channel is nil?",
+            "Once an input is closed, can you make select stop looking at it?"
+          ],
+          "goodAnswerOutline": [
+            "A receive from a closed channel returns the zero value immediately with ok == false, every time. Keeping a closed channel in the select makes the loop spin.",
+            "Sending to or receiving from a nil channel blocks forever, so a select case on a nil channel is never chosen. Setting a = nil after it closes disables that case.",
+            "The goroutine loops while a != nil || b != nil, uses v, ok := <-a and sets a to nil when ok is false, forwards values with out <- v, and closes out with a defer.",
+            "The forwarding send blocks if nobody reads out. Production code takes a context and selects on ctx.Done() around that send so the goroutine can exit.",
+            "Values from a and b interleave unpredictably, because select picks at random among ready cases. Order within each input is preserved."
+          ],
+          "pitfalls": [
+            "Starting one goroutine per input where each closes out, which panics on the second close. That design needs a WaitGroup and a single closer.",
+            "Ignoring ok and forwarding zero values after an input closes.",
+            "Adding a default case to avoid blocking, which turns the loop into a busy wait."
+          ],
+          "followUps": [
+            "How would you generalize this to N input channels? Would you use reflect.Select or one goroutine per input?",
+            "How would you add an overall deadline to the merge?"
+          ]
+        },
+        "es": {
+          "title": "Fusionar dos canales de Go sin girar en vacío cuando uno se cierra",
+          "prompt": "Implementa merge para que reenvíe todos los valores de ambas entradas y cierre la salida solo cuando las dos entradas estén cerradas. No debe consumir CPU cuando una entrada está cerrada y la otra sigue abierta, y debe usar una sola goroutine. Explica la técnica en la que te apoyas.",
+          "hints": [
+            "¿Qué devuelve una recepción de un canal cerrado y con qué frecuencia?",
+            "¿Qué ocurre con un caso de select cuyo canal es nil?",
+            "Cuando una entrada se cierra, ¿puedes hacer que select deje de mirarla?"
+          ],
+          "goodAnswerOutline": [
+            "Recibir de un canal cerrado devuelve al instante el valor cero con ok == false, todas las veces. Mantener un canal cerrado en el select hace que el bucle gire sin parar.",
+            "Enviar a un canal nil o recibir de él bloquea para siempre, así que un caso de select sobre un canal nil nunca se elige. Poner a = nil tras su cierre desactiva ese caso.",
+            "La goroutine itera mientras a != nil || b != nil, usa v, ok := <-a y pone a a nil cuando ok es false, reenvía con out <- v y cierra out con un defer.",
+            "El envío de reenvío se bloquea si nadie lee out. En producción se recibe un contexto y se hace select con ctx.Done() alrededor de ese envío para que la goroutine pueda terminar.",
+            "Los valores de a y b se intercalan de forma impredecible porque select elige al azar entre los casos listos. Dentro de cada entrada se conserva el orden."
+          ],
+          "pitfalls": [
+            "Lanzar una goroutine por entrada y que cada una cierre out, lo que provoca un panic en el segundo cierre. Ese diseño necesita un WaitGroup y un único responsable del cierre.",
+            "Ignorar ok y reenviar valores cero después de que una entrada se cierre.",
+            "Añadir un caso default para no bloquear, lo que convierte el bucle en una espera activa."
+          ],
+          "followUps": [
+            "¿Cómo lo generalizarías a N canales de entrada? ¿Usarías reflect.Select o una goroutine por entrada?",
+            "¿Cómo añadirías un plazo global a la fusión?"
+          ]
+        },
+        "fr": {
+          "title": "Fusionner deux canaux Go sans tourner à vide quand l'un se ferme",
+          "prompt": "Implémentez merge pour qu'il transfère toutes les valeurs des deux entrées et ne ferme sa sortie qu'une fois les deux entrées fermées. Il ne doit pas consommer de CPU quand une entrée est fermée et l'autre encore ouverte, et il doit utiliser une seule goroutine. Expliquez la technique sur laquelle vous vous appuyez.",
+          "hints": [
+            "Que renvoie une réception sur un canal fermé, et à quelle fréquence ?",
+            "Que devient un cas de select dont le canal vaut nil ?",
+            "Une fois une entrée fermée, pouvez-vous faire en sorte que select l'ignore ?"
+          ],
+          "goodAnswerOutline": [
+            "Une réception sur un canal fermé renvoie immédiatement la valeur zéro avec ok == false, à chaque fois. Garder un canal fermé dans le select fait tourner la boucle à vide.",
+            "Envoyer ou recevoir sur un canal nil bloque pour toujours, donc un cas de select sur un canal nil n'est jamais choisi. Affecter a = nil après sa fermeture désactive ce cas.",
+            "La goroutine boucle tant que a != nil || b != nil, utilise v, ok := <-a et met a à nil quand ok est faux, transfère avec out <- v et ferme out via un defer.",
+            "L'envoi de transfert bloque si personne ne lit out. En production, on reçoit un contexte et on fait un select avec ctx.Done() autour de cet envoi pour que la goroutine puisse sortir.",
+            "Les valeurs de a et b s'entrelacent de façon imprévisible, car select choisit au hasard parmi les cas prêts. L'ordre au sein de chaque entrée est conservé."
+          ],
+          "pitfalls": [
+            "Lancer une goroutine par entrée, chacune fermant out, ce qui provoque un panic à la seconde fermeture. Ce design exige un WaitGroup et un seul responsable de la fermeture.",
+            "Ignorer ok et transférer des valeurs zéro après la fermeture d'une entrée.",
+            "Ajouter un cas default pour ne pas bloquer, ce qui transforme la boucle en attente active."
+          ],
+          "followUps": [
+            "Comment généraliser à N canaux d'entrée ? Utiliseriez-vous reflect.Select ou une goroutine par entrée ?",
+            "Comment ajouteriez-vous une échéance globale à la fusion ?"
+          ]
+        },
+        "de": {
+          "title": "Zwei Go-Channels zusammenführen, ohne nach dem Schließen eines Channels leer zu drehen",
+          "prompt": "Implementieren Sie merge so, dass alle Werte beider Eingänge weitergeleitet werden und der Ausgang erst geschlossen wird, wenn beide Eingänge geschlossen sind. Ist ein Eingang geschlossen und der andere noch offen, darf keine CPU verbrannt werden, und es soll nur eine Goroutine verwendet werden. Erklären Sie die Technik, auf die Sie sich stützen.",
+          "hints": [
+            "Was liefert ein Empfang von einem geschlossenen Channel, und wie oft?",
+            "Was passiert mit einem select-Fall, dessen Channel nil ist?",
+            "Können Sie select dazu bringen, einen geschlossenen Eingang nicht mehr zu beachten?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Empfang von einem geschlossenen Channel liefert sofort den Nullwert mit ok == false, und zwar jedes Mal. Bleibt ein geschlossener Channel im select, dreht die Schleife leer.",
+            "Senden auf oder Empfangen von einem nil-Channel blockiert für immer, daher wird ein select-Fall mit nil-Channel nie gewählt. a = nil nach dem Schließen deaktiviert diesen Fall.",
+            "Die Goroutine läuft, solange a != nil || b != nil gilt, nutzt v, ok := <-a und setzt a auf nil, wenn ok false ist, leitet mit out <- v weiter und schließt out per defer.",
+            "Das Weiterleiten blockiert, wenn niemand out liest. Produktionscode nimmt einen Kontext entgegen und wählt beim Senden zusätzlich ctx.Done(), damit die Goroutine enden kann.",
+            "Werte aus a und b mischen sich unvorhersehbar, weil select unter den bereiten Fällen zufällig wählt. Die Reihenfolge innerhalb eines Eingangs bleibt erhalten."
+          ],
+          "pitfalls": [
+            "Pro Eingang eine Goroutine starten, die jeweils out schließt, was beim zweiten Schließen eine Panic auslöst. Dieses Design braucht eine WaitGroup und genau einen, der schließt.",
+            "ok ignorieren und nach dem Schließen eines Eingangs Nullwerte weiterleiten.",
+            "Einen default-Fall einbauen, um nicht zu blockieren, wodurch die Schleife zum Busy Waiting wird."
+          ],
+          "followUps": [
+            "Wie verallgemeinern Sie das auf N Eingangs-Channels? Mit reflect.Select oder einer Goroutine pro Eingang?",
+            "Wie würden Sie eine Gesamtfrist für das Zusammenführen ergänzen?"
+          ]
+        },
+        "ar": {
+          "title": "دمج قناتين في Go دون دوران فارغ بعد إغلاق إحداهما",
+          "prompt": "نفّذ merge بحيث تمرّر كل القيم من المدخلين وتغلق المخرج فقط بعد إغلاق المدخلين كليهما. يجب ألا تستهلك المعالج عندما يكون أحد المدخلين مغلقًا والآخر لا يزال مفتوحًا، ويجب أن تستخدم goroutine واحدة. اشرح التقنية التي تعتمد عليها.",
+          "hints": [
+            "ماذا يعيد الاستقبال من قناة مغلقة، وكم مرة؟",
+            "ماذا يحدث لحالة select تكون قناتها nil؟",
+            "بعد إغلاق أحد المدخلين، هل يمكنك جعل select يتوقف عن النظر إليه؟"
+          ],
+          "goodAnswerOutline": [
+            "الاستقبال من قناة مغلقة يعيد القيمة الصفرية فورًا مع ok == false في كل مرة. إبقاء قناة مغلقة داخل select يجعل الحلقة تدور بلا توقف.",
+            "الإرسال إلى قناة nil أو الاستقبال منها يتوقف إلى الأبد، لذلك لا تُختار أبدًا حالة select على قناة nil. تعيين a = nil بعد إغلاقها يعطّل تلك الحالة.",
+            "تدور الـ goroutine ما دام a != nil || b != nil، وتستخدم v, ok := <-a وتضبط a على nil عندما تكون ok خاطئة، وتمرر القيم عبر out <- v، وتغلق out باستخدام defer.",
+            "إرسال التمرير يتوقف إذا لم يقرأ أحد من out. في شيفرة الإنتاج تستقبل الدالة سياقًا وتضع ctx.Done() في select حول ذلك الإرسال حتى تتمكن الـ goroutine من الخروج.",
+            "تتداخل قيم a و b بترتيب غير متوقع لأن select يختار عشوائيًا بين الحالات الجاهزة. أما الترتيب داخل كل مدخل فيبقى محفوظًا."
+          ],
+          "pitfalls": [
+            "تشغيل goroutine لكل مدخل تغلق كلٌّ منها out، مما يسبب panic عند الإغلاق الثاني. هذا التصميم يحتاج WaitGroup وجهة واحدة فقط تتولى الإغلاق.",
+            "تجاهل ok وتمرير قيم صفرية بعد إغلاق أحد المدخلين.",
+            "إضافة حالة default لتجنب التوقف، مما يحوّل الحلقة إلى انتظار نشط."
+          ],
+          "followUps": [
+            "كيف تعمّم ذلك على N قناة إدخال؟ هل تستخدم reflect.Select أم goroutine لكل مدخل؟",
+            "كيف تضيف مهلة نهائية شاملة لعملية الدمج؟"
+          ]
+        },
+        "ru": {
+          "title": "Слияние двух каналов Go без холостого цикла после закрытия одного из них",
+          "prompt": "Реализуйте merge так, чтобы она пересылала все значения из обоих входов и закрывала выход только после закрытия обоих входов. Она не должна грузить процессор, когда один вход закрыт, а другой ещё открыт, и должна использовать одну горутину. Объясните, на какой приём вы опираетесь.",
+          "hints": [
+            "Что возвращает приём из закрытого канала и как часто?",
+            "Что происходит с веткой select, если её канал равен nil?",
+            "Можно ли после закрытия входа сделать так, чтобы select перестал его учитывать?"
+          ],
+          "goodAnswerOutline": [
+            "Приём из закрытого канала сразу возвращает нулевое значение с ok == false, и так каждый раз. Если оставить закрытый канал в select, цикл будет крутиться вхолостую.",
+            "Отправка в nil-канал и приём из него блокируются навсегда, поэтому ветка select с nil-каналом никогда не выбирается. Присваивание a = nil после закрытия отключает эту ветку.",
+            "Горутина крутится, пока a != nil || b != nil, читает v, ok := <-a и обнуляет a, когда ok равно false, пересылает значения через out <- v и закрывает out через defer.",
+            "Пересылка блокируется, если out никто не читает. В рабочем коде функция принимает контекст и добавляет ctx.Done() в select вокруг этой отправки, чтобы горутина могла завершиться.",
+            "Значения из a и b перемежаются непредсказуемо, потому что select выбирает случайно среди готовых веток. Порядок внутри каждого входа сохраняется."
+          ],
+          "pitfalls": [
+            "Запустить по горутине на вход, каждая из которых закрывает out: второе закрытие вызовет panic. Такой вариант требует WaitGroup и единственного ответственного за закрытие.",
+            "Игнорировать ok и пересылать нулевые значения после закрытия входа.",
+            "Добавить ветку default, чтобы не блокироваться, и превратить цикл в активное ожидание."
+          ],
+          "followUps": [
+            "Как обобщить решение на N входных каналов? Вы бы взяли reflect.Select или по горутине на вход?",
+            "Как добавить общий дедлайн для слияния?"
+          ]
+        },
+        "zh": {
+          "title": "合并两个 Go 通道且在其中一个关闭后不空转",
+          "prompt": "请实现 merge：转发两个输入中的所有值，并且只在两个输入都关闭后才关闭输出。当一个输入已关闭、另一个仍打开时，它不能空耗 CPU，并且只能使用一个 goroutine。请解释你依赖的技巧。",
+          "hints": [
+            "从已关闭的通道接收会返回什么？会返回多少次？",
+            "如果 select 某个分支的通道是 nil，会发生什么？",
+            "某个输入关闭后，能否让 select 不再关注它？"
+          ],
+          "goodAnswerOutline": [
+            "从已关闭的通道接收会立刻返回零值且 ok == false，而且每次都如此。把已关闭的通道留在 select 里会让循环空转。",
+            "向 nil 通道发送或从中接收都会永远阻塞，所以 nil 通道上的 select 分支永远不会被选中。a 关闭后把它设为 nil，就能禁用这个分支。",
+            "goroutine 在 a != nil || b != nil 时循环，用 v, ok := <-a 接收，ok 为 false 时把 a 置为 nil，用 out <- v 转发，并用 defer 关闭 out。",
+            "如果没人读取 out，转发的发送会阻塞。生产代码应接收一个 context，并在这次发送外层的 select 中加入 ctx.Done()，让 goroutine 能够退出。",
+            "a 和 b 的值交错顺序无法预测，因为 select 会在就绪分支中随机选择；但每个输入内部的顺序会保持不变。"
+          ],
+          "pitfalls": [
+            "为每个输入各启动一个 goroutine，并让它们各自关闭 out，第二次关闭就会 panic。这种设计需要 WaitGroup 和唯一的关闭者。",
+            "忽略 ok，在输入关闭后继续转发零值。",
+            "为避免阻塞加上 default 分支，结果把循环变成了忙等待。"
+          ],
+          "followUps": [
+            "如何推广到 N 个输入通道？你会用 reflect.Select，还是每个输入一个 goroutine？",
+            "如何给整个合并过程加上总的截止时间？"
+          ]
+        },
+        "ja": {
+          "title": "片方が close された後も空回りせずに 2 つの Go チャネルをマージする",
+          "prompt": "merge を実装してください。両方の入力の値をすべて転送し、両方の入力が close された後にだけ出力を close します。片方の入力が close され、もう片方がまだ開いているときに CPU を無駄に使ってはいけません。また、goroutine は 1 つだけ使ってください。頼りにしているテクニックも説明してください。",
+          "hints": [
+            "close されたチャネルから受信すると何が返りますか。何回返りますか。",
+            "チャネルが nil の select ケースはどうなりますか。",
+            "入力が close された後、select にそれを見させないようにできますか。"
+          ],
+          "goodAnswerOutline": [
+            "close されたチャネルからの受信は、ゼロ値と ok == false を毎回すぐに返します。close されたチャネルを select に残すとループが空回りします。",
+            "nil チャネルへの送信や受信は永遠にブロックするので、nil チャネルの select ケースは選ばれません。close 後に a = nil とすれば、そのケースを無効にできます。",
+            "goroutine は a != nil || b != nil の間ループし、v, ok := <-a で受信して ok が false なら a を nil にし、out <- v で転送し、defer で out を close します。",
+            "誰も out を読まなければ転送の送信がブロックします。本番コードではコンテキストを受け取り、その送信を囲む select に ctx.Done() を入れて goroutine が終了できるようにします。",
+            "select は準備のできたケースからランダムに選ぶため、a と b の値の混ざり方は予測できません。各入力内の順序は保たれます。"
+          ],
+          "pitfalls": [
+            "入力ごとに goroutine を起動し、それぞれが out を close して 2 回目の close で panic する。この設計には WaitGroup と、close する役を 1 つに絞ることが必要です。",
+            "ok を無視し、入力が close された後もゼロ値を転送する。",
+            "ブロックを避けようと default ケースを追加し、ループをビジーウェイトにしてしまう。"
+          ],
+          "followUps": [
+            "N 個の入力チャネルに一般化するにはどうしますか。reflect.Select を使いますか、それとも入力ごとに goroutine を使いますか。",
+            "マージ全体に締め切りを設けるにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-gc-gogc-gomemlimit-tuning",
+      "kind": "language",
+      "topicId": "system-design",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": [
+        "backend-engineer",
+        "site-reliability-engineer",
+        "devops-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Tuning the Go garbage collector for a memory-limited container",
+          "prompt": "A Go service runs in a container with a 2 GiB memory limit. During traffic spikes it gets OOM-killed, and its p99 latency rises whenever the heap is large. Explain how the Go garbage collector decides when to run, then say what you would measure and what you would change, including GOGC and GOMEMLIMIT.",
+          "hints": [
+            "GOGC is a percentage. A percentage of what?",
+            "Does the collector know about the container's memory limit by default?",
+            "Before tuning the collector, find out where the allocations come from."
+          ],
+          "goodAnswerOutline": [
+            "Go uses a concurrent mark-and-sweep collector. With the default GOGC=100, a new cycle starts when the heap has grown by about 100% over the live heap left by the previous cycle. Since Go 1.18 that target also counts goroutine stacks and globals.",
+            "The pacer does not read cgroup limits by itself. GOMEMLIMIT (Go 1.19 and later) sets a soft limit on total runtime memory, and the GC runs more often as usage approaches it. Set it below the container limit and leave headroom for memory the Go runtime does not manage.",
+            "Running with GOGC=off and only GOMEMLIMIT can work for some workloads, but near the limit it risks a GC death spiral. The runtime caps GC CPU use at roughly 50% in that situation, so memory can then go above the soft limit.",
+            "Latency suffers mainly through mark assists: goroutines that allocate during a cycle are made to do marking work. Lowering the allocation rate usually helps more than tuning knobs.",
+            "Measure first with GODEBUG=gctrace=1 or runtime/metrics, heap profiles from pprof (inuse_space versus alloc_space), and go build -gcflags=-m to see which values escape to the heap.",
+            "Code fixes include preallocating slices, reusing short-lived buffers with sync.Pool, avoiding string and []byte conversions in hot paths, and reducing pointer-heavy structures that are costly to scan."
+          ],
+          "pitfalls": [
+            "Raising GOGC to run the GC less often without noticing that peak heap grows with it, which is what triggers the OOM kill.",
+            "Setting GOMEMLIMIT equal to the container limit with no headroom.",
+            "Calling runtime.GC() by hand in request paths."
+          ],
+          "followUps": [
+            "What would you check if RSS stays high after the heap has shrunk?",
+            "How would a goroutine leak show up in the heap and goroutine profiles?"
+          ]
+        },
+        "es": {
+          "title": "Ajustar el recolector de basura de Go en un contenedor con memoria limitada",
+          "prompt": "Un servicio Go corre en un contenedor con un límite de 2 GiB de memoria. En los picos de tráfico el sistema lo mata por OOM, y su latencia p99 sube cada vez que el heap es grande. Explica cómo decide el recolector de basura de Go cuándo ejecutarse y luego di qué medirías y qué cambiarías, incluidos GOGC y GOMEMLIMIT.",
+          "hints": [
+            "GOGC es un porcentaje. ¿Un porcentaje de qué?",
+            "¿Conoce el recolector, por defecto, el límite de memoria del contenedor?",
+            "Antes de ajustar el recolector, averigua de dónde vienen las asignaciones."
+          ],
+          "goodAnswerOutline": [
+            "Go usa un recolector concurrente de marcado y barrido. Con GOGC=100, el valor por defecto, un ciclo nuevo empieza cuando el heap ha crecido alrededor de un 100% sobre el heap vivo que dejó el ciclo anterior. Desde Go 1.18 ese objetivo también cuenta las pilas de goroutines y las variables globales.",
+            "El pacer no lee por sí solo los límites del cgroup. GOMEMLIMIT (Go 1.19 en adelante) fija un límite blando sobre la memoria total del runtime, y el GC se ejecuta más a menudo al acercarse a él. Ponlo por debajo del límite del contenedor y deja margen para la memoria que el runtime de Go no gestiona.",
+            "Usar GOGC=off solo con GOMEMLIMIT puede funcionar en algunas cargas, pero cerca del límite arriesga una espiral de GC. En esa situación el runtime limita el uso de CPU del GC a cerca del 50%, de modo que la memoria puede superar el límite blando.",
+            "La latencia empeora sobre todo por las mark assists: las goroutines que asignan memoria durante un ciclo tienen que hacer trabajo de marcado. Reducir la tasa de asignación suele ayudar más que ajustar parámetros.",
+            "Mide primero con GODEBUG=gctrace=1 o runtime/metrics, perfiles de heap de pprof (inuse_space frente a alloc_space) y go build -gcflags=-m para ver qué valores escapan al heap.",
+            "En el código: reservar los slices de antemano, reutilizar búferes de vida corta con sync.Pool, evitar conversiones entre string y []byte en rutas calientes y reducir estructuras llenas de punteros, que son caras de recorrer."
+          ],
+          "pitfalls": [
+            "Subir GOGC para que el GC corra menos sin notar que el heap máximo crece con él, que es justo lo que provoca el OOM.",
+            "Poner GOMEMLIMIT igual al límite del contenedor sin dejar margen.",
+            "Llamar a runtime.GC() a mano dentro de las rutas de petición."
+          ],
+          "followUps": [
+            "¿Qué revisarías si el RSS sigue alto después de que el heap se haya reducido?",
+            "¿Cómo se vería una fuga de goroutines en los perfiles de heap y de goroutines?"
+          ]
+        },
+        "fr": {
+          "title": "Régler le ramasse-miettes Go dans un conteneur à mémoire limitée",
+          "prompt": "Un service Go tourne dans un conteneur limité à 2 Gio de mémoire. Lors des pics de trafic, il est tué par l'OOM killer, et sa latence p99 augmente dès que le tas est gros. Expliquez comment le ramasse-miettes de Go décide quand s'exécuter, puis dites ce que vous mesureriez et ce que vous changeriez, y compris GOGC et GOMEMLIMIT.",
+          "hints": [
+            "GOGC est un pourcentage. Un pourcentage de quoi ?",
+            "Par défaut, le ramasse-miettes connaît-il la limite mémoire du conteneur ?",
+            "Avant de régler le ramasse-miettes, trouvez d'où viennent les allocations."
+          ],
+          "goodAnswerOutline": [
+            "Go utilise un ramasse-miettes concurrent de type mark-and-sweep. Avec GOGC=100, la valeur par défaut, un nouveau cycle démarre quand le tas a grossi d'environ 100 % par rapport au tas vivant laissé par le cycle précédent. Depuis Go 1.18, cette cible compte aussi les piles des goroutines et les variables globales.",
+            "Le pacer ne lit pas seul les limites du cgroup. GOMEMLIMIT (Go 1.19 et après) fixe une limite souple sur la mémoire totale du runtime, et le GC tourne plus souvent à l'approche de cette limite. Placez-la sous la limite du conteneur en gardant une marge pour la mémoire que le runtime Go ne gère pas.",
+            "GOGC=off avec seulement GOMEMLIMIT peut convenir à certaines charges, mais près de la limite on risque une spirale de GC. Dans ce cas, le runtime plafonne l'usage CPU du GC à environ 50 %, si bien que la mémoire peut dépasser la limite souple.",
+            "La latence souffre surtout des mark assists : les goroutines qui allouent pendant un cycle doivent faire une part du marquage. Réduire le débit d'allocation aide en général plus que régler des paramètres.",
+            "Mesurez d'abord avec GODEBUG=gctrace=1 ou runtime/metrics, les profils de tas de pprof (inuse_space contre alloc_space) et go build -gcflags=-m pour voir quelles valeurs s'échappent sur le tas.",
+            "Côté code : préallouer les slices, réutiliser les tampons de courte durée avec sync.Pool, éviter les conversions entre string et []byte sur les chemins chauds et réduire les structures pleines de pointeurs, coûteuses à parcourir."
+          ],
+          "pitfalls": [
+            "Augmenter GOGC pour espacer les cycles sans voir que le pic de tas grandit d'autant, ce qui déclenche justement l'OOM.",
+            "Fixer GOMEMLIMIT à la limite exacte du conteneur, sans marge.",
+            "Appeler runtime.GC() à la main dans le traitement des requêtes."
+          ],
+          "followUps": [
+            "Que vérifieriez-vous si le RSS reste élevé après la réduction du tas ?",
+            "À quoi ressemblerait une fuite de goroutines dans les profils de tas et de goroutines ?"
+          ]
+        },
+        "de": {
+          "title": "Den Go-Garbage-Collector für einen speicherbegrenzten Container abstimmen",
+          "prompt": "Ein Go-Dienst läuft in einem Container mit 2 GiB Speicherlimit. Bei Lastspitzen wird er per OOM beendet, und seine p99-Latenz steigt, sobald der Heap groß ist. Erklären Sie, wie der Go-Garbage-Collector entscheidet, wann er läuft, und sagen Sie dann, was Sie messen und was Sie ändern würden, einschließlich GOGC und GOMEMLIMIT.",
+          "hints": [
+            "GOGC ist ein Prozentwert. Ein Prozentwert wovon?",
+            "Kennt der Collector standardmäßig das Speicherlimit des Containers?",
+            "Finden Sie heraus, woher die Allokationen kommen, bevor Sie den Collector abstimmen."
+          ],
+          "goodAnswerOutline": [
+            "Go nutzt einen nebenläufigen Mark-and-Sweep-Collector. Mit dem Standardwert GOGC=100 beginnt ein neuer Zyklus, wenn der Heap um etwa 100 % über den lebenden Heap des letzten Zyklus gewachsen ist. Seit Go 1.18 zählen dabei auch Goroutine-Stacks und globale Variablen.",
+            "Der Pacer liest cgroup-Limits nicht selbst. GOMEMLIMIT (ab Go 1.19) setzt ein weiches Limit für den gesamten Runtime-Speicher, und der GC läuft häufiger, je näher die Nutzung daran kommt. Setzen Sie es unter das Container-Limit und lassen Sie Puffer für Speicher, den die Go-Runtime nicht verwaltet.",
+            "GOGC=off mit nur GOMEMLIMIT kann für manche Lasten funktionieren, riskiert nahe am Limit aber eine GC-Todesspirale. Die Runtime begrenzt den GC-CPU-Anteil dann auf etwa 50 %, sodass der Speicher das weiche Limit überschreiten kann.",
+            "Die Latenz leidet vor allem durch Mark Assists: Goroutinen, die während eines Zyklus allozieren, müssen Markierungsarbeit leisten. Eine geringere Allokationsrate hilft meist mehr als Stellschrauben.",
+            "Zuerst messen: GODEBUG=gctrace=1 oder runtime/metrics, Heap-Profile aus pprof (inuse_space gegenüber alloc_space) und go build -gcflags=-m, um zu sehen, welche Werte auf den Heap entkommen.",
+            "Im Code helfen vorab allozierte Slices, wiederverwendete kurzlebige Puffer über sync.Pool, weniger Umwandlungen zwischen string und []byte in heißen Pfaden und weniger zeigerlastige Strukturen, die teuer zu scannen sind."
+          ],
+          "pitfalls": [
+            "GOGC erhöhen, damit der GC seltener läuft, ohne zu bemerken, dass der Spitzen-Heap mitwächst und genau das den OOM auslöst.",
+            "GOMEMLIMIT ohne Puffer auf das Container-Limit setzen.",
+            "runtime.GC() in Request-Pfaden von Hand aufrufen."
+          ],
+          "followUps": [
+            "Was prüfen Sie, wenn der RSS hoch bleibt, nachdem der Heap geschrumpft ist?",
+            "Wie sähe ein Goroutine-Leck in den Heap- und Goroutine-Profilen aus?"
+          ]
+        },
+        "ar": {
+          "title": "ضبط جامع المهملات في Go داخل حاوية محدودة الذاكرة",
+          "prompt": "تعمل خدمة Go داخل حاوية حدّ ذاكرتها 2 GiB. أثناء ذروات الحركة يُنهيها النظام بسبب نفاد الذاكرة (OOM)، ويرتفع زمن الاستجابة p99 كلما كبر الـ heap. اشرح كيف يقرر جامع المهملات في Go موعد التشغيل، ثم بيّن ما ستقيسه وما ستغيّره، بما في ذلك GOGC و GOMEMLIMIT.",
+          "hints": [
+            "GOGC نسبة مئوية. نسبة مئوية من ماذا؟",
+            "هل يعرف جامع المهملات افتراضيًا حدّ ذاكرة الحاوية؟",
+            "قبل ضبط جامع المهملات، اعرف من أين تأتي عمليات الحجز."
+          ],
+          "goodAnswerOutline": [
+            "يستخدم Go جامع مهملات متزامنًا من نوع mark-and-sweep. مع القيمة الافتراضية GOGC=100 تبدأ دورة جديدة عندما ينمو الـ heap بنحو 100% فوق الـ heap الحي الذي تركته الدورة السابقة. ومنذ Go 1.18 يدخل في هذا الهدف أيضًا مكدسات الـ goroutines والمتغيرات العامة.",
+            "لا يقرأ الـ pacer حدود cgroup من تلقاء نفسه. يضبط GOMEMLIMIT (من Go 1.19 فصاعدًا) حدًا مرنًا لإجمالي ذاكرة الـ runtime، فيعمل الـ GC أكثر كلما اقترب الاستخدام منه. اضبطه أقل من حدّ الحاوية واترك هامشًا للذاكرة التي لا يديرها runtime الخاص بـ Go.",
+            "التشغيل مع GOGC=off والاكتفاء بـ GOMEMLIMIT قد ينجح مع بعض الأحمال، لكنه قرب الحد يعرّض الخدمة لدوامة GC. في هذه الحالة يحدّ الـ runtime استهلاك الـ GC للمعالج بنحو 50%، فقد تتجاوز الذاكرة الحد المرن.",
+            "يتأثر زمن الاستجابة أساسًا بآلية mark assist: الـ goroutines التي تحجز ذاكرة أثناء دورة تُكلَّف بجزء من عمل الوسم. تقليل معدل الحجز يفيد عادةً أكثر من ضبط المعاملات.",
+            "قِس أولًا باستخدام GODEBUG=gctrace=1 أو runtime/metrics، وملفات تعريف الـ heap من pprof (inuse_space مقابل alloc_space)، و go build -gcflags=-m لمعرفة القيم التي تهرب إلى الـ heap.",
+            "في الشيفرة: حجز الـ slices مسبقًا، وإعادة استخدام المخازن المؤقتة قصيرة العمر عبر sync.Pool، وتجنب التحويل بين string و []byte في المسارات الساخنة، وتقليل البنى المليئة بالمؤشرات لأن مسحها مكلف."
+          ],
+          "pitfalls": [
+            "رفع GOGC لتقليل تكرار الـ GC دون ملاحظة أن ذروة الـ heap تكبر معه، وهذا بالضبط ما يسبب الـ OOM.",
+            "ضبط GOMEMLIMIT مساويًا لحدّ الحاوية دون أي هامش.",
+            "استدعاء runtime.GC() يدويًا داخل مسارات الطلبات."
+          ],
+          "followUps": [
+            "ماذا تفحص إذا بقي الـ RSS مرتفعًا بعد تقلّص الـ heap؟",
+            "كيف يظهر تسرب الـ goroutines في ملفات تعريف الـ heap والـ goroutines؟"
+          ]
+        },
+        "ru": {
+          "title": "Настройка сборщика мусора Go в контейнере с ограниченной памятью",
+          "prompt": "Go-сервис работает в контейнере с лимитом памяти 2 GiB. Во время всплесков трафика его убивает OOM, а задержка p99 растёт, когда куча становится большой. Объясните, как сборщик мусора Go решает, когда запускаться, а затем скажите, что бы вы измерили и что изменили, включая GOGC и GOMEMLIMIT.",
+          "hints": [
+            "GOGC задаётся в процентах. В процентах от чего?",
+            "Знает ли сборщик по умолчанию о лимите памяти контейнера?",
+            "Прежде чем настраивать сборщик, выясните, откуда берутся аллокации."
+          ],
+          "goodAnswerOutline": [
+            "В Go используется конкурентный сборщик mark-and-sweep. При GOGC=100 (значение по умолчанию) новый цикл начинается, когда куча вырастает примерно на 100% относительно живой кучи после предыдущего цикла. Начиная с Go 1.18 в эту цель входят также стеки горутин и глобальные переменные.",
+            "Pacer сам не читает лимиты cgroup. GOMEMLIMIT (Go 1.19 и новее) задаёт мягкий лимит на всю память runtime, и по мере приближения к нему GC запускается чаще. Ставьте его ниже лимита контейнера и оставляйте запас для памяти, которой runtime Go не управляет.",
+            "Режим GOGC=off только с GOMEMLIMIT подходит некоторым нагрузкам, но около лимита грозит спиралью GC. В такой ситуации runtime ограничивает долю CPU для GC примерно 50%, и память может превысить мягкий лимит.",
+            "Задержка страдает в основном из-за mark assist: горутины, которые выделяют память во время цикла, вынуждены выполнять часть маркировки. Снижение скорости аллокаций обычно помогает больше, чем подкрутка параметров.",
+            "Сначала измерьте: GODEBUG=gctrace=1 или runtime/metrics, профили кучи из pprof (inuse_space против alloc_space) и go build -gcflags=-m, чтобы увидеть, какие значения убегают в кучу.",
+            "В коде: заранее выделять ёмкость slice, переиспользовать короткоживущие буферы через sync.Pool, избегать преобразований между string и []byte на горячих путях и сокращать структуры с множеством указателей, которые дорого сканировать."
+          ],
+          "pitfalls": [
+            "Поднять GOGC, чтобы GC запускался реже, не заметив, что вместе с этим растёт пиковая куча, а именно она и приводит к OOM.",
+            "Выставить GOMEMLIMIT ровно по лимиту контейнера без запаса.",
+            "Вызывать runtime.GC() вручную в обработке запросов."
+          ],
+          "followUps": [
+            "Что вы проверите, если RSS остаётся высоким после того, как куча уменьшилась?",
+            "Как утечка горутин проявится в профилях кучи и горутин?"
+          ]
+        },
+        "zh": {
+          "title": "在内存受限的容器中调优 Go 垃圾回收器",
+          "prompt": "一个 Go 服务运行在内存上限为 2 GiB 的容器里。流量高峰时它会被 OOM 杀掉，而且每当堆变大时 p99 延迟就会上升。请解释 Go 垃圾回收器如何决定何时运行，然后说明你会测量什么、修改什么，包括 GOGC 和 GOMEMLIMIT。",
+          "hints": [
+            "GOGC 是一个百分比，它是什么的百分比？",
+            "默认情况下，回收器知道容器的内存上限吗？",
+            "在调优回收器之前，先查清内存分配来自哪里。"
+          ],
+          "goodAnswerOutline": [
+            "Go 使用并发的标记清除回收器。默认 GOGC=100 时，当堆比上一轮回收后的存活堆增长约 100% 时开始新一轮回收。从 Go 1.18 起，这个目标还会计入 goroutine 栈和全局变量。",
+            "pacer 本身不会读取 cgroup 限制。GOMEMLIMIT（Go 1.19 及以后）为 runtime 的总内存设置软上限，越接近上限 GC 运行越频繁。应把它设在容器上限之下，并给 Go runtime 不管理的内存留出余量。",
+            "设置 GOGC=off 并只依赖 GOMEMLIMIT 对某些负载可行，但接近上限时可能陷入 GC 死亡螺旋。此时 runtime 会把 GC 的 CPU 占用限制在约 50%，因此内存可能超过软上限。",
+            "延迟变差主要来自 mark assist：在回收周期中分配内存的 goroutine 必须分担标记工作。降低分配速率通常比调参数更有效。",
+            "先测量：使用 GODEBUG=gctrace=1 或 runtime/metrics，查看 pprof 的堆剖析（inuse_space 与 alloc_space 对比），并用 go build -gcflags=-m 查看哪些值逃逸到了堆上。",
+            "代码层面的改进包括：预先分配 slice 容量、用 sync.Pool 复用短生命周期的缓冲区、避免在热点路径上做 string 与 []byte 的转换，以及减少扫描成本高的指针密集结构。"
+          ],
+          "pitfalls": [
+            "为了减少 GC 次数而调高 GOGC，却没注意到峰值堆也随之增长，而这正是 OOM 的原因。",
+            "把 GOMEMLIMIT 设成与容器上限完全相同，不留余量。",
+            "在请求处理路径中手动调用 runtime.GC()。"
+          ],
+          "followUps": [
+            "如果堆已经缩小但 RSS 仍然很高，你会检查什么？",
+            "goroutine 泄漏在堆剖析和 goroutine 剖析中会是什么样子？"
+          ]
+        },
+        "ja": {
+          "title": "メモリ制限のあるコンテナで Go のガベージコレクターを調整する",
+          "prompt": "Go のサービスがメモリ上限 2 GiB のコンテナで動いています。トラフィックの急増時に OOM で強制終了され、ヒープが大きいときは p99 レイテンシも悪化します。Go のガベージコレクターがいつ動くかをどう決めているかを説明し、何を計測して何を変えるかを、GOGC と GOMEMLIMIT を含めて述べてください。",
+          "hints": [
+            "GOGC はパーセンテージです。何に対するパーセンテージですか。",
+            "コレクターはデフォルトでコンテナのメモリ上限を知っていますか。",
+            "コレクターを調整する前に、アロケーションがどこから来ているかを調べてください。"
+          ],
+          "goodAnswerOutline": [
+            "Go は並行マークアンドスイープ方式のコレクターを使います。デフォルトの GOGC=100 では、前のサイクル後に残った生存ヒープに対してヒープが約 100% 増えたときに次のサイクルが始まります。Go 1.18 以降は goroutine のスタックとグローバル変数もこの目標に含まれます。",
+            "ペーサーは cgroup の上限を自分では読みません。GOMEMLIMIT（Go 1.19 以降）は runtime 全体のメモリにソフトな上限を設け、使用量が近づくほど GC が頻繁に動きます。コンテナの上限より低く設定し、Go の runtime が管理しないメモリのための余裕を残します。",
+            "GOGC=off にして GOMEMLIMIT だけに頼る方法は一部の負荷では有効ですが、上限付近では GC のデススパイラルを招く恐れがあります。その状況では runtime が GC の CPU 使用率を約 50% に制限するため、メモリがソフト上限を超えることがあります。",
+            "レイテンシ悪化の主因はマークアシストです。サイクル中にメモリを確保する goroutine はマーク作業の一部を負担させられます。パラメーター調整よりアロケーション率を下げるほうが効くことが多いです。",
+            "まず計測します。GODEBUG=gctrace=1 や runtime/metrics、pprof のヒーププロファイル（inuse_space と alloc_space の比較）、そして go build -gcflags=-m でどの値がヒープにエスケープするかを確認します。",
+            "コード側では、slice の事前確保、sync.Pool による短命なバッファーの再利用、ホットパスでの string と []byte の変換の削減、スキャンコストの高いポインターだらけの構造の削減が効きます。"
+          ],
+          "pitfalls": [
+            "GC の回数を減らそうと GOGC を上げ、ピーク時のヒープも一緒に大きくなることを見落とす。まさにそれが OOM の原因です。",
+            "GOMEMLIMIT をコンテナの上限と同じ値にし、余裕を残さない。",
+            "リクエスト処理の中で runtime.GC() を手動で呼ぶ。"
+          ],
+          "followUps": [
+            "ヒープが縮んだ後も RSS が高いままなら、何を確認しますか。",
+            "goroutine のリークは、ヒーププロファイルと goroutine プロファイルにどう現れますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-pprof-latency-investigation",
+      "kind": "language",
+      "topicId": "system-design",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": ["backend-engineer", "site-reliability-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Using pprof and the execution tracer to explain a Go latency regression",
+          "prompt": "After a deploy, the p99 latency of a Go HTTP service doubled, but CPU usage is only slightly higher. Explain how you would use Go's profiling and tracing tools to find the cause. Be specific about which profile answers which question.",
+          "hints": [
+            "A CPU profile shows where time is spent running. Where does time go when goroutines are waiting?",
+            "Some profiles collect nothing until you switch them on in code. Which ones?",
+            "How would you compare the new build with the old one?"
+          ],
+          "goodAnswerOutline": [
+            "Expose net/http/pprof on a separate internal port, never on the public listener, and collect profiles from a production-like instance under real load.",
+            "The CPU profile (/debug/pprof/profile?seconds=30) shows on-CPU time, viewed with go tool pprof -http as a flame graph. A small CPU increase with a large latency increase points to waiting rather than computing.",
+            "Block and mutex profiles show time spent blocked on channels and contended locks. Both are off by default and are enabled with runtime.SetBlockProfileRate and runtime.SetMutexProfileFraction.",
+            "The goroutine profile shows how many goroutines exist and where they are parked, which exposes pile-ups behind a slow dependency or a leak. The execution tracer (go tool trace) shows scheduler delays, GC pauses and syscalls on a timeline.",
+            "Compare against the previous build with go tool pprof -diff_base, and check request traces or downstream metrics before changing code."
+          ],
+          "pitfalls": [
+            "Profiling on a laptop with synthetic load that does not reproduce production contention.",
+            "Reading only the CPU profile and missing lock contention or I/O waits.",
+            "Leaving the pprof endpoints reachable from the internet."
+          ],
+          "followUps": [
+            "How does the overhead of the execution tracer compare with CPU profiling, and how did Go 1.21 change it?",
+            "How would you set up continuous profiling so the next regression is easier to compare?"
+          ]
+        },
+        "es": {
+          "title": "Usar pprof y el trazador de ejecución para explicar una regresión de latencia en Go",
+          "prompt": "Tras un despliegue, la latencia p99 de un servicio HTTP en Go se ha duplicado, pero el uso de CPU apenas ha subido. Explica cómo usarías las herramientas de perfilado y trazado de Go para encontrar la causa. Concreta qué perfil responde a qué pregunta.",
+          "hints": [
+            "Un perfil de CPU muestra dónde se gasta el tiempo en ejecución. ¿A dónde va el tiempo cuando las goroutines esperan?",
+            "Algunos perfiles no recogen nada hasta que los activas en el código. ¿Cuáles?",
+            "¿Cómo compararías la versión nueva con la anterior?"
+          ],
+          "goodAnswerOutline": [
+            "Expón net/http/pprof en un puerto interno separado, nunca en el listener público, y recoge perfiles de una instancia similar a producción con carga real.",
+            "El perfil de CPU (/debug/pprof/profile?seconds=30) muestra el tiempo en CPU y se ve con go tool pprof -http como flame graph. Poca subida de CPU con mucha subida de latencia apunta a esperas, no a cálculo.",
+            "Los perfiles de bloqueo y de mutex muestran el tiempo bloqueado en canales y en locks disputados. Ambos están desactivados por defecto y se activan con runtime.SetBlockProfileRate y runtime.SetMutexProfileFraction.",
+            "El perfil de goroutines muestra cuántas hay y dónde están detenidas, lo que revela atascos detrás de una dependencia lenta o una fuga. El trazador de ejecución (go tool trace) muestra en una línea de tiempo los retrasos del planificador, las pausas del GC y las llamadas al sistema.",
+            "Compara con la versión anterior mediante go tool pprof -diff_base y revisa las trazas de peticiones o las métricas de dependencias antes de cambiar código."
+          ],
+          "pitfalls": [
+            "Perfilar en un portátil con carga sintética que no reproduce la contención de producción.",
+            "Mirar solo el perfil de CPU y pasar por alto la contención de locks o las esperas de E/S.",
+            "Dejar los endpoints de pprof accesibles desde internet."
+          ],
+          "followUps": [
+            "¿Cómo se compara la sobrecarga del trazador de ejecución con la del perfilado de CPU y qué cambió en Go 1.21?",
+            "¿Cómo montarías un perfilado continuo para que la próxima regresión sea más fácil de comparar?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer une régression de latence Go avec pprof et le traceur d'exécution",
+          "prompt": "Après un déploiement, la latence p99 d'un service HTTP en Go a doublé, mais l'usage CPU n'a que peu augmenté. Expliquez comment vous utiliseriez les outils de profilage et de traçage de Go pour trouver la cause. Précisez quel profil répond à quelle question.",
+          "hints": [
+            "Un profil CPU montre où le temps d'exécution est passé. Où va le temps quand les goroutines attendent ?",
+            "Certains profils ne collectent rien tant qu'on ne les active pas dans le code. Lesquels ?",
+            "Comment compareriez-vous la nouvelle version avec l'ancienne ?"
+          ],
+          "goodAnswerOutline": [
+            "Exposez net/http/pprof sur un port interne séparé, jamais sur le listener public, et collectez les profils sur une instance proche de la production sous charge réelle.",
+            "Le profil CPU (/debug/pprof/profile?seconds=30) montre le temps passé sur le CPU, visualisé avec go tool pprof -http sous forme de flame graph. Une petite hausse CPU avec une forte hausse de latence indique de l'attente plutôt que du calcul.",
+            "Les profils block et mutex montrent le temps passé bloqué sur des canaux et des verrous disputés. Ils sont désactivés par défaut et s'activent avec runtime.SetBlockProfileRate et runtime.SetMutexProfileFraction.",
+            "Le profil des goroutines montre combien il y en a et où elles sont arrêtées, ce qui révèle un engorgement derrière une dépendance lente ou une fuite. Le traceur d'exécution (go tool trace) affiche sur une ligne de temps les retards de l'ordonnanceur, les pauses du GC et les appels système.",
+            "Comparez avec la version précédente via go tool pprof -diff_base, et regardez les traces de requêtes ou les métriques des dépendances avant de modifier le code."
+          ],
+          "pitfalls": [
+            "Profiler sur un portable avec une charge synthétique qui ne reproduit pas la contention de production.",
+            "Ne lire que le profil CPU et passer à côté de la contention sur les verrous ou des attentes d'E/S.",
+            "Laisser les endpoints pprof accessibles depuis internet."
+          ],
+          "followUps": [
+            "Comment le surcoût du traceur d'exécution se compare-t-il à celui du profilage CPU, et qu'a changé Go 1.21 ?",
+            "Comment mettriez-vous en place un profilage continu pour faciliter la comparaison lors de la prochaine régression ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Go-Latenzregression mit pprof und dem Execution Tracer erklären",
+          "prompt": "Nach einem Deployment hat sich die p99-Latenz eines Go-HTTP-Dienstes verdoppelt, die CPU-Last ist aber nur leicht gestiegen. Erklären Sie, wie Sie mit den Profiling- und Tracing-Werkzeugen von Go die Ursache finden würden. Sagen Sie genau, welches Profil welche Frage beantwortet.",
+          "hints": [
+            "Ein CPU-Profil zeigt, wo Rechenzeit verbraucht wird. Wohin geht die Zeit, wenn Goroutinen warten?",
+            "Manche Profile sammeln nichts, solange Sie sie nicht im Code einschalten. Welche?",
+            "Wie würden Sie den neuen Build mit dem alten vergleichen?"
+          ],
+          "goodAnswerOutline": [
+            "net/http/pprof auf einem separaten internen Port bereitstellen, nie auf dem öffentlichen Listener, und Profile von einer produktionsnahen Instanz unter echter Last sammeln.",
+            "Das CPU-Profil (/debug/pprof/profile?seconds=30) zeigt die Zeit auf der CPU und lässt sich mit go tool pprof -http als Flame Graph ansehen. Wenig mehr CPU bei deutlich mehr Latenz deutet auf Warten statt Rechnen hin.",
+            "Block- und Mutex-Profile zeigen Wartezeit an Channels und umkämpften Locks. Beide sind standardmäßig aus und werden mit runtime.SetBlockProfileRate und runtime.SetMutexProfileFraction aktiviert.",
+            "Das Goroutine-Profil zeigt, wie viele Goroutinen es gibt und wo sie warten. Das macht Staus hinter einer langsamen Abhängigkeit oder ein Leck sichtbar. Der Execution Tracer (go tool trace) zeigt Scheduler-Verzögerungen, GC-Pausen und Syscalls auf einer Zeitachse.",
+            "Mit go tool pprof -diff_base gegen den vorherigen Build vergleichen und Request-Traces oder Metriken der Abhängigkeiten prüfen, bevor Code geändert wird."
+          ],
+          "pitfalls": [
+            "Auf einem Laptop mit synthetischer Last profilieren, die die Konkurrenz aus der Produktion nicht nachbildet.",
+            "Nur das CPU-Profil lesen und Lock-Konkurrenz oder I/O-Wartezeiten übersehen.",
+            "Die pprof-Endpunkte aus dem Internet erreichbar lassen."
+          ],
+          "followUps": [
+            "Wie verhält sich der Overhead des Execution Tracers zum CPU-Profiling, und was hat Go 1.21 daran geändert?",
+            "Wie würden Sie kontinuierliches Profiling einrichten, damit sich die nächste Regression leichter vergleichen lässt?"
+          ]
+        },
+        "ar": {
+          "title": "استخدام pprof ومتتبع التنفيذ لتفسير تراجع زمن الاستجابة في Go",
+          "prompt": "بعد نشر إصدار جديد تضاعف زمن الاستجابة p99 لخدمة HTTP مكتوبة بـ Go، بينما ارتفع استخدام المعالج قليلًا فقط. اشرح كيف ستستخدم أدوات التنميط والتتبع في Go للعثور على السبب، وحدد بدقة أي ملف تعريف يجيب عن أي سؤال.",
+          "hints": [
+            "ملف تعريف المعالج يبيّن أين يُصرف وقت التنفيذ. أين يذهب الوقت عندما تنتظر الـ goroutines؟",
+            "بعض ملفات التعريف لا تجمع شيئًا حتى تفعّلها في الشيفرة. ما هي؟",
+            "كيف ستقارن الإصدار الجديد بالسابق؟"
+          ],
+          "goodAnswerOutline": [
+            "اعرض net/http/pprof على منفذ داخلي منفصل وليس على المستمع العام أبدًا، واجمع ملفات التعريف من نسخة شبيهة بالإنتاج تحت حمل حقيقي.",
+            "ملف تعريف المعالج (/debug/pprof/profile?seconds=30) يبيّن الوقت المصروف على المعالج، ويُعرض عبر go tool pprof -http كرسم flame graph. ارتفاع طفيف في المعالج مع ارتفاع كبير في زمن الاستجابة يشير إلى انتظار لا إلى حساب.",
+            "ملفا تعريف block و mutex يبيّنان الوقت المستغرق في الانتظار على القنوات والأقفال المتنازع عليها. كلاهما معطل افتراضيًا ويُفعَّل عبر runtime.SetBlockProfileRate و runtime.SetMutexProfileFraction.",
+            "ملف تعريف الـ goroutines يبيّن عددها وأين تتوقف، مما يكشف تكدسًا خلف تبعية بطيئة أو تسربًا. ويعرض متتبع التنفيذ (go tool trace) على خط زمني تأخيرات المجدول وتوقفات الـ GC واستدعاءات النظام.",
+            "قارن بالإصدار السابق باستخدام go tool pprof -diff_base، وراجع تتبعات الطلبات أو مقاييس التبعيات قبل تعديل الشيفرة."
+          ],
+          "pitfalls": [
+            "التنميط على حاسوب محمول بحمل اصطناعي لا يعيد إنتاج التنافس الموجود في الإنتاج.",
+            "قراءة ملف تعريف المعالج وحده وتفويت التنافس على الأقفال أو انتظار عمليات الإدخال والإخراج.",
+            "ترك نقاط نهاية pprof متاحة من الإنترنت."
+          ],
+          "followUps": [
+            "كيف تقارن كلفة متتبع التنفيذ بكلفة تنميط المعالج، وما الذي غيّره Go 1.21 في ذلك؟",
+            "كيف تُعدّ تنميطًا مستمرًا حتى تسهل مقارنة التراجع القادم؟"
+          ]
+        },
+        "ru": {
+          "title": "Объяснить рост задержки в Go с помощью pprof и трассировщика выполнения",
+          "prompt": "После выкладки задержка p99 HTTP-сервиса на Go выросла вдвое, а загрузка CPU увеличилась лишь немного. Объясните, как вы бы искали причину с помощью инструментов профилирования и трассировки Go. Уточните, какой профиль отвечает на какой вопрос.",
+          "hints": [
+            "CPU-профиль показывает, где тратится время выполнения. Куда уходит время, когда горутины ждут?",
+            "Некоторые профили ничего не собирают, пока их не включить в коде. Какие?",
+            "Как сравнить новую сборку со старой?"
+          ],
+          "goodAnswerOutline": [
+            "Откройте net/http/pprof на отдельном внутреннем порту, никогда не на публичном listener, и снимайте профили с экземпляра, близкого к продакшену, под реальной нагрузкой.",
+            "CPU-профиль (/debug/pprof/profile?seconds=30) показывает время на процессоре; его смотрят через go tool pprof -http в виде flame graph. Небольшой рост CPU при сильном росте задержки указывает на ожидание, а не на вычисления.",
+            "Профили block и mutex показывают время ожидания на каналах и на конкурентных блокировках. Оба по умолчанию выключены и включаются через runtime.SetBlockProfileRate и runtime.SetMutexProfileFraction.",
+            "Профиль горутин показывает, сколько их и где они стоят, и тем самым выявляет скопление за медленной зависимостью или утечку. Трассировщик выполнения (go tool trace) показывает на временной шкале задержки планировщика, паузы GC и системные вызовы.",
+            "Сравните с предыдущей сборкой через go tool pprof -diff_base и проверьте трассы запросов или метрики зависимостей, прежде чем менять код."
+          ],
+          "pitfalls": [
+            "Профилировать на ноутбуке под синтетической нагрузкой, которая не воспроизводит конкуренцию продакшена.",
+            "Смотреть только CPU-профиль и упустить конкуренцию за блокировки или ожидание ввода-вывода.",
+            "Оставить эндпоинты pprof доступными из интернета."
+          ],
+          "followUps": [
+            "Как накладные расходы трассировщика выполнения соотносятся с CPU-профилированием и что изменилось в Go 1.21?",
+            "Как настроить непрерывное профилирование, чтобы следующий регресс было проще сравнить?"
+          ]
+        },
+        "zh": {
+          "title": "用 pprof 和执行追踪器解释 Go 服务的延迟回退",
+          "prompt": "一次发布后，某个 Go HTTP 服务的 p99 延迟翻了一倍，但 CPU 使用率只略有上升。请说明你会如何用 Go 的性能剖析和追踪工具找到原因，并具体说明哪种剖析数据回答哪个问题。",
+          "hints": [
+            "CPU 剖析显示运行时间花在哪里。goroutine 在等待时，时间去了哪里？",
+            "有些剖析在代码里开启之前什么都不收集，是哪几种？",
+            "你会如何比较新版本和旧版本？"
+          ],
+          "goodAnswerOutline": [
+            "在独立的内部端口上暴露 net/http/pprof，绝不放在公开监听端口上，并在接近生产环境、承受真实负载的实例上采集剖析数据。",
+            "CPU 剖析（/debug/pprof/profile?seconds=30）显示占用 CPU 的时间，可用 go tool pprof -http 以火焰图查看。CPU 小幅上升而延迟大幅上升，说明问题在等待而不在计算。",
+            "block 和 mutex 剖析显示在通道和争用锁上阻塞的时间。两者默认关闭，需要通过 runtime.SetBlockProfileRate 和 runtime.SetMutexProfileFraction 开启。",
+            "goroutine 剖析显示 goroutine 的数量和停在何处，能暴露慢依赖后面的堆积或泄漏。执行追踪器（go tool trace）在时间线上展示调度延迟、GC 暂停和系统调用。",
+            "用 go tool pprof -diff_base 与上一版本对比，并在改代码之前查看请求追踪或下游依赖的指标。"
+          ],
+          "pitfalls": [
+            "在笔记本上用合成负载做剖析，无法复现生产环境中的争用。",
+            "只看 CPU 剖析，漏掉锁争用或 I/O 等待。",
+            "让 pprof 端点可以从公网访问。"
+          ],
+          "followUps": [
+            "执行追踪器的开销与 CPU 剖析相比如何？Go 1.21 在这方面做了什么改变？",
+            "你会如何搭建持续剖析，让下一次回退更容易对比？"
+          ]
+        },
+        "ja": {
+          "title": "pprof と実行トレーサーで Go のレイテンシ悪化を説明する",
+          "prompt": "デプロイ後、Go の HTTP サービスの p99 レイテンシが 2 倍になりましたが、CPU 使用率はわずかしか増えていません。Go のプロファイリングとトレースのツールを使って原因をどう突き止めるかを説明してください。どのプロファイルがどの問いに答えるのかを具体的に述べてください。",
+          "hints": [
+            "CPU プロファイルは実行時間の使われ方を示します。goroutine が待っているとき、時間はどこへ行きますか。",
+            "コードで有効にするまで何も収集しないプロファイルがあります。どれですか。",
+            "新しいビルドと古いビルドをどう比較しますか。"
+          ],
+          "goodAnswerOutline": [
+            "net/http/pprof は公開リスナーではなく別の内部ポートで公開し、本番に近いインスタンスで実際の負荷をかけてプロファイルを取ります。",
+            "CPU プロファイル（/debug/pprof/profile?seconds=30）は CPU 上の時間を示し、go tool pprof -http でフレームグラフとして見られます。CPU の増加が小さくレイテンシの増加が大きいなら、計算ではなく待ちが原因だと考えられます。",
+            "block と mutex のプロファイルは、チャネルや競合するロックで待たされた時間を示します。どちらもデフォルトでは無効で、runtime.SetBlockProfileRate と runtime.SetMutexProfileFraction で有効にします。",
+            "goroutine プロファイルは goroutine の数と停止位置を示し、遅い依存先の後ろでの滞留やリークを明らかにします。実行トレーサー（go tool trace）はスケジューラーの遅延、GC の停止、システムコールをタイムライン上に表示します。",
+            "go tool pprof -diff_base で前のビルドと比較し、コードを変える前にリクエストのトレースや依存先のメトリクスも確認します。"
+          ],
+          "pitfalls": [
+            "本番の競合を再現しない合成負荷で、ノート PC 上でプロファイルを取る。",
+            "CPU プロファイルだけを見て、ロック競合や I/O 待ちを見落とす。",
+            "pprof のエンドポイントをインターネットから到達できる状態にしておく。"
+          ],
+          "followUps": [
+            "実行トレーサーのオーバーヘッドは CPU プロファイリングと比べてどうですか。Go 1.21 で何が変わりましたか。",
+            "次の悪化を比較しやすくするため、継続的プロファイリングをどう整えますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

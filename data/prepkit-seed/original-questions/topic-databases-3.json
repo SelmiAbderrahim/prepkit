@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "batch": "topic-databases-3",
+  "questions": [
+    {
+      "slug": "db-shard-key-multitenant-invoicing",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choose a sharding key for a multi-tenant invoicing database",
+          "prompt": "An invoicing SaaS stores invoices, line items and payments for 25,000 business customers in one PostgreSQL database that is reaching its limits at 6 TB. Most queries are scoped to one customer, such as listing invoices or building a monthly statement. A few customers are huge: the largest owns 4% of all invoices. Internal finance also runs reports across all customers. Propose a sharding key and scheme, and explain how you handle the largest customers, cross-customer reports and moving data between shards later.",
+          "hints": [
+            "Look at what the most common queries filter on. Which key keeps one request on one shard?",
+            "Hashing by customer spreads load, but one customer can still be too big for a shard. What could you do for that customer alone?",
+            "Moving data later is much easier if a shard is not the same thing as a physical server."
+          ],
+          "goodAnswerOutline": [
+            "Shard by customer (tenant) id. Almost every query filters on it, so a request touches one shard, and a customer's invoices, line items and payments live together, which keeps joins and transactions local. Put tenant_id in every table's primary key and in every index.",
+            "Map tenants to many logical shards, for example 1,024, by hash, and map logical shards to physical servers through a directory. Rebalancing then moves whole logical shards instead of rehashing everything, and the directory can also pin a specific tenant to a chosen shard.",
+            "Large tenants: place the biggest on dedicated shards or servers through the directory. If one tenant outgrows a single server, split that tenant by a second key such as invoice date, accepting that some of its queries fan out.",
+            "Cross-tenant reports do not belong on the transactional shards. Stream changes with CDC into a warehouse and run reports there. Use globally unique ids, such as UUIDv7 or a Snowflake-style scheme, so ids never collide across shards.",
+            "Moving a tenant: copy its data to the target with logical replication or a backfill plus change capture, pause that tenant's writes briefly, verify, switch the directory entry and clean up the source. Rehearse it, because it will run many times.",
+            "Costs: unique constraints across all data, operations spanning tenants and schema migrations now happen per shard, so you need tooling that applies migrations across the whole fleet."
+          ],
+          "pitfalls": [
+            "Sharding by invoice id, which scatters one customer's monthly statement across every shard.",
+            "Using hash(tenant) modulo the number of servers, so adding a server moves almost all data.",
+            "Assuming load spreads evenly and ignoring the largest tenants."
+          ],
+          "followUps": [
+            "Before sharding, what would you try to get more life out of the single database?"
+          ]
+        },
+        "es": {
+          "title": "Elige la clave de sharding de una base de datos de facturación multitenant",
+          "prompt": "Un SaaS de facturación guarda facturas, líneas y pagos de 25.000 empresas clientes en una sola base de datos PostgreSQL que llega a su límite con 6 TB. La mayoría de consultas se limitan a un cliente, como listar facturas o generar el extracto mensual. Unos pocos clientes son enormes: el mayor tiene el 4 % de todas las facturas. El equipo financiero interno también lanza informes sobre todos los clientes. Propón una clave y un esquema de sharding, y explica cómo tratas a los clientes más grandes, los informes entre clientes y el movimiento futuro de datos entre shards.",
+          "hints": [
+            "Mira por qué filtran las consultas más comunes. ¿Qué clave mantiene cada petición en un solo shard?",
+            "Repartir por hash de cliente equilibra la carga, pero un cliente puede seguir siendo demasiado grande para un shard. ¿Qué harías solo con ese cliente?",
+            "Mover datos más adelante es mucho más fácil si un shard no es lo mismo que un servidor físico."
+          ],
+          "goodAnswerOutline": [
+            "Particionar por id de cliente (tenant). Casi todas las consultas filtran por él, así que una petición toca un solo shard, y facturas, líneas y pagos de un cliente viven juntos, con joins y transacciones locales. tenant_id va en la clave primaria y en todos los índices de cada tabla.",
+            "Asignar tenants a muchos shards lógicos, por ejemplo 1.024, por hash, y los shards lógicos a servidores físicos mediante un directorio. Así reequilibrar mueve shards lógicos completos en vez de recalcular todo, y el directorio permite fijar un tenant concreto a un shard elegido.",
+            "Tenants grandes: colocar los mayores en shards o servidores dedicados a través del directorio. Si uno supera un servidor entero, dividir ese tenant por una segunda clave, como la fecha de factura, aceptando que algunas de sus consultas se repartan entre shards.",
+            "Los informes entre clientes no van en los shards transaccionales. Enviar los cambios por CDC a un almacén analítico y ejecutar allí los informes. Usar ids únicos globales, como UUIDv7 o un esquema tipo Snowflake, para que nunca choquen entre shards.",
+            "Mover un tenant: copiar sus datos al destino con replicación lógica o un backfill más captura de cambios, pausar brevemente sus escrituras, verificar, cambiar la entrada del directorio y limpiar el origen. Hay que ensayarlo, porque se repetirá muchas veces.",
+            "Costes: las restricciones únicas globales, las operaciones entre tenants y las migraciones de esquema pasan a hacerse por shard, así que hace falta herramienta para aplicar migraciones en toda la flota."
+          ],
+          "pitfalls": [
+            "Particionar por id de factura, lo que dispersa el extracto mensual de un cliente por todos los shards.",
+            "Usar hash(tenant) módulo el número de servidores, de modo que añadir un servidor mueve casi todos los datos.",
+            "Suponer que la carga se reparte por igual e ignorar a los tenants más grandes."
+          ],
+          "followUps": [
+            "Antes de hacer sharding, ¿qué probarías para alargar la vida de la base de datos única?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir une clé de sharding pour une base de facturation multi-tenant",
+          "prompt": "Un SaaS de facturation stocke les factures, lignes et paiements de 25 000 entreprises clientes dans une seule base PostgreSQL qui atteint ses limites à 6 To. La plupart des requêtes portent sur un seul client, comme lister ses factures ou produire son relevé mensuel. Quelques clients sont énormes : le plus gros possède 4 % de toutes les factures. La finance interne lance aussi des rapports sur l’ensemble des clients. Proposez une clé et un schéma de sharding, et expliquez comment gérer les plus gros clients, les rapports transverses et le déplacement futur des données entre shards.",
+          "hints": [
+            "Regardez sur quoi filtrent les requêtes les plus courantes. Quelle clé garde une requête sur un seul shard ?",
+            "Hacher par client répartit la charge, mais un client peut rester trop gros pour un shard. Que feriez-vous pour ce client seulement ?",
+            "Déplacer des données plus tard est bien plus simple si un shard n’est pas la même chose qu’un serveur physique."
+          ],
+          "goodAnswerOutline": [
+            "Sharder par id de client (tenant). Presque toutes les requêtes filtrent dessus, donc une requête touche un seul shard, et factures, lignes et paiements d’un client restent ensemble, avec jointures et transactions locales. tenant_id figure dans la clé primaire et dans tous les index de chaque table.",
+            "Répartir les tenants par hachage sur de nombreux shards logiques, par exemple 1 024, et associer les shards logiques aux serveurs via un annuaire. Le rééquilibrage déplace alors des shards logiques entiers au lieu de tout rehacher, et l’annuaire peut fixer un tenant précis sur un shard choisi.",
+            "Gros tenants : placer les plus gros sur des shards ou serveurs dédiés via l’annuaire. Si l’un dépasse un serveur entier, découper ce tenant selon une deuxième clé, comme la date de facture, en acceptant que certaines de ses requêtes interrogent plusieurs shards.",
+            "Les rapports transverses n’ont pas leur place sur les shards transactionnels. Envoyer les changements par CDC vers un entrepôt et y exécuter les rapports. Utiliser des identifiants globalement uniques, comme UUIDv7 ou un schéma façon Snowflake, pour éviter toute collision entre shards.",
+            "Déplacer un tenant : copier ses données vers la cible par réplication logique ou par backfill plus capture des changements, suspendre brièvement ses écritures, vérifier, basculer l’entrée de l’annuaire et nettoyer la source. À répéter à blanc, car l’opération reviendra souvent.",
+            "Coûts : contraintes d’unicité globales, opérations entre tenants et migrations de schéma se font désormais par shard, il faut donc un outillage qui applique les migrations sur toute la flotte."
+          ],
+          "pitfalls": [
+            "Sharder par id de facture, ce qui éparpille le relevé mensuel d’un client sur tous les shards.",
+            "Utiliser hash(tenant) modulo le nombre de serveurs, si bien qu’ajouter un serveur déplace presque toutes les données.",
+            "Supposer que la charge se répartit uniformément et ignorer les plus gros tenants."
+          ],
+          "followUps": [
+            "Avant de sharder, que tenteriez-vous pour prolonger la vie de la base unique ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Sharding-Schlüssel für eine mandantenfähige Rechnungsdatenbank wählen",
+          "prompt": "Ein Rechnungs-SaaS speichert Rechnungen, Positionen und Zahlungen von 25.000 Geschäftskunden in einer einzigen PostgreSQL-Datenbank, die mit 6 TB an ihre Grenzen stößt. Die meisten Abfragen betreffen einen Kunden, etwa Rechnungen auflisten oder die Monatsübersicht erstellen. Einige Kunden sind riesig: Der größte besitzt 4 % aller Rechnungen. Die interne Finanzabteilung fährt außerdem Berichte über alle Kunden. Schlagen Sie einen Sharding-Schlüssel und ein Schema vor und erklären Sie, wie Sie mit den größten Kunden, kundenübergreifenden Berichten und späteren Datenverschiebungen zwischen Shards umgehen.",
+          "hints": [
+            "Worauf filtern die häufigsten Abfragen? Welcher Schlüssel hält eine Anfrage auf einem Shard?",
+            "Hashing nach Kunde verteilt die Last, aber ein Kunde kann trotzdem zu groß für einen Shard sein. Was tun Sie nur für diesen Kunden?",
+            "Spätere Verschiebungen sind viel einfacher, wenn ein Shard nicht dasselbe ist wie ein physischer Server."
+          ],
+          "goodAnswerOutline": [
+            "Nach Kunden-ID (Mandant) sharden. Fast jede Abfrage filtert darauf, eine Anfrage trifft also einen Shard, und Rechnungen, Positionen und Zahlungen eines Kunden liegen zusammen, sodass Joins und Transaktionen lokal bleiben. tenant_id gehört in jeden Primärschlüssel und jeden Index.",
+            "Mandanten per Hash auf viele logische Shards abbilden, etwa 1.024, und logische Shards über ein Verzeichnis auf physische Server. Rebalancing verschiebt dann ganze logische Shards statt alles neu zu hashen, und das Verzeichnis kann einen bestimmten Mandanten an einen gewählten Shard binden.",
+            "Große Mandanten: Die größten über das Verzeichnis auf eigene Shards oder Server legen. Wächst einer über einen ganzen Server hinaus, diesen Mandanten nach einem zweiten Schlüssel wie dem Rechnungsdatum aufteilen und hinnehmen, dass manche seiner Abfragen mehrere Shards befragen.",
+            "Kundenübergreifende Berichte gehören nicht auf die transaktionalen Shards. Änderungen per CDC in ein Data Warehouse streamen und Berichte dort ausführen. Global eindeutige IDs wie UUIDv7 oder ein Snowflake-ähnliches Schema verwenden, damit IDs über Shards hinweg nie kollidieren.",
+            "Einen Mandanten verschieben: Daten per logischer Replikation oder Backfill mit Change Capture zum Ziel kopieren, Schreibzugriffe des Mandanten kurz anhalten, prüfen, Verzeichniseintrag umstellen und die Quelle aufräumen. Das sollte geübt werden, denn es passiert oft.",
+            "Kosten: Eindeutigkeit über alle Daten, mandantenübergreifende Operationen und Schemamigrationen laufen nun pro Shard. Man braucht Werkzeuge, die Migrationen über die ganze Flotte ausrollen."
+          ],
+          "pitfalls": [
+            "Nach Rechnungs-ID sharden, wodurch die Monatsübersicht eines Kunden über alle Shards verstreut wird.",
+            "hash(tenant) modulo Serveranzahl verwenden, sodass ein zusätzlicher Server fast alle Daten verschiebt.",
+            "Gleichmäßige Lastverteilung annehmen und die größten Mandanten übersehen."
+          ],
+          "followUps": [
+            "Was würden Sie vor dem Sharding versuchen, um die einzelne Datenbank länger zu nutzen?"
+          ]
+        },
+        "ar": {
+          "title": "اختر مفتاح التجزئة لقاعدة بيانات فوترة متعددة المستأجرين",
+          "prompt": "تخزن خدمة فوترة سحابية الفواتير وبنودها والمدفوعات لـ 25,000 عميل من الشركات في قاعدة PostgreSQL واحدة بلغت حدودها عند 6 TB. معظم الاستعلامات محصورة بعميل واحد، مثل عرض فواتيره أو إعداد كشفه الشهري. بعض العملاء ضخم جدًا: أكبرهم يملك 4% من كل الفواتير. ويشغّل فريق المالية الداخلي تقارير على جميع العملاء. اقترح مفتاحًا ومخططًا للتجزئة (sharding)، واشرح كيف تتعامل مع أكبر العملاء، والتقارير العابرة للعملاء، ونقل البيانات بين الأجزاء لاحقًا.",
+          "hints": [
+            "انظر إلى ما ترشّح به الاستعلامات الأكثر شيوعًا. أي مفتاح يبقي الطلب على جزء واحد؟",
+            "التجزئة حسب العميل توزع الحمل، لكن عميلًا واحدًا قد يبقى أكبر من جزء كامل. ماذا تفعل لهذا العميل وحده؟",
+            "نقل البيانات لاحقًا أسهل بكثير إذا لم يكن الجزء هو نفسه الخادم الفعلي."
+          ],
+          "goodAnswerOutline": [
+            "التجزئة حسب معرّف العميل (المستأجر). تقريبًا كل استعلام يرشّح عليه، فيمس الطلب جزءًا واحدًا، وتبقى فواتير العميل وبنودها ومدفوعاته معًا، فتظل عمليات join والمعاملات محلية. ضع tenant_id في المفتاح الأساسي وفي كل فهرس لكل جدول.",
+            "اربط المستأجرين بالتجزئة بأجزاء منطقية كثيرة، مثل 1,024، واربط الأجزاء المنطقية بالخوادم الفعلية عبر دليل. عندها تنقل إعادة الموازنة أجزاء منطقية كاملة بدل إعادة تجزئة كل شيء، ويسمح الدليل بتثبيت مستأجر معين على جزء مختار.",
+            "المستأجرون الكبار: ضع أكبرهم على أجزاء أو خوادم مخصصة عبر الدليل. وإذا تجاوز أحدهم خادمًا كاملًا، قسّم هذا المستأجر بمفتاح ثانٍ مثل تاريخ الفاتورة، مع قبول أن بعض استعلاماته ستمر على عدة أجزاء.",
+            "التقارير العابرة للعملاء لا مكان لها على أجزاء المعاملات. انقل التغييرات عبر CDC إلى مستودع بيانات وشغّل التقارير هناك. واستخدم معرّفات فريدة عالميًا، مثل UUIDv7 أو مخطط على طريقة Snowflake، حتى لا تتصادم المعرّفات بين الأجزاء.",
+            "نقل مستأجر: انسخ بياناته إلى الهدف عبر النسخ المنطقي أو ملء البيانات مع التقاط التغييرات، وأوقف كتاباته لفترة قصيرة، وتحقق، ثم غيّر مدخل الدليل ونظّف المصدر. تدرّب على ذلك، فهذه العملية ستتكرر كثيرًا.",
+            "الكلفة: قيود التفرد على كل البيانات، والعمليات العابرة للمستأجرين، وترحيلات المخطط صارت تجري لكل جزء، فتحتاج إلى أدوات تطبق الترحيلات على الأسطول كله."
+          ],
+          "pitfalls": [
+            "التجزئة حسب معرّف الفاتورة، فيتبعثر الكشف الشهري للعميل على كل الأجزاء.",
+            "استخدام hash(tenant) باقي القسمة على عدد الخوادم، فتؤدي إضافة خادم إلى نقل معظم البيانات.",
+            "افتراض أن الحمل يتوزع بالتساوي وتجاهل أكبر المستأجرين."
+          ],
+          "followUps": [
+            "قبل التجزئة، ماذا ستجرب لإطالة عمر قاعدة البيانات الواحدة؟"
+          ]
+        },
+        "ru": {
+          "title": "Выберите ключ шардирования для мультитенантной базы выставления счетов",
+          "prompt": "SaaS для выставления счетов хранит счета, позиции и платежи 25 000 компаний-клиентов в одной базе PostgreSQL, которая упирается в пределы на 6 ТБ. Большинство запросов касается одного клиента: список счетов или ежемесячная выписка. Несколько клиентов огромны: самому крупному принадлежит 4 % всех счетов. Внутренний финансовый отдел также строит отчёты по всем клиентам. Предложите ключ и схему шардирования и объясните, как вы поступите с крупнейшими клиентами, отчётами по всем клиентам и последующим переносом данных между шардами.",
+          "hints": [
+            "Посмотрите, по чему фильтруют самые частые запросы. Какой ключ удержит запрос на одном шарде?",
+            "Хеширование по клиенту распределяет нагрузку, но один клиент может не поместиться в шард. Что сделать только для него?",
+            "Переносить данные потом гораздо проще, если шард не равен физическому серверу."
+          ],
+          "goodAnswerOutline": [
+            "Шардировать по id клиента (тенанта). Почти каждый запрос фильтрует по нему, поэтому запрос попадает в один шард, а счета, позиции и платежи клиента лежат вместе, и соединения и транзакции остаются локальными. tenant_id входит в первичный ключ и во все индексы каждой таблицы.",
+            "Распределить тенантов хешем по множеству логических шардов, например 1 024, а логические шарды привязать к физическим серверам через каталог. Тогда ребалансировка переносит целые логические шарды без перехеширования всего, а каталог позволяет закрепить конкретного тенанта за выбранным шардом.",
+            "Крупные тенанты: самых больших через каталог разместить на выделенных шардах или серверах. Если тенант перерос целый сервер, разделить его по второму ключу, например по дате счёта, смирившись с тем, что часть его запросов пойдёт в несколько шардов.",
+            "Отчётам по всем клиентам не место на транзакционных шардах. Изменения через CDC передаются в хранилище данных, отчёты строятся там. Глобально уникальные id, такие как UUIDv7 или схема в духе Snowflake, исключают коллизии между шардами.",
+            "Перенос тенанта: скопировать данные на целевой шард логической репликацией или выгрузкой с захватом изменений, ненадолго остановить запись этого тенанта, проверить, переключить запись в каталоге и почистить источник. Процедуру стоит отрепетировать, её будут выполнять часто.",
+            "Цена: глобальная уникальность, операции между тенантами и миграции схемы теперь выполняются по шардам, так что нужен инструмент, который накатывает миграции на весь парк."
+          ],
+          "pitfalls": [
+            "Шардировать по id счёта и размазать ежемесячную выписку одного клиента по всем шардам.",
+            "Использовать hash(tenant) по модулю числа серверов, из-за чего добавление сервера переносит почти все данные.",
+            "Считать, что нагрузка распределится равномерно, и забыть о крупнейших тенантах."
+          ],
+          "followUps": [
+            "Что бы вы попробовали до шардирования, чтобы продлить жизнь единственной базы?"
+          ]
+        },
+        "zh": {
+          "title": "为多租户开票数据库选择分片键",
+          "prompt": "一款开票 SaaS 把 25,000 家企业客户的发票、明细和付款都存在一个 PostgreSQL 数据库里，数据量已达 6 TB，接近极限。大多数查询只涉及一个客户，例如列出发票或生成月度对账单。少数客户规模巨大，最大的客户占全部发票的 4%。内部财务团队还会运行跨所有客户的报表。请提出分片键和分片方案，并说明如何处理最大的客户、跨客户报表，以及日后在分片之间迁移数据。",
+          "hints": [
+            "看看最常见的查询按什么过滤。哪个键能让一个请求只落在一个分片上？",
+            "按客户哈希能分散负载，但单个客户仍可能大到一个分片装不下。只针对这个客户可以怎么做？",
+            "如果分片不等同于物理服务器，以后迁移数据会容易得多。"
+          ],
+          "goodAnswerOutline": [
+            "按客户（租户）id 分片。几乎所有查询都按它过滤，一个请求只访问一个分片；同一客户的发票、明细和付款放在一起，join 和事务都在本地完成。每张表的主键和每个索引都要包含 tenant_id。",
+            "通过哈希把租户映射到大量逻辑分片（例如 1,024 个），再通过目录把逻辑分片映射到物理服务器。这样重新平衡时只需搬动整个逻辑分片，而不是全部重新哈希；目录还能把某个租户固定到指定分片。",
+            "大租户：通过目录把最大的几个放到专用分片或服务器上。如果某个租户大到一台服务器都放不下，就按第二个键（如发票日期）再拆分这个租户，并接受它的部分查询需要访问多个分片。",
+            "跨客户报表不应该跑在事务型分片上。用 CDC 把变更同步到数据仓库，在那里运行报表。使用全局唯一 id，如 UUIDv7 或类似 Snowflake 的方案，确保不同分片之间 id 不冲突。",
+            "迁移租户：通过逻辑复制或回填加变更捕获把数据复制到目标分片，短暂暂停该租户的写入，校验后切换目录条目，再清理源数据。这个流程会频繁执行，要事先演练。",
+            "代价：全局唯一约束、跨租户操作和表结构迁移都要按分片执行，因此需要能在整个集群上执行迁移的工具。"
+          ],
+          "pitfalls": [
+            "按发票 id 分片，导致一个客户的月度对账单分散在所有分片上。",
+            "用 hash(tenant) 对服务器数量取模，增加一台服务器就要搬动几乎所有数据。",
+            "以为负载会均匀分布，忽视了最大的那几个租户。"
+          ],
+          "followUps": ["在分片之前，你会先尝试哪些办法延长单库的寿命？"]
+        },
+        "ja": {
+          "title": "マルチテナントの請求書データベースのシャーディングキーを選ぶ",
+          "prompt": "ある請求書 SaaS は、25,000 社の法人顧客の請求書、明細、支払いを 1 つの PostgreSQL データベースに保存しており、6 TB で限界に近づいています。クエリの大半は請求書の一覧や月次明細の作成など 1 顧客に閉じたものです。ごく一部の顧客は巨大で、最大の顧客が全請求書の 4% を占めます。社内の経理部門は全顧客をまたぐレポートも実行します。シャーディングキーと方式を提案し、最大級の顧客、顧客横断のレポート、将来のシャード間のデータ移動をどう扱うかを説明してください。",
+          "hints": [
+            "最も多いクエリが何で絞り込んでいるかを見ましょう。1 つのリクエストを 1 シャードに収めるキーはどれですか。",
+            "顧客でハッシュすると負荷は分散しますが、1 顧客がシャードに収まらないこともあります。その顧客だけに何ができますか。",
+            "シャードと物理サーバーを同一視しなければ、後のデータ移動はずっと楽になります。"
+          ],
+          "goodAnswerOutline": [
+            "顧客（テナント）id でシャードします。ほぼすべてのクエリがこれで絞り込むので、リクエストは 1 シャードで済みます。顧客の請求書、明細、支払いが同じ場所にあるため、結合もトランザクションもローカルで完結します。すべてのテーブルの主キーとインデックスに tenant_id を含めます。",
+            "テナントをハッシュで多数の論理シャード（たとえば 1,024 個）に割り当て、論理シャードはディレクトリで物理サーバーに対応付けます。再配置は全体を再ハッシュせず論理シャード単位で移すだけになり、特定のテナントを選んだシャードに固定することもできます。",
+            "大きなテナント：最大級のテナントはディレクトリで専用のシャードやサーバーに置きます。1 台のサーバーにも収まらなくなったら、そのテナントだけを請求日などの第 2 のキーで分割し、一部のクエリが複数シャードにまたがることを受け入れます。",
+            "顧客横断のレポートはトランザクション用のシャードで実行しません。CDC で変更をデータウェアハウスに流し、そこでレポートを実行します。UUIDv7 や Snowflake 方式など、グローバルに一意な id を使ってシャード間の衝突を防ぎます。",
+            "テナントの移動：論理レプリケーション、またはバックフィルと変更キャプチャでデータを移動先にコピーし、そのテナントの書き込みを短時間止め、検証してからディレクトリを切り替え、移動元を片付けます。何度も行う作業なので、リハーサルしておきます。",
+            "コスト：全データにまたがる一意制約、テナント横断の操作、スキーマ移行がシャード単位になるため、全シャードに移行を適用するツールが必要です。"
+          ],
+          "pitfalls": [
+            "請求書 id でシャードし、1 顧客の月次明細が全シャードに散らばる。",
+            "hash(tenant) をサーバー台数で割った余りを使い、サーバーを 1 台足すだけでほぼ全データが移動する。",
+            "負荷は均等に分散すると思い込み、最大級のテナントを考慮しない。"
+          ],
+          "followUps": [
+            "シャーディングの前に、単一のデータベースをもう少し延命させるために何を試しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "db-mvcc-idle-transaction-bloat",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "data-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Explain why a six-hour idle transaction made a busy PostgreSQL table bloat",
+          "prompt": "An analyst opened a transaction in a SQL client on the production PostgreSQL database, ran one query and left the session 'idle in transaction' for six hours. During that time a heavily updated orders table grew from 20 GB to 35 GB and queries on it got slower, even though autovacuum kept running. Explain how PostgreSQL's MVCC works, why the open transaction caused this, and what you would change.",
+          "hints": [
+            "An UPDATE in PostgreSQL does not change the row in place. What does it leave behind?",
+            "VACUUM can only remove an old row version once no transaction could still need it. What decides that?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL keeps several versions of a row. Each tuple records xmin (the transaction that created it) and xmax (the one that deleted or replaced it). An UPDATE writes a new version, and each reader picks the version its snapshot allows, so readers and writers do not block each other.",
+            "VACUUM removes dead versions only when they are older than the oldest snapshot still in use, the xmin horizon. The idle transaction held that horizon back for six hours, so every version made obsolete during that time had to stay in the table.",
+            "The result is bloat: more pages to scan, a worse cache hit rate and larger indexes. After the transaction ends, regular VACUUM marks the space reusable but usually does not shrink the file; returning disk space needs VACUUM FULL, which takes an exclusive lock, or a tool such as pg_repack.",
+            "Changes: set idle_in_transaction_session_timeout and statement_timeout for ad hoc users, give analysts a read replica, and alert on the oldest open transaction using xact_start and backend_xmin in pg_stat_activity. Stale replication slots and hot_standby_feedback can hold the horizon back in the same way.",
+            "A strong answer may contrast InnoDB, which updates rows in place and keeps old versions in undo logs; there a long transaction grows the history list and delays purge."
+          ],
+          "pitfalls": [
+            "Assuming autovacuum fixes everything without knowing what limits which versions it may remove.",
+            "Running VACUUM FULL on a busy production table during the day without realizing it takes an exclusive lock."
+          ],
+          "followUps": [
+            "What is transaction ID wraparound, and how does a long-open transaction make it worse?"
+          ]
+        },
+        "es": {
+          "title": "Explica por qué una transacción inactiva de seis horas infló una tabla de PostgreSQL",
+          "prompt": "Un analista abrió una transacción en un cliente SQL contra la base de datos PostgreSQL de producción, ejecutó una consulta y dejó la sesión «idle in transaction» durante seis horas. Mientras tanto, una tabla de pedidos con muchas actualizaciones pasó de 20 GB a 35 GB y sus consultas se volvieron más lentas, aunque autovacuum seguía funcionando. Explica cómo funciona el MVCC de PostgreSQL, por qué la transacción abierta causó esto y qué cambiarías.",
+          "hints": [
+            "Un UPDATE en PostgreSQL no modifica la fila en su sitio. ¿Qué deja atrás?",
+            "VACUUM solo puede borrar una versión antigua cuando ninguna transacción pueda necesitarla. ¿Qué lo decide?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL guarda varias versiones de cada fila. Cada tupla registra xmin (la transacción que la creó) y xmax (la que la borró o sustituyó). Un UPDATE escribe una versión nueva y cada lector elige la que permite su instantánea, así que lectores y escritores no se bloquean.",
+            "VACUUM solo elimina versiones muertas más antiguas que la instantánea más vieja en uso, el horizonte xmin. La transacción inactiva frenó ese horizonte seis horas, de modo que todas las versiones que quedaron obsoletas en ese tiempo tuvieron que seguir en la tabla.",
+            "El resultado es bloat: más páginas que leer, peor aprovechamiento de la caché e índices más grandes. Cuando la transacción termina, el VACUUM normal marca el espacio como reutilizable, pero no suele reducir el archivo; recuperar disco exige VACUUM FULL, que toma un bloqueo exclusivo, o una herramienta como pg_repack.",
+            "Cambios: configurar idle_in_transaction_session_timeout y statement_timeout para usuarios de consultas puntuales, dar a los analistas una réplica de lectura y alertar sobre la transacción abierta más antigua con xact_start y backend_xmin de pg_stat_activity. Los slots de replicación abandonados y hot_standby_feedback pueden frenar el horizonte igual.",
+            "Una buena respuesta puede compararlo con InnoDB, que actualiza las filas en su sitio y guarda versiones antiguas en los undo logs; allí una transacción larga hace crecer la history list y retrasa el purge."
+          ],
+          "pitfalls": [
+            "Suponer que autovacuum lo arregla todo sin saber qué limita las versiones que puede borrar.",
+            "Lanzar VACUUM FULL en horario laboral sobre una tabla de producción con mucho tráfico sin saber que toma un bloqueo exclusivo."
+          ],
+          "followUps": [
+            "¿Qué es el wraparound de identificadores de transacción y por qué una transacción abierta mucho tiempo lo empeora?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer pourquoi une transaction inactive de six heures a fait gonfler une table PostgreSQL",
+          "prompt": "Un analyste a ouvert une transaction dans un client SQL sur la base PostgreSQL de production, a lancé une requête et a laissé la session « idle in transaction » pendant six heures. Pendant ce temps, une table de commandes très souvent mise à jour est passée de 20 Go à 35 Go et ses requêtes ont ralenti, alors qu’autovacuum tournait. Expliquez le fonctionnement du MVCC de PostgreSQL, pourquoi la transaction ouverte a causé cela et ce que vous changeriez.",
+          "hints": [
+            "Dans PostgreSQL, un UPDATE ne modifie pas la ligne sur place. Que laisse-t-il derrière lui ?",
+            "VACUUM ne peut supprimer une ancienne version que si plus aucune transaction ne peut en avoir besoin. Qu’est-ce qui en décide ?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL garde plusieurs versions d’une ligne. Chaque tuple porte xmin (la transaction qui l’a créé) et xmax (celle qui l’a supprimé ou remplacé). Un UPDATE écrit une nouvelle version, et chaque lecteur choisit celle que son instantané autorise : lecteurs et écrivains ne se bloquent pas.",
+            "VACUUM ne retire les versions mortes que si elles sont plus anciennes que le plus vieil instantané encore utilisé, l’horizon xmin. La transaction inactive a bloqué cet horizon pendant six heures : toutes les versions devenues obsolètes pendant ce temps sont restées dans la table.",
+            "Résultat : du bloat, avec plus de pages à lire, un cache moins efficace et des index plus gros. Une fois la transaction finie, le VACUUM ordinaire rend l’espace réutilisable mais ne réduit généralement pas le fichier ; récupérer de l’espace disque demande VACUUM FULL, avec verrou exclusif, ou un outil comme pg_repack.",
+            "Changements : définir idle_in_transaction_session_timeout et statement_timeout pour les utilisateurs ad hoc, donner aux analystes un réplica en lecture, et alerter sur la plus vieille transaction ouverte via xact_start et backend_xmin de pg_stat_activity. Des slots de réplication abandonnés et hot_standby_feedback peuvent retenir l’horizon de la même façon.",
+            "Une bonne réponse peut comparer avec InnoDB, qui met à jour les lignes sur place et garde les anciennes versions dans les undo logs ; une longue transaction y fait grossir la history list et retarde la purge."
+          ],
+          "pitfalls": [
+            "Croire qu’autovacuum règle tout, sans savoir ce qui limite les versions qu’il a le droit de supprimer.",
+            "Lancer VACUUM FULL en journée sur une table de production chargée sans savoir qu’il prend un verrou exclusif."
+          ],
+          "followUps": [
+            "Qu’est-ce que le bouclage des identifiants de transaction (wraparound), et pourquoi une transaction ouverte longtemps l’aggrave-t-elle ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, warum eine sechsstündige Idle-Transaktion eine PostgreSQL-Tabelle aufblähte",
+          "prompt": "Eine Analystin öffnete in einem SQL-Client eine Transaktion auf der produktiven PostgreSQL-Datenbank, führte eine Abfrage aus und ließ die Session sechs Stunden lang „idle in transaction“ stehen. In dieser Zeit wuchs eine stark aktualisierte Bestelltabelle von 20 GB auf 35 GB, und Abfragen darauf wurden langsamer, obwohl Autovacuum lief. Erklären Sie, wie MVCC in PostgreSQL funktioniert, warum die offene Transaktion das verursacht hat und was Sie ändern würden.",
+          "hints": [
+            "Ein UPDATE ändert in PostgreSQL die Zeile nicht an Ort und Stelle. Was bleibt zurück?",
+            "VACUUM kann eine alte Zeilenversion erst entfernen, wenn keine Transaktion sie mehr brauchen könnte. Was entscheidet das?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL hält mehrere Versionen einer Zeile. Jedes Tupel trägt xmin (die erzeugende Transaktion) und xmax (die löschende oder ersetzende). Ein UPDATE schreibt eine neue Version, und jeder Leser wählt die Version, die sein Snapshot erlaubt. So blockieren sich Leser und Schreiber nicht.",
+            "VACUUM entfernt tote Versionen nur, wenn sie älter sind als der älteste noch genutzte Snapshot, der xmin-Horizont. Die Idle-Transaktion hielt diesen Horizont sechs Stunden fest, also mussten alle in dieser Zeit veralteten Versionen in der Tabelle bleiben.",
+            "Das Ergebnis ist Bloat: mehr Seiten zu lesen, schlechtere Cache-Trefferquote, größere Indizes. Nach Ende der Transaktion markiert normales VACUUM den Platz als wiederverwendbar, verkleinert die Datei aber meist nicht; dafür braucht es VACUUM FULL mit exklusiver Sperre oder ein Werkzeug wie pg_repack.",
+            "Änderungen: idle_in_transaction_session_timeout und statement_timeout für Ad-hoc-Nutzer setzen, Analysten eine Read Replica geben und auf die älteste offene Transaktion alarmieren, über xact_start und backend_xmin in pg_stat_activity. Verwaiste Replication Slots und hot_standby_feedback können den Horizont genauso festhalten.",
+            "Eine starke Antwort kann InnoDB gegenüberstellen: Dort werden Zeilen an Ort und Stelle geändert und alte Versionen in Undo-Logs gehalten; eine lange Transaktion lässt die History List wachsen und verzögert den Purge."
+          ],
+          "pitfalls": [
+            "Annehmen, Autovacuum regle alles, ohne zu wissen, was die entfernbaren Versionen begrenzt.",
+            "VACUUM FULL tagsüber auf einer stark genutzten Produktionstabelle starten, ohne zu wissen, dass es exklusiv sperrt."
+          ],
+          "followUps": [
+            "Was ist Transaction ID Wraparound, und warum verschärft eine lange offene Transaktion das Problem?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح لماذا تضخم جدول PostgreSQL نشط بسبب معاملة خاملة لست ساعات",
+          "prompt": "فتحت محللة معاملة في عميل SQL على قاعدة PostgreSQL الإنتاجية، وشغّلت استعلامًا واحدًا، ثم تركت الجلسة في حالة «idle in transaction» ست ساعات. خلال ذلك نما جدول طلبات كثير التحديث من 20 GB إلى 35 GB وتباطأت الاستعلامات عليه، مع أن autovacuum ظل يعمل. اشرح كيف يعمل MVCC في PostgreSQL، ولماذا تسببت المعاملة المفتوحة في ذلك، وما الذي ستغيّره.",
+          "hints": [
+            "التحديث في PostgreSQL لا يغيّر الصف في مكانه. ماذا يترك خلفه؟",
+            "لا يستطيع VACUUM حذف نسخة قديمة من الصف إلا إذا لم تعد أي معاملة قد تحتاجها. ما الذي يحدد ذلك؟"
+          ],
+          "goodAnswerOutline": [
+            "يحتفظ PostgreSQL بعدة نسخ من الصف. كل نسخة تسجل xmin (المعاملة التي أنشأتها) وxmax (التي حذفتها أو استبدلتها). يكتب UPDATE نسخة جديدة، ويختار كل قارئ النسخة التي تسمح بها لقطته، فلا يحجب القرّاء الكتّاب ولا العكس.",
+            "يحذف VACUUM النسخ الميتة فقط إذا كانت أقدم من أقدم لقطة ما زالت مستخدمة، أي أفق xmin. المعاملة الخاملة أوقفت هذا الأفق ست ساعات، فاضطرت كل النسخ التي صارت قديمة خلالها إلى البقاء في الجدول.",
+            "النتيجة تضخم: صفحات أكثر للقراءة، وإصابات أقل في الذاكرة المؤقتة، وفهارس أكبر. بعد انتهاء المعاملة يجعل VACUUM العادي المساحة قابلة لإعادة الاستخدام لكنه غالبًا لا يصغّر الملف، واستعادة مساحة القرص تحتاج VACUUM FULL بقفل حصري أو أداة مثل pg_repack.",
+            "التغييرات: ضبط idle_in_transaction_session_timeout وstatement_timeout لمستخدمي الاستعلامات العارضة، وإعطاء المحللين نسخة قراءة، والتنبيه على أقدم معاملة مفتوحة عبر xact_start وbackend_xmin في pg_stat_activity. وقد تحبس replication slots المهملة وhot_standby_feedback الأفق بالطريقة نفسها.",
+            "يمكن للإجابة القوية مقارنة ذلك بـ InnoDB، الذي يحدّث الصفوف في مكانها ويحفظ النسخ القديمة في undo logs، وهناك تؤدي المعاملة الطويلة إلى تضخم history list وتأخير التنظيف (purge)."
+          ],
+          "pitfalls": [
+            "افتراض أن autovacuum يحل كل شيء دون معرفة ما يحدّ من النسخ التي يحق له حذفها.",
+            "تشغيل VACUUM FULL نهارًا على جدول إنتاجي مزدحم دون إدراك أنه يأخذ قفلًا حصريًا."
+          ],
+          "followUps": [
+            "ما التفاف معرّفات المعاملات (wraparound)، ولماذا تزيده سوءًا معاملة مفتوحة طويلًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Объясните, почему простаивающая шесть часов транзакция раздула таблицу PostgreSQL",
+          "prompt": "Аналитик открыл транзакцию в SQL-клиенте на продуктовой базе PostgreSQL, выполнил один запрос и оставил сессию в состоянии «idle in transaction» на шесть часов. За это время активно обновляемая таблица заказов выросла с 20 ГБ до 35 ГБ, и запросы к ней замедлились, хотя autovacuum продолжал работать. Объясните, как устроен MVCC в PostgreSQL, почему открытая транзакция к этому привела и что вы измените.",
+          "hints": [
+            "UPDATE в PostgreSQL не меняет строку на месте. Что после него остаётся?",
+            "VACUUM может удалить старую версию строки, только когда она уже не может понадобиться ни одной транзакции. Что это определяет?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL хранит несколько версий строки. В каждой версии записаны xmin (создавшая её транзакция) и xmax (удалившая или заменившая). UPDATE пишет новую версию, а каждый читатель выбирает ту, что видна в его снимке, поэтому читатели и писатели не блокируют друг друга.",
+            "VACUUM удаляет мёртвые версии, только если они старше самого старого используемого снимка, то есть горизонта xmin. Простаивающая транзакция держала этот горизонт шесть часов, и все версии, устаревшие за это время, были вынуждены оставаться в таблице.",
+            "Итог раздувание: больше страниц для чтения, хуже попадание в кэш, крупнее индексы. Когда транзакция завершится, обычный VACUUM пометит место как пригодное для повторного использования, но файл обычно не уменьшит; вернуть диск может VACUUM FULL с эксклюзивной блокировкой или инструмент вроде pg_repack.",
+            "Что изменить: задать idle_in_transaction_session_timeout и statement_timeout для пользователей разовых запросов, выделить аналитикам реплику для чтения и поставить алерт на самую старую открытую транзакцию по xact_start и backend_xmin в pg_stat_activity. Брошенные слоты репликации и hot_standby_feedback держат горизонт точно так же.",
+            "Сильный ответ может сравнить с InnoDB, где строки обновляются на месте, а старые версии лежат в undo-логах; там долгая транзакция раздувает history list и задерживает purge."
+          ],
+          "pitfalls": [
+            "Считать, что autovacuum решает всё, не понимая, что ограничивает удаляемые им версии.",
+            "Запустить днём VACUUM FULL на нагруженной продуктовой таблице, не зная, что он берёт эксклюзивную блокировку."
+          ],
+          "followUps": [
+            "Что такое переполнение счётчика транзакций (wraparound) и почему долго открытая транзакция его усугубляет?"
+          ]
+        },
+        "zh": {
+          "title": "解释为何一个闲置六小时的事务让繁忙的 PostgreSQL 表膨胀",
+          "prompt": "一位分析师在 SQL 客户端里对生产环境的 PostgreSQL 开启了一个事务，执行了一条查询，然后让会话以 “idle in transaction” 状态挂了六个小时。这段时间里，一张频繁更新的订单表从 20 GB 涨到 35 GB，相关查询也变慢了，尽管 autovacuum 一直在运行。请解释 PostgreSQL 的 MVCC 是如何工作的、这个未结束的事务为什么会导致这种情况，以及你会做哪些改变。",
+          "hints": [
+            "PostgreSQL 的 UPDATE 不会原地修改行。它会留下什么？",
+            "只有当没有任何事务可能还需要某个旧版本时，VACUUM 才能删除它。由什么来决定这一点？"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL 会为一行保留多个版本。每个元组记录 xmin（创建它的事务）和 xmax（删除或替换它的事务）。UPDATE 会写入新版本，每个读者根据自己的快照选择可见的版本，因此读写互不阻塞。",
+            "VACUUM 只会清除比仍在使用的最老快照（即 xmin 视界）更旧的死版本。那个闲置事务把视界卡住了六小时，这期间过时的所有版本都只能留在表里。",
+            "结果就是膨胀：要扫描的页更多，缓存命中率下降，索引变大。事务结束后，普通 VACUUM 会把空间标记为可复用，但通常不会缩小文件；要归还磁盘空间，需要使用会加排他锁的 VACUUM FULL，或 pg_repack 之类的工具。",
+            "改进：为临时查询用户设置 idle_in_transaction_session_timeout 和 statement_timeout，让分析师使用只读副本，并根据 pg_stat_activity 中的 xact_start 和 backend_xmin 对最老的未结束事务告警。废弃的复制槽和 hot_standby_feedback 也会以同样的方式卡住视界。",
+            "好的回答还可以对比 InnoDB：它原地更新行，把旧版本保存在 undo log 中；长事务会让 history list 变长，并推迟 purge。"
+          ],
+          "pitfalls": [
+            "以为 autovacuum 能解决一切，却不知道是什么限制了它能清除的版本。",
+            "白天在繁忙的生产表上执行 VACUUM FULL，没意识到它会加排他锁。"
+          ],
+          "followUps": [
+            "什么是事务 ID 回卷（wraparound）？长时间未结束的事务为什么会让它更严重？"
+          ]
+        },
+        "ja": {
+          "title": "6 時間放置されたトランザクションで PostgreSQL のテーブルが肥大化した理由を説明する",
+          "prompt": "アナリストが本番の PostgreSQL に SQL クライアントでトランザクションを開き、クエリを 1 本実行したまま、セッションを 6 時間「idle in transaction」の状態で放置しました。その間、更新の多い注文テーブルが 20 GB から 35 GB に増え、autovacuum は動いていたのにクエリが遅くなりました。PostgreSQL の MVCC の仕組み、開いたままのトランザクションがこれを引き起こした理由、そして何を変えるかを説明してください。",
+          "hints": [
+            "PostgreSQL の UPDATE は行をその場で書き換えません。後に何が残りますか。",
+            "VACUUM が古い行バージョンを削除できるのは、どのトランザクションもそれを必要としなくなってからです。それを決めるのは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL は 1 行について複数のバージョンを保持します。各タプルは xmin（作成したトランザクション）と xmax（削除または置き換えたトランザクション）を持ちます。UPDATE は新しいバージョンを書き、読み手は自分のスナップショットで見えるバージョンを選ぶので、読み手と書き手は互いをブロックしません。",
+            "VACUUM が消せるのは、使用中の最も古いスナップショット、つまり xmin ホライズンより古い不要バージョンだけです。放置されたトランザクションがこのホライズンを 6 時間止めたため、その間に古くなったバージョンはすべてテーブルに残りました。",
+            "その結果が肥大化です。読むページが増え、キャッシュのヒット率が下がり、インデックスも大きくなります。トランザクションが終われば通常の VACUUM が領域を再利用可能にしますが、ファイル自体はたいてい縮みません。ディスクを返すには排他ロックを取る VACUUM FULL か、pg_repack のようなツールが必要です。",
+            "改善策：アドホックに使うユーザーには idle_in_transaction_session_timeout と statement_timeout を設定し、アナリストにはリードレプリカを使ってもらい、pg_stat_activity の xact_start と backend_xmin で最も古い未完了トランザクションにアラートを出します。放置されたレプリケーションスロットや hot_standby_feedback も同じようにホライズンを止めます。",
+            "よい回答なら InnoDB と比べることもできます。InnoDB は行をその場で更新し、古いバージョンを undo ログに置くため、長いトランザクションは history list を伸ばし、purge を遅らせます。"
+          ],
+          "pitfalls": [
+            "どのバージョンを消せるかを何が制限しているかを知らずに、autovacuum が何でも解決すると思い込む。",
+            "排他ロックを取ることを知らずに、日中の忙しい本番テーブルで VACUUM FULL を実行する。"
+          ],
+          "followUps": [
+            "トランザクション ID の周回（wraparound）とは何で、長く開いたトランザクションはなぜそれを悪化させるのですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

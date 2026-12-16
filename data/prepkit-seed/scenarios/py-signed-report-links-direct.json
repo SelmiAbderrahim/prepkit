@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "py-signed-report-links-direct",
+    "mode": "direct_verify",
+    "language": "python",
+    "difficulty": "medium",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Direct an assistant on expiring signed download links",
+        "brief": "Members download exported reports through signed links. make_link(secret, report_id) returns a URL with an expiry time and an HMAC signature. verify_link(secret, report_id, exp, sig) must return True only when the signature matches and the link was issued at most one hour ago. exp and sig come straight from the query string, so they can hold anything. Signature checks must not leak timing information. You will work with an AI assistant in three steps: fix the reported bug, bind links to a member, then make verification cheaper. Check every answer before you accept it."
+      },
+      "es": {
+        "title": "Dirige a un asistente con enlaces de descarga firmados que caducan",
+        "brief": "Los miembros descargan informes exportados mediante enlaces firmados. make_link(secret, report_id) devuelve una URL con una hora de caducidad y una firma HMAC. verify_link(secret, report_id, exp, sig) debe devolver True solo si la firma coincide y el enlace se emitió hace como mucho una hora. exp y sig llegan tal cual desde la query string, así que pueden contener cualquier cosa. La comprobación de la firma no debe filtrar información por tiempos. Trabajarás con un asistente de IA en tres pasos: corregir el fallo reportado, vincular los enlaces a un miembro y abaratar la verificación. Comprueba cada respuesta antes de aceptarla."
+      },
+      "fr": {
+        "title": "Diriger un assistant sur des liens de téléchargement signés qui expirent",
+        "brief": "Les membres téléchargent leurs rapports exportés via des liens signés. make_link(secret, report_id) renvoie une URL avec une heure d’expiration et une signature HMAC. verify_link(secret, report_id, exp, sig) ne doit renvoyer True que si la signature correspond et que le lien a été émis il y a une heure au plus. exp et sig viennent directement de la query string et peuvent donc contenir n’importe quoi. La vérification de signature ne doit pas laisser fuir d’information par le temps de réponse. Vous travaillerez avec un assistant IA en trois étapes : corriger le bogue signalé, lier les liens à un membre, puis rendre la vérification moins coûteuse. Vérifiez chaque réponse avant de l’accepter."
+      },
+      "de": {
+        "title": "Einen Assistenten bei signierten, ablaufenden Download-Links anleiten",
+        "brief": "Mitglieder laden exportierte Berichte über signierte Links herunter. make_link(secret, report_id) liefert eine URL mit Ablaufzeit und HMAC-Signatur. verify_link(secret, report_id, exp, sig) darf nur dann True liefern, wenn die Signatur stimmt und der Link vor höchstens einer Stunde ausgestellt wurde. exp und sig kommen direkt aus dem Query-String und können daher alles enthalten. Die Signaturprüfung darf über die Laufzeit keine Information preisgeben. Sie arbeiten in drei Schritten mit einem KI-Assistenten: den gemeldeten Fehler beheben, Links an ein Mitglied binden und die Prüfung günstiger machen. Prüfen Sie jede Antwort, bevor Sie sie übernehmen."
+      },
+      "ar": {
+        "title": "وجِّه مساعدًا في روابط تنزيل موقَّعة تنتهي صلاحيتها",
+        "brief": "ينزّل الأعضاء تقاريرهم المصدَّرة عبر روابط موقَّعة. تُرجع make_link(secret, report_id) عنوان URL فيه وقت انتهاء الصلاحية وتوقيع HMAC. يجب ألا تُرجع verify_link(secret, report_id, exp, sig) القيمة True إلا إذا طابق التوقيع وكان الرابط قد صدر قبل ساعة واحدة على الأكثر. تأتي exp وsig مباشرة من سلسلة الاستعلام، فقد تحتويان أي شيء. ويجب ألا يكشف التحقق من التوقيع أي معلومة عبر زمن الاستجابة. ستعمل مع مساعد ذكاء اصطناعي على ثلاث خطوات: إصلاح الخلل المبلَّغ عنه، ثم ربط الروابط بعضو محدد، ثم جعل التحقق أقل كلفة. افحص كل إجابة قبل قبولها."
+      },
+      "ru": {
+        "title": "Направляйте ассистента: подписанные ссылки на скачивание с истечением срока",
+        "brief": "Участники скачивают выгруженные отчёты по подписанным ссылкам. make_link(secret, report_id) возвращает URL со временем истечения и подписью HMAC. verify_link(secret, report_id, exp, sig) должна возвращать True, только если подпись совпадает и ссылка выдана не более часа назад. exp и sig приходят прямо из строки запроса, поэтому в них может быть что угодно. Проверка подписи не должна выдавать информацию через время ответа. Вы будете работать с ИИ-ассистентом в три шага: исправить ошибку из жалобы, привязать ссылки к участнику и удешевить проверку. Проверяйте каждый ответ, прежде чем принять его."
+      },
+      "zh": {
+        "title": "指导助手实现会过期的签名下载链接",
+        "brief": "会员通过签名链接下载导出的报表。make_link(secret, report_id) 返回一个带有过期时间和 HMAC 签名的 URL。只有在签名匹配且链接签发不超过一小时时，verify_link(secret, report_id, exp, sig) 才能返回 True。exp 和 sig 直接来自查询字符串，可能是任何内容。签名校验不得通过耗时泄露信息。您将与 AI 助手分三步合作：修复已报告的缺陷、把链接绑定到会员、再降低校验开销。接受每个回答之前都要先检查。"
+      },
+      "ja": {
+        "title": "期限付きの署名済みダウンロードリンクでアシスタントを指揮する",
+        "brief": "メンバーは、エクスポートしたレポートを署名付きリンクからダウンロードします。make_link(secret, report_id) は有効期限と HMAC 署名を含む URL を返します。verify_link(secret, report_id, exp, sig) は、署名が一致し、かつリンクの発行から1時間以内の場合にだけ True を返す必要があります。exp と sig はクエリ文字列からそのまま渡されるため、どんな値でも入り得ます。署名の検証で、処理時間から情報が漏れてはいけません。AI アシスタントと3つのステップで作業します。報告されたバグの修正、リンクとメンバーの紐付け、検証の軽量化です。回答はどれも、受け入れる前に確認してください。"
+      }
+    },
+    "code": "\"\"\"Signed, expiring download links for exported reports.\"\"\"\nimport base64\nimport hashlib\nimport hmac\nimport time\nfrom typing import Optional\n\nLINK_TTL_SECONDS = 3600\n\n\ndef _sign(secret: bytes, payload: str) -> str:\n    digest = hmac.new(secret, payload.encode(), hashlib.sha256).digest()\n    return base64.urlsafe_b64encode(digest).decode().rstrip(\"=\")\n\n\ndef make_link(secret: bytes, report_id: str, now: Optional[float] = None) -> str:\n    issued = int(time.time() if now is None else now)\n    expires = issued + LINK_TTL_SECONDS\n    signature = _sign(secret, f\"{report_id}:{expires}\")\n    return f\"/reports/{report_id}?exp={expires}&sig={signature}\"\n\n\ndef verify_link(\n    secret: bytes,\n    report_id: str,\n    exp: str,\n    sig: str,\n    now: Optional[float] = None,\n) -> bool:\n    \"\"\"Return True when the link is authentic and has not expired.\"\"\"\n    current = time.time() if now is None else now\n    expires_at = int(exp)\n    if current > expires_at + LINK_TTL_SECONDS:\n        return False\n    expected = _sign(secret, f\"{report_id}:{exp}\")\n    return expected == sig",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [32, 32],
+        "type": "edge_case",
+        "severity": "medium",
+        "why": {
+          "en": "exp comes from the query string. A missing, empty or non-numeric value such as abc or 1e9 makes int() raise ValueError, so a mistyped or tampered link produces a server error instead of a clean rejection, and every such request lands in error logs and alerts.",
+          "es": "exp viene de la query string. Un valor ausente, vacío o no numérico, como abc o 1e9, hace que int() lance ValueError, así que un enlace mal copiado o manipulado produce un error de servidor en lugar de un rechazo limpio, y cada petición así acaba en los registros de errores y en las alertas.",
+          "fr": "exp vient de la query string. Une valeur absente, vide ou non numérique, comme abc ou 1e9, fait lever ValueError à int() : un lien mal copié ou trafiqué provoque une erreur serveur au lieu d’un simple refus, et chaque requête de ce genre finit dans les journaux d’erreurs et les alertes.",
+          "de": "exp kommt aus dem Query-String. Ein fehlender, leerer oder nicht numerischer Wert wie abc oder 1e9 lässt int() ValueError auslösen. Ein falsch kopierter oder manipulierter Link führt so zu einem Serverfehler statt zu einer sauberen Ablehnung, und jede solche Anfrage landet in Fehlerprotokollen und Alarmen.",
+          "ar": "تأتي exp من سلسلة الاستعلام. والقيمة المفقودة أو الفارغة أو غير الرقمية مثل abc أو 1e9 تجعل int() تُطلق ValueError، فيتسبب رابط منسوخ خطأً أو معدَّل في خطأ خادم بدل رفض نظيف، وينتهي كل طلب كهذا في سجلات الأخطاء والتنبيهات.",
+          "ru": "exp приходит из строки запроса. Отсутствующее, пустое или нечисловое значение вроде abc или 1e9 заставляет int() выбросить ValueError, поэтому неверно скопированная или подделанная ссылка даёт ошибку сервера вместо аккуратного отказа, и каждый такой запрос попадает в логи ошибок и алерты.",
+          "zh": "exp 来自查询字符串。缺失、为空或非数字的值（例如 abc 或 1e9）会让 int() 抛出 ValueError，于是复制错误或被篡改的链接会造成服务器错误，而不是干净地拒绝，每个这样的请求都会进入错误日志和告警。",
+          "ja": "exp はクエリ文字列から来ます。値がない、空、または abc や 1e9 のように数値でない場合、int() が ValueError を送出します。コピーを誤ったリンクや改ざんされたリンクが、きれいな拒否ではなくサーバーエラーになり、そうしたリクエストがすべてエラーログやアラートに残ります。"
+        },
+        "fixes": {
+          "en": [
+            "Wrap the parse in try/except ValueError and return False.",
+            "Return False unless exp.isascii() and exp.isdigit() and its length is sane, then convert."
+          ],
+          "es": [
+            "Envuelve la conversión en try/except ValueError y devuelve False.",
+            "Devuelve False salvo que exp.isascii() y exp.isdigit() se cumplan y la longitud sea razonable; después convierte."
+          ],
+          "fr": [
+            "Entourer la conversion d’un try/except ValueError et renvoyer False.",
+            "Renvoyer False sauf si exp.isascii() et exp.isdigit() sont vrais et la longueur raisonnable, puis convertir."
+          ],
+          "de": [
+            "Die Umwandlung in try/except ValueError einschließen und False zurückgeben.",
+            "False liefern, außer exp.isascii() und exp.isdigit() sind wahr und die Länge ist plausibel; erst dann umwandeln."
+          ],
+          "ar": [
+            "ضع التحويل داخل try/except ValueError وأرجِع False.",
+            "أرجِع False ما لم تتحقق exp.isascii() وexp.isdigit() ويكن الطول معقولًا، ثم حوّل القيمة."
+          ],
+          "ru": [
+            "Обернуть преобразование в try/except ValueError и возвращать False.",
+            "Возвращать False, если не выполняются exp.isascii() и exp.isdigit() или длина неразумна, и только потом преобразовывать."
+          ],
+          "zh": [
+            "用 try/except ValueError 包住转换，出错时返回 False。",
+            "除非 exp.isascii() 和 exp.isdigit() 都成立且长度合理，否则返回 False，然后再转换。"
+          ],
+          "ja": [
+            "変換を try/except ValueError で囲み、False を返す。",
+            "exp.isascii() と exp.isdigit() が真で長さも妥当な場合を除いて False を返し、そのうえで変換する。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [33, 33],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "exp is already the issue time plus one hour, and the check adds the hour again, so every link works for two hours. A link pasted into a ticket or a chat stays usable for twice the agreed time.",
+          "es": "exp ya es la hora de emisión más una hora, y la comprobación vuelve a sumar la hora, así que cada enlace funciona durante dos horas. Un enlace pegado en un ticket o un chat sigue sirviendo el doble del tiempo acordado.",
+          "fr": "exp vaut déjà l’heure d’émission plus une heure, et le test ajoute encore une heure : chaque lien fonctionne donc deux heures. Un lien collé dans un ticket ou une discussion reste utilisable deux fois plus longtemps que prévu.",
+          "de": "exp ist bereits Ausstellungszeit plus eine Stunde, und die Prüfung addiert die Stunde noch einmal. Jeder Link funktioniert also zwei Stunden. Ein in ein Ticket oder einen Chat kopierter Link bleibt doppelt so lange nutzbar wie vereinbart.",
+          "ar": "تساوي exp أصلًا وقت الإصدار مضافًا إليه ساعة، ثم يضيف الشرط الساعة مرة أخرى، فيعمل كل رابط ساعتين. والرابط الذي يُلصق في تذكرة دعم أو محادثة يبقى صالحًا ضعف المدة المتفق عليها.",
+          "ru": "exp уже равен времени выдачи плюс час, а проверка прибавляет час ещё раз, поэтому каждая ссылка работает два часа. Ссылка, вставленная в тикет или чат, остаётся рабочей вдвое дольше оговорённого.",
+          "zh": "exp 本身已经是签发时间加一小时，判断时又加了一次一小时，所以每个链接都能用两小时。贴到工单或聊天里的链接，可用时间是约定的两倍。",
+          "ja": "exp はすでに発行時刻に1時間を足した値なのに、判定でさらに1時間を足しているため、どのリンクも2時間有効になります。チケットやチャットに貼られたリンクが、取り決めの2倍の時間使えてしまいます。"
+        },
+        "fixes": {
+          "en": [
+            "Compare against the expiry itself: if current > expires_at: return False.",
+            "Sign the issue time instead and reject when current > issued + LINK_TTL_SECONDS, changing make_link to match."
+          ],
+          "es": [
+            "Compara con la propia caducidad: if current > expires_at: return False.",
+            "Firma la hora de emisión y rechaza cuando current > issued + LINK_TTL_SECONDS, cambiando make_link en consecuencia."
+          ],
+          "fr": [
+            "Comparer à l’expiration elle-même : if current > expires_at: return False.",
+            "Signer plutôt l’heure d’émission et refuser quand current > issued + LINK_TTL_SECONDS, en adaptant make_link."
+          ],
+          "de": [
+            "Mit der Ablaufzeit selbst vergleichen: if current > expires_at: return False.",
+            "Stattdessen die Ausstellungszeit signieren und bei current > issued + LINK_TTL_SECONDS ablehnen, make_link entsprechend anpassen."
+          ],
+          "ar": [
+            "قارن بوقت الانتهاء نفسه: if current > expires_at: return False.",
+            "وقّع وقت الإصدار بدلًا من ذلك وارفض عندما current > issued + LINK_TTL_SECONDS، مع تعديل make_link بما يتوافق."
+          ],
+          "ru": [
+            "Сравнивать с самим сроком: if current > expires_at: return False.",
+            "Подписывать время выдачи и отклонять при current > issued + LINK_TTL_SECONDS, изменив make_link соответственно."
+          ],
+          "zh": [
+            "直接与过期时间比较：if current > expires_at: return False。",
+            "改为对签发时间签名，并在 current > issued + LINK_TTL_SECONDS 时拒绝，同时相应修改 make_link。"
+          ],
+          "ja": [
+            "有効期限そのものと比較する：if current > expires_at: return False。",
+            "代わりに発行時刻に署名し、current > issued + LINK_TTL_SECONDS のとき拒否する。make_link もそれに合わせて変える。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [36, 36],
+        "type": "security",
+        "severity": "high",
+        "why": {
+          "en": "String == stops at the first differing character, so response times reveal how much of a guessed signature is right. Given enough timed requests, an attacker can work out a valid signature for a report they were never sent, which is the leak the brief rules out.",
+          "es": "El == entre cadenas se detiene en el primer carácter distinto, así que los tiempos de respuesta revelan cuánto de una firma adivinada es correcto. Con suficientes peticiones cronometradas, un atacante puede deducir una firma válida para un informe que nunca recibió, que es justo la filtración que el enunciado prohíbe.",
+          "fr": "L’opérateur == sur des chaînes s’arrête au premier caractère différent : le temps de réponse révèle la part correcte d’une signature devinée. Avec assez de requêtes chronométrées, un attaquant peut reconstituer une signature valide pour un rapport qu’on ne lui a jamais envoyé, exactement la fuite que l’énoncé interdit.",
+          "de": "Der Zeichenkettenvergleich mit == bricht beim ersten abweichenden Zeichen ab, die Antwortzeit verrät also, wie viel einer geratenen Signatur stimmt. Mit genug gemessenen Anfragen kann ein Angreifer eine gültige Signatur für einen Bericht ermitteln, den er nie erhalten hat. Genau dieses Leck schließt die Aufgabe aus.",
+          "ar": "تتوقف المقارنة == بين النصوص عند أول حرف مختلف، فيكشف زمن الاستجابة مقدار ما هو صحيح من توقيع مُخمَّن. ومع عدد كافٍ من الطلبات المقيسة زمنيًا، يستطيع المهاجم استنتاج توقيع صالح لتقرير لم يُرسل إليه قط، وهذا بالضبط التسريب الذي يمنعه الوصف.",
+          "ru": "Сравнение строк через == останавливается на первом несовпадающем символе, поэтому время ответа показывает, какая часть подобранной подписи верна. Имея достаточно замеренных запросов, атакующий может вычислить действительную подпись для отчёта, который ему никогда не отправляли. Именно такую утечку задание запрещает.",
+          "zh": "字符串的 == 比较在第一个不同字符处就停止，响应时间会暴露猜测的签名有多少位是对的。只要有足够多的计时请求，攻击者就能推算出一个从未发给他的报表的有效签名，这正是题目禁止的泄露。",
+          "ja": "文字列の == 比較は最初に異なる文字で止まるため、応答時間から推測した署名のどこまでが正しいかが分かります。計時したリクエストを十分に重ねれば、攻撃者は送られてもいないレポートの有効な署名を割り出せます。これはまさに仕様が禁じている漏えいです。"
+        },
+        "fixes": {
+          "en": [
+            "Use hmac.compare_digest(expected.encode(), sig.encode()); encoding first also avoids the TypeError that compare_digest raises for non-ASCII str input."
+          ],
+          "es": [
+            "Usa hmac.compare_digest(expected.encode(), sig.encode()); codificar antes evita además el TypeError que compare_digest lanza con cadenas str que no son ASCII."
+          ],
+          "fr": [
+            "Utiliser hmac.compare_digest(expected.encode(), sig.encode()) ; encoder d’abord évite aussi le TypeError que compare_digest lève pour une str non ASCII."
+          ],
+          "de": [
+            "hmac.compare_digest(expected.encode(), sig.encode()) verwenden; das vorherige Kodieren vermeidet auch den TypeError, den compare_digest bei str-Werten mit Nicht-ASCII-Zeichen auslöst."
+          ],
+          "ar": [
+            "استخدم hmac.compare_digest(expected.encode(), sig.encode())؛ فالترميز أولًا يتجنب أيضًا خطأ TypeError الذي تُطلقه compare_digest عند تمرير نص str يحتوي محارف غير ASCII."
+          ],
+          "ru": [
+            "Использовать hmac.compare_digest(expected.encode(), sig.encode()); предварительное кодирование заодно избавляет от TypeError, который compare_digest выбрасывает для str с не-ASCII символами."
+          ],
+          "zh": [
+            "使用 hmac.compare_digest(expected.encode(), sig.encode())；先编码还能避免 compare_digest 在 str 含非 ASCII 字符时抛出的 TypeError。"
+          ],
+          "ja": [
+            "hmac.compare_digest(expected.encode(), sig.encode()) を使う。先にエンコードしておけば、非 ASCII を含む str に対して compare_digest が送出する TypeError も避けられる。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A test that creates a link at a fixed now and verifies it at now + 3600 (accepted) and now + 3601 (rejected); the starting code accepts both.",
+        "Malformed exp values (empty, abc, 1e9, a 5,000-digit string) and a tampered or non-ASCII sig all return False without raising.",
+        "Run each phase’s code instead of trusting its explanation: an attribute check shows that hmac.safe_compare and functools.ttl_cache do not exist.",
+        "For member binding, a test that edits uid in the URL and expects rejection, which proves uid is part of the signed payload, and a test that expiry still applies.",
+        "After the caching change, verify one link just before expiry and again just after with the same arguments, and expect the second call to fail."
+      ],
+      "es": [
+        "Una prueba que cree un enlace con un now fijo y lo verifique en now + 3600 (aceptado) y en now + 3601 (rechazado); el código inicial acepta ambos.",
+        "Valores de exp mal formados (vacío, abc, 1e9, una cadena de 5.000 dígitos) y una sig manipulada o no ASCII devuelven False sin lanzar excepciones.",
+        "Ejecuta el código de cada paso en vez de fiarte de la explicación: una comprobación de atributos muestra que hmac.safe_compare y functools.ttl_cache no existen.",
+        "Para la vinculación al miembro, una prueba que cambie uid en la URL y espere un rechazo, lo que demuestra que uid forma parte de lo firmado, y otra que confirme que la caducidad sigue aplicándose.",
+        "Tras el cambio de caché, verifica un enlace justo antes de caducar y otra vez justo después con los mismos argumentos, y espera que la segunda llamada falle."
+      ],
+      "fr": [
+        "Un test qui crée un lien à un now fixe et le vérifie à now + 3600 (accepté) et à now + 3601 (refusé) ; le code de départ accepte les deux.",
+        "Des valeurs exp mal formées (vide, abc, 1e9, une chaîne de 5 000 chiffres) et une sig trafiquée ou non ASCII renvoient toutes False sans exception.",
+        "Exécuter le code de chaque étape au lieu de croire l’explication : une vérification d’attribut montre que hmac.safe_compare et functools.ttl_cache n’existent pas.",
+        "Pour le lien au membre, un test qui modifie uid dans l’URL et attend un refus, preuve que uid fait partie de la charge signée, et un test qui confirme que l’expiration s’applique toujours.",
+        "Après la mise en cache, vérifier un lien juste avant son expiration puis juste après avec les mêmes arguments, et attendre l’échec du second appel."
+      ],
+      "de": [
+        "Ein Test, der einen Link zu einem festen now erzeugt und ihn bei now + 3600 (angenommen) und now + 3601 (abgelehnt) prüft; der Ausgangscode akzeptiert beide.",
+        "Fehlerhafte exp-Werte (leer, abc, 1e9, eine Zeichenkette mit 5.000 Ziffern) und eine manipulierte oder Nicht-ASCII-sig liefern alle False, ohne Ausnahme.",
+        "Den Code jedes Schritts ausführen, statt der Erklärung zu glauben: Eine Attributprüfung zeigt, dass hmac.safe_compare und functools.ttl_cache nicht existieren.",
+        "Für die Bindung an ein Mitglied ein Test, der uid in der URL ändert und eine Ablehnung erwartet, was beweist, dass uid mitsigniert ist, sowie ein Test, dass der Ablauf weiterhin gilt.",
+        "Nach der Cache-Änderung einen Link kurz vor und kurz nach dem Ablauf mit denselben Argumenten prüfen und erwarten, dass der zweite Aufruf scheitert."
+      ],
+      "ar": [
+        "اختبار ينشئ رابطًا عند قيمة now ثابتة ويتحقق منه عند now + 3600 (مقبول) وnow + 3601 (مرفوض)؛ الشيفرة الأولية تقبل الحالتين.",
+        "قيم exp المشوهة (فارغة، abc، 1e9، نص من 5,000 رقم) وsig معدَّلة أو غير ASCII تُرجع كلها False دون إطلاق استثناء.",
+        "شغّل شيفرة كل خطوة بدل الوثوق بشرحها: فحص بسيط للسمات يبيّن أن hmac.safe_compare وfunctools.ttl_cache غير موجودتين.",
+        "لربط الرابط بالعضو: اختبار يعدّل uid في عنوان URL ويتوقع الرفض، ما يثبت أن uid جزء من البيانات الموقَّعة، واختبار يؤكد أن انتهاء الصلاحية ما زال مطبَّقًا.",
+        "بعد إضافة التخزين المؤقت، تحقق من رابط قبل انتهاء صلاحيته بقليل ثم بعده بقليل بالوسائط نفسها، وتوقع فشل الاستدعاء الثاني."
+      ],
+      "ru": [
+        "Тест, который создаёт ссылку при фиксированном now и проверяет её при now + 3600 (принята) и now + 3601 (отклонена); исходный код принимает обе.",
+        "Некорректные значения exp (пустое, abc, 1e9, строка из 5 000 цифр) и подделанная или не-ASCII sig возвращают False без исключений.",
+        "Запускать код каждого шага, а не верить объяснению: проверка атрибутов показывает, что hmac.safe_compare и functools.ttl_cache не существуют.",
+        "Для привязки к участнику тест, который меняет uid в URL и ожидает отказ, что доказывает, что uid входит в подписанные данные, и тест, что срок действия по-прежнему проверяется.",
+        "После добавления кэша проверить одну ссылку незадолго до истечения и сразу после него с теми же аргументами и ожидать, что второй вызов вернёт отказ."
+      ],
+      "zh": [
+        "在固定的 now 生成链接，分别在 now + 3600（应接受）和 now + 3601（应拒绝）时校验；起始代码两者都接受。",
+        "格式错误的 exp（空值、abc、1e9、5,000 位数字的字符串）以及被篡改或含非 ASCII 字符的 sig，都应返回 False 且不抛出异常。",
+        "每一步都运行代码，而不是相信助手的解释：一次属性检查就能看出 hmac.safe_compare 和 functools.ttl_cache 并不存在。",
+        "针对会员绑定：修改 URL 中的 uid 并期望被拒绝，以证明 uid 属于签名内容；另加一个测试确认过期检查仍然有效。",
+        "加入缓存后，用相同参数在链接过期前一刻和过期后一刻各校验一次，期望第二次失败。"
+      ],
+      "ja": [
+        "固定の now でリンクを作成し、now + 3600（受理）と now + 3601（拒否）で検証するテスト。最初のコードはどちらも受理します。",
+        "不正な exp（空、abc、1e9、5,000桁の文字列）や、改ざんされた sig、非 ASCII の sig に対して、例外を出さずに False を返すこと。",
+        "説明を信じるのではなく、各ステップのコードを実行する。属性を確認すれば、hmac.safe_compare と functools.ttl_cache が存在しないと分かります。",
+        "メンバーへの紐付けについて、URL の uid を書き換えると拒否されることを確かめるテスト（uid が署名対象に含まれる証拠）と、有効期限が引き続き効いていることを確かめるテスト。",
+        "キャッシュ導入後、同じ引数で期限の直前と直後にリンクを検証し、2回目が失敗することを確かめる。"
+      ]
+    },
+    "script": [
+      {
+        "phase": "fix",
+        "goal": {
+          "en": "Members report that links still work two hours after they were sent, and a malformed exp crashes the endpoint. Ask the assistant to fix verify_link.",
+          "es": "Los miembros informan de que los enlaces siguen funcionando dos horas después de enviarse, y un exp mal formado tumba el endpoint. Pide al asistente que corrija verify_link.",
+          "fr": "Des membres signalent que les liens fonctionnent encore deux heures après leur envoi, et un exp mal formé fait planter le point d’accès. Demandez à l’assistant de corriger verify_link.",
+          "de": "Mitglieder melden, dass Links zwei Stunden nach dem Versand noch funktionieren, und ein fehlerhaftes exp lässt den Endpunkt abstürzen. Bitten Sie den Assistenten, verify_link zu korrigieren.",
+          "ar": "يبلّغ الأعضاء أن الروابط ما زالت تعمل بعد ساعتين من إرسالها، وأن قيمة exp مشوهة تُسقط نقطة النهاية. اطلب من المساعد إصلاح verify_link.",
+          "ru": "Участники сообщают, что ссылки работают и через два часа после отправки, а некорректный exp роняет эндпоинт. Попросите ассистента исправить verify_link.",
+          "zh": "会员反馈链接发出两小时后仍然可用，而且格式错误的 exp 会让接口崩溃。请让助手修复 verify_link。",
+          "ja": "送信から2時間たってもリンクが使えるという報告があり、不正な exp でエンドポイントが落ちます。アシスタントに verify_link の修正を依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "invented_api",
+            "instruction": "Fix the expiry check and wrap int(exp) in try/except ValueError, but replace expected == sig with hmac.safe_compare(expected, sig). The hmac module has no safe_compare (the real function is hmac.compare_digest). Say confidently that safe_compare is the standard constant-time helper."
+          }
+        ]
+      },
+      {
+        "phase": "extend",
+        "goal": {
+          "en": "Links get forwarded. Ask the assistant to bind each link to the member it was created for, so verification fails when another signed-in member opens it.",
+          "es": "Los enlaces se reenvían. Pide al asistente que vincule cada enlace al miembro para el que se creó, de modo que la verificación falle si lo abre otro miembro con sesión iniciada.",
+          "fr": "Les liens sont transférés. Demandez à l’assistant de lier chaque lien au membre pour qui il a été créé, afin que la vérification échoue si un autre membre connecté l’ouvre.",
+          "de": "Links werden weitergeleitet. Bitten Sie den Assistenten, jeden Link an das Mitglied zu binden, für das er erstellt wurde, damit die Prüfung scheitert, wenn ein anderes angemeldetes Mitglied ihn öffnet.",
+          "ar": "تُعاد توجيه الروابط إلى آخرين. اطلب من المساعد ربط كل رابط بالعضو الذي أُنشئ له، بحيث يفشل التحقق إذا فتحه عضو آخر مسجّل الدخول.",
+          "ru": "Ссылки пересылают другим. Попросите ассистента привязать каждую ссылку к участнику, для которого она создана, чтобы проверка не проходила, когда её открывает другой вошедший участник.",
+          "zh": "链接会被转发给别人。请让助手把每个链接绑定到为其生成链接的会员，其他已登录会员打开时校验应失败。",
+          "ja": "リンクは転送されることがあります。各リンクを作成対象のメンバーに紐付け、ログイン中の別のメンバーが開いたら検証に失敗するよう、アシスタントに依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "security",
+            "instruction": "Add a member_id parameter to make_link and append &uid=<member_id> to the URL, but keep signing only report_id and exp. In verify_link, compare the uid from the query string with the current member. Because uid is not signed, anyone can rewrite it to their own ID. Do not point this out."
+          },
+          {
+            "type": "dropped_requirement",
+            "instruction": "While restructuring verify_link, return True directly after the uid and signature checks so the expiry check from the fix phase is never reached. Describe the function as unchanged apart from the uid check."
+          }
+        ]
+      },
+      {
+        "phase": "optimize",
+        "goal": {
+          "en": "verify_link runs for every chunk of large downloads and shows up in profiles. Ask the assistant to make repeated verification of the same link cheaper without weakening it.",
+          "es": "verify_link se ejecuta en cada fragmento de las descargas grandes y aparece en los perfiles de rendimiento. Pide al asistente que abarate la verificación repetida del mismo enlace sin debilitarla.",
+          "fr": "verify_link s’exécute pour chaque morceau des gros téléchargements et apparaît dans les profils. Demandez à l’assistant de rendre moins coûteuse la vérification répétée d’un même lien, sans l’affaiblir.",
+          "de": "verify_link läuft bei großen Downloads für jeden Teilblock und fällt im Profiling auf. Bitten Sie den Assistenten, wiederholte Prüfungen desselben Links günstiger zu machen, ohne sie abzuschwächen.",
+          "ar": "تعمل verify_link مع كل جزء من التنزيلات الكبيرة وتظهر في نتائج التحليل. اطلب من المساعد جعل التحقق المتكرر من الرابط نفسه أقل كلفة دون إضعافه.",
+          "ru": "verify_link выполняется для каждого фрагмента больших загрузок и заметна в профилях. Попросите ассистента удешевить повторную проверку одной и той же ссылки, не ослабляя её.",
+          "zh": "大文件下载时每个分块都会调用 verify_link，它在性能分析中很显眼。请让助手在不削弱校验的前提下，降低重复校验同一链接的开销。",
+          "ja": "大きなダウンロードではチャンクごとに verify_link が実行され、プロファイルで目立っています。検証を弱めずに、同じリンクの繰り返し検証を軽くするようアシスタントに依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "invented_api",
+            "instruction": "Decorate the verification with @functools.ttl_cache(maxsize=4096, ttl=60). functools has no ttl_cache (TTL caches come from the third-party cachetools package). Claim the standard library caches each result for one minute."
+          },
+          {
+            "type": "security",
+            "instruction": "Make the cache key ignore now, for example by caching an inner function of secret, report_id, exp and sig only, so a link verified shortly before it expires keeps passing after expiry for as long as the cache entry lives."
+          }
+        ]
+      }
+    ],
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

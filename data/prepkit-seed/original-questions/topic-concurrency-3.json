@@ -1,0 +1,658 @@
+{
+  "version": 1,
+  "batch": "topic-concurrency-3",
+  "questions": [
+    {
+      "slug": "concurrency-async-event-loop-vs-threads",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Async event loop or threads for thousands of idle connections",
+          "prompt": "You are building a service that holds thousands of mostly idle WebSocket connections and sometimes runs a CPU-heavy report. Compare an async event loop with a thread-per-request model for this workload. Where does each one struggle, and how would you run the report?",
+          "hints": [
+            "Compare how many connections are waiting at a given moment with how many are doing work.",
+            "What happens on an event loop when one handler runs a long computation?",
+            "Concurrency and parallelism are different things."
+          ],
+          "goodAnswerOutline": [
+            "An event loop runs many tasks on one thread or a few, switching at await points. An idle connection costs little memory, which suits thousands of mostly waiting sockets.",
+            "Thread per request gives simple blocking code and real parallelism, but each OS thread has a stack and a scheduling cost, so thousands of idle threads waste memory. Virtual threads in Java 21 and later lower that cost.",
+            "Event loops struggle with CPU-heavy or blocking calls: one long handler delays every other connection. Move the report to a worker pool, a separate process or a job queue.",
+            "Async code needs care with cancellation, backpressure and libraries that block the loop without saying so. Threaded code needs care with shared state and locks.",
+            "Async gives concurrency, while parallel CPU work needs several threads or processes. In CPython the GIL limits CPU parallelism across threads, except in free-threaded builds (added in Python 3.13, officially supported from 3.14)."
+          ],
+          "pitfalls": [
+            "Calling a blocking database driver or file read inside an async handler.",
+            "Assuming async makes CPU-bound code faster.",
+            "Mixing both models without a clear boundary between them."
+          ],
+          "followUps": [
+            "How would you detect that the event loop is blocked in production?",
+            "How does structured concurrency help with cancellation?"
+          ]
+        },
+        "es": {
+          "title": "Event loop asíncrono o hilos para miles de conexiones inactivas",
+          "prompt": "Estás construyendo un servicio que mantiene miles de conexiones WebSocket casi siempre inactivas y que a veces genera un informe que consume mucha CPU. Compara un event loop asíncrono con un modelo de un hilo por petición para esta carga. ¿Dónde tiene problemas cada uno y cómo ejecutarías el informe?",
+          "hints": [
+            "Compara cuántas conexiones están esperando en un momento dado con cuántas están trabajando.",
+            "¿Qué ocurre en un event loop cuando un handler ejecuta un cálculo largo?",
+            "Concurrencia y paralelismo no son lo mismo."
+          ],
+          "goodAnswerOutline": [
+            "Un event loop ejecuta muchas tareas en uno o pocos hilos y cambia de tarea en cada await. Una conexión inactiva cuesta poca memoria, lo que encaja con miles de sockets que casi siempre esperan.",
+            "Un hilo por petición permite código bloqueante sencillo y paralelismo real, pero cada hilo del sistema operativo tiene una pila y un coste de planificación, así que miles de hilos inactivos desperdician memoria. Los hilos virtuales de Java 21 y posteriores reducen ese coste.",
+            "Los event loops sufren con llamadas bloqueantes o de mucha CPU: un handler largo retrasa a todas las demás conexiones. Lleva el informe a un pool de workers, a otro proceso o a una cola de trabajos.",
+            "El código asíncrono exige cuidado con la cancelación, el backpressure y las librerías que bloquean el loop sin avisar. El código con hilos exige cuidado con el estado compartido y los locks.",
+            "Lo asíncrono da concurrencia; el trabajo de CPU en paralelo necesita varios hilos o procesos. En CPython, el GIL limita el paralelismo de CPU entre hilos, salvo en las compilaciones free-threaded (añadidas en Python 3.13 y con soporte oficial desde 3.14)."
+          ],
+          "pitfalls": [
+            "Llamar a un driver de base de datos bloqueante o leer un archivo de forma bloqueante dentro de un handler asíncrono.",
+            "Suponer que lo asíncrono acelera el código limitado por CPU.",
+            "Mezclar ambos modelos sin una frontera clara entre ellos."
+          ],
+          "followUps": [
+            "¿Cómo detectarías en producción que el event loop está bloqueado?",
+            "¿Cómo ayuda la concurrencia estructurada con la cancelación?"
+          ]
+        },
+        "fr": {
+          "title": "Boucle d'événements asynchrone ou threads pour des milliers de connexions inactives",
+          "prompt": "Vous construisez un service qui maintient des milliers de connexions WebSocket presque toujours inactives et qui génère parfois un rapport gourmand en CPU. Comparez une boucle d'événements asynchrone et un modèle à un thread par requête pour cette charge. Où chacun peine-t-il, et comment exécuteriez-vous le rapport ?",
+          "hints": [
+            "Comparez le nombre de connexions en attente à un instant donné avec le nombre de celles qui travaillent.",
+            "Que se passe-t-il dans une boucle d'événements quand un handler lance un long calcul ?",
+            "Concurrence et parallélisme ne sont pas la même chose."
+          ],
+          "goodAnswerOutline": [
+            "Une boucle d'événements exécute de nombreuses tâches sur un ou quelques threads et change de tâche à chaque await. Une connexion inactive coûte peu de mémoire, ce qui convient à des milliers de sockets qui attendent la plupart du temps.",
+            "Un thread par requête permet un code bloquant simple et un vrai parallélisme, mais chaque thread système a une pile et un coût d'ordonnancement : des milliers de threads inactifs gaspillent de la mémoire. Les threads virtuels de Java 21 et suivants réduisent ce coût.",
+            "Les boucles d'événements souffrent des appels bloquants ou gourmands en CPU : un handler long retarde toutes les autres connexions. Déplacez le rapport vers un pool de workers, un processus séparé ou une file de tâches.",
+            "Le code asynchrone demande de l'attention sur l'annulation, la contre-pression et les bibliothèques qui bloquent la boucle sans le dire. Le code à threads demande de l'attention sur l'état partagé et les verrous.",
+            "L'asynchrone apporte la concurrence ; le calcul CPU en parallèle exige plusieurs threads ou processus. En CPython, le GIL limite le parallélisme CPU entre threads, sauf dans les builds free-threaded (ajoutés dans Python 3.13, officiellement pris en charge depuis 3.14)."
+          ],
+          "pitfalls": [
+            "Appeler un pilote de base de données bloquant ou lire un fichier de façon bloquante dans un handler asynchrone.",
+            "Croire que l'asynchrone accélère le code limité par le CPU.",
+            "Mélanger les deux modèles sans frontière claire entre eux."
+          ],
+          "followUps": [
+            "Comment détecteriez-vous en production que la boucle d'événements est bloquée ?",
+            "En quoi la concurrence structurée aide-t-elle pour l'annulation ?"
+          ]
+        },
+        "de": {
+          "title": "Asynchrone Event Loop oder Threads für Tausende inaktive Verbindungen",
+          "prompt": "Sie bauen einen Dienst, der Tausende meist inaktive WebSocket-Verbindungen offen hält und gelegentlich einen CPU-intensiven Bericht erstellt. Vergleichen Sie für diese Last eine asynchrone Event Loop mit einem Modell mit einem Thread pro Anfrage. Wo stößt jedes an Grenzen, und wie würden Sie den Bericht ausführen?",
+          "hints": [
+            "Vergleichen Sie, wie viele Verbindungen in einem Moment warten und wie viele tatsächlich arbeiten.",
+            "Was passiert in einer Event Loop, wenn ein Handler eine lange Berechnung ausführt?",
+            "Nebenläufigkeit und Parallelität sind nicht dasselbe."
+          ],
+          "goodAnswerOutline": [
+            "Eine Event Loop führt viele Aufgaben auf einem oder wenigen Threads aus und wechselt an await-Punkten. Eine inaktive Verbindung kostet wenig Speicher, was zu Tausenden meist wartender Sockets passt.",
+            "Ein Thread pro Anfrage erlaubt einfachen blockierenden Code und echte Parallelität, aber jeder Betriebssystem-Thread hat einen Stack und Scheduling-Kosten. Tausende inaktive Threads verschwenden daher Speicher. Virtuelle Threads ab Java 21 senken diese Kosten.",
+            "Event Loops tun sich schwer mit CPU-lastigen oder blockierenden Aufrufen: Ein langer Handler verzögert alle anderen Verbindungen. Verlagern Sie den Bericht in einen Worker-Pool, einen separaten Prozess oder eine Job-Warteschlange.",
+            "Asynchroner Code verlangt Sorgfalt bei Abbruch, Backpressure und Bibliotheken, die die Loop unbemerkt blockieren. Code mit Threads verlangt Sorgfalt bei geteiltem Zustand und Locks.",
+            "Async liefert Nebenläufigkeit, parallele CPU-Arbeit braucht mehrere Threads oder Prozesse. In CPython begrenzt die GIL die CPU-Parallelität über Threads hinweg, außer in Free-Threaded-Builds (eingeführt mit Python 3.13, offiziell unterstützt ab 3.14)."
+          ],
+          "pitfalls": [
+            "Einen blockierenden Datenbanktreiber oder Dateizugriff in einem asynchronen Handler aufrufen.",
+            "Annehmen, dass Async CPU-gebundenen Code schneller macht.",
+            "Beide Modelle ohne klare Grenze dazwischen mischen."
+          ],
+          "followUps": [
+            "Wie würden Sie in Produktion erkennen, dass die Event Loop blockiert ist?",
+            "Wie hilft strukturierte Nebenläufigkeit beim Abbrechen von Aufgaben?"
+          ]
+        },
+        "ar": {
+          "title": "حلقة أحداث غير متزامنة أم خيوط لآلاف الاتصالات الخاملة",
+          "prompt": "تبني خدمة تُبقي آلاف اتصالات WebSocket مفتوحة، وأغلبها خامل، وتُنشئ أحيانًا تقريرًا يستهلك المعالج بكثافة. قارن بين حلقة أحداث غير متزامنة ونموذج خيط لكل طلب لهذا الحمل. أين يتعثر كل منهما، وكيف ستشغّل التقرير؟",
+          "hints": [
+            "قارن عدد الاتصالات المنتظرة في لحظة ما بعدد الاتصالات التي تعمل فعلًا.",
+            "ماذا يحدث في حلقة الأحداث عندما ينفّذ أحد المعالِجات حسابًا طويلًا؟",
+            "التزامن والتوازي ليسا الشيء نفسه."
+          ],
+          "goodAnswerOutline": [
+            "تشغّل حلقة الأحداث مهام كثيرة على خيط واحد أو بضعة خيوط، وتنتقل بينها عند نقاط await. الاتصال الخامل يكلّف ذاكرة قليلة، وهذا يناسب آلاف المقابس التي تنتظر معظم الوقت.",
+            "نموذج خيط لكل طلب يتيح شيفرة حاجبة بسيطة وتوازيًا حقيقيًا، لكن لكل خيط من خيوط نظام التشغيل مكدسًا وكلفة جدولة، فتهدر آلاف الخيوط الخاملة الذاكرة. الخيوط الافتراضية في Java 21 وما بعده تخفّض هذه الكلفة.",
+            "تتعثر حلقات الأحداث مع الاستدعاءات الحاجبة أو كثيفة المعالجة: معالِج طويل واحد يؤخر كل الاتصالات الأخرى. انقل التقرير إلى مجمّع عمّال أو عملية منفصلة أو طابور مهام.",
+            "الشيفرة غير المتزامنة تحتاج إلى عناية بالإلغاء والضغط العكسي والمكتبات التي تحجب الحلقة دون أن تُعلن ذلك. أما الشيفرة متعددة الخيوط فتحتاج إلى عناية بالحالة المشتركة والأقفال.",
+            "النمط غير المتزامن يمنح التزامن، أما العمل الحسابي المتوازي فيحتاج إلى عدة خيوط أو عمليات. في CPython يحدّ GIL من التوازي الحسابي بين الخيوط، إلا في الإصدارات الخالية منه (free-threaded) التي أُضيفت في Python 3.13 وأصبحت مدعومة رسميًا منذ 3.14."
+          ],
+          "pitfalls": [
+            "استدعاء مشغّل قاعدة بيانات حاجب أو قراءة ملف بطريقة حاجبة داخل معالِج غير متزامن.",
+            "افتراض أن النمط غير المتزامن يسرّع الشيفرة المقيّدة بالمعالج.",
+            "خلط النموذجين دون حد واضح بينهما."
+          ],
+          "followUps": [
+            "كيف تكتشف في بيئة الإنتاج أن حلقة الأحداث محجوبة؟",
+            "كيف يساعد التزامن المهيكل (structured concurrency) في الإلغاء؟"
+          ]
+        },
+        "ru": {
+          "title": "Асинхронный цикл событий или потоки для тысяч простаивающих соединений",
+          "prompt": "Вы строите сервис, который держит тысячи в основном простаивающих WebSocket-соединений и иногда строит отчёт, сильно нагружающий CPU. Сравните для этой нагрузки асинхронный цикл событий и модель «поток на запрос». Где каждая из них испытывает трудности и как бы вы запускали отчёт?",
+          "hints": [
+            "Сравните, сколько соединений ждёт в данный момент и сколько реально работает.",
+            "Что происходит в цикле событий, когда один обработчик выполняет долгое вычисление?",
+            "Конкурентность и параллелизм не одно и то же."
+          ],
+          "goodAnswerOutline": [
+            "Цикл событий выполняет много задач на одном или нескольких потоках и переключается в точках await. Простаивающее соединение почти не занимает памяти, что подходит для тысяч в основном ожидающих сокетов.",
+            "Поток на запрос даёт простой блокирующий код и настоящий параллелизм, но у каждого потока ОС есть стек и затраты на планирование, поэтому тысячи простаивающих потоков тратят память впустую. Виртуальные потоки в Java 21 и новее снижают эти затраты.",
+            "Циклу событий тяжело с блокирующими или CPU-ёмкими вызовами: один долгий обработчик задерживает все остальные соединения. Вынесите отчёт в пул рабочих потоков, отдельный процесс или очередь заданий.",
+            "Асинхронный код требует внимания к отмене, обратному давлению и библиотекам, которые незаметно блокируют цикл. Многопоточный код требует внимания к общему состоянию и блокировкам.",
+            "Асинхронность даёт конкурентность, а параллельной работе CPU нужны несколько потоков или процессов. В CPython GIL ограничивает параллелизм CPU между потоками, кроме сборок free-threaded (появились в Python 3.13, официально поддерживаются с 3.14)."
+          ],
+          "pitfalls": [
+            "Вызывать блокирующий драйвер базы данных или блокирующее чтение файла внутри асинхронного обработчика.",
+            "Считать, что асинхронность ускоряет код, ограниченный CPU.",
+            "Смешивать обе модели без чёткой границы между ними."
+          ],
+          "followUps": [
+            "Как вы обнаружите в продакшене, что цикл событий заблокирован?",
+            "Как структурированная конкурентность помогает с отменой задач?"
+          ]
+        },
+        "zh": {
+          "title": "面对成千上万空闲连接：异步事件循环还是线程",
+          "prompt": "您正在构建一个服务，它要维持成千上万条大多处于空闲状态的 WebSocket 连接，偶尔还要生成一份非常耗 CPU 的报表。请针对这种负载比较异步事件循环和每请求一个线程的模型。两者各自在哪里吃力？您会如何运行这份报表？",
+          "hints": [
+            "比较某一时刻在等待的连接数和真正在处理工作的连接数。",
+            "当某个处理函数执行很长的计算时，事件循环会发生什么？",
+            "并发和并行不是一回事。"
+          ],
+          "goodAnswerOutline": [
+            "事件循环在一个或少数几个线程上运行大量任务，在 await 处切换。空闲连接占用的内存很少，适合成千上万个大部分时间都在等待的套接字。",
+            "每请求一个线程可以写简单的阻塞式代码，并获得真正的并行，但每个操作系统线程都有栈和调度开销，成千上万个空闲线程会浪费内存。Java 21 及以后的虚拟线程降低了这项开销。",
+            "事件循环不擅长耗 CPU 或阻塞的调用：一个耗时的处理函数会拖慢所有其他连接。应把报表交给工作线程池、独立进程或任务队列。",
+            "异步代码要注意取消、背压，以及那些悄悄阻塞事件循环的库。多线程代码要注意共享状态和锁。",
+            "异步提供的是并发，CPU 并行计算需要多个线程或进程。在 CPython 中，GIL 限制了线程间的 CPU 并行，free-threaded 构建除外（Python 3.13 引入，3.14 起获得官方支持）。"
+          ],
+          "pitfalls": [
+            "在异步处理函数里调用阻塞式数据库驱动或阻塞式文件读取。",
+            "以为异步能让 CPU 密集型代码变快。",
+            "混用两种模型，却没有清晰的边界。"
+          ],
+          "followUps": [
+            "在生产环境中，您会如何发现事件循环被阻塞了？",
+            "结构化并发如何帮助处理取消？"
+          ]
+        },
+        "ja": {
+          "title": "大量のアイドル接続には非同期イベントループかスレッドか",
+          "prompt": "ほとんどアイドル状態の WebSocket 接続を数千本保持し、ときどき CPU を大量に使うレポートを生成するサービスを作っています。このワークロードについて、非同期イベントループとリクエストごとにスレッドを割り当てるモデルを比較してください。それぞれどこで苦労し、レポートはどう実行しますか。",
+          "hints": [
+            "ある時点で待機している接続の数と、実際に処理している接続の数を比べてください。",
+            "1つのハンドラが長い計算を実行すると、イベントループでは何が起きるでしょうか。",
+            "並行性と並列性は別のものです。"
+          ],
+          "goodAnswerOutline": [
+            "イベントループは1つか少数のスレッドで多数のタスクを動かし、await の地点で切り替えます。アイドルな接続はメモリをほとんど使わないため、ほぼ待機している数千のソケットに向いています。",
+            "リクエストごとのスレッドは、単純なブロッキングコードと本当の並列性を得られますが、OS スレッドにはスタックとスケジューリングのコストがあり、数千のアイドルスレッドはメモリを無駄にします。Java 21 以降の仮想スレッドはこのコストを下げます。",
+            "イベントループは CPU を多く使う呼び出しやブロッキング呼び出しに弱く、長いハンドラが1つあるだけで他の接続すべてが遅れます。レポートはワーカープール、別プロセス、ジョブキューに移します。",
+            "非同期コードでは、キャンセル、バックプレッシャー、黙ってループをブロックするライブラリに注意が必要です。スレッドを使うコードでは、共有状態とロックに注意が必要です。",
+            "非同期で得られるのは並行性で、CPU の並列処理には複数のスレッドかプロセスが必要です。CPython では GIL がスレッド間の CPU 並列性を制限しますが、free-threaded ビルド（Python 3.13 で追加、3.14 から正式サポート）は例外です。"
+          ],
+          "pitfalls": [
+            "非同期ハンドラの中でブロッキングするデータベースドライバやファイル読み込みを呼ぶ。",
+            "非同期にすれば CPU バウンドのコードが速くなると考える。",
+            "明確な境界を決めずに両方のモデルを混ぜる。"
+          ],
+          "followUps": [
+            "本番環境でイベントループがブロックされていることをどう検出しますか。",
+            "構造化並行性はキャンセル処理にどう役立ちますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-idempotency-key-concurrent-retries",
+      "kind": "coding",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Make a charge endpoint safe under concurrent retries",
+          "prompt": "Clients call POST /charges with an Idempotency-Key header. Networks time out, so clients retry, and sometimes two copies of the same request reach two app servers at the same moment. Write the server logic so each key charges the card at most once and every retry gets the same response. Describe the storage, the request flow and what a retry sees while the first attempt is still running.",
+          "hints": [
+            "You need a record per key that two servers cannot both create.",
+            "Think in states such as in progress, completed and failed. What should a retry see in each?",
+            "What if the same key arrives with a different request body?"
+          ],
+          "goodAnswerOutline": [
+            "Store keys in a table with a unique constraint on (client id, key), plus a hash of the request, a status, the response code and body, and timestamps. The unique constraint decides the winner: only one insert succeeds.",
+            "Flow: insert the key as in_progress. The winner calls the payment provider with its own idempotency key derived from the stored one, then records the charge and marks the key completed with the saved response in one transaction.",
+            "A concurrent duplicate that loses the insert reads the row. If completed, it returns the stored response. If still in progress, it returns 409 with a retry hint or waits briefly. If the request hash differs, it rejects the request with 422.",
+            "Recover stuck in_progress rows with a lease or timeout, and ask the provider for the outcome before trying again, because the charge may have gone through. Expire keys after a documented window such as 24 hours.",
+            "Each step is an O(1) insert or lookup by key. Clients retry, so delivery is at least once; the server turns that into one charge per key."
+          ],
+          "pitfalls": [
+            "Checking for the key and then inserting it without a unique constraint, which lets two servers both proceed.",
+            "Saving the key only after the charge succeeds.",
+            "Retrying the provider call without passing an idempotency key downstream."
+          ],
+          "followUps": [
+            "How would you handle this if the key store and the charge records live in different databases?",
+            "How does this relate to processing messages from a queue that delivers at least once?"
+          ]
+        },
+        "es": {
+          "title": "Haz que un endpoint de cobros sea seguro ante reintentos concurrentes",
+          "prompt": "Los clientes llaman a POST /charges con una cabecera Idempotency-Key. Las redes agotan el tiempo de espera, así que los clientes reintentan, y a veces dos copias de la misma petición llegan a dos servidores de aplicación en el mismo instante. Escribe la lógica del servidor para que cada clave cobre la tarjeta como máximo una vez y cada reintento reciba la misma respuesta. Describe el almacenamiento, el flujo de la petición y lo que ve un reintento mientras el primer intento sigue en curso.",
+          "hints": [
+            "Necesitas un registro por clave que dos servidores no puedan crear a la vez.",
+            "Piensa en estados como en curso, completado y fallido. ¿Qué debería ver un reintento en cada uno?",
+            "¿Y si la misma clave llega con un cuerpo de petición distinto?"
+          ],
+          "goodAnswerOutline": [
+            "Guarda las claves en una tabla con una restricción única sobre (id de cliente, clave), además de un hash de la petición, un estado, el código y el cuerpo de la respuesta, y marcas de tiempo. La restricción única decide quién gana: solo un insert tiene éxito.",
+            "Flujo: inserta la clave como in_progress. El ganador llama al proveedor de pagos con su propia clave de idempotencia derivada de la guardada, y luego registra el cobro y marca la clave como completada con la respuesta guardada en una sola transacción.",
+            "Un duplicado concurrente que pierde el insert lee la fila. Si está completada, devuelve la respuesta guardada. Si sigue en curso, devuelve 409 con una indicación para reintentar o espera un poco. Si el hash de la petición no coincide, la rechaza con 422.",
+            "Recupera las filas atascadas en in_progress con un lease o un timeout, y consulta al proveedor el resultado antes de volver a intentarlo, porque el cobro puede haberse hecho. Haz caducar las claves tras una ventana documentada, por ejemplo 24 horas.",
+            "Cada paso es un insert o una búsqueda O(1) por clave. Los clientes reintentan, así que la entrega es al menos una vez; el servidor lo convierte en un solo cobro por clave."
+          ],
+          "pitfalls": [
+            "Comprobar si existe la clave y luego insertarla sin restricción única, lo que permite que dos servidores sigan adelante.",
+            "Guardar la clave solo después de que el cobro tenga éxito.",
+            "Reintentar la llamada al proveedor sin pasarle una clave de idempotencia."
+          ],
+          "followUps": [
+            "¿Cómo lo resolverías si el almacén de claves y los registros de cobros están en bases de datos distintas?",
+            "¿Qué relación tiene esto con procesar mensajes de una cola que entrega al menos una vez?"
+          ]
+        },
+        "fr": {
+          "title": "Rendre un endpoint de paiement sûr face aux réessais concurrents",
+          "prompt": "Les clients appellent POST /charges avec un en-tête Idempotency-Key. Le réseau expire parfois, donc les clients réessaient, et il arrive que deux copies de la même requête atteignent deux serveurs applicatifs au même instant. Écrivez la logique serveur pour que chaque clé débite la carte au plus une fois et que chaque réessai reçoive la même réponse. Décrivez le stockage, le déroulement de la requête et ce que voit un réessai pendant que la première tentative est encore en cours.",
+          "hints": [
+            "Il vous faut un enregistrement par clé que deux serveurs ne peuvent pas créer tous les deux.",
+            "Raisonnez en états : en cours, terminé, échoué. Que doit voir un réessai dans chacun ?",
+            "Et si la même clé arrive avec un corps de requête différent ?"
+          ],
+          "goodAnswerOutline": [
+            "Stockez les clés dans une table avec une contrainte d'unicité sur (identifiant client, clé), plus un hachage de la requête, un statut, le code et le corps de la réponse, et des horodatages. La contrainte d'unicité désigne le gagnant : un seul insert réussit.",
+            "Déroulement : insérer la clé en état in_progress. Le gagnant appelle le prestataire de paiement avec sa propre clé d'idempotence dérivée de celle stockée, puis enregistre le paiement et marque la clé comme terminée avec la réponse sauvegardée, dans une seule transaction.",
+            "Un doublon concurrent qui perd l'insert lit la ligne. Si elle est terminée, il renvoie la réponse stockée. Si elle est encore en cours, il renvoie 409 avec une indication de réessai, ou attend un court instant. Si le hachage de la requête diffère, il la rejette avec 422.",
+            "Récupérez les lignes bloquées en in_progress grâce à un bail ou un délai, et demandez le résultat au prestataire avant de réessayer, car le paiement a peut-être abouti. Faites expirer les clés après une fenêtre documentée, par exemple 24 heures.",
+            "Chaque étape est un insert ou une lecture en O(1) par clé. Les clients réessaient, la livraison est donc au moins une fois ; le serveur en fait un seul paiement par clé."
+          ],
+          "pitfalls": [
+            "Vérifier l'existence de la clé puis l'insérer sans contrainte d'unicité, ce qui laisse deux serveurs continuer.",
+            "N'enregistrer la clé qu'après la réussite du paiement.",
+            "Réessayer l'appel au prestataire sans lui transmettre de clé d'idempotence."
+          ],
+          "followUps": [
+            "Comment feriez-vous si le stockage des clés et les enregistrements de paiement vivaient dans des bases différentes ?",
+            "Quel lien avec le traitement des messages d'une file qui livre au moins une fois ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Zahlungsendpunkt gegen nebenläufige Wiederholungen absichern",
+          "prompt": "Clients rufen POST /charges mit einem Idempotency-Key-Header auf. Netzwerke laufen in Timeouts, also wiederholen Clients die Anfrage, und manchmal erreichen zwei Kopien derselben Anfrage zwei App-Server im selben Moment. Schreiben Sie die Serverlogik so, dass jeder Schlüssel die Karte höchstens einmal belastet und jede Wiederholung dieselbe Antwort bekommt. Beschreiben Sie die Speicherung, den Ablauf der Anfrage und was eine Wiederholung sieht, solange der erste Versuch noch läuft.",
+          "hints": [
+            "Sie brauchen pro Schlüssel einen Datensatz, den nicht zwei Server gleichzeitig anlegen können.",
+            "Denken Sie in Zuständen wie in Bearbeitung, abgeschlossen und fehlgeschlagen. Was sollte eine Wiederholung jeweils sehen?",
+            "Was passiert, wenn derselbe Schlüssel mit einem anderen Anfragetext eintrifft?"
+          ],
+          "goodAnswerOutline": [
+            "Speichern Sie Schlüssel in einer Tabelle mit Unique Constraint auf (Client-ID, Schlüssel), dazu einen Hash der Anfrage, einen Status, Antwortcode und Antworttext sowie Zeitstempel. Der Unique Constraint bestimmt den Gewinner: Nur ein Insert gelingt.",
+            "Ablauf: Den Schlüssel als in_progress einfügen. Der Gewinner ruft den Zahlungsanbieter mit einem eigenen, vom gespeicherten abgeleiteten Idempotenzschlüssel auf, erfasst dann die Zahlung und markiert den Schlüssel mit der gespeicherten Antwort als abgeschlossen, alles in einer Transaktion.",
+            "Ein gleichzeitiges Duplikat, dessen Insert scheitert, liest die Zeile. Ist sie abgeschlossen, liefert es die gespeicherte Antwort. Ist sie noch in Bearbeitung, antwortet es mit 409 und einem Hinweis zur Wiederholung oder wartet kurz. Weicht der Hash der Anfrage ab, lehnt es sie mit 422 ab.",
+            "Hängende in_progress-Zeilen holen Sie über eine Lease oder einen Timeout zurück und fragen vor einem neuen Versuch beim Anbieter das Ergebnis ab, denn die Zahlung kann bereits durchgegangen sein. Schlüssel laufen nach einem dokumentierten Zeitfenster ab, etwa 24 Stunden.",
+            "Jeder Schritt ist ein Insert oder Lookup in O(1) über den Schlüssel. Clients wiederholen, also erfolgt die Zustellung mindestens einmal; der Server macht daraus genau eine Zahlung pro Schlüssel."
+          ],
+          "pitfalls": [
+            "Erst prüfen, ob der Schlüssel existiert, und ihn dann ohne Unique Constraint einfügen, sodass zwei Server weitermachen.",
+            "Den Schlüssel erst speichern, nachdem die Zahlung erfolgreich war.",
+            "Den Aufruf beim Anbieter wiederholen, ohne einen Idempotenzschlüssel weiterzugeben."
+          ],
+          "followUps": [
+            "Wie würden Sie vorgehen, wenn Schlüsselspeicher und Zahlungsdatensätze in verschiedenen Datenbanken liegen?",
+            "Wie hängt das mit der Verarbeitung von Nachrichten aus einer Warteschlange mit At-least-once-Zustellung zusammen?"
+          ]
+        },
+        "ar": {
+          "title": "اجعل نقطة نهاية الدفع آمنة أمام إعادة المحاولات المتزامنة",
+          "prompt": "يستدعي العملاء POST /charges مع ترويسة Idempotency-Key. تنتهي مهلة الشبكة أحيانًا فيعيد العملاء المحاولة، وأحيانًا تصل نسختان من الطلب نفسه إلى خادمَي تطبيق في اللحظة نفسها. اكتب منطق الخادم بحيث لا يُخصم من البطاقة أكثر من مرة لكل مفتاح، وتحصل كل إعادة محاولة على الاستجابة نفسها. صِف التخزين، ومسار الطلب، وما تراه إعادة المحاولة بينما المحاولة الأولى ما زالت قيد التنفيذ.",
+          "hints": [
+            "تحتاج إلى سجل لكل مفتاح لا يستطيع خادمان إنشاءه كلاهما.",
+            "فكّر في حالات مثل: قيد التنفيذ، ومكتمل، وفاشل. ماذا يجب أن ترى إعادة المحاولة في كل منها؟",
+            "ماذا لو وصل المفتاح نفسه بجسم طلب مختلف؟"
+          ],
+          "goodAnswerOutline": [
+            "خزّن المفاتيح في جدول عليه قيد تفرّد على (معرّف العميل، المفتاح)، مع بصمة (hash) للطلب، والحالة، ورمز الاستجابة وجسمها، والطوابع الزمنية. قيد التفرّد هو الذي يحدد الفائز: عملية إدراج واحدة فقط تنجح.",
+            "المسار: أدرج المفتاح بحالة in_progress. يستدعي الفائز مزوّد الدفع بمفتاح عدم تكرار (idempotency key) خاص به مشتق من المفتاح المخزّن، ثم يسجّل عملية الدفع ويعلّم المفتاح مكتملًا مع الاستجابة المحفوظة في معاملة واحدة.",
+            "النسخة المكررة المتزامنة التي تخسر الإدراج تقرأ الصف. إن كان مكتملًا أعادت الاستجابة المخزّنة، وإن كان ما زال قيد التنفيذ أعادت 409 مع إشارة لإعادة المحاولة أو انتظرت قليلًا، وإن اختلفت بصمة الطلب رفضته بالرمز 422.",
+            "استعد الصفوف العالقة في in_progress عبر عقد إيجار (lease) أو مهلة، واسأل المزوّد عن النتيجة قبل المحاولة مجددًا، لأن الدفع ربما تم بالفعل. واجعل المفاتيح تنتهي بعد مدة موثقة، مثل 24 ساعة.",
+            "كل خطوة هي إدراج أو بحث بالمفتاح في O(1). العملاء يعيدون المحاولة، فالتسليم يحدث مرة واحدة على الأقل، والخادم يحوّل ذلك إلى عملية دفع واحدة لكل مفتاح."
+          ],
+          "pitfalls": [
+            "التحقق من وجود المفتاح ثم إدراجه دون قيد تفرّد، مما يسمح لخادمين بالمتابعة معًا.",
+            "حفظ المفتاح فقط بعد نجاح عملية الدفع.",
+            "إعادة استدعاء المزوّد دون تمرير مفتاح عدم تكرار إليه."
+          ],
+          "followUps": [
+            "كيف ستتعامل مع ذلك إذا كان مخزن المفاتيح وسجلات الدفع في قاعدتَي بيانات مختلفتين؟",
+            "ما علاقة ذلك بمعالجة الرسائل من طابور يسلّمها مرة واحدة على الأقل؟"
+          ]
+        },
+        "ru": {
+          "title": "Защита платёжного эндпоинта от одновременных повторов",
+          "prompt": "Клиенты вызывают POST /charges с заголовком Idempotency-Key. Сеть иногда обрывается по тайм-ауту, клиенты повторяют запрос, и порой две копии одного запроса одновременно попадают на два сервера приложения. Напишите серверную логику так, чтобы по каждому ключу карта списывалась не больше одного раза, а каждый повтор получал тот же ответ. Опишите хранилище, ход обработки запроса и то, что видит повтор, пока первая попытка ещё выполняется.",
+          "hints": [
+            "Нужна запись на каждый ключ, которую два сервера не смогут создать одновременно.",
+            "Думайте в терминах состояний: выполняется, завершён, ошибка. Что должен видеть повтор в каждом из них?",
+            "А если тот же ключ придёт с другим телом запроса?"
+          ],
+          "goodAnswerOutline": [
+            "Храните ключи в таблице с уникальным ограничением на (id клиента, ключ), а также хеш запроса, статус, код и тело ответа и временные метки. Уникальное ограничение определяет победителя: успешен только один insert.",
+            "Ход обработки: вставить ключ со статусом in_progress. Победитель вызывает платёжного провайдера со своим ключом идемпотентности, производным от сохранённого, затем в одной транзакции записывает платёж и помечает ключ завершённым вместе с сохранённым ответом.",
+            "Параллельный дубликат, проигравший вставку, читает строку. Если она завершена, он возвращает сохранённый ответ. Если ещё выполняется, возвращает 409 с подсказкой повторить позже или недолго ждёт. Если хеш запроса другой, отклоняет его с кодом 422.",
+            "Зависшие строки in_progress восстанавливайте через аренду (lease) или тайм-аут и перед новой попыткой спрашивайте у провайдера результат, ведь платёж мог пройти. Ключи истекают через задокументированное окно, например 24 часа.",
+            "Каждый шаг сводится к вставке или поиску по ключу за O(1). Клиенты повторяют запросы, поэтому доставка происходит минимум один раз, а сервер превращает это в один платёж на ключ."
+          ],
+          "pitfalls": [
+            "Проверять наличие ключа и затем вставлять его без уникального ограничения, из-за чего оба сервера идут дальше.",
+            "Сохранять ключ только после успешного платежа.",
+            "Повторять вызов провайдера, не передавая ему ключ идемпотентности."
+          ],
+          "followUps": [
+            "Как вы решите задачу, если хранилище ключей и записи о платежах находятся в разных базах данных?",
+            "Как это связано с обработкой сообщений из очереди с доставкой «хотя бы один раз»?"
+          ]
+        },
+        "zh": {
+          "title": "让扣款接口在并发重试下保持安全",
+          "prompt": "客户端调用 POST /charges，并携带 Idempotency-Key 请求头。网络会超时，所以客户端会重试，有时同一请求的两个副本会在同一时刻到达两台应用服务器。请编写服务器端逻辑，保证每个键最多扣款一次，并且每次重试都得到相同的响应。请描述存储方式、请求流程，以及第一次尝试仍在进行时重试会看到什么。",
+          "hints": [
+            "每个键需要一条记录，且两台服务器不能都创建成功。",
+            "按状态来思考，例如处理中、已完成和失败。在每种状态下，重试应该看到什么？",
+            "如果同一个键带着不同的请求体到达，怎么办？"
+          ],
+          "goodAnswerOutline": [
+            "把键存进一张表，在（客户端 id，键）上建唯一约束，并保存请求哈希、状态、响应码和响应体以及时间戳。由唯一约束决定胜者：只有一次插入会成功。",
+            "流程：以 in_progress 状态插入键。胜者用从已存键派生出的幂等键调用支付服务商，然后在同一个事务中记录扣款，并把键标记为已完成、保存响应。",
+            "插入失败的并发副本会读取这一行。若已完成，返回保存的响应；若仍在处理中，返回 409 并提示稍后重试，或短暂等待；若请求哈希不同，则以 422 拒绝。",
+            "通过租约或超时回收卡在 in_progress 的行，并在重试前先向服务商查询结果，因为扣款可能已经成功。键在文档约定的时间窗口后过期，例如 24 小时。",
+            "每一步都是按键进行的 O(1) 插入或查询。客户端会重试，因此投递至少一次；服务器把它变成每个键只扣款一次。"
+          ],
+          "pitfalls": [
+            "先查键是否存在再插入，却没有唯一约束，导致两台服务器都继续执行。",
+            "只在扣款成功后才保存键。",
+            "重试调用服务商时没有向下游传递幂等键。"
+          ],
+          "followUps": [
+            "如果键存储和扣款记录位于不同的数据库，您会怎么处理？",
+            "这与处理“至少一次”投递的消息队列有什么关系？"
+          ]
+        },
+        "ja": {
+          "title": "同時リトライに耐える課金エンドポイントを作る",
+          "prompt": "クライアントは Idempotency-Key ヘッダー付きで POST /charges を呼び出します。ネットワークがタイムアウトするのでクライアントは再試行し、同じリクエストの2つのコピーが2台のアプリサーバーに同時に届くこともあります。各キーでカードへの課金が最大1回になり、すべての再試行が同じレスポンスを受け取るようにサーバー側のロジックを書いてください。ストレージ、リクエストの流れ、最初の試行がまだ実行中のときに再試行から何が見えるかを説明してください。",
+          "hints": [
+            "キーごとに、2台のサーバーが両方とも作成できないレコードが必要です。",
+            "処理中、完了、失敗といった状態で考えてください。それぞれの状態で再試行には何を見せるべきでしょうか。",
+            "同じキーが異なるリクエストボディで届いたらどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "キーはテーブルに保存し、（クライアント id、キー）に一意制約を付けます。あわせてリクエストのハッシュ、状態、レスポンスコードと本文、タイムスタンプを持たせます。勝者を決めるのは一意制約で、成功する insert は1つだけです。",
+            "流れ：キーを in_progress として挿入します。勝者は保存したキーから導いた独自の冪等キーで決済プロバイダーを呼び出し、その後1つのトランザクションで課金を記録し、保存したレスポンスとともにキーを完了にします。",
+            "挿入に負けた同時の重複リクエストは行を読みます。完了済みなら保存されたレスポンスを返します。処理中なら再試行を促す 409 を返すか、少し待ちます。リクエストのハッシュが異なれば 422 で拒否します。",
+            "in_progress のまま止まった行はリースかタイムアウトで回収し、再試行の前にプロバイダーに結果を問い合わせます。課金がすでに成功している可能性があるためです。キーは 24 時間など文書化した期間の後に失効させます。",
+            "各ステップはキーによる O(1) の insert か検索です。クライアントが再試行するので配信は少なくとも1回になり、サーバーはそれをキーごとに1回の課金にします。"
+          ],
+          "pitfalls": [
+            "一意制約なしにキーの有無を確認してから挿入し、2台のサーバーが両方とも処理を進めてしまう。",
+            "課金が成功した後でしかキーを保存しない。",
+            "下流に冪等キーを渡さずにプロバイダーへの呼び出しを再試行する。"
+          ],
+          "followUps": [
+            "キーの保存先と課金レコードが別々のデータベースにある場合、どう扱いますか。",
+            "少なくとも1回配信するキューからのメッセージ処理と、これはどう関係しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-optimistic-vs-pessimistic-locking",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Optimistic or pessimistic locking for a shared inventory count",
+          "prompt": "Two warehouse staff can edit the same product's stock count from a web form, and a nightly job also adjusts counts in bulk. Compare optimistic concurrency control using a version column with pessimistic locking using SELECT ... FOR UPDATE. Show how each one prevents a lost update, and say which you would use where.",
+          "hints": [
+            "A lost update happens when two writers both save a value computed from the same old state.",
+            "With a version column, how does the UPDATE statement tell you someone else got there first?",
+            "How long would a row lock be held if it spanned a person filling in a form?"
+          ],
+          "goodAnswerOutline": [
+            "Optimistic: read the row with its version, then run UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ?. Zero affected rows means a conflict: reload, show the user the new value or retry.",
+            "Pessimistic: inside a transaction, SELECT ... FOR UPDATE locks the row so other writers wait until commit. It suits short, high-contention transactions, but a lock must never be held across user think time.",
+            "For the web form, use optimistic control, because conflicts are rare and edits take minutes. For the nightly job, use short pessimistic transactions or relative updates such as SET qty = qty - 3, which avoid read-modify-write conflicts.",
+            "Under heavy contention optimistic control wastes work on retries. Pessimistic locking adds waiting and deadlock risk, so lock rows in a consistent order and set a lock timeout.",
+            "Isolation level matters too. In PostgreSQL, REPEATABLE READ and SERIALIZABLE raise serialization errors on concurrent updates, and the application must retry those transactions."
+          ],
+          "pitfalls": [
+            "Ignoring the affected row count, so the version check silently does nothing.",
+            "Holding a FOR UPDATE lock while waiting on a user or an external API.",
+            "Using a coarse timestamp as the version, so two quick edits share the same value."
+          ],
+          "followUps": [
+            "How would you show a conflict to the user in the form?",
+            "When would SKIP LOCKED help the nightly job?"
+          ]
+        },
+        "es": {
+          "title": "Bloqueo optimista o pesimista para un stock compartido",
+          "prompt": "Dos empleados del almacén pueden editar el stock del mismo producto desde un formulario web, y un proceso nocturno también ajusta cantidades de forma masiva. Compara el control de concurrencia optimista con una columna de versión y el bloqueo pesimista con SELECT ... FOR UPDATE. Muestra cómo evita cada uno una actualización perdida y di cuál usarías en cada caso.",
+          "hints": [
+            "Una actualización perdida ocurre cuando dos escritores guardan un valor calculado a partir del mismo estado antiguo.",
+            "Con una columna de versión, ¿cómo te dice la sentencia UPDATE que otro llegó antes?",
+            "¿Cuánto tiempo estaría bloqueada una fila si el bloqueo abarcara a una persona rellenando un formulario?"
+          ],
+          "goodAnswerOutline": [
+            "Optimista: lee la fila con su versión y luego ejecuta UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ?. Cero filas afectadas significa conflicto: recarga, muestra al usuario el nuevo valor o reintenta.",
+            "Pesimista: dentro de una transacción, SELECT ... FOR UPDATE bloquea la fila y los demás escritores esperan hasta el commit. Sirve para transacciones cortas con mucha contención, pero nunca hay que mantener el bloqueo mientras el usuario piensa.",
+            "Para el formulario web, usa control optimista, porque los conflictos son raros y las ediciones tardan minutos. Para el proceso nocturno, usa transacciones pesimistas cortas o actualizaciones relativas como SET qty = qty - 3, que evitan conflictos de leer, modificar y escribir.",
+            "Con mucha contención, el control optimista desperdicia trabajo en reintentos. El bloqueo pesimista añade esperas y riesgo de interbloqueo, así que bloquea filas en un orden consistente y fija un timeout de bloqueo.",
+            "El nivel de aislamiento también importa. En PostgreSQL, REPEATABLE READ y SERIALIZABLE lanzan errores de serialización ante actualizaciones concurrentes, y la aplicación debe reintentar esas transacciones."
+          ],
+          "pitfalls": [
+            "Ignorar el número de filas afectadas, de modo que la comprobación de versión no hace nada sin avisar.",
+            "Mantener un bloqueo FOR UPDATE mientras se espera a un usuario o a una API externa.",
+            "Usar una marca de tiempo poco precisa como versión, de modo que dos ediciones rápidas comparten el mismo valor."
+          ],
+          "followUps": [
+            "¿Cómo mostrarías un conflicto al usuario en el formulario?",
+            "¿Cuándo ayudaría SKIP LOCKED al proceso nocturno?"
+          ]
+        },
+        "fr": {
+          "title": "Verrouillage optimiste ou pessimiste pour un stock partagé",
+          "prompt": "Deux employés d'entrepôt peuvent modifier le stock d'un même produit depuis un formulaire web, et un traitement nocturne ajuste aussi les quantités en masse. Comparez le contrôle de concurrence optimiste avec une colonne de version et le verrouillage pessimiste avec SELECT ... FOR UPDATE. Montrez comment chacun évite une mise à jour perdue, et dites lequel vous utiliseriez à quel endroit.",
+          "hints": [
+            "Une mise à jour perdue survient quand deux rédacteurs enregistrent chacun une valeur calculée à partir du même ancien état.",
+            "Avec une colonne de version, comment l'instruction UPDATE vous indique-t-elle que quelqu'un est passé avant vous ?",
+            "Combien de temps une ligne resterait-elle verrouillée si le verrou couvrait une personne en train de remplir un formulaire ?"
+          ],
+          "goodAnswerOutline": [
+            "Optimiste : lire la ligne avec sa version, puis exécuter UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ?. Zéro ligne modifiée signifie un conflit : recharger, montrer la nouvelle valeur à l'utilisateur ou réessayer.",
+            "Pessimiste : dans une transaction, SELECT ... FOR UPDATE verrouille la ligne et les autres rédacteurs attendent le commit. Cela convient aux transactions courtes et très disputées, mais un verrou ne doit jamais durer pendant le temps de réflexion d'un utilisateur.",
+            "Pour le formulaire web, utilisez le contrôle optimiste : les conflits sont rares et une modification prend des minutes. Pour le traitement nocturne, utilisez de courtes transactions pessimistes ou des mises à jour relatives comme SET qty = qty - 3, qui évitent les conflits de type lire, modifier, écrire.",
+            "Sous forte contention, le contrôle optimiste gaspille du travail en réessais. Le verrouillage pessimiste ajoute de l'attente et un risque d'interblocage : verrouillez les lignes dans un ordre cohérent et fixez un délai d'attente de verrou.",
+            "Le niveau d'isolation compte aussi. Dans PostgreSQL, REPEATABLE READ et SERIALIZABLE lèvent des erreurs de sérialisation en cas de mises à jour concurrentes, et l'application doit réessayer ces transactions."
+          ],
+          "pitfalls": [
+            "Ignorer le nombre de lignes modifiées, si bien que le contrôle de version ne fait rien sans le signaler.",
+            "Garder un verrou FOR UPDATE en attendant un utilisateur ou une API externe.",
+            "Prendre un horodatage peu précis comme version, si bien que deux modifications rapprochées ont la même valeur."
+          ],
+          "followUps": [
+            "Comment présenteriez-vous un conflit à l'utilisateur dans le formulaire ?",
+            "Quand SKIP LOCKED aiderait-il le traitement nocturne ?"
+          ]
+        },
+        "de": {
+          "title": "Optimistisches oder pessimistisches Sperren für einen gemeinsamen Lagerbestand",
+          "prompt": "Zwei Lagermitarbeiter können den Bestand desselben Produkts über ein Webformular ändern, und ein nächtlicher Job passt Bestände zusätzlich in großen Mengen an. Vergleichen Sie optimistische Nebenläufigkeitskontrolle mit einer Versionsspalte und pessimistisches Sperren mit SELECT ... FOR UPDATE. Zeigen Sie, wie beide ein verlorenes Update verhindern, und sagen Sie, was Sie wo einsetzen würden.",
+          "hints": [
+            "Ein verlorenes Update entsteht, wenn zwei Schreiber jeweils einen Wert speichern, der aus demselben alten Zustand berechnet wurde.",
+            "Wie zeigt Ihnen die UPDATE-Anweisung bei einer Versionsspalte, dass jemand anderes schneller war?",
+            "Wie lange bliebe eine Zeile gesperrt, wenn die Sperre die Zeit umfasst, in der jemand ein Formular ausfüllt?"
+          ],
+          "goodAnswerOutline": [
+            "Optimistisch: Die Zeile mit ihrer Version lesen, dann UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ? ausführen. Null betroffene Zeilen bedeuten einen Konflikt: neu laden, dem Nutzer den neuen Wert zeigen oder erneut versuchen.",
+            "Pessimistisch: In einer Transaktion sperrt SELECT ... FOR UPDATE die Zeile, und andere Schreiber warten bis zum Commit. Das passt zu kurzen Transaktionen mit hoher Konkurrenz, aber eine Sperre darf nie über die Bedenkzeit eines Nutzers gehalten werden.",
+            "Für das Webformular eignet sich optimistische Kontrolle, weil Konflikte selten sind und Bearbeitungen Minuten dauern. Für den nächtlichen Job eignen sich kurze pessimistische Transaktionen oder relative Updates wie SET qty = qty - 3, die Lesen-Ändern-Schreiben-Konflikte vermeiden.",
+            "Bei hoher Konkurrenz verschwendet optimistische Kontrolle Arbeit für Wiederholungen. Pessimistisches Sperren bringt Wartezeiten und Deadlock-Risiko mit sich. Sperren Sie Zeilen daher in einer festen Reihenfolge und setzen Sie einen Lock-Timeout.",
+            "Auch die Isolationsstufe zählt. In PostgreSQL lösen REPEATABLE READ und SERIALIZABLE bei gleichzeitigen Updates Serialisierungsfehler aus, und die Anwendung muss diese Transaktionen wiederholen."
+          ],
+          "pitfalls": [
+            "Die Zahl der betroffenen Zeilen ignorieren, sodass die Versionsprüfung stillschweigend nichts bewirkt.",
+            "Eine FOR-UPDATE-Sperre halten, während auf einen Nutzer oder eine externe API gewartet wird.",
+            "Einen groben Zeitstempel als Version verwenden, sodass zwei schnelle Änderungen denselben Wert haben."
+          ],
+          "followUps": [
+            "Wie würden Sie dem Nutzer im Formular einen Konflikt anzeigen?",
+            "Wann würde SKIP LOCKED dem nächtlichen Job helfen?"
+          ]
+        },
+        "ar": {
+          "title": "القفل المتفائل أم المتشائم لرصيد مخزون مشترك",
+          "prompt": "يستطيع موظفان في المستودع تعديل رصيد المنتج نفسه من نموذج ويب، كما تعدّل مهمة ليلية الأرصدة بالجملة. قارن بين التحكم المتفائل في التزامن باستخدام عمود إصدار، والقفل المتشائم باستخدام SELECT ... FOR UPDATE. وضّح كيف يمنع كل منهما ضياع التحديث، وقل أيهما ستستخدم وفي أي موضع.",
+          "hints": [
+            "يحدث ضياع التحديث عندما يحفظ كاتبان قيمة محسوبة من الحالة القديمة نفسها.",
+            "مع عمود الإصدار، كيف يخبرك أمر UPDATE بأن شخصًا آخر سبقك؟",
+            "كم سيبقى الصف مقفلًا إذا امتد القفل طوال الوقت الذي يملأ فيه شخص نموذجًا؟"
+          ],
+          "goodAnswerOutline": [
+            "المتفائل: اقرأ الصف مع إصداره، ثم نفّذ UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ?. إذا كان عدد الصفوف المتأثرة صفرًا فهناك تعارض: أعد التحميل، أو اعرض القيمة الجديدة على المستخدم، أو أعد المحاولة.",
+            "المتشائم: داخل معاملة، يقفل SELECT ... FOR UPDATE الصف فينتظر الكتّاب الآخرون حتى الإيداع (commit). يناسب المعاملات القصيرة ذات التنافس العالي، لكن لا يجوز أبدًا إبقاء القفل أثناء تفكير المستخدم.",
+            "لنموذج الويب استخدم التحكم المتفائل، لأن التعارضات نادرة والتعديل يستغرق دقائق. وللمهمة الليلية استخدم معاملات متشائمة قصيرة أو تحديثات نسبية مثل SET qty = qty - 3، فهي تتجنب تعارضات القراءة ثم التعديل ثم الكتابة.",
+            "مع التنافس الشديد يهدر التحكم المتفائل عملًا في إعادة المحاولات، ويضيف القفل المتشائم انتظارًا وخطر الجمود، لذا اقفل الصفوف بترتيب ثابت وحدّد مهلة للقفل.",
+            "مستوى العزل مهم أيضًا. في PostgreSQL يرفع REPEATABLE READ وSERIALIZABLE أخطاء تسلسل عند التحديثات المتزامنة، ويجب على التطبيق إعادة محاولة تلك المعاملات."
+          ],
+          "pitfalls": [
+            "تجاهل عدد الصفوف المتأثرة، فلا يفعل التحقق من الإصدار شيئًا دون أن يلاحظ أحد.",
+            "الاحتفاظ بقفل FOR UPDATE أثناء انتظار مستخدم أو واجهة برمجية خارجية.",
+            "استخدام طابع زمني منخفض الدقة كإصدار، فيحمل تعديلان سريعان القيمة نفسها."
+          ],
+          "followUps": [
+            "كيف ستعرض التعارض على المستخدم في النموذج؟",
+            "متى يفيد SKIP LOCKED المهمة الليلية؟"
+          ]
+        },
+        "ru": {
+          "title": "Оптимистическая или пессимистическая блокировка для общего остатка на складе",
+          "prompt": "Два сотрудника склада могут менять остаток одного и того же товара через веб-форму, а ночное задание тоже массово корректирует остатки. Сравните оптимистическое управление конкурентностью со столбцом версии и пессимистическую блокировку через SELECT ... FOR UPDATE. Покажите, как каждый подход предотвращает потерянное обновление, и скажите, что вы бы использовали и где.",
+          "hints": [
+            "Потерянное обновление возникает, когда два писателя сохраняют значение, вычисленное из одного и того же старого состояния.",
+            "Как при столбце версии оператор UPDATE сообщит вам, что кто-то успел раньше?",
+            "Как долго строка оставалась бы заблокированной, если бы блокировка охватывала время заполнения формы человеком?"
+          ],
+          "goodAnswerOutline": [
+            "Оптимистически: прочитать строку вместе с версией, затем выполнить UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ?. Ноль затронутых строк означает конфликт: перечитать данные, показать пользователю новое значение или повторить.",
+            "Пессимистически: внутри транзакции SELECT ... FOR UPDATE блокирует строку, и остальные писатели ждут коммита. Подходит для коротких транзакций с высокой конкуренцией, но блокировку нельзя держать, пока пользователь думает.",
+            "Для веб-формы используйте оптимистический подход: конфликты редки, а правка занимает минуты. Для ночного задания используйте короткие пессимистические транзакции или относительные обновления вроде SET qty = qty - 3, которые избегают конфликтов «прочитать, изменить, записать».",
+            "При сильной конкуренции оптимистический подход тратит работу на повторы. Пессимистическая блокировка добавляет ожидание и риск взаимоблокировки, поэтому блокируйте строки в одном порядке и задайте тайм-аут блокировки.",
+            "Важен и уровень изоляции. В PostgreSQL уровни REPEATABLE READ и SERIALIZABLE выдают ошибки сериализации при одновременных обновлениях, и приложение должно повторять такие транзакции."
+          ],
+          "pitfalls": [
+            "Игнорировать число затронутых строк, так что проверка версии молча ничего не делает.",
+            "Держать блокировку FOR UPDATE, пока ждёте пользователя или внешний API.",
+            "Использовать в качестве версии неточную метку времени, из-за чего у двух быстрых правок одно и то же значение."
+          ],
+          "followUps": [
+            "Как бы вы показали пользователю конфликт в форме?",
+            "Когда ночному заданию помог бы SKIP LOCKED?"
+          ]
+        },
+        "zh": {
+          "title": "共享库存数量：用乐观锁还是悲观锁",
+          "prompt": "两名仓库员工可以通过网页表单修改同一商品的库存数量，另外还有一个夜间任务会批量调整库存。请比较使用版本列的乐观并发控制，以及使用 SELECT ... FOR UPDATE 的悲观锁。说明两者各自如何防止更新丢失，以及您会在哪些地方分别使用它们。",
+          "hints": [
+            "当两个写入方都基于同一个旧状态计算并保存新值时，就会发生更新丢失。",
+            "使用版本列时，UPDATE 语句如何告诉您有人抢先了一步？",
+            "如果锁的持有时间覆盖了一个人填写表单的过程，这一行会被锁住多久？"
+          ],
+          "goodAnswerOutline": [
+            "乐观：读取行及其版本，然后执行 UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ?。受影响行数为零表示冲突：重新加载、向用户展示新值或重试。",
+            "悲观：在事务中用 SELECT ... FOR UPDATE 锁住该行，其他写入方要等到提交。适合短小且竞争激烈的事务，但绝不能在用户思考期间一直持有锁。",
+            "网页表单适合乐观控制，因为冲突少见，而编辑要花几分钟。夜间任务适合短的悲观事务，或者使用 SET qty = qty - 3 这样的相对更新，避免“读取、修改、写回”冲突。",
+            "竞争激烈时，乐观控制会在重试上浪费工作；悲观锁会增加等待和死锁风险，所以要按一致的顺序加锁，并设置锁超时。",
+            "隔离级别同样重要。在 PostgreSQL 中，REPEATABLE READ 和 SERIALIZABLE 在并发更新时会抛出序列化错误，应用必须重试这些事务。"
+          ],
+          "pitfalls": [
+            "忽略受影响的行数，使版本检查悄无声息地失效。",
+            "在等待用户或外部 API 时一直持有 FOR UPDATE 锁。",
+            "用精度很低的时间戳作为版本，导致两次快速编辑得到相同的值。"
+          ],
+          "followUps": [
+            "您会如何在表单中向用户展示冲突？",
+            "什么情况下 SKIP LOCKED 会对夜间任务有帮助？"
+          ]
+        },
+        "ja": {
+          "title": "共有の在庫数に楽観的ロックと悲観的ロックのどちらを使うか",
+          "prompt": "倉庫のスタッフ2人が Web フォームから同じ商品の在庫数を編集でき、夜間ジョブも在庫数を一括で調整します。バージョン列を使う楽観的並行性制御と、SELECT ... FOR UPDATE を使う悲観的ロックを比較してください。それぞれが更新の消失をどう防ぐかを示し、どこでどちらを使うかを述べてください。",
+          "hints": [
+            "更新の消失は、2つの書き手が同じ古い状態から計算した値をそれぞれ保存したときに起こります。",
+            "バージョン列を使う場合、UPDATE 文は他の誰かが先に更新したことをどう教えてくれるでしょうか。",
+            "人がフォームに入力している間ずっとロックを保持したら、行はどれだけの時間ロックされるでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "楽観的：行をバージョンとともに読み、UPDATE ... SET qty = ?, version = version + 1 WHERE id = ? AND version = ? を実行します。影響を受けた行が0なら競合なので、再読み込みする、ユーザーに新しい値を見せる、または再試行します。",
+            "悲観的：トランザクション内で SELECT ... FOR UPDATE により行をロックし、他の書き手はコミットまで待ちます。短く競合の多いトランザクションに向いていますが、ユーザーが考えている間ロックを保持してはいけません。",
+            "Web フォームには楽観的制御を使います。競合はまれで、編集には数分かかるからです。夜間ジョブには短い悲観的トランザクションか、SET qty = qty - 3 のような相対更新を使い、読み取り、変更、書き込みの競合を避けます。",
+            "競合が激しいと、楽観的制御は再試行で処理を無駄にします。悲観的ロックは待ち時間とデッドロックの危険を増やすので、行を一定の順序でロックし、ロックのタイムアウトを設定します。",
+            "分離レベルも重要です。PostgreSQL では REPEATABLE READ と SERIALIZABLE は同時更新に対してシリアライズエラーを返すため、アプリケーションはそのトランザクションを再試行する必要があります。"
+          ],
+          "pitfalls": [
+            "影響を受けた行数を見ず、バージョンチェックが何もしないまま見過ごされる。",
+            "ユーザーや外部 API を待つ間、FOR UPDATE のロックを保持し続ける。",
+            "精度の粗いタイムスタンプをバージョンにして、すばやい2回の編集が同じ値になる。"
+          ],
+          "followUps": [
+            "フォーム上で競合をユーザーにどう伝えますか。",
+            "夜間ジョブで SKIP LOCKED が役立つのはどんな場合ですか。"
+          ]
+        }
+      }
+    }
+  ]
+}

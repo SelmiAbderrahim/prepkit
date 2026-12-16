@@ -1,0 +1,16 @@
+{
+  "resend": {
+    "recipient": "growth-browser@example.com",
+    "confirmationToken": "recorded-confirmation-token-for-browser-fixture",
+    "manageToken": "recorded-manage-token-for-browser-fixture",
+    "headers": {
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+    }
+  },
+  "verifier": {
+    "statusToken": "recorded-private-submission-status-token",
+    "listingSlug": "recorded-growth-resource",
+    "verifiedAt": "2026-09-29T12:00:00.000Z",
+    "responses": ["passed", "missing"]
+  }
+}

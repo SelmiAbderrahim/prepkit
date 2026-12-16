@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "batch": "topic-networking-4",
+  "questions": [
+    {
+      "slug": "net-cors-preflight-blocked-api-call",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Debug a CORS error on a cross-origin API call that sends cookies and JSON",
+          "prompt": "A single-page app at app.example.com calls api.example.com with fetch, sending a JSON body, an Authorization header and credentials: 'include'. The browser console reports a CORS error and the request never reaches the handler, yet the same call works from curl. Explain what CORS is, what the browser is doing here, why curl succeeds, and which response headers the API must return. Also say what CORS does not protect against.",
+          "hints": [
+            "Is app.example.com the same origin as api.example.com? What exactly makes two origins equal?",
+            "Some requests trigger an extra OPTIONS request before the real one. Which parts of this request cause that?",
+            "Cookies are being sent. What does that rule out in the Access-Control-Allow-Origin header?"
+          ],
+          "goodAnswerOutline": [
+            "An origin is scheme, host and port, so the two subdomains are different origins. The same-origin policy stops page scripts from reading cross-origin responses; CORS is how a server opts in to sharing them. curl is not a browser and does not enforce the policy.",
+            "A JSON content type and an Authorization header make this a non-simple request, so the browser first sends an OPTIONS preflight with Origin, Access-Control-Request-Method and Access-Control-Request-Headers. If the preflight answer does not allow them, the real request is never sent.",
+            "The API must answer the preflight with a 2xx status and Access-Control-Allow-Origin set to the exact origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers including Content-Type and Authorization, and Access-Control-Allow-Credentials: true. The real response needs the origin and credentials headers too.",
+            "With credentials the origin cannot be the * wildcard. Echo the origin only from an allowlist and add Vary: Origin so caches keep separate copies. Access-Control-Max-Age lets the browser cache the preflight result. Auth middleware must not reject the OPTIONS request.",
+            "CORS is enforced by browsers to protect users' data in other origins. It is not access control for the API: any non-browser client can call it. It does not stop cross-site requests from being sent either, so state-changing endpoints still need CSRF defenses such as SameSite cookies or tokens."
+          ],
+          "pitfalls": [
+            "Returning Access-Control-Allow-Origin: * together with credentials, which browsers reject.",
+            "Reflecting any Origin header back without an allowlist, which lets every site read authenticated responses.",
+            "Treating CORS as a server-side security control or fixing the error by disabling it in the browser."
+          ],
+          "followUps": [
+            "How would putting the API behind the same origin, for example at app.example.com/api, change this setup?"
+          ]
+        },
+        "es": {
+          "title": "Depura un error de CORS en una llamada entre orígenes que envía cookies y JSON",
+          "prompt": "Una aplicación de una sola página en app.example.com llama a api.example.com con fetch, enviando un cuerpo JSON, una cabecera Authorization y credentials: 'include'. La consola del navegador muestra un error de CORS y la petición nunca llega al manejador, aunque la misma llamada funciona con curl. Explica qué es CORS, qué hace aquí el navegador, por qué curl funciona y qué cabeceras de respuesta debe devolver la API. Indica también de qué no protege CORS.",
+          "hints": [
+            "¿Es app.example.com el mismo origen que api.example.com? ¿Qué hace exactamente que dos orígenes sean iguales?",
+            "Algunas peticiones provocan una petición OPTIONS adicional antes de la real. ¿Qué partes de esta la provocan?",
+            "Se envían cookies. ¿Qué descarta eso en la cabecera Access-Control-Allow-Origin?"
+          ],
+          "goodAnswerOutline": [
+            "Un origen es esquema, host y puerto, así que los dos subdominios son orígenes distintos. La política del mismo origen impide que los scripts lean respuestas de otro origen; CORS es la forma en que el servidor acepta compartirlas. curl no es un navegador y no aplica la política.",
+            "Un tipo de contenido JSON y una cabecera Authorization hacen que la petición no sea simple, así que el navegador envía antes una petición preliminar OPTIONS con Origin, Access-Control-Request-Method y Access-Control-Request-Headers. Si la respuesta no los permite, la petición real nunca se envía.",
+            "La API debe responder a la preliminar con un estado 2xx y Access-Control-Allow-Origin con el origen exacto, Access-Control-Allow-Methods, Access-Control-Allow-Headers con Content-Type y Authorization, y Access-Control-Allow-Credentials: true. La respuesta real también necesita las cabeceras de origen y credenciales.",
+            "Con credenciales el origen no puede ser el comodín *. Devuelve el origen solo si está en una lista permitida y añade Vary: Origin para que las cachés guarden copias separadas. Access-Control-Max-Age permite cachear la preliminar. El middleware de autenticación no debe rechazar el OPTIONS.",
+            "CORS lo aplican los navegadores para proteger los datos de los usuarios en otros orígenes. No es control de acceso para la API: cualquier cliente que no sea un navegador puede llamarla. Tampoco impide que se envíen peticiones entre sitios, así que los endpoints que cambian estado siguen necesitando defensas CSRF como cookies SameSite o tokens."
+          ],
+          "pitfalls": [
+            "Devolver Access-Control-Allow-Origin: * junto con credenciales, algo que los navegadores rechazan.",
+            "Reflejar cualquier cabecera Origin sin lista permitida, lo que deja a cualquier sitio leer respuestas autenticadas.",
+            "Tratar CORS como control de seguridad del servidor o arreglar el error desactivándolo en el navegador."
+          ],
+          "followUps": [
+            "¿Cómo cambiaría todo si la API estuviera en el mismo origen, por ejemplo en app.example.com/api?"
+          ]
+        },
+        "fr": {
+          "title": "Déboguer une erreur CORS sur un appel d’API cross-origin qui envoie cookies et JSON",
+          "prompt": "Une application monopage sur app.example.com appelle api.example.com avec fetch, en envoyant un corps JSON, un en-tête Authorization et credentials: 'include'. La console du navigateur signale une erreur CORS et la requête n’atteint jamais le gestionnaire, alors que le même appel fonctionne avec curl. Expliquez ce qu’est CORS, ce que fait le navigateur ici, pourquoi curl réussit et quels en-têtes de réponse l’API doit renvoyer. Dites aussi contre quoi CORS ne protège pas.",
+          "hints": [
+            "app.example.com a-t-il la même origine qu’api.example.com ? Qu’est-ce qui rend deux origines identiques ?",
+            "Certaines requêtes déclenchent une requête OPTIONS supplémentaire avant la vraie. Quels éléments de celle-ci la déclenchent ?",
+            "Des cookies sont envoyés. Qu’est-ce que cela interdit dans l’en-tête Access-Control-Allow-Origin ?"
+          ],
+          "goodAnswerOutline": [
+            "Une origine, c’est le schéma, l’hôte et le port : les deux sous-domaines sont donc des origines différentes. La politique de même origine empêche les scripts de lire des réponses d’une autre origine ; CORS permet au serveur d’accepter ce partage. curl n’est pas un navigateur et n’applique pas cette politique.",
+            "Un type de contenu JSON et un en-tête Authorization rendent la requête non simple : le navigateur envoie d’abord une requête OPTIONS de contrôle préalable avec Origin, Access-Control-Request-Method et Access-Control-Request-Headers. Si la réponse ne les autorise pas, la vraie requête n’est jamais envoyée.",
+            "L’API doit répondre au contrôle préalable avec un statut 2xx et Access-Control-Allow-Origin à l’origine exacte, Access-Control-Allow-Methods, Access-Control-Allow-Headers incluant Content-Type et Authorization, et Access-Control-Allow-Credentials: true. La vraie réponse a aussi besoin des en-têtes d’origine et d’identifiants.",
+            "Avec des identifiants, l’origine ne peut pas être le joker *. Ne renvoyez l’origine que si elle figure sur une liste autorisée et ajoutez Vary: Origin pour que les caches séparent les copies. Access-Control-Max-Age permet de mettre le contrôle préalable en cache. Le middleware d’authentification ne doit pas rejeter l’OPTIONS.",
+            "CORS est appliqué par les navigateurs pour protéger les données des utilisateurs sur d’autres origines. Ce n’est pas un contrôle d’accès pour l’API : tout client hors navigateur peut l’appeler. Il n’empêche pas non plus l’envoi de requêtes intersites : les endpoints qui modifient l’état ont toujours besoin de protections CSRF comme les cookies SameSite ou des jetons."
+          ],
+          "pitfalls": [
+            "Renvoyer Access-Control-Allow-Origin: * avec des identifiants, ce que les navigateurs refusent.",
+            "Refléter n’importe quel en-tête Origin sans liste autorisée, ce qui laisse tout site lire des réponses authentifiées.",
+            "Voir CORS comme une protection côté serveur, ou corriger l’erreur en le désactivant dans le navigateur."
+          ],
+          "followUps": [
+            "Qu’est-ce qui changerait si l’API était servie depuis la même origine, par exemple app.example.com/api ?"
+          ]
+        },
+        "de": {
+          "title": "Einen CORS-Fehler bei einem Cross-Origin-API-Aufruf mit Cookies und JSON debuggen",
+          "prompt": "Eine Single-Page-App auf app.example.com ruft api.example.com per fetch auf und sendet einen JSON-Body, einen Authorization-Header und credentials: 'include'. Die Browserkonsole meldet einen CORS-Fehler, und die Anfrage erreicht den Handler nie, obwohl derselbe Aufruf mit curl funktioniert. Erklären Sie, was CORS ist, was der Browser hier tut, warum curl funktioniert und welche Antwort-Header die API liefern muss. Sagen Sie auch, wovor CORS nicht schützt.",
+          "hints": [
+            "Ist app.example.com derselbe Origin wie api.example.com? Was genau macht zwei Origins gleich?",
+            "Manche Anfragen lösen vor der eigentlichen eine zusätzliche OPTIONS-Anfrage aus. Welche Teile dieser Anfrage tun das?",
+            "Es werden Cookies gesendet. Was schließt das beim Header Access-Control-Allow-Origin aus?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Origin besteht aus Schema, Host und Port, die beiden Subdomains sind also verschiedene Origins. Die Same-Origin-Policy hindert Skripte daran, Antworten fremder Origins zu lesen; mit CORS erlaubt der Server das Teilen. curl ist kein Browser und setzt die Policy nicht durch.",
+            "Ein JSON-Content-Type und ein Authorization-Header machen die Anfrage nicht einfach, daher sendet der Browser zuerst einen OPTIONS-Preflight mit Origin, Access-Control-Request-Method und Access-Control-Request-Headers. Erlaubt die Antwort das nicht, wird die echte Anfrage nie gesendet.",
+            "Die API muss den Preflight mit 2xx beantworten, mit Access-Control-Allow-Origin auf den exakten Origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers inklusive Content-Type und Authorization sowie Access-Control-Allow-Credentials: true. Die echte Antwort braucht ebenfalls Origin- und Credentials-Header.",
+            "Mit Credentials darf der Origin nicht das Wildcard * sein. Den Origin nur aus einer Allowlist zurückgeben und Vary: Origin setzen, damit Caches getrennte Kopien halten. Access-Control-Max-Age lässt den Browser den Preflight cachen. Die Auth-Middleware darf die OPTIONS-Anfrage nicht ablehnen.",
+            "CORS wird von Browsern durchgesetzt, um Nutzerdaten anderer Origins zu schützen. Es ist keine Zugriffskontrolle für die API, jeder Nicht-Browser-Client kann sie aufrufen. Es verhindert auch nicht, dass Cross-Site-Anfragen gesendet werden; zustandsändernde Endpunkte brauchen weiter CSRF-Schutz wie SameSite-Cookies oder Tokens."
+          ],
+          "pitfalls": [
+            "Access-Control-Allow-Origin: * zusammen mit Credentials liefern, was Browser ablehnen.",
+            "Jeden Origin-Header ohne Allowlist zurückspiegeln, sodass jede Website authentifizierte Antworten lesen kann.",
+            "CORS als serverseitige Sicherheitskontrolle sehen oder den Fehler durch Abschalten im Browser beheben."
+          ],
+          "followUps": [
+            "Was würde sich ändern, wenn die API unter demselben Origin läge, etwa unter app.example.com/api?"
+          ]
+        },
+        "ar": {
+          "title": "تتبّع خطأ CORS في استدعاء API بين أصلين يرسل ملفات تعريف الارتباط وJSON",
+          "prompt": "تطبيق صفحة واحدة على app.example.com يستدعي api.example.com عبر fetch، ويرسل جسم JSON وترويسة Authorization مع credentials: 'include'. تعرض وحدة تحكم المتصفح خطأ CORS ولا يصل الطلب أبدًا إلى المعالج، بينما ينجح الاستدعاء نفسه عبر curl. اشرح ما هو CORS، وما الذي يفعله المتصفح هنا، ولماذا ينجح curl، وما ترويسات الاستجابة التي يجب أن تعيدها الواجهة. واذكر أيضًا ما لا يحمي منه CORS.",
+          "hints": [
+            "هل app.example.com من الأصل نفسه الذي ينتمي إليه api.example.com؟ ما الذي يجعل أصلين متساويين بالضبط؟",
+            "بعض الطلبات تستدعي طلب OPTIONS إضافيًا قبل الطلب الحقيقي. أي أجزاء هذا الطلب تسبب ذلك؟",
+            "تُرسل ملفات تعريف الارتباط. ماذا يمنع ذلك في ترويسة Access-Control-Allow-Origin؟"
+          ],
+          "goodAnswerOutline": [
+            "الأصل هو البروتوكول والمضيف والمنفذ، لذا فالنطاقان الفرعيان أصلان مختلفان. تمنع سياسة الأصل الواحد السكربتات من قراءة استجابات أصل آخر، وCORS هو طريقة الخادم للموافقة على مشاركتها. أما curl فليس متصفحًا ولا يطبق السياسة.",
+            "نوع المحتوى JSON وترويسة Authorization يجعلان الطلب غير بسيط، فيرسل المتصفح أولًا طلب OPTIONS تمهيديًا فيه Origin وAccess-Control-Request-Method وAccess-Control-Request-Headers. وإذا لم تسمح الإجابة بذلك، لا يُرسل الطلب الحقيقي أبدًا.",
+            "يجب أن ترد الواجهة على الطلب التمهيدي بحالة 2xx، مع Access-Control-Allow-Origin بالأصل نفسه تمامًا، وAccess-Control-Allow-Methods، وAccess-Control-Allow-Headers متضمنة Content-Type وAuthorization، وAccess-Control-Allow-Credentials: true. وتحتاج الاستجابة الحقيقية أيضًا إلى ترويستي الأصل وبيانات الاعتماد.",
+            "مع بيانات الاعتماد لا يجوز أن يكون الأصل هو الرمز *. أعد الأصل فقط إذا كان ضمن قائمة مسموح بها، وأضف Vary: Origin كي تحفظ الذاكرات المؤقتة نسخًا منفصلة. وتسمح Access-Control-Max-Age للمتصفح بتخزين نتيجة الطلب التمهيدي. ويجب ألا ترفض طبقة المصادقة طلب OPTIONS.",
+            "تطبق المتصفحات CORS لحماية بيانات المستخدمين في الأصول الأخرى. وهو ليس تحكمًا في الوصول إلى الواجهة، فأي عميل غير المتصفح يستطيع استدعاءها. ولا يمنع إرسال الطلبات بين المواقع، لذا تظل النقاط الطرفية التي تغيّر الحالة بحاجة إلى دفاعات CSRF مثل ملفات تعريف الارتباط SameSite أو الرموز."
+          ],
+          "pitfalls": [
+            "إعادة Access-Control-Allow-Origin: * مع بيانات الاعتماد، وهو ما ترفضه المتصفحات.",
+            "عكس أي ترويسة Origin دون قائمة مسموح بها، فيتمكن أي موقع من قراءة الاستجابات الموثّقة.",
+            "اعتبار CORS ضابطًا أمنيًا على الخادم، أو حل الخطأ بتعطيله في المتصفح."
+          ],
+          "followUps": [
+            "كيف يتغير هذا الإعداد لو وُضعت الواجهة في الأصل نفسه، مثل app.example.com/api؟"
+          ]
+        },
+        "ru": {
+          "title": "Разберите ошибку CORS при кросс-доменном вызове API с cookie и JSON",
+          "prompt": "Одностраничное приложение на app.example.com вызывает api.example.com через fetch, отправляя JSON-тело, заголовок Authorization и credentials: 'include'. Консоль браузера показывает ошибку CORS, и запрос так и не доходит до обработчика, хотя тот же вызов через curl работает. Объясните, что такое CORS, что здесь делает браузер, почему curl проходит и какие заголовки ответа должен вернуть API. Скажите также, от чего CORS не защищает.",
+          "hints": [
+            "Совпадает ли origin у app.example.com и api.example.com? Что именно делает два origin одинаковыми?",
+            "Некоторые запросы вызывают дополнительный OPTIONS-запрос перед настоящим. Какие части этого запроса его вызывают?",
+            "Отправляются cookie. Что это запрещает в заголовке Access-Control-Allow-Origin?"
+          ],
+          "goodAnswerOutline": [
+            "Origin это схема, хост и порт, поэтому два поддомена считаются разными origin. Политика одного источника не даёт скриптам читать ответы чужих origin, а CORS позволяет серверу явно разрешить такой обмен. curl не браузер и эту политику не применяет.",
+            "Тип содержимого JSON и заголовок Authorization делают запрос непростым, поэтому браузер сначала отправляет предварительный OPTIONS-запрос с Origin, Access-Control-Request-Method и Access-Control-Request-Headers. Если ответ их не разрешает, настоящий запрос не отправляется вовсе.",
+            "API должен ответить на предварительный запрос статусом 2xx и вернуть Access-Control-Allow-Origin с точным origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers с Content-Type и Authorization, а также Access-Control-Allow-Credentials: true. Настоящему ответу тоже нужны заголовки origin и credentials.",
+            "При передаче учётных данных origin не может быть шаблоном *. Возвращайте origin только из списка разрешённых и добавляйте Vary: Origin, чтобы кэши хранили отдельные копии. Access-Control-Max-Age позволяет браузеру кэшировать результат предварительного запроса. Middleware аутентификации не должен отклонять OPTIONS.",
+            "CORS применяют браузеры, чтобы защитить данные пользователей на других origin. Это не контроль доступа к API: любой клиент вне браузера может его вызвать. Он и не мешает отправке межсайтовых запросов, поэтому эндпоинтам, меняющим состояние, всё равно нужна защита от CSRF, например cookie с SameSite или токены."
+          ],
+          "pitfalls": [
+            "Возвращать Access-Control-Allow-Origin: * вместе с учётными данными, что браузеры отвергают.",
+            "Отражать любой заголовок Origin без списка разрешённых, позволяя любому сайту читать ответы с аутентификацией.",
+            "Считать CORS серверной защитой или чинить ошибку отключением CORS в браузере."
+          ],
+          "followUps": [
+            "Что изменится, если API будет на том же origin, например по адресу app.example.com/api?"
+          ]
+        },
+        "zh": {
+          "title": "排查一个携带 cookie 和 JSON 的跨源 API 调用的 CORS 错误",
+          "prompt": "部署在 app.example.com 的单页应用用 fetch 调用 api.example.com，发送 JSON 请求体、Authorization 请求头，并设置了 credentials: 'include'。浏览器控制台报 CORS 错误，请求根本没到达处理函数，但同样的调用用 curl 却能成功。请解释什么是 CORS、浏览器在这里做了什么、为什么 curl 能成功，以及 API 必须返回哪些响应头。另外说明 CORS 不能防范什么。",
+          "hints": [
+            "app.example.com 和 api.example.com 是同源吗？两个源到底在什么条件下才相同？",
+            "有些请求会在真正请求之前多发一个 OPTIONS 请求。这个请求的哪些部分触发了它？",
+            "请求携带了 cookie。这对 Access-Control-Allow-Origin 头有什么限制？"
+          ],
+          "goodAnswerOutline": [
+            "源由协议、主机和端口组成，所以这两个子域名是不同的源。同源策略阻止页面脚本读取其他源的响应，CORS 是服务器主动允许共享的机制。curl 不是浏览器，不执行这一策略。",
+            "JSON 内容类型和 Authorization 头让它成为非简单请求，所以浏览器会先发送带 Origin、Access-Control-Request-Method 和 Access-Control-Request-Headers 的 OPTIONS 预检请求。如果预检响应不允许，真正的请求根本不会发出。",
+            "API 必须对预检返回 2xx 状态，并带上：值为确切源的 Access-Control-Allow-Origin、Access-Control-Allow-Methods、包含 Content-Type 和 Authorization 的 Access-Control-Allow-Headers，以及 Access-Control-Allow-Credentials: true。真正的响应也需要源和凭据相关的头。",
+            "携带凭据时，源不能是通配符 *。只在源位于白名单中时才回写它，并加上 Vary: Origin，让缓存分别保存副本。Access-Control-Max-Age 允许浏览器缓存预检结果。认证中间件不能拒绝 OPTIONS 请求。",
+            "CORS 由浏览器执行，用来保护用户在其他源上的数据。它不是 API 的访问控制，任何非浏览器客户端都能调用 API。它也不阻止跨站请求被发出，所以会改变状态的接口仍需要 CSRF 防护，例如 SameSite cookie 或令牌。"
+          ],
+          "pitfalls": [
+            "在携带凭据时返回 Access-Control-Allow-Origin: *，浏览器会拒绝。",
+            "不经白名单就回写任意 Origin 头，使任何网站都能读取需要登录的响应。",
+            "把 CORS 当作服务端安全措施，或者通过在浏览器里关闭 CORS 来“解决”错误。"
+          ],
+          "followUps": [
+            "如果把 API 放到同一个源下，例如 app.example.com/api，这套配置会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "cookie と JSON を送るクロスオリジンの API 呼び出しで起きた CORS エラーを調べる",
+          "prompt": "app.example.com のシングルページアプリが fetch で api.example.com を呼び出し、JSON ボディ、Authorization ヘッダー、credentials: 'include' を送っています。ブラウザーのコンソールには CORS エラーが出てリクエストはハンドラーに届きませんが、同じ呼び出しを curl で行うと成功します。CORS とは何か、ここでブラウザーが何をしているか、curl が成功する理由、API が返すべきレスポンスヘッダーを説明してください。CORS が防がないものも述べてください。",
+          "hints": [
+            "app.example.com と api.example.com は同じオリジンですか。2 つのオリジンが等しいのはどんなときですか。",
+            "本来のリクエストの前に OPTIONS リクエストが追加で送られることがあります。このリクエストのどの部分がそれを引き起こしますか。",
+            "cookie が送られています。それによって Access-Control-Allow-Origin ヘッダーで使えなくなるものは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "オリジンはスキーム、ホスト、ポートの組なので、2 つのサブドメインは別のオリジンです。同一オリジンポリシーは、ページのスクリプトが別オリジンのレスポンスを読むことを防ぎます。CORS はサーバーが共有を許可するための仕組みです。curl はブラウザーではないので、このポリシーを適用しません。",
+            "JSON のコンテンツタイプと Authorization ヘッダーがあるため単純リクエストではなくなり、ブラウザーはまず Origin、Access-Control-Request-Method、Access-Control-Request-Headers を付けた OPTIONS のプリフライトを送ります。その応答が許可しなければ、本来のリクエストは送られません。",
+            "API はプリフライトに 2xx で応答し、正確なオリジンを入れた Access-Control-Allow-Origin、Access-Control-Allow-Methods、Content-Type と Authorization を含む Access-Control-Allow-Headers、Access-Control-Allow-Credentials: true を返す必要があります。本来のレスポンスにもオリジンと認証情報のヘッダーが必要です。",
+            "認証情報を送る場合、オリジンにワイルドカード * は使えません。許可リストにあるオリジンだけを返し、キャッシュが別々に保存するよう Vary: Origin を付けます。Access-Control-Max-Age でプリフライトの結果をキャッシュできます。認証ミドルウェアが OPTIONS を拒否しないようにします。",
+            "CORS は、他のオリジンにあるユーザーのデータを守るためにブラウザーが適用するものです。API のアクセス制御ではなく、ブラウザー以外のクライアントなら誰でも呼び出せます。クロスサイトのリクエストが送られること自体も止めないので、状態を変えるエンドポイントには SameSite cookie やトークンなどの CSRF 対策が引き続き必要です。"
+          ],
+          "pitfalls": [
+            "認証情報付きなのに Access-Control-Allow-Origin: * を返し、ブラウザーに拒否される。",
+            "許可リストなしで任意の Origin ヘッダーをそのまま返し、どのサイトでも認証済みのレスポンスを読めるようにしてしまう。",
+            "CORS をサーバー側のセキュリティ対策と考えたり、ブラウザーで無効にしてエラーを回避したりする。"
+          ],
+          "followUps": [
+            "API を app.example.com/api のように同じオリジンで提供すると、この構成はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+name: PrepKit ingestion
+
+# Offline proof that the importers still read the recorded sources. The real
+# sync runs on the operator's host: docs/self-hosting.md.
+on:
+  pull_request:
+    paths:
+      - "src/lib/prepkit/ingestion*.ts"
+      - "src/server/prepkit/ingestion*.ts"
+      - "scripts/prepkit-ingestion*.ts"
+      - "scripts/run-prepkit-ingestion.mjs"
+      - "quality/ingestion-recordings/**"
+      - "drizzle/**"
+      - ".github/workflows/prepkit-ingestion.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingestion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_DB: prepkit_ingest
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d prepkit_ingest"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TZ: UTC
+      SKIP_ENV_VALIDATION: "true"
+      DATABASE_URL: postgres://app@localhost:5432/prepkit_ingest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm db:seed:prepkit
+      - run: pnpm db:seed:prepkit-policies
+      - run: pnpm ingest:prepkit:dry-run

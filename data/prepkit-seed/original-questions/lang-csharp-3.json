@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "batch": "lang-csharp-3",
+  "questions": [
+    {
+      "slug": "csharp-cancellationtoken-propagation",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "full-stack-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "csharp",
+        "code": "app.MapGet(\"/search\", async (string q, SearchClient client) =>\n{\n    var hits = await client.SearchAsync(q);\n    return Results.Ok(hits);\n});\n\npublic sealed class SearchClient(HttpClient http)\n{\n    public async Task<IReadOnlyList<Hit>> SearchAsync(string q)\n    {\n        using var response = await http.GetAsync($\"/index?q={Uri.EscapeDataString(q)}\");\n        response.EnsureSuccessStatusCode();\n        return await response.Content.ReadFromJsonAsync<List<Hit>>() ?? [];\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Search requests that keep running after the user gives up",
+          "prompt": "Users often abandon slow searches, yet the downstream index keeps receiving the full load and the API's own metrics show work continuing long after the client disconnects. Change the code so that abandoned requests stop their work, and add a 2 second limit for the downstream call. Explain how cancellation flows and how you would handle and log it.",
+          "hints": [
+            "Where can a minimal API handler get a token that fires when the client disconnects?",
+            "Cancellation in .NET is cooperative. What must each async call receive for it to work?",
+            "How do you combine the request token with a timeout without losing either signal?"
+          ],
+          "goodAnswerOutline": [
+            "Add a CancellationToken parameter to the handler. Minimal APIs bind it to HttpContext.RequestAborted, which is signaled when the client disconnects.",
+            "Pass the token through every layer: SearchAsync(q, ct), GetAsync(uri, ct), ReadFromJsonAsync(ct). Nothing stops unless each awaited call receives it.",
+            "For the timeout, create CancellationTokenSource.CreateLinkedTokenSource(ct), call CancelAfter(TimeSpan.FromSeconds(2)), pass the linked token downstream, and dispose the source with using.",
+            "Catch OperationCanceledException separately. If the request token fired, the client left, so log at a low level and return nothing useful. If only the timeout fired, return a 504 or a partial result and record it as a downstream latency issue.",
+            "Do not log cancellations as errors, or alerts fill with noise every time users navigate away."
+          ],
+          "pitfalls": [
+            "Adding the token to the handler but not passing it to the HttpClient calls, so nothing actually stops.",
+            "Relying on HttpClient.Timeout (100 seconds by default) as the per-call limit, which is shared by the whole client and cannot tell a timeout from a disconnect.",
+            "Calling ct.ThrowIfCancellationRequested() only at the start of the method and never again during long work."
+          ],
+          "followUps": [
+            "A cancelled request has already written half its changes to the database. How do you keep data consistent?",
+            "How would you write a test that proves cancellation reaches the HTTP call?"
+          ]
+        },
+        "es": {
+          "title": "Búsquedas que siguen ejecutándose después de que el usuario se rinde",
+          "prompt": "Los usuarios abandonan a menudo las búsquedas lentas, pero el índice de abajo sigue recibiendo toda la carga y las métricas de la API muestran trabajo que continúa mucho después de que el cliente se desconecta. Cambia el código para que las peticiones abandonadas dejen de trabajar y añade un límite de 2 segundos para la llamada al índice. Explica cómo fluye la cancelación y cómo la tratarías y registrarías.",
+          "hints": [
+            "¿De dónde puede sacar un handler de minimal API un token que se active cuando el cliente se desconecta?",
+            "En .NET la cancelación es cooperativa. ¿Qué tiene que recibir cada llamada asíncrona para que funcione?",
+            "¿Cómo combinas el token de la petición con un timeout sin perder ninguna de las dos señales?"
+          ],
+          "goodAnswerOutline": [
+            "Añade un parámetro CancellationToken al handler. Las minimal APIs lo enlazan con HttpContext.RequestAborted, que se activa cuando el cliente se desconecta.",
+            "Pasa el token por todas las capas: SearchAsync(q, ct), GetAsync(uri, ct), ReadFromJsonAsync(ct). Nada se detiene si cada llamada esperada no lo recibe.",
+            "Para el timeout, crea CancellationTokenSource.CreateLinkedTokenSource(ct), llama a CancelAfter(TimeSpan.FromSeconds(2)), pasa el token enlazado hacia abajo y libera la fuente con using.",
+            "Captura OperationCanceledException por separado. Si se activó el token de la petición, el cliente se fue: registra a un nivel bajo y no devuelvas nada útil. Si solo saltó el timeout, devuelve un 504 o un resultado parcial y regístralo como un problema de latencia del servicio de abajo.",
+            "No registres las cancelaciones como errores, o las alertas se llenarán de ruido cada vez que un usuario cambie de página."
+          ],
+          "pitfalls": [
+            "Añadir el token al handler pero no pasarlo a las llamadas de HttpClient, con lo que nada se detiene de verdad.",
+            "Confiar en HttpClient.Timeout (100 segundos por defecto) como límite por llamada. Es compartido por todo el cliente y no distingue un timeout de una desconexión.",
+            "Llamar a ct.ThrowIfCancellationRequested() solo al principio del método y nunca más durante un trabajo largo."
+          ],
+          "followUps": [
+            "Una petición cancelada ya ha escrito la mitad de sus cambios en la base de datos. ¿Cómo mantienes los datos coherentes?",
+            "¿Cómo escribirías una prueba que demuestre que la cancelación llega a la llamada HTTP?"
+          ]
+        },
+        "fr": {
+          "title": "Des recherches qui continuent après l'abandon de l'utilisateur",
+          "prompt": "Les utilisateurs abandonnent souvent les recherches lentes, mais l'index en aval reçoit toujours toute la charge et les métriques de l'API montrent du travail qui se poursuit bien après la déconnexion du client. Modifiez le code pour que les requêtes abandonnées arrêtent leur travail, et ajoutez une limite de 2 secondes à l'appel vers l'index. Expliquez comment l'annulation se propage, et comment vous la traiteriez et la journaliseriez.",
+          "hints": [
+            "Où un handler de minimal API peut-il obtenir un jeton déclenché à la déconnexion du client ?",
+            "En .NET, l'annulation est coopérative. Que doit recevoir chaque appel asynchrone pour qu'elle fonctionne ?",
+            "Comment combiner le jeton de la requête avec un délai maximal sans perdre aucun des deux signaux ?"
+          ],
+          "goodAnswerOutline": [
+            "Ajoutez un paramètre CancellationToken au handler. Les minimal APIs le lient à HttpContext.RequestAborted, déclenché quand le client se déconnecte.",
+            "Faites passer le jeton à travers toutes les couches : SearchAsync(q, ct), GetAsync(uri, ct), ReadFromJsonAsync(ct). Rien ne s'arrête si chaque appel attendu ne le reçoit pas.",
+            "Pour le délai, créez CancellationTokenSource.CreateLinkedTokenSource(ct), appelez CancelAfter(TimeSpan.FromSeconds(2)), passez le jeton lié en aval et libérez la source avec using.",
+            "Interceptez OperationCanceledException à part. Si le jeton de la requête s'est déclenché, le client est parti : journalisez à un niveau bas et ne renvoyez rien d'utile. Si seul le délai a expiré, renvoyez un 504 ou un résultat partiel, et notez-le comme un problème de latence en aval.",
+            "Ne journalisez pas les annulations comme des erreurs, sinon les alertes se remplissent de bruit chaque fois qu'un utilisateur change de page."
+          ],
+          "pitfalls": [
+            "Ajouter le jeton au handler sans le passer aux appels HttpClient : rien ne s'arrête réellement.",
+            "S'appuyer sur HttpClient.Timeout (100 secondes par défaut) comme limite par appel. Il est partagé par tout le client et ne distingue pas un délai dépassé d'une déconnexion.",
+            "Appeler ct.ThrowIfCancellationRequested() seulement au début de la méthode et plus jamais pendant un long traitement."
+          ],
+          "followUps": [
+            "Une requête annulée a déjà écrit la moitié de ses changements en base. Comment garder les données cohérentes ?",
+            "Comment écririez-vous un test qui prouve que l'annulation atteint l'appel HTTP ?"
+          ]
+        },
+        "de": {
+          "title": "Suchanfragen, die weiterlaufen, nachdem der Benutzer aufgegeben hat",
+          "prompt": "Benutzer brechen langsame Suchen oft ab, trotzdem erhält der nachgelagerte Index die volle Last, und die Metriken der API zeigen Arbeit, die lange nach dem Verbindungsabbruch des Clients weiterläuft. Ändern Sie den Code so, dass abgebrochene Anfragen ihre Arbeit einstellen, und fügen Sie ein Limit von 2 Sekunden für den nachgelagerten Aufruf hinzu. Erklären Sie, wie die Abbruchsignale fließen und wie Sie sie behandeln und protokollieren.",
+          "hints": [
+            "Woher bekommt ein Minimal-API-Handler ein Token, das beim Verbindungsabbruch des Clients ausgelöst wird?",
+            "Abbruch ist in .NET kooperativ. Was muss jeder asynchrone Aufruf erhalten, damit er funktioniert?",
+            "Wie kombinieren Sie das Request-Token mit einem Timeout, ohne eines der beiden Signale zu verlieren?"
+          ],
+          "goodAnswerOutline": [
+            "Fügen Sie dem Handler einen CancellationToken-Parameter hinzu. Minimal APIs binden ihn an HttpContext.RequestAborted, das beim Verbindungsabbruch des Clients ausgelöst wird.",
+            "Reichen Sie das Token durch alle Schichten: SearchAsync(q, ct), GetAsync(uri, ct), ReadFromJsonAsync(ct). Nichts stoppt, solange nicht jeder awaitete Aufruf es erhält.",
+            "Für das Timeout erzeugen Sie CancellationTokenSource.CreateLinkedTokenSource(ct), rufen CancelAfter(TimeSpan.FromSeconds(2)) auf, geben das verknüpfte Token weiter und geben die Quelle mit using frei.",
+            "Fangen Sie OperationCanceledException gesondert ab. Hat das Request-Token ausgelöst, ist der Client weg: auf niedriger Stufe protokollieren und nichts Nützliches zurückgeben. Hat nur das Timeout ausgelöst, liefern Sie 504 oder ein Teilergebnis und erfassen es als Latenzproblem des nachgelagerten Dienstes.",
+            "Protokollieren Sie Abbrüche nicht als Fehler, sonst füllen sich die Alarme jedes Mal mit Rauschen, wenn Benutzer weiternavigieren."
+          ],
+          "pitfalls": [
+            "Das Token zum Handler hinzuzufügen, es aber nicht an die HttpClient-Aufrufe weiterzugeben, sodass nichts wirklich stoppt.",
+            "HttpClient.Timeout (standardmäßig 100 Sekunden) als Limit pro Aufruf zu nutzen. Es gilt für den ganzen Client und unterscheidet kein Timeout von einem Verbindungsabbruch.",
+            "ct.ThrowIfCancellationRequested() nur am Anfang der Methode aufzurufen und während langer Arbeit nie wieder."
+          ],
+          "followUps": [
+            "Eine abgebrochene Anfrage hat schon die Hälfte ihrer Änderungen in die Datenbank geschrieben. Wie halten Sie die Daten konsistent?",
+            "Wie würden Sie einen Test schreiben, der beweist, dass der Abbruch den HTTP-Aufruf erreicht?"
+          ]
+        },
+        "ar": {
+          "title": "طلبات بحث تستمر في العمل بعد أن يتخلى المستخدم عنها",
+          "prompt": "كثيرًا ما يتخلى المستخدمون عن عمليات البحث البطيئة، ومع ذلك يستمر الفهرس الخلفي في تلقي الحمل كاملًا، وتُظهر مقاييس الواجهة البرمجية عملًا يستمر طويلًا بعد انقطاع اتصال العميل. عدّل الكود بحيث تتوقف الطلبات المتروكة عن العمل، وأضف حدًا مدته ثانيتان لاستدعاء الفهرس. اشرح كيف ينتقل الإلغاء، وكيف تعالجه وتسجّله.",
+          "hints": [
+            "من أين يحصل معالج في minimal API على رمز إلغاء يُفعَّل عند انقطاع اتصال العميل؟",
+            "الإلغاء في .NET تعاوني. ماذا يجب أن يتلقى كل استدعاء غير متزامن كي يعمل؟",
+            "كيف تجمع رمز الطلب مع مهلة زمنية دون أن تفقد أيًا من الإشارتين؟"
+          ],
+          "goodAnswerOutline": [
+            "أضف معاملًا من نوع CancellationToken إلى المعالج. تربطه minimal APIs بـ HttpContext.RequestAborted الذي يُفعَّل عند انقطاع اتصال العميل.",
+            "مرّر الرمز عبر كل الطبقات: SearchAsync(q, ct) وGetAsync(uri, ct) وReadFromJsonAsync(ct). لن يتوقف شيء ما لم يتلقَّه كل استدعاء يُنتظر بـ await.",
+            "للمهلة، أنشئ CancellationTokenSource.CreateLinkedTokenSource(ct) واستدعِ CancelAfter(TimeSpan.FromSeconds(2))، ومرّر الرمز المرتبط إلى الأسفل، وحرّر المصدر باستخدام using.",
+            "التقط OperationCanceledException على حدة. إذا فُعّل رمز الطلب فقد غادر العميل، فسجّل بمستوى منخفض ولا تُعد شيئًا ذا قيمة. وإذا انتهت المهلة وحدها، فأعد 504 أو نتيجة جزئية وسجّلها كمشكلة زمن استجابة في الخدمة الخلفية.",
+            "لا تسجّل عمليات الإلغاء كأخطاء، وإلا امتلأت التنبيهات بالضجيج كلما انتقل المستخدمون إلى صفحة أخرى."
+          ],
+          "pitfalls": [
+            "إضافة الرمز إلى المعالج دون تمريره إلى استدعاءات HttpClient، فلا يتوقف شيء فعليًا.",
+            "الاعتماد على HttpClient.Timeout (100 ثانية افتراضيًا) كحد لكل استدعاء. فهو مشترك للعميل كله ولا يميّز بين انتهاء المهلة وانقطاع الاتصال.",
+            "استدعاء ct.ThrowIfCancellationRequested() في بداية الدالة فقط، وعدم تكراره أثناء العمل الطويل."
+          ],
+          "followUps": [
+            "طلب أُلغي بعد أن كتب نصف تغييراته في قاعدة البيانات. كيف تحافظ على اتساق البيانات؟",
+            "كيف تكتب اختبارًا يثبت أن الإلغاء يصل إلى استدعاء HTTP؟"
+          ]
+        },
+        "ru": {
+          "title": "Поисковые запросы, которые продолжают работать после ухода пользователя",
+          "prompt": "Пользователи часто бросают медленные поиски, но нижестоящий индекс всё равно получает полную нагрузку, а метрики самого API показывают работу, которая продолжается долго после отключения клиента. Измените код так, чтобы брошенные запросы прекращали работу, и добавьте лимит в 2 секунды на вызов индекса. Объясните, как распространяется отмена и как вы будете её обрабатывать и логировать.",
+          "hints": [
+            "Откуда обработчик minimal API может получить токен, который срабатывает при отключении клиента?",
+            "Отмена в .NET кооперативная. Что должен получить каждый асинхронный вызов, чтобы она работала?",
+            "Как объединить токен запроса с тайм-аутом, не потеряв ни один из сигналов?"
+          ],
+          "goodAnswerOutline": [
+            "Добавьте в обработчик параметр CancellationToken. Minimal APIs привязывают его к HttpContext.RequestAborted, который срабатывает при отключении клиента.",
+            "Передавайте токен через все слои: SearchAsync(q, ct), GetAsync(uri, ct), ReadFromJsonAsync(ct). Ничего не остановится, если каждый ожидаемый вызов его не получит.",
+            "Для тайм-аута создайте CancellationTokenSource.CreateLinkedTokenSource(ct), вызовите CancelAfter(TimeSpan.FromSeconds(2)), передайте связанный токен дальше и освободите источник через using.",
+            "Ловите OperationCanceledException отдельно. Если сработал токен запроса, клиент ушёл: логируйте на низком уровне и ничего полезного не возвращайте. Если сработал только тайм-аут, верните 504 или частичный результат и зафиксируйте это как проблему задержки нижестоящего сервиса.",
+            "Не логируйте отмены как ошибки, иначе оповещения будут забиты шумом каждый раз, когда пользователь уходит со страницы."
+          ],
+          "pitfalls": [
+            "Добавить токен в обработчик, но не передать его в вызовы HttpClient, так что на деле ничего не останавливается.",
+            "Полагаться на HttpClient.Timeout (по умолчанию 100 секунд) как на лимит для отдельного вызова. Он общий для всего клиента и не отличает тайм-аут от отключения.",
+            "Вызывать ct.ThrowIfCancellationRequested() только в начале метода и больше никогда во время долгой работы."
+          ],
+          "followUps": [
+            "Отменённый запрос уже записал в базу половину изменений. Как сохранить согласованность данных?",
+            "Как написать тест, доказывающий, что отмена доходит до HTTP-вызова?"
+          ]
+        },
+        "zh": {
+          "title": "用户放弃后仍在运行的搜索请求",
+          "prompt": "用户经常放弃缓慢的搜索，但下游索引仍承受着全部负载，API 自身的指标也显示客户端断开很久之后工作还在继续。请修改代码，让被放弃的请求停止工作，并为下游调用加上 2 秒的时限。说明取消信号如何传递，以及你会如何处理和记录它。",
+          "hints": [
+            "minimal API 的处理程序从哪里可以拿到一个在客户端断开时触发的令牌？",
+            ".NET 中的取消是协作式的。每个异步调用必须收到什么，取消才会生效？",
+            "如何把请求令牌和超时组合起来，同时不丢失任何一个信号？"
+          ],
+          "goodAnswerOutline": [
+            "给处理程序添加一个 CancellationToken 参数。minimal API 会把它绑定到 HttpContext.RequestAborted，客户端断开时会触发。",
+            "把令牌传遍每一层：SearchAsync(q, ct)、GetAsync(uri, ct)、ReadFromJsonAsync(ct)。只要有一个被 await 的调用没收到令牌，它就不会停下。",
+            "超时方面，创建 CancellationTokenSource.CreateLinkedTokenSource(ct)，调用 CancelAfter(TimeSpan.FromSeconds(2))，把关联令牌传给下游，并用 using 释放这个源。",
+            "单独捕获 OperationCanceledException。如果是请求令牌触发，说明客户端已离开，用低级别记录日志，不必返回有用内容。如果只是超时触发，就返回 504 或部分结果，并记为下游延迟问题。",
+            "不要把取消记录为错误，否则每次用户离开页面，告警里都会塞满噪声。"
+          ],
+          "pitfalls": [
+            "给处理程序加了令牌，却没有传给 HttpClient 的调用，结果什么都没真正停下。",
+            "把 HttpClient.Timeout（默认 100 秒）当作单次调用的时限。它由整个客户端共享，也无法区分超时和客户端断开。",
+            "只在方法开头调用一次 ct.ThrowIfCancellationRequested()，长时间工作过程中再也不检查。"
+          ],
+          "followUps": [
+            "一个被取消的请求已经把一半更改写进了数据库。你如何保持数据一致？",
+            "你会如何编写测试，证明取消信号确实传到了 HTTP 调用？"
+          ]
+        },
+        "ja": {
+          "title": "ユーザーがあきらめた後も動き続ける検索リクエスト",
+          "prompt": "ユーザーは遅い検索をよく途中で放棄しますが、下流のインデックスには相変わらず全負荷がかかり、API 自身のメトリクスでもクライアントの切断後も長く処理が続いています。放棄されたリクエストが処理をやめるようにコードを変え、下流呼び出しに 2 秒の上限を加えてください。キャンセルがどう伝わるか、それをどう処理しログに残すかを説明してください。",
+          "hints": [
+            "minimal API のハンドラーは、クライアントが切断したときに発火するトークンをどこから得られますか。",
+            ".NET のキャンセルは協調的です。機能させるには、各非同期呼び出しが何を受け取る必要がありますか。",
+            "リクエストのトークンとタイムアウトを、どちらのシグナルも失わずに組み合わせるにはどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "ハンドラーに CancellationToken パラメーターを追加します。minimal API はこれを HttpContext.RequestAborted にバインドし、クライアントが切断すると発火します。",
+            "トークンをすべての層に渡します。SearchAsync(q, ct)、GetAsync(uri, ct)、ReadFromJsonAsync(ct) です。await するすべての呼び出しが受け取らない限り、何も止まりません。",
+            "タイムアウトには CancellationTokenSource.CreateLinkedTokenSource(ct) を作り、CancelAfter(TimeSpan.FromSeconds(2)) を呼び、リンクしたトークンを下流に渡し、ソースは using で破棄します。",
+            "OperationCanceledException は別に捕捉します。リクエストのトークンが発火したならクライアントは去っているので、低いレベルでログを残し、意味のある応答は返しません。タイムアウトだけが発火したなら 504 か部分的な結果を返し、下流のレイテンシ問題として記録します。",
+            "キャンセルをエラーとしてログに残さないでください。ユーザーが別ページに移るたびにアラートがノイズで埋まります。"
+          ],
+          "pitfalls": [
+            "ハンドラーにトークンを追加したのに HttpClient の呼び出しに渡さず、実際には何も止まらないこと。",
+            "HttpClient.Timeout（デフォルト 100 秒）を呼び出しごとの上限として頼ること。クライアント全体で共有され、タイムアウトと切断を区別できません。",
+            "ct.ThrowIfCancellationRequested() をメソッドの先頭で 1 回呼ぶだけで、長い処理の途中では一度も確認しないこと。"
+          ],
+          "followUps": [
+            "キャンセルされたリクエストが、すでに変更の半分をデータベースに書き込んでいました。データの整合性をどう保ちますか。",
+            "キャンセルが HTTP 呼び出しまで届くことを証明するテストはどう書きますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-record-equality-with-shallow-copy",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "csharp",
+        "code": "public record Order(string Id, List<string> Items);\n\nvar a = new Order(\"o-1\", new List<string> { \"pen\" });\nvar b = new Order(\"o-1\", new List<string> { \"pen\" });\nvar c = a with { Id = \"o-2\" };\nc.Items.Add(\"ink\");\n\nConsole.WriteLine(a == b);                            // ?\nConsole.WriteLine(a.Items.Count);                     // ?\nConsole.WriteLine(ReferenceEquals(a.Items, c.Items)); // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "Record equality and with-expressions around a mutable list",
+          "prompt": "Predict the three lines the snippet prints. Explain how records implement equality and what a with expression copies. Then change Order so that two orders with the same id and items compare equal, and editing a copy cannot change the original.",
+          "hints": [
+            "Record equality compares each field with EqualityComparer<T>.Default. What does that do for a List<string>?",
+            "A with expression calls a compiler-generated copy constructor. Does it clone what the fields point to?"
+          ],
+          "goodAnswerOutline": [
+            "It prints False, 2 and True.",
+            "The compiler generates Equals, GetHashCode and == for a record class by comparing every field. List<T> does not override Equals, so two lists with the same contents are still different, and a == b is false.",
+            "A with expression makes a shallow copy. c gets a new Id but shares the same list as a, so adding \"ink\" through c also changes a.",
+            "Use an immutable collection for the component, such as ImmutableArray<string> or IReadOnlyList<string> built from a copy, and either override Equals in the record to compare items with SequenceEqual, or wrap the collection in a value-equality type.",
+            "Positional record properties are init-only, which protects the reference but not the object behind it. Immutability has to reach the contents too."
+          ],
+          "pitfalls": [
+            "Answering True for a == b because records use value equality, without checking how the list compares.",
+            "Assuming with performs a deep clone.",
+            "Overriding Equals but forgetting to keep GetHashCode consistent with it, which breaks dictionaries and sets."
+          ],
+          "followUps": [
+            "When would you pick a record struct over a record class?",
+            "How does record equality behave across an inheritance hierarchy, and what is EqualityContract for?"
+          ]
+        },
+        "es": {
+          "title": "Igualdad de records y expresiones with alrededor de una lista mutable",
+          "prompt": "Predice las tres líneas que imprime el fragmento. Explica cómo implementan la igualdad los records y qué copia una expresión with. Después cambia Order para que dos pedidos con el mismo id y los mismos artículos sean iguales, y para que editar una copia no pueda cambiar el original.",
+          "hints": [
+            "La igualdad de un record compara cada campo con EqualityComparer<T>.Default. ¿Qué hace eso con un List<string>?",
+            "Una expresión with llama a un constructor de copia generado por el compilador. ¿Clona aquello a lo que apuntan los campos?"
+          ],
+          "goodAnswerOutline": [
+            "Imprime False, 2 y True.",
+            "Para un record class, el compilador genera Equals, GetHashCode y == comparando todos los campos. List<T> no sobrescribe Equals, así que dos listas con el mismo contenido siguen siendo distintas y a == b es false.",
+            "Una expresión with hace una copia superficial. c recibe un Id nuevo pero comparte la misma lista que a, así que añadir \"ink\" a través de c también cambia a.",
+            "Usa una colección inmutable para ese componente, como ImmutableArray<string> o un IReadOnlyList<string> construido a partir de una copia, y sobrescribe Equals en el record para comparar los artículos con SequenceEqual, o envuelve la colección en un tipo con igualdad por valor.",
+            "Las propiedades posicionales de un record son init-only: protegen la referencia, pero no el objeto al que apunta. La inmutabilidad tiene que llegar también al contenido."
+          ],
+          "pitfalls": [
+            "Responder True para a == b porque los records usan igualdad por valor, sin comprobar cómo se compara la lista.",
+            "Suponer que with hace una copia profunda.",
+            "Sobrescribir Equals y olvidar mantener GetHashCode coherente con él, lo que rompe diccionarios y conjuntos."
+          ],
+          "followUps": [
+            "¿Cuándo elegirías un record struct en lugar de un record class?",
+            "¿Cómo se comporta la igualdad de records en una jerarquía de herencia y para qué sirve EqualityContract?"
+          ]
+        },
+        "fr": {
+          "title": "Égalité des records et expressions with autour d'une liste mutable",
+          "prompt": "Prédisez les trois lignes affichées par l'extrait. Expliquez comment les records implémentent l'égalité et ce que copie une expression with. Modifiez ensuite Order pour que deux commandes ayant le même id et les mêmes articles soient égales, et pour que modifier une copie ne puisse pas changer l'original.",
+          "hints": [
+            "L'égalité d'un record compare chaque champ avec EqualityComparer<T>.Default. Que donne cela pour une List<string> ?",
+            "Une expression with appelle un constructeur de copie généré par le compilateur. Clone-t-il ce vers quoi pointent les champs ?"
+          ],
+          "goodAnswerOutline": [
+            "Le code affiche False, 2 et True.",
+            "Pour un record class, le compilateur génère Equals, GetHashCode et == en comparant tous les champs. List<T> ne redéfinit pas Equals : deux listes au contenu identique restent différentes, et a == b vaut false.",
+            "Une expression with fait une copie superficielle. c reçoit un nouvel Id mais partage la même liste que a, donc ajouter \"ink\" via c modifie aussi a.",
+            "Utilisez une collection immuable pour ce composant, comme ImmutableArray<string> ou un IReadOnlyList<string> construit à partir d'une copie, et redéfinissez Equals dans le record pour comparer les articles avec SequenceEqual, ou enveloppez la collection dans un type à égalité de valeur.",
+            "Les propriétés positionnelles d'un record sont init-only : elles protègent la référence, pas l'objet derrière. L'immuabilité doit aussi couvrir le contenu."
+          ],
+          "pitfalls": [
+            "Répondre True pour a == b parce que les records ont une égalité de valeur, sans vérifier comment la liste se compare.",
+            "Supposer que with fait une copie profonde.",
+            "Redéfinir Equals en oubliant de garder GetHashCode cohérent, ce qui casse les dictionnaires et les ensembles."
+          ],
+          "followUps": [
+            "Quand choisiriez-vous un record struct plutôt qu'un record class ?",
+            "Comment se comporte l'égalité des records dans une hiérarchie d'héritage, et à quoi sert EqualityContract ?"
+          ]
+        },
+        "de": {
+          "title": "Record-Gleichheit und with-Ausdrücke rund um eine veränderliche Liste",
+          "prompt": "Sagen Sie die drei Zeilen voraus, die das Snippet ausgibt. Erklären Sie, wie Records Gleichheit implementieren und was ein with-Ausdruck kopiert. Ändern Sie dann Order so, dass zwei Bestellungen mit derselben id und denselben Artikeln gleich sind und das Bearbeiten einer Kopie das Original nicht verändern kann.",
+          "hints": [
+            "Record-Gleichheit vergleicht jedes Feld mit EqualityComparer<T>.Default. Was bedeutet das für eine List<string>?",
+            "Ein with-Ausdruck ruft einen vom Compiler erzeugten Kopierkonstruktor auf. Klont er, worauf die Felder zeigen?"
+          ],
+          "goodAnswerOutline": [
+            "Ausgegeben werden False, 2 und True.",
+            "Für eine record class erzeugt der Compiler Equals, GetHashCode und ==, die alle Felder vergleichen. List<T> überschreibt Equals nicht, also bleiben zwei Listen mit gleichem Inhalt verschieden, und a == b ist false.",
+            "Ein with-Ausdruck erstellt eine flache Kopie. c bekommt eine neue Id, teilt sich aber dieselbe Liste mit a. Fügt man über c \"ink\" hinzu, ändert sich auch a.",
+            "Verwenden Sie für diese Komponente eine unveränderliche Collection wie ImmutableArray<string> oder eine aus einer Kopie gebaute IReadOnlyList<string>, und überschreiben Sie Equals im Record, um die Artikel per SequenceEqual zu vergleichen, oder kapseln Sie die Collection in einem Typ mit Wertgleichheit.",
+            "Positionale Record-Eigenschaften sind init-only. Das schützt die Referenz, nicht das Objekt dahinter. Unveränderlichkeit muss auch den Inhalt erfassen."
+          ],
+          "pitfalls": [
+            "Für a == b True zu antworten, weil Records Wertgleichheit haben, ohne zu prüfen, wie die Liste verglichen wird.",
+            "Anzunehmen, with erzeuge eine tiefe Kopie.",
+            "Equals zu überschreiben und GetHashCode nicht konsistent zu halten, wodurch Dictionaries und Sets kaputtgehen."
+          ],
+          "followUps": [
+            "Wann würden Sie ein record struct statt einer record class wählen?",
+            "Wie verhält sich Record-Gleichheit in einer Vererbungshierarchie, und wozu dient EqualityContract?"
+          ]
+        },
+        "ar": {
+          "title": "مساواة الـ records وتعبيرات with حول قائمة قابلة للتعديل",
+          "prompt": "توقّع الأسطر الثلاثة التي يطبعها المقتطف. اشرح كيف تطبّق الـ records المساواة، وما الذي ينسخه تعبير with. ثم عدّل Order بحيث يكون طلبان لهما المعرّف نفسه والعناصر نفسها متساويين، ولا يستطيع تعديل نسخة أن يغيّر الأصل.",
+          "hints": [
+            "تقارن مساواة الـ record كل حقل باستخدام EqualityComparer<T>.Default. ماذا يعني ذلك بالنسبة إلى List<string>؟",
+            "يستدعي تعبير with مُنشئ نسخ يولّده المترجم. هل يستنسخ ما تشير إليه الحقول؟"
+          ],
+          "goodAnswerOutline": [
+            "يطبع False ثم 2 ثم True.",
+            "يولّد المترجم لـ record class الدوال Equals وGetHashCode و== بمقارنة كل الحقول. لا تُعيد List<T> تعريف Equals، لذا تبقى قائمتان بالمحتوى نفسه مختلفتين، وتكون a == b قيمتها false.",
+            "يصنع تعبير with نسخة سطحية. يحصل c على Id جديد لكنه يتشارك القائمة نفسها مع a، فإضافة \"ink\" عبر c تغيّر a أيضًا.",
+            "استخدم مجموعة غير قابلة للتعديل لهذا المكوّن، مثل ImmutableArray<string> أو IReadOnlyList<string> مبنية من نسخة، ثم أعد تعريف Equals في الـ record لمقارنة العناصر بـ SequenceEqual، أو غلّف المجموعة في نوع يملك مساواة بالقيمة.",
+            "الخصائص الموضعية في الـ record من نوع init-only، وهي تحمي المرجع لا الكائن الذي خلفه. يجب أن يمتد عدم القابلية للتعديل إلى المحتوى أيضًا."
+          ],
+          "pitfalls": [
+            "الإجابة بـ True عن a == b لأن الـ records تستخدم المساواة بالقيمة، دون التحقق من طريقة مقارنة القائمة.",
+            "افتراض أن with ينشئ نسخة عميقة.",
+            "إعادة تعريف Equals مع نسيان إبقاء GetHashCode متسقًا معه، مما يُفسد القواميس والمجموعات."
+          ],
+          "followUps": [
+            "متى تختار record struct بدل record class؟",
+            "كيف تتصرف مساواة الـ records عبر تسلسل وراثي، وما فائدة EqualityContract؟"
+          ]
+        },
+        "ru": {
+          "title": "Равенство record и выражения with вокруг изменяемого списка",
+          "prompt": "Предскажите три строки, которые выведет фрагмент. Объясните, как record реализуют равенство и что копирует выражение with. Затем измените Order так, чтобы два заказа с одинаковым id и одинаковыми позициями были равны, а изменение копии не могло затронуть оригинал.",
+          "hints": [
+            "Равенство record сравнивает каждое поле через EqualityComparer<T>.Default. Что это даёт для List<string>?",
+            "Выражение with вызывает конструктор копирования, сгенерированный компилятором. Клонирует ли он то, на что указывают поля?"
+          ],
+          "goodAnswerOutline": [
+            "Будет выведено False, 2 и True.",
+            "Для record class компилятор генерирует Equals, GetHashCode и ==, сравнивающие все поля. List<T> не переопределяет Equals, поэтому два списка с одинаковым содержимым остаются разными, и a == b равно false.",
+            "Выражение with делает поверхностную копию. c получает новый Id, но использует тот же список, что и a, поэтому добавление \"ink\" через c меняет и a.",
+            "Используйте для этого компонента неизменяемую коллекцию, например ImmutableArray<string> или IReadOnlyList<string>, построенный из копии, и переопределите Equals в record, сравнивая позиции через SequenceEqual, либо оберните коллекцию в тип с равенством по значению.",
+            "Позиционные свойства record доступны только для init: это защищает ссылку, но не объект за ней. Неизменяемость должна распространяться и на содержимое."
+          ],
+          "pitfalls": [
+            "Ответить True для a == b, раз у record равенство по значению, не проверив, как сравнивается список.",
+            "Считать, что with делает глубокую копию.",
+            "Переопределить Equals и забыть согласовать с ним GetHashCode, из-за чего ломаются словари и множества."
+          ],
+          "followUps": [
+            "Когда вы выберете record struct вместо record class?",
+            "Как ведёт себя равенство record в иерархии наследования и зачем нужен EqualityContract?"
+          ]
+        },
+        "zh": {
+          "title": "围绕可变列表的 record 相等性与 with 表达式",
+          "prompt": "预测代码片段打印的三行。解释 record 如何实现相等性，以及 with 表达式复制了什么。然后修改 Order，使 id 和商品都相同的两个订单相等，并且修改副本不会影响原对象。",
+          "hints": [
+            "record 的相等性会用 EqualityComparer<T>.Default 逐个比较字段。对 List<string> 来说这意味着什么？",
+            "with 表达式会调用编译器生成的复制构造函数。它会克隆字段指向的对象吗？"
+          ],
+          "goodAnswerOutline": [
+            "输出是 False、2 和 True。",
+            "对于 record class，编译器生成的 Equals、GetHashCode 和 == 会比较所有字段。List<T> 没有重写 Equals，所以内容相同的两个列表仍然不相等，a == b 为 false。",
+            "with 表达式做的是浅复制。c 得到了新的 Id，却和 a 共用同一个列表，所以通过 c 添加 \"ink\" 也会改变 a。",
+            "为这个组件使用不可变集合，例如 ImmutableArray<string>，或基于副本构建的 IReadOnlyList<string>；再在 record 中重写 Equals，用 SequenceEqual 比较商品，或者把集合包装进一个按值比较的类型。",
+            "record 的位置属性是 init-only，它保护的是引用，而不是引用背后的对象。不可变性也必须覆盖到内容。"
+          ],
+          "pitfalls": [
+            "因为 record 使用值相等，就回答 a == b 为 True，却没检查列表是怎么比较的。",
+            "以为 with 会做深复制。",
+            "重写了 Equals，却忘了让 GetHashCode 与之保持一致，导致字典和集合出错。"
+          ],
+          "followUps": [
+            "什么情况下你会选择 record struct 而不是 record class？",
+            "在继承层次中 record 的相等性如何表现？EqualityContract 有什么用？"
+          ]
+        },
+        "ja": {
+          "title": "可変リストを持つ record の等価性と with 式",
+          "prompt": "スニペットが出力する 3 行を予想してください。record が等価性をどう実装しているか、with 式が何をコピーするかを説明してください。そのうえで、id と商品が同じ 2 つの注文が等しくなり、コピーを編集しても元が変わらないように Order を変更してください。",
+          "hints": [
+            "record の等価性は各フィールドを EqualityComparer<T>.Default で比較します。List<string> ではどうなりますか。",
+            "with 式はコンパイラーが生成したコピーコンストラクターを呼びます。フィールドが指す先までクローンしますか。"
+          ],
+          "goodAnswerOutline": [
+            "出力は False、2、True です。",
+            "record class では、コンパイラーがすべてのフィールドを比較する Equals、GetHashCode、== を生成します。List<T> は Equals をオーバーライドしていないので、中身が同じ 2 つのリストも別物と判定され、a == b は false です。",
+            "with 式は浅いコピーを作ります。c は新しい Id を持ちますが、a と同じリストを共有しているため、c 経由で \"ink\" を追加すると a も変わります。",
+            "このコンポーネントには ImmutableArray<string> や、コピーから作った IReadOnlyList<string> などの不変コレクションを使います。そのうえで record の Equals をオーバーライドして SequenceEqual で商品を比較するか、コレクションを値の等価性を持つ型で包みます。",
+            "record の位置指定プロパティは init-only で、守られるのは参照であり、その先のオブジェクトではありません。不変性は中身にまで及ぶ必要があります。"
+          ],
+          "pitfalls": [
+            "record は値の等価性を使うからと、リストの比較方法を確かめずに a == b を True と答えること。",
+            "with がディープコピーをすると思い込むこと。",
+            "Equals をオーバーライドしたのに GetHashCode をそれと一致させず、辞書やセットを壊すこと。"
+          ],
+          "followUps": [
+            "record class ではなく record struct を選ぶのはどんなときですか。",
+            "継承階層の中で record の等価性はどう振る舞いますか。EqualityContract は何のためにありますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "csharp-timeprovider-testable-time",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "csharp",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "csharp",
+        "code": "public sealed class SessionGuard\n{\n    private DateTime _lastSeen = DateTime.UtcNow;\n\n    public void Touch() => _lastSeen = DateTime.UtcNow;\n\n    public bool IsExpired() =>\n        DateTime.UtcNow - _lastSeen > TimeSpan.FromMinutes(15);\n\n    public async Task WaitForExpiryAsync(CancellationToken ct)\n    {\n        while (!IsExpired())\n            await Task.Delay(TimeSpan.FromSeconds(30), ct);\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Testing a session timeout without waiting fifteen minutes",
+          "prompt": "The team wants unit tests for SessionGuard: a session expires after 15 minutes of inactivity, Touch resets the clock, and WaitForExpiryAsync completes once the session expires. As written, the tests would need real waiting. Explain why, and refactor the class so the tests run in milliseconds and give the same result every time.",
+          "hints": [
+            "Which two calls read or depend on the real clock?",
+            ".NET 8 added an abstraction for both the current time and timers. What is it called?",
+            "What would a test double for that abstraction need to let the test do?"
+          ],
+          "goodAnswerOutline": [
+            "DateTime.UtcNow and Task.Delay both depend on the real clock, so a test has to sleep for real time or accept flaky timing.",
+            "Inject System.TimeProvider (in the base library since .NET 8). Use GetUtcNow() for the current time and the Task.Delay overload that takes a TimeProvider, or CreateTimer, for waiting. Production code passes TimeProvider.System through dependency injection.",
+            "In tests, use FakeTimeProvider from the Microsoft.Extensions.TimeProvider.Testing package. Advance(TimeSpan.FromMinutes(15)) moves the clock and fires due timers, so the test controls exactly when expiry happens.",
+            "Cover the boundaries: just before 15 minutes is not expired, just after is, and Touch resets the window. For WaitForExpiryAsync, start the task, advance time, and assert it completed. Also test that cancellation ends it.",
+            "Libraries that target older frameworks can use the Microsoft.Bcl.TimeProvider package for the same abstraction."
+          ],
+          "pitfalls": [
+            "Using Thread.Sleep or Task.Delay with real time in tests, which makes the suite slow and flaky on busy build agents.",
+            "Writing a custom IClock interface for the current time but leaving Task.Delay on the real clock, so the async path is still untestable.",
+            "Mixing DateTime.Now and UtcNow, which breaks around daylight saving changes."
+          ],
+          "followUps": [
+            "How would you test code that uses PeriodicTimer or a hosted BackgroundService on a schedule?",
+            "Where else in a typical service does hidden time dependence make tests flaky?"
+          ]
+        },
+        "es": {
+          "title": "Probar la caducidad de una sesión sin esperar quince minutos",
+          "prompt": "El equipo quiere pruebas unitarias para SessionGuard: una sesión caduca tras 15 minutos de inactividad, Touch reinicia el reloj y WaitForExpiryAsync termina cuando la sesión caduca. Tal como está escrito, las pruebas tendrían que esperar de verdad. Explica por qué y refactoriza la clase para que las pruebas tarden milisegundos y den siempre el mismo resultado.",
+          "hints": [
+            "¿Qué dos llamadas leen el reloj real o dependen de él?",
+            ".NET 8 añadió una abstracción tanto para la hora actual como para los temporizadores. ¿Cómo se llama?",
+            "¿Qué tendría que permitir a la prueba un doble de esa abstracción?"
+          ],
+          "goodAnswerOutline": [
+            "DateTime.UtcNow y Task.Delay dependen del reloj real, así que una prueba tiene que dormir tiempo real o aceptar tiempos inestables.",
+            "Inyecta System.TimeProvider (en la biblioteca base desde .NET 8). Usa GetUtcNow() para la hora actual y, para esperar, la sobrecarga de Task.Delay que recibe un TimeProvider, o CreateTimer. En producción se pasa TimeProvider.System mediante inyección de dependencias.",
+            "En las pruebas, usa FakeTimeProvider del paquete Microsoft.Extensions.TimeProvider.Testing. Advance(TimeSpan.FromMinutes(15)) mueve el reloj y dispara los temporizadores vencidos, así que la prueba controla exactamente cuándo ocurre la caducidad.",
+            "Cubre los límites: justo antes de 15 minutos no ha caducado, justo después sí, y Touch reinicia la ventana. Para WaitForExpiryAsync, arranca la tarea, avanza el tiempo y comprueba que terminó. Prueba también que la cancelación la detiene.",
+            "Las bibliotecas que apuntan a frameworks anteriores pueden usar el paquete Microsoft.Bcl.TimeProvider para tener la misma abstracción."
+          ],
+          "pitfalls": [
+            "Usar Thread.Sleep o Task.Delay con tiempo real en las pruebas, lo que hace la batería lenta e inestable en agentes de build cargados.",
+            "Crear una interfaz IClock propia para la hora actual pero dejar Task.Delay con el reloj real, de modo que el camino asíncrono sigue sin poder probarse.",
+            "Mezclar DateTime.Now y UtcNow, lo que falla en los cambios de horario de verano."
+          ],
+          "followUps": [
+            "¿Cómo probarías código que usa PeriodicTimer o un BackgroundService alojado que se ejecuta según un horario?",
+            "¿En qué otros puntos de un servicio típico una dependencia oculta del tiempo vuelve inestables las pruebas?"
+          ]
+        },
+        "fr": {
+          "title": "Tester l'expiration d'une session sans attendre quinze minutes",
+          "prompt": "L'équipe veut des tests unitaires pour SessionGuard : une session expire après 15 minutes d'inactivité, Touch remet l'horloge à zéro et WaitForExpiryAsync se termine quand la session expire. En l'état, les tests devraient réellement attendre. Expliquez pourquoi, puis refactorisez la classe pour que les tests s'exécutent en quelques millisecondes et donnent toujours le même résultat.",
+          "hints": [
+            "Quels sont les deux appels qui lisent l'horloge réelle ou en dépendent ?",
+            ".NET 8 a ajouté une abstraction pour l'heure courante et pour les minuteurs. Comment s'appelle-t-elle ?",
+            "Que devrait permettre au test une doublure de cette abstraction ?"
+          ],
+          "goodAnswerOutline": [
+            "DateTime.UtcNow et Task.Delay dépendent tous deux de l'horloge réelle : un test doit dormir en temps réel ou accepter un timing instable.",
+            "Injectez System.TimeProvider (dans la bibliothèque de base depuis .NET 8). Utilisez GetUtcNow() pour l'heure courante et, pour attendre, la surcharge de Task.Delay qui prend un TimeProvider, ou CreateTimer. En production, on passe TimeProvider.System par injection de dépendances.",
+            "Dans les tests, utilisez FakeTimeProvider du paquet Microsoft.Extensions.TimeProvider.Testing. Advance(TimeSpan.FromMinutes(15)) avance l'horloge et déclenche les minuteurs échus : le test contrôle exactement le moment de l'expiration.",
+            "Couvrez les limites : juste avant 15 minutes, pas d'expiration, juste après, expiration, et Touch réinitialise la fenêtre. Pour WaitForExpiryAsync, lancez la tâche, avancez le temps et vérifiez qu'elle est terminée. Testez aussi que l'annulation l'arrête.",
+            "Les bibliothèques qui ciblent des frameworks plus anciens peuvent utiliser le paquet Microsoft.Bcl.TimeProvider pour la même abstraction."
+          ],
+          "pitfalls": [
+            "Utiliser Thread.Sleep ou Task.Delay en temps réel dans les tests, ce qui rend la suite lente et instable sur des agents de build chargés.",
+            "Écrire une interface IClock maison pour l'heure courante tout en laissant Task.Delay sur l'horloge réelle : le chemin asynchrone reste intestable.",
+            "Mélanger DateTime.Now et UtcNow, ce qui casse lors des changements d'heure."
+          ],
+          "followUps": [
+            "Comment testeriez-vous du code qui utilise PeriodicTimer ou un BackgroundService hébergé qui tourne selon un planning ?",
+            "Où ailleurs, dans un service typique, une dépendance cachée au temps rend-elle les tests instables ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Session-Timeout testen, ohne fünfzehn Minuten zu warten",
+          "prompt": "Das Team möchte Unit-Tests für SessionGuard: Eine Session läuft nach 15 Minuten Inaktivität ab, Touch setzt die Uhr zurück, und WaitForExpiryAsync endet, sobald die Session abgelaufen ist. So wie die Klasse geschrieben ist, müssten die Tests tatsächlich warten. Erklären Sie den Grund und refaktorieren Sie die Klasse so, dass die Tests in Millisekunden laufen und jedes Mal dasselbe Ergebnis liefern.",
+          "hints": [
+            "Welche zwei Aufrufe lesen die echte Uhr oder hängen von ihr ab?",
+            ".NET 8 hat eine Abstraktion für die aktuelle Zeit und für Timer eingeführt. Wie heißt sie?",
+            "Was müsste ein Test-Double dieser Abstraktion dem Test ermöglichen?"
+          ],
+          "goodAnswerOutline": [
+            "DateTime.UtcNow und Task.Delay hängen beide von der echten Uhr ab. Ein Test muss also real schlafen oder instabiles Timing in Kauf nehmen.",
+            "Injizieren Sie System.TimeProvider (seit .NET 8 in der Basisbibliothek). Nutzen Sie GetUtcNow() für die aktuelle Zeit und zum Warten die Task.Delay-Überladung mit TimeProvider oder CreateTimer. Produktivcode erhält TimeProvider.System per Dependency Injection.",
+            "In Tests verwenden Sie FakeTimeProvider aus dem Paket Microsoft.Extensions.TimeProvider.Testing. Advance(TimeSpan.FromMinutes(15)) stellt die Uhr vor und löst fällige Timer aus, sodass der Test genau bestimmt, wann der Ablauf eintritt.",
+            "Decken Sie die Grenzen ab: kurz vor 15 Minuten nicht abgelaufen, kurz danach abgelaufen, und Touch setzt das Fenster zurück. Für WaitForExpiryAsync starten Sie den Task, stellen die Zeit vor und prüfen, dass er abgeschlossen ist. Testen Sie auch, dass ein Abbruch ihn beendet.",
+            "Bibliotheken für ältere Frameworks können dieselbe Abstraktion über das Paket Microsoft.Bcl.TimeProvider nutzen."
+          ],
+          "pitfalls": [
+            "Thread.Sleep oder Task.Delay mit echter Zeit in Tests zu verwenden. Das macht die Suite langsam und auf ausgelasteten Build-Agents instabil.",
+            "Ein eigenes IClock-Interface für die aktuelle Zeit zu schreiben, Task.Delay aber auf der echten Uhr zu lassen. Dann bleibt der asynchrone Pfad untestbar.",
+            "DateTime.Now und UtcNow zu mischen, was bei der Zeitumstellung bricht."
+          ],
+          "followUps": [
+            "Wie würden Sie Code testen, der PeriodicTimer oder einen gehosteten BackgroundService mit Zeitplan nutzt?",
+            "Wo sonst in einem typischen Dienst macht eine versteckte Zeitabhängigkeit Tests instabil?"
+          ]
+        },
+        "ar": {
+          "title": "اختبار انتهاء مهلة الجلسة دون انتظار خمس عشرة دقيقة",
+          "prompt": "يريد الفريق اختبارات وحدة لـ SessionGuard: تنتهي الجلسة بعد 15 دقيقة من عدم النشاط، ويعيد Touch ضبط الساعة، وتكتمل WaitForExpiryAsync عند انتهاء الجلسة. بالصيغة الحالية ستحتاج الاختبارات إلى انتظار حقيقي. اشرح السبب، وأعد هيكلة الصنف بحيث تعمل الاختبارات في أجزاء من الثانية وتعطي النتيجة نفسها في كل مرة.",
+          "hints": [
+            "ما الاستدعاءان اللذان يقرآن الساعة الحقيقية أو يعتمدان عليها؟",
+            "أضاف .NET 8 تجريدًا للوقت الحالي وللمؤقتات معًا. ما اسمه؟",
+            "ما الذي يجب أن يتيحه بديل اختبار لهذا التجريد؟"
+          ],
+          "goodAnswerOutline": [
+            "يعتمد كل من DateTime.UtcNow وTask.Delay على الساعة الحقيقية، فيضطر الاختبار إلى الانتظار وقتًا حقيقيًا أو قبول توقيت غير مستقر.",
+            "احقن System.TimeProvider (موجود في المكتبة الأساسية منذ .NET 8). استخدم GetUtcNow() للوقت الحالي، وللانتظار استخدم نسخة Task.Delay التي تقبل TimeProvider أو CreateTimer. يمرّر كود الإنتاج TimeProvider.System عبر حقن التبعيات.",
+            "في الاختبارات استخدم FakeTimeProvider من حزمة Microsoft.Extensions.TimeProvider.Testing. يحرّك Advance(TimeSpan.FromMinutes(15)) الساعة ويطلق المؤقتات المستحقة، فيتحكم الاختبار بدقة في لحظة انتهاء الجلسة.",
+            "غطِّ الحدود: قبل 15 دقيقة بقليل لم تنتهِ، وبعدها بقليل انتهت، وTouch يعيد ضبط النافذة. ولـ WaitForExpiryAsync ابدأ المهمة، ثم قدّم الوقت، وتحقق من اكتمالها. واختبر أيضًا أن الإلغاء يُنهيها.",
+            "يمكن للمكتبات التي تستهدف أُطرًا أقدم استخدام حزمة Microsoft.Bcl.TimeProvider للحصول على التجريد نفسه."
+          ],
+          "pitfalls": [
+            "استخدام Thread.Sleep أو Task.Delay بوقت حقيقي في الاختبارات، مما يجعلها بطيئة وغير مستقرة على خوادم البناء المزدحمة.",
+            "كتابة واجهة IClock خاصة للوقت الحالي مع ترك Task.Delay على الساعة الحقيقية، فيبقى المسار غير المتزامن غير قابل للاختبار.",
+            "الخلط بين DateTime.Now وUtcNow، مما يسبب أعطالًا عند تغيير التوقيت الصيفي."
+          ],
+          "followUps": [
+            "كيف تختبر كودًا يستخدم PeriodicTimer أو BackgroundService مستضافًا يعمل وفق جدول زمني؟",
+            "أين أيضًا في خدمة نموذجية يجعل الاعتماد الخفي على الوقت الاختبارات غير مستقرة؟"
+          ]
+        },
+        "ru": {
+          "title": "Тестирование тайм-аута сессии без ожидания в пятнадцать минут",
+          "prompt": "Команда хочет модульные тесты для SessionGuard: сессия истекает после 15 минут бездействия, Touch сбрасывает отсчёт, а WaitForExpiryAsync завершается, когда сессия истекла. В текущем виде тестам пришлось бы реально ждать. Объясните почему и переработайте класс так, чтобы тесты шли миллисекунды и каждый раз давали одинаковый результат.",
+          "hints": [
+            "Какие два вызова читают реальные часы или зависят от них?",
+            "В .NET 8 появилась абстракция и для текущего времени, и для таймеров. Как она называется?",
+            "Что тестовый двойник этой абстракции должен позволять делать тесту?"
+          ],
+          "goodAnswerOutline": [
+            "И DateTime.UtcNow, и Task.Delay зависят от реальных часов, поэтому тест вынужден реально спать или мириться с нестабильными таймингами.",
+            "Внедрите System.TimeProvider (в базовой библиотеке с .NET 8). Используйте GetUtcNow() для текущего времени, а для ожидания перегрузку Task.Delay, принимающую TimeProvider, или CreateTimer. В продакшене через внедрение зависимостей передаётся TimeProvider.System.",
+            "В тестах используйте FakeTimeProvider из пакета Microsoft.Extensions.TimeProvider.Testing. Advance(TimeSpan.FromMinutes(15)) сдвигает часы и запускает наступившие таймеры, так что тест точно управляет моментом истечения.",
+            "Покройте границы: чуть меньше 15 минут ещё не истекло, чуть больше уже истекло, а Touch сбрасывает окно. Для WaitForExpiryAsync запустите задачу, сдвиньте время и проверьте, что она завершилась. Проверьте и то, что отмена её прерывает.",
+            "Библиотеки под более старые фреймворки могут получить ту же абстракцию через пакет Microsoft.Bcl.TimeProvider."
+          ],
+          "pitfalls": [
+            "Использовать в тестах Thread.Sleep или Task.Delay с реальным временем: набор тестов становится медленным и нестабильным на загруженных агентах сборки.",
+            "Написать свой интерфейс IClock для текущего времени, но оставить Task.Delay на реальных часах, из-за чего асинхронный путь по-прежнему не тестируется.",
+            "Смешивать DateTime.Now и UtcNow, что ломается при переходе на летнее время."
+          ],
+          "followUps": [
+            "Как бы вы тестировали код, использующий PeriodicTimer или размещённый BackgroundService, работающий по расписанию?",
+            "Где ещё в типичном сервисе скрытая зависимость от времени делает тесты нестабильными?"
+          ]
+        },
+        "zh": {
+          "title": "不用等十五分钟就能测试会话超时",
+          "prompt": "团队想为 SessionGuard 编写单元测试：会话在 15 分钟无活动后过期，Touch 会重置计时，会话过期后 WaitForExpiryAsync 完成。按现在的写法，测试必须真的等待。请解释原因，并重构这个类，让测试在毫秒级完成且每次结果都相同。",
+          "hints": [
+            "哪两个调用读取或依赖真实时钟？",
+            ".NET 8 新增了一个同时涵盖当前时间和计时器的抽象。它叫什么？",
+            "这个抽象的测试替身需要让测试能做到什么？"
+          ],
+          "goodAnswerOutline": [
+            "DateTime.UtcNow 和 Task.Delay 都依赖真实时钟，所以测试要么真的休眠，要么忍受不稳定的时序。",
+            "注入 System.TimeProvider（自 .NET 8 起位于基础库中）。用 GetUtcNow() 获取当前时间；等待时使用接受 TimeProvider 的 Task.Delay 重载，或使用 CreateTimer。生产代码通过依赖注入传入 TimeProvider.System。",
+            "测试中使用 Microsoft.Extensions.TimeProvider.Testing 包里的 FakeTimeProvider。Advance(TimeSpan.FromMinutes(15)) 会推进时钟并触发到期的计时器，因此测试能精确控制过期发生的时刻。",
+            "覆盖边界：差一点到 15 分钟时未过期，刚过 15 分钟时已过期，Touch 会重置窗口。对于 WaitForExpiryAsync，先启动任务，再推进时间，然后断言它已完成。还要测试取消能让它结束。",
+            "面向旧版框架的库可以通过 Microsoft.Bcl.TimeProvider 包使用同一个抽象。"
+          ],
+          "pitfalls": [
+            "在测试中使用真实时间的 Thread.Sleep 或 Task.Delay，导致测试套件很慢，在繁忙的构建代理上也不稳定。",
+            "为当前时间写了自定义的 IClock 接口，却让 Task.Delay 仍然使用真实时钟，异步路径依旧无法测试。",
+            "混用 DateTime.Now 和 UtcNow，夏令时切换时就会出错。"
+          ],
+          "followUps": [
+            "对于使用 PeriodicTimer 或按计划运行的托管 BackgroundService 的代码，你会如何测试？",
+            "在一个典型服务里，还有哪些地方隐藏的时间依赖会让测试变得不稳定？"
+          ]
+        },
+        "ja": {
+          "title": "15 分待たずにセッションのタイムアウトをテストする",
+          "prompt": "チームは SessionGuard の単体テストを書きたいと考えています。セッションは 15 分操作がないと期限切れになり、Touch で時計がリセットされ、期限切れになると WaitForExpiryAsync が完了します。今の書き方では、テストは実際に待つ必要があります。その理由を説明し、テストが数ミリ秒で終わり毎回同じ結果になるようにクラスをリファクタリングしてください。",
+          "hints": [
+            "実際の時計を読む、または実際の時計に依存している呼び出しはどの 2 つですか。",
+            ".NET 8 で現在時刻とタイマーの両方を扱う抽象化が追加されました。名前は何ですか。",
+            "その抽象化のテストダブルは、テストに何をさせる必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "DateTime.UtcNow と Task.Delay はどちらも実際の時計に依存するため、テストは本当に時間を待つか、不安定なタイミングを受け入れるしかありません。",
+            "System.TimeProvider（.NET 8 以降は基本ライブラリに含まれる）を注入します。現在時刻には GetUtcNow() を使い、待機には TimeProvider を受け取る Task.Delay のオーバーロードか CreateTimer を使います。本番コードには依存性注入で TimeProvider.System を渡します。",
+            "テストでは Microsoft.Extensions.TimeProvider.Testing パッケージの FakeTimeProvider を使います。Advance(TimeSpan.FromMinutes(15)) で時計が進み、期限の来たタイマーが発火するので、期限切れのタイミングをテストが正確に制御できます。",
+            "境界を押さえます。15 分の直前は期限切れではなく、直後は期限切れで、Touch で期間がリセットされること。WaitForExpiryAsync はタスクを開始し、時間を進め、完了したことを確認します。キャンセルで終了することもテストします。",
+            "古いフレームワークを対象とするライブラリでも、Microsoft.Bcl.TimeProvider パッケージで同じ抽象化を使えます。"
+          ],
+          "pitfalls": [
+            "テストで実時間の Thread.Sleep や Task.Delay を使うこと。テストスイートが遅くなり、混んだビルドエージェントでは不安定になります。",
+            "現在時刻用に独自の IClock インターフェースを作りながら Task.Delay を実際の時計のままにすること。非同期の経路は相変わらずテストできません。",
+            "DateTime.Now と UtcNow を混在させること。夏時間の切り替えで壊れます。"
+          ],
+          "followUps": [
+            "PeriodicTimer や、スケジュールで動くホスト型の BackgroundService を使うコードはどうテストしますか。",
+            "典型的なサービスの中で、時間への隠れた依存がテストを不安定にしている場所は他にどこがありますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

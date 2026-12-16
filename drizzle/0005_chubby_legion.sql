@@ -1,0 +1,1 @@
+-- Historical migration slot recovered as a no-op after the SQL file was ignored.

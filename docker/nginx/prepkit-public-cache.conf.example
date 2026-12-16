@@ -1,0 +1,30 @@
+# Optional shared cache for anonymous public HTML in the reverse proxy. The app already sends
+#   Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300
+# only for anonymous requests to the public allowlist (src/lib/prepkit/
+# request-path.ts); every other response is private, no-store, so nginx
+# honours that header and never stores member pages.
+#
+# http {} context:
+#   proxy_cache_path /var/cache/nginx/prepkit levels=1:2 keys_zone=prepkit_html:20m
+#                    max_size=512m inactive=10m use_temp_path=off;
+#
+# server {} / location / context, in front of the app upstream:
+#   # Any better-auth session cookie bypasses and never fills the cache.
+#   set $pk_skip 0;
+#   if ($http_cookie ~* "(__Secure-)?better-auth\.session_token") { set $pk_skip 1; }
+#   if ($request_method !~ ^(GET|HEAD)$) { set $pk_skip 1; }
+#   if ($arg__rsc) { set $pk_skip 1; }          # RSC navigation payloads
+#   proxy_cache prepkit_html;
+#   proxy_cache_key "$scheme$host$request_uri";  # path + query, no cookies
+#   proxy_cache_bypass $pk_skip;
+#   proxy_no_cache $pk_skip;
+#   proxy_cache_valid 200 60s;                   # upper bound; s-maxage rules
+#   proxy_cache_use_stale updating error timeout;
+#   proxy_cache_background_update on;
+#   # Do not add proxy_ignore_headers Set-Cookie: nginx then never stores a
+#   # response that sets a cookie, which is the safe default.
+#   add_header X-Cache-Status $upstream_cache_status always;
+#
+# Re-verify after applying: two anonymous GETs to /en/legal/privacy show
+# X-Cache-Status MISS then HIT with the same CSP nonce in header and body;
+# a GET with a session cookie shows BYPASS and Cache-Control private, no-store.

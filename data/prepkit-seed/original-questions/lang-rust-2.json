@@ -1,0 +1,1032 @@
+{
+  "version": 1,
+  "batch": "lang-rust-2",
+  "questions": [
+    {
+      "slug": "rust-dyn-trait-vs-generics",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "rust",
+        "code": "pub trait Exporter {\n    fn name(&self) -> &str;\n    fn export(&self, rows: &[Row]) -> Result<Vec<u8>, ExportError>;\n}\n\n// Option A\npub struct Host { exporters: Vec<Box<dyn Exporter>> }\n\n// Option B\npub struct GenericHost<E: Exporter> { exporters: Vec<E> }"
+      },
+      "copies": {
+        "en": {
+          "title": "Choosing trait objects or generics for a Rust plugin registry",
+          "prompt": "You are building a host that loads several export plugins chosen from configuration at startup (CSV, JSON, Parquet). Should the host store Vec<Box<dyn Exporter>> or be generic over E: Exporter? Explain the compile-time and runtime trade-offs, and the rules a trait must follow before you can use it as dyn Trait.",
+          "hints": [
+            "Can Option B hold a CSV exporter and a JSON exporter in the same Vec?",
+            "What does the compiler generate for each concrete type used with a generic function?",
+            "What would happen to Option A if you added fn configure<T: Settings>(&mut self, t: T) to the trait?"
+          ],
+          "goodAnswerOutline": [
+            "Generics are monomorphized: the compiler emits a copy of the code for each concrete type. Calls are static and can be inlined, but compile time and binary size grow, and one Vec<E> holds only one type.",
+            "Box<dyn Exporter> is a fat pointer to the data plus a vtable. Calls go through the vtable and are rarely inlined, but one collection can hold different plugins chosen at runtime. That fits this host.",
+            "A trait used as dyn must be dyn compatible (older documentation says object safe): no generic methods, no methods that return Self by value, no associated consts. A method that breaks the rules can be kept but excluded from the vtable with where Self: Sized.",
+            "impl Trait in argument position is shorthand for a generic. In return position it hides one concrete type, so different branches cannot return different types without boxing.",
+            "Use generics in hot loops with a known type. Use dyn for heterogeneous collections and plugin boundaries. If the set of exporters is closed, an enum with one variant per exporter avoids both the vtable and the boxing."
+          ],
+          "pitfalls": [
+            "Claiming dynamic dispatch is always slow. The main cost is lost inlining, which matters mostly in tight loops.",
+            "Adding a generic method to the trait and then being surprised that Box<dyn Exporter> no longer compiles."
+          ],
+          "followUps": [
+            "What does Box<dyn Exporter + Send + Sync> add, and when do you need it?",
+            "How would you let callers clone a Box<dyn Exporter>?"
+          ]
+        },
+        "es": {
+          "title": "Elegir trait objects o genéricos para un registro de plugins en Rust",
+          "prompt": "Estás construyendo un host que carga varios plugins de exportación elegidos en la configuración al arrancar (CSV, JSON, Parquet). ¿Debería guardar Vec<Box<dyn Exporter>> o ser genérico sobre E: Exporter? Explica las ventajas y costes en compilación y en ejecución, y las reglas que debe cumplir un trait para usarlo como dyn Trait.",
+          "hints": [
+            "¿Puede la opción B guardar un exportador CSV y uno JSON en el mismo Vec?",
+            "¿Qué genera el compilador para cada tipo concreto usado con una función genérica?",
+            "¿Qué pasaría con la opción A si añadieras fn configure<T: Settings>(&mut self, t: T) al trait?"
+          ],
+          "goodAnswerOutline": [
+            "Los genéricos se monomorfizan: el compilador emite una copia del código por cada tipo concreto. Las llamadas son estáticas y pueden inlinearse, pero crecen el tiempo de compilación y el tamaño del binario, y un Vec<E> solo guarda un tipo.",
+            "Box<dyn Exporter> es un puntero gordo a los datos más una vtable. Las llamadas pasan por la vtable y rara vez se inlinean, pero una colección puede guardar plugins distintos elegidos en ejecución. Eso encaja con este host.",
+            "Un trait usado como dyn debe ser dyn compatible (la documentación antigua dice object safe): sin métodos genéricos, sin métodos que devuelvan Self por valor y sin constantes asociadas. Un método que rompa las reglas puede quedarse fuera de la vtable con where Self: Sized.",
+            "impl Trait en posición de argumento es una abreviatura de un genérico. En posición de retorno oculta un único tipo concreto, así que ramas distintas no pueden devolver tipos distintos sin usar Box.",
+            "Usa genéricos en bucles calientes con un tipo conocido y dyn para colecciones heterogéneas y fronteras de plugins. Si el conjunto de exportadores es cerrado, un enum con una variante por exportador evita la vtable y el Box."
+          ],
+          "pitfalls": [
+            "Afirmar que el despacho dinámico siempre es lento. El coste principal es perder el inlining, que importa sobre todo en bucles ajustados.",
+            "Añadir un método genérico al trait y sorprenderse de que Box<dyn Exporter> deje de compilar."
+          ],
+          "followUps": [
+            "¿Qué añade Box<dyn Exporter + Send + Sync> y cuándo lo necesitas?",
+            "¿Cómo permitirías a los llamadores clonar un Box<dyn Exporter>?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre trait objects et génériques pour un registre de plugins Rust",
+          "prompt": "Vous construisez un hôte qui charge plusieurs plugins d'export choisis dans la configuration au démarrage (CSV, JSON, Parquet). L'hôte doit-il stocker Vec<Box<dyn Exporter>> ou être générique sur E: Exporter ? Expliquez les compromis à la compilation et à l'exécution, ainsi que les règles qu'un trait doit respecter pour être utilisé comme dyn Trait.",
+          "hints": [
+            "L'option B peut-elle contenir un exporteur CSV et un exporteur JSON dans le même Vec ?",
+            "Que génère le compilateur pour chaque type concret utilisé avec une fonction générique ?",
+            "Qu'arriverait-il à l'option A si vous ajoutiez fn configure<T: Settings>(&mut self, t: T) au trait ?"
+          ],
+          "goodAnswerOutline": [
+            "Les génériques sont monomorphisés : le compilateur émet une copie du code par type concret. Les appels sont statiques et peuvent être inlinés, mais le temps de compilation et la taille du binaire augmentent, et un Vec<E> ne contient qu'un seul type.",
+            "Box<dyn Exporter> est un pointeur large vers les données plus une vtable. Les appels passent par la vtable et sont rarement inlinés, mais une même collection peut contenir des plugins différents choisis à l'exécution. C'est ce qu'il faut ici.",
+            "Un trait utilisé comme dyn doit être dyn compatible (la documentation plus ancienne dit object safe) : pas de méthodes génériques, pas de méthodes qui renvoient Self par valeur, pas de constantes associées. Une méthode qui enfreint ces règles peut être exclue de la vtable avec where Self: Sized.",
+            "impl Trait en position d'argument est un raccourci pour un générique. En position de retour, il masque un seul type concret : des branches différentes ne peuvent pas renvoyer des types différents sans Box.",
+            "Utilisez les génériques dans les boucles chaudes avec un type connu, et dyn pour les collections hétérogènes et les frontières de plugins. Si l'ensemble des exporteurs est fermé, une enum avec une variante par exporteur évite la vtable et le Box."
+          ],
+          "pitfalls": [
+            "Affirmer que la répartition dynamique est toujours lente. Le coût principal est la perte d'inlining, qui compte surtout dans les boucles serrées.",
+            "Ajouter une méthode générique au trait puis s'étonner que Box<dyn Exporter> ne compile plus."
+          ],
+          "followUps": [
+            "Qu'apporte Box<dyn Exporter + Send + Sync>, et quand en avez-vous besoin ?",
+            "Comment permettriez-vous aux appelants de cloner un Box<dyn Exporter> ?"
+          ]
+        },
+        "de": {
+          "title": "Trait-Objekte oder Generics für eine Rust-Plugin-Registry wählen",
+          "prompt": "Sie bauen einen Host, der beim Start mehrere per Konfiguration gewählte Export-Plugins lädt (CSV, JSON, Parquet). Soll der Host Vec<Box<dyn Exporter>> speichern oder generisch über E: Exporter sein? Erklären Sie die Abwägungen zur Compile- und Laufzeit sowie die Regeln, die ein Trait erfüllen muss, damit er als dyn Trait nutzbar ist.",
+          "hints": [
+            "Kann Variante B einen CSV- und einen JSON-Exporter im selben Vec halten?",
+            "Was erzeugt der Compiler für jeden konkreten Typ, der mit einer generischen Funktion verwendet wird?",
+            "Was würde mit Variante A passieren, wenn Sie dem Trait fn configure<T: Settings>(&mut self, t: T) hinzufügten?"
+          ],
+          "goodAnswerOutline": [
+            "Generics werden monomorphisiert: Der Compiler erzeugt pro konkretem Typ eine Kopie des Codes. Aufrufe sind statisch und können inline werden, aber Compile-Zeit und Binärgröße wachsen, und ein Vec<E> enthält nur einen Typ.",
+            "Box<dyn Exporter> ist ein Fat Pointer auf die Daten plus eine Vtable. Aufrufe laufen über die Vtable und werden selten inline, dafür kann eine Sammlung verschiedene, zur Laufzeit gewählte Plugins enthalten. Das passt zu diesem Host.",
+            "Ein Trait, der als dyn dient, muss dyn-kompatibel sein (ältere Dokumentation sagt object safe): keine generischen Methoden, keine Methoden, die Self als Wert zurückgeben, keine assoziierten Konstanten. Eine Methode, die gegen die Regeln verstößt, lässt sich mit where Self: Sized aus der Vtable ausnehmen.",
+            "impl Trait in Argumentposition ist eine Kurzform für einen Generic. In Rückgabeposition verbirgt es genau einen konkreten Typ, verschiedene Zweige können also ohne Boxing keine verschiedenen Typen liefern.",
+            "Generics für heiße Schleifen mit bekanntem Typ, dyn für heterogene Sammlungen und Plugin-Grenzen. Ist die Menge der Exporter abgeschlossen, vermeidet ein Enum mit einer Variante pro Exporter sowohl Vtable als auch Box."
+          ],
+          "pitfalls": [
+            "Behaupten, dynamischer Dispatch sei immer langsam. Die Hauptkosten entstehen durch verlorenes Inlining, und das zählt vor allem in engen Schleifen.",
+            "Dem Trait eine generische Methode hinzufügen und dann überrascht sein, dass Box<dyn Exporter> nicht mehr kompiliert."
+          ],
+          "followUps": [
+            "Was bringt Box<dyn Exporter + Send + Sync>, und wann brauchen Sie das?",
+            "Wie würden Sie Aufrufern erlauben, einen Box<dyn Exporter> zu klonen?"
+          ]
+        },
+        "ar": {
+          "title": "الاختيار بين trait objects والأنواع العامة لسجل إضافات في Rust",
+          "prompt": "تبني مضيفًا يحمّل عند الإقلاع عدة إضافات تصدير تُختار من الإعدادات (CSV و JSON و Parquet). هل يجب أن يخزّن المضيف Vec<Box<dyn Exporter>> أم يكون عامًا على E: Exporter؟ اشرح المفاضلات وقت الترجمة ووقت التشغيل، والقواعد التي يجب أن يلتزم بها الـ trait كي يُستخدم كـ dyn Trait.",
+          "hints": [
+            "هل يمكن للخيار B أن يحمل مصدّر CSV ومصدّر JSON في الـ Vec نفسه؟",
+            "ماذا يولّد المترجم لكل نوع محدد يُستخدم مع دالة عامة؟",
+            "ماذا سيحدث للخيار A لو أضفت fn configure<T: Settings>(&mut self, t: T) إلى الـ trait؟"
+          ],
+          "goodAnswerOutline": [
+            "تُحوَّل الأنواع العامة إلى نسخ أحادية (monomorphization): يولّد المترجم نسخة من الشيفرة لكل نوع محدد. الاستدعاءات ساكنة ويمكن تضمينها (inline)، لكن زمن الترجمة وحجم الملف التنفيذي يكبران، ولا يحمل Vec<E> إلا نوعًا واحدًا.",
+            "Box<dyn Exporter> مؤشر عريض إلى البيانات مع vtable. تمر الاستدعاءات عبر الـ vtable ونادرًا ما تُضمَّن، لكن مجموعة واحدة يمكنها حمل إضافات مختلفة تُختار وقت التشغيل، وهذا يناسب هذا المضيف.",
+            "يجب أن يكون الـ trait المستخدم كـ dyn متوافقًا مع dyn (تسميه الوثائق القديمة object safe): لا دوال عامة، ولا دوال تعيد Self بالقيمة، ولا ثوابت مرتبطة. ويمكن استبعاد دالة تخالف القواعد من الـ vtable باستخدام where Self: Sized.",
+            "impl Trait في موضع المعامل اختصار لنوع عام. أما في موضع القيمة المُعادة فيخفي نوعًا محددًا واحدًا، فلا يمكن لفروع مختلفة أن تعيد أنواعًا مختلفة دون Box.",
+            "استخدم الأنواع العامة في الحلقات الساخنة ذات النوع المعروف، و dyn للمجموعات غير المتجانسة وحدود الإضافات. وإذا كانت مجموعة المصدّرين مغلقة، فإن enum بمتغير لكل مصدّر يتجنب الـ vtable والـ Box معًا."
+          ],
+          "pitfalls": [
+            "الادعاء بأن الإرسال الديناميكي بطيء دائمًا. الكلفة الأساسية هي فقدان التضمين، وهي مهمة غالبًا في الحلقات الضيقة.",
+            "إضافة دالة عامة إلى الـ trait ثم الاستغراب من توقف Box<dyn Exporter> عن الترجمة."
+          ],
+          "followUps": [
+            "ماذا يضيف Box<dyn Exporter + Send + Sync>، ومتى تحتاج إليه؟",
+            "كيف تتيح للمستدعين نسخ (clone) قيمة Box<dyn Exporter>؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор между trait-объектами и обобщениями для реестра плагинов на Rust",
+          "prompt": "Вы пишете хост, который при старте загружает несколько плагинов экспорта, выбранных в конфигурации (CSV, JSON, Parquet). Хранить ли Vec<Box<dyn Exporter>> или сделать хост обобщённым по E: Exporter? Объясните компромиссы на этапе компиляции и выполнения, а также правила, которым должен следовать трейт, чтобы его можно было использовать как dyn Trait.",
+          "hints": [
+            "Может ли вариант B хранить экспортёр CSV и экспортёр JSON в одном Vec?",
+            "Что генерирует компилятор для каждого конкретного типа, использованного с обобщённой функцией?",
+            "Что случится с вариантом A, если добавить в трейт fn configure<T: Settings>(&mut self, t: T)?"
+          ],
+          "goodAnswerOutline": [
+            "Обобщения мономорфизируются: компилятор создаёт копию кода для каждого конкретного типа. Вызовы статические и могут встраиваться, но растут время компиляции и размер бинарника, а один Vec<E> хранит только один тип.",
+            "Box<dyn Exporter> является толстым указателем на данные и vtable. Вызовы идут через vtable и редко встраиваются, зато одна коллекция может хранить разные плагины, выбранные во время выполнения. Это подходит для такого хоста.",
+            "Трейт, используемый как dyn, должен быть dyn compatible (в старой документации object safe): без обобщённых методов, без методов, возвращающих Self по значению, без ассоциированных констант. Нарушающий правила метод можно исключить из vtable через where Self: Sized.",
+            "impl Trait в позиции аргумента служит сокращением для обобщения. В позиции возврата он скрывает ровно один конкретный тип, поэтому разные ветки не могут вернуть разные типы без Box.",
+            "Обобщения подходят для горячих циклов с известным типом, dyn подходит для разнородных коллекций и границ плагинов. Если набор экспортёров закрыт, enum с вариантом на каждый экспортёр избавляет и от vtable, и от Box."
+          ],
+          "pitfalls": [
+            "Утверждать, что динамическая диспетчеризация всегда медленная. Главная цена в потере встраивания, и она важна в основном в плотных циклах.",
+            "Добавить в трейт обобщённый метод и удивиться, что Box<dyn Exporter> больше не компилируется."
+          ],
+          "followUps": [
+            "Что даёт Box<dyn Exporter + Send + Sync> и когда это нужно?",
+            "Как позволить вызывающему коду клонировать Box<dyn Exporter>?"
+          ]
+        },
+        "zh": {
+          "title": "为 Rust 插件注册表选择 trait 对象还是泛型",
+          "prompt": "你在构建一个宿主程序，它在启动时按配置加载若干导出插件（CSV、JSON、Parquet）。宿主应该存储 Vec<Box<dyn Exporter>>，还是对 E: Exporter 泛型化？请解释编译期和运行期的取舍，以及一个 trait 要作为 dyn Trait 使用必须遵守哪些规则。",
+          "hints": [
+            "方案 B 能否在同一个 Vec 中同时放 CSV 导出器和 JSON 导出器？",
+            "对于泛型函数用到的每个具体类型，编译器会生成什么？",
+            "如果在 trait 中加入 fn configure<T: Settings>(&mut self, t: T)，方案 A 会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "泛型会被单态化：编译器为每个具体类型生成一份代码。调用是静态的、可以内联，但编译时间和二进制体积会增加，而且一个 Vec<E> 只能存放一种类型。",
+            "Box<dyn Exporter> 是指向数据和 vtable 的胖指针。调用通过 vtable 进行，很少被内联，但同一个集合可以存放运行时选定的不同插件，正适合这个宿主。",
+            "作为 dyn 使用的 trait 必须是 dyn compatible（旧文档称为 object safe）：不能有泛型方法、不能有按值返回 Self 的方法、不能有关联常量。违反规则的方法可以用 where Self: Sized 排除在 vtable 之外。",
+            "参数位置的 impl Trait 是泛型的简写。返回位置的 impl Trait 隐藏的是唯一一个具体类型，所以不同分支不借助 Box 就无法返回不同类型。",
+            "类型已知的热点循环用泛型；异构集合和插件边界用 dyn。如果导出器的集合是封闭的，用每个导出器一个变体的 enum 可以同时省掉 vtable 和 Box。"
+          ],
+          "pitfalls": [
+            "断言动态分发总是很慢。主要代价是失去内联，这主要在紧凑循环中才明显。",
+            "给 trait 加了一个泛型方法，然后惊讶地发现 Box<dyn Exporter> 无法编译了。"
+          ],
+          "followUps": [
+            "Box<dyn Exporter + Send + Sync> 多了什么？什么时候需要它？",
+            "你会如何让调用方能够克隆一个 Box<dyn Exporter>？"
+          ]
+        },
+        "ja": {
+          "title": "Rust のプラグインレジストリでトレイトオブジェクトとジェネリクスのどちらを選ぶか",
+          "prompt": "起動時に設定で選ばれた複数のエクスポートプラグイン（CSV、JSON、Parquet）を読み込むホストを作っています。ホストは Vec<Box<dyn Exporter>> を持つべきですか、それとも E: Exporter でジェネリックにすべきですか。コンパイル時と実行時のトレードオフと、トレイトを dyn Trait として使うために守るべき規則を説明してください。",
+          "hints": [
+            "案 B では、CSV と JSON のエクスポーターを同じ Vec に入れられますか。",
+            "ジェネリック関数で使われる具体型ごとに、コンパイラーは何を生成しますか。",
+            "トレイトに fn configure<T: Settings>(&mut self, t: T) を追加したら、案 A はどうなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "ジェネリクスは単相化されます。コンパイラーは具体型ごとにコードのコピーを生成します。呼び出しは静的でインライン化できますが、コンパイル時間とバイナリーサイズが増え、Vec<E> は 1 つの型しか保持できません。",
+            "Box<dyn Exporter> はデータと vtable を指すファットポインターです。呼び出しは vtable を経由し、インライン化されることはまれですが、実行時に選んだ異なるプラグインを 1 つのコレクションに入れられます。このホストにはこちらが合います。",
+            "dyn として使うトレイトは dyn compatible（古いドキュメントでは object safe）でなければなりません。ジェネリックメソッド、Self を値で返すメソッド、関連定数を持てません。規則に反するメソッドは where Self: Sized で vtable から外せます。",
+            "引数位置の impl Trait はジェネリクスの略記です。戻り値位置では 1 つの具体型を隠すだけなので、分岐ごとに異なる型を返すには Box が必要です。",
+            "型がわかっているホットループにはジェネリクス、異種のコレクションやプラグイン境界には dyn を使います。エクスポーターの種類が閉じているなら、エクスポーターごとにバリアントを持つ enum で vtable と Box の両方を避けられます。"
+          ],
+          "pitfalls": [
+            "動的ディスパッチは常に遅いと断言する。主なコストはインライン化できないことで、効いてくるのは主にタイトなループです。",
+            "トレイトにジェネリックメソッドを追加し、Box<dyn Exporter> がコンパイルできなくなって驚く。"
+          ],
+          "followUps": [
+            "Box<dyn Exporter + Send + Sync> は何を追加し、いつ必要になりますか。",
+            "呼び出し側が Box<dyn Exporter> を clone できるようにするにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-rc-refcell-parent-pointers",
+      "kind": "language",
+      "topicId": "trees",
+      "patternId": "trees",
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "frontend-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Modeling a Rust tree with parent links using Rc, RefCell and Weak",
+          "prompt": "You need a tree in which every node owns its children and can also reach its parent, for example a layout tree for a UI toolkit. Using Rc and RefCell, describe how you would model the node type, why the obvious design leaks memory, and what runtime failures RefCell can cause.",
+          "hints": [
+            "What happens to the reference counts if a parent and a child each hold an Rc to the other?",
+            "Which kind of pointer lets you reach a node without keeping it alive?"
+          ],
+          "goodAnswerOutline": [
+            "Children are owned as Rc<Node> inside a RefCell<Vec<Rc<Node>>>, so you can add children through a shared reference after the node is created.",
+            "If the parent link were also an Rc, parent and child would hold strong references to each other. Their strong counts never reach zero and neither is dropped. Safe Rust does not rule out leaks.",
+            "Parent links use Weak<Node>, stored in a RefCell<Weak<Node>> so they can be set later. A Weak does not keep the node alive; upgrade() returns Option<Rc<Node>> and is None once the parent is gone.",
+            "RefCell checks borrows at runtime. Calling borrow_mut while another borrow of the same cell is alive panics; try_borrow_mut returns an error instead. Keep borrows short and never hold one across a call that might touch the same cell.",
+            "An arena is a common alternative: store nodes in a Vec and link them by index. It avoids reference counting and RefCell, and it is easy to serialize."
+          ],
+          "pitfalls": [
+            "Using Rc in both directions and assuming Drop will clean up.",
+            "Holding a borrow of children while calling a method that mutably borrows the same node, which panics at runtime."
+          ],
+          "followUps": [
+            "How would you make this tree shareable across threads?",
+            "How would you remove a subtree in the arena version without leaving dangling indices?"
+          ]
+        },
+        "es": {
+          "title": "Modelar un árbol en Rust con enlaces al padre usando Rc, RefCell y Weak",
+          "prompt": "Necesitas un árbol en el que cada nodo sea dueño de sus hijos y además pueda llegar a su padre, por ejemplo el árbol de layout de un toolkit de interfaz. Usando Rc y RefCell, describe cómo modelarías el tipo de nodo, por qué el diseño más obvio pierde memoria y qué fallos en ejecución puede provocar RefCell.",
+          "hints": [
+            "¿Qué pasa con los contadores de referencias si padre e hijo guardan cada uno un Rc al otro?",
+            "¿Qué tipo de puntero permite llegar a un nodo sin mantenerlo vivo?"
+          ],
+          "goodAnswerOutline": [
+            "Los hijos se poseen como Rc<Node> dentro de un RefCell<Vec<Rc<Node>>>, para poder añadirlos mediante una referencia compartida después de crear el nodo.",
+            "Si el enlace al padre también fuera un Rc, padre e hijo tendrían referencias fuertes mutuas. Sus contadores nunca llegan a cero y ninguno se libera. El Rust seguro no impide las fugas.",
+            "Los enlaces al padre usan Weak<Node>, guardado en un RefCell<Weak<Node>> para poder asignarlo después. Un Weak no mantiene vivo al nodo; upgrade() devuelve Option<Rc<Node>> y da None cuando el padre ya no existe.",
+            "RefCell comprueba los préstamos en ejecución. Llamar a borrow_mut mientras otro préstamo de la misma celda sigue vivo provoca un panic; try_borrow_mut devuelve un error en su lugar. Mantén los préstamos cortos y nunca los conserves durante una llamada que pueda tocar la misma celda.",
+            "Una alternativa habitual es una arena: guardar los nodos en un Vec y enlazarlos por índice. Evita el conteo de referencias y RefCell, y se serializa con facilidad."
+          ],
+          "pitfalls": [
+            "Usar Rc en ambas direcciones y suponer que Drop lo limpiará todo.",
+            "Mantener un préstamo de children mientras se llama a un método que toma prestado el mismo nodo de forma mutable, lo que provoca un panic en ejecución."
+          ],
+          "followUps": [
+            "¿Cómo harías que este árbol pudiera compartirse entre hilos?",
+            "¿Cómo eliminarías un subárbol en la versión con arena sin dejar índices colgantes?"
+          ]
+        },
+        "fr": {
+          "title": "Modéliser un arbre Rust avec liens vers le parent grâce à Rc, RefCell et Weak",
+          "prompt": "Il vous faut un arbre où chaque nœud possède ses enfants et peut aussi atteindre son parent, par exemple l'arbre de mise en page d'une boîte à outils d'interface. Avec Rc et RefCell, décrivez comment vous modéliseriez le type de nœud, pourquoi la conception évidente fuit de la mémoire, et quelles erreurs à l'exécution RefCell peut provoquer.",
+          "hints": [
+            "Que deviennent les compteurs de références si un parent et un enfant détiennent chacun un Rc vers l'autre ?",
+            "Quel type de pointeur permet d'atteindre un nœud sans le maintenir en vie ?"
+          ],
+          "goodAnswerOutline": [
+            "Les enfants sont possédés sous forme de Rc<Node> dans un RefCell<Vec<Rc<Node>>>, ce qui permet d'en ajouter via une référence partagée après la création du nœud.",
+            "Si le lien vers le parent était aussi un Rc, parent et enfant se tiendraient mutuellement par des références fortes. Leurs compteurs n'atteignent jamais zéro et aucun n'est libéré. Rust sûr n'interdit pas les fuites.",
+            "Les liens vers le parent utilisent Weak<Node>, stocké dans un RefCell<Weak<Node>> pour pouvoir être fixé plus tard. Un Weak ne maintient pas le nœud en vie ; upgrade() renvoie Option<Rc<Node>> et vaut None une fois le parent disparu.",
+            "RefCell vérifie les emprunts à l'exécution. Appeler borrow_mut alors qu'un autre emprunt de la même cellule est actif provoque un panic ; try_borrow_mut renvoie une erreur à la place. Gardez les emprunts courts et ne les conservez jamais pendant un appel susceptible de toucher la même cellule.",
+            "Une arène est une alternative courante : on range les nœuds dans un Vec et on les relie par indice. Cela évite le comptage de références et RefCell, et se sérialise facilement."
+          ],
+          "pitfalls": [
+            "Utiliser Rc dans les deux sens en supposant que Drop fera le ménage.",
+            "Garder un emprunt de children pendant l'appel d'une méthode qui emprunte le même nœud de façon mutable, ce qui panique à l'exécution."
+          ],
+          "followUps": [
+            "Comment rendre cet arbre partageable entre threads ?",
+            "Comment supprimer un sous-arbre dans la version en arène sans laisser d'indices pendants ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Rust-Baum mit Elternverweisen über Rc, RefCell und Weak modellieren",
+          "prompt": "Sie brauchen einen Baum, in dem jeder Knoten seine Kinder besitzt und zugleich seinen Elternknoten erreichen kann, etwa einen Layout-Baum für ein UI-Toolkit. Beschreiben Sie mit Rc und RefCell, wie Sie den Knotentyp modellieren würden, warum der naheliegende Entwurf Speicher leckt und welche Laufzeitfehler RefCell verursachen kann.",
+          "hints": [
+            "Was passiert mit den Referenzzählern, wenn Eltern- und Kindknoten jeweils ein Rc auf den anderen halten?",
+            "Welche Art von Zeiger erreicht einen Knoten, ohne ihn am Leben zu halten?"
+          ],
+          "goodAnswerOutline": [
+            "Kinder werden als Rc<Node> in einem RefCell<Vec<Rc<Node>>> gehalten, damit man sie nach dem Erzeugen des Knotens über eine geteilte Referenz hinzufügen kann.",
+            "Wäre auch der Elternverweis ein Rc, hielten sich Eltern- und Kindknoten gegenseitig mit starken Referenzen. Ihre Zähler erreichen nie null, und keiner wird freigegeben. Sicheres Rust schließt Lecks nicht aus.",
+            "Elternverweise nutzen Weak<Node>, abgelegt in einem RefCell<Weak<Node>>, damit sie später gesetzt werden können. Ein Weak hält den Knoten nicht am Leben; upgrade() liefert Option<Rc<Node>> und ergibt None, sobald der Elternknoten weg ist.",
+            "RefCell prüft Ausleihen zur Laufzeit. borrow_mut, während eine andere Ausleihe derselben Zelle lebt, löst eine Panic aus; try_borrow_mut liefert stattdessen einen Fehler. Ausleihen kurz halten und nie über einen Aufruf hinweg halten, der dieselbe Zelle berühren könnte.",
+            "Eine verbreitete Alternative ist eine Arena: Knoten liegen in einem Vec und verweisen per Index aufeinander. Das vermeidet Referenzzählung und RefCell und lässt sich leicht serialisieren."
+          ],
+          "pitfalls": [
+            "Rc in beide Richtungen verwenden und annehmen, Drop räume schon auf.",
+            "Eine Ausleihe von children halten und dabei eine Methode aufrufen, die denselben Knoten veränderlich ausleiht. Das führt zur Laufzeit zu einer Panic."
+          ],
+          "followUps": [
+            "Wie machen Sie diesen Baum zwischen Threads teilbar?",
+            "Wie entfernen Sie in der Arena-Variante einen Teilbaum, ohne hängende Indizes zu hinterlassen?"
+          ]
+        },
+        "ar": {
+          "title": "نمذجة شجرة في Rust بروابط إلى الأب باستخدام Rc و RefCell و Weak",
+          "prompt": "تحتاج إلى شجرة يملك فيها كل عقدة أبناءها ويمكنها أيضًا الوصول إلى أبيها، مثل شجرة التخطيط في مكتبة واجهات. باستخدام Rc و RefCell، صف كيف ستنمذج نوع العقدة، ولماذا يسرّب التصميم البديهي الذاكرة، وما الأعطال التي قد يسببها RefCell وقت التشغيل.",
+          "hints": [
+            "ماذا يحدث لعدّادات المراجع إذا احتفظ الأب والابن كلٌّ منهما بـ Rc إلى الآخر؟",
+            "أي نوع من المؤشرات يتيح الوصول إلى عقدة دون إبقائها حية؟"
+          ],
+          "goodAnswerOutline": [
+            "تُملَك الأبناء كـ Rc<Node> داخل RefCell<Vec<Rc<Node>>>، حتى يمكن إضافتهم عبر مرجع مشترك بعد إنشاء العقدة.",
+            "لو كان رابط الأب أيضًا Rc لاحتفظ الأب والابن بمراجع قوية متبادلة. لن تصل عدّاداتهما إلى الصفر ولن يُحرَّر أي منهما. Rust الآمن لا يمنع التسريبات.",
+            "تستخدم روابط الأب Weak<Node> مخزنًا في RefCell<Weak<Node>> كي يمكن ضبطه لاحقًا. لا يُبقي Weak العقدة حية؛ وتعيد upgrade() قيمة Option<Rc<Node>> وتكون None بعد زوال الأب.",
+            "يتحقق RefCell من الاستعارات وقت التشغيل. استدعاء borrow_mut بينما استعارة أخرى للخلية نفسها حية يسبب panic، بينما تعيد try_borrow_mut خطأً بدلًا من ذلك. اجعل الاستعارات قصيرة ولا تحتفظ بها أثناء استدعاء قد يلمس الخلية نفسها.",
+            "البديل الشائع هو الـ arena: تخزين العقد في Vec وربطها بالفهارس. يتجنب ذلك عدّ المراجع و RefCell ويسهل تسلسله."
+          ],
+          "pitfalls": [
+            "استخدام Rc في الاتجاهين وافتراض أن Drop سينظف كل شيء.",
+            "الاحتفاظ باستعارة لـ children أثناء استدعاء دالة تستعير العقدة نفسها استعارة قابلة للتعديل، مما يسبب panic وقت التشغيل."
+          ],
+          "followUps": [
+            "كيف تجعل هذه الشجرة قابلة للمشاركة بين الخيوط؟",
+            "كيف تحذف شجرة فرعية في نسخة الـ arena دون ترك فهارس معلّقة؟"
+          ]
+        },
+        "ru": {
+          "title": "Дерево на Rust со ссылками на родителя через Rc, RefCell и Weak",
+          "prompt": "Нужно дерево, в котором каждый узел владеет своими детьми и может добраться до родителя, например дерево раскладки в UI-тулките. С помощью Rc и RefCell опишите, как вы бы смоделировали тип узла, почему очевидная схема приводит к утечке памяти и какие ошибки во время выполнения может вызвать RefCell.",
+          "hints": [
+            "Что будет со счётчиками ссылок, если родитель и ребёнок держат Rc друг на друга?",
+            "Какой указатель позволяет добраться до узла, не удерживая его в живых?"
+          ],
+          "goodAnswerOutline": [
+            "Дети хранятся как Rc<Node> внутри RefCell<Vec<Rc<Node>>>, чтобы их можно было добавлять через разделяемую ссылку уже после создания узла.",
+            "Если бы ссылка на родителя тоже была Rc, родитель и ребёнок держали бы друг друга сильными ссылками. Их счётчики никогда не дойдут до нуля, и ни один не освободится. Безопасный Rust не исключает утечки.",
+            "Ссылки на родителя делаются через Weak<Node> в RefCell<Weak<Node>>, чтобы установить их позже. Weak не удерживает узел; upgrade() возвращает Option<Rc<Node>> и даёт None, когда родителя уже нет.",
+            "RefCell проверяет заимствования во время выполнения. Вызов borrow_mut при живом другом заимствовании той же ячейки вызывает panic, а try_borrow_mut вместо этого возвращает ошибку. Держите заимствования короткими и не удерживайте их во время вызова, который может затронуть ту же ячейку.",
+            "Частая альтернатива: арена. Узлы лежат в Vec и ссылаются друг на друга по индексу. Это избавляет от подсчёта ссылок и RefCell и легко сериализуется."
+          ],
+          "pitfalls": [
+            "Использовать Rc в обе стороны и рассчитывать, что Drop всё уберёт.",
+            "Держать заимствование children и при этом вызвать метод, который изменяемо заимствует тот же узел, что приводит к panic во время выполнения."
+          ],
+          "followUps": [
+            "Как сделать это дерево доступным из нескольких потоков?",
+            "Как удалить поддерево в варианте с ареной, не оставив висячих индексов?"
+          ]
+        },
+        "zh": {
+          "title": "用 Rc、RefCell 和 Weak 在 Rust 中实现带父指针的树",
+          "prompt": "你需要一棵树：每个节点拥有自己的子节点，同时还能访问父节点，例如 UI 工具包中的布局树。请用 Rc 和 RefCell 描述你会如何定义节点类型、为什么最直观的设计会泄漏内存，以及 RefCell 可能在运行时导致哪些失败。",
+          "hints": [
+            "如果父节点和子节点各自持有指向对方的 Rc，引用计数会怎样？",
+            "哪种指针可以访问节点而不让它保持存活？"
+          ],
+          "goodAnswerOutline": [
+            "子节点以 Rc<Node> 的形式放在 RefCell<Vec<Rc<Node>>> 里，这样在节点创建后也能通过共享引用添加子节点。",
+            "如果父链接也是 Rc，父子之间就会互相持有强引用。它们的强引用计数永远不会归零，谁都不会被释放。安全的 Rust 并不保证不泄漏。",
+            "父链接使用 Weak<Node>，放在 RefCell<Weak<Node>> 中以便之后设置。Weak 不会让节点保持存活；upgrade() 返回 Option<Rc<Node>>，父节点被释放后返回 None。",
+            "RefCell 在运行时检查借用。同一个单元已有借用时再调用 borrow_mut 会 panic；try_borrow_mut 则返回错误。借用要尽量短，不要在可能访问同一单元的调用期间持有借用。",
+            "常见的替代方案是 arena：把节点存进一个 Vec，用索引相互链接。这样可以避开引用计数和 RefCell，也便于序列化。"
+          ],
+          "pitfalls": [
+            "两个方向都用 Rc，并以为 Drop 会自动清理。",
+            "持有 children 的借用时，调用一个会可变借用同一节点的方法，导致运行时 panic。"
+          ],
+          "followUps": [
+            "如何让这棵树可以在线程之间共享？",
+            "在 arena 版本中，如何删除一棵子树而不留下悬空索引？"
+          ]
+        },
+        "ja": {
+          "title": "Rc・RefCell・Weak を使って親への参照を持つ Rust のツリーを設計する",
+          "prompt": "各ノードが子を所有し、同時に親にもたどれるツリーが必要です。たとえば UI ツールキットのレイアウトツリーです。Rc と RefCell を使ってノード型をどう設計するか、素直な設計がなぜメモリーリークを起こすのか、そして RefCell が実行時にどんな失敗を起こしうるかを説明してください。",
+          "hints": [
+            "親と子が互いへの Rc を持つと、参照カウントはどうなりますか。",
+            "ノードを生かし続けずにそのノードへたどれるポインターはどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "子は RefCell<Vec<Rc<Node>>> の中に Rc<Node> として所有させます。こうするとノード作成後でも共有参照から子を追加できます。",
+            "親へのリンクも Rc にすると、親と子が互いに強参照を持ちます。強参照カウントがゼロにならず、どちらも解放されません。安全な Rust でもリークは防げません。",
+            "親へのリンクには Weak<Node> を使い、後から設定できるよう RefCell<Weak<Node>> に入れます。Weak はノードを生かし続けません。upgrade() は Option<Rc<Node>> を返し、親がなくなっていれば None です。",
+            "RefCell は借用を実行時に検査します。同じセルに別の借用が生きている間に borrow_mut を呼ぶと panic し、try_borrow_mut なら代わりにエラーを返します。借用は短く保ち、同じセルに触れうる呼び出しの間は保持しないようにします。",
+            "よくある代替案はアリーナです。ノードを Vec に格納し、インデックスで互いを参照します。参照カウントも RefCell も不要で、シリアライズも簡単です。"
+          ],
+          "pitfalls": [
+            "双方向に Rc を使い、Drop が片付けてくれると思い込む。",
+            "children の借用を保持したまま同じノードを可変借用するメソッドを呼び、実行時に panic させる。"
+          ],
+          "followUps": [
+            "このツリーをスレッド間で共有できるようにするにはどうしますか。",
+            "アリーナ版で、ぶら下がったインデックスを残さずに部分木を削除するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-std-mutex-guard-across-await",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "rust",
+        "code": "use std::sync::{Arc, Mutex};\n\nasync fn record(hits: Arc<Mutex<Vec<String>>>, url: String) {\n    let mut guard = hits.lock().unwrap();\n    let body = fetch(&url).await;\n    guard.push(body);\n}\n\n// elsewhere, on a multi-threaded Tokio runtime\ntokio::spawn(record(hits.clone(), url));"
+      },
+      "copies": {
+        "en": {
+          "title": "Why holding a std MutexGuard across an await breaks tokio::spawn",
+          "prompt": "The call to tokio::spawn fails to compile with \"future cannot be sent between threads safely\". Explain where the problem comes from, why the code would be a bad idea even if it compiled, and how you would fix it.",
+          "hints": [
+            "What does an async fn turn into, and where do its local variables live across an .await?",
+            "Why does tokio::spawn on a multi-threaded runtime need the future to be Send?",
+            "How long is the lock held while fetch is waiting on the network?"
+          ],
+          "goodAnswerOutline": [
+            "An async fn compiles into a state machine. Every variable that is alive across an .await is stored inside the future. guard is alive across fetch(&url).await, so the future contains a std::sync::MutexGuard.",
+            "tokio::spawn on the multi-threaded runtime requires a Send future, because the task may resume on another worker thread. MutexGuard is not Send, so neither is the future.",
+            "Even without the compile error it is wrong. The lock is held for the whole network call, which blocks every other task that needs it. On a current-thread runtime, another task that calls lock() blocks the only thread, and the first task can never resume to release it.",
+            "Fix: await first, then lock briefly, as in let body = fetch(&url).await; hits.lock().unwrap().push(body);. Put guards in a block that ends before any .await.",
+            "If the lock really must be held across an .await, for example to serialize access to an async resource, use tokio::sync::Mutex, whose guard is Send and whose lock() is async. It is slower than the std mutex, so use it only for that case."
+          ],
+          "pitfalls": [
+            "Switching every mutex in the codebase to tokio::sync::Mutex by default.",
+            "Moving the code to spawn_local or a current-thread runtime to make the Send error go away, which turns the compile error into a possible deadlock."
+          ],
+          "followUps": [
+            "How would you find which variable makes a future non-Send in a long async function?",
+            "When is a task that owns the data and receives commands over a channel better than a shared mutex?"
+          ]
+        },
+        "es": {
+          "title": "Por qué mantener un MutexGuard de std durante un await rompe tokio::spawn",
+          "prompt": "La llamada a tokio::spawn no compila y muestra \"future cannot be sent between threads safely\". Explica de dónde viene el problema, por qué el código sería mala idea aunque compilara y cómo lo corregirías.",
+          "hints": [
+            "¿En qué se convierte una async fn y dónde viven sus variables locales a través de un .await?",
+            "¿Por qué tokio::spawn en un runtime multihilo necesita que el future sea Send?",
+            "¿Cuánto tiempo se mantiene el lock mientras fetch espera a la red?"
+          ],
+          "goodAnswerOutline": [
+            "Una async fn se compila como una máquina de estados. Toda variable viva a través de un .await se guarda dentro del future. guard sigue viva durante fetch(&url).await, así que el future contiene un std::sync::MutexGuard.",
+            "tokio::spawn en el runtime multihilo exige un future Send, porque la tarea puede reanudarse en otro hilo de trabajo. MutexGuard no es Send, así que el future tampoco.",
+            "Aunque compilara, sería incorrecto. El lock se mantiene durante toda la llamada de red y bloquea a cualquier otra tarea que lo necesite. En un runtime de un solo hilo, otra tarea que llame a lock() bloquea el único hilo y la primera tarea nunca puede reanudarse para liberarlo.",
+            "Solución: primero el await y después un lock breve, como en let body = fetch(&url).await; hits.lock().unwrap().push(body);. Mete los guards en un bloque que termine antes de cualquier .await.",
+            "Si de verdad hay que mantener el lock durante un .await, por ejemplo para serializar el acceso a un recurso asíncrono, usa tokio::sync::Mutex, cuyo guard es Send y cuyo lock() es asíncrono. Es más lento que el mutex de std, así que resérvalo para ese caso."
+          ],
+          "pitfalls": [
+            "Cambiar por costumbre todos los mutex del código a tokio::sync::Mutex.",
+            "Pasar el código a spawn_local o a un runtime de un solo hilo para que desaparezca el error de Send, con lo que el error de compilación se convierte en un posible interbloqueo."
+          ],
+          "followUps": [
+            "¿Cómo encontrarías qué variable hace que un future no sea Send en una función asíncrona larga?",
+            "¿Cuándo es mejor una tarea dueña de los datos que recibe órdenes por un canal que un mutex compartido?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi garder un MutexGuard de std pendant un await casse tokio::spawn",
+          "prompt": "L'appel à tokio::spawn ne compile pas et affiche \"future cannot be sent between threads safely\". Expliquez d'où vient le problème, pourquoi ce code serait une mauvaise idée même s'il compilait, et comment vous le corrigeriez.",
+          "hints": [
+            "En quoi une async fn est-elle transformée, et où vivent ses variables locales à travers un .await ?",
+            "Pourquoi tokio::spawn sur un runtime multithread exige-t-il un future Send ?",
+            "Combien de temps le verrou est-il tenu pendant que fetch attend le réseau ?"
+          ],
+          "goodAnswerOutline": [
+            "Une async fn est compilée en machine à états. Toute variable vivante à travers un .await est stockée dans le future. guard est vivant pendant fetch(&url).await, donc le future contient un std::sync::MutexGuard.",
+            "tokio::spawn sur le runtime multithread exige un future Send, car la tâche peut reprendre sur un autre thread de travail. MutexGuard n'est pas Send, le future non plus.",
+            "Même sans l'erreur de compilation, ce serait faux. Le verrou est tenu pendant tout l'appel réseau et bloque toute autre tâche qui en a besoin. Sur un runtime à un seul thread, une autre tâche qui appelle lock() bloque l'unique thread, et la première tâche ne peut jamais reprendre pour le libérer.",
+            "Correction : faire l'await d'abord, puis verrouiller brièvement, comme dans let body = fetch(&url).await; hits.lock().unwrap().push(body);. Placez les guards dans un bloc qui se termine avant tout .await.",
+            "S'il faut vraiment tenir le verrou à travers un .await, par exemple pour sérialiser l'accès à une ressource asynchrone, utilisez tokio::sync::Mutex, dont le guard est Send et dont lock() est asynchrone. Il est plus lent que le mutex de std : réservez-le à ce cas."
+          ],
+          "pitfalls": [
+            "Remplacer par réflexe tous les mutex du code par tokio::sync::Mutex.",
+            "Passer à spawn_local ou à un runtime à un seul thread pour faire disparaître l'erreur Send, ce qui transforme l'erreur de compilation en interblocage possible."
+          ],
+          "followUps": [
+            "Comment trouveriez-vous quelle variable rend un future non Send dans une longue fonction asynchrone ?",
+            "Quand une tâche qui possède les données et reçoit des commandes par un canal vaut-elle mieux qu'un mutex partagé ?"
+          ]
+        },
+        "de": {
+          "title": "Warum ein über ein await gehaltener std-MutexGuard tokio::spawn bricht",
+          "prompt": "Der Aufruf von tokio::spawn kompiliert nicht und meldet \"future cannot be sent between threads safely\". Erklären Sie, woher das Problem kommt, warum der Code auch dann eine schlechte Idee wäre, wenn er kompilierte, und wie Sie ihn korrigieren würden.",
+          "hints": [
+            "Wozu wird eine async fn kompiliert, und wo leben ihre lokalen Variablen über ein .await hinweg?",
+            "Warum braucht tokio::spawn auf einer Multi-Thread-Runtime einen Future, der Send ist?",
+            "Wie lange wird der Lock gehalten, während fetch auf das Netzwerk wartet?"
+          ],
+          "goodAnswerOutline": [
+            "Eine async fn wird zu einer Zustandsmaschine kompiliert. Jede Variable, die über ein .await lebt, wird im Future gespeichert. guard lebt über fetch(&url).await hinweg, also enthält der Future einen std::sync::MutexGuard.",
+            "tokio::spawn auf der Multi-Thread-Runtime verlangt einen Future, der Send ist, weil die Task auf einem anderen Worker-Thread weiterlaufen kann. MutexGuard ist nicht Send, also auch der Future nicht.",
+            "Auch ohne Compilerfehler wäre es falsch. Der Lock wird während des gesamten Netzwerkaufrufs gehalten und blockiert jede andere Task, die ihn braucht. Auf einer Current-Thread-Runtime blockiert eine andere Task, die lock() aufruft, den einzigen Thread, und die erste Task kann nie weiterlaufen, um ihn freizugeben.",
+            "Korrektur: erst awaiten, dann kurz sperren, etwa let body = fetch(&url).await; hits.lock().unwrap().push(body);. Guards in einen Block legen, der vor jedem .await endet.",
+            "Muss der Lock wirklich über ein .await gehalten werden, etwa um den Zugriff auf eine asynchrone Ressource zu serialisieren, dann tokio::sync::Mutex verwenden. Sein Guard ist Send, und lock() ist asynchron. Er ist langsamer als der std-Mutex, also nur für diesen Fall."
+          ],
+          "pitfalls": [
+            "Aus Gewohnheit jeden Mutex im Code auf tokio::sync::Mutex umstellen.",
+            "Auf spawn_local oder eine Current-Thread-Runtime ausweichen, damit der Send-Fehler verschwindet. Aus dem Compilerfehler wird dann ein möglicher Deadlock."
+          ],
+          "followUps": [
+            "Wie finden Sie in einer langen async-Funktion die Variable, die einen Future nicht Send macht?",
+            "Wann ist eine Task, die die Daten besitzt und Befehle über einen Channel erhält, besser als ein geteilter Mutex?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يكسر الاحتفاظ بـ MutexGuard من std عبر await استدعاء tokio::spawn",
+          "prompt": "يفشل استدعاء tokio::spawn في الترجمة برسالة \"future cannot be sent between threads safely\". اشرح مصدر المشكلة، ولماذا ستكون الشيفرة فكرة سيئة حتى لو تُرجمت، وكيف ستصلحها.",
+          "hints": [
+            "إلى ماذا تتحول async fn، وأين تعيش متغيراتها المحلية عبر .await؟",
+            "لماذا يحتاج tokio::spawn على runtime متعدد الخيوط إلى future من نوع Send؟",
+            "كم من الوقت يبقى القفل محجوزًا بينما تنتظر fetch الشبكة؟"
+          ],
+          "goodAnswerOutline": [
+            "تُترجم async fn إلى آلة حالات. كل متغير يبقى حيًا عبر .await يُخزَّن داخل الـ future. يبقى guard حيًا عبر fetch(&url).await، لذلك يحتوي الـ future على std::sync::MutexGuard.",
+            "يتطلب tokio::spawn على الـ runtime متعدد الخيوط future من نوع Send لأن المهمة قد تُستأنف على خيط عامل آخر. و MutexGuard ليس Send، وبالتالي الـ future ليس كذلك.",
+            "حتى من دون خطأ الترجمة فالشيفرة خاطئة. يبقى القفل محجوزًا طوال استدعاء الشبكة فيحجب كل مهمة أخرى تحتاجه. وفي runtime أحادي الخيط، إذا استدعت مهمة أخرى lock() فإنها تحجب الخيط الوحيد، ولا تستطيع المهمة الأولى الاستئناف لتحرير القفل أبدًا.",
+            "الإصلاح: نفّذ الـ await أولًا ثم اقفل لفترة قصيرة، مثل let body = fetch(&url).await; hits.lock().unwrap().push(body);. وضع الـ guards في كتلة تنتهي قبل أي .await.",
+            "إذا كان لا بد من الاحتفاظ بالقفل عبر .await، مثلًا لتسلسل الوصول إلى مورد غير متزامن، فاستخدم tokio::sync::Mutex لأن الـ guard الخاص به Send و lock() فيه غير متزامنة. وهو أبطأ من mutex الخاص بـ std، فاستخدمه لهذه الحالة فقط."
+          ],
+          "pitfalls": [
+            "تحويل كل mutex في الشيفرة إلى tokio::sync::Mutex بشكل تلقائي.",
+            "نقل الشيفرة إلى spawn_local أو runtime أحادي الخيط لإخفاء خطأ Send، فيتحول خطأ الترجمة إلى جمود محتمل."
+          ],
+          "followUps": [
+            "كيف تعثر على المتغير الذي يجعل future غير Send في دالة غير متزامنة طويلة؟",
+            "متى تكون مهمة تملك البيانات وتستقبل الأوامر عبر قناة أفضل من mutex مشترك؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему MutexGuard из std, удерживаемый через await, ломает tokio::spawn",
+          "prompt": "Вызов tokio::spawn не компилируется с ошибкой \"future cannot be sent between threads safely\". Объясните, откуда берётся проблема, почему этот код был бы плохой идеей, даже если бы компилировался, и как его исправить.",
+          "hints": [
+            "Во что превращается async fn и где живут её локальные переменные через .await?",
+            "Почему tokio::spawn в многопоточном runtime требует, чтобы future был Send?",
+            "Сколько времени удерживается блокировка, пока fetch ждёт сеть?"
+          ],
+          "goodAnswerOutline": [
+            "async fn компилируется в конечный автомат. Каждая переменная, живая через .await, хранится внутри future. guard жив во время fetch(&url).await, поэтому future содержит std::sync::MutexGuard.",
+            "tokio::spawn в многопоточном runtime требует future, реализующий Send, потому что задача может продолжиться на другом рабочем потоке. MutexGuard не Send, значит, и future не Send.",
+            "Даже без ошибки компиляции это неправильно. Блокировка удерживается весь сетевой вызов и тормозит все задачи, которым она нужна. В однопоточном runtime другая задача, вызвавшая lock(), заблокирует единственный поток, и первая задача никогда не продолжится, чтобы освободить блокировку.",
+            "Исправление: сначала await, потом короткая блокировка, например let body = fetch(&url).await; hits.lock().unwrap().push(body);. Помещайте guard в блок, который заканчивается до любого .await.",
+            "Если блокировку действительно нужно держать через .await, например чтобы упорядочить доступ к асинхронному ресурсу, используйте tokio::sync::Mutex: его guard реализует Send, а lock() асинхронный. Он медленнее мьютекса из std, поэтому берите его только для этого случая."
+          ],
+          "pitfalls": [
+            "По привычке заменить все мьютексы в коде на tokio::sync::Mutex.",
+            "Перейти на spawn_local или однопоточный runtime, чтобы убрать ошибку Send, и тем самым превратить ошибку компиляции в возможную взаимную блокировку."
+          ],
+          "followUps": [
+            "Как найти переменную, из-за которой future не Send, в длинной async-функции?",
+            "Когда задача, владеющая данными и получающая команды по каналу, лучше общего мьютекса?"
+          ]
+        },
+        "zh": {
+          "title": "为什么跨 await 持有 std 的 MutexGuard 会让 tokio::spawn 编译失败",
+          "prompt": "调用 tokio::spawn 时编译失败，报错 \"future cannot be sent between threads safely\"。请解释问题从何而来、为什么即使能编译这段代码也不可取，以及你会如何修复。",
+          "hints": [
+            "async fn 会被编译成什么？跨越 .await 的局部变量存放在哪里？",
+            "为什么在多线程 runtime 上，tokio::spawn 要求 future 是 Send？",
+            "fetch 等待网络期间，锁被持有了多久？"
+          ],
+          "goodAnswerOutline": [
+            "async fn 会被编译成状态机。凡是跨越 .await 仍然存活的变量，都会保存在 future 内部。guard 在 fetch(&url).await 期间仍然存活，所以 future 中包含一个 std::sync::MutexGuard。",
+            "多线程 runtime 上的 tokio::spawn 要求 future 是 Send，因为任务可能在另一个工作线程上恢复执行。MutexGuard 不是 Send，所以这个 future 也不是。",
+            "即使没有编译错误，这样写也是错的。锁在整个网络调用期间都被持有，会阻塞所有需要它的任务。在单线程 runtime 上，另一个调用 lock() 的任务会阻塞唯一的线程，而第一个任务永远无法恢复来释放锁。",
+            "修复：先 await，再短暂加锁，例如 let body = fetch(&url).await; hits.lock().unwrap().push(body);。把 guard 放在一个在任何 .await 之前就结束的代码块里。",
+            "如果确实需要跨 .await 持有锁，比如要串行访问某个异步资源，就使用 tokio::sync::Mutex，它的 guard 是 Send，lock() 也是异步的。它比 std 的互斥锁慢，只在这种情况下使用。"
+          ],
+          "pitfalls": [
+            "习惯性地把代码库中所有互斥锁都换成 tokio::sync::Mutex。",
+            "为了消除 Send 错误改用 spawn_local 或单线程 runtime，结果把编译错误变成了潜在的死锁。"
+          ],
+          "followUps": [
+            "在一个很长的 async 函数中，如何找出是哪个变量让 future 不满足 Send？",
+            "什么时候用一个拥有数据、通过通道接收命令的任务，会比共享互斥锁更好？"
+          ]
+        },
+        "ja": {
+          "title": "std の MutexGuard を await をまたいで保持すると tokio::spawn が壊れる理由",
+          "prompt": "tokio::spawn の呼び出しが \"future cannot be sent between threads safely\" でコンパイルに失敗します。問題がどこから来ているか、仮にコンパイルできてもこのコードがよくない理由、そしてどう直すかを説明してください。",
+          "hints": [
+            "async fn は何に変換され、.await をまたぐローカル変数はどこに置かれますか。",
+            "マルチスレッドの runtime で tokio::spawn が future に Send を求めるのはなぜですか。",
+            "fetch がネットワークを待っている間、ロックはどれくらい保持されていますか。"
+          ],
+          "goodAnswerOutline": [
+            "async fn は状態機械にコンパイルされます。.await をまたいで生きている変数はすべて future の中に保存されます。guard は fetch(&url).await の間も生きているので、future は std::sync::MutexGuard を含みます。",
+            "マルチスレッド runtime の tokio::spawn は Send な future を要求します。タスクが別のワーカースレッドで再開する可能性があるからです。MutexGuard は Send ではないので、future も Send になりません。",
+            "コンパイルエラーがなくても誤りです。ネットワーク呼び出しの間ずっとロックを保持するため、そのロックを必要とする他のタスクをすべて止めます。シングルスレッドの runtime では、別のタスクが lock() を呼ぶと唯一のスレッドがブロックされ、最初のタスクは再開してロックを解放することができなくなります。",
+            "修正: 先に await し、その後で短くロックします。let body = fetch(&url).await; hits.lock().unwrap().push(body); のようにします。guard は、どの .await よりも前に終わるブロックに入れます。",
+            "非同期リソースへのアクセスを直列化するなど、どうしても .await をまたいでロックを保持する必要があるなら tokio::sync::Mutex を使います。その guard は Send で、lock() は非同期です。std の mutex より遅いので、その場合に限って使います。"
+          ],
+          "pitfalls": [
+            "コードベース中の mutex を習慣的にすべて tokio::sync::Mutex に置き換える。",
+            "Send のエラーを消すために spawn_local やシングルスレッド runtime に移し、コンパイルエラーをデッドロックの可能性に変えてしまう。"
+          ],
+          "followUps": [
+            "長い async 関数で、どの変数が future を非 Send にしているかをどう突き止めますか。",
+            "データを所有してチャネル経由でコマンドを受け取るタスクが、共有 mutex より優れているのはどんなときですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-unsound-unsafe-buffer",
+      "kind": "language",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "security-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "rust",
+        "code": "pub struct FixedBuf {\n    data: Box<[u8]>,\n    len: usize,\n}\n\nimpl FixedBuf {\n    pub fn with_capacity(cap: usize) -> Self {\n        FixedBuf { data: vec![0; cap].into_boxed_slice(), len: 0 }\n    }\n\n    pub fn push(&mut self, byte: u8) {\n        unsafe {\n            *self.data.as_mut_ptr().add(self.len) = byte;\n        }\n        self.len += 1;\n    }\n\n    pub fn as_slice(&self) -> &[u8] {\n        unsafe { std::slice::from_raw_parts(self.data.as_ptr(), self.len) }\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Reviewing an unsound safe wrapper around unsafe Rust buffer code",
+          "prompt": "Review FixedBuf. Is its public API sound? Explain what soundness means for a safe Rust function that contains unsafe code, find the bug, and describe how you would fix it and verify the fix.",
+          "hints": [
+            "Can any sequence of safe calls make push write outside data?",
+            "What does as_slice assume about len, and which code is responsible for keeping that true?"
+          ],
+          "goodAnswerOutline": [
+            "A safe function is sound only if no sequence of safe calls can cause undefined behavior. Each unsafe block is the author's promise that its preconditions hold for every caller.",
+            "push writes past the end of data once len reaches data.len(). Any safe caller can trigger that out-of-bounds write, so the API is unsound even if today's callers never push too many bytes.",
+            "Fix push by checking self.len < self.data.len() and returning an error or panicking, or by using safe indexing self.data[self.len] = byte, which bounds-checks. as_slice is correct only while len <= data.len() holds, so every method must preserve that invariant, and private fields are part of the safety argument.",
+            "Write a // SAFETY: comment on each unsafe block stating the invariant it relies on, keep unsafe blocks small, and enable lints such as clippy::undocumented_unsafe_blocks. In the 2024 edition, unsafe_op_in_unsafe_fn warns by default.",
+            "Verify with boundary tests run under Miri (cargo +nightly miri test), which detects out-of-bounds access and other undefined behavior on the paths the tests execute. Fuzzing adds inputs you did not think of."
+          ],
+          "pitfalls": [
+            "Arguing the code is fine because no current caller pushes too many bytes.",
+            "Believing unsafe turns off the borrow checker. It only allows a few extra operations, such as dereferencing raw pointers and calling unsafe functions."
+          ],
+          "followUps": [
+            "Other code in the same module can change len directly. How do you keep the invariant contained?",
+            "What kinds of bugs can Miri not find?"
+          ]
+        },
+        "es": {
+          "title": "Revisar un envoltorio seguro pero unsound sobre código Rust unsafe de un búfer",
+          "prompt": "Revisa FixedBuf. ¿Es sound su API pública? Explica qué significa soundness para una función Rust segura que contiene código unsafe, encuentra el fallo y describe cómo lo corregirías y cómo verificarías la corrección.",
+          "hints": [
+            "¿Puede alguna secuencia de llamadas seguras hacer que push escriba fuera de data?",
+            "¿Qué supone as_slice sobre len y qué código se encarga de que eso siga siendo cierto?"
+          ],
+          "goodAnswerOutline": [
+            "Una función segura es sound solo si ninguna secuencia de llamadas seguras puede provocar comportamiento indefinido. Cada bloque unsafe es la promesa del autor de que sus precondiciones se cumplen para cualquier llamador.",
+            "push escribe más allá del final de data cuando len llega a data.len(). Cualquier llamador seguro puede provocar esa escritura fuera de límites, así que la API es unsound aunque los llamadores actuales nunca metan demasiados bytes.",
+            "Corrige push comprobando self.len < self.data.len() y devolviendo un error o provocando un panic, o usando el indexado seguro self.data[self.len] = byte, que comprueba los límites. as_slice solo es correcto mientras se cumpla len <= data.len(), así que todos los métodos deben preservar ese invariante, y los campos privados forman parte del argumento de seguridad.",
+            "Escribe un comentario // SAFETY: en cada bloque unsafe con el invariante del que depende, mantén los bloques unsafe pequeños y activa lints como clippy::undocumented_unsafe_blocks. En la edición 2024, unsafe_op_in_unsafe_fn avisa por defecto.",
+            "Verifica con tests de límites ejecutados bajo Miri (cargo +nightly miri test), que detecta accesos fuera de límites y otro comportamiento indefinido en las rutas que recorren los tests. El fuzzing añade entradas que no se te habrían ocurrido."
+          ],
+          "pitfalls": [
+            "Defender que el código está bien porque ningún llamador actual mete demasiados bytes.",
+            "Creer que unsafe desactiva el borrow checker. Solo permite unas pocas operaciones extra, como desreferenciar punteros crudos y llamar a funciones unsafe."
+          ],
+          "followUps": [
+            "Otro código del mismo módulo puede cambiar len directamente. ¿Cómo mantienes el invariante acotado?",
+            "¿Qué tipos de fallos no puede encontrar Miri?"
+          ]
+        },
+        "fr": {
+          "title": "Relire une enveloppe sûre mais unsound autour de code Rust unsafe de tampon",
+          "prompt": "Relisez FixedBuf. Son API publique est-elle sound ? Expliquez ce que signifie la soundness pour une fonction Rust sûre qui contient du code unsafe, trouvez le bogue et décrivez comment vous le corrigeriez et vérifieriez la correction.",
+          "hints": [
+            "Une suite d'appels sûrs peut-elle amener push à écrire hors de data ?",
+            "Que suppose as_slice à propos de len, et quel code doit garantir que cela reste vrai ?"
+          ],
+          "goodAnswerOutline": [
+            "Une fonction sûre est sound seulement si aucune suite d'appels sûrs ne peut provoquer de comportement indéfini. Chaque bloc unsafe est la promesse de l'auteur que ses préconditions tiennent pour tout appelant.",
+            "push écrit au-delà de la fin de data dès que len atteint data.len(). N'importe quel appelant sûr peut déclencher cette écriture hors limites : l'API est unsound, même si les appelants actuels n'ajoutent jamais trop d'octets.",
+            "Corrigez push en vérifiant self.len < self.data.len() et en renvoyant une erreur ou en paniquant, ou en utilisant l'indexation sûre self.data[self.len] = byte, qui vérifie les bornes. as_slice n'est correct que tant que len <= data.len() : chaque méthode doit préserver cet invariant, et les champs privés font partie de l'argument de sûreté.",
+            "Écrivez un commentaire // SAFETY: sur chaque bloc unsafe pour indiquer l'invariant dont il dépend, gardez les blocs unsafe petits et activez des lints comme clippy::undocumented_unsafe_blocks. Dans l'édition 2024, unsafe_op_in_unsafe_fn avertit par défaut.",
+            "Vérifiez avec des tests aux limites exécutés sous Miri (cargo +nightly miri test), qui détecte les accès hors limites et d'autres comportements indéfinis sur les chemins parcourus par les tests. Le fuzzing apporte des entrées auxquelles vous n'auriez pas pensé."
+          ],
+          "pitfalls": [
+            "Soutenir que le code est correct parce qu'aucun appelant actuel n'ajoute trop d'octets.",
+            "Croire qu'unsafe désactive le borrow checker. Il n'autorise que quelques opérations de plus, comme déréférencer des pointeurs bruts et appeler des fonctions unsafe."
+          ],
+          "followUps": [
+            "Un autre code du même module peut modifier len directement. Comment contenez-vous l'invariant ?",
+            "Quels types de bogues Miri ne peut-il pas trouver ?"
+          ]
+        },
+        "de": {
+          "title": "Einen unsoliden sicheren Wrapper um unsafe-Puffercode in Rust prüfen",
+          "prompt": "Prüfen Sie FixedBuf. Ist die öffentliche API sound? Erklären Sie, was Soundness für eine sichere Rust-Funktion mit unsafe-Code bedeutet, finden Sie den Fehler und beschreiben Sie, wie Sie ihn beheben und die Korrektur überprüfen würden.",
+          "hints": [
+            "Kann irgendeine Folge sicherer Aufrufe push dazu bringen, außerhalb von data zu schreiben?",
+            "Was setzt as_slice über len voraus, und welcher Code sorgt dafür, dass das wahr bleibt?"
+          ],
+          "goodAnswerOutline": [
+            "Eine sichere Funktion ist nur dann sound, wenn keine Folge sicherer Aufrufe undefiniertes Verhalten auslösen kann. Jeder unsafe-Block ist das Versprechen des Autors, dass seine Vorbedingungen für jeden Aufrufer gelten.",
+            "push schreibt über das Ende von data hinaus, sobald len den Wert data.len() erreicht. Jeder sichere Aufrufer kann diesen Schreibzugriff außerhalb der Grenzen auslösen. Die API ist also unsound, auch wenn heutige Aufrufer nie zu viele Bytes anhängen.",
+            "push korrigieren, indem self.len < self.data.len() geprüft und ein Fehler zurückgegeben oder eine Panic ausgelöst wird, oder mit der sicheren Indizierung self.data[self.len] = byte, die Grenzen prüft. as_slice ist nur korrekt, solange len <= data.len() gilt. Jede Methode muss diese Invariante erhalten, und private Felder sind Teil der Sicherheitsargumentation.",
+            "An jeden unsafe-Block einen // SAFETY:-Kommentar mit der vorausgesetzten Invariante schreiben, unsafe-Blöcke klein halten und Lints wie clippy::undocumented_unsafe_blocks aktivieren. In der Edition 2024 warnt unsafe_op_in_unsafe_fn standardmäßig.",
+            "Mit Grenzfalltests unter Miri prüfen (cargo +nightly miri test). Miri erkennt Zugriffe außerhalb der Grenzen und anderes undefiniertes Verhalten auf den Pfaden, die die Tests ausführen. Fuzzing liefert zusätzlich Eingaben, an die man nicht gedacht hat."
+          ],
+          "pitfalls": [
+            "Argumentieren, der Code sei in Ordnung, weil kein aktueller Aufrufer zu viele Bytes anhängt.",
+            "Glauben, unsafe schalte den Borrow Checker ab. Es erlaubt nur wenige zusätzliche Operationen, etwa das Dereferenzieren roher Zeiger und den Aufruf von unsafe-Funktionen."
+          ],
+          "followUps": [
+            "Anderer Code im selben Modul kann len direkt ändern. Wie begrenzen Sie die Invariante?",
+            "Welche Arten von Fehlern findet Miri nicht?"
+          ]
+        },
+        "ar": {
+          "title": "مراجعة غلاف آمن غير سليم (unsound) حول شيفرة Rust غير آمنة لمخزن مؤقت",
+          "prompt": "راجع FixedBuf. هل واجهتها العامة سليمة (sound)؟ اشرح معنى السلامة لدالة Rust آمنة تحتوي على شيفرة unsafe، وجد الخلل، وصف كيف ستصلحه وكيف ستتحقق من الإصلاح.",
+          "hints": [
+            "هل يمكن لأي تسلسل من الاستدعاءات الآمنة أن يجعل push تكتب خارج data؟",
+            "ماذا تفترض as_slice بشأن len، وأي شيفرة مسؤولة عن بقاء ذلك صحيحًا؟"
+          ],
+          "goodAnswerOutline": [
+            "تكون الدالة الآمنة سليمة فقط إذا لم يستطع أي تسلسل من الاستدعاءات الآمنة إحداث سلوك غير معرّف. كل كتلة unsafe هي وعد من الكاتب بأن شروطها المسبقة متحققة لأي مستدعٍ.",
+            "تكتب push بعد نهاية data بمجرد أن يصل len إلى data.len(). يستطيع أي مستدعٍ آمن إحداث هذه الكتابة خارج الحدود، لذا فالواجهة غير سليمة حتى لو لم يُدخل المستدعون الحاليون بايتات زائدة أبدًا.",
+            "أصلح push بالتحقق من self.len < self.data.len() وإعادة خطأ أو إحداث panic، أو باستخدام الفهرسة الآمنة self.data[self.len] = byte التي تفحص الحدود. لا تكون as_slice صحيحة إلا ما دام len <= data.len()، لذا يجب على كل دالة الحفاظ على هذا الثابت، والحقول الخاصة جزء من حجة الأمان.",
+            "اكتب تعليق // SAFETY: على كل كتلة unsafe يذكر الثابت الذي تعتمد عليه، واجعل كتل unsafe صغيرة، وفعّل lints مثل clippy::undocumented_unsafe_blocks. في إصدار 2024 يحذّر unsafe_op_in_unsafe_fn افتراضيًا.",
+            "تحقق باختبارات للحدود تعمل تحت Miri (cargo +nightly miri test)، الذي يكشف الوصول خارج الحدود وغيره من السلوك غير المعرّف في المسارات التي تنفذها الاختبارات. ويضيف الـ fuzzing مدخلات لم تخطر ببالك."
+          ],
+          "pitfalls": [
+            "الادعاء بأن الشيفرة سليمة لأن أي مستدعٍ حالي لا يُدخل بايتات زائدة.",
+            "الاعتقاد بأن unsafe يعطّل الـ borrow checker. هو يسمح فقط بعمليات إضافية قليلة، مثل إلغاء مرجعية المؤشرات الخام واستدعاء دوال unsafe."
+          ],
+          "followUps": [
+            "يمكن لشيفرة أخرى في الوحدة نفسها تغيير len مباشرة. كيف تحصر الثابت؟",
+            "ما أنواع الأخطاء التي لا يستطيع Miri اكتشافها؟"
+          ]
+        },
+        "ru": {
+          "title": "Ревью небезопасной обёртки над unsafe-кодом буфера в Rust",
+          "prompt": "Проведите ревью FixedBuf. Корректен (sound) ли его публичный API? Объясните, что означает soundness для безопасной функции Rust с unsafe-кодом внутри, найдите ошибку и опишите, как бы вы её исправили и проверили исправление.",
+          "hints": [
+            "Может ли какая-либо последовательность безопасных вызовов заставить push писать за пределы data?",
+            "Что as_slice предполагает о len и какой код отвечает за то, чтобы это оставалось верным?"
+          ],
+          "goodAnswerOutline": [
+            "Безопасная функция sound, только если никакая последовательность безопасных вызовов не может вызвать неопределённое поведение. Каждый unsafe-блок является обещанием автора, что его предусловия выполняются для любого вызывающего.",
+            "push пишет за конец data, как только len достигает data.len(). Любой безопасный вызывающий может спровоцировать эту запись за границу, поэтому API unsound, даже если нынешние вызывающие никогда не добавляют лишних байтов.",
+            "Исправьте push: проверяйте self.len < self.data.len() и возвращайте ошибку или вызывайте panic, либо используйте безопасную индексацию self.data[self.len] = byte с проверкой границ. as_slice корректна, только пока выполняется len <= data.len(), поэтому каждый метод должен сохранять этот инвариант, а приватность полей входит в обоснование безопасности.",
+            "Пишите комментарий // SAFETY: у каждого unsafe-блока с инвариантом, на который он опирается, держите unsafe-блоки маленькими и включите линты вроде clippy::undocumented_unsafe_blocks. В редакции 2024 unsafe_op_in_unsafe_fn по умолчанию выдаёт предупреждение.",
+            "Проверяйте граничными тестами под Miri (cargo +nightly miri test): он обнаруживает выход за границы и другое неопределённое поведение на путях, которые проходят тесты. Фаззинг добавит входные данные, о которых вы не подумали."
+          ],
+          "pitfalls": [
+            "Утверждать, что код в порядке, потому что ни один нынешний вызывающий не добавляет лишних байтов.",
+            "Считать, что unsafe отключает borrow checker. Он лишь разрешает несколько дополнительных операций, например разыменование сырых указателей и вызов unsafe-функций."
+          ],
+          "followUps": [
+            "Другой код в том же модуле может менять len напрямую. Как удержать инвариант в узких рамках?",
+            "Какие ошибки Miri найти не может?"
+          ]
+        },
+        "zh": {
+          "title": "审查一个包装 unsafe Rust 缓冲区代码却不健全的安全接口",
+          "prompt": "请审查 FixedBuf。它的公开 API 是否健全（sound）？请解释对于内部含有 unsafe 代码的安全 Rust 函数，健全性意味着什么，找出其中的 bug，并说明你会如何修复以及如何验证修复。",
+          "hints": [
+            "是否存在某个安全调用序列，能让 push 写到 data 之外？",
+            "as_slice 对 len 做了什么假设？由哪段代码负责让它始终成立？"
+          ],
+          "goodAnswerOutline": [
+            "一个安全函数只有在任何安全调用序列都无法引发未定义行为时才是健全的。每个 unsafe 块都是作者的承诺：对任何调用方，它的前置条件都成立。",
+            "当 len 达到 data.len() 后，push 会写到 data 末尾之外。任何安全调用方都能触发这种越界写入，因此即使现有调用方从不写入过多字节，这个 API 也是不健全的。",
+            "修复 push：检查 self.len < self.data.len()，不满足时返回错误或 panic；或者改用带边界检查的安全索引 self.data[self.len] = byte。as_slice 只有在 len <= data.len() 成立时才正确，所以每个方法都必须维护这个不变量，字段私有也是安全论证的一部分。",
+            "在每个 unsafe 块上写 // SAFETY: 注释，说明它依赖的不变量；让 unsafe 块尽量小；启用 clippy::undocumented_unsafe_blocks 等 lint。在 2024 edition 中，unsafe_op_in_unsafe_fn 默认会发出警告。",
+            "用在 Miri 下运行的边界测试来验证（cargo +nightly miri test），Miri 能在测试实际执行的路径上发现越界访问和其他未定义行为。模糊测试则能补充你没想到的输入。"
+          ],
+          "pitfalls": [
+            "以现有调用方从不写入过多字节为由，认为代码没问题。",
+            "以为 unsafe 会关闭 borrow checker。它只额外允许少数操作，例如解引用裸指针和调用 unsafe 函数。"
+          ],
+          "followUps": [
+            "同一模块里的其他代码可以直接修改 len。你如何把这个不变量的影响范围控制住？",
+            "哪些类型的 bug 是 Miri 发现不了的？"
+          ]
+        },
+        "ja": {
+          "title": "unsafe な Rust のバッファーコードを包む、健全でない安全ラッパーをレビューする",
+          "prompt": "FixedBuf をレビューしてください。公開 API は健全（sound）ですか。unsafe コードを含む安全な Rust 関数にとって健全性とは何かを説明し、バグを見つけ、どう直してどう検証するかを述べてください。",
+          "hints": [
+            "安全な呼び出しの並びで、push に data の外を書かせることはできますか。",
+            "as_slice は len について何を前提にしていますか。それを保つ責任はどのコードにありますか。"
+          ],
+          "goodAnswerOutline": [
+            "安全な関数が健全であるのは、どんな安全な呼び出しの並びでも未定義動作を起こせない場合だけです。各 unsafe ブロックは、どの呼び出し側に対しても前提条件が成り立つという作者の約束です。",
+            "len が data.len() に達すると、push は data の末尾を越えて書き込みます。安全な呼び出し側なら誰でもこの範囲外書き込みを起こせるので、今の呼び出し側が書き込みすぎないとしても API は健全ではありません。",
+            "push を直すには、self.len < self.data.len() を確認してエラーを返すか panic するか、境界チェック付きの安全なインデックス self.data[self.len] = byte を使います。as_slice は len <= data.len() が成り立つ間だけ正しいので、すべてのメソッドがこの不変条件を守る必要があり、フィールドを非公開にすることも安全性の論証の一部です。",
+            "各 unsafe ブロックに、依存している不変条件を書いた // SAFETY: コメントを付け、unsafe ブロックを小さく保ち、clippy::undocumented_unsafe_blocks などのリントを有効にします。2024 エディションでは unsafe_op_in_unsafe_fn がデフォルトで警告します。",
+            "境界のテストを Miri で実行して検証します（cargo +nightly miri test）。Miri はテストが通ったパス上の範囲外アクセスなどの未定義動作を検出します。ファジングを加えると、思いつかなかった入力も試せます。"
+          ],
+          "pitfalls": [
+            "今の呼び出し側は書き込みすぎないので問題ないと主張する。",
+            "unsafe で borrow checker が無効になると思い込む。許されるのは生ポインターの参照外しや unsafe 関数の呼び出しなど、いくつかの追加操作だけです。"
+          ],
+          "followUps": [
+            "同じモジュール内の別のコードが len を直接変更できます。不変条件の影響範囲をどう閉じ込めますか。",
+            "Miri が見つけられないのはどんな種類のバグですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "rust-pin-self-referential-futures",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "rust",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Explaining why Rust futures need Pin, starting from the async state machine",
+          "prompt": "Explain why Rust futures need Pin. Start from what an async fn compiles into, describe what could go wrong without Pin, and explain how Unpin, Box::pin and the pin! macro fit in.",
+          "hints": [
+            "Where does a local variable live if it is still in use after an .await?",
+            "What happens to a pointer into a struct when the struct is moved to a new address?",
+            "Which signature in the Future trait mentions Pin?"
+          ],
+          "goodAnswerOutline": [
+            "An async fn becomes a state machine. Locals that live across an .await become fields of that state, and a reference to one of those locals held across an .await becomes a pointer from one field to another, so the future can be self-referential.",
+            "Moving a self-referential value would leave the internal pointer aimed at the old location. Pin<P> wraps a pointer and guarantees that the value it points to will not be moved again before it is dropped, unless the type is Unpin.",
+            "Future::poll takes self: Pin<&mut Self>, so an executor can only poll a future after pinning it. Once pinned, the state machine can safely hold internal references.",
+            "Unpin is an auto trait for types that do not care about being moved. Most ordinary types are Unpin and Pin changes nothing for them. Futures generated from async blocks and functions are generally not Unpin.",
+            "Box::pin(fut) pins on the heap and is easy to store or return. std::pin::pin! (stable since Rust 1.68) pins on the stack of the current function, which is enough for a select! loop.",
+            "Hand-written futures that need access to pinned fields should use a projection helper such as the pin-project-lite crate instead of unsafe code."
+          ],
+          "pitfalls": [
+            "Saying Pin physically stops the memory from moving. It is a type-level guarantee checked by the API, not a hardware feature.",
+            "Calling Pin::new_unchecked to make code compile without proving that the value is never moved."
+          ],
+          "followUps": [
+            "Why can't safe code get a &mut T out of a Pin<&mut T> when T is not Unpin?",
+            "What does tokio::select! require of a future that you pass by mutable reference inside a loop?"
+          ]
+        },
+        "es": {
+          "title": "Explicar por qué los futures de Rust necesitan Pin a partir de la máquina de estados async",
+          "prompt": "Explica por qué los futures de Rust necesitan Pin. Empieza por aquello en lo que se compila una async fn, describe qué podría salir mal sin Pin y explica qué papel tienen Unpin, Box::pin y la macro pin!.",
+          "hints": [
+            "¿Dónde vive una variable local si se sigue usando después de un .await?",
+            "¿Qué pasa con un puntero al interior de un struct cuando el struct se mueve a otra dirección?",
+            "¿Qué firma del trait Future menciona Pin?"
+          ],
+          "goodAnswerOutline": [
+            "Una async fn se convierte en una máquina de estados. Las variables locales que viven a través de un .await pasan a ser campos de ese estado, y una referencia a una de ellas mantenida a través de un .await se convierte en un puntero de un campo a otro, de modo que el future puede ser autorreferencial.",
+            "Mover un valor autorreferencial dejaría el puntero interno apuntando a la ubicación antigua. Pin<P> envuelve un puntero y garantiza que el valor apuntado no se moverá de nuevo antes de destruirse, salvo que el tipo sea Unpin.",
+            "Future::poll recibe self: Pin<&mut Self>, así que un ejecutor solo puede hacer poll de un future después de fijarlo. Una vez fijado, la máquina de estados puede mantener referencias internas con seguridad.",
+            "Unpin es un auto trait para tipos a los que no les importa moverse. La mayoría de los tipos normales son Unpin y Pin no cambia nada para ellos. Los futures generados por bloques y funciones async, en general, no son Unpin.",
+            "Box::pin(fut) fija en el heap y es fácil de guardar o devolver. std::pin::pin! (estable desde Rust 1.68) fija en la pila de la función actual, lo que basta para un bucle con select!.",
+            "Los futures escritos a mano que necesitan acceder a campos fijados deberían usar un ayudante de proyección como la crate pin-project-lite en lugar de código unsafe."
+          ],
+          "pitfalls": [
+            "Decir que Pin impide físicamente que la memoria se mueva. Es una garantía a nivel de tipos que comprueba la API, no una función del hardware.",
+            "Llamar a Pin::new_unchecked para que compile sin demostrar que el valor nunca se mueve."
+          ],
+          "followUps": [
+            "¿Por qué el código seguro no puede obtener un &mut T de un Pin<&mut T> cuando T no es Unpin?",
+            "¿Qué exige tokio::select! a un future que pasas por referencia mutable dentro de un bucle?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer pourquoi les futures Rust ont besoin de Pin à partir de la machine à états async",
+          "prompt": "Expliquez pourquoi les futures Rust ont besoin de Pin. Partez de ce en quoi une async fn est compilée, décrivez ce qui pourrait mal tourner sans Pin, puis expliquez le rôle de Unpin, de Box::pin et de la macro pin!.",
+          "hints": [
+            "Où vit une variable locale si elle est encore utilisée après un .await ?",
+            "Que devient un pointeur vers l'intérieur d'une struct quand la struct est déplacée à une autre adresse ?",
+            "Quelle signature du trait Future mentionne Pin ?"
+          ],
+          "goodAnswerOutline": [
+            "Une async fn devient une machine à états. Les variables locales qui vivent à travers un .await deviennent des champs de cet état, et une référence vers l'une d'elles gardée à travers un .await devient un pointeur d'un champ vers un autre : le future peut donc être autoréférentiel.",
+            "Déplacer une valeur autoréférentielle laisserait le pointeur interne viser l'ancienne adresse. Pin<P> enveloppe un pointeur et garantit que la valeur pointée ne sera plus déplacée avant sa destruction, sauf si le type est Unpin.",
+            "Future::poll prend self: Pin<&mut Self> : un exécuteur ne peut interroger un future qu'après l'avoir épinglé. Une fois épinglée, la machine à états peut conserver des références internes en toute sécurité.",
+            "Unpin est un auto trait pour les types que le déplacement ne gêne pas. La plupart des types ordinaires sont Unpin et Pin ne change rien pour eux. Les futures générés par les blocs et fonctions async ne sont en général pas Unpin.",
+            "Box::pin(fut) épingle sur le tas et se stocke ou se renvoie facilement. std::pin::pin! (stable depuis Rust 1.68) épingle sur la pile de la fonction courante, ce qui suffit pour une boucle select!.",
+            "Les futures écrits à la main qui doivent accéder à des champs épinglés devraient utiliser un outil de projection comme la crate pin-project-lite plutôt que du code unsafe."
+          ],
+          "pitfalls": [
+            "Dire que Pin empêche physiquement la mémoire de bouger. C'est une garantie au niveau des types, vérifiée par l'API, pas une fonction du matériel.",
+            "Appeler Pin::new_unchecked pour que le code compile sans prouver que la valeur n'est jamais déplacée."
+          ],
+          "followUps": [
+            "Pourquoi du code sûr ne peut-il pas obtenir un &mut T à partir d'un Pin<&mut T> quand T n'est pas Unpin ?",
+            "Qu'exige tokio::select! d'un future passé par référence mutable dans une boucle ?"
+          ]
+        },
+        "de": {
+          "title": "Ausgehend von der async-Zustandsmaschine erklären, warum Rust-Futures Pin brauchen",
+          "prompt": "Erklären Sie, warum Rust-Futures Pin brauchen. Beginnen Sie damit, wozu eine async fn kompiliert wird, beschreiben Sie, was ohne Pin schiefgehen könnte, und erklären Sie, welche Rolle Unpin, Box::pin und das Makro pin! spielen.",
+          "hints": [
+            "Wo lebt eine lokale Variable, die nach einem .await noch verwendet wird?",
+            "Was passiert mit einem Zeiger in ein Struct, wenn das Struct an eine neue Adresse verschoben wird?",
+            "Welche Signatur im Trait Future erwähnt Pin?"
+          ],
+          "goodAnswerOutline": [
+            "Eine async fn wird zu einer Zustandsmaschine. Lokale Variablen, die über ein .await leben, werden zu Feldern dieses Zustands, und eine über ein .await gehaltene Referenz auf eine davon wird zu einem Zeiger von einem Feld auf ein anderes. Der Future kann also selbstreferenziell sein.",
+            "Verschiebt man einen selbstreferenziellen Wert, zeigt der interne Zeiger noch auf die alte Adresse. Pin<P> umschließt einen Zeiger und garantiert, dass der Zielwert bis zu seiner Freigabe nicht mehr verschoben wird, außer der Typ ist Unpin.",
+            "Future::poll nimmt self: Pin<&mut Self>, ein Executor kann einen Future also erst nach dem Pinnen pollen. Danach darf die Zustandsmaschine sicher interne Referenzen halten.",
+            "Unpin ist ein Auto-Trait für Typen, denen Verschieben nichts ausmacht. Die meisten gewöhnlichen Typen sind Unpin, und Pin ändert für sie nichts. Aus async-Blöcken und -Funktionen erzeugte Futures sind im Allgemeinen nicht Unpin.",
+            "Box::pin(fut) pinnt auf dem Heap und lässt sich leicht speichern oder zurückgeben. std::pin::pin! (stabil seit Rust 1.68) pinnt auf dem Stack der aktuellen Funktion, was für eine select!-Schleife reicht.",
+            "Handgeschriebene Futures, die auf gepinnte Felder zugreifen müssen, sollten ein Projektionswerkzeug wie die Crate pin-project-lite nutzen statt unsafe-Code."
+          ],
+          "pitfalls": [
+            "Behaupten, Pin verhindere physisch, dass sich Speicher bewegt. Es ist eine Garantie auf Typebene, die die API prüft, keine Hardwarefunktion.",
+            "Pin::new_unchecked aufrufen, damit der Code kompiliert, ohne zu belegen, dass der Wert nie verschoben wird."
+          ],
+          "followUps": [
+            "Warum kann sicherer Code aus einem Pin<&mut T> kein &mut T gewinnen, wenn T nicht Unpin ist?",
+            "Was verlangt tokio::select! von einem Future, den Sie in einer Schleife per veränderlicher Referenz übergeben?"
+          ]
+        },
+        "ar": {
+          "title": "شرح حاجة futures في Rust إلى Pin انطلاقًا من آلة الحالات غير المتزامنة",
+          "prompt": "اشرح لماذا تحتاج futures في Rust إلى Pin. ابدأ بما تُترجم إليه async fn، وصف ما قد يسوء من دون Pin، واشرح دور Unpin و Box::pin والماكرو pin!.",
+          "hints": [
+            "أين يعيش متغير محلي إذا ظل مستخدمًا بعد .await؟",
+            "ماذا يحدث لمؤشر يشير إلى داخل struct عندما يُنقل الـ struct إلى عنوان جديد؟",
+            "أي توقيع في الـ trait المسمى Future يذكر Pin؟"
+          ],
+          "goodAnswerOutline": [
+            "تتحول async fn إلى آلة حالات. المتغيرات المحلية التي تعيش عبر .await تصبح حقولًا في تلك الحالة، والمرجع إلى أحدها المحتفظ به عبر .await يصبح مؤشرًا من حقل إلى آخر، فيمكن أن يكون الـ future مرجعيًا ذاتيًا.",
+            "نقل قيمة مرجعية ذاتيًا سيترك المؤشر الداخلي مشيرًا إلى الموقع القديم. يغلّف Pin<P> مؤشرًا ويضمن ألا تُنقل القيمة المشار إليها مرة أخرى قبل تحريرها، إلا إذا كان النوع Unpin.",
+            "تأخذ Future::poll المعامل self: Pin<&mut Self>، فلا يستطيع المنفّذ استدعاء poll على future إلا بعد تثبيته. وبعد التثبيت يمكن لآلة الحالات الاحتفاظ بمراجع داخلية بأمان.",
+            "Unpin هو auto trait للأنواع التي لا يضرها النقل. معظم الأنواع العادية Unpin ولا يغيّر Pin شيئًا بالنسبة إليها. أما الـ futures المولّدة من كتل ودوال async فهي عمومًا ليست Unpin.",
+            "يثبّت Box::pin(fut) القيمة في الـ heap ويسهل تخزينها أو إعادتها. ويثبّت std::pin::pin! (مستقر منذ Rust 1.68) القيمة على مكدس الدالة الحالية، وهذا يكفي لحلقة select!.",
+            "الـ futures المكتوبة يدويًا والتي تحتاج إلى الوصول إلى حقول مثبّتة يجب أن تستخدم أداة إسقاط مثل crate المسماة pin-project-lite بدلًا من شيفرة unsafe."
+          ],
+          "pitfalls": [
+            "القول إن Pin يمنع الذاكرة فعليًا من التحرك. إنه ضمان على مستوى الأنواع تفرضه الواجهة البرمجية، وليس ميزة في العتاد.",
+            "استدعاء Pin::new_unchecked لتمرير الترجمة دون إثبات أن القيمة لا تُنقل أبدًا."
+          ],
+          "followUps": [
+            "لماذا لا تستطيع الشيفرة الآمنة الحصول على &mut T من Pin<&mut T> عندما لا يكون T من نوع Unpin؟",
+            "ماذا يتطلب tokio::select! من future تمرّره بمرجع قابل للتعديل داخل حلقة؟"
+          ]
+        },
+        "ru": {
+          "title": "Объяснить, зачем futures в Rust нужен Pin, начиная с асинхронного конечного автомата",
+          "prompt": "Объясните, зачем futures в Rust нужен Pin. Начните с того, во что компилируется async fn, опишите, что могло бы пойти не так без Pin, и объясните роль Unpin, Box::pin и макроса pin!.",
+          "hints": [
+            "Где живёт локальная переменная, если она используется после .await?",
+            "Что происходит с указателем внутрь структуры, когда структуру перемещают по новому адресу?",
+            "Какая сигнатура в трейте Future упоминает Pin?"
+          ],
+          "goodAnswerOutline": [
+            "async fn превращается в конечный автомат. Локальные переменные, живущие через .await, становятся полями этого состояния, а ссылка на одну из них, удерживаемая через .await, становится указателем из одного поля в другое. Так future может стать самоссылающимся.",
+            "Перемещение самоссылающегося значения оставит внутренний указатель смотреть на старый адрес. Pin<P> оборачивает указатель и гарантирует, что значение, на которое он указывает, больше не будет перемещено до уничтожения, если только тип не Unpin.",
+            "Future::poll принимает self: Pin<&mut Self>, поэтому исполнитель может опрашивать future только после закрепления. После этого конечный автомат может безопасно хранить внутренние ссылки.",
+            "Unpin является auto-трейтом для типов, которым перемещение не мешает. Большинство обычных типов Unpin, и Pin для них ничего не меняет. Futures, сгенерированные из async-блоков и функций, как правило, не Unpin.",
+            "Box::pin(fut) закрепляет значение в куче, его легко хранить и возвращать. std::pin::pin! (стабилен с Rust 1.68) закрепляет значение на стеке текущей функции, и этого хватает для цикла с select!.",
+            "Самописным futures, которым нужен доступ к закреплённым полям, лучше использовать помощник проекции вроде crate pin-project-lite, а не unsafe-код."
+          ],
+          "pitfalls": [
+            "Говорить, что Pin физически не даёт памяти двигаться. Это гарантия на уровне типов, которую проверяет API, а не функция железа.",
+            "Вызывать Pin::new_unchecked, чтобы код скомпилировался, не доказав, что значение никогда не перемещается."
+          ],
+          "followUps": [
+            "Почему безопасный код не может получить &mut T из Pin<&mut T>, если T не Unpin?",
+            "Что tokio::select! требует от future, который вы передаёте по изменяемой ссылке внутри цикла?"
+          ]
+        },
+        "zh": {
+          "title": "从 async 状态机出发解释 Rust 的 future 为什么需要 Pin",
+          "prompt": "请解释 Rust 的 future 为什么需要 Pin。从 async fn 被编译成什么讲起，描述没有 Pin 会出什么问题，再说明 Unpin、Box::pin 和 pin! 宏各自的作用。",
+          "hints": [
+            "一个局部变量如果在 .await 之后还要使用，它存放在哪里？",
+            "当结构体被移动到新地址时，指向其内部的指针会怎样？",
+            "Future trait 中哪个签名提到了 Pin？"
+          ],
+          "goodAnswerOutline": [
+            "async fn 会变成一个状态机。跨越 .await 存活的局部变量成为状态的字段；跨越 .await 持有的、指向其中某个局部变量的引用，就成了从一个字段指向另一个字段的指针，因此 future 可能是自引用的。",
+            "移动一个自引用的值，会让内部指针仍然指向旧地址。Pin<P> 包装一个指针，并保证它指向的值在被释放之前不会再被移动，除非该类型是 Unpin。",
+            "Future::poll 接收 self: Pin<&mut Self>，所以执行器只能在固定 future 之后再去 poll 它。固定之后，状态机就可以安全地持有内部引用。",
+            "Unpin 是一个 auto trait，表示类型不在乎被移动。大多数普通类型都是 Unpin，Pin 对它们没有任何影响。由 async 块和 async 函数生成的 future 通常不是 Unpin。",
+            "Box::pin(fut) 在堆上固定，便于存储或返回。std::pin::pin!（自 Rust 1.68 起稳定）在当前函数的栈上固定，对于 select! 循环已经足够。",
+            "手写的 future 如果需要访问被固定的字段，应使用 pin-project-lite crate 之类的投影工具，而不是写 unsafe 代码。"
+          ],
+          "pitfalls": [
+            "说 Pin 会在物理上阻止内存移动。它是由 API 检查的类型层面保证，不是硬件功能。",
+            "为了能编译而调用 Pin::new_unchecked，却没有证明该值永远不会被移动。"
+          ],
+          "followUps": [
+            "当 T 不是 Unpin 时，为什么安全代码无法从 Pin<&mut T> 中拿到 &mut T？",
+            "在循环中以可变引用传给 tokio::select! 的 future，需要满足什么要求？"
+          ]
+        },
+        "ja": {
+          "title": "async の状態機械から出発して Rust の future に Pin が必要な理由を説明する",
+          "prompt": "Rust の future に Pin が必要な理由を説明してください。async fn が何にコンパイルされるかから始め、Pin がないと何が起こりうるかを述べ、Unpin、Box::pin、pin! マクロがどう関わるかを説明してください。",
+          "hints": [
+            ".await の後も使われるローカル変数はどこに置かれますか。",
+            "構造体が新しいアドレスにムーブされると、その内部を指すポインターはどうなりますか。",
+            "Future トレイトのどのシグネチャに Pin が出てきますか。"
+          ],
+          "goodAnswerOutline": [
+            "async fn は状態機械になります。.await をまたいで生きるローカル変数はその状態のフィールドになり、.await をまたいで保持されるそれらへの参照は、あるフィールドから別のフィールドへのポインターになります。そのため future は自己参照になりえます。",
+            "自己参照の値をムーブすると、内部のポインターは古い場所を指したままになります。Pin<P> はポインターを包み、型が Unpin でない限り、指す先の値が drop されるまで二度とムーブされないことを保証します。",
+            "Future::poll は self: Pin<&mut Self> を取るので、エグゼキューターは future をピン留めしてからでないと poll できません。ピン留めされた状態機械は内部参照を安全に保持できます。",
+            "Unpin はムーブされても困らない型を表す auto trait です。普通の型の大半は Unpin で、Pin は何も変えません。async ブロックや async 関数から生成される future は、一般に Unpin ではありません。",
+            "Box::pin(fut) はヒープ上でピン留めし、保存や戻り値にしやすくなります。std::pin::pin!（Rust 1.68 で安定化）は現在の関数のスタック上でピン留めし、select! のループにはこれで十分です。",
+            "ピン留めされたフィールドにアクセスする必要がある手書きの future では、unsafe コードではなく pin-project-lite crate のような射影ヘルパーを使うべきです。"
+          ],
+          "pitfalls": [
+            "Pin がメモリーの移動を物理的に止めると言う。これは API が検査する型レベルの保証であり、ハードウェアの機能ではありません。",
+            "値が決してムーブされないことを証明せずに、コンパイルを通すために Pin::new_unchecked を呼ぶ。"
+          ],
+          "followUps": [
+            "T が Unpin でないとき、安全なコードが Pin<&mut T> から &mut T を取り出せないのはなぜですか。",
+            "ループ内で可変参照として渡す future に、tokio::select! は何を要求しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

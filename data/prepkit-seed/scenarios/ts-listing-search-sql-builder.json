@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "ts-listing-search-sql-builder",
+    "mode": "review",
+    "language": "typescript",
+    "difficulty": "hard",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review a SQL builder for a filtered listing search",
+        "brief": "A listings service (call it X) keeps the listings of many organizations in one PostgreSQL table. GET /listings calls buildListingQuery(filters) and runs the result as a parameterized query. Requirements: (1) return only the caller’s organization; (2) never return soft-deleted listings, meaning rows with deleted_at set; (3) search matches the title case-insensitively and literally, so a search for 100% finds titles that contain 100%; (4) when tags are given, a listing must carry every selected tag; (5) sort accepts title or created_at, with a leading minus for descending order, and anything else falls back to newest first; (6) limit defaults to 20 and is capped at 100 (the route has already checked that it is a positive integer). Review the assistant’s code. Point to the lines that are wrong, explain what breaks and for whom, and say how you would fix and test it."
+      },
+      "es": {
+        "title": "Revisa un generador de SQL para una búsqueda de fichas con filtros",
+        "brief": "Un servicio de fichas (llamémoslo X) guarda las fichas de muchas organizaciones en una sola tabla de PostgreSQL. GET /listings llama a buildListingQuery(filters) y ejecuta el resultado como consulta parametrizada. Requisitos: (1) devolver solo la organización de quien llama; (2) no devolver nunca fichas con borrado lógico, es decir, filas con deleted_at informado; (3) la búsqueda compara el título sin distinguir mayúsculas y de forma literal, así que buscar 100% encuentra títulos que contienen 100%; (4) si se indican etiquetas, la ficha debe tener todas las etiquetas elegidas; (5) sort acepta title o created_at, con un signo menos delante para orden descendente, y cualquier otro valor vuelve a lo más reciente primero; (6) limit vale 20 por defecto y tiene un máximo de 100 (la ruta ya comprobó que es un entero positivo). Revisa el código del asistente. Señala las líneas incorrectas, explica qué falla y a quién afecta, y di cómo lo corregirías y cómo lo probarías."
+      },
+      "fr": {
+        "title": "Relire un générateur SQL pour une recherche de fiches filtrée",
+        "brief": "Un service de fiches (appelons-le X) stocke les fiches de nombreuses organisations dans une seule table PostgreSQL. GET /listings appelle buildListingQuery(filters) et exécute le résultat comme requête paramétrée. Exigences : (1) ne renvoyer que l’organisation de l’appelant ; (2) ne jamais renvoyer de fiches supprimées logiquement, c’est-à-dire les lignes où deleted_at est renseigné ; (3) la recherche porte sur le titre, sans tenir compte de la casse et de façon littérale : chercher 100% trouve les titres qui contiennent 100% ; (4) si des tags sont fournis, une fiche doit porter tous les tags choisis ; (5) sort accepte title ou created_at, avec un signe moins en tête pour l’ordre décroissant, et toute autre valeur revient au plus récent d’abord ; (6) limit vaut 20 par défaut et est plafonné à 100 (la route a déjà vérifié qu’il s’agit d’un entier positif). Relisez le code de l’assistant. Indiquez les lignes fautives, expliquez ce qui casse et pour qui, et dites comment vous le corrigeriez et le testeriez."
+      },
+      "de": {
+        "title": "Einen SQL-Builder für eine gefilterte Eintragssuche prüfen",
+        "brief": "Ein Eintragsdienst (nennen wir ihn X) speichert die Einträge vieler Organisationen in einer einzigen PostgreSQL-Tabelle. GET /listings ruft buildListingQuery(filters) auf und führt das Ergebnis als parametrisierte Abfrage aus. Anforderungen: (1) nur die Organisation des Aufrufers zurückgeben; (2) niemals logisch gelöschte Einträge zurückgeben, also Zeilen mit gesetztem deleted_at; (3) die Suche vergleicht den Titel ohne Beachtung der Groß- und Kleinschreibung und wörtlich, eine Suche nach 100% findet also Titel, die 100% enthalten; (4) sind Tags angegeben, muss ein Eintrag alle gewählten Tags tragen; (5) sort akzeptiert title oder created_at, mit führendem Minus für absteigende Sortierung, alles andere fällt auf neueste zuerst zurück; (6) limit ist standardmäßig 20 und höchstens 100 (die Route hat bereits geprüft, dass es eine positive ganze Zahl ist). Prüfen Sie den Code des Assistenten. Zeigen Sie auf die fehlerhaften Zeilen, erklären Sie, was kaputtgeht und wen es trifft, und sagen Sie, wie Sie es beheben und testen würden."
+      },
+      "ar": {
+        "title": "مراجعة مولّد SQL لبحث في الإدراجات مع عوامل تصفية",
+        "brief": "تحفظ خدمة إدراجات (لنسمّها X) إدراجات مؤسسات كثيرة في جدول PostgreSQL واحد. يستدعي GET /listings الدالة buildListingQuery(filters) وينفّذ الناتج استعلامًا بمعاملات. المتطلبات: (1) إعادة إدراجات مؤسسة المستدعي فقط؛ (2) عدم إعادة الإدراجات المحذوفة حذفًا منطقيًا أبدًا، أي الصفوف التي فيها قيمة لـ deleted_at؛ (3) يطابق البحث العنوان دون تمييز حالة الأحرف وبصورة حرفية، فالبحث عن 100% يجد العناوين التي تحتوي 100%؛ (4) عند تحديد وسوم يجب أن يحمل الإدراج كل الوسوم المختارة؛ (5) يقبل sort القيمتين title أو created_at، مع علامة ناقص في البداية للترتيب التنازلي، وأي قيمة أخرى تعود إلى الأحدث أولًا؛ (6) قيمة limit الافتراضية 20 وحدّها الأقصى 100 (وقد تحقق المسار مسبقًا من أنها عدد صحيح موجب). راجع شيفرة المساعد. حدّد الأسطر الخاطئة، واشرح ما الذي يتعطل ومن يتأثر به، وقل كيف ستصلحه وتختبره."
+      },
+      "ru": {
+        "title": "Проверка построителя SQL для поиска карточек с фильтрами",
+        "brief": "Сервис карточек (назовём его X) хранит карточки многих организаций в одной таблице PostgreSQL. GET /listings вызывает buildListingQuery(filters) и выполняет результат как параметризованный запрос. Требования: (1) возвращать только организацию вызывающего; (2) никогда не возвращать мягко удалённые карточки, то есть строки с заполненным deleted_at; (3) поиск сравнивает заголовок без учёта регистра и буквально, поэтому поиск по 100% находит заголовки, содержащие 100%; (4) если заданы теги, карточка должна иметь все выбранные теги; (5) sort принимает title или created_at, с минусом в начале для сортировки по убыванию, а любое другое значение даёт сначала новые; (6) limit по умолчанию 20 и не больше 100 (маршрут уже проверил, что это положительное целое). Проверьте код ассистента. Укажите ошибочные строки, объясните, что ломается и для кого, и скажите, как бы вы это исправили и протестировали."
+      },
+      "zh": {
+        "title": "审查带筛选的条目搜索所用的 SQL 构建函数",
+        "brief": "一个条目服务（姑且称为 X）把许多组织的条目存放在同一张 PostgreSQL 表里。GET /listings 调用 buildListingQuery(filters)，并把结果作为参数化查询执行。需求：(1) 只返回调用方所在组织的数据；(2) 绝不返回已软删除的条目，即 deleted_at 有值的行；(3) 搜索对标题做不区分大小写的字面匹配，所以搜索 100% 会找到包含 100% 的标题；(4) 指定标签时，条目必须带有所有选中的标签；(5) sort 接受 title 或 created_at，前面加减号表示降序，其他任何值都回退为最新的在前；(6) limit 默认 20，最大 100（路由已经校验过它是正整数）。请审查助手的代码：指出有问题的行，说明会出什么问题、影响到谁，并说明你会怎样修复和测试。"
+      },
+      "ja": {
+        "title": "絞り込み付きの掲載情報検索を組み立てる SQL ビルダーをレビューする",
+        "brief": "ある掲載サービス（仮に X とします）は、多数の組織の掲載情報を 1 つの PostgreSQL テーブルに保存しています。GET /listings は buildListingQuery(filters) を呼び、その結果をパラメーター化クエリとして実行します。要件は次のとおりです。(1) 呼び出し元の組織のデータだけを返す。(2) 論理削除された掲載情報、つまり deleted_at が設定された行は決して返さない。(3) 検索はタイトルに対して大文字と小文字を区別せず、文字どおりに一致させる。100% で検索すると 100% を含むタイトルが見つかる。(4) タグが指定された場合、掲載情報は選ばれたタグをすべて持っていなければならない。(5) sort は title か created_at を受け付け、先頭のマイナスで降順になり、それ以外の値は新しい順に戻る。(6) limit の既定値は 20、上限は 100（正の整数であることはルートで確認済み）。アシスタントのコードをレビューしてください。誤っている行を示し、何が壊れて誰に影響するかを説明し、どう修正してどうテストするかを述べてください。"
+      }
+    },
+    "code": "export interface ListingFilters {\n  orgId: string;\n  search?: string;\n  tags?: string[];\n  sort?: string; // \"title\", \"-title\", \"created_at\" or \"-created_at\"\n  limit?: number; // already validated as a positive integer\n}\n\nexport interface SqlQuery {\n  text: string;\n  values: unknown[];\n}\n\nconst SORTABLE = [\"title\", \"created_at\"];\nconst DEFAULT_LIMIT = 20;\nconst MAX_LIMIT = 100;\n\n/**\n * Build the parameterized query behind GET /listings.\n * Request values only ever reach SQL through $n placeholders.\n */\nexport function buildListingQuery(filters: ListingFilters): SqlQuery {\n  const values: unknown[] = [filters.orgId];\n  const where = [\"org_id = $1\"];\n\n  if (filters.search) {\n    values.push(`%${filters.search}%`);\n    where.push(`title ILIKE $${values.length}`);\n  }\n\n  if (filters.tags?.length) {\n    values.push(filters.tags);\n    where.push(`tags && $${values.length}::text[]`);\n  }\n\n  const requested = filters.sort ?? \"-created_at\";\n  const column = requested.replace(/^-/, \"\");\n  const known = SORTABLE.some((name) => column.includes(name));\n  const orderBy = known ? column : \"created_at\";\n  const direction = !known || requested.startsWith(\"-\") ? \"DESC\" : \"ASC\";\n\n  values.push(Math.min(filters.limit ?? DEFAULT_LIMIT, MAX_LIMIT));\n\n  return {\n    text:\n      \"SELECT id, title, tags, created_at FROM listings \" +\n      `WHERE ${where.join(\" AND \")} ` +\n      `ORDER BY ${orderBy} ${direction}, id ${direction} ` +\n      `LIMIT $${values.length}`,\n    values,\n  };\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [24, 24],
+        "type": "dropped_requirement",
+        "severity": "high",
+        "why": {
+          "en": "Nothing filters on deleted_at, so soft-deleted listings still appear in search results. Listings an organization removed, such as a withdrawn post or one taken down after a complaint, stay public to every visitor.",
+          "es": "Nada filtra por deleted_at, así que las fichas con borrado lógico siguen apareciendo en los resultados. Las fichas que una organización retiró, como una oferta cancelada o una eliminada tras una queja, siguen visibles para cualquier visitante.",
+          "fr": "Rien ne filtre sur deleted_at : les fiches supprimées logiquement apparaissent encore dans les résultats. Les fiches qu’une organisation a retirées, comme une annonce annulée ou une fiche supprimée après une plainte, restent visibles pour tous les visiteurs.",
+          "de": "Nichts filtert nach deleted_at, daher erscheinen logisch gelöschte Einträge weiter in den Suchergebnissen. Einträge, die eine Organisation entfernt hat, etwa eine zurückgezogene Anzeige oder eine nach einer Beschwerde entfernte, bleiben für alle Besucher sichtbar.",
+          "ar": "لا شيء يصفّي على deleted_at، لذلك تظل الإدراجات المحذوفة منطقيًا تظهر في نتائج البحث. فالإدراجات التي أزالتها مؤسسة ما، مثل إعلان مسحوب أو إدراج أُزيل بعد شكوى، تبقى ظاهرة لكل زائر.",
+          "ru": "Фильтра по deleted_at нет, поэтому мягко удалённые карточки продолжают появляться в результатах поиска. Карточки, которые организация убрала, например отозванное объявление или карточку, снятую после жалобы, по-прежнему видит любой посетитель.",
+          "zh": "没有任何条件过滤 deleted_at，所以已软删除的条目仍会出现在搜索结果里。组织已经撤下的条目，比如撤回的招聘信息或因投诉而下架的条目，对所有访客依然可见。",
+          "ja": "deleted_at で絞り込む条件がないため、論理削除された掲載情報も検索結果に出てきます。取り下げた求人や苦情を受けて削除したものなど、組織が削除した掲載情報が、すべての訪問者から見えたままになります。"
+        },
+        "fixes": {
+          "en": [
+            "Start the WHERE list with both conditions: org_id = $1 and deleted_at IS NULL.",
+            "Query a view of live listings that already excludes deleted rows."
+          ],
+          "es": [
+            "Empieza la lista del WHERE con las dos condiciones: org_id = $1 y deleted_at IS NULL.",
+            "Consulta una vista de fichas activas que ya excluya las filas borradas."
+          ],
+          "fr": [
+            "Commencez la liste du WHERE par les deux conditions : org_id = $1 et deleted_at IS NULL.",
+            "Interrogez une vue des fiches actives qui exclut déjà les lignes supprimées."
+          ],
+          "de": [
+            "Die WHERE-Liste mit beiden Bedingungen beginnen: org_id = $1 und deleted_at IS NULL.",
+            "Eine View mit aktiven Einträgen abfragen, die gelöschte Zeilen bereits ausschließt."
+          ],
+          "ar": [
+            "ابدأ قائمة WHERE بالشرطين معًا: org_id = $1 وdeleted_at IS NULL.",
+            "استعلم من عرض (view) للإدراجات الحية يستبعد الصفوف المحذوفة مسبقًا."
+          ],
+          "ru": [
+            "Начинать список WHERE с обоих условий: org_id = $1 и deleted_at IS NULL.",
+            "Делать запрос к представлению активных карточек, которое уже исключает удалённые строки."
+          ],
+          "zh": [
+            "WHERE 条件列表一开始就同时包含 org_id = $1 和 deleted_at IS NULL。",
+            "改为查询只包含有效条目的视图，该视图已排除已删除的行。"
+          ],
+          "ja": [
+            "WHERE の条件リストを org_id = $1 と deleted_at IS NULL の 2 つから始める。",
+            "削除済みの行をあらかじめ除いた、有効な掲載情報だけのビューに対してクエリを実行する。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [27, 27],
+        "type": "edge_case",
+        "severity": "medium",
+        "why": {
+          "en": "% and _ are LIKE wildcards. Without escaping, a search for 100% matches every title containing 100, 50_off also matches 50-off and 50 off, and a search that is just % returns every listing. Users get results the brief says they should not.",
+          "es": "% y _ son comodines de LIKE. Sin escaparlos, buscar 100% encuentra todos los títulos que contienen 100, 50_off también encuentra 50-off y 50 off, y una búsqueda que sea solo % devuelve todas las fichas. Los usuarios reciben resultados que el enunciado excluye.",
+          "fr": "% et _ sont des jokers de LIKE. Sans échappement, chercher 100% trouve tous les titres contenant 100, 50_off trouve aussi 50-off et 50 off, et une recherche réduite à % renvoie toutes les fiches. Les utilisateurs obtiennent des résultats que l’énoncé exclut.",
+          "de": "% und _ sind LIKE-Platzhalter. Ohne Escaping findet eine Suche nach 100% jeden Titel mit 100, 50_off findet auch 50-off und 50 off, und eine Suche nur nach % liefert alle Einträge. Benutzer erhalten Ergebnisse, die laut Aufgabe nicht erscheinen dürfen.",
+          "ar": "الرمزان % و_ حرفان بديلان في LIKE. ودون تهريبهما يطابق البحث عن 100% كل عنوان يحتوي 100، ويطابق 50_off أيضًا 50-off و50 off، والبحث بـ % وحدها يعيد كل الإدراجات. فيحصل المستخدمون على نتائج يستبعدها الوصف.",
+          "ru": "% и _ являются подстановочными символами LIKE. Без экранирования поиск по 100% находит все заголовки с 100, по 50_off находит также 50-off и 50 off, а поиск из одного % возвращает все карточки. Пользователи получают результаты, которые условие исключает.",
+          "zh": "% 和 _ 是 LIKE 的通配符。不转义的话，搜索 100% 会匹配所有含 100 的标题，搜索 50_off 也会匹配 50-off 和 50 off，只输入一个 % 则返回全部条目。用户得到的正是需求要求排除的结果。",
+          "ja": "% と _ は LIKE のワイルドカードです。エスケープしないと、100% の検索は 100 を含むすべてのタイトルに一致し、50_off は 50-off や 50 off にも一致し、% だけの検索ではすべての掲載情報が返ります。要件で除外すべき結果がユーザーに返ってしまいます。"
+        },
+        "fixes": {
+          "en": [
+            "Escape backslash, % and _ with a backslash before adding the surrounding % signs. Backslash is PostgreSQL’s default LIKE escape character, and an explicit ESCAPE clause makes that visible.",
+            "Use a literal match instead of a pattern, for example strpos(lower(title), lower($n)) > 0."
+          ],
+          "es": [
+            "Escapa la barra invertida, % y _ con una barra invertida antes de añadir los % de los extremos. La barra invertida es el carácter de escape por defecto de LIKE en PostgreSQL, y una cláusula ESCAPE explícita lo deja a la vista.",
+            "Usa una comparación literal en lugar de un patrón, por ejemplo strpos(lower(title), lower($n)) > 0."
+          ],
+          "fr": [
+            "Échappez la barre oblique inverse, % et _ avec une barre oblique inverse avant d’ajouter les % qui entourent la recherche. C’est le caractère d’échappement par défaut de LIKE dans PostgreSQL, et une clause ESCAPE explicite le rend visible.",
+            "Utilisez une correspondance littérale plutôt qu’un motif, par exemple strpos(lower(title), lower($n)) > 0."
+          ],
+          "de": [
+            "Backslash, % und _ mit einem Backslash escapen, bevor die umgebenden %-Zeichen angefügt werden. Der Backslash ist das Standard-Escape-Zeichen für LIKE in PostgreSQL, eine explizite ESCAPE-Klausel macht das sichtbar.",
+            "Statt eines Musters einen wörtlichen Vergleich verwenden, etwa strpos(lower(title), lower($n)) > 0."
+          ],
+          "ar": [
+            "هرّب الشرطة المائلة العكسية و% و_ بشرطة مائلة عكسية قبل إضافة علامتي % المحيطتين. الشرطة المائلة العكسية هي حرف التهريب الافتراضي لـ LIKE في PostgreSQL، وعبارة ESCAPE الصريحة توضح ذلك.",
+            "استخدم مطابقة حرفية بدل النمط، مثل strpos(lower(title), lower($n)) > 0."
+          ],
+          "ru": [
+            "Экранировать обратную косую черту, % и _ обратной косой чертой до того, как добавить % по краям. Обратная косая черта является символом экранирования LIKE по умолчанию в PostgreSQL, а явное условие ESCAPE делает это заметным.",
+            "Использовать буквальное сравнение вместо шаблона, например strpos(lower(title), lower($n)) > 0."
+          ],
+          "zh": [
+            "在两端加上 % 之前，先用反斜杠转义反斜杠、% 和 _。反斜杠是 PostgreSQL 中 LIKE 的默认转义字符，显式写出 ESCAPE 子句会更清楚。",
+            "改用字面匹配而不是模式匹配，例如 strpos(lower(title), lower($n)) > 0。"
+          ],
+          "ja": [
+            "前後に % を付ける前に、バックスラッシュ、%、_ をバックスラッシュでエスケープする。バックスラッシュは PostgreSQL の LIKE の既定のエスケープ文字で、ESCAPE 句を明示するとそれがはっきりする。",
+            "パターンではなく文字どおりの一致を使う。たとえば strpos(lower(title), lower($n)) > 0。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [33, 33],
+        "type": "wrong_logic",
+        "severity": "medium",
+        "why": {
+          "en": "&& is PostgreSQL’s array overlap operator, so it matches listings that carry any one of the selected tags. The brief asks for every selected tag: filtering by go and remote also returns on-site go listings, and each extra tag widens the results instead of narrowing them.",
+          "es": "&& es el operador de solapamiento de arrays de PostgreSQL, así que encuentra fichas con cualquiera de las etiquetas elegidas. El enunciado pide todas: filtrar por go y remote también devuelve fichas presenciales de go, y cada etiqueta añadida amplía los resultados en vez de acotarlos.",
+          "fr": "&& est l’opérateur de chevauchement de tableaux de PostgreSQL : il trouve les fiches qui portent n’importe lequel des tags choisis. L’énoncé demande tous les tags : filtrer sur go et remote renvoie aussi des fiches go sur site, et chaque tag ajouté élargit les résultats au lieu de les restreindre.",
+          "de": "&& ist der Array-Überlappungsoperator von PostgreSQL und findet Einträge mit irgendeinem der gewählten Tags. Verlangt sind alle Tags: Ein Filter auf go und remote liefert auch go-Einträge vor Ort, und jedes weitere Tag erweitert die Ergebnisse, statt sie einzugrenzen.",
+          "ar": "العامل && في PostgreSQL هو عامل تداخل المصفوفات، فيطابق الإدراجات التي تحمل أيًّا من الوسوم المختارة. أما الوصف فيطلب كل الوسوم: التصفية بـ go وremote تعيد أيضًا إدراجات go الحضورية، وكل وسم إضافي يوسّع النتائج بدل أن يضيّقها.",
+          "ru": "&& в PostgreSQL означает пересечение массивов, поэтому находятся карточки с любым из выбранных тегов. По условию нужны все теги: фильтр по go и remote возвращает и офисные вакансии по go, а каждый новый тег расширяет выдачу вместо того, чтобы сужать её.",
+          "zh": "&& 是 PostgreSQL 的数组重叠运算符，只要带有任一选中标签的条目都会匹配。需求要求包含全部标签：按 go 和 remote 筛选也会返回需要到岗的 go 条目，而且每多选一个标签，结果反而更多而不是更少。",
+          "ja": "&& は PostgreSQL の配列の重なりを調べる演算子で、選ばれたタグのどれか 1 つでも持つ掲載情報に一致します。要件はすべてのタグを持つことです。go と remote で絞り込むと出社勤務の go の掲載情報も返り、タグを追加するたびに結果が絞られるどころか増えていきます。"
+        },
+        "fixes": {
+          "en": ["Use the containment operator: tags @> $n::text[]."],
+          "es": ["Usa el operador de contención: tags @> $n::text[]."],
+          "fr": ["Utilisez l’opérateur de contenance : tags @> $n::text[]."],
+          "de": ["Den Enthaltensein-Operator verwenden: tags @> $n::text[]."],
+          "ar": ["استخدم عامل الاحتواء: tags @> $n::text[]."],
+          "ru": ["Использовать оператор включения: tags @> $n::text[]."],
+          "zh": ["改用包含运算符：tags @> $n::text[]。"],
+          "ja": ["包含演算子 tags @> $n::text[] を使う。"]
+        }
+      },
+      {
+        "id": "d4",
+        "lines": [38, 39],
+        "type": "security",
+        "severity": "high",
+        "why": {
+          "en": "The allow-list check uses includes, so any sort value that merely contains title or created_at passes, and that raw value is pasted into ORDER BY. A request with sort=title,(SELECT ...) runs attacker-chosen SQL, for example to read other organizations’ data through timing or error messages. Placeholders cannot bind identifiers, so this check is the only guard.",
+          "es": "La comprobación de la lista permitida usa includes, así que cualquier valor de sort que simplemente contenga title o created_at pasa, y ese valor sin tratar se pega en ORDER BY. Una petición con sort=title,(SELECT ...) ejecuta SQL elegido por el atacante, por ejemplo para leer datos de otras organizaciones mediante tiempos de respuesta o mensajes de error. Los marcadores no sirven para identificadores, así que esta comprobación es la única defensa.",
+          "fr": "Le contrôle de liste autorisée utilise includes : toute valeur de sort qui contient simplement title ou created_at passe, et cette valeur brute est collée dans ORDER BY. Une requête avec sort=title,(SELECT ...) exécute du SQL choisi par l’attaquant, par exemple pour lire les données d’autres organisations via des temps de réponse ou des messages d’erreur. Les paramètres ne peuvent pas lier des identifiants : ce contrôle est la seule protection.",
+          "de": "Die Allow-List-Prüfung nutzt includes, daher besteht jeder sort-Wert, der title oder created_at bloß enthält, und dieser Rohwert wird in ORDER BY eingesetzt. Eine Anfrage mit sort=title,(SELECT ...) führt vom Angreifer gewähltes SQL aus, etwa um über Antwortzeiten oder Fehlermeldungen Daten anderer Organisationen zu lesen. Platzhalter können keine Bezeichner binden, also ist diese Prüfung der einzige Schutz.",
+          "ar": "يستخدم فحص قائمة السماح includes، فتمر أي قيمة لـ sort تحتوي title أو created_at فحسب، وتُلصق تلك القيمة الخام في ORDER BY. والطلب الذي يحمل sort=title,(SELECT ...) ينفّذ SQL يختاره المهاجم، مثلًا لقراءة بيانات مؤسسات أخرى عبر أزمنة الاستجابة أو رسائل الخطأ. ولا يمكن ربط المعرّفات بالعناصر النائبة، فهذا الفحص هو الحماية الوحيدة.",
+          "ru": "Проверка по списку разрешённых значений использует includes, поэтому проходит любое значение sort, которое просто содержит title или created_at, и это сырое значение вставляется в ORDER BY. Запрос с sort=title,(SELECT ...) выполняет SQL, выбранный атакующим, например чтобы читать данные других организаций по времени ответа или сообщениям об ошибках. Плейсхолдеры не могут подставлять идентификаторы, так что эта проверка единственная защита.",
+          "zh": "白名单检查用的是 includes，所以任何只要包含 title 或 created_at 的 sort 值都能通过，而这个原始值会被直接拼进 ORDER BY。带有 sort=title,(SELECT ...) 的请求会执行攻击者指定的 SQL，例如通过响应时间或错误信息读取其他组织的数据。占位符无法绑定标识符，所以这项检查就是唯一的防线。",
+          "ja": "許可リストのチェックに includes を使っているため、title や created_at を含んでいるだけの sort 値がすべて通り、その生の値が ORDER BY にそのまま埋め込まれます。sort=title,(SELECT ...) を含むリクエストは攻撃者が選んだ SQL を実行し、たとえば応答時間やエラーメッセージから他の組織のデータを読み取れます。プレースホルダーでは識別子をバインドできないので、このチェックが唯一の防御です。"
+        },
+        "fixes": {
+          "en": [
+            "Compare exactly with SORTABLE.includes(column), and only ever interpolate a value taken from the allow-list.",
+            "Map each accepted sort key to a fixed SQL fragment and fall back to created_at DESC for anything else."
+          ],
+          "es": [
+            "Compara de forma exacta con SORTABLE.includes(column) e interpola solo valores que salgan de la lista permitida.",
+            "Asocia cada clave de orden aceptada a un fragmento de SQL fijo y usa created_at DESC para cualquier otro valor."
+          ],
+          "fr": [
+            "Comparez exactement avec SORTABLE.includes(column), et n’interpolez jamais qu’une valeur issue de la liste autorisée.",
+            "Associez chaque clé de tri acceptée à un fragment SQL fixe et revenez à created_at DESC pour toute autre valeur."
+          ],
+          "de": [
+            "Exakt mit SORTABLE.includes(column) vergleichen und nur Werte aus der Allow-List interpolieren.",
+            "Jeden zulässigen Sortierschlüssel auf ein festes SQL-Fragment abbilden und für alles andere auf created_at DESC zurückfallen."
+          ],
+          "ar": [
+            "قارن مقارنة تامة بـ SORTABLE.includes(column)، ولا تُدرج في النص إلا قيمة مأخوذة من قائمة السماح.",
+            "اربط كل مفتاح ترتيب مقبول بجزء SQL ثابت، وعُد إلى created_at DESC لأي قيمة أخرى."
+          ],
+          "ru": [
+            "Сравнивать точно через SORTABLE.includes(column) и подставлять в текст только значение из списка разрешённых.",
+            "Сопоставить каждому допустимому ключу сортировки фиксированный фрагмент SQL, а для всего остального использовать created_at DESC."
+          ],
+          "zh": [
+            "用 SORTABLE.includes(column) 做精确比较，并且只拼接取自白名单的值。",
+            "把每个允许的排序键映射到固定的 SQL 片段，其他任何值都回退为 created_at DESC。"
+          ],
+          "ja": [
+            "SORTABLE.includes(column) で完全一致を比較し、文字列に埋め込むのは許可リストから取った値だけにする。",
+            "受け付ける sort キーをそれぞれ固定の SQL 断片に対応づけ、それ以外はすべて created_at DESC にする。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A unit test that passes sort=title,(SELECT pg_sleep(5)) and asserts the SQL falls back to ORDER BY created_at DESC. It fails on the shipped code.",
+        "Assertions on the SQL text for each filter, including deleted_at IS NULL and the @> tags operator, plus a check that request values appear only in values.",
+        "An integration test against a disposable PostgreSQL database seeded with a deleted listing, another organization’s listing, titles containing 100% and 100, and listings with one or both of two tags.",
+        "Sort cases for title, -title, created_at, -created_at, an unknown column and an empty string, each with the expected direction and the id tiebreaker.",
+        "A missing limit gives 20 and a limit of 500 gives 100."
+      ],
+      "es": [
+        "Una prueba unitaria que pasa sort=title,(SELECT pg_sleep(5)) y comprueba que el SQL vuelve a ORDER BY created_at DESC. Falla con el código entregado.",
+        "Comprobaciones sobre el texto SQL de cada filtro, incluidos deleted_at IS NULL y el operador @> de etiquetas, y una verificación de que los valores de la petición solo aparecen en values.",
+        "Una prueba de integración contra una base de datos PostgreSQL desechable con una ficha borrada, una ficha de otra organización, títulos que contienen 100% y 100, y fichas con una o con las dos etiquetas.",
+        "Casos de orden para title, -title, created_at, -created_at, una columna desconocida y una cadena vacía, cada uno con la dirección esperada y el desempate por id.",
+        "Sin limit se obtiene 20 y con limit 500 se obtiene 100."
+      ],
+      "fr": [
+        "Un test unitaire qui passe sort=title,(SELECT pg_sleep(5)) et vérifie que le SQL revient à ORDER BY created_at DESC. Il échoue sur le code livré.",
+        "Des assertions sur le texte SQL de chaque filtre, dont deleted_at IS NULL et l’opérateur @> sur les tags, plus une vérification que les valeurs de la requête n’apparaissent que dans values.",
+        "Un test d’intégration sur une base PostgreSQL jetable contenant une fiche supprimée, une fiche d’une autre organisation, des titres contenant 100% et 100, et des fiches portant un seul ou les deux tags.",
+        "Des cas de tri pour title, -title, created_at, -created_at, une colonne inconnue et une chaîne vide, chacun avec le sens attendu et le départage par id.",
+        "Sans limit on obtient 20, et avec limit 500 on obtient 100."
+      ],
+      "de": [
+        "Ein Unit-Test, der sort=title,(SELECT pg_sleep(5)) übergibt und prüft, dass das SQL auf ORDER BY created_at DESC zurückfällt. Er schlägt mit dem gelieferten Code fehl.",
+        "Prüfungen des SQL-Texts für jeden Filter, darunter deleted_at IS NULL und der @>-Operator für Tags, sowie ein Check, dass Anfragewerte nur in values stehen.",
+        "Ein Integrationstest gegen eine Wegwerf-Datenbank mit PostgreSQL, befüllt mit einem gelöschten Eintrag, einem Eintrag einer anderen Organisation, Titeln mit 100% und 100 sowie Einträgen mit einem oder beiden von zwei Tags.",
+        "Sortierfälle für title, -title, created_at, -created_at, eine unbekannte Spalte und einen leeren String, jeweils mit erwarteter Richtung und id als Tiebreaker.",
+        "Ohne limit ergibt sich 20, mit limit 500 ergibt sich 100."
+      ],
+      "ar": [
+        "اختبار وحدة يمرّر sort=title,(SELECT pg_sleep(5)) ويتحقق من أن SQL يعود إلى ORDER BY created_at DESC. يفشل هذا الاختبار على الشيفرة المسلَّمة.",
+        "تحققات من نص SQL لكل عامل تصفية، بما فيها deleted_at IS NULL وعامل الوسوم @>، مع التحقق من أن قيم الطلب لا تظهر إلا في values.",
+        "اختبار تكامل على قاعدة بيانات PostgreSQL مؤقتة فيها إدراج محذوف، وإدراج لمؤسسة أخرى، وعناوين تحتوي 100% و100، وإدراجات تحمل وسمًا واحدًا أو الوسمين معًا.",
+        "حالات ترتيب لـ title و-title وcreated_at و-created_at وعمود غير معروف وسلسلة فارغة، لكل منها الاتجاه المتوقع مع id لكسر التعادل.",
+        "عند غياب limit تكون القيمة 20، ومع limit بقيمة 500 تكون 100."
+      ],
+      "ru": [
+        "Юнит-тест, который передаёт sort=title,(SELECT pg_sleep(5)) и проверяет, что SQL возвращается к ORDER BY created_at DESC. На присланном коде он падает.",
+        "Проверки текста SQL для каждого фильтра, включая deleted_at IS NULL и оператор @> для тегов, а также проверка, что значения из запроса попадают только в values.",
+        "Интеграционный тест на одноразовой базе PostgreSQL с удалённой карточкой, карточкой другой организации, заголовками с 100% и 100, и карточками с одним или обоими из двух тегов.",
+        "Случаи сортировки для title, -title, created_at, -created_at, неизвестного столбца и пустой строки, каждый с ожидаемым направлением и id для разрешения равенства.",
+        "Без limit получается 20, при limit 500 получается 100."
+      ],
+      "zh": [
+        "一个单元测试：传入 sort=title,(SELECT pg_sleep(5))，断言 SQL 回退为 ORDER BY created_at DESC。该测试在交付的代码上会失败。",
+        "对每种筛选条件生成的 SQL 文本做断言，包括 deleted_at IS NULL 和标签的 @> 运算符，并检查请求中的值只出现在 values 里。",
+        "在一次性的 PostgreSQL 数据库上做集成测试，预置一条已删除的条目、一条其他组织的条目、标题含 100% 和含 100 的条目，以及带有两个标签之一或两者都有的条目。",
+        "排序用例覆盖 title、-title、created_at、-created_at、未知列和空字符串，每种都验证预期方向以及用 id 打破并列。",
+        "不传 limit 时为 20，传入 500 时为 100。"
+      ],
+      "ja": [
+        "sort=title,(SELECT pg_sleep(5)) を渡し、SQL が ORDER BY created_at DESC に戻ることを確認する単体テスト。提出されたコードではこのテストが失敗する。",
+        "絞り込み条件ごとに SQL 文字列を検証する。deleted_at IS NULL とタグの @> 演算子を含め、リクエストの値が values にだけ現れることも確かめる。",
+        "使い捨ての PostgreSQL データベースでの結合テスト。削除済みの掲載情報、別組織の掲載情報、100% を含むタイトルと 100 を含むタイトル、2 つのタグの片方だけ、または両方を持つ掲載情報を用意する。",
+        "title、-title、created_at、-created_at、未知の列、空文字列それぞれについて、期待する並び順と id による同順位の解消を確認するソートのケース。",
+        "limit を省略すると 20、limit に 500 を渡すと 100 になる。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "machine-verified"
+  }
+}

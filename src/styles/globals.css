@@ -1,0 +1,1023 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 12px;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  /*
+   * Text controls match :focus-visible even on mouse click, so the global
+   * ring painted a black box around them. They carry their own
+   * blue focus treatment (form-field wrapper / inline focus classes), so
+   * drop the global ring for them only — checkboxes/radios/buttons keep it.
+   */
+  :is(
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea
+    ):focus-visible {
+    @apply ring-0 ring-offset-0;
+  }
+}
+
+/*
+ * PrepKit design tokens, scoped to the `pk-*` namespace.
+ * Every value is an HSL triplet consumed as `hsl(var(--pk-x) / <alpha>)`
+ * through the `pk` Tailwind palette. Components never hard-code colors.
+ * Contrast notes (WCAG 2.1): ink and ink-muted pass AA body text on canvas,
+ * surface, and sunken in both themes; accent passes AA for white labels in
+ * light mode and for accent-ink labels in dark mode; line-strong reaches 3:1
+ * for control borders. See docs/prepkit-design-system.md.
+ */
+@layer base {
+  :root {
+    --pk-canvas: 220 20% 98.5%;
+    --pk-surface: 0 0% 100%;
+    --pk-sunken: 210 20% 95%;
+    --pk-raised: 0 0% 100%;
+    --pk-ink: 222 32% 12%;
+    --pk-ink-muted: 218 14% 34%;
+    --pk-line: 214 20% 88%;
+    --pk-line-strong: 215 14% 52%;
+    --pk-accent: 174 80% 24%;
+    --pk-accent-hover: 174 82% 19%;
+    --pk-accent-ink: 0 0% 100%;
+    --pk-accent-soft: 170 45% 93%;
+    --pk-accent-text: 174 80% 22%;
+    /* SF.1: the focus ring is the accent (see the ring rule below). */
+    --pk-focus: var(--pk-accent);
+    --pk-success: 152 62% 26%;
+    --pk-success-soft: 150 45% 93%;
+    --pk-warning: 32 92% 30%;
+    --pk-warning-soft: 40 90% 93%;
+    --pk-danger: 0 70% 42%;
+    --pk-danger-soft: 0 80% 96%;
+    --pk-info: 212 72% 36%;
+    --pk-info-soft: 212 80% 95%;
+    --pk-overlay: 222 40% 6%;
+    --pk-shadow-sm: 0 1px 2px hsl(222 32% 12% / 0.06);
+    --pk-shadow-md: 0 4px 12px -2px hsl(222 32% 12% / 0.1);
+    --pk-radius-sm: 6px;
+    /* 10px controls, 12px cards (landing redesign, 2026-10). */
+    --pk-radius: 10px;
+    --pk-radius-lg: 12px;
+    --pk-glow: 174 80% 30%;
+    --pk-ink-faint: 218 10% 40%;
+    --pk-shadow-lg: 0 40px 80px -32px hsl(222 32% 12% / 0.18);
+    --pk-radius-xl: 20px;
+    --pk-grain-opacity: 0.02;
+    /* Motion: one curve, three durations, one stagger step. */
+    --pk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --pk-dur-fast: 200ms;
+    --pk-dur: 320ms;
+    --pk-dur-slow: 600ms;
+    --pk-stagger: 60ms;
+    --pk-leading-body: 1.5;
+    /*
+     * Inter (loaded by the root layout) covers Latin. Other scripts fall
+     * through to the platform font that ships each script, so no page ever
+     * renders tofu or waits on a second webfont.
+     */
+    --pk-font-sans: var(--font-ui), ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --pk-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo,
+      Consolas, "Liberation Mono", monospace;
+  }
+
+  /*
+   * Dark is a deep navy canvas with slightly lighter surfaces, muted
+   * borders and a brighter teal accent. Every text pair meets 4.5:1 on
+   * canvas, surface and sunken; line-strong reaches 3:1 for control edges.
+   */
+  .dark {
+    --pk-canvas: 223 39% 8%;
+    --pk-surface: 222 33% 11%;
+    --pk-sunken: 223 37% 6.5%;
+    --pk-raised: 221 29% 14.5%;
+    --pk-ink: 214 32% 94%;
+    --pk-ink-muted: 216 18% 71%;
+    --pk-ink-faint: 216 13% 58%;
+    --pk-line: 221 24% 20%;
+    --pk-line-strong: 218 15% 44%;
+    --pk-accent: 172 66% 52%;
+    --pk-accent-hover: 171 70% 62%;
+    --pk-accent-ink: 176 80% 7%;
+    --pk-accent-soft: 175 48% 14%;
+    --pk-accent-text: 171 64% 62%;
+    --pk-glow: 171 60% 50%;
+    --pk-focus: var(--pk-accent);
+    --pk-success: 145 60% 56%;
+    --pk-success-soft: 150 40% 13%;
+    --pk-warning: 41 92% 60%;
+    --pk-warning-soft: 37 50% 13%;
+    --pk-danger: 0 88% 72%;
+    --pk-danger-soft: 0 40% 15%;
+    --pk-info: 212 92% 74%;
+    --pk-info-soft: 214 50% 17%;
+    --pk-overlay: 224 50% 3%;
+    --pk-shadow-sm: 0 1px 2px hsl(224 50% 3% / 0.45);
+    --pk-shadow-md: 0 4px 12px -2px hsl(224 50% 3% / 0.6);
+    --pk-shadow-lg: 0 40px 80px -32px hsl(224 50% 3% / 0.7);
+    --pk-grain-opacity: 0.035;
+  }
+
+  /*
+   * Prompt 62 P2-9: the Arabic webfont leads (its unicode-range covers
+   * Arabic only, so Latin still reaches Inter); without the variable (the
+   * global 404 root) the platform stack applies.
+   */
+  :lang(ar) {
+    --pk-font-sans: var(--font-arabic, "Noto Sans Arabic"), var(--font-ui),
+      "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro",
+      "Arabic UI Text", sans-serif;
+    --pk-leading-body: 1.8;
+  }
+  :lang(zh-Hans) {
+    --pk-font-sans: var(--font-ui), "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+    --pk-leading-body: 1.75;
+  }
+  :lang(ja) {
+    --pk-font-sans: var(--font-ui), "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+    --pk-leading-body: 1.75;
+  }
+  :lang(ru) {
+    --pk-font-sans: var(--font-ui), "Segoe UI", Roboto, "Noto Sans",
+      "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .pk-root {
+    font-family: var(--pk-font-sans);
+    line-height: var(--pk-leading-body);
+    background-color: hsl(var(--pk-canvas));
+    color: hsl(var(--pk-ink));
+    overflow-wrap: anywhere;
+  }
+  /*
+   * Prompt 62 SF.1: one token focus ring for every interactive element in
+   * PrepKit chrome and its portals. `--pk-focus` aliases the accent, so the
+   * ring is the teal accent in both themes (5.9:1 light, 10.3:1 dark against
+   * the canvas) and never the browser's default blue outline. It covers
+   * links, buttons, inputs, selects, summaries and `[tabindex]` alike.
+   * Specificity stays low on purpose; components keep this ring instead of
+   * swapping it for `outline-none` plus a box-shadow ring.
+   */
+  :is(.pk-root, [data-pk-portal]) :focus-visible,
+  [data-pk-portal]:focus-visible {
+    outline: 2px solid hsl(var(--pk-focus));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .pk-root
+    :is(
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea
+    ):focus-visible {
+    outline: 2px solid hsl(var(--pk-focus));
+    outline-offset: 1px;
+  }
+  /*
+   * Prompt 62 SF.4: no browser disclosure triangle. A summary without its
+   * own marker (`list-none` marks the ones that draw an icon) gets a token
+   * chevron that points to the inline end and turns down when open.
+   */
+  .pk-root summary {
+    list-style: none;
+  }
+  .pk-root summary::-webkit-details-marker {
+    display: none;
+  }
+  .pk-root summary:not(.list-none)::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.625rem;
+    vertical-align: 0.1em;
+    border-right: 2px solid hsl(var(--pk-ink-muted));
+    border-bottom: 2px solid hsl(var(--pk-ink-muted));
+    transform: rotate(-45deg);
+    transition: transform var(--pk-dur-fast) var(--pk-ease-out);
+  }
+  [dir="rtl"] .pk-root summary:not(.list-none)::before,
+  .pk-root[dir="rtl"] summary:not(.list-none)::before {
+    transform: rotate(135deg);
+  }
+  .pk-root details[open] > summary:not(.list-none)::before {
+    transform: rotate(45deg);
+  }
+  /*
+   * Prompt 62 SF.4: single-value selects drop the native arrow for a token
+   * chevron drawn with two gradients at the inline end (mirrored in RTL).
+   */
+  .pk-root select:not([multiple]):not([size]) {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: linear-gradient(
+        45deg,
+        transparent 50%,
+        hsl(var(--pk-ink-muted)) 50%
+      ), linear-gradient(135deg, hsl(var(--pk-ink-muted)) 50%, transparent 50%);
+    background-position: right 1.25rem center, right 0.9375rem center;
+    background-size: 0.3125rem 0.3125rem, 0.3125rem 0.3125rem;
+    background-repeat: no-repeat;
+  }
+  [dir="rtl"] .pk-root select:not([multiple]):not([size]),
+  .pk-root[dir="rtl"] select:not([multiple]):not([size]) {
+    background-position: left 0.9375rem center, left 1.25rem center;
+  }
+  .pk-root code,
+  .pk-root kbd {
+    font-family: var(--pk-font-mono);
+  }
+}
+
+@layer components {
+  /*
+   * Prompt 70 P1-1/P1-2: the PrepKit button primitive as design-system
+   * classes. `pkButtonVariants` (src/components/prepkit/button.tsx) emits
+   * `pk-btn pk-btn-<variant> pk-btn-<size>` instead of a 1,100-character
+   * utility string that every page carried in its HTML and again in its
+   * RSC payload. Same rules as before: a 44px minimum target, pk-* colours,
+   * the shell focus ring, and the prompt 62 SF.2 disabled and busy states.
+   * Callers' utility classes still win (the utilities layer comes later).
+   */
+  .pk-btn {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-pk text-center font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0;
+  }
+  /*
+   * Prompt 62 SF.2 disabled look (`pkDisabledClass`), shared by `PkButton`
+   * and `ClientButton`: muted text on `sunken` with a hairline border, full
+   * opacity (6.87:1 light, 9.04:1 dark). Busy keeps its colours and dims.
+   */
+  .pk-disabled:disabled:not([aria-busy="true"]),
+  .pk-disabled[aria-disabled="true"]:not([aria-busy="true"]) {
+    /* Prompt 70 P2-4: the boundary keeps 3:1 against the page (1.4.11). */
+    @apply cursor-not-allowed border-pk-line-strong bg-pk-sunken text-pk-ink-muted no-underline shadow-none;
+  }
+  .pk-disabled[aria-disabled="true"] {
+    pointer-events: none;
+  }
+  .pk-disabled[aria-busy="true"] {
+    cursor: progress;
+  }
+  .pk-disabled:disabled[aria-busy="true"] {
+    opacity: 0.6;
+  }
+  .pk-btn-primary {
+    @apply bg-pk-accent text-pk-accent-ink shadow-pk-sm hover:bg-pk-accent-hover active:bg-pk-accent-hover;
+  }
+  .pk-btn-secondary {
+    @apply border border-pk-line-strong bg-pk-surface text-pk-ink hover:border-pk-ink-muted hover:bg-pk-sunken active:bg-pk-sunken;
+  }
+  .pk-btn-outline {
+    @apply border border-pk-ink/15 bg-transparent text-pk-ink hover:border-pk-ink/30 hover:bg-pk-ink/5;
+  }
+  .pk-btn-ghost {
+    @apply text-pk-ink hover:bg-pk-sunken active:bg-pk-sunken;
+  }
+  .pk-btn-danger {
+    @apply bg-pk-danger text-pk-surface hover:bg-pk-danger/90 active:bg-pk-danger/90;
+  }
+  .pk-btn-link {
+    @apply min-h-11 px-0 text-pk-accent-text underline underline-offset-4 hover:no-underline;
+  }
+  .pk-btn-md {
+    @apply px-4 text-sm;
+  }
+  .pk-btn-lg {
+    @apply px-5 text-base;
+  }
+  .pk-btn-xl {
+    @apply min-h-12 px-6 text-base;
+  }
+  .pk-btn-icon {
+    @apply w-11 px-0;
+  }
+
+  /*
+   * Prompt 70 P1-1: token-styled native choices (prompt 62 SF.4) as classes.
+   * `peer` stays a literal class on the input so `.pk-choice-check` can
+   * follow its checked and disabled state.
+   */
+  .pk-choice-row {
+    @apply flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-start text-sm text-pk-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:text-pk-ink-muted;
+  }
+  .pk-choice {
+    @apply size-5 shrink-0 cursor-pointer appearance-none border-2 border-pk-line-strong bg-pk-surface transition-colors duration-150 ease-out [grid-area:1/1] checked:border-pk-accent checked:bg-pk-accent hover:border-pk-accent aria-[invalid=true]:border-pk-danger disabled:cursor-not-allowed disabled:border-pk-line disabled:bg-pk-sunken disabled:checked:border-pk-ink-muted disabled:checked:bg-pk-ink-muted motion-reduce:transition-none;
+  }
+  .pk-checkbox {
+    @apply rounded-pk-sm;
+  }
+  .pk-radio {
+    @apply rounded-full checked:shadow-[inset_0_0_0_4px_hsl(var(--pk-surface))] disabled:checked:shadow-[inset_0_0_0_4px_hsl(var(--pk-sunken))];
+  }
+  /*
+   * Prompt 70 P1-1: tag/badge and result card, repeated many times on
+   * every results page. `pkTagVariants` emits `pk-tag pk-tag-<tone>`.
+   */
+  .pk-tag {
+    @apply inline-flex max-w-full items-center gap-1 rounded-pk-sm border px-2 py-0.5 text-xs font-medium leading-5 [&_svg]:size-3.5 [&_svg]:shrink-0;
+  }
+  .pk-tag-neutral {
+    @apply border-pk-line bg-pk-sunken text-pk-ink-muted;
+  }
+  .pk-tag-accent {
+    @apply border-pk-accent/30 bg-pk-accent-soft text-pk-accent-text;
+  }
+  .pk-tag-success {
+    @apply border-pk-success/30 bg-pk-success-soft text-pk-success;
+  }
+  .pk-tag-warning {
+    @apply border-pk-warning/30 bg-pk-warning-soft text-pk-warning;
+  }
+  .pk-tag-danger {
+    @apply border-pk-danger/30 bg-pk-danger-soft text-pk-danger;
+  }
+  .pk-tag-info {
+    @apply border-pk-info/30 bg-pk-info-soft text-pk-info;
+  }
+  .pk-card {
+    @apply flex h-full min-w-0 flex-col gap-1 rounded-pk-lg border border-pk-line bg-pk-surface p-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-pk-md;
+  }
+  .pk-card-title {
+    @apply text-base font-semibold leading-snug text-pk-ink;
+  }
+  /* Prompt 70 N-5: a 44px tall touch target without moving the text; the
+     negative margin keeps the card's layout as before. */
+  .pk-card-title > a {
+    @apply -my-[11px] inline-block rounded-pk py-[11px] underline-offset-4 hover:underline;
+  }
+  /* Prompt 70 P1-1 (budget): card rows as classes (`ListingCardView`). */
+  .pk-card-tags {
+    @apply flex min-w-0 flex-wrap items-center gap-1.5;
+  }
+  .pk-card-topics {
+    @apply flex flex-wrap gap-1.5;
+  }
+  .pk-card-summary {
+    @apply line-clamp-2 break-words text-sm leading-5 text-pk-ink-muted;
+  }
+  .pk-card-host {
+    @apply inline-flex max-w-full items-center gap-1 align-middle;
+  }
+  .pk-card-actions {
+    @apply flex min-w-0 flex-wrap items-center gap-x-3;
+  }
+  /*
+   * Prompt 70 P1-1: small decorative icons repeated in every result card,
+   * drawn by CSS masks (lucide shapes) instead of inline SVG markup.
+   */
+  .pk-icon {
+    @apply inline-block size-3.5 shrink-0 align-baseline;
+    background-color: currentColor;
+    -webkit-mask: var(--pk-icon) center / contain no-repeat;
+    mask: var(--pk-icon) center / contain no-repeat;
+  }
+  .pk-icon-external {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
+  }
+  .pk-icon-languages {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E");
+  }
+  .pk-icon-megaphone {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 18-5v12L3 14v-3z'/%3E%3Cpath d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E");
+  }
+  .pk-icon-bookmark {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
+  }
+  .pk-icon-chevron-down {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .pk-icon-check {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+  .pk-icon-chevron-right {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  }
+  .pk-icon-chevron-left {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+  }
+  .pk-icon-globe {
+    --pk-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+  }
+  /* Prompt 70 P2-7: the "Linked only" disclosure sits inline in a credit. */
+  .pk-link-only {
+    @apply inline;
+  }
+  /* Prompt 70 N-5.1: a 44px tall target, though it reads inline. */
+  .pk-link-only > summary {
+    @apply inline-flex min-h-11 cursor-pointer list-none items-center underline underline-offset-2 [&::-webkit-details-marker]:hidden;
+  }
+  .pk-link-only > span {
+    @apply mt-1 block text-pk-ink-muted;
+  }
+  .pk-link-only[open] {
+    @apply block;
+  }
+  .pk-card-credit {
+    @apply mt-auto min-w-0 break-words text-xs leading-5 text-pk-ink-muted [&>*]:me-1.5;
+  }
+  .pk-card-link {
+    @apply inline-flex min-h-11 items-center text-sm font-medium text-pk-accent-text underline-offset-4 hover:underline;
+  }
+
+  /*
+   * Prompt 70 P1-2: shell link rows repeated on every public page, as
+   * classes. Each keeps its 44px target (the prompt 54 gate); footer
+   * labels wrap instead of truncating (P2-7).
+   */
+  .pk-footer-link {
+    @apply inline-flex min-h-11 min-w-11 max-w-full items-center gap-1 py-2.5 text-sm leading-6 text-pk-ink-faint underline-offset-4 transition-colors [overflow-wrap:break-word] hyphens-auto hover:text-pk-ink hover:underline motion-reduce:transition-none;
+  }
+  /* Prompt 70 P1-1 (budget): footer columns (`FooterGroup`) as classes. */
+  .pk-footer-group {
+    @apply min-w-0 border-b border-pk-line lg:border-0;
+  }
+  .pk-footer-summary {
+    @apply flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 lg:pointer-events-none lg:cursor-default [&::-webkit-details-marker]:hidden;
+  }
+  .pk-footer-summary > h2 {
+    @apply text-pk-xs font-medium uppercase leading-6 tracking-wider text-pk-ink-muted;
+  }
+  .pk-footer-summary > .pk-icon {
+    @apply size-4 text-pk-ink-muted transition-transform motion-reduce:transition-none lg:hidden;
+  }
+  .pk-footer-group[open] > summary > .pk-icon,
+  .pk-footer-more[open] > summary > .pk-icon {
+    @apply rotate-180;
+  }
+  .pk-footer-more > summary {
+    @apply cursor-pointer list-none lg:inline-flex [&::-webkit-details-marker]:hidden;
+  }
+  .pk-footer-more > summary > .pk-icon {
+    @apply transition-transform motion-reduce:transition-none;
+  }
+  .pk-bar-link {
+    @apply inline-flex min-h-11 min-w-11 items-center gap-1 underline-offset-4 hover:text-pk-ink hover:underline;
+  }
+  .pk-nav-link {
+    @apply flex min-h-11 items-center rounded-pk px-3 text-sm text-pk-ink-muted transition-colors hover:text-pk-ink;
+  }
+  .pk-drawer-link {
+    @apply flex min-h-11 items-center rounded-pk px-3 text-sm text-pk-ink-muted hover:bg-pk-sunken hover:text-pk-ink;
+  }
+  .pk-drawer-link-active {
+    @apply bg-pk-accent-soft font-semibold text-pk-accent-text hover:bg-pk-accent-soft hover:text-pk-accent-text;
+  }
+  .pk-drawer-heading {
+    @apply px-3 pb-1 text-pk-xs font-medium uppercase tracking-wider text-pk-ink-muted;
+  }
+
+  /*
+   * Prompt 70 P1-1: the one facet rail (`FilterPanel`): a static sidebar
+   * from `lg`, a bottom sheet below it when opened (`data-open` with
+   * JavaScript, `:target` without).
+   */
+  .pk-filter-panel {
+    @apply hidden;
+  }
+  .pk-filter-panel[data-open],
+  .pk-filter-panel:target {
+    @apply fixed inset-x-0 bottom-0 z-50 block max-h-[85svh] overflow-y-auto rounded-t-pk-lg border-t border-pk-line bg-pk-surface p-4 pb-8;
+  }
+  @media (min-width: 1024px) {
+    .pk-filter-panel,
+    .pk-filter-panel[data-open],
+    .pk-filter-panel:target {
+      @apply static z-auto block max-h-none overflow-visible rounded-none border-0 bg-transparent p-0;
+    }
+  }
+  /* Prompt 70 P1-1 (budget): facet rail rows as classes (`FacetRailForm`). */
+  .pk-choice-box {
+    @apply mt-0.5 inline-grid shrink-0 place-items-center;
+  }
+  .pk-facet-group {
+    @apply border-b border-pk-line pb-4;
+  }
+  .pk-facet-group > summary {
+    @apply flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-pk-ink [&::-webkit-details-marker]:hidden;
+  }
+  .pk-facet-group > summary > .pk-icon {
+    @apply size-4 motion-safe:transition-transform;
+  }
+  .pk-facet-group[open] > summary > .pk-icon {
+    @apply rotate-180;
+  }
+  .pk-facet-row {
+    @apply rounded-pk px-2 motion-safe:transition-colors hover:bg-pk-sunken;
+  }
+  .pk-facet-label {
+    @apply min-w-0 flex-1 break-words font-normal;
+  }
+  .pk-facet-label-on {
+    @apply min-w-0 flex-1 break-words font-semibold text-pk-accent-text;
+  }
+  .pk-facet-count {
+    @apply ms-auto shrink-0 text-xs tabular-nums text-pk-ink-muted;
+  }
+  .pk-facet-count > [data-count]::before {
+    content: attr(data-count);
+  }
+  .pk-facet-more {
+    @apply flex min-h-11 items-center px-2 text-sm font-medium text-pk-accent-text underline-offset-4 hover:underline;
+  }
+  .pk-choice-check {
+    @apply pointer-events-none invisible size-3.5 text-pk-accent-ink [grid-area:1/1] peer-checked:visible peer-disabled:text-pk-sunken;
+  }
+}
+
+@layer components {
+  /*
+   * Prompt 53: a 44x44 px minimum hit area for a compact control whose
+   * visible box must stay small (table-cell links, short labels). The
+   * transparent ::after is centered on the control, so the physical
+   * left/top/translate pair is direction-neutral in RTL. Use only where the
+   * expanded area does not overlap a neighbouring control.
+   */
+  .pk-hit {
+    position: relative;
+  }
+  .pk-hit::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@layer components {
+  /*
+   * Prompt 61 P4.6: Overview "Go to" cards follow the space the member
+   * content actually has (the sidebar may be open or collapsed), not the
+   * viewport: one column, two from 30rem, four from 56rem.
+   */
+  .pk-shortcuts {
+    container-type: inline-size;
+  }
+  .pk-shortcuts-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 30rem) {
+    .pk-shortcuts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /*
+   * Prompt 62 P2-1: four "Go to" cards only on wide screens. Below 80rem
+   * (1280px) they stay two to a row, so titles and descriptions keep a
+   * readable line length next to the sidebar.
+   */
+  @media (min-width: 80rem) {
+    @container (min-width: 56rem) {
+      .pk-shortcuts-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Mono labels (eyebrows, scores) are a Latin texture. Arabic and CJK
+   * have no monospace face worth the name, so those labels use the
+   * locale's sans stack instead of letter-spaced fallback glyphs.
+   */
+  :is(:lang(ar), :lang(zh-Hans), :lang(ja)) .font-pk-mono {
+    font-family: var(--pk-font-sans);
+    letter-spacing: 0;
+  }
+  /* Display headings: tight tracking, short line height, balanced lines. */
+  .pk-display {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  :lang(ar) .pk-display,
+  :lang(zh-Hans) .pk-display,
+  :lang(ja) .pk-display {
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+  /* Soft accent glow behind the hero and the closing call to action. */
+  .pk-glow {
+    background-image: radial-gradient(
+      60% 55% at 50% 0%,
+      hsl(var(--pk-glow) / 0.16),
+      transparent 72%
+    );
+  }
+  /* Faint grid, faded out toward the edges. */
+  .pk-grid-bg {
+    background-image: linear-gradient(
+        to right,
+        hsl(var(--pk-ink) / 0.045) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        hsl(var(--pk-ink) / 0.045) 1px,
+        transparent 1px
+      );
+    background-size: 48px 48px;
+    mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+  /* Product frame: hairline border, large soft shadow. */
+  .pk-frame {
+    border: 1px solid hsl(var(--pk-ink) / 0.09);
+    background-color: hsl(var(--pk-surface));
+    box-shadow: 0 1px 0 hsl(var(--pk-ink) / 0.04) inset, 0 30px 80px -24px
+      hsl(var(--pk-overlay) / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-root *,
+  .pk-root *::before,
+  .pk-root *::after,
+  [data-pk-portal] *,
+  [data-pk-portal] {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The landing page uses a quiet bookish heading face; no extra font download. */
+.pk-landing :is(h1, h2).pk-display {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+:lang(ar) .pk-landing :is(h1, h2).pk-display,
+:lang(zh) .pk-landing :is(h1, h2).pk-display,
+:lang(ja) .pk-landing :is(h1, h2).pk-display {
+  font-family: var(--pk-font-sans);
+  letter-spacing: 0;
+}
+
+.pk-landing .pk-frame {
+  box-shadow: 0 1px 2px hsl(var(--pk-overlay) / 0.08);
+}
+
+/*
+ * Marketing redesign (2026-10-02). Section rhythm, grain, lift, and the
+ * motion that explains the report: an evidence highlight sweep and rubric
+ * scores that count up. Every element's resting style is its finished
+ * state; animations only run under `prefers-reduced-motion: no-preference`.
+ */
+.pk-section {
+  padding-block: 4.5rem;
+  scroll-margin-top: 5rem;
+}
+@media (min-width: 1024px) {
+  .pk-section {
+    padding-block: 7.5rem;
+  }
+}
+/* Adjacent sections share one gap instead of stacking two. */
+.pk-section + .pk-section {
+  padding-top: 0;
+}
+.pk-grain {
+  position: relative;
+  isolation: isolate;
+}
+.pk-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--pk-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.pk-hero-glow {
+  background: radial-gradient(
+    closest-side,
+    hsl(var(--pk-glow) / 0.22),
+    hsl(var(--pk-glow) / 0.06) 55%,
+    transparent
+  );
+}
+.pk-lift {
+  transition: transform var(--pk-dur-fast) var(--pk-ease-out), box-shadow
+    var(--pk-dur-fast) var(--pk-ease-out), border-color var(--pk-dur-fast)
+    var(--pk-ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pk-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--pk-shadow-lg);
+  }
+}
+.pk-hl {
+  border-radius: 3px;
+  padding-inline: 1px;
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(
+    hsl(var(--pk-accent) / 0.24),
+    hsl(var(--pk-accent) / 0.24)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: inset 0 -2px 0 hsl(var(--pk-accent) / 0.9);
+  transition: background-color var(--pk-dur-fast) var(--pk-ease-out);
+}
+[dir="rtl"] .pk-hl {
+  background-position: right;
+}
+/* Hovering or focusing an evidence chip lights up the words it quotes. */
+.pk-report:has([data-ev="1"]:is(:hover, :focus-visible)) mark[data-ev="1"],
+.pk-report:has([data-ev="2"]:is(:hover, :focus-visible)) mark[data-ev="2"],
+.pk-report:has([data-ev="3"]:is(:hover, :focus-visible)) mark[data-ev="3"] {
+  background-color: hsl(var(--pk-accent) / 0.35);
+  outline: 1px solid hsl(var(--pk-accent));
+}
+/*
+ * Prompt 62 P2-11: the sample report paints finished in the server HTML, in
+ * both themes. Only the evidence highlights animate (a background sweep),
+ * so rows, scores and bars never start hidden, empty or at zero. Delays
+ * stay capped (P4.8).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .pk-play mark.pk-hl {
+    animation: pk-sweep var(--pk-dur-slow) var(--pk-ease-out) both;
+    animation-delay: calc(min(var(--pk-seq, 0), 600) * 1ms);
+  }
+}
+@keyframes pk-sweep {
+  from {
+    background-size: 0% 100%;
+    box-shadow: inset 0 0 0 transparent;
+  }
+}
+
+/*
+ * How it works: the sticky practice sheet is staged by `data-step` (1 the
+ * question, 2 the answer, 3 the interviewer's annotations). Resting styles
+ * are the finished sheet; staging only applies on wide screens with motion
+ * allowed, where the sheet is sticky and the steps scroll past it.
+ * Prompt 62 P2-12: staging only enhances. Every step and every part of the
+ * sheet stays fully visible at every scroll position; the active step's
+ * number lights up and the annotations sweep in at step 3.
+ */
+.pk-ann {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(
+    hsl(var(--pk-accent) / 0.2),
+    hsl(var(--pk-accent) / 0.2)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: inset 0 -2px 0 hsl(var(--pk-accent));
+  border-radius: 2px;
+  padding-inline: 1px;
+}
+[dir="rtl"] .pk-ann {
+  background-position: right;
+}
+.pk-ann-ref {
+  margin-inline-start: 2px;
+  font-family: var(--pk-font-mono);
+  font-size: 0.65em;
+  color: hsl(var(--pk-accent-text));
+}
+.pk-caret {
+  display: none;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .pk-how .pk-how-num {
+    transition: border-color var(--pk-dur) var(--pk-ease-out), color
+      var(--pk-dur) var(--pk-ease-out);
+  }
+  .pk-how .pk-ann {
+    transition: background-size var(--pk-dur-slow) var(--pk-ease-out),
+      box-shadow var(--pk-dur-slow) var(--pk-ease-out);
+  }
+  .pk-how .pk-ann[data-ann="2"] {
+    transition-delay: 250ms;
+  }
+  .pk-how[data-step="1"] .pk-ann-ref,
+  .pk-how[data-step="2"] .pk-ann-ref {
+    display: none;
+  }
+  .pk-how[data-step="1"] .pk-ann,
+  .pk-how[data-step="2"] .pk-ann {
+    background-size: 0% 100%;
+    box-shadow: inset 0 0 0 transparent;
+  }
+  .pk-how[data-step="2"] .pk-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-inline-start: 2px;
+    vertical-align: text-bottom;
+    background: hsl(var(--pk-accent));
+    animation: pk-blink 1s steps(1) infinite;
+  }
+  .pk-how[data-step="1"] [data-how-step="1"] .pk-how-num,
+  .pk-how[data-step="2"] [data-how-step="2"] .pk-how-num,
+  .pk-how[data-step="3"] [data-how-step="3"] .pk-how-num {
+    border-color: hsl(var(--pk-accent));
+    color: hsl(var(--pk-accent-text));
+  }
+}
+@keyframes pk-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Native popover for source and license details (no JS, Esc and light dismiss). */
+.pk-popover {
+  margin: auto;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--pk-line-strong));
+  border-radius: var(--pk-radius-lg);
+  background: hsl(var(--pk-raised));
+  color: hsl(var(--pk-ink));
+  box-shadow: var(--pk-shadow-lg);
+}
+.pk-popover::backdrop {
+  background: hsl(var(--pk-overlay) / 0.5);
+}
+/* A key travels from the browser to the provider when the tile is hovered. */
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .pk-byok-dot {
+    animation: pk-byok 1.4s var(--pk-ease-out) infinite;
+  }
+}
+@keyframes pk-byok {
+  from {
+    inset-inline-start: 0;
+    opacity: 1;
+  }
+  to {
+    inset-inline-start: calc(100% - 7px);
+    opacity: 0.2;
+  }
+}
+
+/*
+ * Route progress bar (prompt 62 P0-4, `route-progress.tsx`). Fixed above the
+ * page, so it never shifts layout. `inline-size` grows from the inline
+ * start, which is the right edge in Arabic. Under reduced motion the bar is
+ * still and full width while a page loads.
+ */
+[data-pk-route-progress] .pk-route-progress {
+  inline-size: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-pk-route-progress="loading"] .pk-route-progress {
+    animation: pk-route-progress 12s cubic-bezier(0.08, 0.7, 0.2, 1) forwards;
+  }
+}
+@keyframes pk-route-progress {
+  from {
+    inline-size: 12%;
+  }
+  to {
+    inline-size: 92%;
+  }
+}
+
+/*
+ * Prompt 62 SF.6: toast placement. Toasts sit in the inline-end bottom
+ * corner, so the sidebar (inline start) is never covered in LTR or RTL.
+ * Shell bars publish their size through these variables: the member tab
+ * bar (`data-pk-bottom-bar`, below lg) lifts toasts above it, and the
+ * sidebar (`data-pk-sidebar`, from lg) narrows their maximum width. The
+ * sticky header is at the top, out of the way.
+ */
+:root {
+  --pk-toast-gap: 1rem;
+  --pk-sticky-bottom: 0px;
+  --pk-sidebar-width: 0px;
+}
+@media (max-width: 1023.98px) {
+  :root:has([data-pk-bottom-bar]) {
+    --pk-sticky-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) {
+  :root:has([data-pk-sidebar][data-collapsed="false"]) {
+    --pk-sidebar-width: 16rem;
+  }
+  :root:has([data-pk-sidebar][data-collapsed="true"]) {
+    --pk-sidebar-width: 72px;
+  }
+}
+.pk-toast-region {
+  position: fixed;
+  z-index: 60;
+  inset-inline-end: var(--pk-toast-gap);
+  inset-block-end: calc(var(--pk-sticky-bottom) + var(--pk-toast-gap));
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 0.5rem;
+  inline-size: max-content;
+  max-inline-size: min(
+    24rem,
+    calc(100vw - var(--pk-sidebar-width) - 2 * var(--pk-toast-gap))
+  );
+  pointer-events: none;
+}
+
+/*
+ * Prompt 71 P7.2: "Guide me". The dim bands and the ring sit above the page
+ * chrome (header, tab bar: z-30) and below every dialog, sheet and menu
+ * (z-50), so a window the person opens covers them. The card sits above
+ * dialogs (a step can stand inside one) and below toasts (z-60). The
+ * launcher stands at the inline-end bottom corner above the member tab bar,
+ * and hides while any modal window is open.
+ */
+:root {
+  --z-guide: 45;
+  --z-guide-card: 55;
+}
+[data-guide-layer] {
+  z-index: var(--z-guide);
+}
+[data-guide-card-host] {
+  position: relative;
+  z-index: var(--z-guide-card);
+}
+[data-guide-card] {
+  z-index: var(--z-guide-card);
+}
+.pk-guide-launcher {
+  position: fixed;
+  z-index: 35;
+  inset-inline-end: var(--pk-toast-gap);
+  inset-block-end: calc(var(--pk-sticky-bottom) + var(--pk-toast-gap));
+}
+:root:has(
+    [data-pk-portal][role="dialog"],
+    [data-pk-portal][role="alertdialog"],
+    .pk-filter-panel[data-open]
+  )
+  .pk-guide-launcher {
+  display: none;
+}
+/* The done card and the stopped note stand where the launcher stands. */
+.pk-guide-end {
+  inset-inline-end: var(--pk-toast-gap);
+  inset-block-end: calc(var(--pk-sticky-bottom) + var(--pk-toast-gap));
+}

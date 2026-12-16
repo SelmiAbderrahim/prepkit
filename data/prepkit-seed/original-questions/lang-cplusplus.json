@@ -1,0 +1,1003 @@
+{
+  "version": 1,
+  "batch": "lang-cplusplus",
+  "questions": [
+    {
+      "slug": "cplusplus-raii-file-handle-leak",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "#include <cstdio>\n#include <stdexcept>\n#include <string>\n\nstd::string first_line(const char* path) {\n    std::FILE* f = std::fopen(path, \"r\");\n    if (!f) throw std::runtime_error(\"cannot open file\");\n    char buf[256];\n    if (!std::fgets(buf, sizeof buf, f))\n        throw std::runtime_error(\"file is empty\");\n    std::fclose(f);\n    return std::string(buf);\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Fixing a C++ file handle leak on the exception path with RAII",
+          "prompt": "Find the resource leak in first_line and fix it with RAII. Then explain why RAII is the standard way to manage resources in C++ and how it interacts with exceptions.",
+          "hints": [
+            "Follow every path out of the function. Which ones reach fclose?",
+            "What runs automatically when an exception leaves a scope?"
+          ],
+          "goodAnswerOutline": [
+            "If fgets fails, the function throws before fclose, so the FILE* leaks. Any early return added later would leak the same way.",
+            "RAII ties a resource to an object's lifetime: acquire it when the object is created, release it in the destructor. Destructors run during stack unwinding, so cleanup happens on every exit path.",
+            "A quick fix is std::unique_ptr<std::FILE, FileCloser>, where FileCloser is a small struct whose operator() calls std::fclose. A dedicated FileHandle class that deletes copying and supports moving works too.",
+            "Destructors are noexcept by default, so they cannot report a failing fclose by throwing. Offer an explicit close() that returns an error for callers who need to check it, for example after writing.",
+            "For this function, std::ifstream with std::getline already is an RAII wrapper and is the simplest choice."
+          ],
+          "pitfalls": [
+            "Adding fclose before each throw by hand, which breaks again the next time someone adds an exit path.",
+            "Throwing from a destructor, which calls std::terminate if it happens during unwinding."
+          ],
+          "followUps": [
+            "What should happen when someone copies your FileHandle class?",
+            "How would you report an fclose error on a file that was opened for writing?"
+          ]
+        },
+        "es": {
+          "title": "Corregir con RAII una fuga de un handle de archivo en C++ en la ruta de excepción",
+          "prompt": "Encuentra la fuga de recursos en first_line y corrígela con RAII. Después explica por qué RAII es la forma habitual de gestionar recursos en C++ y cómo se relaciona con las excepciones.",
+          "hints": [
+            "Sigue cada salida de la función. ¿Cuáles llegan a fclose?",
+            "¿Qué se ejecuta automáticamente cuando una excepción sale de un ámbito?"
+          ],
+          "goodAnswerOutline": [
+            "Si fgets falla, la función lanza antes de fclose y el FILE* se pierde. Cualquier return anticipado que se añada después tendría la misma fuga.",
+            "RAII liga un recurso a la vida de un objeto: se adquiere al crear el objeto y se libera en el destructor. Los destructores se ejecutan durante el desenrollado de la pila, así que la limpieza ocurre en todas las salidas.",
+            "Una solución rápida es std::unique_ptr<std::FILE, FileCloser>, donde FileCloser es un struct pequeño cuyo operator() llama a std::fclose. También sirve una clase FileHandle propia que prohíba la copia y permita mover.",
+            "Los destructores son noexcept por defecto, así que no pueden informar de un fclose fallido lanzando. Ofrece un close() explícito que devuelva un error a quien necesite comprobarlo, por ejemplo después de escribir.",
+            "Para esta función, std::ifstream con std::getline ya es un envoltorio RAII y es la opción más sencilla."
+          ],
+          "pitfalls": [
+            "Añadir fclose a mano antes de cada throw, que vuelve a romperse la próxima vez que alguien añada una salida.",
+            "Lanzar desde un destructor, lo que llama a std::terminate si ocurre durante el desenrollado."
+          ],
+          "followUps": [
+            "¿Qué debería pasar cuando alguien copia tu clase FileHandle?",
+            "¿Cómo informarías de un error de fclose en un archivo abierto para escritura?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger avec RAII une fuite de descripteur de fichier C++ sur le chemin d'exception",
+          "prompt": "Trouvez la fuite de ressource dans first_line et corrigez-la avec RAII. Expliquez ensuite pourquoi RAII est la manière standard de gérer les ressources en C++ et comment il interagit avec les exceptions.",
+          "hints": [
+            "Suivez chaque sortie de la fonction. Lesquelles atteignent fclose ?",
+            "Qu'est-ce qui s'exécute automatiquement quand une exception quitte une portée ?"
+          ],
+          "goodAnswerOutline": [
+            "Si fgets échoue, la fonction lève une exception avant fclose et le FILE* fuit. Tout return anticipé ajouté plus tard fuirait de la même façon.",
+            "RAII lie une ressource à la durée de vie d'un objet : on l'acquiert à la création de l'objet et on la libère dans le destructeur. Les destructeurs s'exécutent pendant le déroulement de la pile, donc le nettoyage a lieu sur toutes les sorties.",
+            "Une correction rapide est std::unique_ptr<std::FILE, FileCloser>, où FileCloser est une petite struct dont l'operator() appelle std::fclose. Une classe FileHandle dédiée, non copiable et déplaçable, convient aussi.",
+            "Les destructeurs sont noexcept par défaut et ne peuvent donc pas signaler un échec de fclose en levant une exception. Proposez un close() explicite qui renvoie une erreur aux appelants qui doivent la vérifier, par exemple après une écriture.",
+            "Pour cette fonction, std::ifstream avec std::getline est déjà une enveloppe RAII et reste le choix le plus simple."
+          ],
+          "pitfalls": [
+            "Ajouter fclose à la main avant chaque throw, ce qui casse de nouveau dès que quelqu'un ajoute une sortie.",
+            "Lever une exception depuis un destructeur, ce qui appelle std::terminate si cela se produit pendant le déroulement."
+          ],
+          "followUps": [
+            "Que doit-il se passer quand quelqu'un copie votre classe FileHandle ?",
+            "Comment signaleriez-vous une erreur de fclose sur un fichier ouvert en écriture ?"
+          ]
+        },
+        "de": {
+          "title": "Ein C++-Dateihandle-Leck auf dem Exception-Pfad mit RAII beheben",
+          "prompt": "Finden Sie das Ressourcenleck in first_line und beheben Sie es mit RAII. Erklären Sie danach, warum RAII in C++ der übliche Weg ist, Ressourcen zu verwalten, und wie es mit Exceptions zusammenspielt.",
+          "hints": [
+            "Verfolgen Sie jeden Ausgang der Funktion. Welche erreichen fclose?",
+            "Was läuft automatisch, wenn eine Exception einen Gültigkeitsbereich verlässt?"
+          ],
+          "goodAnswerOutline": [
+            "Schlägt fgets fehl, wirft die Funktion vor fclose, und das FILE* leckt. Jeder später ergänzte vorzeitige return würde ebenso lecken.",
+            "RAII bindet eine Ressource an die Lebensdauer eines Objekts: Erwerb beim Erzeugen, Freigabe im Destruktor. Destruktoren laufen beim Stack Unwinding, deshalb wird auf jedem Ausgangspfad aufgeräumt.",
+            "Eine schnelle Lösung ist std::unique_ptr<std::FILE, FileCloser>, wobei FileCloser ein kleines Struct ist, dessen operator() std::fclose aufruft. Eine eigene Klasse FileHandle, die Kopieren verbietet und Verschieben erlaubt, funktioniert ebenfalls.",
+            "Destruktoren sind standardmäßig noexcept und können ein fehlgeschlagenes fclose daher nicht per Exception melden. Bieten Sie ein explizites close() an, das einen Fehler zurückgibt, für Aufrufer, die ihn prüfen müssen, etwa nach dem Schreiben.",
+            "Für diese Funktion ist std::ifstream mit std::getline bereits ein RAII-Wrapper und die einfachste Wahl."
+          ],
+          "pitfalls": [
+            "Von Hand vor jedem throw fclose einfügen. Das bricht beim nächsten neuen Ausgangspfad wieder.",
+            "Aus einem Destruktor werfen, was std::terminate auslöst, wenn es während des Unwindings passiert."
+          ],
+          "followUps": [
+            "Was soll passieren, wenn jemand Ihre Klasse FileHandle kopiert?",
+            "Wie würden Sie einen fclose-Fehler bei einer zum Schreiben geöffneten Datei melden?"
+          ]
+        },
+        "ar": {
+          "title": "إصلاح تسرب مقبض ملف في C++ على مسار الاستثناء باستخدام RAII",
+          "prompt": "جد تسرب المورد في first_line وأصلحه باستخدام RAII. ثم اشرح لماذا يُعد RAII الطريقة المعتادة لإدارة الموارد في C++ وكيف يتعامل مع الاستثناءات.",
+          "hints": [
+            "تتبّع كل مخرج من الدالة. أيها يصل إلى fclose؟",
+            "ما الذي يُنفَّذ تلقائيًا عندما يغادر استثناء نطاقًا ما؟"
+          ],
+          "goodAnswerOutline": [
+            "إذا فشلت fgets ترمي الدالة استثناءً قبل fclose فيتسرب الـ FILE*. وأي return مبكر يُضاف لاحقًا سيتسرب بالطريقة نفسها.",
+            "يربط RAII المورد بعمر كائن: يُكتسب عند إنشاء الكائن ويُحرَّر في المدمّر. تعمل المدمّرات أثناء فك المكدس، لذا يحدث التنظيف على كل مسارات الخروج.",
+            "الإصلاح السريع هو std::unique_ptr<std::FILE, FileCloser>، حيث FileCloser هو struct صغير يستدعي operator() فيه std::fclose. ويصلح أيضًا صنف FileHandle مخصص يمنع النسخ ويدعم النقل.",
+            "المدمّرات noexcept افتراضيًا، فلا يمكنها الإبلاغ عن فشل fclose برمي استثناء. وفّر close() صريحة تعيد خطأً للمستدعين الذين يحتاجون إلى فحصه، مثلًا بعد الكتابة.",
+            "في هذه الدالة تحديدًا، std::ifstream مع std::getline غلاف RAII جاهز وهو الخيار الأبسط."
+          ],
+          "pitfalls": [
+            "إضافة fclose يدويًا قبل كل throw، وهذا ينكسر مجددًا عندما يضيف أحدهم مخرجًا جديدًا.",
+            "رمي استثناء من مدمّر، مما يستدعي std::terminate إذا حدث أثناء فك المكدس."
+          ],
+          "followUps": [
+            "ماذا يجب أن يحدث عندما ينسخ أحدهم صنف FileHandle الخاص بك؟",
+            "كيف تبلّغ عن خطأ fclose في ملف مفتوح للكتابة؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправить утечку файлового дескриптора в C++ на пути исключения с помощью RAII",
+          "prompt": "Найдите утечку ресурса в first_line и исправьте её с помощью RAII. Затем объясните, почему RAII считается стандартным способом управления ресурсами в C++ и как он связан с исключениями.",
+          "hints": [
+            "Пройдите по каждому выходу из функции. Какие из них доходят до fclose?",
+            "Что выполняется автоматически, когда исключение покидает область видимости?"
+          ],
+          "goodAnswerOutline": [
+            "Если fgets завершится неудачей, функция бросит исключение до fclose, и FILE* утечёт. Любой досрочный return, добавленный позже, приведёт к такой же утечке.",
+            "RAII привязывает ресурс ко времени жизни объекта: ресурс захватывается при создании объекта и освобождается в деструкторе. Деструкторы выполняются при раскрутке стека, поэтому очистка происходит на любом пути выхода.",
+            "Быстрое исправление: std::unique_ptr<std::FILE, FileCloser>, где FileCloser представляет собой небольшую структуру, чей operator() вызывает std::fclose. Подойдёт и отдельный класс FileHandle, запрещающий копирование и поддерживающий перемещение.",
+            "Деструкторы по умолчанию noexcept, поэтому не могут сообщить о сбое fclose исключением. Предоставьте явный close(), который возвращает ошибку тем, кому важно её проверить, например после записи.",
+            "Для этой функции std::ifstream вместе с std::getline уже является RAII-обёрткой и будет самым простым вариантом."
+          ],
+          "pitfalls": [
+            "Вручную добавлять fclose перед каждым throw: это снова сломается, когда кто-то добавит новый выход.",
+            "Бросать исключение из деструктора, что вызывает std::terminate, если это происходит во время раскрутки стека."
+          ],
+          "followUps": [
+            "Что должно происходить, когда кто-то копирует ваш класс FileHandle?",
+            "Как сообщить об ошибке fclose для файла, открытого на запись?"
+          ]
+        },
+        "zh": {
+          "title": "用 RAII 修复 C++ 在异常路径上泄漏文件句柄的问题",
+          "prompt": "找出 first_line 中的资源泄漏，并用 RAII 修复。然后解释为什么 RAII 是 C++ 管理资源的标准方式，以及它与异常是如何配合的。",
+          "hints": [
+            "逐一追踪函数的每条退出路径，哪些会执行到 fclose？",
+            "异常离开一个作用域时，什么会自动执行？"
+          ],
+          "goodAnswerOutline": [
+            "如果 fgets 失败，函数会在 fclose 之前抛出异常，FILE* 就泄漏了。以后再加的任何提前 return 也会以同样方式泄漏。",
+            "RAII 把资源绑定到对象的生命周期上：创建对象时获取资源，析构函数中释放。栈展开时析构函数会执行，因此每条退出路径都会完成清理。",
+            "快速修复是使用 std::unique_ptr<std::FILE, FileCloser>，其中 FileCloser 是一个小 struct，它的 operator() 调用 std::fclose。也可以写一个专门的 FileHandle 类，禁止拷贝、支持移动。",
+            "析构函数默认是 noexcept，无法通过抛异常来报告 fclose 失败。可以提供显式的 close()，为需要检查错误的调用方返回错误，例如在写入之后。",
+            "就这个函数而言，std::ifstream 加 std::getline 本身就是 RAII 封装，是最简单的选择。"
+          ],
+          "pitfalls": [
+            "在每个 throw 之前手动加 fclose，下次有人新增退出路径时又会出错。",
+            "在析构函数中抛出异常，如果发生在栈展开期间，会调用 std::terminate。"
+          ],
+          "followUps": [
+            "有人拷贝你的 FileHandle 类时，应该发生什么？",
+            "对于以写模式打开的文件，你会如何报告 fclose 的错误？"
+          ]
+        },
+        "ja": {
+          "title": "例外経路で起きる C++ のファイルハンドルリークを RAII で直す",
+          "prompt": "first_line のリソースリークを見つけ、RAII で修正してください。そのうえで、RAII が C++ のリソース管理の標準的な方法である理由と、例外とどう関わるかを説明してください。",
+          "hints": [
+            "関数からの出口をすべてたどってください。fclose に到達するのはどれですか。",
+            "例外がスコープを抜けるとき、自動的に実行されるものは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "fgets が失敗すると fclose の前に例外が投げられ、FILE* がリークします。後から早期 return を追加しても同じようにリークします。",
+            "RAII はリソースをオブジェクトの寿命に結び付けます。オブジェクト生成時に取得し、デストラクターで解放します。スタックの巻き戻し中にデストラクターが実行されるので、どの出口でも後始末が行われます。",
+            "手早い修正は std::unique_ptr<std::FILE, FileCloser> です。FileCloser は operator() で std::fclose を呼ぶ小さな struct です。コピーを禁止しムーブを許す専用の FileHandle クラスでもかまいません。",
+            "デストラクターはデフォルトで noexcept なので、fclose の失敗を例外で伝えられません。書き込み後など、エラーを確認したい呼び出し側のために、エラーを返す明示的な close() を用意します。",
+            "この関数に限れば、std::ifstream と std::getline がすでに RAII のラッパーであり、最も簡単な選択です。"
+          ],
+          "pitfalls": [
+            "throw の前ごとに手で fclose を足す。次に誰かが出口を増やしたときにまた壊れます。",
+            "デストラクターから例外を投げる。巻き戻しの最中なら std::terminate が呼ばれます。"
+          ],
+          "followUps": [
+            "誰かが FileHandle クラスをコピーしたら、どうなるべきですか。",
+            "書き込み用に開いたファイルで fclose のエラーをどう報告しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-unique-shared-weak-ptr",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choosing between unique_ptr, shared_ptr and weak_ptr in a C++ code review",
+          "prompt": "In a code review you notice std::shared_ptr used for almost every heap object, including objects that clearly have one owner. What feedback would you give? Explain when to use std::unique_ptr, std::shared_ptr and std::weak_ptr, and what shared_ptr costs at runtime.",
+          "hints": [
+            "Who decides when each of these objects should be destroyed?",
+            "What extra data does shared_ptr keep next to the object, and how is it updated?"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr expresses single ownership. It is move-only, the same size as a raw pointer when the deleter has no state, and costs nothing at runtime compared with a correct manual delete.",
+            "shared_ptr is for real shared ownership, when no single owner can decide the lifetime. It keeps a control block with reference counts that are updated atomically, so every copy and destruction costs an atomic operation. make_shared puts the object and the control block in one allocation.",
+            "weak_ptr observes an object managed by shared_ptr without keeping it alive. lock() returns an empty shared_ptr once the object is gone. Use it to break cycles such as parent links, observers or caches.",
+            "Functions that only use an object should take a reference or a raw pointer. Pass a smart pointer only when the function takes part in ownership.",
+            "Default to unique_ptr. A shared_ptr can be built from a unique_ptr rvalue later, but there is no way back."
+          ],
+          "pitfalls": [
+            "Creating two shared_ptrs from the same raw pointer, which deletes the object twice. Use enable_shared_from_this when an object needs a shared_ptr to itself.",
+            "Believing shared_ptr makes the pointed-to object thread safe. Only the reference count is."
+          ],
+          "followUps": [
+            "When does make_shared delay freeing the object's memory?",
+            "What does std::atomic<std::shared_ptr<T>> in C++20 give you?"
+          ]
+        },
+        "es": {
+          "title": "Elegir entre unique_ptr, shared_ptr y weak_ptr en una revisión de código C++",
+          "prompt": "En una revisión de código ves std::shared_ptr en casi todos los objetos del heap, incluidos los que claramente tienen un único dueño. ¿Qué comentarías? Explica cuándo usar std::unique_ptr, std::shared_ptr y std::weak_ptr, y cuánto cuesta shared_ptr en ejecución.",
+          "hints": [
+            "¿Quién decide cuándo debe destruirse cada uno de estos objetos?",
+            "¿Qué datos extra guarda shared_ptr junto al objeto y cómo se actualizan?"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr expresa propiedad única. Solo se puede mover, ocupa lo mismo que un puntero crudo cuando el deleter no tiene estado y no cuesta nada en ejecución frente a un delete manual correcto.",
+            "shared_ptr es para propiedad compartida real, cuando ningún dueño único puede decidir la vida del objeto. Mantiene un bloque de control con contadores que se actualizan de forma atómica, así que cada copia y destrucción cuesta una operación atómica. make_shared pone el objeto y el bloque de control en una sola asignación.",
+            "weak_ptr observa un objeto gestionado por shared_ptr sin mantenerlo vivo. lock() devuelve un shared_ptr vacío cuando el objeto ya no existe. Úsalo para romper ciclos como enlaces al padre, observadores o cachés.",
+            "Las funciones que solo usan un objeto deberían recibir una referencia o un puntero crudo. Pasa un smart pointer solo cuando la función participa en la propiedad.",
+            "Por defecto, unique_ptr. Más adelante se puede construir un shared_ptr a partir de un unique_ptr temporal, pero no hay camino de vuelta."
+          ],
+          "pitfalls": [
+            "Crear dos shared_ptr a partir del mismo puntero crudo, lo que destruye el objeto dos veces. Usa enable_shared_from_this cuando un objeto necesite un shared_ptr a sí mismo.",
+            "Creer que shared_ptr hace seguro entre hilos al objeto apuntado. Solo lo es el contador de referencias."
+          ],
+          "followUps": [
+            "¿Cuándo retrasa make_shared la liberación de la memoria del objeto?",
+            "¿Qué te aporta std::atomic<std::shared_ptr<T>> en C++20?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre unique_ptr, shared_ptr et weak_ptr lors d'une revue de code C++",
+          "prompt": "En revue de code, vous voyez std::shared_ptr utilisé pour presque tous les objets alloués sur le tas, y compris ceux qui ont clairement un seul propriétaire. Quel retour feriez-vous ? Expliquez quand utiliser std::unique_ptr, std::shared_ptr et std::weak_ptr, et ce que coûte shared_ptr à l'exécution.",
+          "hints": [
+            "Qui décide du moment où chacun de ces objets doit être détruit ?",
+            "Quelles données supplémentaires shared_ptr garde-t-il à côté de l'objet, et comment sont-elles mises à jour ?"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr exprime une propriété unique. Il est seulement déplaçable, a la taille d'un pointeur brut quand le deleter n'a pas d'état, et ne coûte rien à l'exécution par rapport à un delete manuel correct.",
+            "shared_ptr sert à une vraie propriété partagée, quand aucun propriétaire unique ne peut décider de la durée de vie. Il garde un bloc de contrôle avec des compteurs mis à jour atomiquement : chaque copie et destruction coûte une opération atomique. make_shared place l'objet et le bloc de contrôle dans une seule allocation.",
+            "weak_ptr observe un objet géré par shared_ptr sans le maintenir en vie. lock() renvoie un shared_ptr vide une fois l'objet détruit. Utilisez-le pour casser des cycles : liens vers le parent, observateurs, caches.",
+            "Les fonctions qui ne font qu'utiliser un objet doivent prendre une référence ou un pointeur brut. Passez un pointeur intelligent seulement quand la fonction participe à la propriété.",
+            "Par défaut, unique_ptr. On peut construire plus tard un shared_ptr à partir d'un unique_ptr temporaire, mais pas l'inverse."
+          ],
+          "pitfalls": [
+            "Créer deux shared_ptr à partir du même pointeur brut, ce qui détruit l'objet deux fois. Utilisez enable_shared_from_this quand un objet a besoin d'un shared_ptr vers lui-même.",
+            "Croire que shared_ptr rend l'objet pointé sûr entre threads. Seul le compteur de références l'est."
+          ],
+          "followUps": [
+            "Quand make_shared retarde-t-il la libération de la mémoire de l'objet ?",
+            "Qu'apporte std::atomic<std::shared_ptr<T>> en C++20 ?"
+          ]
+        },
+        "de": {
+          "title": "Im C++-Code-Review zwischen unique_ptr, shared_ptr und weak_ptr wählen",
+          "prompt": "Im Code-Review sehen Sie std::shared_ptr für fast jedes Heap-Objekt, auch für Objekte mit eindeutig nur einem Besitzer. Welches Feedback geben Sie? Erklären Sie, wann std::unique_ptr, std::shared_ptr und std::weak_ptr passen und was shared_ptr zur Laufzeit kostet.",
+          "hints": [
+            "Wer entscheidet, wann jedes dieser Objekte zerstört wird?",
+            "Welche zusätzlichen Daten hält shared_ptr neben dem Objekt, und wie werden sie aktualisiert?"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr drückt alleinigen Besitz aus. Er ist nur verschiebbar, so groß wie ein roher Zeiger, wenn der Deleter zustandslos ist, und kostet zur Laufzeit nichts gegenüber einem korrekten manuellen delete.",
+            "shared_ptr ist für echten geteilten Besitz gedacht, wenn kein einzelner Besitzer die Lebensdauer festlegen kann. Er führt einen Kontrollblock mit atomar aktualisierten Zählern, jede Kopie und Zerstörung kostet also eine atomare Operation. make_shared legt Objekt und Kontrollblock in eine einzige Allokation.",
+            "weak_ptr beobachtet ein von shared_ptr verwaltetes Objekt, ohne es am Leben zu halten. lock() liefert einen leeren shared_ptr, sobald das Objekt weg ist. Damit lassen sich Zyklen brechen, etwa bei Elternverweisen, Beobachtern oder Caches.",
+            "Funktionen, die ein Objekt nur benutzen, sollten eine Referenz oder einen rohen Zeiger nehmen. Einen Smart Pointer nur übergeben, wenn die Funktion am Besitz beteiligt ist.",
+            "Standardmäßig unique_ptr. Aus einem unique_ptr-Rvalue lässt sich später ein shared_ptr bauen, umgekehrt geht es nicht."
+          ],
+          "pitfalls": [
+            "Zwei shared_ptr aus demselben rohen Zeiger erzeugen, wodurch das Objekt doppelt gelöscht wird. enable_shared_from_this verwenden, wenn ein Objekt einen shared_ptr auf sich selbst braucht.",
+            "Glauben, shared_ptr mache das Objekt selbst threadsicher. Threadsicher ist nur der Referenzzähler."
+          ],
+          "followUps": [
+            "Wann verzögert make_shared die Freigabe des Objektspeichers?",
+            "Was bringt std::atomic<std::shared_ptr<T>> in C++20?"
+          ]
+        },
+        "ar": {
+          "title": "الاختيار بين unique_ptr و shared_ptr و weak_ptr أثناء مراجعة شيفرة C++",
+          "prompt": "أثناء مراجعة شيفرة تلاحظ استخدام std::shared_ptr لكل كائن تقريبًا في الـ heap، حتى للكائنات التي لها مالك واحد بوضوح. ما الملاحظات التي ستقدمها؟ اشرح متى تستخدم std::unique_ptr و std::shared_ptr و std::weak_ptr، وما كلفة shared_ptr وقت التشغيل.",
+          "hints": [
+            "من يقرر متى يجب تدمير كل كائن من هذه الكائنات؟",
+            "ما البيانات الإضافية التي يحتفظ بها shared_ptr بجانب الكائن، وكيف تُحدَّث؟"
+          ],
+          "goodAnswerOutline": [
+            "يعبّر unique_ptr عن ملكية فردية. يمكن نقله فقط، وحجمه بحجم مؤشر خام عندما لا يحمل الـ deleter حالة، ولا يكلف شيئًا وقت التشغيل مقارنة بـ delete يدوي صحيح.",
+            "يُستخدم shared_ptr للملكية المشتركة الحقيقية، عندما لا يستطيع مالك واحد تحديد العمر. يحتفظ بكتلة تحكم فيها عدّادات تُحدَّث ذريًا، فكل نسخ أو تدمير يكلف عملية ذرية. ويضع make_shared الكائن وكتلة التحكم في حجز واحد.",
+            "يراقب weak_ptr كائنًا يديره shared_ptr دون إبقائه حيًا. تعيد lock() قيمة shared_ptr فارغة بعد زوال الكائن. استخدمه لكسر الدورات مثل روابط الأب والمراقِبين والذاكرات المؤقتة.",
+            "الدوال التي تستخدم الكائن فقط يجب أن تأخذ مرجعًا أو مؤشرًا خامًا. مرّر المؤشر الذكي فقط عندما تشارك الدالة في الملكية.",
+            "اجعل unique_ptr هو الافتراضي. يمكن لاحقًا بناء shared_ptr من unique_ptr مؤقت، أما العكس فغير ممكن."
+          ],
+          "pitfalls": [
+            "إنشاء shared_ptr مرتين من المؤشر الخام نفسه، فيُحذف الكائن مرتين. استخدم enable_shared_from_this عندما يحتاج الكائن إلى shared_ptr يشير إليه.",
+            "الاعتقاد بأن shared_ptr يجعل الكائن المشار إليه آمنًا بين الخيوط. الآمن هو عدّاد المراجع فقط."
+          ],
+          "followUps": [
+            "متى يؤخر make_shared تحرير ذاكرة الكائن؟",
+            "ماذا يقدّم std::atomic<std::shared_ptr<T>> في C++20؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор между unique_ptr, shared_ptr и weak_ptr на ревью кода C++",
+          "prompt": "На ревью вы видите std::shared_ptr почти для каждого объекта в куче, включая объекты, у которых явно один владелец. Что вы скажете? Объясните, когда использовать std::unique_ptr, std::shared_ptr и std::weak_ptr и чего shared_ptr стоит во время выполнения.",
+          "hints": [
+            "Кто решает, когда каждый из этих объектов должен быть уничтожен?",
+            "Какие дополнительные данные shared_ptr хранит рядом с объектом и как они обновляются?"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr выражает единоличное владение. Он только перемещаемый, при делитере без состояния имеет размер сырого указателя и ничего не стоит во время выполнения по сравнению с правильным ручным delete.",
+            "shared_ptr нужен для настоящего совместного владения, когда ни один владелец не может определить время жизни. Он хранит управляющий блок со счётчиками, которые обновляются атомарно, поэтому каждое копирование и уничтожение стоит атомарной операции. make_shared размещает объект и управляющий блок в одном выделении памяти.",
+            "weak_ptr наблюдает за объектом под управлением shared_ptr, не продлевая ему жизнь. lock() возвращает пустой shared_ptr, когда объекта уже нет. Используйте его, чтобы разрывать циклы: ссылки на родителя, наблюдатели, кэши.",
+            "Функции, которые только пользуются объектом, должны принимать ссылку или сырой указатель. Умный указатель передавайте, только если функция участвует во владении.",
+            "По умолчанию берите unique_ptr. Позже из rvalue unique_ptr можно построить shared_ptr, а обратного пути нет."
+          ],
+          "pitfalls": [
+            "Создать два shared_ptr из одного сырого указателя, из-за чего объект удаляется дважды. Если объекту нужен shared_ptr на самого себя, используйте enable_shared_from_this.",
+            "Считать, что shared_ptr делает сам объект потокобезопасным. Потокобезопасен только счётчик ссылок."
+          ],
+          "followUps": [
+            "Когда make_shared откладывает освобождение памяти объекта?",
+            "Что даёт std::atomic<std::shared_ptr<T>> в C++20?"
+          ]
+        },
+        "zh": {
+          "title": "在 C++ 代码审查中选择 unique_ptr、shared_ptr 还是 weak_ptr",
+          "prompt": "代码审查时你发现几乎每个堆对象都用了 std::shared_ptr，连明显只有一个所有者的对象也不例外。你会给出什么意见？请解释何时使用 std::unique_ptr、std::shared_ptr 和 std::weak_ptr，以及 shared_ptr 在运行时有哪些开销。",
+          "hints": [
+            "这些对象各自应该在什么时候销毁？由谁决定？",
+            "shared_ptr 在对象旁边额外保存了什么数据？这些数据如何更新？"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr 表示独占所有权。它只能移动，删除器无状态时大小与裸指针相同，与正确的手动 delete 相比没有运行时开销。",
+            "shared_ptr 用于真正的共享所有权，即没有哪个单一所有者能决定对象的生命周期。它维护一个控制块，其中的引用计数以原子方式更新，所以每次拷贝和销毁都要付出一次原子操作的代价。make_shared 会把对象和控制块放在同一次分配中。",
+            "weak_ptr 观察由 shared_ptr 管理的对象，但不延长其生命周期。对象销毁后 lock() 返回空的 shared_ptr。可用它打破循环引用，例如父链接、观察者或缓存。",
+            "只使用对象的函数应接收引用或裸指针。只有当函数参与所有权时才传递智能指针。",
+            "默认使用 unique_ptr。以后可以从 unique_ptr 右值构造 shared_ptr，但反过来不行。"
+          ],
+          "pitfalls": [
+            "用同一个裸指针创建两个 shared_ptr，导致对象被删除两次。对象需要指向自身的 shared_ptr 时应使用 enable_shared_from_this。",
+            "以为 shared_ptr 让所指对象变得线程安全。线程安全的只有引用计数。"
+          ],
+          "followUps": [
+            "make_shared 在什么情况下会推迟释放对象的内存？",
+            "C++20 的 std::atomic<std::shared_ptr<T>> 能带来什么？"
+          ]
+        },
+        "ja": {
+          "title": "C++ のコードレビューで unique_ptr・shared_ptr・weak_ptr を使い分ける",
+          "prompt": "コードレビューで、明らかに所有者が 1 人のオブジェクトも含め、ほぼすべてのヒープオブジェクトに std::shared_ptr が使われているのに気づきました。どんなフィードバックをしますか。std::unique_ptr、std::shared_ptr、std::weak_ptr をいつ使うか、そして shared_ptr の実行時コストを説明してください。",
+          "hints": [
+            "それぞれのオブジェクトをいつ破棄するかは、誰が決めますか。",
+            "shared_ptr はオブジェクトの横にどんな追加データを持ち、それはどう更新されますか。"
+          ],
+          "goodAnswerOutline": [
+            "unique_ptr は単独所有を表します。ムーブ専用で、デリーターが状態を持たなければ生ポインターと同じサイズであり、正しく書いた手動の delete と比べて実行時コストはありません。",
+            "shared_ptr は、単一の所有者が寿命を決められない本当の共有所有のためのものです。参照カウントを持つ制御ブロックをアトミックに更新するので、コピーや破棄のたびにアトミック操作のコストがかかります。make_shared はオブジェクトと制御ブロックを 1 回の確保にまとめます。",
+            "weak_ptr は shared_ptr が管理するオブジェクトを、寿命を延ばさずに観察します。オブジェクトがなくなると lock() は空の shared_ptr を返します。親へのリンク、オブザーバー、キャッシュなどの循環を断つのに使います。",
+            "オブジェクトを使うだけの関数は参照か生ポインターを受け取るべきです。スマートポインターを渡すのは、その関数が所有に関わるときだけです。",
+            "デフォルトは unique_ptr にします。後から unique_ptr の右辺値から shared_ptr を作れますが、逆はできません。"
+          ],
+          "pitfalls": [
+            "同じ生ポインターから shared_ptr を 2 つ作り、オブジェクトを二重に delete する。オブジェクトが自分自身への shared_ptr を必要とするなら enable_shared_from_this を使います。",
+            "shared_ptr を使えば指す先のオブジェクトがスレッドセーフになると思い込む。スレッドセーフなのは参照カウントだけです。"
+          ],
+          "followUps": [
+            "make_shared がオブジェクトのメモリー解放を遅らせるのはどんなときですか。",
+            "C++20 の std::atomic<std::shared_ptr<T>> で何が得られますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-noexcept-move-vector-growth",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "struct Record {\n    std::string name;\n    std::vector<int> values;\n\n    explicit Record(std::string n) : name(std::move(n)) {}\n    Record(const Record&) = default;\n    Record(Record&& other)\n        : name(std::move(other.name)), values(std::move(other.values)) {\n        log_event(\"record moved\");\n    }\n};\n\nstd::vector<Record> records;\n// records.emplace_back(...) is called many times"
+      },
+      "copies": {
+        "en": {
+          "title": "Why std::vector copies instead of moves when a C++ move constructor is not noexcept",
+          "prompt": "A profiler shows that every time records grows, each existing Record is copied, even though Record has a move constructor. Explain why, what std::move actually does, how you would fix Record, and what state a moved-from std::string is in.",
+          "hints": [
+            "What guarantee does vector give if an exception is thrown halfway through relocating its elements?",
+            "Look at the exact declaration of the move constructor. What is missing?"
+          ],
+          "goodAnswerOutline": [
+            "std::move is only a cast to an rvalue reference. It moves nothing by itself; a move happens only if overload resolution picks a move constructor or move assignment.",
+            "When std::vector reallocates, it keeps the strong exception guarantee. It relocates elements with std::move_if_noexcept: if the move constructor may throw and a copy constructor exists, it copies.",
+            "Record's hand-written move constructor is not declared noexcept, so the vector copies. Mark it noexcept, or better, remove it and let the compiler generate it. The defaulted move here is noexcept because std::string and std::vector have noexcept move constructors. The logging then has to move elsewhere.",
+            "This is the rule of zero: when members already manage their resources, declare no special members. A user-declared copy constructor or destructor suppresses the implicit move constructor, so moves quietly fall back to copies.",
+            "A moved-from std::string or std::vector is in a valid but unspecified state. You can assign to it or destroy it, but you should not rely on its contents."
+          ],
+          "pitfalls": [
+            "Writing return std::move(local);, which can prevent copy elision and make the return slower.",
+            "Reading a variable after moving from it as if it were guaranteed to be empty."
+          ],
+          "followUps": [
+            "How would you check at compile time that Record stays nothrow move constructible?",
+            "What does emplace_back change compared with push_back for this type?"
+          ]
+        },
+        "es": {
+          "title": "Por qué std::vector copia en vez de mover cuando el constructor de movimiento en C++ no es noexcept",
+          "prompt": "Un profiler muestra que cada vez que records crece se copia cada Record existente, aunque Record tiene constructor de movimiento. Explica por qué, qué hace realmente std::move, cómo corregirías Record y en qué estado queda un std::string del que se ha movido.",
+          "hints": [
+            "¿Qué garantía da vector si se lanza una excepción a mitad de reubicar sus elementos?",
+            "Mira la declaración exacta del constructor de movimiento. ¿Qué le falta?"
+          ],
+          "goodAnswerOutline": [
+            "std::move es solo un cast a referencia rvalue. No mueve nada por sí mismo; el movimiento ocurre solo si la resolución de sobrecarga elige un constructor o una asignación de movimiento.",
+            "Cuando std::vector reubica, mantiene la garantía fuerte frente a excepciones. Traslada los elementos con std::move_if_noexcept: si el constructor de movimiento puede lanzar y existe un constructor de copia, copia.",
+            "El constructor de movimiento escrito a mano en Record no está declarado noexcept, así que el vector copia. Márcalo noexcept o, mejor, elimínalo y deja que lo genere el compilador. El movimiento por defecto aquí es noexcept porque std::string y std::vector tienen constructores de movimiento noexcept. El log tendrá que ir a otro sitio.",
+            "Es la regla del cero: si los miembros ya gestionan sus recursos, no declares miembros especiales. Un constructor de copia o un destructor declarados por el usuario suprimen el constructor de movimiento implícito, y los movimientos pasan en silencio a ser copias.",
+            "Un std::string o std::vector del que se ha movido queda en un estado válido pero no especificado. Puedes asignarle un valor o destruirlo, pero no deberías contar con su contenido."
+          ],
+          "pitfalls": [
+            "Escribir return std::move(local);, que puede impedir la elisión de copia y hacer el retorno más lento.",
+            "Leer una variable después de moverla como si estuviera garantizado que está vacía."
+          ],
+          "followUps": [
+            "¿Cómo comprobarías en tiempo de compilación que Record sigue siendo construible por movimiento sin lanzar?",
+            "¿Qué cambia emplace_back frente a push_back para este tipo?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi std::vector copie au lieu de déplacer quand le constructeur de déplacement C++ n'est pas noexcept",
+          "prompt": "Un profileur montre qu'à chaque agrandissement de records, chaque Record existant est copié, alors que Record a un constructeur de déplacement. Expliquez pourquoi, ce que fait réellement std::move, comment vous corrigeriez Record et dans quel état se trouve un std::string après un déplacement.",
+          "hints": [
+            "Quelle garantie vector offre-t-il si une exception survient au milieu du déplacement de ses éléments ?",
+            "Regardez la déclaration exacte du constructeur de déplacement. Que manque-t-il ?"
+          ],
+          "goodAnswerOutline": [
+            "std::move n'est qu'un cast vers une référence rvalue. Il ne déplace rien ; le déplacement n'a lieu que si la résolution de surcharge choisit un constructeur ou une affectation de déplacement.",
+            "Quand std::vector réalloue, il conserve la garantie forte face aux exceptions. Il transfère les éléments avec std::move_if_noexcept : si le constructeur de déplacement peut lever une exception et qu'un constructeur de copie existe, il copie.",
+            "Le constructeur de déplacement écrit à la main dans Record n'est pas déclaré noexcept, donc le vecteur copie. Marquez-le noexcept ou, mieux, supprimez-le et laissez le compilateur le générer. Le déplacement par défaut est ici noexcept, car std::string et std::vector ont des constructeurs de déplacement noexcept. La journalisation devra aller ailleurs.",
+            "C'est la règle du zéro : quand les membres gèrent déjà leurs ressources, ne déclarez aucun membre spécial. Un constructeur de copie ou un destructeur déclaré par l'utilisateur supprime le constructeur de déplacement implicite, et les déplacements deviennent silencieusement des copies.",
+            "Un std::string ou std::vector dont on a déplacé le contenu est dans un état valide mais non spécifié. On peut lui affecter une valeur ou le détruire, mais pas compter sur son contenu."
+          ],
+          "pitfalls": [
+            "Écrire return std::move(local);, ce qui peut empêcher l'élision de copie et ralentir le retour.",
+            "Lire une variable après l'avoir déplacée comme si elle était garantie vide."
+          ],
+          "followUps": [
+            "Comment vérifieriez-vous à la compilation que Record reste constructible par déplacement sans exception ?",
+            "Qu'est-ce qu'emplace_back change par rapport à push_back pour ce type ?"
+          ]
+        },
+        "de": {
+          "title": "Warum std::vector kopiert statt verschiebt, wenn der C++-Move-Konstruktor nicht noexcept ist",
+          "prompt": "Ein Profiler zeigt, dass bei jedem Wachstum von records jeder vorhandene Record kopiert wird, obwohl Record einen Move-Konstruktor hat. Erklären Sie warum, was std::move tatsächlich tut, wie Sie Record korrigieren würden und in welchem Zustand ein std::string nach dem Verschieben ist.",
+          "hints": [
+            "Welche Garantie gibt vector, wenn mitten beim Umziehen der Elemente eine Exception fliegt?",
+            "Sehen Sie sich die genaue Deklaration des Move-Konstruktors an. Was fehlt?"
+          ],
+          "goodAnswerOutline": [
+            "std::move ist nur ein Cast auf eine Rvalue-Referenz. Es verschiebt selbst nichts; verschoben wird nur, wenn die Überladungsauflösung einen Move-Konstruktor oder eine Move-Zuweisung wählt.",
+            "Beim Reallozieren hält std::vector die starke Ausnahmegarantie ein. Es zieht Elemente mit std::move_if_noexcept um: Kann der Move-Konstruktor werfen und gibt es einen Kopierkonstruktor, wird kopiert.",
+            "Der handgeschriebene Move-Konstruktor von Record ist nicht noexcept deklariert, also kopiert der Vektor. Markieren Sie ihn noexcept oder, besser, entfernen Sie ihn und lassen Sie ihn vom Compiler erzeugen. Der Default-Move ist hier noexcept, weil std::string und std::vector noexcept-Move-Konstruktoren haben. Das Logging muss dann woandershin.",
+            "Das ist die Rule of Zero: Wenn die Member ihre Ressourcen schon selbst verwalten, deklarieren Sie keine speziellen Member. Ein benutzerdeklarierter Kopierkonstruktor oder Destruktor unterdrückt den impliziten Move-Konstruktor, und Moves werden stillschweigend zu Kopien.",
+            "Ein std::string oder std::vector, aus dem verschoben wurde, ist in einem gültigen, aber unspezifizierten Zustand. Man darf ihm etwas zuweisen oder ihn zerstören, sich aber nicht auf seinen Inhalt verlassen."
+          ],
+          "pitfalls": [
+            "return std::move(local); schreiben, was Copy Elision verhindern und die Rückgabe langsamer machen kann.",
+            "Eine Variable nach dem Verschieben lesen, als wäre sie garantiert leer."
+          ],
+          "followUps": [
+            "Wie prüfen Sie zur Compile-Zeit, dass Record nothrow-move-konstruierbar bleibt?",
+            "Was ändert emplace_back gegenüber push_back für diesen Typ?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا ينسخ std::vector بدل النقل عندما لا يكون مُنشئ النقل في C++ من نوع noexcept",
+          "prompt": "تُظهر أداة التنميط أنه في كل مرة يكبر فيها records يُنسخ كل Record موجود، مع أن لـ Record مُنشئ نقل. اشرح السبب، وما الذي يفعله std::move فعلًا، وكيف ستصلح Record، وفي أي حالة يكون std::string بعد النقل منه.",
+          "hints": [
+            "ما الضمان الذي يقدمه vector إذا رُمي استثناء في منتصف نقل عناصره؟",
+            "انظر إلى التصريح الدقيق لمُنشئ النقل. ما الناقص؟"
+          ],
+          "goodAnswerOutline": [
+            "std::move مجرد تحويل إلى مرجع rvalue. لا ينقل شيئًا بنفسه؛ يحدث النقل فقط إذا اختار حل التحميل الزائد مُنشئ نقل أو إسناد نقل.",
+            "عندما يعيد std::vector الحجز فإنه يحافظ على ضمان الاستثناء القوي. ينقل العناصر عبر std::move_if_noexcept: إذا كان مُنشئ النقل قد يرمي استثناءً وكان هناك مُنشئ نسخ، فإنه ينسخ.",
+            "مُنشئ النقل المكتوب يدويًا في Record غير مصرّح بأنه noexcept، لذا ينسخ المتجه. ضع عليه noexcept، أو الأفضل أن تحذفه وتترك المترجم يولّده. النقل الافتراضي هنا noexcept لأن std::string و std::vector لهما مُنشئا نقل من نوع noexcept. وعندها يجب نقل التسجيل إلى مكان آخر.",
+            "هذه قاعدة الصفر: إذا كانت الأعضاء تدير مواردها بنفسها فلا تصرّح بأي أعضاء خاصة. مُنشئ النسخ أو المدمّر المصرّح به من المستخدم يمنع توليد مُنشئ النقل الضمني، فيتحول النقل بصمت إلى نسخ.",
+            "يكون std::string أو std::vector بعد النقل منه في حالة صالحة لكن غير محددة. يمكنك الإسناد إليه أو تدميره، لكن لا يجوز الاعتماد على محتواه."
+          ],
+          "pitfalls": [
+            "كتابة return std::move(local);، وهذا قد يمنع حذف النسخ (copy elision) ويجعل الإرجاع أبطأ.",
+            "قراءة متغير بعد النقل منه كأنه فارغ بالضرورة."
+          ],
+          "followUps": [
+            "كيف تتحقق وقت الترجمة من أن Record يبقى قابلًا للإنشاء بالنقل دون رمي استثناءات؟",
+            "ما الذي يغيّره emplace_back مقارنة بـ push_back لهذا النوع؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему std::vector копирует вместо перемещения, если конструктор перемещения в C++ не noexcept",
+          "prompt": "Профилировщик показывает, что при каждом росте records каждый существующий Record копируется, хотя у Record есть конструктор перемещения. Объясните почему, что на самом деле делает std::move, как исправить Record и в каком состоянии находится std::string после перемещения из него.",
+          "hints": [
+            "Какую гарантию даёт vector, если исключение возникнет посреди переноса элементов?",
+            "Посмотрите на точное объявление конструктора перемещения. Чего не хватает?"
+          ],
+          "goodAnswerOutline": [
+            "std::move представляет собой всего лишь приведение к rvalue-ссылке. Само по себе оно ничего не перемещает; перемещение происходит, только если разрешение перегрузки выбирает конструктор или оператор перемещающего присваивания.",
+            "При перевыделении std::vector сохраняет строгую гарантию безопасности исключений. Он переносит элементы через std::move_if_noexcept: если конструктор перемещения может бросить исключение, а конструктор копирования есть, выполняется копирование.",
+            "Написанный вручную конструктор перемещения Record не объявлен noexcept, поэтому вектор копирует. Пометьте его noexcept или, лучше, удалите и дайте компилятору сгенерировать его. Сгенерированное перемещение здесь noexcept, потому что у std::string и std::vector конструкторы перемещения noexcept. Логирование тогда придётся перенести в другое место.",
+            "Это правило нуля: если члены сами управляют ресурсами, не объявляйте специальные функции-члены. Объявленный пользователем конструктор копирования или деструктор подавляет неявный конструктор перемещения, и перемещения незаметно превращаются в копирования.",
+            "std::string или std::vector после перемещения из него находится в корректном, но неопределённом состоянии. Ему можно присвоить значение или уничтожить его, но полагаться на его содержимое нельзя."
+          ],
+          "pitfalls": [
+            "Писать return std::move(local);, что может помешать устранению копирования и замедлить возврат.",
+            "Читать переменную после перемещения так, будто она гарантированно пуста."
+          ],
+          "followUps": [
+            "Как проверить на этапе компиляции, что Record остаётся nothrow move constructible?",
+            "Что меняет emplace_back по сравнению с push_back для этого типа?"
+          ]
+        },
+        "zh": {
+          "title": "C++ 移动构造函数不是 noexcept 时，为什么 std::vector 会拷贝而不是移动",
+          "prompt": "性能剖析显示，每当 records 扩容时，所有已有的 Record 都被拷贝了一遍，尽管 Record 有移动构造函数。请解释原因、std::move 实际做了什么、你会如何修改 Record，以及被移动后的 std::string 处于什么状态。",
+          "hints": [
+            "如果在搬迁元素的中途抛出异常，vector 提供什么样的保证？",
+            "仔细看移动构造函数的声明，少了什么？"
+          ],
+          "goodAnswerOutline": [
+            "std::move 只是一个到右值引用的转换，它本身不移动任何东西。只有当重载决议选中移动构造函数或移动赋值时，才会真正发生移动。",
+            "std::vector 重新分配时要维持强异常安全保证。它用 std::move_if_noexcept 搬迁元素：如果移动构造函数可能抛异常且存在拷贝构造函数，就会改用拷贝。",
+            "Record 手写的移动构造函数没有声明为 noexcept，所以 vector 选择拷贝。可以给它加上 noexcept；更好的做法是删掉它，让编译器生成。这里默认生成的移动是 noexcept，因为 std::string 和 std::vector 的移动构造函数都是 noexcept。日志则需要挪到别处。",
+            "这就是零法则：如果成员已经管理好自己的资源，就不要声明任何特殊成员函数。用户声明的拷贝构造函数或析构函数会抑制隐式移动构造函数的生成，移动会悄悄退化为拷贝。",
+            "被移动后的 std::string 或 std::vector 处于有效但未指定的状态。你可以给它赋值或销毁它，但不应依赖它的内容。"
+          ],
+          "pitfalls": [
+            "写 return std::move(local);，这可能阻止拷贝消除，让返回变慢。",
+            "移动之后还读取原变量，并假定它一定为空。"
+          ],
+          "followUps": [
+            "如何在编译期检查 Record 始终是 nothrow move constructible？",
+            "对于这个类型，emplace_back 与 push_back 相比有什么不同？"
+          ]
+        },
+        "ja": {
+          "title": "C++ のムーブコンストラクターが noexcept でないと std::vector がムーブせずコピーする理由",
+          "prompt": "プロファイラーによると、records が拡張されるたびに既存の Record がすべてコピーされています。Record にはムーブコンストラクターがあるのにです。理由、std::move が実際に何をするのか、Record の直し方、そしてムーブ元になった std::string がどんな状態にあるかを説明してください。",
+          "hints": [
+            "要素の移し替えの途中で例外が投げられたら、vector はどんな保証をしますか。",
+            "ムーブコンストラクターの宣言を正確に見てください。何が足りませんか。"
+          ],
+          "goodAnswerOutline": [
+            "std::move は右辺値参照へのキャストにすぎず、それ自体は何もムーブしません。ムーブが起きるのは、オーバーロード解決がムーブコンストラクターかムーブ代入を選んだときだけです。",
+            "std::vector は再確保の際に強い例外保証を守ります。要素の移し替えには std::move_if_noexcept を使い、ムーブコンストラクターが例外を投げうる場合でコピーコンストラクターがあれば、コピーします。",
+            "Record の手書きのムーブコンストラクターは noexcept と宣言されていないので、vector はコピーします。noexcept を付けるか、より良いのは削除してコンパイラーに生成させることです。ここで生成されるムーブは、std::string と std::vector のムーブコンストラクターが noexcept なので noexcept になります。ログ出力は別の場所に移す必要があります。",
+            "これが rule of zero です。メンバーが自分でリソースを管理しているなら、特殊メンバー関数を宣言しません。ユーザー宣言のコピーコンストラクターやデストラクターがあると暗黙のムーブコンストラクターが生成されず、ムーブが黙ってコピーになります。",
+            "ムーブ元の std::string や std::vector は、有効だが未規定の状態です。代入や破棄はできますが、中身を当てにしてはいけません。"
+          ],
+          "pitfalls": [
+            "return std::move(local); と書き、コピー省略を妨げて戻りを遅くする。",
+            "ムーブした後の変数を、必ず空であるかのように読む。"
+          ],
+          "followUps": [
+            "Record が例外を投げずにムーブ構築できることを、コンパイル時にどう確認しますか。",
+            "この型では、emplace_back は push_back と比べて何が違いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-vector-erase-iterator-invalidation",
+      "kind": "language",
+      "topicId": "arrays",
+      "patternId": "arrays",
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "void drop_negatives(std::vector<int>& v) {\n    for (auto it = v.begin(); it != v.end(); ++it) {\n        if (*it < 0) {\n            v.erase(it);\n        }\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Erasing from a C++ vector while iterating without invalidating the iterator",
+          "prompt": "drop_negatives sometimes crashes and sometimes leaves negative numbers behind. Explain both symptoms, fix the function, and summarize which std::vector operations invalidate iterators, pointers and references.",
+          "hints": [
+            "What does the standard say about it after v.erase(it)?",
+            "Run the loop by hand on {1, -2, -3, 4}. Which element is checked after -2 is erased?"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase invalidates iterators and references at and after the erased position. Incrementing it afterwards is undefined behavior, which explains the crashes.",
+            "Even when it seems to work, erase shifts the next element into the current slot and the loop's ++it skips it, so a negative right after another negative survives.",
+            "A correct loop uses the return value: if (*it < 0) it = v.erase(it); else ++it;. Each erase shifts the tail, so this loop is O(n squared) in the worst case.",
+            "Better: std::erase_if(v, [](int x) { return x < 0; }) in C++20, or the erase-remove idiom with std::remove_if before that. Both run in O(n).",
+            "Vector invalidation rules: insertion that reallocates invalidates everything; insertion without reallocation invalidates positions at or after the insertion point (for push_back, only end()); reserve invalidates everything if it reallocates; clear invalidates everything."
+          ],
+          "pitfalls": [
+            "Fixing the crash with --it after erase, which breaks when the first element is erased.",
+            "Erasing inside a range-based for loop, which hides the iterator but has the same problem."
+          ],
+          "followUps": [
+            "How do the invalidation rules differ for std::list and std::unordered_map?",
+            "Which tools would have caught this bug in a test run?"
+          ]
+        },
+        "es": {
+          "title": "Borrar de un vector de C++ mientras se recorre sin invalidar el iterador",
+          "prompt": "drop_negatives a veces se cae y a veces deja números negativos. Explica ambos síntomas, corrige la función y resume qué operaciones de std::vector invalidan iteradores, punteros y referencias.",
+          "hints": [
+            "¿Qué dice el estándar sobre it después de v.erase(it)?",
+            "Recorre el bucle a mano con {1, -2, -3, 4}. ¿Qué elemento se comprueba después de borrar -2?"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase invalida los iteradores y referencias en la posición borrada y las siguientes. Incrementar it después es comportamiento indefinido, lo que explica los cuelgues.",
+            "Incluso cuando parece funcionar, erase desplaza el siguiente elemento a la posición actual y el ++it del bucle se lo salta, así que un negativo justo detrás de otro sobrevive.",
+            "Un bucle correcto usa el valor de retorno: if (*it < 0) it = v.erase(it); else ++it;. Cada erase desplaza la cola, así que en el peor caso el bucle es O(n al cuadrado).",
+            "Mejor: std::erase_if(v, [](int x) { return x < 0; }) en C++20, o antes el idioma erase-remove con std::remove_if. Ambos son O(n).",
+            "Reglas de invalidación de vector: una inserción que reasigna invalida todo; sin reasignación invalida las posiciones desde el punto de inserción (en push_back, solo end()); reserve invalida todo si reasigna; clear invalida todo."
+          ],
+          "pitfalls": [
+            "Arreglar el cuelgue con --it después de erase, que falla cuando se borra el primer elemento.",
+            "Borrar dentro de un for basado en rango, que oculta el iterador pero tiene el mismo problema."
+          ],
+          "followUps": [
+            "¿En qué se diferencian las reglas de invalidación de std::list y std::unordered_map?",
+            "¿Qué herramientas habrían detectado este fallo al ejecutar los tests?"
+          ]
+        },
+        "fr": {
+          "title": "Supprimer d'un vector C++ pendant le parcours sans invalider l'itérateur",
+          "prompt": "drop_negatives plante parfois et laisse parfois des nombres négatifs. Expliquez les deux symptômes, corrigez la fonction et résumez quelles opérations de std::vector invalident les itérateurs, pointeurs et références.",
+          "hints": [
+            "Que dit la norme de it après v.erase(it) ?",
+            "Déroulez la boucle à la main sur {1, -2, -3, 4}. Quel élément est examiné après la suppression de -2 ?"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase invalide les itérateurs et références à la position supprimée et après. Incrémenter it ensuite est un comportement indéfini, ce qui explique les plantages.",
+            "Même quand cela semble marcher, erase décale l'élément suivant à la position courante et le ++it de la boucle le saute : un négatif juste après un autre négatif survit.",
+            "Une boucle correcte utilise la valeur de retour : if (*it < 0) it = v.erase(it); else ++it;. Chaque erase décale la fin du tableau, donc la boucle est en O(n au carré) dans le pire cas.",
+            "Mieux : std::erase_if(v, [](int x) { return x < 0; }) en C++20, ou l'idiome erase-remove avec std::remove_if avant. Les deux sont en O(n).",
+            "Règles d'invalidation de vector : une insertion qui réalloue invalide tout ; sans réallocation, elle invalide les positions à partir du point d'insertion (pour push_back, seulement end()) ; reserve invalide tout s'il réalloue ; clear invalide tout."
+          ],
+          "pitfalls": [
+            "Corriger le plantage avec --it après erase, ce qui casse quand on supprime le premier élément.",
+            "Supprimer dans une boucle for basée sur un intervalle, qui masque l'itérateur mais a le même problème."
+          ],
+          "followUps": [
+            "En quoi les règles d'invalidation diffèrent-elles pour std::list et std::unordered_map ?",
+            "Quels outils auraient détecté ce bogue pendant les tests ?"
+          ]
+        },
+        "de": {
+          "title": "Aus einem C++-vector beim Iterieren löschen, ohne den Iterator ungültig zu machen",
+          "prompt": "drop_negatives stürzt manchmal ab und lässt manchmal negative Zahlen übrig. Erklären Sie beide Symptome, korrigieren Sie die Funktion und fassen Sie zusammen, welche std::vector-Operationen Iteratoren, Zeiger und Referenzen ungültig machen.",
+          "hints": [
+            "Was sagt der Standard über it nach v.erase(it)?",
+            "Gehen Sie die Schleife von Hand mit {1, -2, -3, 4} durch. Welches Element wird geprüft, nachdem -2 gelöscht wurde?"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase macht Iteratoren und Referenzen an und nach der gelöschten Position ungültig. it danach zu inkrementieren ist undefiniertes Verhalten, daher die Abstürze.",
+            "Auch wenn es zu funktionieren scheint, rückt erase das nächste Element an die aktuelle Stelle, und das ++it der Schleife überspringt es. Eine negative Zahl direkt nach einer anderen bleibt also stehen.",
+            "Eine korrekte Schleife nutzt den Rückgabewert: if (*it < 0) it = v.erase(it); else ++it;. Jedes erase verschiebt den Rest, im schlimmsten Fall ist die Schleife daher O(n zum Quadrat).",
+            "Besser: std::erase_if(v, [](int x) { return x < 0; }) in C++20, davor das Erase-Remove-Idiom mit std::remove_if. Beides läuft in O(n).",
+            "Invalidierungsregeln für vector: Einfügen mit Reallokation macht alles ungültig; ohne Reallokation die Positionen ab der Einfügestelle (bei push_back nur end()); reserve macht alles ungültig, wenn es realloziert; clear macht alles ungültig."
+          ],
+          "pitfalls": [
+            "Den Absturz mit --it nach erase beheben, was beim Löschen des ersten Elements bricht.",
+            "In einer bereichsbasierten for-Schleife löschen. Der Iterator ist dort nur versteckt, das Problem bleibt dasselbe."
+          ],
+          "followUps": [
+            "Wie unterscheiden sich die Invalidierungsregeln bei std::list und std::unordered_map?",
+            "Welche Werkzeuge hätten diesen Fehler in einem Testlauf gefunden?"
+          ]
+        },
+        "ar": {
+          "title": "الحذف من vector في C++ أثناء المرور عليه دون إبطال المكرر",
+          "prompt": "تنهار drop_negatives أحيانًا، وأحيانًا تترك أرقامًا سالبة. اشرح العَرَضين، وأصلح الدالة، ولخّص عمليات std::vector التي تُبطل المكررات والمؤشرات والمراجع.",
+          "hints": [
+            "ماذا يقول المعيار عن it بعد v.erase(it)؟",
+            "نفّذ الحلقة يدويًا على {1, -2, -3, 4}. أي عنصر يُفحص بعد حذف -2؟"
+          ],
+          "goodAnswerOutline": [
+            "يُبطل vector::erase المكررات والمراجع عند الموضع المحذوف وما بعده. زيادة it بعد ذلك سلوك غير معرّف، وهذا يفسر الانهيارات.",
+            "حتى عندما يبدو أنها تعمل، تزيح erase العنصر التالي إلى الموضع الحالي فيتخطاه ++it في الحلقة، فيبقى الرقم السالب الذي يلي سالبًا آخر مباشرة.",
+            "الحلقة الصحيحة تستخدم القيمة المُعادة: if (*it < 0) it = v.erase(it); else ++it;. كل erase يزيح بقية العناصر، لذا تكون الحلقة O(n تربيع) في أسوأ الحالات.",
+            "الأفضل: std::erase_if(v, [](int x) { return x < 0; }) في C++20، أو قبلها أسلوب erase-remove مع std::remove_if. كلاهما O(n).",
+            "قواعد الإبطال في vector: الإدراج الذي يعيد الحجز يُبطل كل شيء؛ ومن دون إعادة حجز يُبطل المواضع من نقطة الإدراج فما بعد (في push_back يُبطل end() فقط)؛ و reserve يُبطل كل شيء إذا أعاد الحجز؛ و clear يُبطل كل شيء."
+          ],
+          "pitfalls": [
+            "إصلاح الانهيار بـ --it بعد erase، وهذا ينكسر عند حذف العنصر الأول.",
+            "الحذف داخل حلقة for القائمة على النطاق، فهي تخفي المكرر لكن المشكلة نفسها باقية."
+          ],
+          "followUps": [
+            "كيف تختلف قواعد الإبطال في std::list و std::unordered_map؟",
+            "ما الأدوات التي كانت ستكشف هذا الخلل أثناء تشغيل الاختبارات؟"
+          ]
+        },
+        "ru": {
+          "title": "Удаление из vector в C++ во время обхода без инвалидации итератора",
+          "prompt": "drop_negatives иногда падает, а иногда оставляет отрицательные числа. Объясните оба симптома, исправьте функцию и кратко перечислите, какие операции std::vector инвалидируют итераторы, указатели и ссылки.",
+          "hints": [
+            "Что стандарт говорит об it после v.erase(it)?",
+            "Пройдите цикл вручную на {1, -2, -3, 4}. Какой элемент проверяется после удаления -2?"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase инвалидирует итераторы и ссылки на удалённой позиции и после неё. Инкремент it после этого является неопределённым поведением, отсюда и падения.",
+            "Даже когда кажется, что всё работает, erase сдвигает следующий элемент на текущую позицию, и ++it в цикле его пропускает. Отрицательное число сразу после другого отрицательного остаётся.",
+            "Правильный цикл использует возвращаемое значение: if (*it < 0) it = v.erase(it); else ++it;. Каждый erase сдвигает хвост, поэтому в худшем случае цикл работает за O(n в квадрате).",
+            "Лучше: std::erase_if(v, [](int x) { return x < 0; }) в C++20, а до него идиома erase-remove с std::remove_if. Оба варианта работают за O(n).",
+            "Правила инвалидации для vector: вставка с перевыделением инвалидирует всё; без перевыделения инвалидирует позиции начиная с точки вставки (для push_back только end()); reserve инвалидирует всё, если перевыделяет; clear инвалидирует всё."
+          ],
+          "pitfalls": [
+            "Чинить падение через --it после erase, что ломается при удалении первого элемента.",
+            "Удалять внутри range-based for: итератор там скрыт, но проблема та же."
+          ],
+          "followUps": [
+            "Чем отличаются правила инвалидации для std::list и std::unordered_map?",
+            "Какие инструменты поймали бы эту ошибку при прогоне тестов?"
+          ]
+        },
+        "zh": {
+          "title": "在遍历 C++ vector 时删除元素而不让迭代器失效",
+          "prompt": "drop_negatives 有时会崩溃，有时又会漏删负数。请解释这两种现象，修复函数，并总结 std::vector 的哪些操作会让迭代器、指针和引用失效。",
+          "hints": [
+            "关于 v.erase(it) 之后的 it，标准是怎么规定的？",
+            "用 {1, -2, -3, 4} 手动走一遍循环。删除 -2 之后检查的是哪个元素？"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase 会使被删除位置及其之后的迭代器和引用失效。之后再对 it 自增属于未定义行为，这解释了崩溃。",
+            "即使看似能运行，erase 也会把下一个元素挪到当前位置，而循环的 ++it 会跳过它，所以紧跟在另一个负数之后的负数会被漏掉。",
+            "正确的循环要使用返回值：if (*it < 0) it = v.erase(it); else ++it;。每次 erase 都要移动后面的元素，所以最坏情况下这个循环是 O(n 的平方)。",
+            "更好的做法：C++20 中用 std::erase_if(v, [](int x) { return x < 0; })，在此之前用 std::remove_if 配合 erase 的惯用法。两者都是 O(n)。",
+            "vector 的失效规则：导致重新分配的插入会让所有迭代器失效；不重新分配时，插入点及之后的位置失效（push_back 只影响 end()）；reserve 若重新分配则全部失效；clear 全部失效。"
+          ],
+          "pitfalls": [
+            "在 erase 之后用 --it 来修复崩溃，删除第一个元素时就会出错。",
+            "在基于范围的 for 循环里删除元素，迭代器只是被隐藏了，问题依旧。"
+          ],
+          "followUps": [
+            "std::list 和 std::unordered_map 的失效规则有何不同？",
+            "哪些工具能在运行测试时发现这个 bug？"
+          ]
+        },
+        "ja": {
+          "title": "C++ の vector を走査しながらイテレーターを無効にせずに要素を削除する",
+          "prompt": "drop_negatives はときどきクラッシュし、ときどき負の数を消し残します。両方の症状を説明し、関数を修正し、std::vector のどの操作がイテレーター、ポインター、参照を無効にするかをまとめてください。",
+          "hints": [
+            "v.erase(it) の後の it について、規格は何と言っていますか。",
+            "{1, -2, -3, 4} で手動でループをたどってください。-2 を削除した後に調べるのはどの要素ですか。"
+          ],
+          "goodAnswerOutline": [
+            "vector::erase は、削除した位置とそれ以降のイテレーターと参照を無効にします。その後で it をインクリメントするのは未定義動作で、これがクラッシュの原因です。",
+            "動いているように見える場合でも、erase は次の要素を現在の位置に詰め、ループの ++it がそれを飛ばします。そのため負の数の直後にある負の数が残ります。",
+            "正しいループは戻り値を使います。if (*it < 0) it = v.erase(it); else ++it; です。erase のたびに後ろの要素が詰められるので、最悪の場合このループは O(n の 2 乗) です。",
+            "より良い方法は、C++20 の std::erase_if(v, [](int x) { return x < 0; })、それ以前なら std::remove_if を使う erase-remove イディオムです。どちらも O(n) です。",
+            "vector の無効化ルール: 再確保を伴う挿入はすべてを無効にします。再確保がなければ挿入位置以降が無効になります（push_back なら end() のみ）。reserve は再確保すればすべて、clear はすべてを無効にします。"
+          ],
+          "pitfalls": [
+            "erase の後に --it してクラッシュを直そうとし、先頭要素を削除したときに壊れる。",
+            "範囲 for ループの中で削除する。イテレーターが見えなくなるだけで、問題は同じです。"
+          ],
+          "followUps": [
+            "std::list や std::unordered_map では無効化ルールがどう違いますか。",
+            "テスト実行時にこのバグを見つけられたツールは何ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "cplusplus-signed-overflow-check-ub",
+      "kind": "language",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": "cplusplus",
+      "roleIds": ["software-engineer", "security-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "cplusplus",
+        "code": "// Returns true if a + b would overflow. Callers pass b > 0.\nbool add_overflows(int a, int b) {\n    return a + b < a;\n}\n\n// In a release build:\n// add_overflows(INT_MAX, 1) returns false"
+      },
+      "copies": {
+        "en": {
+          "title": "Why a C++ signed overflow check disappears in optimized builds",
+          "prompt": "A teammate wrote this overflow check. In an optimized build it returns false even for a = INT_MAX and b = 1. Explain why, what undefined behavior means for the optimizer, and how you would write the check correctly.",
+          "hints": [
+            "Is a + b defined when the result does not fit in an int?",
+            "If the compiler may assume a + b never overflows, what can it simplify a + b < a to?"
+          ],
+          "goodAnswerOutline": [
+            "Signed integer overflow is undefined behavior. The compiler may assume a + b does not overflow, so it can simplify a + b < a to b < 0, which is false for every positive b.",
+            "Undefined behavior does not mean wraparound or a crash. The standard places no requirement on the program, and optimizers use that freedom to remove checks, reorder code and assume loops terminate.",
+            "A correct check tests before adding: for b > 0, overflow happens exactly when a > INT_MAX - b; for b < 0, when a < INT_MIN - b. GCC and Clang also provide __builtin_add_overflow, which reports overflow and gives the wrapped result.",
+            "Since C++20, signed integers must use two's complement representation, but overflow on arithmetic is still undefined. Unsigned arithmetic, by contrast, is defined to wrap modulo 2 to the power of N.",
+            "Catch these bugs with -fsanitize=undefined in tests. -fwrapv makes signed overflow wrap for a whole build in GCC and Clang, but it is a compiler-specific setting, not a portable fix."
+          ],
+          "pitfalls": [
+            "Arguing that the hardware wraps, so the code is fine. The optimizer reasons about the language rules, not the CPU.",
+            "Testing only in debug builds, where the check may appear to work."
+          ],
+          "followUps": [
+            "What other common kinds of undefined behavior let the optimizer delete code you wrote?",
+            "Why can a loop with an int counter sometimes be optimized more aggressively than one with an unsigned counter?"
+          ]
+        },
+        "es": {
+          "title": "Por qué una comprobación de desbordamiento con signo en C++ desaparece al optimizar",
+          "prompt": "Un compañero escribió esta comprobación de desbordamiento. En un build optimizado devuelve false incluso con a = INT_MAX y b = 1. Explica por qué, qué significa el comportamiento indefinido para el optimizador y cómo escribirías la comprobación correctamente.",
+          "hints": [
+            "¿Está definido a + b cuando el resultado no cabe en un int?",
+            "Si el compilador puede suponer que a + b nunca desborda, ¿a qué puede simplificar a + b < a?"
+          ],
+          "goodAnswerOutline": [
+            "El desbordamiento de enteros con signo es comportamiento indefinido. El compilador puede suponer que a + b no desborda y simplificar a + b < a a b < 0, que es falso para cualquier b positivo.",
+            "Comportamiento indefinido no significa que dé la vuelta ni que se caiga. El estándar no impone ningún requisito al programa, y los optimizadores usan esa libertad para eliminar comprobaciones, reordenar código y suponer que los bucles terminan.",
+            "Una comprobación correcta mira antes de sumar: con b > 0, hay desbordamiento exactamente cuando a > INT_MAX - b; con b < 0, cuando a < INT_MIN - b. GCC y Clang ofrecen además __builtin_add_overflow, que informa del desbordamiento y da el resultado con vuelta.",
+            "Desde C++20 los enteros con signo deben representarse en complemento a dos, pero el desbordamiento aritmético sigue siendo indefinido. La aritmética sin signo, en cambio, está definida para dar la vuelta módulo 2 elevado a N.",
+            "Detecta estos fallos con -fsanitize=undefined en los tests. -fwrapv hace que el desbordamiento con signo dé la vuelta en todo un build de GCC y Clang, pero es un ajuste del compilador, no una solución portable."
+          ],
+          "pitfalls": [
+            "Argumentar que el hardware da la vuelta y que por tanto el código está bien. El optimizador razona sobre las reglas del lenguaje, no sobre la CPU.",
+            "Probar solo en builds de depuración, donde la comprobación puede parecer correcta."
+          ],
+          "followUps": [
+            "¿Qué otros tipos comunes de comportamiento indefinido permiten al optimizador borrar código que escribiste?",
+            "¿Por qué un bucle con contador int a veces se optimiza más que uno con contador unsigned?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un test de dépassement signé en C++ disparaît dans les builds optimisés",
+          "prompt": "Un collègue a écrit ce test de dépassement. Dans un build optimisé, il renvoie false même pour a = INT_MAX et b = 1. Expliquez pourquoi, ce que le comportement indéfini signifie pour l'optimiseur, et comment écrire ce test correctement.",
+          "hints": [
+            "a + b est-il défini quand le résultat ne tient pas dans un int ?",
+            "Si le compilateur peut supposer que a + b ne déborde jamais, à quoi peut-il simplifier a + b < a ?"
+          ],
+          "goodAnswerOutline": [
+            "Le dépassement d'entier signé est un comportement indéfini. Le compilateur peut supposer que a + b ne déborde pas et simplifier a + b < a en b < 0, qui est faux pour tout b positif.",
+            "Comportement indéfini ne veut dire ni rebouclage ni plantage. La norme n'impose rien au programme, et les optimiseurs utilisent cette liberté pour supprimer des tests, réordonner du code et supposer que les boucles se terminent.",
+            "Un test correct vérifie avant d'additionner : pour b > 0, il y a dépassement exactement quand a > INT_MAX - b ; pour b < 0, quand a < INT_MIN - b. GCC et Clang fournissent aussi __builtin_add_overflow, qui signale le dépassement et donne le résultat rebouclé.",
+            "Depuis C++20, les entiers signés doivent être en complément à deux, mais le dépassement arithmétique reste indéfini. L'arithmétique non signée, elle, est définie pour reboucler modulo 2 puissance N.",
+            "Détectez ces bogues avec -fsanitize=undefined pendant les tests. -fwrapv fait reboucler le dépassement signé pour tout un build sous GCC et Clang, mais c'est un réglage propre au compilateur, pas une correction portable."
+          ],
+          "pitfalls": [
+            "Soutenir que le matériel reboucle, donc que le code est correct. L'optimiseur raisonne sur les règles du langage, pas sur le processeur.",
+            "Ne tester qu'en build de débogage, où le test peut sembler fonctionner."
+          ],
+          "followUps": [
+            "Quels autres cas courants de comportement indéfini permettent à l'optimiseur de supprimer du code que vous avez écrit ?",
+            "Pourquoi une boucle avec un compteur int peut-elle parfois être optimisée plus agressivement qu'une boucle avec un compteur unsigned ?"
+          ]
+        },
+        "de": {
+          "title": "Warum eine C++-Prüfung auf vorzeichenbehafteten Überlauf in optimierten Builds verschwindet",
+          "prompt": "Ein Kollege hat diese Überlaufprüfung geschrieben. In einem optimierten Build liefert sie false, sogar für a = INT_MAX und b = 1. Erklären Sie warum, was undefiniertes Verhalten für den Optimierer bedeutet und wie Sie die Prüfung korrekt schreiben würden.",
+          "hints": [
+            "Ist a + b definiert, wenn das Ergebnis nicht in einen int passt?",
+            "Wenn der Compiler annehmen darf, dass a + b nie überläuft, wozu kann er a + b < a vereinfachen?"
+          ],
+          "goodAnswerOutline": [
+            "Überlauf vorzeichenbehafteter Ganzzahlen ist undefiniertes Verhalten. Der Compiler darf annehmen, dass a + b nicht überläuft, und a + b < a zu b < 0 vereinfachen. Das ist für jedes positive b falsch.",
+            "Undefiniertes Verhalten heißt weder Wraparound noch Absturz. Der Standard stellt keinerlei Anforderung an das Programm, und Optimierer nutzen diese Freiheit, um Prüfungen zu entfernen, Code umzuordnen und anzunehmen, dass Schleifen terminieren.",
+            "Eine korrekte Prüfung testet vor der Addition: Für b > 0 tritt Überlauf genau dann auf, wenn a > INT_MAX - b; für b < 0, wenn a < INT_MIN - b. GCC und Clang bieten außerdem __builtin_add_overflow, das den Überlauf meldet und das umgebrochene Ergebnis liefert.",
+            "Seit C++20 müssen vorzeichenbehaftete Ganzzahlen im Zweierkomplement dargestellt werden, Überlauf bei Arithmetik bleibt aber undefiniert. Vorzeichenlose Arithmetik ist dagegen als Umbruch modulo 2 hoch N definiert.",
+            "Solche Fehler mit -fsanitize=undefined in Tests finden. -fwrapv lässt vorzeichenbehafteten Überlauf in GCC und Clang für den ganzen Build umbrechen, ist aber eine compilerspezifische Einstellung und keine portable Lösung."
+          ],
+          "pitfalls": [
+            "Argumentieren, die Hardware breche ohnehin um, also sei der Code in Ordnung. Der Optimierer argumentiert mit den Sprachregeln, nicht mit der CPU.",
+            "Nur in Debug-Builds testen, wo die Prüfung scheinbar funktioniert."
+          ],
+          "followUps": [
+            "Welche anderen häufigen Arten undefinierten Verhaltens erlauben dem Optimierer, Code zu löschen, den Sie geschrieben haben?",
+            "Warum lässt sich eine Schleife mit int-Zähler manchmal aggressiver optimieren als eine mit unsigned-Zähler?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يختفي فحص الفيضان للأعداد ذات الإشارة في C++ عند التحسين",
+          "prompt": "كتب زميل فحص الفيضان هذا. في بناء محسَّن يعيد false حتى عندما تكون a = INT_MAX و b = 1. اشرح السبب، وما معنى السلوك غير المعرّف بالنسبة إلى المحسِّن، وكيف تكتب الفحص بشكل صحيح.",
+          "hints": [
+            "هل a + b معرّف عندما لا تتسع النتيجة في int؟",
+            "إذا كان مسموحًا للمترجم أن يفترض أن a + b لا يفيض أبدًا، فإلى أي شيء يمكنه تبسيط a + b < a؟"
+          ],
+          "goodAnswerOutline": [
+            "فيضان الأعداد الصحيحة ذات الإشارة سلوك غير معرّف. يستطيع المترجم افتراض أن a + b لا يفيض، فيبسّط a + b < a إلى b < 0، وهذا خاطئ لكل b موجبة.",
+            "السلوك غير المعرّف لا يعني الالتفاف ولا الانهيار. المعيار لا يفرض أي متطلبات على البرنامج، والمحسِّنات تستغل هذه الحرية لحذف الفحوص وإعادة ترتيب الشيفرة وافتراض أن الحلقات تنتهي.",
+            "الفحص الصحيح يختبر قبل الجمع: عندما b > 0 يحدث الفيضان تمامًا إذا كان a > INT_MAX - b، وعندما b < 0 إذا كان a < INT_MIN - b. ويوفّر GCC و Clang أيضًا __builtin_add_overflow الذي يبلّغ عن الفيضان ويعطي النتيجة الملتفة.",
+            "منذ C++20 يجب تمثيل الأعداد ذات الإشارة بالمتمم الثنائي، لكن الفيضان في العمليات الحسابية ما زال غير معرّف. أما الحساب بلا إشارة فمعرّف بأنه يلتف بباقي القسمة على 2 مرفوعًا للقوة N.",
+            "اكشف هذه الأخطاء باستخدام -fsanitize=undefined في الاختبارات. الخيار -fwrapv يجعل فيضان الأعداد ذات الإشارة يلتف في البناء كله على GCC و Clang، لكنه إعداد خاص بالمترجم وليس حلًا قابلًا للنقل."
+          ],
+          "pitfalls": [
+            "القول إن العتاد يلتف أصلًا فالشيفرة سليمة. المحسِّن يستدل بقواعد اللغة لا بالمعالج.",
+            "الاختبار في بناءات التصحيح فقط، حيث قد يبدو الفحص سليمًا."
+          ],
+          "followUps": [
+            "ما الأنواع الشائعة الأخرى من السلوك غير المعرّف التي تسمح للمحسِّن بحذف شيفرة كتبتها؟",
+            "لماذا يمكن أحيانًا تحسين حلقة بعدّاد int بقوة أكبر من حلقة بعدّاد unsigned؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему проверка знакового переполнения в C++ исчезает в оптимизированной сборке",
+          "prompt": "Коллега написал такую проверку переполнения. В оптимизированной сборке она возвращает false даже для a = INT_MAX и b = 1. Объясните почему, что неопределённое поведение означает для оптимизатора и как написать проверку правильно.",
+          "hints": [
+            "Определено ли a + b, если результат не помещается в int?",
+            "Если компилятор вправе считать, что a + b никогда не переполняется, во что он может упростить a + b < a?"
+          ],
+          "goodAnswerOutline": [
+            "Переполнение знаковых целых является неопределённым поведением. Компилятор вправе считать, что a + b не переполняется, и упростить a + b < a до b < 0, а это ложно для любого положительного b.",
+            "Неопределённое поведение не означает ни циклического перехода, ни падения. Стандарт не предъявляет к программе никаких требований, и оптимизаторы пользуются этой свободой, чтобы удалять проверки, переставлять код и считать, что циклы завершаются.",
+            "Правильная проверка выполняется до сложения: при b > 0 переполнение происходит ровно тогда, когда a > INT_MAX - b; при b < 0, когда a < INT_MIN - b. В GCC и Clang есть также __builtin_add_overflow, который сообщает о переполнении и выдаёт результат с переходом.",
+            "Начиная с C++20 знаковые целые обязаны быть в дополнительном коде, но переполнение при арифметике по-прежнему не определено. Беззнаковая арифметика, напротив, определена как вычисление по модулю 2 в степени N.",
+            "Ловите такие ошибки с -fsanitize=undefined в тестах. -fwrapv в GCC и Clang делает знаковое переполнение циклическим для всей сборки, но это настройка конкретного компилятора, а не переносимое исправление."
+          ],
+          "pitfalls": [
+            "Утверждать, что железо всё равно делает переход по кругу, значит, код верен. Оптимизатор рассуждает по правилам языка, а не по процессору.",
+            "Проверять только в отладочных сборках, где проверка может казаться рабочей."
+          ],
+          "followUps": [
+            "Какие ещё частые виды неопределённого поведения позволяют оптимизатору удалить написанный вами код?",
+            "Почему цикл со счётчиком int иногда оптимизируется агрессивнее, чем цикл со счётчиком unsigned?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 C++ 的有符号溢出检查在优化构建中消失了",
+          "prompt": "一位同事写了这个溢出检查。在优化构建中，即使 a = INT_MAX、b = 1，它也返回 false。请解释原因、未定义行为对优化器意味着什么，以及如何正确编写这个检查。",
+          "hints": [
+            "当结果放不进 int 时，a + b 是有定义的吗？",
+            "如果编译器可以假定 a + b 永远不会溢出，它能把 a + b < a 简化成什么？"
+          ],
+          "goodAnswerOutline": [
+            "有符号整数溢出是未定义行为。编译器可以假定 a + b 不会溢出，于是把 a + b < a 简化为 b < 0，对任何正的 b 这都为假。",
+            "未定义行为既不代表回绕，也不代表崩溃。标准对程序不作任何要求，优化器会利用这种自由删除检查、重排代码，并假定循环一定会结束。",
+            "正确的检查要在相加之前判断：b > 0 时，当且仅当 a > INT_MAX - b 时溢出；b < 0 时，当 a < INT_MIN - b 时溢出。GCC 和 Clang 还提供 __builtin_add_overflow，它会报告是否溢出并给出回绕后的结果。",
+            "从 C++20 起，有符号整数必须采用二进制补码表示，但算术溢出仍然是未定义的。相比之下，无符号算术被定义为按 2 的 N 次方取模回绕。",
+            "在测试中用 -fsanitize=undefined 捕获这类 bug。-fwrapv 能让 GCC 和 Clang 在整个构建中对有符号溢出采用回绕，但这是编译器特定的设置，不是可移植的修复。"
+          ],
+          "pitfalls": [
+            "认为硬件本来就会回绕所以代码没问题。优化器依据的是语言规则，而不是 CPU。",
+            "只在调试构建中测试，在那里这个检查看起来能工作。"
+          ],
+          "followUps": [
+            "还有哪些常见的未定义行为会让优化器删掉你写的代码？",
+            "为什么使用 int 计数器的循环有时能比使用 unsigned 计数器的循环优化得更激进？"
+          ]
+        },
+        "ja": {
+          "title": "C++ の符号付きオーバーフロー判定が最適化ビルドで消える理由",
+          "prompt": "同僚がこのオーバーフロー判定を書きました。最適化ビルドでは a = INT_MAX、b = 1 でも false を返します。理由、未定義動作がオプティマイザーにとって何を意味するか、そして判定を正しく書く方法を説明してください。",
+          "hints": [
+            "結果が int に収まらないとき、a + b は定義されていますか。",
+            "a + b が決してオーバーフローしないとコンパイラーが仮定できるなら、a + b < a を何に簡約できますか。"
+          ],
+          "goodAnswerOutline": [
+            "符号付き整数のオーバーフローは未定義動作です。コンパイラーは a + b がオーバーフローしないと仮定してよいので、a + b < a を b < 0 に簡約でき、正の b に対しては常に false になります。",
+            "未定義動作は、ラップアラウンドやクラッシュを意味しません。規格はプログラムに何の要求も課さず、オプティマイザーはその自由を使って判定を削除し、コードを並べ替え、ループが必ず終了すると仮定します。",
+            "正しい判定は加算の前に行います。b > 0 なら a > INT_MAX - b のときちょうどオーバーフローし、b < 0 なら a < INT_MIN - b のときです。GCC と Clang には、オーバーフローを報告しラップした結果も返す __builtin_add_overflow もあります。",
+            "C++20 以降、符号付き整数は 2 の補数表現が必須ですが、算術のオーバーフローは依然として未定義です。一方、符号なしの算術は 2 の N 乗を法としてラップするよう定義されています。",
+            "テストでは -fsanitize=undefined でこうしたバグを検出します。-fwrapv を使うと GCC と Clang でビルド全体の符号付きオーバーフローがラップしますが、これはコンパイラー固有の設定であり、移植性のある修正ではありません。"
+          ],
+          "pitfalls": [
+            "ハードウェアはラップするのだからコードは問題ないと主張する。オプティマイザーは CPU ではなく言語規則に基づいて推論します。",
+            "判定が動いているように見えるデバッグビルドでしかテストしない。"
+          ],
+          "followUps": [
+            "書いたコードをオプティマイザーに削除させる、よくある未定義動作には他に何がありますか。",
+            "int のカウンターを使うループが、unsigned のカウンターを使うループより積極的に最適化されることがあるのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

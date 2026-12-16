@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "batch": "topic-networking-3",
+  "questions": [
+    {
+      "slug": "net-http2-http3-lossy-mobile-networks",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["frontend-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Compare HTTP/1.1, HTTP/2 and HTTP/3 for a page loaded over lossy mobile networks",
+          "prompt": "A news site serves pages with about 80 small resources. Mobile users on congested networks with 2% packet loss complain about slow loads. The site already uses HTTP/2. Explain what HTTP/2 improved over HTTP/1.1, why it can still struggle under packet loss, and what HTTP/3 changes. Then describe how you would roll out HTTP/3 and check whether it helped.",
+          "hints": [
+            "HTTP/2 multiplexes many streams over one connection. What happens to all of them when one TCP segment is lost?",
+            "How does a browser learn that a server supports HTTP/3, given that the first request usually goes over TCP?",
+            "Not every network lets UDP through. What should the client do then?"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 handles one request at a time per connection, so browsers open about six connections per host and resources queue behind each other. HTTP/2 multiplexes many streams over one connection with binary framing, compresses headers with HPACK and supports prioritization.",
+            "HTTP/2 still runs on TCP, which delivers bytes strictly in order. One lost segment stalls every stream on the connection until it is retransmitted, so with a single connection, loss can hurt HTTP/2 more than six HTTP/1.1 connections.",
+            "HTTP/3 runs over QUIC on UDP. Streams are independent at the transport layer, so loss only delays the affected stream. Setup combines transport and TLS 1.3 in one round trip, QPACK replaces HPACK to avoid cross-stream blocking, and connection IDs survive network changes.",
+            "Rollout: enable HTTP/3 at the CDN or edge and advertise it with the Alt-Svc header or an HTTPS DNS record. Clients race or fall back to HTTP/2 over TCP when UDP is blocked. Server push is not a reason to choose either version; major browsers dropped support for it.",
+            "Measure with real user monitoring split by protocol and network type: time to first byte, Largest Contentful Paint, and the share of HTTP/3 connections. Expect gains mostly at the tail on lossy or high-latency networks, plus some extra server CPU for QUIC."
+          ],
+          "pitfalls": [
+            "Saying HTTP/2 removed head-of-line blocking completely; it removed it at the HTTP layer but not at the TCP layer.",
+            "Turning off TCP support once HTTP/3 is enabled.",
+            "Keeping HTTP/1.1 workarounds like domain sharding, which split HTTP/2 traffic over extra connections."
+          ],
+          "followUps": [
+            "Which of the site's own choices, such as resource count or render-blocking scripts, matter more than the protocol?"
+          ]
+        },
+        "es": {
+          "title": "Compara HTTP/1.1, HTTP/2 y HTTP/3 para una página cargada en redes móviles con pérdidas",
+          "prompt": "Un sitio de noticias sirve páginas con unos 80 recursos pequeños. Los usuarios móviles en redes congestionadas con un 2 % de pérdida de paquetes se quejan de cargas lentas. El sitio ya usa HTTP/2. Explica qué mejoró HTTP/2 respecto a HTTP/1.1, por qué aún puede sufrir con pérdida de paquetes y qué cambia HTTP/3. Después describe cómo desplegarías HTTP/3 y cómo comprobarías si ayudó.",
+          "hints": [
+            "HTTP/2 multiplexa muchos flujos sobre una conexión. ¿Qué les pasa a todos cuando se pierde un segmento TCP?",
+            "¿Cómo sabe el navegador que el servidor admite HTTP/3, si la primera petición suele ir por TCP?",
+            "No todas las redes dejan pasar UDP. ¿Qué debe hacer entonces el cliente?"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 atiende una petición a la vez por conexión, así que los navegadores abren unas seis conexiones por host y los recursos hacen cola. HTTP/2 multiplexa muchos flujos sobre una conexión con tramas binarias, comprime cabeceras con HPACK y admite priorización.",
+            "HTTP/2 sigue sobre TCP, que entrega los bytes estrictamente en orden. Un segmento perdido detiene todos los flujos de la conexión hasta la retransmisión, así que con una sola conexión la pérdida puede afectar a HTTP/2 más que a seis conexiones HTTP/1.1.",
+            "HTTP/3 funciona sobre QUIC y UDP. Los flujos son independientes en la capa de transporte, así que una pérdida solo retrasa el flujo afectado. El establecimiento une transporte y TLS 1.3 en un viaje, QPACK sustituye a HPACK para evitar bloqueos entre flujos y los ID de conexión sobreviven a cambios de red.",
+            "Despliegue: activar HTTP/3 en la CDN o el borde y anunciarlo con la cabecera Alt-Svc o un registro DNS HTTPS. Los clientes compiten o vuelven a HTTP/2 sobre TCP si UDP está bloqueado. El server push no es motivo para elegir versión: los navegadores principales lo retiraron.",
+            "Medir con monitorización de usuarios reales separada por protocolo y tipo de red: tiempo hasta el primer byte, Largest Contentful Paint y porcentaje de conexiones HTTP/3. Las mejoras se esperan sobre todo en la cola, en redes con pérdidas o alta latencia, con algo más de CPU en servidor por QUIC."
+          ],
+          "pitfalls": [
+            "Decir que HTTP/2 eliminó del todo el bloqueo de cabeza de línea; lo eliminó en la capa HTTP, no en TCP.",
+            "Desactivar TCP una vez activado HTTP/3.",
+            "Mantener trucos de HTTP/1.1 como el domain sharding, que reparten el tráfico HTTP/2 en conexiones extra."
+          ],
+          "followUps": [
+            "¿Qué decisiones del propio sitio, como el número de recursos o los scripts bloqueantes, pesan más que el protocolo?"
+          ]
+        },
+        "fr": {
+          "title": "Comparer HTTP/1.1, HTTP/2 et HTTP/3 pour une page chargée sur des réseaux mobiles avec pertes",
+          "prompt": "Un site d’actualités sert des pages d’environ 80 petites ressources. Des utilisateurs mobiles sur des réseaux saturés avec 2 % de pertes de paquets se plaignent de lenteurs. Le site utilise déjà HTTP/2. Expliquez ce que HTTP/2 a amélioré par rapport à HTTP/1.1, pourquoi il peut encore souffrir des pertes et ce que change HTTP/3. Décrivez ensuite comment vous déploieriez HTTP/3 et comment vérifier qu’il a aidé.",
+          "hints": [
+            "HTTP/2 multiplexe de nombreux flux sur une connexion. Que deviennent-ils tous quand un segment TCP est perdu ?",
+            "Comment le navigateur apprend-il que le serveur gère HTTP/3, alors que la première requête passe en général par TCP ?",
+            "Tous les réseaux ne laissent pas passer UDP. Que doit faire le client dans ce cas ?"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 traite une requête à la fois par connexion : les navigateurs ouvrent environ six connexions par hôte et les ressources font la queue. HTTP/2 multiplexe de nombreux flux sur une connexion avec un tramage binaire, compresse les en-têtes avec HPACK et gère les priorités.",
+            "HTTP/2 reste sur TCP, qui livre les octets strictement dans l’ordre. Un segment perdu bloque tous les flux de la connexion jusqu’à sa retransmission : avec une seule connexion, les pertes peuvent pénaliser HTTP/2 plus que six connexions HTTP/1.1.",
+            "HTTP/3 fonctionne sur QUIC, au-dessus d’UDP. Les flux sont indépendants au niveau transport : une perte ne retarde que le flux touché. L’établissement combine transport et TLS 1.3 en un aller-retour, QPACK remplace HPACK pour éviter les blocages entre flux, et les ID de connexion survivent aux changements de réseau.",
+            "Déploiement : activer HTTP/3 sur le CDN ou la bordure et l’annoncer par l’en-tête Alt-Svc ou un enregistrement DNS HTTPS. Les clients font la course ou repassent à HTTP/2 sur TCP si UDP est bloqué. Le server push n’est pas un critère : les principaux navigateurs l’ont abandonné.",
+            "Mesurer avec un suivi des utilisateurs réels ventilé par protocole et type de réseau : temps jusqu’au premier octet, Largest Contentful Paint et part des connexions HTTP/3. Les gains attendus portent surtout sur la queue de distribution, sur réseaux à pertes ou forte latence, avec un peu plus de CPU serveur pour QUIC."
+          ],
+          "pitfalls": [
+            "Dire que HTTP/2 a supprimé tout blocage en tête de ligne ; il l’a supprimé au niveau HTTP, pas au niveau TCP.",
+            "Couper TCP une fois HTTP/3 activé.",
+            "Garder des contournements HTTP/1.1 comme le domain sharding, qui répartissent le trafic HTTP/2 sur des connexions en trop."
+          ],
+          "followUps": [
+            "Quels choix du site lui-même, comme le nombre de ressources ou les scripts bloquants, comptent plus que le protocole ?"
+          ]
+        },
+        "de": {
+          "title": "HTTP/1.1, HTTP/2 und HTTP/3 für eine Seite in verlustreichen Mobilfunknetzen vergleichen",
+          "prompt": "Eine Nachrichtenseite liefert Seiten mit etwa 80 kleinen Ressourcen aus. Mobile Nutzer in überlasteten Netzen mit 2 % Paketverlust klagen über langsames Laden. Die Seite nutzt bereits HTTP/2. Erklären Sie, was HTTP/2 gegenüber HTTP/1.1 verbessert hat, warum es bei Paketverlust trotzdem leiden kann und was HTTP/3 ändert. Beschreiben Sie dann, wie Sie HTTP/3 einführen und prüfen, ob es geholfen hat.",
+          "hints": [
+            "HTTP/2 multiplext viele Streams über eine Verbindung. Was passiert mit allen, wenn ein TCP-Segment verloren geht?",
+            "Wie erfährt der Browser, dass ein Server HTTP/3 kann, wenn die erste Anfrage meist über TCP läuft?",
+            "Nicht jedes Netz lässt UDP durch. Was sollte der Client dann tun?"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 bearbeitet pro Verbindung eine Anfrage nach der anderen, daher öffnen Browser etwa sechs Verbindungen pro Host und Ressourcen stauen sich. HTTP/2 multiplext viele Streams über eine Verbindung mit binärem Framing, komprimiert Header mit HPACK und kennt Priorisierung.",
+            "HTTP/2 läuft weiter auf TCP, das Bytes strikt der Reihe nach liefert. Ein verlorenes Segment hält alle Streams der Verbindung bis zur Neuübertragung auf. Mit nur einer Verbindung kann Verlust HTTP/2 daher stärker treffen als sechs HTTP/1.1-Verbindungen.",
+            "HTTP/3 läuft über QUIC auf UDP. Streams sind auf Transportebene unabhängig, Verlust verzögert nur den betroffenen Stream. Der Aufbau vereint Transport und TLS 1.3 in einem Roundtrip, QPACK ersetzt HPACK gegen Blockaden zwischen Streams, und Connection IDs überstehen Netzwechsel.",
+            "Einführung: HTTP/3 am CDN oder Edge aktivieren und per Alt-Svc-Header oder HTTPS-DNS-Record ankündigen. Clients probieren parallel oder fallen auf HTTP/2 über TCP zurück, wenn UDP blockiert ist. Server Push ist kein Kriterium, die großen Browser haben es entfernt.",
+            "Mit Real User Monitoring nach Protokoll und Netztyp getrennt messen: Time to First Byte, Largest Contentful Paint und Anteil der HTTP/3-Verbindungen. Gewinne zeigen sich vor allem im Tail bei Verlust oder hoher Latenz, dazu etwas mehr Server-CPU für QUIC."
+          ],
+          "pitfalls": [
+            "Behaupten, HTTP/2 habe Head-of-Line-Blocking ganz beseitigt. Es beseitigte ihn auf HTTP-Ebene, nicht auf TCP-Ebene.",
+            "TCP abschalten, sobald HTTP/3 aktiv ist.",
+            "HTTP/1.1-Tricks wie Domain Sharding beibehalten, die HTTP/2-Verkehr auf zusätzliche Verbindungen verteilen."
+          ],
+          "followUps": [
+            "Welche Entscheidungen der Seite selbst, etwa Zahl der Ressourcen oder blockierende Skripte, wiegen schwerer als das Protokoll?"
+          ]
+        },
+        "ar": {
+          "title": "قارن HTTP/1.1 وHTTP/2 وHTTP/3 لصفحة تُحمَّل عبر شبكات جوال تفقد الحزم",
+          "prompt": "يقدم موقع إخباري صفحات تضم نحو 80 موردًا صغيرًا. يشكو مستخدمو الجوال على شبكات مزدحمة بفقد حزم 2% من بطء التحميل. الموقع يستخدم HTTP/2 بالفعل. اشرح ما الذي حسّنه HTTP/2 مقارنة بـ HTTP/1.1، ولماذا قد يعاني رغم ذلك عند فقد الحزم، وما الذي يغيّره HTTP/3. ثم صف كيف تطرح HTTP/3 وكيف تتحقق من أنه ساعد.",
+          "hints": [
+            "يجمع HTTP/2 تدفقات كثيرة على اتصال واحد. ماذا يحدث لها جميعًا عندما يضيع مقطع TCP واحد؟",
+            "كيف يعرف المتصفح أن الخادم يدعم HTTP/3، مع أن الطلب الأول يمر عادة عبر TCP؟",
+            "ليست كل الشبكات تسمح بمرور UDP. ماذا يجب أن يفعل العميل حينها؟"
+          ],
+          "goodAnswerOutline": [
+            "يعالج HTTP/1.1 طلبًا واحدًا في كل مرة على الاتصال، فتفتح المتصفحات نحو ستة اتصالات لكل مضيف وتصطف الموارد خلف بعضها. أما HTTP/2 فيجمع تدفقات كثيرة على اتصال واحد بإطارات ثنائية، ويضغط الترويسات بـ HPACK ويدعم الأولويات.",
+            "ما زال HTTP/2 يعمل على TCP الذي يسلّم البايتات بالترتيب الصارم. ضياع مقطع واحد يوقف كل تدفقات الاتصال حتى إعادة إرساله، لذا قد يضر الفقد HTTP/2 مع اتصال واحد أكثر مما يضر ستة اتصالات HTTP/1.1.",
+            "يعمل HTTP/3 على QUIC فوق UDP. التدفقات مستقلة في طبقة النقل، فلا يؤخر الفقد إلا التدفق المتأثر. ويجمع الإنشاء النقل وTLS 1.3 في رحلة واحدة، ويحل QPACK محل HPACK لتجنب الحجب بين التدفقات، وتصمد معرّفات الاتصال أمام تغيّر الشبكة.",
+            "الطرح: فعّل HTTP/3 في CDN أو الحافة وأعلن عنه بترويسة Alt-Svc أو سجل DNS من نوع HTTPS. يتسابق العملاء أو يعودون إلى HTTP/2 عبر TCP إذا كان UDP محجوبًا. ولا يصلح server push سببًا للاختيار، فقد أزالته المتصفحات الكبرى.",
+            "قِس بمراقبة المستخدمين الحقيقيين مقسّمة حسب البروتوكول ونوع الشبكة: الزمن حتى أول بايت وLargest Contentful Paint ونسبة اتصالات HTTP/3. توقّع التحسن غالبًا في الحالات الأبطأ على الشبكات كثيرة الفقد أو عالية التأخير، مع استهلاك أكبر قليلًا للمعالج في الخادم بسبب QUIC."
+          ],
+          "pitfalls": [
+            "القول إن HTTP/2 أزال حجب رأس الصف كليًا، بينما أزاله في طبقة HTTP لا في طبقة TCP.",
+            "إيقاف دعم TCP بعد تفعيل HTTP/3.",
+            "الإبقاء على حيل HTTP/1.1 مثل domain sharding التي توزع حركة HTTP/2 على اتصالات إضافية."
+          ],
+          "followUps": [
+            "أي قرارات الموقع نفسه، مثل عدد الموارد أو السكربتات الحاجبة، أهم من البروتوكول؟"
+          ]
+        },
+        "ru": {
+          "title": "Сравните HTTP/1.1, HTTP/2 и HTTP/3 для страницы в мобильных сетях с потерями",
+          "prompt": "Новостной сайт отдаёт страницы примерно из 80 мелких ресурсов. Мобильные пользователи в перегруженных сетях с потерей 2% пакетов жалуются на медленную загрузку. Сайт уже работает на HTTP/2. Объясните, что HTTP/2 улучшил по сравнению с HTTP/1.1, почему он всё равно может страдать от потерь и что меняет HTTP/3. Затем опишите, как вы внедрите HTTP/3 и проверите, помог ли он.",
+          "hints": [
+            "HTTP/2 мультиплексирует много потоков в одном соединении. Что происходит со всеми ними при потере одного TCP-сегмента?",
+            "Как браузер узнаёт, что сервер поддерживает HTTP/3, если первый запрос обычно идёт по TCP?",
+            "Не все сети пропускают UDP. Что тогда должен делать клиент?"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 обрабатывает в соединении один запрос за раз, поэтому браузеры открывают около шести соединений на хост, а ресурсы стоят в очереди. HTTP/2 мультиплексирует много потоков в одном соединении с бинарным фреймингом, сжимает заголовки через HPACK и поддерживает приоритеты.",
+            "HTTP/2 по-прежнему работает поверх TCP, который доставляет байты строго по порядку. Потеря одного сегмента останавливает все потоки соединения до повторной передачи, так что при одном соединении потери могут бить по HTTP/2 сильнее, чем по шести соединениям HTTP/1.1.",
+            "HTTP/3 работает на QUIC поверх UDP. Потоки независимы на транспортном уровне, и потеря задерживает только затронутый поток. Установка объединяет транспорт и TLS 1.3 в один круг, QPACK заменяет HPACK, чтобы избежать блокировок между потоками, а идентификаторы соединения переживают смену сети.",
+            "Внедрение: включить HTTP/3 на CDN или границе и объявить его заголовком Alt-Svc или DNS-записью HTTPS. Клиенты пробуют оба протокола или откатываются на HTTP/2 по TCP, если UDP заблокирован. Server push не повод выбирать версию: основные браузеры его убрали.",
+            "Измерять мониторингом реальных пользователей с разбивкой по протоколу и типу сети: время до первого байта, Largest Contentful Paint и долю соединений HTTP/3. Выигрыш ожидается в основном в хвосте распределения на сетях с потерями или высокой задержкой, плюс немного больше CPU на сервере из-за QUIC."
+          ],
+          "pitfalls": [
+            "Говорить, что HTTP/2 полностью устранил блокировку начала очереди; он устранил её на уровне HTTP, но не TCP.",
+            "Отключить TCP после включения HTTP/3.",
+            "Оставить приёмы HTTP/1.1 вроде domain sharding, которые раскидывают трафик HTTP/2 по лишним соединениям."
+          ],
+          "followUps": [
+            "Какие решения самого сайта, например число ресурсов или блокирующие скрипты, важнее протокола?"
+          ]
+        },
+        "zh": {
+          "title": "比较 HTTP/1.1、HTTP/2 和 HTTP/3 在丢包移动网络上加载页面的表现",
+          "prompt": "一个新闻网站的页面包含约 80 个小资源。处在拥塞网络、丢包率 2% 的移动用户抱怨加载很慢。网站已经在用 HTTP/2。请解释 HTTP/2 相比 HTTP/1.1 改进了什么、为什么在丢包时仍可能表现不佳，以及 HTTP/3 改变了什么。然后描述你会如何上线 HTTP/3，并如何验证它是否有效。",
+          "hints": [
+            "HTTP/2 在一个连接上复用许多流。丢失一个 TCP 报文段时，这些流都会怎样？",
+            "第一次请求通常走 TCP，浏览器怎么知道服务器支持 HTTP/3？",
+            "并非所有网络都放行 UDP。这时客户端应该怎么做？"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 每个连接同一时间只处理一个请求，所以浏览器对每个主机开约六个连接，资源相互排队。HTTP/2 用二进制分帧在一个连接上复用多个流，用 HPACK 压缩头部，并支持优先级。",
+            "HTTP/2 仍然基于 TCP，而 TCP 严格按顺序交付字节。一个报文段丢失会让连接上所有流都等到重传完成，因此只有一个连接时，丢包对 HTTP/2 的影响可能比对六个 HTTP/1.1 连接更大。",
+            "HTTP/3 运行在基于 UDP 的 QUIC 上。各个流在传输层相互独立，丢包只会拖慢受影响的流。连接建立把传输和 TLS 1.3 合并为一个往返，QPACK 取代 HPACK 以避免流间阻塞，连接 ID 让连接在网络切换后依然有效。",
+            "上线：在 CDN 或边缘开启 HTTP/3，通过 Alt-Svc 头或 HTTPS 类型的 DNS 记录对外声明。UDP 被拦截时，客户端会并行尝试或回退到基于 TCP 的 HTTP/2。不要把 server push 作为选择依据，主流浏览器已经移除了它。",
+            "用真实用户监控按协议和网络类型分组衡量：首字节时间、Largest Contentful Paint 以及 HTTP/3 连接占比。收益主要体现在丢包多或延迟高的网络上的长尾请求，同时 QUIC 会让服务器多消耗一些 CPU。"
+          ],
+          "pitfalls": [
+            "说 HTTP/2 彻底消除了队头阻塞；它只消除了 HTTP 层的，TCP 层的仍然存在。",
+            "开启 HTTP/3 后就关闭 TCP 支持。",
+            "保留域名分片这类 HTTP/1.1 时代的技巧，把 HTTP/2 流量分散到多余的连接上。"
+          ],
+          "followUps": [
+            "网站自身的哪些选择，比如资源数量或阻塞渲染的脚本，比协议本身影响更大？"
+          ]
+        },
+        "ja": {
+          "title": "パケットロスの多いモバイル回線でのページ読み込みについて HTTP/1.1、HTTP/2、HTTP/3 を比較する",
+          "prompt": "あるニュースサイトのページは約 80 個の小さなリソースで構成されています。パケットロス率 2% の混雑したネットワークにいるモバイルユーザーから、読み込みが遅いという苦情が来ています。サイトはすでに HTTP/2 を使っています。HTTP/2 が HTTP/1.1 から何を改善したか、それでもパケットロスに弱い理由、HTTP/3 で何が変わるかを説明してください。そのうえで、HTTP/3 をどう導入し、効果をどう確かめるかを述べてください。",
+          "hints": [
+            "HTTP/2 は 1 本の接続で多数のストリームを多重化します。TCP セグメントが 1 つ失われると、それらはどうなりますか。",
+            "最初のリクエストは通常 TCP で送られます。ブラウザはサーバーが HTTP/3 に対応していることをどう知りますか。",
+            "UDP を通さないネットワークもあります。その場合クライアントはどうすべきですか。"
+          ],
+          "goodAnswerOutline": [
+            "HTTP/1.1 は 1 本の接続で一度に 1 リクエストしか扱えないため、ブラウザはホストごとに約 6 本の接続を開き、リソースは順番待ちになります。HTTP/2 はバイナリフレーミングで多数のストリームを 1 本の接続に多重化し、HPACK でヘッダーを圧縮し、優先度付けにも対応します。",
+            "HTTP/2 は依然として TCP 上で動き、TCP はバイトを厳密な順序で届けます。セグメントが 1 つ失われると、再送されるまで接続上のすべてのストリームが止まるため、接続が 1 本だけだと、パケットロスは 6 本の HTTP/1.1 接続より HTTP/2 に大きく響くことがあります。",
+            "HTTP/3 は UDP 上の QUIC で動きます。ストリームはトランスポート層で独立しているので、ロスは影響を受けたストリームだけを遅らせます。接続確立はトランスポートと TLS 1.3 を 1 往復にまとめ、ストリーム間のブロックを避けるため HPACK の代わりに QPACK を使い、コネクション ID によりネットワークが変わっても接続が続きます。",
+            "導入：CDN やエッジで HTTP/3 を有効にし、Alt-Svc ヘッダーや HTTPS タイプの DNS レコードで告知します。UDP がブロックされていれば、クライアントは並行して試すか TCP 上の HTTP/2 にフォールバックします。server push は主要ブラウザが対応をやめたので、選択の理由になりません。",
+            "実ユーザーモニタリングをプロトコルとネットワーク種別ごとに分けて測ります。最初のバイトまでの時間、Largest Contentful Paint、HTTP/3 接続の割合です。効果は主にロスや遅延の大きいネットワークでの遅い側の分布に現れ、QUIC の分だけサーバーの CPU 使用量も少し増えます。"
+          ],
+          "pitfalls": [
+            "HTTP/2 がヘッドオブラインブロッキングを完全になくしたと言う。なくなったのは HTTP 層のもので、TCP 層には残ります。",
+            "HTTP/3 を有効にしたら TCP への対応をやめてしまう。",
+            "ドメインシャーディングのような HTTP/1.1 時代の工夫を残し、HTTP/2 のトラフィックを余分な接続に分散させる。"
+          ],
+          "followUps": [
+            "リソース数や描画をブロックするスクリプトなど、サイト自身のどの選択がプロトコルより大きく効きますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "net-l4-vs-l7-load-balancer-choice",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "devops-engineer",
+        "site-reliability-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choose between a layer 4 and a layer 7 load balancer for a web app and a game server",
+          "prompt": "Your company runs two services. One is an HTTPS web app that needs path-based routing (/api to one pool, everything else to another) and sticky sessions for a legacy feature. The other is a game server that speaks a custom protocol over TCP and UDP. Explain the difference between layer 4 and layer 7 load balancing, which you would put in front of each service, and what you give up with each choice.",
+          "hints": [
+            "What information can a load balancer see if it only looks at IP addresses and ports?",
+            "To route on a URL path, the load balancer must read the HTTP request. What does that require for HTTPS traffic?",
+            "How does the backend learn the real client IP address in each design?"
+          ],
+          "goodAnswerOutline": [
+            "A layer 4 load balancer works on TCP and UDP connections using addresses and ports. It forwards packets or connections without reading the payload, so it is fast, protocol-agnostic and can pass TLS straight through to backends.",
+            "A layer 7 load balancer terminates the client connection and parses HTTP. It can route by host, path or header, rewrite requests, retry failed requests, rate-limit, compress and set cookies for session affinity. To read HTTPS it must terminate TLS and hold the certificates.",
+            "Web app: layer 7, because path routing and cookie-based stickiness need HTTP visibility. Game server: layer 4, because the protocol is custom and includes UDP; affinity there comes from hashing the client address and port.",
+            "Trade-offs: layer 7 costs more CPU, adds a hop that holds the TLS keys, and breaks long connections when it restarts unless it drains them. Layer 4 cannot make per-request decisions, so one long connection always stays on one backend.",
+            "Client IP: layer 7 adds X-Forwarded-For or the Forwarded header, which backends should trust only from the load balancer. Layer 4 either preserves the source IP or adds the PROXY protocol header. Health checks also differ: a TCP connect versus an HTTP request that checks the response."
+          ],
+          "pitfalls": [
+            "Assuming a layer 4 load balancer can route by URL or read cookies.",
+            "Trusting X-Forwarded-For from any client instead of only from the load balancer.",
+            "Using sticky sessions as a permanent fix instead of moving session state out of the servers."
+          ],
+          "followUps": [
+            "How would you keep WebSocket connections balanced when backends are added or removed?"
+          ]
+        },
+        "es": {
+          "title": "Elige entre un balanceador de capa 4 y uno de capa 7 para una web y un servidor de juego",
+          "prompt": "Tu empresa tiene dos servicios. Uno es una aplicación web HTTPS que necesita enrutar por ruta (/api a un grupo, el resto a otro) y sesiones persistentes para una función heredada. El otro es un servidor de juego con un protocolo propio sobre TCP y UDP. Explica la diferencia entre balanceo de capa 4 y de capa 7, cuál pondrías delante de cada servicio y a qué renuncias en cada caso.",
+          "hints": [
+            "¿Qué información ve un balanceador que solo mira direcciones IP y puertos?",
+            "Para enrutar por la ruta de la URL, el balanceador debe leer la petición HTTP. ¿Qué exige eso con tráfico HTTPS?",
+            "¿Cómo conoce el backend la IP real del cliente en cada diseño?"
+          ],
+          "goodAnswerOutline": [
+            "Un balanceador de capa 4 trabaja con conexiones TCP y UDP usando direcciones y puertos. Reenvía paquetes o conexiones sin leer el contenido, así que es rápido, independiente del protocolo y puede dejar pasar TLS directamente a los backends.",
+            "Un balanceador de capa 7 termina la conexión del cliente e interpreta HTTP. Puede enrutar por host, ruta o cabecera, reescribir peticiones, reintentar las fallidas, limitar el ritmo, comprimir y poner cookies para afinidad de sesión. Para leer HTTPS debe terminar TLS y guardar los certificados.",
+            "Aplicación web: capa 7, porque enrutar por ruta y fijar sesiones con cookies exige ver HTTP. Servidor de juego: capa 4, porque el protocolo es propio e incluye UDP; la afinidad sale de un hash de la dirección y el puerto del cliente.",
+            "Compromisos: la capa 7 gasta más CPU, añade un salto que guarda las claves TLS y corta las conexiones largas al reiniciarse si no las drena. La capa 4 no puede decidir por petición, así que una conexión larga siempre queda en el mismo backend.",
+            "IP del cliente: la capa 7 añade X-Forwarded-For o la cabecera Forwarded, en las que los backends solo deben confiar si vienen del balanceador. La capa 4 conserva la IP de origen o añade la cabecera PROXY protocol. Los health checks también cambian: una conexión TCP frente a una petición HTTP que revisa la respuesta."
+          ],
+          "pitfalls": [
+            "Suponer que un balanceador de capa 4 puede enrutar por URL o leer cookies.",
+            "Confiar en X-Forwarded-For venga de quien venga, en lugar de solo del balanceador.",
+            "Usar sesiones persistentes como solución permanente en vez de sacar el estado de sesión de los servidores."
+          ],
+          "followUps": [
+            "¿Cómo mantendrías equilibradas las conexiones WebSocket cuando se añaden o quitan backends?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre un répartiteur de couche 4 et de couche 7 pour une application web et un serveur de jeu",
+          "prompt": "Votre entreprise gère deux services. Le premier est une application web HTTPS qui doit router selon le chemin (/api vers un groupe, le reste vers un autre) et garder des sessions persistantes pour une fonction ancienne. Le second est un serveur de jeu qui parle un protocole maison sur TCP et UDP. Expliquez la différence entre répartition de couche 4 et de couche 7, laquelle vous placeriez devant chaque service, et ce à quoi vous renoncez dans chaque cas.",
+          "hints": [
+            "Quelles informations voit un répartiteur qui ne regarde que les adresses IP et les ports ?",
+            "Pour router selon le chemin de l’URL, le répartiteur doit lire la requête HTTP. Qu’est-ce que cela impose avec du trafic HTTPS ?",
+            "Comment le backend connaît-il la vraie IP du client dans chaque conception ?"
+          ],
+          "goodAnswerOutline": [
+            "Un répartiteur de couche 4 travaille sur des connexions TCP et UDP à partir des adresses et des ports. Il transmet paquets ou connexions sans lire le contenu : il est rapide, indépendant du protocole et peut laisser passer TLS jusqu’aux backends.",
+            "Un répartiteur de couche 7 termine la connexion du client et analyse HTTP. Il peut router selon l’hôte, le chemin ou un en-tête, réécrire des requêtes, relancer celles qui échouent, limiter le débit, compresser et poser des cookies d’affinité. Pour lire du HTTPS, il doit terminer TLS et détenir les certificats.",
+            "Application web : couche 7, car le routage par chemin et l’affinité par cookie demandent de voir HTTP. Serveur de jeu : couche 4, car le protocole est maison et inclut UDP ; l’affinité vient alors d’un hachage de l’adresse et du port du client.",
+            "Compromis : la couche 7 consomme plus de CPU, ajoute un saut qui détient les clés TLS et coupe les connexions longues à son redémarrage si elle ne les draine pas. La couche 4 ne peut pas décider requête par requête : une connexion longue reste toujours sur le même backend.",
+            "IP du client : la couche 7 ajoute X-Forwarded-For ou l’en-tête Forwarded, que les backends ne doivent croire que s’ils viennent du répartiteur. La couche 4 conserve l’IP source ou ajoute l’en-tête PROXY protocol. Les health checks diffèrent aussi : connexion TCP contre requête HTTP qui vérifie la réponse."
+          ],
+          "pitfalls": [
+            "Croire qu’un répartiteur de couche 4 peut router selon l’URL ou lire les cookies.",
+            "Faire confiance à X-Forwarded-For quelle que soit sa provenance, au lieu du seul répartiteur.",
+            "Garder les sessions persistantes comme solution définitive au lieu de sortir l’état de session des serveurs."
+          ],
+          "followUps": [
+            "Comment garderiez-vous les connexions WebSocket équilibrées quand on ajoute ou retire des backends ?"
+          ]
+        },
+        "de": {
+          "title": "Zwischen Layer-4- und Layer-7-Load-Balancer für eine Web-App und einen Spielserver wählen",
+          "prompt": "Ihre Firma betreibt zwei Dienste. Der eine ist eine HTTPS-Web-App, die nach Pfad routen muss (/api an einen Pool, alles andere an einen anderen) und Sticky Sessions für eine Altfunktion braucht. Der andere ist ein Spielserver mit eigenem Protokoll über TCP und UDP. Erklären Sie den Unterschied zwischen Layer-4- und Layer-7-Load-Balancing, was Sie vor welchen Dienst stellen und worauf Sie jeweils verzichten.",
+          "hints": [
+            "Welche Informationen sieht ein Load Balancer, der nur IP-Adressen und Ports betrachtet?",
+            "Um nach URL-Pfad zu routen, muss der Load Balancer die HTTP-Anfrage lesen. Was setzt das bei HTTPS voraus?",
+            "Wie erfährt das Backend in jedem Entwurf die echte Client-IP?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Layer-4-Load-Balancer arbeitet mit TCP- und UDP-Verbindungen anhand von Adressen und Ports. Er leitet Pakete oder Verbindungen weiter, ohne den Inhalt zu lesen. Er ist schnell, protokollunabhängig und kann TLS direkt zu den Backends durchreichen.",
+            "Ein Layer-7-Load-Balancer terminiert die Client-Verbindung und parst HTTP. Er kann nach Host, Pfad oder Header routen, Anfragen umschreiben, fehlgeschlagene wiederholen, Raten begrenzen, komprimieren und Cookies für Session-Affinität setzen. Für HTTPS muss er TLS terminieren und die Zertifikate halten.",
+            "Web-App: Layer 7, weil Pfad-Routing und Cookie-basierte Stickiness HTTP-Sicht brauchen. Spielserver: Layer 4, weil das Protokoll eigen ist und UDP umfasst. Affinität entsteht dort durch einen Hash über Client-Adresse und Port.",
+            "Abwägungen: Layer 7 kostet mehr CPU, fügt einen Hop hinzu, der die TLS-Schlüssel hält, und trennt lange Verbindungen beim Neustart, wenn er sie nicht drainiert. Layer 4 kann nicht pro Anfrage entscheiden, eine lange Verbindung bleibt immer auf demselben Backend.",
+            "Client-IP: Layer 7 setzt X-Forwarded-For oder den Forwarded-Header, dem Backends nur vom Load Balancer trauen sollten. Layer 4 erhält die Quell-IP oder setzt den PROXY-Protocol-Header. Auch Health Checks unterscheiden sich: TCP-Connect gegenüber einer HTTP-Anfrage, die die Antwort prüft."
+          ],
+          "pitfalls": [
+            "Annehmen, ein Layer-4-Load-Balancer könne nach URL routen oder Cookies lesen.",
+            "X-Forwarded-For von jedem Client vertrauen statt nur vom Load Balancer.",
+            "Sticky Sessions als Dauerlösung nutzen, statt Session-Zustand aus den Servern herauszulösen."
+          ],
+          "followUps": [
+            "Wie halten Sie WebSocket-Verbindungen ausgewogen, wenn Backends hinzukommen oder wegfallen?"
+          ]
+        },
+        "ar": {
+          "title": "اختر بين موازن حمل من الطبقة 4 وآخر من الطبقة 7 لتطبيق ويب وخادم ألعاب",
+          "prompt": "تشغّل شركتك خدمتين. الأولى تطبيق ويب عبر HTTPS يحتاج إلى توجيه حسب المسار (/api إلى مجموعة، وكل ما عداه إلى أخرى) وإلى جلسات ثابتة لميزة قديمة. والثانية خادم ألعاب يستخدم بروتوكولًا خاصًا عبر TCP وUDP. اشرح الفرق بين موازنة الحمل في الطبقة 4 والطبقة 7، وأيهما تضع أمام كل خدمة، وما الذي تتخلى عنه في كل خيار.",
+          "hints": [
+            "ما المعلومات التي يراها موازن حمل لا ينظر إلا إلى عناوين IP والمنافذ؟",
+            "للتوجيه حسب مسار URL يجب أن يقرأ الموازن طلب HTTP. ماذا يتطلب ذلك مع حركة HTTPS؟",
+            "كيف يعرف الخادم الخلفي عنوان IP الحقيقي للعميل في كل تصميم؟"
+          ],
+          "goodAnswerOutline": [
+            "يعمل موازن الطبقة 4 على اتصالات TCP وUDP باستخدام العناوين والمنافذ. يمرر الحزم أو الاتصالات دون قراءة المحتوى، فهو سريع ومستقل عن البروتوكول ويمكنه تمرير TLS مباشرة إلى الخوادم الخلفية.",
+            "ينهي موازن الطبقة 7 اتصال العميل ويحلل HTTP. يمكنه التوجيه حسب المضيف أو المسار أو الترويسة، وإعادة كتابة الطلبات، وإعادة محاولة الفاشل منها، وتحديد المعدل، والضغط، ووضع ملفات تعريف ارتباط لتثبيت الجلسة. ولقراءة HTTPS يجب أن ينهي TLS ويحتفظ بالشهادات.",
+            "تطبيق الويب: الطبقة 7، لأن التوجيه بالمسار وتثبيت الجلسة بملفات تعريف الارتباط يحتاجان إلى رؤية HTTP. خادم الألعاب: الطبقة 4، لأن البروتوكول خاص ويشمل UDP، ويأتي التثبيت هناك من تجزئة عنوان العميل ومنفذه.",
+            "المفاضلات: الطبقة 7 تستهلك معالجًا أكثر، وتضيف قفزة تحمل مفاتيح TLS، وتقطع الاتصالات الطويلة عند إعادة تشغيلها ما لم تصرّفها. والطبقة 4 لا تستطيع اتخاذ قرار لكل طلب، فيبقى الاتصال الطويل دائمًا على الخادم نفسه.",
+            "عنوان العميل: تضيف الطبقة 7 ترويسة X-Forwarded-For أو Forwarded، ولا ينبغي أن تثق بها الخوادم إلا إذا جاءت من الموازن. أما الطبقة 4 فتحفظ عنوان المصدر أو تضيف ترويسة PROXY protocol. وتختلف فحوص الصحة أيضًا: اتصال TCP مقابل طلب HTTP يفحص الاستجابة."
+          ],
+          "pitfalls": [
+            "افتراض أن موازن الطبقة 4 يستطيع التوجيه حسب URL أو قراءة ملفات تعريف الارتباط.",
+            "الوثوق بـ X-Forwarded-For من أي عميل بدل الوثوق به من الموازن وحده.",
+            "استخدام الجلسات الثابتة حلًا دائمًا بدل نقل حالة الجلسة خارج الخوادم."
+          ],
+          "followUps": [
+            "كيف تحافظ على توازن اتصالات WebSocket عند إضافة خوادم خلفية أو إزالتها؟"
+          ]
+        },
+        "ru": {
+          "title": "Выберите балансировщик уровня 4 или уровня 7 для веб-приложения и игрового сервера",
+          "prompt": "В компании два сервиса. Первый это HTTPS-веб-приложение, которому нужна маршрутизация по пути (/api в один пул, всё остальное в другой) и липкие сессии для старой функции. Второй это игровой сервер с собственным протоколом поверх TCP и UDP. Объясните разницу между балансировкой на уровне 4 и уровне 7, что вы поставите перед каждым сервисом и чем жертвуете в каждом случае.",
+          "hints": [
+            "Какую информацию видит балансировщик, который смотрит только на IP-адреса и порты?",
+            "Чтобы маршрутизировать по пути URL, балансировщик должен прочитать HTTP-запрос. Что для этого нужно при HTTPS?",
+            "Как бэкенд узнаёт настоящий IP клиента в каждом варианте?"
+          ],
+          "goodAnswerOutline": [
+            "Балансировщик уровня 4 работает с TCP- и UDP-соединениями по адресам и портам. Он пересылает пакеты или соединения, не читая содержимое, поэтому быстр, не зависит от протокола и может пропускать TLS прямо до бэкендов.",
+            "Балансировщик уровня 7 завершает соединение клиента и разбирает HTTP. Он умеет маршрутизировать по хосту, пути или заголовку, переписывать запросы, повторять неудачные, ограничивать частоту, сжимать и ставить cookie для привязки сессии. Чтобы читать HTTPS, он должен завершать TLS и хранить сертификаты.",
+            "Веб-приложение: уровень 7, потому что маршрутизация по пути и привязка через cookie требуют видеть HTTP. Игровой сервер: уровень 4, потому что протокол собственный и включает UDP; привязку там даёт хеш адреса и порта клиента.",
+            "Компромиссы: уровень 7 тратит больше CPU, добавляет звено, хранящее ключи TLS, и рвёт долгие соединения при перезапуске, если не дренирует их. Уровень 4 не может решать по каждому запросу, поэтому долгое соединение всегда остаётся на одном бэкенде.",
+            "IP клиента: уровень 7 добавляет X-Forwarded-For или заголовок Forwarded, которым бэкенды должны верить, только если он пришёл от балансировщика. Уровень 4 сохраняет исходный IP или добавляет заголовок PROXY protocol. Проверки здоровья тоже разные: TCP-подключение против HTTP-запроса с проверкой ответа."
+          ],
+          "pitfalls": [
+            "Считать, что балансировщик уровня 4 может маршрутизировать по URL или читать cookie.",
+            "Доверять X-Forwarded-For от любого клиента, а не только от балансировщика.",
+            "Использовать липкие сессии как постоянное решение вместо выноса состояния сессии из серверов."
+          ],
+          "followUps": [
+            "Как сохранить равномерную нагрузку WebSocket-соединений при добавлении и удалении бэкендов?"
+          ]
+        },
+        "zh": {
+          "title": "为 Web 应用和游戏服务器在四层与七层负载均衡之间做选择",
+          "prompt": "公司运行着两个服务。一个是 HTTPS Web 应用，需要按路径路由（/api 发到一个池，其余发到另一个），还要为一个旧功能保持会话粘性。另一个是游戏服务器，使用基于 TCP 和 UDP 的自定义协议。请解释四层与七层负载均衡的区别，说明每个服务前面你会放哪一种，以及各自要放弃什么。",
+          "hints": [
+            "只看 IP 地址和端口的负载均衡器能看到哪些信息？",
+            "按 URL 路径路由，负载均衡器必须读取 HTTP 请求。对于 HTTPS 流量，这意味着什么？",
+            "在两种方案中，后端分别如何得知客户端的真实 IP？"
+          ],
+          "goodAnswerOutline": [
+            "四层负载均衡器基于地址和端口处理 TCP、UDP 连接。它转发数据包或连接而不读取内容，因此速度快、与协议无关，还能把 TLS 直接透传给后端。",
+            "七层负载均衡器终止客户端连接并解析 HTTP。它可以按主机、路径或请求头路由，改写请求，重试失败请求，限流，压缩，并设置 cookie 实现会话亲和。要读取 HTTPS 内容，它必须终止 TLS 并持有证书。",
+            "Web 应用用七层，因为路径路由和基于 cookie 的会话粘性都需要看到 HTTP。游戏服务器用四层，因为协议是自定义的且包含 UDP；亲和性靠对客户端地址和端口做哈希来实现。",
+            "取舍：七层更耗 CPU，多了一个持有 TLS 密钥的环节，重启时如果不先排空连接，会切断长连接。四层无法按请求做决策，一条长连接始终落在同一个后端上。",
+            "客户端 IP：七层会添加 X-Forwarded-For 或 Forwarded 头，后端只应信任来自负载均衡器的这些头。四层要么保留源 IP，要么添加 PROXY protocol 头。健康检查也不同：一个是 TCP 连接检查，一个是检查响应内容的 HTTP 请求。"
+          ],
+          "pitfalls": [
+            "以为四层负载均衡器能按 URL 路由或读取 cookie。",
+            "信任任意客户端发来的 X-Forwarded-For，而不是只信任负载均衡器添加的。",
+            "把会话粘性当作长期方案，而不是把会话状态移出服务器。"
+          ],
+          "followUps": ["增减后端时，你会如何让 WebSocket 连接保持均衡？"]
+        },
+        "ja": {
+          "title": "Web アプリとゲームサーバーに L4 と L7 のどちらのロードバランサーを使うか選ぶ",
+          "prompt": "あなたの会社は 2 つのサービスを運用しています。1 つはパスによるルーティング（/api はあるプールへ、それ以外は別のプールへ）と、古い機能のためのスティッキーセッションが必要な HTTPS の Web アプリです。もう 1 つは TCP と UDP の上で独自プロトコルを使うゲームサーバーです。L4 と L7 のロードバランシングの違い、それぞれのサービスの前にどちらを置くか、各選択で何を諦めるかを説明してください。",
+          "hints": [
+            "IP アドレスとポートだけを見るロードバランサーには、どんな情報が見えますか。",
+            "URL のパスでルーティングするには、ロードバランサーが HTTP リクエストを読む必要があります。HTTPS ではそのために何が必要ですか。",
+            "それぞれの構成で、バックエンドはクライアントの本当の IP アドレスをどう知りますか。"
+          ],
+          "goodAnswerOutline": [
+            "L4 ロードバランサーは、アドレスとポートをもとに TCP や UDP の接続を扱います。中身を読まずにパケットや接続を転送するので高速で、プロトコルに依存せず、TLS をそのままバックエンドへ通すこともできます。",
+            "L7 ロードバランサーはクライアントとの接続を終端し、HTTP を解析します。ホスト、パス、ヘッダーによるルーティング、リクエストの書き換え、失敗したリクエストの再試行、レート制限、圧縮、セッションアフィニティ用の cookie 設定ができます。HTTPS を読むには TLS を終端し、証明書を持つ必要があります。",
+            "Web アプリには L7 を使います。パスによるルーティングと cookie によるスティッキーセッションには HTTP が見える必要があるからです。ゲームサーバーには L4 を使います。プロトコルが独自で UDP も含むためで、アフィニティはクライアントのアドレスとポートのハッシュで実現します。",
+            "トレードオフ：L7 は CPU を多く使い、TLS の鍵を持つ中継点が増え、ドレインしないまま再起動すると長い接続を切ってしまいます。L4 はリクエスト単位の判断ができないため、長い接続はずっと同じバックエンドに留まります。",
+            "クライアント IP：L7 は X-Forwarded-For や Forwarded ヘッダーを付けますが、バックエンドはロードバランサーから来たものだけを信頼すべきです。L4 は送信元 IP をそのまま保つか、PROXY protocol ヘッダーを付けます。ヘルスチェックも異なり、TCP 接続の確認か、応答を確かめる HTTP リクエストかになります。"
+          ],
+          "pitfalls": [
+            "L4 ロードバランサーでも URL でルーティングしたり cookie を読んだりできると思い込む。",
+            "ロードバランサーからだけでなく、どのクライアントから来た X-Forwarded-For も信頼する。",
+            "セッション状態をサーバーの外に出さず、スティッキーセッションを恒久的な解決策にする。"
+          ],
+          "followUps": [
+            "バックエンドを追加したり外したりするとき、WebSocket 接続の偏りをどう防ぎますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

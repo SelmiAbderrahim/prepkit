@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Verbatim third-party files at pinned commits: their git blob hashes must not change.
+quality/ingestion-recordings/**/files/** -text -whitespace linguist-vendored
+data/prepkit-seed/repository-recordings/** -text -whitespace linguist-vendored
+
+# Generated or reviewed data: keep it out of language statistics.
+data/prepkit-seed/*.json linguist-generated
+drizzle/meta/** linguist-generated

@@ -1,0 +1,946 @@
+{
+  "version": 1,
+  "batch": "topic-llm",
+  "questions": [
+    {
+      "slug": "fde-eval-set-from-real-support-tickets",
+      "kind": "concept",
+      "topicId": "llm",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "ml-engineer",
+        "software-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Building an evaluation set from real support tickets before an LLM drafts replies",
+          "prompt": "A regional home insurer (call it Quillfield Insurance) wants an LLM to draft replies that its 120 support agents review before sending. Before anything reaches production, you need an evaluation set built from real tickets. The insurer can export about 90,000 closed tickets from the last 18 months, each with the reply the agent finally sent, and about a third with a satisfaction score. Tickets contain names, policy numbers, addresses and sometimes medical details from claims. Explain how you would build the evaluation set: how you sample, who labels and against what, how you handle the personal data, which metrics you report, and what pass bar you would agree with the customer before rollout.",
+          "hints": [
+            "The most common ticket types are not the ones most likely to cause harm. How would your sample cover both?",
+            "The reply an agent actually sent is one acceptable answer, not the only one. What does that mean for how you score a draft?",
+            "Decide what counts as a failure that blocks launch, separately from a draft that is merely weaker."
+          ],
+          "goodAnswerOutline": [
+            "Stratified sampling by ticket category, channel, language and month, oversampling high-risk categories (claim denials, cancellations, complaints, medical details) and tickets after recent policy changes. A few hundred to a thousand tickets is enough to start, plus a held-out slice nobody tunes prompts against.",
+            "Privacy first: agree the legal basis and retention with the insurer's privacy team, keep data in the insurer's environment if required, pseudonymise names, policy numbers and addresses consistently (one person, one placeholder), and show medical details only to reviewers who need them.",
+            "Labelling follows a written rubric, not just the sent reply: correct against the policy wording, required disclosures present, suitable tone, sendable with light edits. Experienced agents label after a calibration round; a second labeller on a sample measures agreement.",
+            "Metrics by severity: critical errors (wrong coverage statement, invented policy terms, another customer's data) count separately from quality, such as the share sent with light edits. Report per category with confidence intervals: zero errors in 200 cases still allows a true rate near 1.5%.",
+            "The pass bar is agreed in writing before results are seen, for example zero critical errors in the high-risk slice and a light-edit rate at or above an agreed target per category. The same set is rerun on every prompt or model change."
+          ],
+          "pitfalls": [
+            "Using the sent reply as the only reference and scoring drafts by text similarity, which punishes correct drafts worded differently and rewards fluent wrong ones.",
+            "Sampling purely at random, so rare but costly ticket types barely appear.",
+            "Copying raw tickets into a notebook or an outside labelling tool before the privacy review.",
+            "Tuning prompts against the same tickets used for the final pass decision."
+          ],
+          "followUps": [
+            "The labelling budget covers only 300 tickets. How do you split them?",
+            "Six months after launch the insurer changes its claims policy. What happens to your evaluation set?",
+            "Could a second model act as the grader? Where would you trust it, and how would you check it?"
+          ]
+        },
+        "es": {
+          "title": "Un conjunto de evaluación con tickets de soporte reales antes de que un LLM redacte respuestas",
+          "prompt": "Una aseguradora regional de hogar (llamémosla Quillfield Insurance) quiere que un LLM redacte respuestas que sus 120 agentes de soporte revisarán antes de enviarlas. Antes de que nada llegue a producción, necesitas un conjunto de evaluación construido con tickets reales. La aseguradora puede exportar unos 90 000 tickets cerrados de los últimos 18 meses, cada uno con la respuesta que el agente envió al final, y alrededor de un tercio con una puntuación de satisfacción. Los tickets contienen nombres, números de póliza, direcciones y a veces datos médicos de los siniestros. Explica cómo construirías el conjunto de evaluación: cómo haces el muestreo, quién etiqueta y con qué criterio, cómo tratas los datos personales, qué métricas presentas y qué umbral de aprobación acordarías con el cliente antes del despliegue.",
+          "hints": [
+            "Los tipos de ticket más frecuentes no son los que más daño pueden causar. ¿Cómo cubriría tu muestra ambos?",
+            "La respuesta que el agente envió es una respuesta aceptable, no la única. ¿Qué implica eso para puntuar un borrador?",
+            "Decide qué cuenta como un fallo que bloquea el lanzamiento, aparte de un borrador que simplemente es peor."
+          ],
+          "goodAnswerOutline": [
+            "Muestreo estratificado por categoría de ticket, canal, idioma y mes, con sobremuestreo de las categorías de alto riesgo (siniestros rechazados, cancelaciones, quejas, datos médicos) y de los tickets posteriores a cambios recientes de póliza. Para empezar bastan entre unos cientos y mil tickets, más una parte reservada con la que nadie ajusta prompts.",
+            "La privacidad va primero: acordar la base legal y el plazo de conservación con el equipo de privacidad de la aseguradora, mantener los datos en su entorno si se exige, seudonimizar nombres, números de póliza y direcciones de forma coherente (una persona, un marcador) y mostrar los datos médicos solo a quien los necesite.",
+            "El etiquetado sigue una rúbrica de evaluación escrita, no solo la respuesta enviada: correcta según el texto de la póliza, con los avisos obligatorios, con un tono adecuado y enviable con pocos retoques. Etiquetan agentes con experiencia tras una ronda de calibración, y un segundo etiquetador sobre una muestra mide el acuerdo.",
+            "Métricas por gravedad: los errores críticos (una afirmación de cobertura incorrecta, condiciones de póliza inventadas, datos de otro cliente) se cuentan aparte de la calidad, como la proporción enviada con pocos retoques. Se informa por categoría con intervalos de confianza: cero errores en 200 casos aún admite una tasa real cercana al 1,5 %.",
+            "El umbral de aprobación se acuerda por escrito antes de ver los resultados, por ejemplo cero errores críticos en la parte de alto riesgo y una tasa de envío con pocos retoques igual o superior a un objetivo acordado por categoría. El mismo conjunto se vuelve a ejecutar con cada cambio de prompt o de modelo."
+          ],
+          "pitfalls": [
+            "Usar la respuesta enviada como única referencia y puntuar los borradores por similitud de texto, lo que castiga borradores correctos redactados de otra forma y premia los fluidos pero erróneos.",
+            "Muestrear solo al azar, de modo que los tipos de ticket raros pero costosos apenas aparecen.",
+            "Copiar tickets sin tratar a un notebook o a una herramienta de etiquetado externa antes de la revisión de privacidad.",
+            "Ajustar los prompts con los mismos tickets que se usan para la decisión final de aprobación."
+          ],
+          "followUps": [
+            "El presupuesto de etiquetado solo alcanza para 300 tickets. ¿Cómo los repartes?",
+            "Seis meses después del lanzamiento, la aseguradora cambia su política de siniestros. ¿Qué pasa con tu conjunto de evaluación?",
+            "¿Podría un segundo modelo hacer de evaluador? ¿En qué confiarías en él y cómo lo comprobarías?"
+          ]
+        },
+        "fr": {
+          "title": "Constituer un jeu d'évaluation à partir de vrais tickets de support avant qu'un LLM rédige des réponses",
+          "prompt": "Un assureur habitation régional (appelons-le Quillfield Insurance) veut qu'un LLM rédige des brouillons de réponse que ses 120 conseillers relisent avant envoi. Avant toute mise en production, il vous faut un jeu d'évaluation construit à partir de vrais tickets. L'assureur peut exporter environ 90 000 tickets clos sur les 18 derniers mois, chacun avec la réponse finalement envoyée par le conseiller, et environ un tiers avec une note de satisfaction. Les tickets contiennent des noms, des numéros de contrat, des adresses et parfois des informations médicales issues de sinistres. Expliquez comment vous construiriez ce jeu d'évaluation : comment vous échantillonnez, qui annote et selon quels critères, comment vous traitez les données personnelles, quelles métriques vous présentez et quel seuil de validation vous fixeriez avec le client avant le déploiement.",
+          "hints": [
+            "Les types de tickets les plus fréquents ne sont pas ceux qui risquent le plus de causer du tort. Comment votre échantillon couvrirait-il les deux ?",
+            "La réponse réellement envoyée par un conseiller est une réponse acceptable parmi d'autres. Qu'est-ce que cela change à la façon de noter un brouillon ?",
+            "Distinguez ce qui compte comme un échec bloquant pour le lancement de ce qui n'est qu'un brouillon moins bon."
+          ],
+          "goodAnswerOutline": [
+            "Échantillonnage stratifié par catégorie de ticket, canal, langue et mois, en surreprésentant les catégories à risque (refus de sinistre, résiliations, réclamations, données médicales) et les tickets postérieurs aux derniers changements de contrat. Quelques centaines à un millier de tickets suffisent pour commencer, plus une partie mise de côté sur laquelle personne n'ajuste les prompts.",
+            "La confidentialité d'abord : convenir de la base légale et de la durée de conservation avec l'équipe protection des données de l'assureur, garder les données dans l'environnement de l'assureur si nécessaire, pseudonymiser noms, numéros de contrat et adresses de façon cohérente (une personne, un même substitut) et ne montrer les données médicales qu'aux relecteurs qui en ont besoin.",
+            "L'annotation suit une grille écrite, pas seulement la réponse envoyée : exacte au regard des conditions du contrat, mentions obligatoires présentes, ton adapté, envoyable après de légères retouches. Des conseillers expérimentés annotent après une séance d'étalonnage ; un second annotateur sur un échantillon mesure l'accord entre eux.",
+            "Métriques par gravité : les erreurs critiques (garantie mal indiquée, clause inventée, données d'un autre client) sont comptées à part de la qualité, comme la part des brouillons envoyés après légères retouches. Résultats par catégorie avec intervalles de confiance : zéro erreur sur 200 cas laisse encore possible un taux réel proche de 1,5 %.",
+            "Le seuil de validation est convenu par écrit avant de voir les résultats, par exemple zéro erreur critique sur la partie à risque et un taux de retouches légères égal ou supérieur à un objectif fixé par catégorie. Le même jeu est relancé à chaque changement de prompt ou de modèle."
+          ],
+          "pitfalls": [
+            "Prendre la réponse envoyée comme seule référence et noter les brouillons par similarité de texte, ce qui pénalise les brouillons justes formulés autrement et favorise les brouillons fluides mais faux.",
+            "Échantillonner uniquement au hasard, si bien que les types de tickets rares mais coûteux apparaissent à peine.",
+            "Copier des tickets bruts dans un notebook ou un outil d'annotation externe avant la revue de confidentialité.",
+            "Ajuster les prompts sur les mêmes tickets que ceux qui servent à la décision finale."
+          ],
+          "followUps": [
+            "Le budget d'annotation ne couvre que 300 tickets. Comment les répartissez-vous ?",
+            "Six mois après le lancement, l'assureur modifie sa politique de sinistres. Qu'advient-il de votre jeu d'évaluation ?",
+            "Un second modèle pourrait-il servir de correcteur ? Où lui feriez-vous confiance, et comment le vérifieriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Evaluationsset aus echten Support-Tickets, bevor ein LLM Antworten entwirft",
+          "prompt": "Ein regionaler Hausratversicherer (nennen wir ihn Quillfield Insurance) möchte, dass ein LLM Antworten entwirft, die seine 120 Support-Mitarbeitenden vor dem Versand prüfen. Bevor irgendetwas in Produktion geht, brauchen Sie ein Evaluationsset aus echten Tickets. Der Versicherer kann rund 90.000 abgeschlossene Tickets aus den letzten 18 Monaten exportieren, jeweils mit der Antwort, die am Ende verschickt wurde, und etwa ein Drittel mit einer Zufriedenheitsbewertung. Die Tickets enthalten Namen, Policennummern, Adressen und manchmal medizinische Angaben aus Schadensfällen. Erklären Sie, wie Sie das Evaluationsset aufbauen: wie Sie die Stichprobe ziehen, wer wonach labelt, wie Sie mit den personenbezogenen Daten umgehen, welche Metriken Sie berichten und welche Freigabeschwelle Sie vor dem Rollout mit dem Kunden vereinbaren.",
+          "hints": [
+            "Die häufigsten Ticketarten sind nicht die, die am ehesten Schaden anrichten. Wie deckt Ihre Stichprobe beides ab?",
+            "Die tatsächlich verschickte Antwort ist eine akzeptable Antwort, nicht die einzige. Was bedeutet das für die Bewertung eines Entwurfs?",
+            "Legen Sie fest, was als Fehler gilt, der den Start blockiert, getrennt von einem Entwurf, der nur schwächer ist."
+          ],
+          "goodAnswerOutline": [
+            "Geschichtete Stichprobe nach Ticketkategorie, Kanal, Sprache und Monat, mit Übergewichtung riskanter Kategorien (abgelehnte Schäden, Kündigungen, Beschwerden, medizinische Angaben) und von Tickets nach jüngsten Policenänderungen. Einige hundert bis tausend Tickets reichen für den Anfang, dazu ein zurückgehaltener Teil, an dem niemand Prompts optimiert.",
+            "Datenschutz zuerst: Rechtsgrundlage und Aufbewahrung mit dem Datenschutzteam des Versicherers klären, Daten bei Bedarf in dessen Umgebung belassen, Namen, Policennummern und Adressen konsistent pseudonymisieren (eine Person, ein Platzhalter) und medizinische Angaben nur den Prüfenden zeigen, die sie brauchen.",
+            "Gelabelt wird nach einem schriftlichen Bewertungsschema, nicht nur gegen die verschickte Antwort: korrekt laut Policenwortlaut, Pflichthinweise vorhanden, passender Ton, mit leichten Änderungen versandfähig. Erfahrene Mitarbeitende labeln nach einer Kalibrierungsrunde; eine zweite Person labelt eine Stichprobe, um die Übereinstimmung zu messen.",
+            "Metriken nach Schweregrad: Kritische Fehler (falsche Aussage zur Deckung, erfundene Policenbedingungen, Daten eines anderen Kunden) zählen getrennt von Qualitätsmaßen wie dem Anteil, der mit leichten Änderungen verschickt wird. Berichtet wird pro Kategorie mit Konfidenzintervallen: Null Fehler in 200 Fällen lassen noch eine wahre Fehlerrate von etwa 1,5 % zu.",
+            "Die Freigabeschwelle wird schriftlich vereinbart, bevor Ergebnisse vorliegen, zum Beispiel null kritische Fehler im Hochrisiko-Teil und eine Quote leichter Änderungen auf oder über einem vereinbarten Zielwert pro Kategorie. Dasselbe Set läuft bei jeder Prompt- oder Modelländerung erneut."
+          ],
+          "pitfalls": [
+            "Die verschickte Antwort als einzige Referenz nehmen und Entwürfe nach Textähnlichkeit bewerten. Das bestraft korrekte Entwürfe mit anderer Formulierung und belohnt flüssige, aber falsche.",
+            "Eine rein zufällige Stichprobe, in der seltene, aber teure Ticketarten kaum vorkommen.",
+            "Rohe Tickets vor der Datenschutzprüfung in ein Notebook oder ein externes Labeling-Tool kopieren.",
+            "Prompts an denselben Tickets optimieren, die auch über die Freigabe entscheiden."
+          ],
+          "followUps": [
+            "Das Labeling-Budget reicht nur für 300 Tickets. Wie teilen Sie diese auf?",
+            "Sechs Monate nach dem Start ändert der Versicherer seine Schadensrichtlinie. Was passiert mit Ihrem Evaluationsset?",
+            "Könnte ein zweites Modell die Bewertung übernehmen? Wo würden Sie ihm vertrauen, und wie würden Sie es überprüfen?"
+          ]
+        },
+        "ar": {
+          "title": "بناء مجموعة تقييم من تذاكر دعم حقيقية قبل أن يصوغ LLM الردود",
+          "prompt": "تريد شركة تأمين منازل إقليمية (لنسمّها Quillfield Insurance) أن يصوغ LLM مسودات ردود يراجعها 120 موظف دعم لديها قبل إرسالها. قبل أن يصل أي شيء إلى الإنتاج، تحتاج إلى مجموعة تقييم مبنية من تذاكر حقيقية. تستطيع الشركة تصدير نحو 90,000 تذكرة مغلقة من آخر 18 شهرًا، مع الرد الذي أرسله الموظف فعلًا في كل منها، ومع درجة رضا في نحو ثلثها. تحتوي التذاكر على أسماء وأرقام وثائق وعناوين، وأحيانًا على تفاصيل طبية من المطالبات. اشرح كيف تبني مجموعة التقييم: كيف تختار العينة، ومن يضع التصنيفات ووفق أي مرجع، وكيف تتعامل مع البيانات الشخصية، وما المقاييس التي تقدّمها، وما حدّ النجاح الذي تتفق عليه مع العميل قبل الإطلاق.",
+          "hints": [
+            "أكثر أنواع التذاكر شيوعًا ليست هي الأكثر احتمالًا للتسبب في ضرر. كيف تغطي عيّنتك النوعين معًا؟",
+            "الرد الذي أرسله الموظف فعلًا إجابة مقبولة واحدة، لا الإجابة الوحيدة. ماذا يعني ذلك لطريقة تقييمك للمسودة؟",
+            "حدّد ما يُعدّ إخفاقًا يمنع الإطلاق، بمعزل عن المسودة التي هي أضعف فحسب."
+          ],
+          "goodAnswerOutline": [
+            "عيّنة طبقية حسب فئة التذكرة والقناة واللغة والشهر، مع تمثيل زائد للفئات عالية الخطورة (رفض المطالبات، والإلغاءات، والشكاوى، والتفاصيل الطبية) وللتذاكر التي تلت تغييرات حديثة في الوثائق. تكفي بضع مئات إلى ألف تذكرة للبداية، إضافة إلى شريحة محجوزة لا يضبط أحد المطالبات (prompts) عليها.",
+            "الخصوصية أولًا: اتفق مع فريق الخصوصية لدى الشركة على الأساس القانوني ومدة الاحتفاظ، وأبقِ البيانات في بيئة الشركة إن لزم ذلك، واستبدل الأسماء وأرقام الوثائق والعناوين بأسماء مستعارة بشكل متسق (لكل شخص بديل واحد)، ولا تعرض التفاصيل الطبية إلا على المراجعين الذين يحتاجونها.",
+            "يتبع التصنيف معايير مكتوبة، لا الرد المُرسل وحده: صحة المضمون مقارنة بنص الوثيقة، ووجود الإفصاحات المطلوبة، والنبرة المناسبة، وإمكانية الإرسال بتعديلات طفيفة. يصنّف موظفون ذوو خبرة بعد جولة معايرة، ويقيس مصنّف ثانٍ على عيّنة مدى الاتفاق بينهم.",
+            "المقاييس حسب الخطورة: تُحسب الأخطاء الحرجة (بيان تغطية خاطئ، أو شروط وثيقة مختلقة، أو بيانات عميل آخر) منفصلة عن مقاييس الجودة مثل نسبة المسودات المُرسلة بتعديلات طفيفة. تُعرض النتائج لكل فئة مع فترات ثقة: صفر أخطاء في 200 حالة لا يزال يسمح بمعدل حقيقي قريب من 1.5%.",
+            "يُتفق على حدّ النجاح كتابةً قبل رؤية النتائج، مثل صفر أخطاء حرجة في الشريحة عالية الخطورة، ونسبة إرسال بتعديلات طفيفة تساوي هدفًا متفقًا عليه لكل فئة أو تتجاوزه. وتُعاد المجموعة نفسها مع كل تغيير في المطالبة أو النموذج."
+          ],
+          "pitfalls": [
+            "اعتماد الرد المُرسل مرجعًا وحيدًا وتقييم المسودات بتشابه النص، فتُعاقَب مسودات صحيحة بصياغة مختلفة وتُكافأ مسودات سلسة لكنها خاطئة.",
+            "اختيار العينة عشوائيًا بالكامل، فلا تكاد تظهر أنواع التذاكر النادرة ذات الكلفة العالية.",
+            "نسخ التذاكر الخام إلى دفتر ملاحظات برمجي أو أداة تصنيف خارجية قبل مراجعة الخصوصية.",
+            "ضبط المطالبات على التذاكر نفسها المستخدمة في قرار النجاح النهائي."
+          ],
+          "followUps": [
+            "ميزانية التصنيف لا تكفي إلا لـ 300 تذكرة. كيف توزّعها؟",
+            "بعد ستة أشهر من الإطلاق غيّرت الشركة سياسة المطالبات. ماذا يحدث لمجموعة التقييم؟",
+            "هل يمكن أن يؤدي نموذج ثانٍ دور المقيّم؟ أين تثق به، وكيف تتحقق منه؟"
+          ]
+        },
+        "ru": {
+          "title": "Набор для оценки из реальных обращений в поддержку до того, как LLM начнёт писать черновики ответов",
+          "prompt": "Региональная страховая компания, страхующая жильё (назовём её Quillfield Insurance), хочет, чтобы LLM готовила черновики ответов, которые 120 сотрудников поддержки проверяют перед отправкой. Прежде чем что-либо попадёт в продакшен, нужен набор для оценки, собранный из реальных обращений. Страховщик может выгрузить около 90 000 закрытых обращений за последние 18 месяцев: у каждого есть ответ, который сотрудник в итоге отправил, а примерно у трети ещё и оценка удовлетворённости. В обращениях есть имена, номера полисов, адреса, а иногда и медицинские сведения из страховых случаев. Объясните, как вы соберёте набор для оценки: как делаете выборку, кто размечает и по каким критериям, как обращаетесь с персональными данными, какие метрики показываете и какой порог прохождения согласуете с заказчиком до запуска.",
+          "hints": [
+            "Самые частые типы обращений не совпадают с теми, где ошибка обходится дороже всего. Как ваша выборка покроет и те, и другие?",
+            "Ответ, который сотрудник на самом деле отправил, лишь один из допустимых, а не единственно верный. Что это значит для оценки черновика?",
+            "Отдельно решите, какая ошибка блокирует запуск, а какой черновик просто слабее."
+          ],
+          "goodAnswerOutline": [
+            "Стратифицированная выборка по категории обращения, каналу, языку и месяцу, с намеренным перевесом в сторону рискованных категорий (отказы по страховым случаям, расторжения, жалобы, медицинские сведения) и обращений после недавних изменений в правилах. Для начала хватит от нескольких сотен до тысячи обращений, плюс отложенная часть, на которой никто не подбирает промпты.",
+            "Сначала приватность: согласовать с отделом по защите данных правовое основание и срок хранения, при необходимости держать данные в среде страховщика, последовательно псевдонимизировать имена, номера полисов и адреса (один человек, одна подстановка) и показывать медицинские сведения только тем, кому они нужны для разметки.",
+            "Разметка идёт по письменной рубрике, а не только по отправленному ответу: соответствие тексту полиса, наличие обязательных оговорок, уместный тон, можно ли отправить после небольших правок. Размечают опытные сотрудники после калибровочного раунда; второй разметчик на части выборки показывает уровень согласия.",
+            "Метрики делятся по тяжести. Критические ошибки (неверное утверждение о покрытии, выдуманные условия полиса, данные другого клиента) считаются отдельно от качества, например доли черновиков, отправленных после небольших правок. Результаты даются по категориям с доверительными интервалами: ноль ошибок на 200 случаях всё ещё допускает истинную частоту около 1,5%.",
+            "Порог прохождения фиксируется письменно до того, как видны результаты, например ноль критических ошибок в рискованной части и доля отправок с небольшими правками не ниже согласованной цели в каждой категории. Тот же набор прогоняется заново при каждом изменении промпта или модели."
+          ],
+          "pitfalls": [
+            "Брать отправленный ответ как единственный эталон и оценивать черновики по текстовому сходству: верные черновики с другой формулировкой проигрывают, а гладкие, но неверные выигрывают.",
+            "Делать чисто случайную выборку, из-за чего редкие, но дорогие типы обращений почти не попадают в набор.",
+            "Копировать сырые обращения в ноутбук или внешний сервис разметки до проверки на соответствие требованиям о данных.",
+            "Подбирать промпты на тех же обращениях, по которым потом принимается итоговое решение о прохождении."
+          ],
+          "followUps": [
+            "Бюджета на разметку хватает только на 300 обращений. Как вы их распределите?",
+            "Через полгода после запуска страховщик меняет правила урегулирования убытков. Что происходит с вашим набором для оценки?",
+            "Может ли вторая модель выступать оценщиком? Где вы бы ей доверяли и как бы это проверили?"
+          ]
+        },
+        "zh": {
+          "title": "在 LLM 起草回复之前，用真实客服工单构建评估集",
+          "prompt": "一家地区性家庭财产保险公司（这里称为 Quillfield Insurance）希望让 LLM 起草回复，由公司的 120 名客服人员审核后再发送。在任何东西上线之前，你需要用真实工单构建一个评估集。这家保险公司可以导出过去 18 个月里约 90,000 张已关闭的工单，每张都附有客服最终发出的回复，其中约三分之一带有满意度评分。工单里有姓名、保单号、地址，有时还有理赔中的医疗信息。请说明你会如何构建这个评估集：怎样抽样，由谁标注、依据什么标注，如何处理个人数据，报告哪些指标，以及上线前要和客户约定怎样的通过标准。",
+          "hints": [
+            "最常见的工单类型，并不是最可能造成损害的类型。你的样本如何同时覆盖这两类？",
+            "客服实际发出的回复只是一种可接受的答案，并非唯一答案。这对你如何给草稿打分意味着什么？",
+            "先界定哪些失败会阻止上线，再和“只是写得差一些”的草稿区分开。"
+          ],
+          "goodAnswerOutline": [
+            "按工单类别、渠道、语言和月份分层抽样，并有意多抽高风险类别（理赔拒付、退保、投诉、涉及医疗信息的工单）以及近期政策变更之后的工单。起步阶段几百到一千张工单就够了，另外留出一部分保留集，任何人都不拿它调提示词。",
+            "隐私优先：与保险公司的隐私团队确认法律依据和保留期限；如有要求，数据留在保险公司自己的环境里；对姓名、保单号和地址做一致的假名化处理（同一个人始终对应同一个占位符）；医疗信息只给确实需要的审核人员看。",
+            "标注依据书面评分标准，而不只是对照已发出的回复：是否符合保单条款、必需的告知内容是否齐全、语气是否得当、客服稍加修改能否直接发出。由经验丰富的客服在一轮校准之后标注，并抽一部分样本让第二位标注者复标，以衡量一致性。",
+            "指标按严重程度分开：严重错误（错误的承保说明、编造的保单条款、泄露其他客户的数据）单独统计，与质量指标（例如稍加修改即可发出的比例）分开。按类别报告并给出置信区间：200 个案例中零错误，真实错误率仍可能接近 1.5%。",
+            "通过标准要在看到结果之前书面约定，例如高风险部分零严重错误，且每个类别稍加修改即可发出的比例达到或超过约定目标。每次修改提示词或更换模型，都要在同一评估集上重跑。"
+          ],
+          "pitfalls": [
+            "把已发出的回复当作唯一参考，并按文本相似度给草稿打分。这样会惩罚措辞不同但正确的草稿，反而奖励通顺却错误的草稿。",
+            "完全随机抽样，导致少见但代价高的工单类型几乎没有出现。",
+            "在隐私审查之前，就把原始工单复制到笔记本或外部标注工具里。",
+            "用最终判定是否通过的同一批工单来调提示词。"
+          ],
+          "followUps": [
+            "标注预算只够 300 张工单。你会怎样分配？",
+            "上线六个月后，保险公司修改了理赔政策。你的评估集要怎么处理？",
+            "能否让另一个模型充当评分者？你会在哪些方面信任它，又如何验证它？"
+          ]
+        },
+        "ja": {
+          "title": "LLM に返信の下書きを任せる前に、実際のサポートチケットから評価セットを作る",
+          "prompt": "ある地方の住宅保険会社（仮に Quillfield Insurance とします）は、LLM に返信の下書きを作らせ、120人のサポート担当者が確認してから送信する仕組みを考えています。本番に出す前に、実際のチケットから評価セットを作る必要があります。この保険会社は過去18か月分のクローズ済みチケット約90,000件をエクスポートできます。どのチケットにも担当者が最終的に送った返信が付いており、約3分の1には満足度スコアもあります。チケットには氏名、証券番号、住所が含まれ、保険金請求に関する医療情報が入っていることもあります。評価セットをどう作るかを説明してください。サンプリングの方法、誰が何を基準にラベル付けするか、個人データの扱い、報告する指標、そして展開前に顧客と合意する合格ラインを含めてください。",
+          "hints": [
+            "件数の多いチケットの種類と、問題を起こしやすい種類は一致しません。サンプルで両方をどうカバーしますか。",
+            "担当者が実際に送った返信は、許容できる答えの一つにすぎません。下書きの採点方法にとって、それは何を意味しますか。",
+            "リリースを止める失敗とは何かを、単に出来が劣る下書きとは分けて決めてください。"
+          ],
+          "goodAnswerOutline": [
+            "チケットのカテゴリ、チャネル、言語、月で層化抽出し、高リスクのカテゴリ（請求の却下、解約、苦情、医療情報を含むもの）と最近の約款変更後のチケットを多めに取ります。最初は数百件から1,000件程度で足ります。これとは別に、誰もプロンプト調整に使わないホールドアウト分を確保します。",
+            "まずプライバシーです。保険会社のプライバシー担当と法的根拠と保存期間を合意し、必要なら保険会社の環境内にデータを置いたままにします。氏名、証券番号、住所は一貫した仮名化を行い（同じ人には常に同じプレースホルダー）、医療情報は必要なレビュアーにだけ見せます。",
+            "ラベル付けは送信済みの返信だけでなく、文書化したルーブリックに沿って行います。約款の文言に照らして正しいか、必要な告知が入っているか、トーンは適切か、軽い修正で送れるか、です。経験のある担当者がキャリブレーションを済ませてからラベルを付け、一部のサンプルには2人目が付けて一致度を測ります。",
+            "指標は重大度で分けます。重大なエラー（補償内容の誤った説明、約款にない条件の創作、別の顧客のデータ）は、軽い修正で送れた割合などの品質指標とは別に数えます。結果はカテゴリごとに信頼区間付きで報告します。200件でエラーがゼロでも、真のエラー率が1.5%近くある可能性は残ります。",
+            "合格ラインは結果を見る前に書面で合意します。たとえば高リスク分では重大なエラーがゼロで、軽い修正で送れた割合がカテゴリごとに合意した目標以上であること、などです。プロンプトやモデルを変えるたびに、同じセットを再実行します。"
+          ],
+          "pitfalls": [
+            "送信済みの返信だけを正解とし、テキストの類似度で採点すること。言い回しが違う正しい下書きは減点され、流暢だが誤った下書きが得点します。",
+            "完全なランダム抽出だけに頼り、まれだが損害の大きいチケットの種類がほとんど入らないこと。",
+            "プライバシーレビューの前に、生のチケットをノートブックや外部のラベル付けツールにコピーすること。",
+            "最終の合否判定に使うチケットと同じものでプロンプトを調整すること。"
+          ],
+          "followUps": [
+            "ラベル付けの予算は300件分しかありません。どう配分しますか。",
+            "リリースから6か月後、保険会社が請求に関する方針を変更しました。評価セットはどうなりますか。",
+            "2つ目のモデルを採点役に使えますか。どこまで信頼でき、それをどう確かめますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-llm-latency-and-cost-budget",
+      "kind": "concept",
+      "topicId": "llm",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "ml-engineer",
+        "software-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Latency and monthly cost for an LLM feature used by 600 contact-centre agents",
+          "prompt": "A utility's contact centre (call it Fenmoor Utilities) wants a feature that drafts a summary and suggested reply for each customer contact. 600 agents will use it about 40 times a day each, over about 22 working days a month. A typical request sends about 3,000 input tokens (instructions, the conversation and two help articles) and gets about 400 output tokens back. The hosted model you are evaluating charges USD 3 per million input tokens and USD 15 per million output tokens, takes about 1 second to return the first token and then streams about 50 tokens per second. Estimate the monthly cost and the latency an agent sees. Then explain which levers you would use to reduce each, and what each lever costs you.",
+          "hints": [
+            "Work out requests per month first, then tokens per month on each side. Keep input and output apart, because they are priced differently.",
+            "Latency has two parts: the wait for the first token and the time to stream the rest. Which one does an agent notice most?",
+            "Look at which part of the 3,000 input tokens is identical on every request."
+          ],
+          "goodAnswerOutline": [
+            "Volume: 600 × 40 = 24,000 requests a day, about 528,000 a month. Input is about 1.58 billion tokens (about USD 4,750), output about 211 million (about USD 3,170): roughly USD 7,900 a month before retries, evaluation runs and growth, so state the assumptions and add a margin.",
+            "Latency: about 1 second to the first token plus 400 / 50 = 8 seconds of streaming, so about 9 seconds for a full draft. With streaming, the first second is what agents feel most; a cap on output length and a shorter format cut the rest directly.",
+            "Capacity: 24,000 requests in an 8-hour shift averages under one per second, but peaks can be three times that. At about 9 seconds each, that is 20 to 25 requests in flight and about half a million tokens a minute, which must fit the account's rate limits.",
+            "Levers: a smaller model is cheaper and faster, if the evaluation set shows quality holds. One help article instead of two cuts input cost but can drop facts. Output caps cut cost and latency but can truncate. Prefix caching (a provider discount on a repeated prompt prefix) needs the fixed instructions first and unchanged.",
+            "Discounted batch processing suits work nobody waits for, such as overnight summaries, not live drafts. Response caching rarely hits on unique conversations. Routing simple contacts to a small model and hard ones to a larger one often saves the most, but the classifier can misroute.",
+            "Measure before optimising: log token counts and latency percentiles (p50 and p95, not only the mean) for every request in a pilot, because real conversation lengths rarely match the estimate."
+          ],
+          "pitfalls": [
+            "Pricing all tokens at the input rate, when output tokens cost five times as much here.",
+            "Quoting mean latency only. Agents notice the slow tail, and long conversations sit in it.",
+            "Moving to a smaller model to save money without rerunning the evaluation set.",
+            "Leaving retries, evaluation runs and staging traffic out of the monthly total."
+          ],
+          "followUps": [
+            "Finance caps the feature at USD 4,000 a month. What do you change first, and how do you show quality held?",
+            "During winter outages conversations are three times longer. What happens to cost, latency and rate limits?"
+          ]
+        },
+        "es": {
+          "title": "Latencia y coste mensual de una función con LLM para 600 agentes de un centro de contacto",
+          "prompt": "El centro de contacto de una empresa de suministros (llamémosla Fenmoor Utilities) quiere una función que redacte un resumen y una respuesta sugerida para cada contacto de cliente. La usarán 600 agentes unas 40 veces al día cada uno, durante unos 22 días laborables al mes. Una petición típica envía unos 3000 tokens de entrada (instrucciones, la conversación y dos artículos de ayuda) y recibe unos 400 tokens de salida. El modelo alojado que estás evaluando cobra 3 USD por millón de tokens de entrada y 15 USD por millón de tokens de salida, tarda alrededor de 1 segundo en devolver el primer token y después transmite unos 50 tokens por segundo. Estima el coste mensual y la latencia que percibe un agente. Después explica qué palancas usarías para reducir cada uno y qué te cuesta cada palanca.",
+          "hints": [
+            "Calcula primero las peticiones al mes y luego los tokens al mes de cada lado. Separa entrada y salida, porque tienen precios distintos.",
+            "La latencia tiene dos partes: la espera hasta el primer token y el tiempo de transmitir el resto. ¿Cuál nota más un agente?",
+            "Fíjate en qué parte de los 3000 tokens de entrada es idéntica en todas las peticiones."
+          ],
+          "goodAnswerOutline": [
+            "Volumen: 600 × 40 = 24 000 peticiones al día, unas 528 000 al mes. La entrada son unos 1580 millones de tokens (unos 4750 USD) y la salida unos 211 millones (unos 3170 USD): aproximadamente 7900 USD al mes antes de reintentos, ejecuciones de evaluación y crecimiento, así que conviene declarar los supuestos y añadir un margen.",
+            "Latencia: alrededor de 1 segundo hasta el primer token más 400 / 50 = 8 segundos de transmisión, unos 9 segundos por borrador completo. Con streaming, ese primer segundo es lo que más notan los agentes; un límite de longitud de salida y un formato más corto recortan el resto directamente.",
+            "Capacidad: 24 000 peticiones en un turno de 8 horas dan de media menos de una por segundo, pero los picos pueden triplicarla. A unos 9 segundos cada una, son entre 20 y 25 peticiones en curso y cerca de medio millón de tokens por minuto, que deben caber en los límites de tasa de la cuenta.",
+            "Palancas: un modelo más pequeño es más barato y rápido, si el conjunto de evaluación demuestra que la calidad se mantiene. Un artículo de ayuda en vez de dos abarata la entrada, pero puede perder datos. Limitar la salida baja coste y latencia, pero puede truncar. El caché de prefijo (descuento del proveedor sobre un prefijo repetido del prompt) exige instrucciones fijas al principio y sin cambios.",
+            "El procesamiento por lotes con descuento sirve para trabajo que nadie espera, como resúmenes nocturnos, no para borradores en directo. El caché de respuestas casi nunca acierta con conversaciones únicas. Enviar los contactos sencillos a un modelo pequeño y los difíciles a uno mayor suele ahorrar más, aunque el clasificador puede equivocarse de ruta.",
+            "Medir antes de optimizar: registrar el número de tokens y los percentiles de latencia (p50 y p95, no solo la media) de cada petición en un piloto, porque la longitud real de las conversaciones rara vez coincide con la estimación."
+          ],
+          "pitfalls": [
+            "Calcular todos los tokens al precio de entrada, cuando aquí los de salida cuestan cinco veces más.",
+            "Dar solo la latencia media. Los agentes notan la cola lenta, y ahí están las conversaciones largas.",
+            "Pasar a un modelo más pequeño para ahorrar sin volver a ejecutar el conjunto de evaluación.",
+            "Dejar fuera del total mensual los reintentos, las ejecuciones de evaluación y el tráfico de staging."
+          ],
+          "followUps": [
+            "Finanzas limita la función a 4000 USD al mes. ¿Qué cambias primero y cómo demuestras que la calidad se mantuvo?",
+            "Durante los cortes de suministro de invierno, las conversaciones son tres veces más largas. ¿Qué pasa con el coste, la latencia y los límites de tasa?"
+          ]
+        },
+        "fr": {
+          "title": "Latence et coût mensuel d'une fonctionnalité LLM utilisée par 600 conseillers de centre de contact",
+          "prompt": "Le centre de contact d'un fournisseur d'énergie et d'eau (appelons-le Fenmoor Utilities) veut une fonctionnalité qui rédige un résumé et une proposition de réponse pour chaque contact client. 600 conseillers l'utiliseront environ 40 fois par jour chacun, sur environ 22 jours ouvrés par mois. Une requête type envoie environ 3 000 tokens d'entrée (instructions, conversation et deux articles d'aide) et reçoit environ 400 tokens de sortie. Le modèle hébergé que vous évaluez coûte 3 USD par million de tokens d'entrée et 15 USD par million de tokens de sortie, met environ 1 seconde à renvoyer le premier token puis en diffuse environ 50 par seconde. Estimez le coût mensuel et la latence perçue par un conseiller. Expliquez ensuite quels leviers vous utiliseriez pour réduire chacun des deux, et ce que chaque levier vous coûte.",
+          "hints": [
+            "Calculez d'abord le nombre de requêtes par mois, puis les tokens par mois de chaque côté. Séparez entrée et sortie, car elles ne sont pas facturées au même prix.",
+            "La latence a deux composantes : l'attente du premier token et le temps de diffusion du reste. Laquelle un conseiller remarque-t-il le plus ?",
+            "Regardez quelle partie des 3 000 tokens d'entrée est identique d'une requête à l'autre."
+          ],
+          "goodAnswerOutline": [
+            "Volume : 600 × 40 = 24 000 requêtes par jour, environ 528 000 par mois. L'entrée représente environ 1,58 milliard de tokens (environ 4 750 USD), la sortie environ 211 millions (environ 3 170 USD) : à peu près 7 900 USD par mois hors relances, évaluations et croissance. Il faut donc énoncer les hypothèses et prévoir une marge.",
+            "Latence : environ 1 seconde jusqu'au premier token plus 400 / 50 = 8 secondes de diffusion, soit environ 9 secondes pour un brouillon complet. Avec la diffusion en continu, c'est surtout la première seconde que ressentent les conseillers ; plafonner la longueur de sortie et raccourcir le format réduisent directement le reste.",
+            "Capacité : 24 000 requêtes sur une plage de 8 heures font en moyenne moins d'une requête par seconde, mais les pics peuvent tripler. À environ 9 secondes chacune, cela donne 20 à 25 requêtes simultanées et environ un demi-million de tokens par minute, ce qui doit tenir dans les limites de débit du compte.",
+            "Leviers : un modèle plus petit est moins cher et plus rapide, si le jeu d'évaluation montre que la qualité tient. Un article d'aide au lieu de deux réduit le coût d'entrée mais peut perdre des faits. Plafonner la sortie réduit coût et latence mais peut tronquer. Le cache de préfixe (remise du fournisseur sur un préfixe de prompt répété) exige des instructions fixes, en tête et inchangées.",
+            "Le traitement par lots à tarif réduit convient au travail que personne n'attend, comme des résumés de nuit, pas aux brouillons en direct. Un cache de réponses sert rarement sur des conversations toutes différentes. Envoyer les contacts simples à un petit modèle et les difficiles à un plus grand économise souvent le plus, mais le classifieur peut se tromper d'aiguillage.",
+            "Mesurer avant d'optimiser : journaliser le nombre de tokens et les percentiles de latence (p50 et p95, pas seulement la moyenne) de chaque requête pendant un pilote, car la longueur réelle des conversations correspond rarement à l'estimation."
+          ],
+          "pitfalls": [
+            "Facturer tous les tokens au tarif d'entrée, alors qu'ici les tokens de sortie coûtent cinq fois plus.",
+            "Ne citer que la latence moyenne. Les conseillers remarquent la traîne lente, et c'est là que se trouvent les longues conversations.",
+            "Passer à un modèle plus petit pour économiser sans relancer le jeu d'évaluation.",
+            "Oublier les relances, les évaluations et le trafic de préproduction dans le total mensuel."
+          ],
+          "followUps": [
+            "La finance plafonne la fonctionnalité à 4 000 USD par mois. Que changez-vous en premier, et comment montrez-vous que la qualité a tenu ?",
+            "Pendant les pannes d'hiver, les conversations sont trois fois plus longues. Qu'arrive-t-il au coût, à la latence et aux limites de débit ?"
+          ]
+        },
+        "de": {
+          "title": "Latenz und Monatskosten einer LLM-Funktion für 600 Contact-Center-Mitarbeitende",
+          "prompt": "Das Contact Center eines Versorgers (nennen wir ihn Fenmoor Utilities) möchte eine Funktion, die zu jedem Kundenkontakt eine Zusammenfassung und einen Antwortvorschlag entwirft. 600 Mitarbeitende nutzen sie jeweils etwa 40-mal am Tag, an rund 22 Arbeitstagen im Monat. Eine typische Anfrage sendet etwa 3.000 Input-Tokens (Anweisungen, das Gespräch und zwei Hilfeartikel) und erhält etwa 400 Output-Tokens zurück. Das gehostete Modell, das Sie prüfen, kostet USD 3 pro Million Input-Tokens und USD 15 pro Million Output-Tokens, liefert das erste Token nach etwa 1 Sekunde und streamt danach etwa 50 Tokens pro Sekunde. Schätzen Sie die Monatskosten und die Latenz, die Mitarbeitende erleben. Erklären Sie dann, mit welchen Hebeln Sie beides senken würden und was jeder Hebel kostet.",
+          "hints": [
+            "Rechnen Sie zuerst die Anfragen pro Monat aus, dann die Tokens pro Monat auf jeder Seite. Halten Sie Input und Output getrennt, denn sie haben unterschiedliche Preise.",
+            "Latenz hat zwei Teile: das Warten auf das erste Token und die Zeit, den Rest zu streamen. Was bemerken Mitarbeitende am stärksten?",
+            "Schauen Sie, welcher Teil der 3.000 Input-Tokens bei jeder Anfrage identisch ist."
+          ],
+          "goodAnswerOutline": [
+            "Volumen: 600 × 40 = 24.000 Anfragen pro Tag, etwa 528.000 im Monat. Input sind etwa 1,58 Milliarden Tokens (etwa USD 4.750), Output etwa 211 Millionen (etwa USD 3.170): grob USD 7.900 im Monat vor Wiederholungen, Evaluationsläufen und Wachstum. Annahmen offenlegen und einen Puffer einplanen.",
+            "Latenz: etwa 1 Sekunde bis zum ersten Token plus 400 / 50 = 8 Sekunden Streaming, also rund 9 Sekunden für einen vollständigen Entwurf. Beim Streaming spüren Mitarbeitende vor allem die erste Sekunde; eine Obergrenze für die Ausgabelänge und ein kürzeres Format verkürzen den Rest direkt.",
+            "Kapazität: 24.000 Anfragen in einer 8-Stunden-Schicht sind im Schnitt weniger als eine pro Sekunde, Spitzen können aber das Dreifache erreichen. Bei etwa 9 Sekunden pro Anfrage sind das 20 bis 25 gleichzeitige Anfragen und rund eine halbe Million Tokens pro Minute, die in die Rate Limits des Kontos passen müssen.",
+            "Hebel: Ein kleineres Modell ist günstiger und schneller, sofern das Evaluationsset zeigt, dass die Qualität hält. Ein Hilfeartikel statt zwei senkt die Input-Kosten, kann aber Fakten kosten. Ausgabegrenzen senken Kosten und Latenz, können aber abschneiden. Prefix-Caching (Anbieterrabatt auf einen wiederholten Prompt-Anfang) wirkt nur, wenn die festen Anweisungen vorne und unverändert stehen.",
+            "Rabattierte Batch-Verarbeitung passt zu Arbeit, auf die niemand wartet, etwa nächtliche Zusammenfassungen, nicht zu Live-Entwürfen. Antwort-Caching trifft bei einzigartigen Gesprächen selten. Einfache Kontakte an ein kleines und schwierige an ein größeres Modell zu leiten, spart oft am meisten, aber der Klassifikator kann falsch zuordnen.",
+            "Erst messen, dann optimieren: In einem Pilot für jede Anfrage Tokenzahlen und Latenzperzentile (p50 und p95, nicht nur den Mittelwert) protokollieren, denn echte Gesprächslängen stimmen selten mit der Schätzung überein."
+          ],
+          "pitfalls": [
+            "Alle Tokens zum Input-Preis rechnen, obwohl Output-Tokens hier fünfmal so viel kosten.",
+            "Nur die mittlere Latenz nennen. Mitarbeitende bemerken die langsamen Ausreißer, und lange Gespräche landen genau dort.",
+            "Aus Kostengründen auf ein kleineres Modell wechseln, ohne das Evaluationsset erneut laufen zu lassen.",
+            "Wiederholungen, Evaluationsläufe und Staging-Traffic in der Monatssumme vergessen."
+          ],
+          "followUps": [
+            "Die Finanzabteilung deckelt die Funktion bei USD 4.000 im Monat. Was ändern Sie zuerst, und wie zeigen Sie, dass die Qualität gehalten hat?",
+            "Bei Störungen im Winter sind Gespräche dreimal so lang. Was passiert mit Kosten, Latenz und Rate Limits?"
+          ]
+        },
+        "ar": {
+          "title": "زمن الاستجابة والكلفة الشهرية لميزة LLM يستخدمها 600 موظف في مركز اتصال",
+          "prompt": "يريد مركز اتصال تابع لشركة مرافق (لنسمّها Fenmoor Utilities) ميزة تصوغ ملخصًا وردًا مقترحًا لكل تواصل مع العملاء. سيستخدمها 600 موظف نحو 40 مرة يوميًا لكل منهم، على مدى نحو 22 يوم عمل في الشهر. يرسل الطلب المعتاد نحو 3,000 رمز (token) إدخال (التعليمات والمحادثة ومقالتا مساعدة) ويتلقى نحو 400 رمز إخراج. يتقاضى النموذج المستضاف الذي تقيّمه USD 3 لكل مليون رمز إدخال وUSD 15 لكل مليون رمز إخراج، ويستغرق نحو ثانية واحدة لإرجاع أول رمز ثم يبث نحو 50 رمزًا في الثانية. قدّر الكلفة الشهرية وزمن الاستجابة الذي يراه الموظف. ثم اشرح الأدوات التي تستخدمها لخفض كل منهما، وما ثمن كل أداة.",
+          "hints": [
+            "احسب أولًا عدد الطلبات في الشهر، ثم عدد الرموز شهريًا في كل جانب. افصل الإدخال عن الإخراج لأن سعريهما مختلفان.",
+            "لزمن الاستجابة جزءان: انتظار أول رمز، ووقت بث الباقي. أيهما يلاحظه الموظف أكثر؟",
+            "انظر أي جزء من رموز الإدخال الـ 3,000 يتكرر كما هو في كل طلب."
+          ],
+          "goodAnswerOutline": [
+            "الحجم: 600 × 40 = 24,000 طلب يوميًا، أي نحو 528,000 شهريًا. الإدخال نحو 1.58 مليار رمز (نحو USD 4,750)، والإخراج نحو 211 مليونًا (نحو USD 3,170): أي قرابة USD 7,900 شهريًا قبل إعادة المحاولات وجولات التقييم والنمو، لذا صرّح بالافتراضات وأضف هامشًا.",
+            "زمن الاستجابة: نحو ثانية حتى أول رمز، يضاف إليها 400 / 50 = 8 ثوانٍ من البث، أي نحو 9 ثوانٍ للمسودة الكاملة. مع البث، الثانية الأولى هي ما يشعر به الموظف أكثر؛ أما حدّ طول الإخراج والصيغة الأقصر فيختصران الباقي مباشرة.",
+            "السعة: 24,000 طلب في وردية من 8 ساعات تعني في المتوسط أقل من طلب في الثانية، لكن الذروة قد تبلغ ثلاثة أضعاف ذلك. وبنحو 9 ثوانٍ لكل طلب يصبح لديك 20 إلى 25 طلبًا جاريًا في آن واحد ونحو نصف مليون رمز في الدقيقة، ويجب أن يتسع لذلك حدّ المعدل في الحساب.",
+            "الأدوات: النموذج الأصغر أرخص وأسرع، بشرط أن تُظهر مجموعة التقييم أن الجودة صمدت. مقالة مساعدة واحدة بدل اثنتين تخفض كلفة الإدخال لكنها قد تُسقط معلومات. حدود الإخراج تخفض الكلفة والزمن لكنها قد تقطع النص. والتخزين المؤقت للبادئة (خصم من المزوّد على بادئة مطالبة متكررة) يتطلب أن تأتي التعليمات الثابتة أولًا دون تغيير.",
+            "المعالجة الدفعية المخفّضة تناسب عملًا لا ينتظره أحد، مثل ملخصات الليل، لا المسودات الحية. والتخزين المؤقت للردود نادرًا ما يصيب مع محادثات فريدة. توجيه التواصلات البسيطة إلى نموذج صغير والصعبة إلى نموذج أكبر هو غالبًا أكبر توفير، لكن المصنِّف قد يخطئ التوجيه.",
+            "قِس قبل أن تحسّن: سجّل عدد الرموز ومئينات زمن الاستجابة (p50 وp95، لا المتوسط وحده) لكل طلب في التجربة الأولية، لأن أطوال المحادثات الفعلية نادرًا ما تطابق التقدير."
+          ],
+          "pitfalls": [
+            "تسعير كل الرموز بسعر الإدخال، مع أن رموز الإخراج هنا أغلى بخمسة أضعاف.",
+            "الاكتفاء بذكر متوسط زمن الاستجابة. الموظفون يلاحظون الذيل البطيء، والمحادثات الطويلة تقع فيه.",
+            "الانتقال إلى نموذج أصغر لتوفير المال دون إعادة تشغيل مجموعة التقييم.",
+            "إغفال إعادة المحاولات وجولات التقييم وحركة بيئة الاختبار من المجموع الشهري."
+          ],
+          "followUps": [
+            "حدّد فريق المالية سقفًا للميزة قدره USD 4,000 شهريًا. ما الذي تغيّره أولًا، وكيف تُثبت أن الجودة صمدت؟",
+            "خلال انقطاعات الشتاء تصبح المحادثات أطول بثلاثة أضعاف. ماذا يحدث للكلفة وزمن الاستجابة وحدود المعدل؟"
+          ]
+        },
+        "ru": {
+          "title": "Задержка и месячная стоимость LLM-функции для 600 операторов контакт-центра",
+          "prompt": "Контакт-центр коммунальной компании (назовём её Fenmoor Utilities) хочет функцию, которая для каждого обращения клиента готовит краткое резюме и вариант ответа. Ею будут пользоваться 600 операторов, примерно по 40 раз в день каждый, около 22 рабочих дней в месяц. Типичный запрос отправляет около 3000 входных токенов (инструкции, переписка и две справочные статьи) и получает около 400 выходных. Модель, которую вы оцениваете, стоит USD 3 за миллион входных токенов и USD 15 за миллион выходных, возвращает первый токен примерно через 1 секунду и дальше выдаёт около 50 токенов в секунду в потоковом режиме. Оцените месячную стоимость и задержку, которую видит оператор. Затем объясните, какими рычагами вы бы снизили каждую из них и чем придётся заплатить за каждый рычаг.",
+          "hints": [
+            "Сначала посчитайте запросы в месяц, потом токены в месяц с каждой стороны. Вход и выход держите раздельно: у них разная цена.",
+            "Задержка состоит из двух частей: ожидания первого токена и времени на потоковую выдачу остального. Что оператор замечает сильнее?",
+            "Посмотрите, какая часть из 3000 входных токенов одинакова в каждом запросе."
+          ],
+          "goodAnswerOutline": [
+            "Объём: 600 × 40 = 24 000 запросов в день, около 528 000 в месяц. На входе около 1,58 млрд токенов (примерно USD 4750), на выходе около 211 млн (примерно USD 3170): итого порядка USD 7900 в месяц без учёта повторов, прогонов оценки и роста, поэтому допущения нужно назвать и заложить запас.",
+            "Задержка: около 1 секунды до первого токена плюс 400 / 50 = 8 секунд потоковой выдачи, то есть около 9 секунд на полный черновик. При потоковой выдаче операторы сильнее всего чувствуют первую секунду; ограничение длины ответа и более короткий формат напрямую сокращают остальное.",
+            "Пропускная способность: 24 000 запросов за 8-часовую смену дают в среднем меньше одного в секунду, но в пике может быть втрое больше. При 9 секундах на запрос это от 20 до 25 запросов одновременно и около полумиллиона токенов в минуту, и всё это должно укладываться в лимиты аккаунта.",
+            "Рычаги: модель поменьше дешевле и быстрее, если набор для оценки подтверждает качество. Одна справочная статья вместо двух снижает стоимость входа, но может потерять факты. Ограничение выхода сокращает стоимость и задержку, но может обрезать ответ. Кэширование префикса (скидка провайдера на повторяющийся префикс промпта) работает, только если неизменные инструкции стоят в начале.",
+            "Пакетная обработка со скидкой подходит для задач, которых никто не ждёт, например ночных сводок, но не для живых черновиков. Кэш ответов почти не срабатывает на уникальных разговорах. Направлять простые обращения на маленькую модель, а сложные на большую часто выгоднее всего, но классификатор может ошибаться с маршрутом.",
+            "Сначала измерения, потом оптимизация: в пилоте записывать число токенов и перцентили задержки (p50 и p95, а не только среднее) для каждого запроса, потому что реальная длина разговоров редко совпадает с оценкой."
+          ],
+          "pitfalls": [
+            "Считать все токены по цене входных, хотя выходные здесь в пять раз дороже.",
+            "Называть только среднюю задержку. Операторы замечают медленный хвост, а длинные разговоры оказываются именно в нём.",
+            "Переходить на модель поменьше ради экономии, не прогнав заново набор для оценки.",
+            "Не включать в месячную сумму повторы, прогоны оценки и трафик тестовой среды."
+          ],
+          "followUps": [
+            "Финансы ограничивают функцию суммой USD 4000 в месяц. Что вы поменяете в первую очередь и как покажете, что качество не пострадало?",
+            "Во время зимних аварий разговоры становятся втрое длиннее. Что происходит со стоимостью, задержкой и лимитами?"
+          ]
+        },
+        "zh": {
+          "title": "600 名呼叫中心客服使用的 LLM 功能：延迟与月度成本",
+          "prompt": "一家公用事业公司的呼叫中心（这里称为 Fenmoor Utilities）想要一个功能，为每次客户联系起草摘要和建议回复。600 名客服每人每天大约使用 40 次，每月约 22 个工作日。一次典型请求发送约 3,000 个输入 token（指令、对话内容和两篇帮助文章），返回约 400 个输出 token。你正在评估的托管模型按每百万输入 token 3 USD、每百万输出 token 15 USD 计费，返回第一个 token 约需 1 秒，之后每秒流式输出约 50 个 token。请估算每月成本和客服感受到的延迟，然后说明你会用哪些手段分别降低成本和延迟，以及每种手段要付出什么代价。",
+          "hints": [
+            "先算出每月请求数，再分别算出每月的输入和输出 token 数。输入和输出要分开算，因为价格不同。",
+            "延迟由两部分组成：等待第一个 token 的时间，以及流式输出其余内容的时间。客服最在意的是哪一部分？",
+            "看看这 3,000 个输入 token 里，哪一部分在每次请求中都完全相同。"
+          ],
+          "goodAnswerOutline": [
+            "请求量：600 × 40 = 每天 24,000 次请求，每月约 528,000 次。输入约 15.8 亿 token（约 4,750 USD），输出约 2.11 亿 token（约 3,170 USD），合计每月约 7,900 USD，还没算重试、评估运行和业务增长，所以要写明假设并留出余量。",
+            "延迟：第一个 token 约 1 秒，加上 400 / 50 = 8 秒的流式输出，一份完整草稿约 9 秒。有了流式输出，客服最能感受到的是第一秒；限制输出长度、采用更短的格式，可以直接缩短其余部分。",
+            "容量：8 小时班次内 24,000 次请求，平均每秒不到一次，但峰值可能是平均值的三倍。每次约 9 秒，意味着同时有 20 到 25 个请求在处理，每分钟约 50 万 token，必须在账户的速率限制之内。",
+            "可用手段：更小的模型更便宜、更快，前提是评估集证明质量没有下降。只放一篇帮助文章而不是两篇，可以降低输入成本，但可能漏掉事实。限制输出长度能降低成本和延迟，但可能截断内容。前缀缓存（服务商对重复的提示词前缀给予折扣）要求固定指令放在最前面且保持不变。",
+            "打折的批处理适合没人在等的工作，例如夜间生成的摘要，不适合实时草稿。对话各不相同，响应缓存很少命中。把简单的联系分给小模型、复杂的分给大模型，往往最省钱，但分类器可能分错。",
+            "先测量再优化：试点期间为每个请求记录 token 数和延迟百分位（p50 和 p95，而不只是平均值），因为真实对话长度很少与估算一致。"
+          ],
+          "pitfalls": [
+            "把所有 token 都按输入价格计算，而这里输出 token 的单价是输入的五倍。",
+            "只报告平均延迟。客服注意到的是慢的长尾，而长对话正落在长尾里。",
+            "为了省钱换成更小的模型，却没有重跑评估集。",
+            "月度总额里漏掉了重试、评估运行和预发布环境的流量。"
+          ],
+          "followUps": [
+            "财务把这个功能的预算上限定为每月 4,000 USD。你先改什么？又如何证明质量没有下降？",
+            "冬季停电期间，对话长度变成平时的三倍。成本、延迟和速率限制会怎样变化？"
+          ]
+        },
+        "ja": {
+          "title": "コンタクトセンターの担当者600人が使う LLM 機能のレイテンシと月額コスト",
+          "prompt": "ある公益事業者のコンタクトセンター（仮に Fenmoor Utilities とします）は、顧客対応1件ごとに要約と返信案を下書きする機能を求めています。600人の担当者がそれぞれ1日に約40回、月に約22営業日使います。典型的なリクエストでは約3,000の入力トークン（指示、会話、ヘルプ記事2本）を送り、約400の出力トークンが返ってきます。検討中のホスト型モデルの料金は入力100万トークンあたり USD 3、出力100万トークンあたり USD 15 で、最初のトークンが返るまで約1秒、その後は毎秒約50トークンでストリーミングします。月額コストと担当者が体感するレイテンシを見積もってください。そのうえで、それぞれを下げるためにどのレバーを使うか、そして各レバーの代償は何かを説明してください。",
+          "hints": [
+            "まず月あたりのリクエスト数を出し、次に入力と出力それぞれの月あたりトークン数を出します。料金が違うので、入力と出力は分けて計算してください。",
+            "レイテンシは、最初のトークンまでの待ち時間と、残りをストリーミングする時間の2つに分かれます。担当者が一番気づくのはどちらですか。",
+            "3,000の入力トークンのうち、どの部分が毎回まったく同じかを見てください。"
+          ],
+          "goodAnswerOutline": [
+            "量：600 × 40 = 1日24,000リクエスト、月に約528,000リクエストです。入力は約15.8億トークン（約 USD 4,750）、出力は約2.11億トークン（約 USD 3,170）で、リトライ、評価の実行、利用増を入れる前の時点でおよそ月 USD 7,900 になります。前提を明示し、余裕を上乗せします。",
+            "レイテンシ：最初のトークンまで約1秒、ストリーミングに 400 / 50 = 8秒で、下書き全体で約9秒です。ストリーミングを使えば担当者が一番強く感じるのは最初の1秒で、残りは出力長の上限と短い形式で直接縮められます。",
+            "容量：8時間のシフトで24,000リクエストなら平均は毎秒1件未満ですが、ピークはその3倍になり得ます。1件約9秒なら同時に処理中のリクエストは20から25件程度、トークンは毎分約50万で、アカウントのレート制限に収まる必要があります。",
+            "レバー：小さいモデルは安くて速いものの、品質が保たれることを評価セットで示せる場合に限ります。ヘルプ記事を2本から1本に減らせば入力コストは下がりますが、事実が抜けるおそれがあります。出力の上限はコストとレイテンシを下げますが、途中で切れることがあります。プレフィックスキャッシュ（繰り返されるプロンプトの先頭部分にプロバイダーが適用する割引）は、固定の指示が先頭にあり内容が変わらない場合にしか効きません。",
+            "割引付きのバッチ処理は、夜間の要約のように誰も待っていない処理には向きますが、リアルタイムの下書きには向きません。会話はそれぞれ固有なので、レスポンスキャッシュはほとんど当たりません。簡単な問い合わせは小さいモデルに、難しいものは大きいモデルに振り分けると最も節約できることが多いですが、分類器が振り分けを誤ることがあります。",
+            "最適化の前に計測します。パイロットでリクエストごとのトークン数とレイテンシのパーセンタイル（平均だけでなく p50 と p95）を記録します。実際の会話の長さが見積もりどおりになることはまずないからです。"
+          ],
+          "pitfalls": [
+            "すべてのトークンを入力の単価で計算すること。この例では出力トークンは5倍の値段です。",
+            "平均レイテンシだけを伝えること。担当者が気づくのは遅い側の裾で、長い会話はそこに入ります。",
+            "評価セットを再実行せずに、コスト削減のため小さいモデルに切り替えること。",
+            "リトライ、評価の実行、ステージング環境のトラフィックを月額の合計から漏らすこと。"
+          ],
+          "followUps": [
+            "財務部門がこの機能の上限を月 USD 4,000 と決めました。最初に何を変え、品質が保たれたことをどう示しますか。",
+            "冬の停電時には会話の長さが3倍になります。コスト、レイテンシ、レート制限はどうなりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-staged-rollout-of-an-llm-feature",
+      "kind": "concept",
+      "topicId": "llm",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "ml-engineer",
+        "software-engineer",
+        "site-reliability-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Rolling out an LLM drafting feature to the first 20 property managers",
+          "prompt": "A property management company (call it Tallowgate Homes) has approved an LLM feature that drafts replies to tenants' repair requests inside its case system. The evaluation results look good. Next week the first 20 property managers get access; the company has 400 in total. Plan this rollout. Cover the guardrails on what drafts may say, how you capture feedback, what you monitor, how a kill switch works and who can use it, and the criteria you would agree for widening access.",
+          "hints": [
+            "Choose the 20 users on purpose. What mix of buildings, case types and attitudes to the tool do you want?",
+            "A draft the manager rewrites completely is a signal too. How would you capture that without asking for extra clicks?",
+            "Write down in advance what would make you stop, not only what would make you expand."
+          ],
+          "goodAnswerOutline": [
+            "Cohort: 20 managers across different portfolios and case volumes, including some sceptics, with a short session on what the tool does and does not do. A comparison group keeps working without it, so changes in handling time can be measured.",
+            "Guardrails: the manager always reviews and sends; a draft never sends itself. Drafts must not promise dates, compensation or rent changes; legal notices and disputes are out of scope. Output checks flag those phrases, block another tenant's details and show the sources each draft used.",
+            "Feedback: implicit signals logged on every draft (used, edited, discarded, edit distance, time to send), plus a one-click reason when a draft is discarded. A weekly session with the cohort, and a senior manager reads a sample of drafts.",
+            "Monitoring: error and latency rates, cost per draft, how often guardrails trigger, discard rate by case type, and any complaint linked to an AI-assisted reply. Logs follow the company's retention and privacy rules, and only the people who need them can read them.",
+            "Kill switch: a server-side flag per user, per case type and global, effective within minutes without a deploy, leaving the case system as it was. The product owner and the on-call engineer can both use it, and the runbook says when, for example any reply that made a commitment the company had not approved.",
+            "Widening criteria agreed before launch: a minimum period (say four weeks), no open critical incident, discard rate and edit distance at or better than target, and neutral or positive feedback from most of the cohort. Expand in steps (20, 80, then everyone), checking the same criteria each time."
+          ],
+          "pitfalls": [
+            "Choosing only enthusiastic early adopters, which hides how the tool works for everyone else.",
+            "A kill switch that needs a deploy or a vendor ticket to take effect.",
+            "Counting only thumbs-up ratings, which few people click, and ignoring edit and discard behaviour.",
+            "Setting the expansion criteria after seeing the pilot results."
+          ],
+          "followUps": [
+            "Two weeks in, a manager sent a draft that promised a repair date the contractor could not meet. Walk through your response.",
+            "By week three only a third of the cohort still uses the feature. How do you find out why?"
+          ]
+        },
+        "es": {
+          "title": "Desplegar una función de redacción con LLM para los primeros 20 gestores de inmuebles",
+          "prompt": "Una empresa de gestión inmobiliaria (llamémosla Tallowgate Homes) ha aprobado una función con LLM que redacta respuestas a las solicitudes de reparación de los inquilinos dentro de su sistema de casos. Los resultados de la evaluación son buenos. La semana que viene tendrán acceso los primeros 20 gestores de inmuebles; la empresa tiene 400 en total. Planifica este despliegue. Cubre las salvaguardas sobre lo que pueden decir los borradores, cómo recoges opiniones, qué supervisas, cómo funciona un interruptor de emergencia y quién puede usarlo, y los criterios que acordarías para ampliar el acceso.",
+          "hints": [
+            "Elige a los 20 usuarios a propósito. ¿Qué mezcla de edificios, tipos de caso y actitudes hacia la herramienta quieres?",
+            "Un borrador que el gestor reescribe por completo también es una señal. ¿Cómo la capturarías sin pedir clics adicionales?",
+            "Escribe de antemano qué te haría parar, no solo qué te haría ampliar."
+          ],
+          "goodAnswerOutline": [
+            "Cohorte: 20 gestores de carteras y volúmenes de casos distintos, incluidos algunos escépticos, con una sesión breve sobre lo que la herramienta hace y no hace. Un grupo de comparación sigue trabajando sin ella, para medir los cambios en el tiempo de gestión.",
+            "Salvaguardas: el gestor siempre revisa y envía; un borrador nunca se envía solo. Los borradores no pueden prometer fechas, compensaciones ni cambios de alquiler; los avisos legales y los conflictos quedan fuera. Hay comprobaciones de salida que marcan esas frases, bloquean datos de otro inquilino y muestran las fuentes de cada borrador.",
+            "Opiniones: señales implícitas registradas en cada borrador (usado, editado, descartado, distancia de edición, tiempo hasta el envío), más un motivo de un clic al descartarlo. Una sesión semanal con la cohorte, y un gestor sénior lee una muestra de borradores.",
+            "Supervisión: tasas de error y de latencia, coste por borrador, frecuencia con la que saltan las salvaguardas, tasa de descarte por tipo de caso y cualquier queja relacionada con una respuesta asistida por IA. Los registros siguen las normas de conservación y privacidad de la empresa, y solo los lee quien los necesita.",
+            "Interruptor de emergencia: una flag en el servidor por usuario, por tipo de caso y global, efectiva en minutos sin despliegue, que deja el sistema de casos como estaba. Pueden usarla tanto el responsable de producto como el ingeniero de guardia, y el runbook dice cuándo, por ejemplo ante cualquier respuesta que asumiera un compromiso no aprobado por la empresa.",
+            "Criterios de ampliación acordados antes del lanzamiento: un periodo mínimo (por ejemplo, cuatro semanas), ningún incidente crítico abierto, tasa de descarte y distancia de edición iguales o mejores que el objetivo, y opiniones neutras o positivas de la mayoría de la cohorte. Ampliar por etapas (20, 80 y luego todos), comprobando los mismos criterios en cada una."
+          ],
+          "pitfalls": [
+            "Elegir solo a los pioneros entusiastas, lo que oculta cómo funciona la herramienta para los demás.",
+            "Un interruptor de emergencia que necesita un despliegue o un ticket al proveedor para surtir efecto.",
+            "Contar solo los pulgares arriba, que poca gente pulsa, e ignorar el comportamiento de edición y descarte.",
+            "Fijar los criterios de ampliación después de ver los resultados del piloto."
+          ],
+          "followUps": [
+            "A las dos semanas, un gestor envió un borrador que prometía una fecha de reparación que el contratista no pudo cumplir. Explica cómo responderías.",
+            "En la tercera semana solo un tercio de la cohorte sigue usando la función. ¿Cómo averiguas por qué?"
+          ]
+        },
+        "fr": {
+          "title": "Déployer une fonctionnalité de rédaction par LLM auprès des 20 premiers gestionnaires immobiliers",
+          "prompt": "Une société de gestion immobilière (appelons-la Tallowgate Homes) a validé une fonctionnalité LLM qui rédige, dans son outil de gestion des dossiers, des brouillons de réponse aux demandes de réparation des locataires. Les résultats d'évaluation sont bons. La semaine prochaine, les 20 premiers gestionnaires y auront accès ; la société en compte 400 au total. Planifiez ce déploiement. Traitez les garde-fous sur ce que les brouillons peuvent dire, la collecte des retours, ce que vous surveillez, le fonctionnement d'un coupe-circuit et qui peut l'actionner, ainsi que les critères que vous fixeriez pour élargir l'accès.",
+          "hints": [
+            "Choisissez les 20 utilisateurs délibérément. Quel mélange d'immeubles, de types de dossiers et d'attitudes envers l'outil voulez-vous ?",
+            "Un brouillon que le gestionnaire réécrit entièrement est aussi un signal. Comment le capter sans demander de clics supplémentaires ?",
+            "Écrivez à l'avance ce qui vous ferait arrêter, pas seulement ce qui vous ferait élargir."
+          ],
+          "goodAnswerOutline": [
+            "Cohorte : 20 gestionnaires issus de portefeuilles et de volumes de dossiers différents, sceptiques compris, avec une courte séance sur ce que l'outil fait et ne fait pas. Un groupe témoin continue sans l'outil, pour mesurer l'effet sur le temps de traitement.",
+            "Garde-fous : le gestionnaire relit et envoie toujours ; un brouillon ne part jamais tout seul. Les brouillons ne doivent promettre ni date, ni indemnisation, ni changement de loyer ; les avis juridiques et les litiges sont hors périmètre. Des contrôles signalent ces formulations, bloquent les données d'un autre locataire et affichent les sources de chaque brouillon.",
+            "Retours : signaux implicites enregistrés pour chaque brouillon (utilisé, modifié, écarté, distance d'édition, délai d'envoi), plus un motif en un clic quand un brouillon est écarté. Un point hebdomadaire avec la cohorte, et un gestionnaire senior lit un échantillon de brouillons.",
+            "Surveillance : taux d'erreur et latence, coût par brouillon, fréquence de déclenchement des garde-fous, taux d'abandon par type de dossier et toute réclamation liée à une réponse rédigée avec l'IA. Les journaux respectent les règles de conservation et de confidentialité de la société, et seules les personnes qui en ont besoin peuvent les lire.",
+            "Coupe-circuit : un indicateur côté serveur par utilisateur, par type de dossier et global, effectif en quelques minutes sans déploiement, qui laisse l'outil de dossiers tel qu'avant. Le responsable produit et l'ingénieur d'astreinte peuvent tous deux l'actionner, et le runbook dit quand, par exemple dès qu'une réponse a pris un engagement que la société n'avait pas validé.",
+            "Critères d'élargissement fixés avant le lancement : une durée minimale (disons quatre semaines), aucun incident critique ouvert, un taux d'abandon et une distance d'édition au niveau de l'objectif ou mieux, et des retours neutres ou positifs de la majorité de la cohorte. Élargir par paliers (20, 80, puis tout le monde) en vérifiant les mêmes critères à chaque fois."
+          ],
+          "pitfalls": [
+            "Ne choisir que des adeptes enthousiastes, ce qui masque le comportement de l'outil pour tous les autres.",
+            "Un coupe-circuit qui exige un déploiement ou un ticket chez un prestataire pour prendre effet.",
+            "Ne compter que les pouces levés, sur lesquels peu de gens cliquent, en ignorant les modifications et les abandons.",
+            "Fixer les critères d'élargissement après avoir vu les résultats du pilote."
+          ],
+          "followUps": [
+            "Au bout de deux semaines, un gestionnaire a envoyé un brouillon qui promettait une date de réparation que l'entreprise de travaux ne pouvait pas tenir. Décrivez votre réaction.",
+            "À la troisième semaine, seul un tiers de la cohorte utilise encore la fonctionnalité. Comment découvrez-vous pourquoi ?"
+          ]
+        },
+        "de": {
+          "title": "Eine LLM-Entwurfsfunktion für die ersten 20 Immobilienverwalter einführen",
+          "prompt": "Eine Hausverwaltung (nennen wir sie Tallowgate Homes) hat eine LLM-Funktion freigegeben, die in ihrem Fallsystem Antworten auf Reparaturanfragen von Mietern entwirft. Die Evaluationsergebnisse sehen gut aus. Nächste Woche erhalten die ersten 20 Immobilienverwalter Zugang; insgesamt hat das Unternehmen 400. Planen Sie diesen Rollout. Behandeln Sie die Leitplanken dafür, was Entwürfe sagen dürfen, wie Sie Feedback erfassen, was Sie überwachen, wie ein Notschalter funktioniert und wer ihn betätigen darf, und welche Kriterien Sie für die Ausweitung des Zugangs vereinbaren würden.",
+          "hints": [
+            "Wählen Sie die 20 Nutzer gezielt aus. Welche Mischung aus Gebäuden, Fallarten und Haltungen zum Tool wollen Sie?",
+            "Ein Entwurf, den der Verwalter komplett umschreibt, ist auch ein Signal. Wie erfassen Sie das, ohne zusätzliche Klicks zu verlangen?",
+            "Halten Sie vorab fest, was Sie stoppen würde, nicht nur, was eine Ausweitung rechtfertigt."
+          ],
+          "goodAnswerOutline": [
+            "Kohorte: 20 Verwalter aus verschiedenen Portfolios und mit unterschiedlichem Fallaufkommen, darunter einige Skeptiker, mit einer kurzen Einführung dazu, was das Tool kann und was nicht. Eine Vergleichsgruppe arbeitet ohne es weiter, damit sich Änderungen der Bearbeitungszeit messen lassen.",
+            "Leitplanken: Der Verwalter prüft und versendet immer selbst; ein Entwurf verschickt sich nie von allein. Entwürfe dürfen keine Termine, Entschädigungen oder Mietänderungen zusagen; rechtliche Mitteilungen und Streitfälle sind ausgenommen. Ausgabeprüfungen markieren solche Formulierungen, blockieren Daten anderer Mieter und zeigen die Quellen jedes Entwurfs.",
+            "Feedback: implizite Signale bei jedem Entwurf protokollieren (genutzt, bearbeitet, verworfen, Editierdistanz, Zeit bis zum Versand) plus ein Grund per Klick, wenn ein Entwurf verworfen wird. Dazu ein wöchentliches Treffen mit der Kohorte, und eine erfahrene Verwalterin oder ein erfahrener Verwalter liest eine Stichprobe von Entwürfen.",
+            "Monitoring: Fehler- und Latenzraten, Kosten pro Entwurf, wie oft Leitplanken greifen, Verwerfungsquote nach Fallart und jede Beschwerde zu einer KI-gestützten Antwort. Die Logs folgen den Aufbewahrungs- und Datenschutzregeln des Unternehmens, und nur wer sie braucht, darf sie lesen.",
+            "Notschalter: ein serverseitiges Flag pro Nutzer, pro Fallart und global, das ohne Deployment innerhalb von Minuten greift und das Fallsystem wie zuvor arbeiten lässt. Product Owner und Bereitschaftsingenieur können ihn beide betätigen, und das Runbook sagt, wann, zum Beispiel bei jeder Antwort, die eine nicht genehmigte Zusage des Unternehmens enthielt.",
+            "Ausweitungskriterien, vor dem Start vereinbart: eine Mindestlaufzeit (etwa vier Wochen), kein offener kritischer Vorfall, Verwerfungsquote und Editierdistanz auf oder besser als der Zielwert und neutrales oder positives Feedback vom Großteil der Kohorte. Ausweitung in Stufen (20, 80, dann alle), mit denselben Kriterien bei jeder Stufe."
+          ],
+          "pitfalls": [
+            "Nur begeisterte Early Adopters auswählen, was verdeckt, wie das Tool bei allen anderen funktioniert.",
+            "Ein Notschalter, der erst nach einem Deployment oder einem Ticket beim Anbieter wirkt.",
+            "Nur Daumen-hoch-Bewertungen zählen, die kaum jemand klickt, und das Bearbeitungs- und Verwerfungsverhalten ignorieren.",
+            "Die Ausweitungskriterien erst festlegen, nachdem die Pilotergebnisse vorliegen."
+          ],
+          "followUps": [
+            "Nach zwei Wochen hat ein Verwalter einen Entwurf verschickt, der einen Reparaturtermin zusagte, den der Handwerksbetrieb nicht halten konnte. Gehen Sie Ihre Reaktion durch.",
+            "In Woche drei nutzt nur noch ein Drittel der Kohorte die Funktion. Wie finden Sie heraus, warum?"
+          ]
+        },
+        "ar": {
+          "title": "طرح ميزة صياغة بـ LLM على أول 20 مدير عقارات",
+          "prompt": "وافقت شركة لإدارة العقارات (لنسمّها Tallowgate Homes) على ميزة LLM تصوغ ردودًا على طلبات الإصلاح من المستأجرين داخل نظام إدارة الحالات لديها. نتائج التقييم جيدة. في الأسبوع المقبل يحصل أول 20 مدير عقارات على الميزة، من أصل 400 مدير في الشركة. خطّط لهذا الطرح. غطِّ الضوابط على ما يجوز أن تقوله المسودات، وكيف تجمع الملاحظات، وما الذي تراقبه، وكيف يعمل مفتاح الإيقاف ومن يحق له استخدامه، والمعايير التي تتفق عليها لتوسيع الوصول.",
+          "hints": [
+            "اختر المستخدمين العشرين عن قصد. أي مزيج من المباني وأنواع الحالات والمواقف من الأداة تريده؟",
+            "المسودة التي يعيد المدير كتابتها بالكامل إشارة أيضًا. كيف تلتقط ذلك دون أن تطلب نقرات إضافية؟",
+            "اكتب مسبقًا ما الذي سيجعلك تتوقف، لا ما الذي سيجعلك تتوسع فقط."
+          ],
+          "goodAnswerOutline": [
+            "المجموعة: 20 مديرًا من محافظ عقارية وأحجام حالات مختلفة، بينهم بعض المتشككين، مع جلسة قصيرة عمّا تفعله الأداة وما لا تفعله. وتواصل مجموعة مقارنة العمل دونها، حتى يمكن قياس التغيّر في زمن معالجة الحالات.",
+            "الضوابط: المدير يراجع ويرسل دائمًا، والمسودة لا ترسل نفسها أبدًا. يُمنع أن تعد المسودات بمواعيد أو تعويضات أو تغييرات في الإيجار، والإشعارات القانونية والنزاعات خارج نطاق الميزة. تُعلِّم فحوص الإخراج هذه العبارات، وتحجب بيانات أي مستأجر آخر، وتعرض المصادر التي استخدمتها كل مسودة.",
+            "الملاحظات: إشارات ضمنية تُسجَّل لكل مسودة (استُخدمت، عُدِّلت، أُهملت، مسافة التعديل، الوقت حتى الإرسال)، مع سبب بنقرة واحدة عند إهمال المسودة. وجلسة أسبوعية مع المجموعة، ويقرأ مدير أقدم عيّنة من المسودات.",
+            "المراقبة: معدلات الأخطاء وزمن الاستجابة، وكلفة المسودة الواحدة، وعدد مرات تفعيل الضوابط، ومعدل الإهمال حسب نوع الحالة، وأي شكوى مرتبطة برد ساعد فيه الذكاء الاصطناعي. تتبع السجلات قواعد الشركة في الاحتفاظ والخصوصية، ولا يقرؤها إلا من يحتاجها.",
+            "مفتاح الإيقاف: علَم (flag) على الخادم لكل مستخدم ولكل نوع حالة وعلى المستوى العام، يسري خلال دقائق دون نشر جديد، ويترك نظام الحالات كما كان. يستطيع مالك المنتج والمهندس المناوب كلاهما استخدامه، ويحدد دليل التشغيل متى، مثل أي رد قطع التزامًا لم توافق عليه الشركة.",
+            "معايير التوسيع متفق عليها قبل الإطلاق: مدة دنيا (أربعة أسابيع مثلًا)، وعدم وجود حادثة حرجة مفتوحة، ومعدل إهمال ومسافة تعديل عند الهدف أو أفضل، وملاحظات محايدة أو إيجابية من معظم المجموعة. التوسع على مراحل (20، ثم 80، ثم الجميع)، مع فحص المعايير نفسها في كل مرة."
+          ],
+          "pitfalls": [
+            "اختيار المتحمسين الأوائل وحدهم، مما يخفي كيف تعمل الأداة مع بقية المستخدمين.",
+            "مفتاح إيقاف يحتاج إلى نشر جديد أو تذكرة لدى المورّد حتى يسري.",
+            "الاكتفاء بعدّ تقييمات الإعجاب التي يضغطها قلّة، وتجاهل سلوك التعديل والإهمال.",
+            "وضع معايير التوسيع بعد رؤية نتائج التجربة."
+          ],
+          "followUps": [
+            "بعد أسبوعين أرسل أحد المديرين مسودة وعدت بموعد إصلاح لم يستطع المقاول الالتزام به. اشرح استجابتك خطوة بخطوة.",
+            "في الأسبوع الثالث لم يعد يستخدم الميزة إلا ثلث المجموعة. كيف تعرف السبب؟"
+          ]
+        },
+        "ru": {
+          "title": "Запуск LLM-функции черновиков для первых 20 управляющих недвижимостью",
+          "prompt": "Управляющая компания в сфере недвижимости (назовём её Tallowgate Homes) одобрила LLM-функцию, которая в её системе заявок готовит черновики ответов на просьбы жильцов о ремонте. Результаты оценки выглядят хорошо. На следующей неделе доступ получат первые 20 управляющих; всего их в компании 400. Спланируйте этот запуск. Расскажите, какие ограничения действуют на содержание черновиков, как вы собираете обратную связь, что отслеживаете, как устроен аварийный выключатель и кто может им воспользоваться, а также по каким критериям вы договоритесь расширять доступ.",
+          "hints": [
+            "Подберите 20 пользователей осознанно. Какое сочетание домов, типов заявок и отношения к инструменту вам нужно?",
+            "Черновик, который управляющий переписал целиком, тоже сигнал. Как его зафиксировать, не требуя лишних кликов?",
+            "Заранее запишите, что заставит вас остановиться, а не только что позволит расширяться."
+          ],
+          "goodAnswerOutline": [
+            "Группа: 20 управляющих с разными портфелями и объёмом заявок, включая скептиков, и короткое занятие о том, что инструмент умеет и чего не умеет. Контрольная группа работает без него, чтобы можно было измерить изменение времени обработки.",
+            "Ограничения: управляющий всегда проверяет и отправляет сам; черновик никогда не уходит автоматически. Черновики не должны обещать сроки, компенсации или изменение аренды; юридические уведомления и споры в функцию не входят. Проверки вывода помечают такие фразы, блокируют данные другого жильца и показывают источники каждого черновика.",
+            "Обратная связь: неявные сигналы по каждому черновику (использован, отредактирован, отброшен, расстояние правки, время до отправки) плюс причина в один клик при отказе от черновика. Еженедельная встреча с группой, и старший управляющий читает выборку черновиков.",
+            "Мониторинг: доля ошибок и задержка, стоимость одного черновика, частота срабатывания ограничений, доля отброшенных черновиков по типам заявок и любые жалобы, связанные с ответом, подготовленным с помощью ИИ. Логи подчиняются правилам компании о хранении и приватности, и читать их могут только те, кому это нужно.",
+            "Аварийный выключатель: серверный флаг на пользователя, на тип заявки и глобальный, срабатывает за минуты без деплоя, а система заявок продолжает работать как раньше. Им могут воспользоваться и владелец продукта, и дежурный инженер, а в регламенте сказано когда, например при любом ответе, давшем обязательство, которого компания не одобряла.",
+            "Критерии расширения согласуются до запуска: минимальный срок (скажем, четыре недели), нет открытых критических инцидентов, доля отброшенных черновиков и расстояние правки не хуже целевых значений, нейтральные или положительные отзывы большинства группы. Расширять поэтапно (20, потом 80, потом все), каждый раз проверяя те же критерии."
+          ],
+          "pitfalls": [
+            "Брать только увлечённых первопроходцев, из-за чего не видно, как инструмент работает у остальных.",
+            "Аварийный выключатель, для срабатывания которого нужен деплой или заявка поставщику.",
+            "Считать только лайки, которые мало кто нажимает, и не смотреть на правки и отказы от черновиков.",
+            "Определять критерии расширения уже после того, как видны результаты пилота."
+          ],
+          "followUps": [
+            "Через две недели управляющий отправил черновик с обещанием даты ремонта, которую подрядчик не смог выдержать. Опишите свои действия.",
+            "К третьей неделе функцией пользуется лишь треть группы. Как вы выясните почему?"
+          ]
+        },
+        "zh": {
+          "title": "向首批 20 名物业经理推出 LLM 起草功能",
+          "prompt": "一家物业管理公司（这里称为 Tallowgate Homes）批准了一个 LLM 功能，在其工单系统里为租户的报修请求起草回复。评估结果看起来不错。下周首批 20 名物业经理将获得使用权限，公司共有 400 名物业经理。请规划这次上线：草稿可以写什么、不能写什么的防护规则，如何收集反馈，监控哪些内容，紧急关闭开关怎样运作、谁有权使用，以及你会约定哪些扩大使用范围的标准。",
+          "hints": [
+            "有意识地挑选这 20 名用户。你希望他们在楼盘、工单类型和对工具的态度上有怎样的组合？",
+            "物业经理把草稿完全重写，这本身也是一种信号。怎样在不增加额外点击的情况下记录下来？",
+            "提前写清楚什么情况会让你叫停，而不只是什么情况会让你扩大范围。"
+          ],
+          "goodAnswerOutline": [
+            "试点人群：20 名物业经理，覆盖不同的物业组合和工单量，其中包括一些持怀疑态度的人，并安排一次简短培训，说明工具能做什么、不能做什么。另设一个对照组照常工作，不使用该功能，以便衡量处理时间的变化。",
+            "防护规则：始终由物业经理审核并发送，草稿绝不会自动发出。草稿不得承诺日期、赔偿或租金调整；法律通知和纠纷不在功能范围内。输出检查会标记这类措辞，拦截含有其他租户信息的草稿，并显示每份草稿引用的来源。",
+            "反馈：每份草稿都记录隐式信号（是否使用、是否编辑、是否丢弃、编辑距离、发送耗时），丢弃草稿时可一键选择原因。每周与试点人群开一次会，并由一位资深经理抽读部分草稿。",
+            "监控：错误率和延迟、每份草稿的成本、防护规则的触发频率、各工单类型的丢弃率，以及任何与 AI 辅助回复相关的投诉。日志遵守公司的保留期限和隐私规则，只有确实需要的人才能查看。",
+            "紧急关闭开关：服务端标志，可按用户、按工单类型或全局关闭，几分钟内生效，无需部署，工单系统恢复原样。产品负责人和值班工程师都可以使用，运行手册写明何时使用，例如任何一条回复作出了公司未批准的承诺。",
+            "扩大范围的标准在上线前约定：最短运行期（比如四周）、没有未解决的严重事件、丢弃率和编辑距离达到或优于目标、试点人群中多数人的反馈为中性或正面。分阶段扩大（20 人、80 人，然后全员），每一步都用同样的标准检查。"
+          ],
+          "pitfalls": [
+            "只挑热情的早期使用者，从而看不出工具对其他人效果如何。",
+            "紧急关闭开关需要一次部署或向供应商提工单才能生效。",
+            "只统计很少有人点的点赞评分，忽略编辑和丢弃行为。",
+            "看到试点结果之后才制定扩大范围的标准。"
+          ],
+          "followUps": [
+            "上线两周后，一位经理发出的草稿承诺了一个维修日期，而承包商无法按期完成。说说你会如何处理。",
+            "到第三周，试点人群中只有三分之一还在使用这个功能。你怎样找出原因？"
+          ]
+        },
+        "ja": {
+          "title": "LLM の下書き機能を最初の20人の物件管理担当者に展開する",
+          "prompt": "ある不動産管理会社（仮に Tallowgate Homes とします）は、案件管理システムの中で入居者の修繕依頼への返信を下書きする LLM 機能を承認しました。評価結果は良好です。来週、最初の20人の物件管理担当者が使えるようになります。担当者は全体で400人います。この展開を計画してください。下書きが言ってよいことに関するガードレール、フィードバックの集め方、監視する項目、キルスイッチの仕組みと誰が使えるか、そして利用範囲を広げるために合意する基準を含めてください。",
+          "hints": [
+            "20人は意図して選んでください。建物、案件の種類、ツールへの姿勢について、どんな組み合わせにしたいですか。",
+            "担当者が下書きを全面的に書き直したことも一つのシグナルです。余計なクリックを求めずに、それをどう記録しますか。",
+            "広げる条件だけでなく、止める条件も事前に書き出してください。"
+          ],
+          "goodAnswerOutline": [
+            "対象者：担当物件や案件数が異なる20人を選び、懐疑的な人も入れます。ツールにできることとできないことを短く説明する場を設けます。比較グループはツールなしで作業を続け、対応時間の変化を測れるようにします。",
+            "ガードレール：確認して送信するのは常に担当者で、下書きが自動で送られることはありません。下書きで日付、補償、家賃の変更を約束してはならず、法的通知や紛争は対象外です。出力チェックでそうした表現を検出し、別の入居者の情報を含む下書きを止め、各下書きが使った情報源を表示します。",
+            "フィードバック：下書きごとに暗黙のシグナル（使った、編集した、破棄した、編集距離、送信までの時間）を記録し、破棄時にはワンクリックで理由を選べるようにします。対象者と毎週話す場を設け、上級の担当者が下書きのサンプルを読みます。",
+            "監視：エラー率とレイテンシ、下書き1件あたりのコスト、ガードレールの発動頻度、案件の種類別の破棄率、AI が関わった返信に結びつく苦情です。ログは会社の保存とプライバシーのルールに従い、閲覧できるのは必要な人だけです。",
+            "キルスイッチ：ユーザー単位、案件の種類単位、全体の3段階で切り替えられるサーバー側のフラグで、デプロイなしに数分以内に効き、案件管理システムは元どおり動きます。プロダクトオーナーとオンコールのエンジニアのどちらも使えます。会社が承認していない約束をした返信が確認された場合など、使うべき場面はランブックに書いておきます。",
+            "拡大の基準はリリース前に合意します。最低期間（たとえば4週間）、未解決の重大インシデントがないこと、破棄率と編集距離が目標以上であること、対象者の大半からのフィードバックが中立か肯定的であること、です。20人、80人、全員と段階的に広げ、各段階で同じ基準を確認します。"
+          ],
+          "pitfalls": [
+            "熱心なアーリーアダプターだけを選び、それ以外の人にとってツールがどう機能するかが見えなくなること。",
+            "効かせるのにデプロイやベンダーへの問い合わせが必要なキルスイッチ。",
+            "ほとんど押されない高評価ボタンの数だけを数え、編集や破棄の行動を見ないこと。",
+            "パイロットの結果を見てから拡大の基準を決めること。"
+          ],
+          "followUps": [
+            "2週間後、ある担当者が、業者が守れない修繕日を約束する下書きを送ってしまいました。どう対応するかを順に説明してください。",
+            "3週目には、対象者のうちこの機能を使い続けているのは3分の1だけになりました。理由をどう突き止めますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-validate-structured-llm-output",
+      "kind": "coding",
+      "topicId": "llm",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "ml-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "python",
+        "code": "import json\n\n# Simulated model replies: one list per invoice, one item per attempt.\n# No network or model call happens anywhere in this file.\nREPLIES = {\n    \"inv-1\": ['{\"invoice_number\": \"A-1001\", \"total_cents\": 125000,'\n              ' \"currency\": \"EUR\", \"due_date\": \"2026-01-31\"}'],\n    \"inv-2\": ['{\"invoice_number\": \"A-1002\", \"total_cents\": \"1,250.00\",'\n              ' \"currency\": \"EUR\", \"due_date\": \"2026-02-15\"}',\n              '{\"invoice_number\": \"A-1002\", \"total_cents\": 125000,'\n              ' \"currency\": \"EUR\", \"due_date\": \"2026-02-15\"}'],\n    \"inv-3\": ['Here is the JSON: {\"invoice_number\": \"A-1003\",',\n              'Here is the JSON: {\"invoice_number\": \"A-1003\",'],\n}\n\ndef call_model(invoice_id, attempt, feedback=None):\n    # Stand-in for the model. A real call would add feedback to the prompt.\n    replies = REPLIES[invoice_id]\n    return replies[min(attempt, len(replies) - 1)]\n\ndef extract(invoice_id):\n    return json.loads(call_model(invoice_id, attempt=0))\n\nfor invoice_id in REPLIES:\n    print(invoice_id, extract(invoice_id))\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Validating and retrying invoice fields an LLM returns as JSON",
+          "prompt": "An accounts payable team at a building-materials wholesaler (call it Marrowfield Supply) uses an LLM to extract four fields from supplier invoices: invoice_number, total_cents, currency and due_date. The script shown simulates the model with fixed replies and trusts whatever comes back. Run as it is, inv-1 is fine, inv-2 is accepted with total_cents as the string \"1,250.00\", and inv-3 raises JSONDecodeError and stops the whole run. Rewrite extract so that the same script accepts inv-1, accepts inv-2 after one retry that tells the model what was wrong, sends inv-3 to a review list with the reason after two failed attempts, makes at most two model calls per invoice, and never raises out of the loop. Explain your validation rules and why each one exists.",
+          "hints": [
+            "Separate three steps: parse, validate against a schema, and decide what to do with a failure.",
+            "Write the rules down as a schema: required keys, no extra keys, exact types, allowed currencies, a real calendar date. Check how Python treats True when you test for int.",
+            "The retry should send the specific validation errors back to the model, and the number of attempts must be bounded."
+          ],
+          "goodAnswerOutline": [
+            "Parsing: json.loads inside try/except json.JSONDecodeError, then a check that the result is a dict. A parse failure becomes an error message for the retry, not an exception that ends the run.",
+            "Rules: exactly the four keys; invoice_number a non-empty str; total_cents an int that is not negative and not a bool (isinstance(True, int) is True); currency in an allowed set such as EUR, USD and GBP.",
+            "due_date must be a str of length 10 that date.fromisoformat accepts. The length check matters because Python 3.11 and later also accept compact forms such as 20260131. A JSON Schema validator or pydantic can express the same rules.",
+            "The validator returns every error at once, so the retry message is complete. Attempt 0 uses the normal prompt; attempt 1 adds the errors as feedback. With a cap of two attempts, a model that keeps failing costs two calls, not an endless loop. Only a record that passes validation is accepted.",
+            "After the last failed attempt, append the invoice id, the errors and the last raw reply to the review list (a queue or table in production) and move on. With the snippet's data, inv-1 and inv-2 are accepted, inv-2 after two calls, and inv-3 lands in review with a JSON parse error.",
+            "Business checks a schema cannot express, such as the total matching the line items or the invoice number already being paid, also route to review instead of being retried blindly. CPU cost is trivial; the cost that matters is model calls, which the attempt cap bounds."
+          ],
+          "pitfalls": [
+            "Wrapping everything in a bare except and continuing, which hides bugs in your own code as well as bad model output.",
+            "Silently coercing values, for example stripping the comma from \"1,250.00\" and guessing the unit, instead of rejecting and retrying.",
+            "Retrying without telling the model what was wrong, or retrying without a limit.",
+            "Testing isinstance(value, int) without excluding bool."
+          ],
+          "followUps": [
+            "Half the review list comes from one supplier whose invoices lay out totals differently. What do you do?",
+            "How would you test this code without any model, and which test cases would you write first?"
+          ]
+        },
+        "es": {
+          "title": "Validar y reintentar los campos de factura que un LLM devuelve en JSON",
+          "prompt": "El equipo de cuentas a pagar de un mayorista de materiales de construcción (llamémoslo Marrowfield Supply) usa un LLM para extraer cuatro campos de las facturas de proveedores: invoice_number, total_cents, currency y due_date. El script que se muestra simula el modelo con respuestas fijas y se fía de lo que llegue. Tal como está, inv-1 va bien, inv-2 se acepta con total_cents como la cadena \"1,250.00\" e inv-3 lanza JSONDecodeError y detiene toda la ejecución. Reescribe extract para que el mismo script acepte inv-1, acepte inv-2 tras un reintento que le diga al modelo qué estaba mal, envíe inv-3 a una lista de revisión con el motivo tras dos intentos fallidos, haga como máximo dos llamadas al modelo por factura y nunca lance una excepción fuera del bucle. Explica tus reglas de validación y por qué existe cada una.",
+          "hints": [
+            "Separa tres pasos: analizar, validar contra un esquema y decidir qué hacer con un fallo.",
+            "Escribe las reglas como un esquema: claves obligatorias, ninguna clave extra, tipos exactos, divisas permitidas, una fecha de calendario real. Comprueba cómo trata Python a True cuando compruebas si algo es int.",
+            "El reintento debe devolver al modelo los errores de validación concretos, y el número de intentos tiene que estar acotado."
+          ],
+          "goodAnswerOutline": [
+            "Análisis: json.loads dentro de try/except json.JSONDecodeError y luego una comprobación de que el resultado es un dict. Un fallo de análisis se convierte en un mensaje de error para el reintento, no en una excepción que termina la ejecución.",
+            "Reglas: exactamente las cuatro claves; invoice_number un str no vacío; total_cents un int que no sea negativo ni bool (isinstance(True, int) es True); currency dentro de un conjunto permitido como EUR, USD y GBP.",
+            "due_date debe ser un str de longitud 10 que date.fromisoformat acepte. La comprobación de longitud importa porque Python 3.11 y posteriores también aceptan formas compactas como 20260131. Un validador de JSON Schema o pydantic pueden expresar las mismas reglas.",
+            "El validador devuelve todos los errores a la vez, para que el mensaje del reintento sea completo. El intento 0 usa el prompt normal; el intento 1 añade los errores como feedback. Con un tope de dos intentos, un modelo que sigue fallando cuesta dos llamadas, no un bucle infinito. Solo se acepta un registro que pase la validación.",
+            "Tras el último intento fallido, se añade a la lista de revisión (una cola o una tabla en producción) el id de la factura, los errores y la última respuesta en bruto, y se sigue adelante. Con los datos del snippet, inv-1 e inv-2 se aceptan, inv-2 tras dos llamadas, e inv-3 acaba en revisión con un error de análisis de JSON.",
+            "Las comprobaciones de negocio que un esquema no puede expresar, como que el total cuadre con las líneas o que el número de factura ya esté pagado, también van a revisión en lugar de reintentarse a ciegas. El coste de CPU es despreciable; el que importa son las llamadas al modelo, y el tope de intentos lo acota."
+          ],
+          "pitfalls": [
+            "Envolverlo todo en un except genérico y seguir, lo que oculta los errores de tu propio código además de las salidas malas del modelo.",
+            "Convertir valores en silencio, por ejemplo quitar la coma de \"1,250.00\" y adivinar la unidad, en lugar de rechazar y reintentar.",
+            "Reintentar sin decirle al modelo qué estaba mal, o reintentar sin límite.",
+            "Comprobar isinstance(value, int) sin excluir bool."
+          ],
+          "followUps": [
+            "La mitad de la lista de revisión procede de un proveedor cuyas facturas presentan los totales de otra forma. ¿Qué haces?",
+            "¿Cómo probarías este código sin ningún modelo y qué casos de prueba escribirías primero?"
+          ]
+        },
+        "fr": {
+          "title": "Valider et relancer les champs de facture qu'un LLM renvoie en JSON",
+          "prompt": "Le service fournisseurs d'un grossiste en matériaux de construction (appelons-le Marrowfield Supply) utilise un LLM pour extraire quatre champs des factures fournisseurs : invoice_number, total_cents, currency et due_date. Le script présenté simule le modèle avec des réponses fixes et fait confiance à tout ce qui revient. Exécuté tel quel, inv-1 passe, inv-2 est accepté avec total_cents sous forme de chaîne \"1,250.00\", et inv-3 lève JSONDecodeError et arrête toute l'exécution. Réécrivez extract pour que le même script accepte inv-1, accepte inv-2 après une relance qui indique au modèle ce qui n'allait pas, envoie inv-3 dans une liste de revue avec le motif après deux tentatives échouées, fasse au plus deux appels au modèle par facture et ne lève jamais d'exception hors de la boucle. Expliquez vos règles de validation et la raison d'être de chacune.",
+          "hints": [
+            "Séparez trois étapes : l'analyse, la validation selon un schéma et la décision à prendre en cas d'échec.",
+            "Écrivez les règles sous forme de schéma : clés obligatoires, aucune clé en trop, types exacts, devises autorisées, date réelle du calendrier. Vérifiez comment Python traite True quand vous testez int.",
+            "La relance doit renvoyer au modèle les erreurs de validation précises, et le nombre de tentatives doit être borné."
+          ],
+          "goodAnswerOutline": [
+            "Analyse : json.loads dans un try/except json.JSONDecodeError, puis une vérification que le résultat est un dict. Un échec d'analyse devient un message d'erreur pour la relance, pas une exception qui arrête l'exécution.",
+            "Règles : exactement les quatre clés ; invoice_number une str non vide ; total_cents un int ni négatif ni bool (isinstance(True, int) vaut True) ; currency dans un ensemble autorisé, par exemple EUR, USD et GBP.",
+            "due_date doit être une str de longueur 10 acceptée par date.fromisoformat. Le contrôle de longueur compte, car Python 3.11 et les versions suivantes acceptent aussi des formes compactes comme 20260131. Un validateur JSON Schema ou pydantic peut exprimer les mêmes règles.",
+            "Le validateur renvoie toutes les erreurs d'un coup, pour que le message de relance soit complet. La tentative 0 utilise le prompt normal ; la tentative 1 y ajoute les erreurs. Avec un plafond de deux tentatives, un modèle qui échoue toujours coûte deux appels, jamais une boucle sans fin. Seul un enregistrement validé est accepté.",
+            "Après la dernière tentative échouée, ajoutez l'identifiant de facture, les erreurs et la dernière réponse brute à la liste de revue (une file ou une table en production), puis passez à la suite. Avec les données du snippet, inv-1 et inv-2 sont acceptés, inv-2 après deux appels, et inv-3 part en revue avec une erreur d'analyse JSON.",
+            "Les contrôles métier qu'un schéma ne sait pas exprimer, comme un total cohérent avec les lignes ou un numéro de facture déjà payé, envoient aussi en revue au lieu de relancer à l'aveugle. Le coût CPU est négligeable ; le coût qui compte, ce sont les appels au modèle, que le plafond de tentatives borne."
+          ],
+          "pitfalls": [
+            "Tout envelopper dans un except nu et continuer, ce qui cache les bugs de votre propre code autant que les mauvaises sorties du modèle.",
+            "Convertir les valeurs en silence, par exemple retirer la virgule de \"1,250.00\" et deviner l'unité, au lieu de rejeter et de relancer.",
+            "Relancer sans dire au modèle ce qui n'allait pas, ou relancer sans limite.",
+            "Tester isinstance(value, int) sans exclure bool."
+          ],
+          "followUps": [
+            "La moitié de la liste de revue vient d'un seul fournisseur dont les factures présentent les totaux autrement. Que faites-vous ?",
+            "Comment testeriez-vous ce code sans aucun modèle, et quels cas de test écririez-vous en premier ?"
+          ]
+        },
+        "de": {
+          "title": "Rechnungsfelder validieren und erneut anfragen, die ein LLM als JSON liefert",
+          "prompt": "Die Kreditorenbuchhaltung eines Baustoffgroßhändlers (nennen wir ihn Marrowfield Supply) lässt ein LLM vier Felder aus Lieferantenrechnungen extrahieren: invoice_number, total_cents, currency und due_date. Das gezeigte Skript simuliert das Modell mit festen Antworten und vertraut allem, was zurückkommt. So wie es ist, läuft inv-1 problemlos, inv-2 wird mit total_cents als String \"1,250.00\" übernommen, und inv-3 wirft JSONDecodeError und beendet den gesamten Lauf. Schreiben Sie extract so um, dass dasselbe Skript inv-1 übernimmt, inv-2 nach einem erneuten Versuch übernimmt, der dem Modell sagt, was falsch war, inv-3 nach zwei gescheiterten Versuchen mit Begründung auf eine Prüfliste setzt, höchstens zwei Modellaufrufe pro Rechnung macht und nie eine Ausnahme aus der Schleife wirft. Erklären Sie Ihre Validierungsregeln und warum es jede davon gibt.",
+          "hints": [
+            "Trennen Sie drei Schritte: parsen, gegen ein Schema validieren und entscheiden, was bei einem Fehler passiert.",
+            "Schreiben Sie die Regeln als Schema auf: Pflichtschlüssel, keine zusätzlichen Schlüssel, exakte Typen, erlaubte Währungen, ein echtes Kalenderdatum. Prüfen Sie, wie Python True behandelt, wenn Sie auf int testen.",
+            "Der erneute Versuch sollte die konkreten Validierungsfehler an das Modell zurückgeben, und die Zahl der Versuche muss begrenzt sein."
+          ],
+          "goodAnswerOutline": [
+            "Parsen: json.loads in try/except json.JSONDecodeError, danach eine Prüfung, dass das Ergebnis ein dict ist. Ein Parse-Fehler wird zu einer Fehlermeldung für den nächsten Versuch, nicht zu einer Ausnahme, die den Lauf beendet.",
+            "Regeln: genau die vier Schlüssel; invoice_number ein nicht leerer str; total_cents ein int, nicht negativ und kein bool (isinstance(True, int) ist True); currency aus einer erlaubten Menge wie EUR, USD und GBP.",
+            "due_date muss ein str der Länge 10 sein, den date.fromisoformat akzeptiert. Die Längenprüfung ist nötig, weil Python 3.11 und neuer auch kompakte Formen wie 20260131 akzeptiert. Ein JSON-Schema-Validator oder pydantic kann dieselben Regeln ausdrücken.",
+            "Der Validator gibt alle Fehler auf einmal zurück, damit die Meldung für den nächsten Versuch vollständig ist. Versuch 0 nutzt den normalen Prompt; Versuch 1 hängt die Fehler als Feedback an. Bei maximal zwei Versuchen kostet ein Modell, das immer wieder scheitert, zwei Aufrufe statt einer Endlosschleife. Übernommen wird nur ein Datensatz, der die Validierung besteht.",
+            "Nach dem letzten gescheiterten Versuch Rechnungs-ID, Fehler und die letzte Rohantwort an die Prüfliste anhängen (in Produktion eine Queue oder Tabelle) und weitermachen. Mit den Daten des Snippets werden inv-1 und inv-2 übernommen, inv-2 nach zwei Aufrufen, und inv-3 landet mit einem JSON-Parse-Fehler in der Prüfung.",
+            "Fachliche Prüfungen, die ein Schema nicht abbilden kann, etwa ob die Summe zu den Positionen passt oder ob die Rechnungsnummer schon bezahlt ist, gehen ebenfalls in die Prüfung, statt blind wiederholt zu werden. Die CPU-Kosten sind unerheblich; was zählt, sind Modellaufrufe, und die begrenzt die Obergrenze der Versuche."
+          ],
+          "pitfalls": [
+            "Alles in ein nacktes except packen und weitermachen. Das verdeckt Fehler im eigenen Code genauso wie schlechte Modellausgaben.",
+            "Werte stillschweigend umwandeln, etwa das Komma aus \"1,250.00\" entfernen und die Einheit raten, statt abzulehnen und neu anzufragen.",
+            "Erneut anfragen, ohne dem Modell zu sagen, was falsch war, oder ohne Begrenzung wiederholen.",
+            "isinstance(value, int) prüfen, ohne bool auszuschließen."
+          ],
+          "followUps": [
+            "Die Hälfte der Prüfliste stammt von einem Lieferanten, dessen Rechnungen Summen anders darstellen. Was tun Sie?",
+            "Wie würden Sie diesen Code ganz ohne Modell testen, und welche Testfälle würden Sie zuerst schreiben?"
+          ]
+        },
+        "ar": {
+          "title": "التحقق من حقول الفواتير التي يعيدها LLM بصيغة JSON وإعادة المحاولة",
+          "prompt": "يستخدم فريق الحسابات الدائنة لدى تاجر جملة لمواد البناء (لنسمّه Marrowfield Supply) نموذج LLM لاستخراج أربعة حقول من فواتير الموردين: invoice_number وtotal_cents وcurrency وdue_date. يحاكي النص البرمجي المعروض النموذج بردود ثابتة ويثق بكل ما يعود. عند تشغيله كما هو، تمر inv-1 سليمة، وتُقبل inv-2 وقيمة total_cents فيها النص \"1,250.00\"، وتطلق inv-3 الاستثناء JSONDecodeError فيتوقف التشغيل كله. أعد كتابة extract بحيث يقبل النص نفسه inv-1، ويقبل inv-2 بعد إعادة محاولة واحدة تخبر النموذج بالخطأ، ويرسل inv-3 إلى قائمة مراجعة مع السبب بعد محاولتين فاشلتين، ولا يجري أكثر من استدعاءين للنموذج لكل فاتورة، ولا يطلق أي استثناء خارج الحلقة. اشرح قواعد التحقق لديك وسبب وجود كل منها.",
+          "hints": [
+            "افصل ثلاث خطوات: التحليل، والتحقق وفق مخطط (schema)، وتقرير ما يحدث عند الإخفاق.",
+            "اكتب القواعد على هيئة مخطط: مفاتيح مطلوبة، لا مفاتيح إضافية، أنواع دقيقة، عملات مسموحة، تاريخ تقويمي حقيقي. تحقّق كيف تعامل Python القيمة True عندما تختبر int.",
+            "يجب أن تعيد المحاولة الأخطاء المحددة إلى النموذج، وأن يكون عدد المحاولات محدودًا."
+          ],
+          "goodAnswerOutline": [
+            "التحليل: json.loads داخل try/except json.JSONDecodeError، ثم التحقق من أن النتيجة dict. يتحول فشل التحليل إلى رسالة خطأ لإعادة المحاولة، لا إلى استثناء ينهي التشغيل.",
+            "القواعد: المفاتيح الأربعة بالضبط؛ invoice_number من النوع str وغير فارغ؛ total_cents من النوع int، غير سالب وليس bool (فـ isinstance(True, int) تعيد True)؛ currency ضمن مجموعة مسموحة مثل EUR وUSD وGBP.",
+            "يجب أن يكون due_date من النوع str بطول 10 تقبله date.fromisoformat. فحص الطول مهم لأن Python 3.11 وما بعده تقبل أيضًا الصيغ المضغوطة مثل 20260131. ويمكن التعبير عن القواعد نفسها بمدقق JSON Schema أو بـ pydantic.",
+            "يعيد المدقق كل الأخطاء دفعة واحدة، فتكون رسالة إعادة المحاولة كاملة. المحاولة 0 تستخدم المطالبة العادية، والمحاولة 1 تضيف الأخطاء كملاحظات. ومع سقف من محاولتين، يكلّف النموذج الذي يواصل الفشل استدعاءين، لا حلقة لا تنتهي. ولا يُقبل إلا سجل اجتاز التحقق.",
+            "بعد آخر محاولة فاشلة، أضف معرّف الفاتورة والأخطاء وآخر رد خام إلى قائمة المراجعة (طابور أو جدول في الإنتاج) وانتقل إلى التالية. مع بيانات المقتطف تُقبل inv-1 وinv-2، الثانية بعد استدعاءين، وتنتهي inv-3 في المراجعة بخطأ تحليل JSON.",
+            "الفحوص التجارية التي لا يعبّر عنها المخطط، مثل مطابقة الإجمالي لبنود الفاتورة أو كون رقم الفاتورة مدفوعًا من قبل، تذهب أيضًا إلى المراجعة بدل إعادة المحاولة عشوائيًا. كلفة المعالج تافهة؛ الكلفة المهمة هي استدعاءات النموذج، وسقف المحاولات يحدّها."
+          ],
+          "pitfalls": [
+            "لفّ كل شيء بـ except عارية والمتابعة، مما يخفي أخطاء شيفرتك أنت إلى جانب الردود السيئة من النموذج.",
+            "تحويل القيم بصمت، مثل حذف الفاصلة من \"1,250.00\" وتخمين الوحدة، بدل الرفض وإعادة المحاولة.",
+            "إعادة المحاولة دون إخبار النموذج بالخطأ، أو إعادة المحاولة دون حد.",
+            "اختبار isinstance(value, int) دون استبعاد bool."
+          ],
+          "followUps": [
+            "نصف قائمة المراجعة يأتي من مورّد واحد يعرض الإجماليات في فواتيره بتنسيق مختلف. ماذا تفعل؟",
+            "كيف تختبر هذه الشيفرة دون أي نموذج، وما حالات الاختبار التي تكتبها أولًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Проверка и повторный запрос полей счёта, которые LLM возвращает в JSON",
+          "prompt": "Отдел расчётов с поставщиками у оптового продавца стройматериалов (назовём его Marrowfield Supply) с помощью LLM извлекает из счетов поставщиков четыре поля: invoice_number, total_cents, currency и due_date. Приведённый скрипт имитирует модель фиксированными ответами и доверяет всему, что приходит. В текущем виде inv-1 обрабатывается нормально, inv-2 принимается со значением total_cents в виде строки \"1,250.00\", а inv-3 выбрасывает JSONDecodeError и останавливает весь прогон. Перепишите extract так, чтобы тот же скрипт принимал inv-1, принимал inv-2 после одного повтора, в котором модели сообщают, что было не так, отправлял inv-3 в список на ручную проверку с указанием причины после двух неудачных попыток, делал не больше двух вызовов модели на счёт и никогда не выбрасывал исключение из цикла. Объясните правила проверки и зачем нужно каждое.",
+          "hints": [
+            "Разделите три шага: разбор, проверку по схеме и решение, что делать с ошибкой.",
+            "Запишите правила как схему: обязательные ключи, никаких лишних, точные типы, допустимые валюты, реальная календарная дата. Проверьте, как Python относится к True при проверке на int.",
+            "Повтор должен передавать модели конкретные ошибки проверки, а число попыток должно быть ограничено."
+          ],
+          "goodAnswerOutline": [
+            "Разбор: json.loads внутри try/except json.JSONDecodeError, затем проверка, что результат является dict. Ошибка разбора превращается в сообщение для повтора, а не в исключение, которое обрывает прогон.",
+            "Правила: ровно четыре ключа; invoice_number непустая str; total_cents это int, не отрицательный и не bool (isinstance(True, int) возвращает True); currency из разрешённого набора, например EUR, USD и GBP.",
+            "due_date должна быть str длиной 10, которую принимает date.fromisoformat. Проверка длины важна, потому что Python 3.11 и новее принимает и компактные формы вроде 20260131. Те же правила можно выразить через валидатор JSON Schema или pydantic.",
+            "Валидатор возвращает все ошибки сразу, чтобы сообщение для повтора было полным. Попытка 0 идёт с обычным промптом, попытка 1 добавляет ошибки как обратную связь. При лимите в две попытки модель, которая продолжает ошибаться, стоит два вызова, а не бесконечный цикл. Принимается только запись, прошедшая проверку.",
+            "После последней неудачной попытки добавить в список на проверку id счёта, ошибки и последний сырой ответ (в продакшене это очередь или таблица) и перейти дальше. На данных из фрагмента inv-1 и inv-2 принимаются, inv-2 после двух вызовов, а inv-3 попадает на проверку с ошибкой разбора JSON.",
+            "Бизнес-проверки, которые схема не выразит, например совпадение суммы с позициями или то, что счёт с таким номером уже оплачен, тоже отправляют запись на проверку, а не в слепой повтор. Затраты CPU ничтожны; значимая стоимость здесь в вызовах модели, и её ограничивает лимит попыток."
+          ],
+          "pitfalls": [
+            "Обернуть всё в голый except и продолжать, скрывая и ошибки собственного кода, и плохой вывод модели.",
+            "Молча приводить значения, например убирать запятую из \"1,250.00\" и угадывать единицы, вместо того чтобы отклонить запись и повторить запрос.",
+            "Повторять запрос, не сообщая модели, что было не так, или повторять без ограничения.",
+            "Проверять isinstance(value, int), не исключив bool."
+          ],
+          "followUps": [
+            "Половина списка на проверку приходится на одного поставщика, у которого итоговые суммы в счетах оформлены иначе. Что вы сделаете?",
+            "Как бы вы протестировали этот код вообще без модели и какие тесты написали бы первыми?"
+          ]
+        },
+        "zh": {
+          "title": "校验并重试 LLM 以 JSON 返回的发票字段",
+          "prompt": "一家建材批发商（这里称为 Marrowfield Supply）的应付账款团队用 LLM 从供应商发票中提取四个字段：invoice_number、total_cents、currency 和 due_date。示例脚本用固定的回复模拟模型，并且对返回的内容照单全收。按原样运行时，inv-1 正常，inv-2 被接受了，但 total_cents 是字符串 \"1,250.00\"，inv-3 则抛出 JSONDecodeError，导致整个运行中止。请重写 extract，使同一个脚本：接受 inv-1；在一次告诉模型错在哪里的重试之后接受 inv-2；在两次尝试都失败后把 inv-3 连同原因送入复核列表；每张发票最多调用模型两次；并且异常绝不会抛出循环之外。请说明你的校验规则，以及每条规则存在的理由。",
+          "hints": [
+            "把三个步骤分开：解析、按模式（schema）校验、决定失败后怎么处理。",
+            "把规则写成模式：必需的键、不允许多余的键、精确的类型、允许的币种、真实存在的日期。检查 int 时，留意 Python 如何对待 True。",
+            "重试时应把具体的校验错误反馈给模型，而且尝试次数必须有上限。"
+          ],
+          "goodAnswerOutline": [
+            "解析：在 try/except json.JSONDecodeError 中调用 json.loads，然后检查结果是不是 dict。解析失败会变成给重试用的错误信息，而不是终止运行的异常。",
+            "规则：恰好这四个键；invoice_number 为非空 str；total_cents 为 int，不能为负，也不能是 bool（isinstance(True, int) 的结果是 True）；currency 必须在允许的集合内，例如 EUR、USD 和 GBP。",
+            "due_date 必须是长度为 10、且 date.fromisoformat 能接受的 str。长度检查很必要，因为 Python 3.11 及以后的版本也接受 20260131 这样的紧凑格式。JSON Schema 校验器或 pydantic 也能表达同样的规则。",
+            "校验器一次返回所有错误，这样重试信息才完整。第 0 次尝试使用常规提示词，第 1 次尝试把错误作为反馈附上。尝试上限为两次，一个持续出错的模型只会花掉两次调用，不会陷入无限循环。只有通过校验的记录才会被接受。",
+            "最后一次尝试失败后，把发票 id、错误和最后一次原始回复追加到复核列表（生产环境中是队列或表），然后继续处理下一张。用示例中的数据，inv-1 和 inv-2 被接受（inv-2 用了两次调用），inv-3 带着 JSON 解析错误进入复核。",
+            "模式无法表达的业务检查，例如总额是否与明细行相符、发票号是否已经付过款，同样转入复核，而不是盲目重试。CPU 开销微不足道，真正要紧的是模型调用次数，而尝试上限已经把它限定住了。"
+          ],
+          "pitfalls": [
+            "用裸 except 包住一切然后继续执行，这会把你自己代码里的 bug 和模型的错误输出一起掩盖掉。",
+            "悄悄转换数值，例如去掉 \"1,250.00\" 中的逗号再猜测单位，而不是拒绝并重试。",
+            "重试时不告诉模型错在哪里，或者重试没有上限。",
+            "用 isinstance(value, int) 检查时没有排除 bool。"
+          ],
+          "followUps": [
+            "复核列表里有一半来自同一家供应商，它的发票总额排版方式不同。你怎么办？",
+            "在完全不用模型的情况下，你会如何测试这段代码？最先写哪些测试用例？"
+          ]
+        },
+        "ja": {
+          "title": "LLM が JSON で返す請求書の項目を検証し、リトライする",
+          "prompt": "ある建材卸売会社（仮に Marrowfield Supply とします）の買掛金チームは、LLM を使って仕入先の請求書から invoice_number、total_cents、currency、due_date の4項目を抽出しています。上のスクリプトは固定の返答でモデルを模擬しており、返ってきたものをそのまま信用しています。このまま実行すると inv-1 は問題なく、inv-2 は total_cents が文字列 \"1,250.00\" のまま受け入れられ、inv-3 は JSONDecodeError を送出して実行全体が止まります。同じスクリプトで、inv-1 を受け入れ、inv-2 は何が誤っていたかをモデルに伝える1回のリトライの後に受け入れ、inv-3 は2回失敗した後に理由を添えてレビューリストに送り、請求書1件あたりのモデル呼び出しは最大2回、ループの外に例外を出さないように extract を書き直してください。検証ルールと、それぞれのルールが必要な理由も説明してください。",
+          "hints": [
+            "パース、スキーマに対する検証、失敗時の処理の3つの段階に分けてください。",
+            "ルールをスキーマとして書き出してください。必須のキー、余分なキーがないこと、正確な型、許可する通貨、実在する日付です。int かどうかを調べるとき、Python が True をどう扱うかを確認してください。",
+            "リトライでは具体的な検証エラーをモデルに返し、試行回数には上限を設けます。"
+          ],
+          "goodAnswerOutline": [
+            "パース：try/except json.JSONDecodeError の中で json.loads を呼び、結果が dict かを確認します。パースの失敗は実行を止める例外ではなく、リトライ用のエラーメッセージになります。",
+            "ルール：キーはちょうど4つ。invoice_number は空でない str。total_cents は負でなく、bool でもない int（isinstance(True, int) は True になるため）。currency は EUR、USD、GBP など許可した集合のいずれか。",
+            "due_date は長さ10の str で、date.fromisoformat が受け付けるもの。長さのチェックが必要なのは、Python 3.11 以降では 20260131 のような省略形も受け付けるからです。同じルールは JSON Schema のバリデーターや pydantic でも表現できます。",
+            "バリデーターはすべてのエラーを一度に返すので、リトライのメッセージに漏れがありません。試行0は通常のプロンプト、試行1ではエラーをフィードバックとして加えます。上限を2回にすれば、失敗し続けるモデルでも呼び出しは2回で済み、無限ループにはなりません。受け入れるのは検証を通ったレコードだけです。",
+            "最後の試行も失敗したら、請求書の ID、エラー、最後の生の返答をレビューリスト（本番ではキューやテーブル）に追加して次に進みます。スニペットのデータでは inv-1 と inv-2 が受け入れられ（inv-2 は2回の呼び出し後）、inv-3 は JSON のパースエラーでレビューに回ります。",
+            "合計が明細と一致するか、請求書番号がすでに支払い済みでないか、といったスキーマでは表せない業務上のチェックも、やみくもにリトライせずレビューに回します。CPU コストはわずかで、問題になるのはモデル呼び出しの回数ですが、それは試行回数の上限で抑えられます。"
+          ],
+          "pitfalls": [
+            "すべてを素の except で囲んで処理を続け、モデルの不正な出力だけでなく自分のコードのバグまで隠してしまうこと。",
+            "\"1,250.00\" からカンマを取り除いて単位を推測するなど、拒否してリトライする代わりに黙って値を変換すること。",
+            "何が誤っていたかをモデルに伝えずにリトライすること、または上限なしにリトライすること。",
+            "bool を除外せずに isinstance(value, int) で判定すること。"
+          ],
+          "followUps": [
+            "レビューリストの半分が、合計金額の書き方が異なる1社の仕入先から来ています。どうしますか。",
+            "モデルをまったく使わずにこのコードをどうテストしますか。最初にどのテストケースを書きますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

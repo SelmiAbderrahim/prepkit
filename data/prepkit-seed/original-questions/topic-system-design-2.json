@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "batch": "topic-system-design-2",
+  "questions": [
+    {
+      "slug": "collaborative-rich-text-editor-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "full-stack-engineer",
+        "frontend-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a real-time collaborative editor for rich-text documents",
+          "prompt": "Design the backend and sync protocol for a rich-text editor where up to 50 people can edit the same document at once and see each other's changes within about 200 milliseconds. Some users go offline on a train for an hour and keep typing; when they reconnect, their edits must merge without losing anyone's text. The product stores 10 million documents, most of them rarely edited. Explain how concurrent edits are merged, how the server stores and serves documents, and how you would handle a document that suddenly gets 2,000 viewers.",
+          "hints": [
+            "Two people type at the same position at the same moment. Compare operational transformation with a CRDT: which one needs a central server to order operations?",
+            "An hour of offline editing changes the answer. What does each approach need in order to merge a long divergent history?",
+            "Most documents are idle. Where does an active document's state live while people are editing it?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 50 concurrent editors per document with about 200 ms propagation, offline editing with a later merge, 10 million documents of which a small share are active, version history, and many read-only viewers. Each operation is a few hundred bytes but arrives at typing speed.",
+            "Merge approach: operational transformation rewrites operations against concurrent ones and, in the usual client-server form, needs one server to order them per document. A sequence CRDT, like the ones in Yjs or Automerge, gives every character a unique id so replicas converge in any order, which suits long offline sessions. Either is fine if the trade-off is stated.",
+            "Protocol: clients open a WebSocket to a document session, send operations tagged with client id and sequence number, and receive acknowledged operations from others. On reconnect a client sends its last acknowledged version or state vector and gets only what it missed.",
+            "Storage: an append-only operation log per document plus periodic snapshots, so opening a document does not replay its whole history. Comments and cursors are separate, short-lived data. Idle documents sit in a database or object storage and load on first open.",
+            "Scaling: route all clients of a document to one session server by consistent hashing on document id. It holds live state in memory, batches log writes and hands documents off during deploys. For 2,000 viewers, fan out through a pub/sub tier and throttle cursor updates.",
+            "Failure modes: if a session server dies, clients reconnect, a new owner loads the latest snapshot plus log, and clients resend unacknowledged operations, which must be idempotent. CRDT metadata grows with deleted text and needs compaction, and rich-text formatting is harder to merge than plain text."
+          ],
+          "pitfalls": [
+            "Using last-write-wins on the whole document or per paragraph, which silently discards a collaborator's typing.",
+            "Saying 'use a CRDT' without explaining element ids, tombstones or how memory and storage grow over time.",
+            "Letting any server accept edits for a document under OT, which breaks the single ordering OT depends on."
+          ],
+          "followUps": [
+            "How do you handle revoking someone's edit rights while they are offline with pending edits?",
+            "How would you build version history that restores the document as it was yesterday at 3 pm?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un editor colaborativo en tiempo real para documentos de texto enriquecido",
+          "prompt": "Diseña el backend y el protocolo de sincronización de un editor de texto enriquecido en el que hasta 50 personas editan el mismo documento a la vez y ven los cambios de los demás en unos 200 milisegundos. Hay usuarios que se quedan sin conexión una hora en el tren y siguen escribiendo; al reconectar, sus cambios deben fusionarse sin perder el texto de nadie. El producto guarda 10 millones de documentos y la mayoría casi no se edita. Explica cómo se fusionan las ediciones concurrentes, cómo almacena y sirve el servidor los documentos y qué harías si un documento recibe de golpe 2.000 lectores.",
+          "hints": [
+            "Dos personas escriben en la misma posición en el mismo instante. Compara la transformación operacional con un CRDT: ¿cuál necesita un servidor central que ordene las operaciones?",
+            "Una hora de edición sin conexión cambia la respuesta. ¿Qué necesita cada enfoque para fusionar un historial divergente largo?",
+            "La mayoría de documentos están inactivos. ¿Dónde vive el estado de un documento mientras se edita?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 50 editores simultáneos por documento con unos 200 ms de propagación, edición sin conexión con fusión posterior, 10 millones de documentos con una pequeña parte activa, historial de versiones y muchos lectores. Cada operación pesa unos cientos de bytes, pero llega al ritmo del tecleo.",
+            "Fusión: la transformación operacional reescribe operaciones frente a las concurrentes y, en su forma cliente-servidor habitual, necesita un servidor que las ordene por documento. Un CRDT de secuencia, como los de Yjs o Automerge, da a cada carácter un id único y las réplicas convergen en cualquier orden, lo que encaja con sesiones largas sin conexión.",
+            "Protocolo: el cliente abre un WebSocket a la sesión del documento, envía operaciones con id de cliente y número de secuencia y recibe las operaciones confirmadas de los demás. Al reconectar envía su última versión confirmada o su vector de estado y recibe solo lo que le falta.",
+            "Almacenamiento: un log de operaciones solo de inserción por documento más instantáneas periódicas, para no reproducir todo el historial al abrirlo. Comentarios y cursores son datos aparte y efímeros. Los documentos inactivos viven en una base de datos o almacenamiento de objetos y se cargan al abrirlos.",
+            "Escalado: todos los clientes de un documento van al mismo servidor de sesión mediante hashing consistente sobre el id del documento. Ese servidor mantiene el estado en memoria, agrupa escrituras al log y traspasa documentos en los despliegues. Para 2.000 lectores, difusión a través de una capa pub/sub y cursores con limitación de frecuencia.",
+            "Fallos: si cae un servidor de sesión, los clientes reconectan, el nuevo dueño carga la última instantánea y el log, y los clientes reenvían las operaciones sin confirmar, que deben ser idempotentes. Los metadatos del CRDT crecen con el texto borrado y requieren compactación; el formato enriquecido es más difícil de fusionar que el texto plano."
+          ],
+          "pitfalls": [
+            "Usar last-write-wins sobre todo el documento o por párrafo, lo que descarta sin aviso lo que escribió otra persona.",
+            "Decir «usa un CRDT» sin explicar los ids de elementos, las lápidas o cómo crecen la memoria y el almacenamiento.",
+            "Dejar que cualquier servidor acepte ediciones de un documento con OT, lo que rompe el orden único del que depende OT."
+          ],
+          "followUps": [
+            "¿Cómo gestionas que alguien pierda el permiso de edición mientras está sin conexión con cambios pendientes?",
+            "¿Cómo construirías un historial que restaure el documento tal como estaba ayer a las 15:00?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un éditeur collaboratif en temps réel pour documents en texte enrichi",
+          "prompt": "Concevez le backend et le protocole de synchronisation d’un éditeur de texte enrichi où jusqu’à 50 personnes modifient le même document en même temps et voient les changements des autres en environ 200 millisecondes. Certains utilisateurs passent une heure hors ligne dans le train et continuent à taper ; à la reconnexion, leurs modifications doivent fusionner sans perdre le texte de personne. Le produit stocke 10 millions de documents, la plupart rarement modifiés. Expliquez comment les modifications concurrentes fusionnent, comment le serveur stocke et sert les documents, et comment gérer un document qui reçoit soudain 2 000 lecteurs.",
+          "hints": [
+            "Deux personnes tapent au même endroit au même instant. Comparez la transformation opérationnelle et un CRDT : lequel a besoin d’un serveur central pour ordonner les opérations ?",
+            "Une heure d’édition hors ligne change la réponse. De quoi chaque approche a-t-elle besoin pour fusionner un long historique divergent ?",
+            "La plupart des documents sont inactifs. Où vit l’état d’un document pendant qu’on le modifie ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 50 éditeurs simultanés par document avec environ 200 ms de propagation, édition hors ligne avec fusion ultérieure, 10 millions de documents dont une petite part active, historique des versions et beaucoup de lecteurs. Chaque opération fait quelques centaines d’octets mais arrive au rythme de la frappe.",
+            "Fusion : la transformation opérationnelle réécrit les opérations face aux opérations concurrentes et, dans sa forme client-serveur habituelle, exige un serveur qui les ordonne par document. Un CRDT de séquence, comme ceux de Yjs ou Automerge, donne un id unique à chaque caractère et les répliques convergent dans n’importe quel ordre, ce qui convient aux longues sessions hors ligne.",
+            "Protocole : le client ouvre un WebSocket vers la session du document, envoie des opérations marquées d’un id client et d’un numéro de séquence, et reçoit les opérations validées des autres. À la reconnexion, il envoie sa dernière version validée ou son vecteur d’état et ne reçoit que ce qui lui manque.",
+            "Stockage : un journal d’opérations en ajout seul par document, plus des instantanés périodiques pour ne pas rejouer tout l’historique à l’ouverture. Commentaires et curseurs sont des données séparées et éphémères. Les documents inactifs restent en base ou en stockage objet et se chargent à l’ouverture.",
+            "Montée en charge : tous les clients d’un document vont au même serveur de session par hachage cohérent sur l’id du document. Il garde l’état en mémoire, regroupe les écritures du journal et transfère les documents lors des déploiements. Pour 2 000 lecteurs, diffusion via une couche pub/sub et curseurs limités en fréquence.",
+            "Pannes : si un serveur de session meurt, les clients se reconnectent, le nouveau propriétaire charge le dernier instantané et le journal, et les clients renvoient leurs opérations non validées, qui doivent être idempotentes. Les métadonnées CRDT grossissent avec le texte supprimé et demandent une compaction ; la mise en forme se fusionne moins bien que le texte brut."
+          ],
+          "pitfalls": [
+            "Appliquer last-write-wins au document entier ou par paragraphe, ce qui jette sans prévenir la frappe d’un collaborateur.",
+            "Dire « utilisez un CRDT » sans expliquer les identifiants d’éléments, les pierres tombales ou la croissance de la mémoire et du stockage.",
+            "Laisser n’importe quel serveur accepter des modifications d’un document avec OT, ce qui casse l’ordre unique dont OT dépend."
+          ],
+          "followUps": [
+            "Comment gérez-vous le retrait du droit d’édition d’une personne hors ligne qui a des modifications en attente ?",
+            "Comment construiriez-vous un historique qui restaure le document tel qu’il était hier à 15 h ?"
+          ]
+        },
+        "de": {
+          "title": "Einen kollaborativen Echtzeit-Editor für Rich-Text-Dokumente entwerfen",
+          "prompt": "Entwerfen Sie Backend und Synchronisationsprotokoll für einen Rich-Text-Editor, in dem bis zu 50 Personen gleichzeitig dasselbe Dokument bearbeiten und die Änderungen der anderen nach etwa 200 Millisekunden sehen. Manche sind im Zug eine Stunde offline und tippen weiter; nach dem Wiederverbinden müssen ihre Änderungen zusammengeführt werden, ohne dass jemandes Text verloren geht. Das Produkt speichert 10 Millionen Dokumente, die meisten selten bearbeitet. Erklären Sie, wie gleichzeitige Änderungen zusammengeführt werden, wie der Server Dokumente speichert und ausliefert und wie Sie mit einem Dokument umgehen, das plötzlich 2.000 Leser hat.",
+          "hints": [
+            "Zwei Personen tippen im selben Moment an derselben Stelle. Vergleichen Sie Operational Transformation mit einem CRDT: Welches Verfahren braucht einen zentralen Server, der Operationen ordnet?",
+            "Eine Stunde Offline-Bearbeitung ändert die Antwort. Was braucht jedes Verfahren, um eine lange abweichende Historie zusammenzuführen?",
+            "Die meisten Dokumente ruhen. Wo liegt der Zustand eines Dokuments, während es bearbeitet wird?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 50 gleichzeitige Bearbeiter pro Dokument mit etwa 200 ms Verzögerung, Offline-Bearbeitung mit späterem Zusammenführen, 10 Millionen Dokumente mit kleinem aktiven Anteil, Versionshistorie und viele Leser. Eine Operation hat einige hundert Bytes, kommt aber im Tipptempo.",
+            "Zusammenführen: Operational Transformation formt Operationen gegen gleichzeitige um und braucht in der üblichen Client-Server-Form einen Server, der sie pro Dokument ordnet. Ein Sequenz-CRDT wie in Yjs oder Automerge gibt jedem Zeichen eine eindeutige ID; Replikate konvergieren in beliebiger Reihenfolge, was zu langen Offline-Phasen passt.",
+            "Protokoll: Clients öffnen einen WebSocket zur Dokumentsitzung, senden Operationen mit Client-ID und Sequenznummer und empfangen bestätigte Operationen der anderen. Beim Wiederverbinden schickt der Client seine letzte bestätigte Version oder seinen State Vector und erhält nur das Fehlende.",
+            "Speicherung: ein Operationslog pro Dokument, an das nur angehängt wird, plus regelmäßige Snapshots, damit beim Öffnen nicht die ganze Historie abgespielt wird. Kommentare und Cursor sind getrennte, kurzlebige Daten. Ruhende Dokumente liegen in einer Datenbank oder im Object Storage.",
+            "Skalierung: Alle Clients eines Dokuments landen per Consistent Hashing auf der Dokument-ID beim selben Sitzungsserver. Er hält den Zustand im Speicher, bündelt Log-Schreibvorgänge und übergibt Dokumente bei Deployments. Für 2.000 Leser verteilt eine Pub/Sub-Schicht, Cursor-Updates werden gedrosselt.",
+            "Fehlerfälle: Stirbt ein Sitzungsserver, verbinden sich Clients neu, der neue Besitzer lädt Snapshot plus Log, und Clients senden unbestätigte Operationen erneut, die idempotent sein müssen. CRDT-Metadaten wachsen mit gelöschtem Text und brauchen Kompaktierung; Formatierungen sind schwerer zusammenzuführen als reiner Text."
+          ],
+          "pitfalls": [
+            "Last-Write-Wins auf das ganze Dokument oder pro Absatz anwenden und damit stillschweigend Eingaben anderer verwerfen.",
+            "„Nimm ein CRDT“ sagen, ohne Element-IDs, Tombstones oder das Wachstum von Speicher und Ablage zu erklären.",
+            "Bei OT jedem Server erlauben, Änderungen an einem Dokument anzunehmen. Das zerstört die eine Reihenfolge, auf der OT beruht."
+          ],
+          "followUps": [
+            "Wie gehen Sie damit um, dass jemandem das Bearbeitungsrecht entzogen wird, während er offline mit ausstehenden Änderungen ist?",
+            "Wie bauen Sie eine Versionshistorie, die das Dokument im Zustand von gestern 15 Uhr wiederherstellt?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم محررًا تعاونيًا فوريًا لمستندات النص المنسَّق",
+          "prompt": "صمّم الخادم وبروتوكول المزامنة لمحرر نصوص منسقة يستطيع فيه ما يصل إلى 50 شخصًا تحرير المستند نفسه في الوقت ذاته ورؤية تغييرات الآخرين خلال نحو 200 ملي ثانية. بعض المستخدمين ينقطع اتصالهم ساعة في القطار ويواصلون الكتابة، وعند عودتهم يجب دمج تعديلاتهم دون ضياع نص أحد. يخزّن المنتج 10 ملايين مستند معظمها نادرًا ما يُعدَّل. اشرح كيف تُدمج التعديلات المتزامنة، وكيف يخزّن الخادم المستندات ويقدّمها، وكيف تتعامل مع مستند يصل إليه فجأة 2,000 قارئ.",
+          "hints": [
+            "يكتب شخصان في الموضع نفسه في اللحظة نفسها. قارن بين التحويل التشغيلي (OT) وCRDT: أيهما يحتاج إلى خادم مركزي يرتب العمليات؟",
+            "ساعة من التحرير دون اتصال تغيّر الإجابة. ماذا يحتاج كل نهج لدمج تاريخ طويل متباعد؟",
+            "معظم المستندات خاملة. أين تعيش حالة المستند أثناء تحريره؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 50 محررًا متزامنًا لكل مستند مع انتشار خلال نحو 200 ملي ثانية، وتحرير دون اتصال مع دمج لاحق، و10 ملايين مستند نشطها قليل، وسجل إصدارات، وقرّاء كثيرون. حجم العملية بضع مئات من البايتات لكنها تصل بسرعة الكتابة.",
+            "طريقة الدمج: يعيد التحويل التشغيلي صياغة العمليات مقابل العمليات المتزامنة، وفي صيغته المعتادة بين عميل وخادم يحتاج إلى خادم واحد يرتبها لكل مستند. أما CRDT التسلسلي، مثل ما في Yjs أو Automerge، فيعطي كل حرف معرّفًا فريدًا فتتقارب النسخ بأي ترتيب، وهذا يناسب جلسات العمل الطويلة دون اتصال.",
+            "البروتوكول: يفتح العميل WebSocket إلى جلسة المستند، ويرسل عمليات موسومة بمعرّف العميل ورقم تسلسلي، ويتلقى العمليات المؤكدة من الآخرين. عند إعادة الاتصال يرسل آخر إصدار مؤكد أو متجه الحالة، فيتلقى ما فاته فقط.",
+            "التخزين: سجل عمليات يُضاف إليه فقط لكل مستند مع لقطات دورية، حتى لا يُعاد تشغيل التاريخ كله عند الفتح. التعليقات ومؤشرات الكتابة بيانات منفصلة قصيرة العمر. تبقى المستندات الخاملة في قاعدة بيانات أو تخزين كائنات وتُحمَّل عند فتحها.",
+            "التوسع: يُوجَّه كل عملاء المستند إلى خادم جلسة واحد عبر التجزئة المتسقة على معرّف المستند. يحتفظ الخادم بالحالة في الذاكرة، ويجمّع الكتابات إلى السجل، ويسلّم المستندات لغيره أثناء النشر. ولـ 2,000 قارئ يجري التوزيع عبر طبقة pub/sub مع تقليل تحديثات المؤشرات.",
+            "أنماط الفشل: إذا تعطل خادم الجلسة يعيد العملاء الاتصال، ويحمّل المالك الجديد آخر لقطة مع السجل، ويعيد العملاء إرسال العمليات غير المؤكدة التي يجب أن تكون متساوية الأثر. تنمو بيانات CRDT الوصفية مع النص المحذوف وتحتاج إلى ضغط، ودمج التنسيق أصعب من دمج النص العادي."
+          ],
+          "pitfalls": [
+            "استخدام last-write-wins على المستند كله أو لكل فقرة، فيُحذف ما كتبه زميل دون أي تنبيه.",
+            "قول «استخدم CRDT» دون شرح معرّفات العناصر أو علامات الحذف أو كيف تنمو الذاكرة والتخزين مع الوقت.",
+            "السماح لأي خادم بقبول تعديلات المستند مع OT، مما يكسر الترتيب الواحد الذي يعتمد عليه."
+          ],
+          "followUps": [
+            "كيف تتعامل مع سحب صلاحية التحرير من شخص منقطع الاتصال ولديه تعديلات معلقة؟",
+            "كيف تبني سجل إصدارات يعيد المستند كما كان أمس في الساعة الثالثة عصرًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте совместный редактор форматированного текста в реальном времени",
+          "prompt": "Спроектируйте бэкенд и протокол синхронизации редактора форматированного текста, в котором до 50 человек одновременно правят один документ и видят изменения друг друга примерно через 200 миллисекунд. Некоторые пользователи на час теряют связь в поезде и продолжают печатать; после переподключения их правки должны слиться так, чтобы ничей текст не потерялся. В продукте 10 миллионов документов, большинство правят редко. Объясните, как сливаются параллельные правки, как сервер хранит и отдаёт документы и что делать с документом, у которого внезапно 2 000 читателей.",
+          "hints": [
+            "Два человека печатают в одной позиции в один момент. Сравните операционное преобразование и CRDT: какому подходу нужен центральный сервер, упорядочивающий операции?",
+            "Час офлайн-правок меняет ответ. Что нужно каждому подходу, чтобы слить длинную расходящуюся историю?",
+            "Большинство документов простаивает. Где живёт состояние документа, пока его редактируют?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 50 одновременных редакторов на документ с задержкой около 200 мс, офлайн-правки с последующим слиянием, 10 миллионов документов при малой доле активных, история версий и много читателей. Операция весит сотни байт, но приходит со скоростью набора.",
+            "Слияние: операционное преобразование переписывает операции относительно параллельных и в обычной клиент-серверной схеме требует одного сервера, упорядочивающего их для документа. Последовательный CRDT, как в Yjs или Automerge, даёт каждому символу уникальный id, и реплики сходятся при любом порядке, что удобно для долгой работы офлайн.",
+            "Протокол: клиент открывает WebSocket к сессии документа, шлёт операции с id клиента и порядковым номером и получает подтверждённые операции других. При переподключении он отправляет последнюю подтверждённую версию или вектор состояния и получает только недостающее.",
+            "Хранение: журнал операций только на добавление для каждого документа и периодические снимки, чтобы при открытии не проигрывать всю историю. Комментарии и курсоры хранятся отдельно и живут недолго. Неактивные документы лежат в базе или объектном хранилище и загружаются при открытии.",
+            "Масштабирование: все клиенты документа попадают на один сервер сессий через консистентное хеширование по id документа. Он держит состояние в памяти, пишет журнал пачками и передаёт документы при деплое. Для 2 000 читателей рассылка идёт через слой pub/sub, а обновления курсоров прореживаются.",
+            "Отказы: если сервер сессий упал, клиенты переподключаются, новый владелец загружает снимок и журнал, а клиенты повторно шлют неподтверждённые операции, которые должны быть идемпотентными. Метаданные CRDT растут вместе с удалённым текстом и требуют компактизации, а форматирование сливать сложнее, чем простой текст."
+          ],
+          "pitfalls": [
+            "Применять last-write-wins ко всему документу или к абзацу, молча выбрасывая то, что напечатал коллега.",
+            "Сказать «возьмём CRDT» и не объяснить id элементов, надгробия и рост памяти и хранилища со временем.",
+            "При OT разрешать любому серверу принимать правки документа, ломая единый порядок, на котором держится OT."
+          ],
+          "followUps": [
+            "Как обработать отзыв права на редактирование у человека, который сейчас офлайн и держит неотправленные правки?",
+            "Как построить историю версий, которая восстановит документ в том виде, каким он был вчера в 15:00?"
+          ]
+        },
+        "zh": {
+          "title": "设计富文本文档的实时协同编辑器",
+          "prompt": "请为一个富文本编辑器设计后端和同步协议：最多 50 人可以同时编辑同一文档，并在约 200 毫秒内看到彼此的修改。有些用户在火车上断网一小时还在继续输入，重新联网后，他们的修改必须合并进来，且不能丢失任何人的文字。产品共存储 1,000 万份文档，大多数很少被编辑。请说明并发编辑如何合并、服务器如何存储和提供文档，以及某份文档突然有 2,000 名读者时怎么处理。",
+          "hints": [
+            "两个人在同一时刻、同一位置输入。比较操作转换（OT）和 CRDT：哪一种需要中心服务器来排序操作？",
+            "离线编辑一小时会改变答案。每种方案要合并一段很长的分叉历史，各需要什么？",
+            "大多数文档是闲置的。文档被编辑时，它的状态放在哪里？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：每份文档 50 名并发编辑者，传播延迟约 200 毫秒；支持离线编辑后合并；1,000 万份文档中只有少量活跃；需要版本历史和大量只读读者。单个操作只有几百字节，但以打字速度持续到达。",
+            "合并方案：操作转换会针对并发操作改写当前操作，常见的客户端-服务器形式需要一台服务器为每份文档排序。序列 CRDT（如 Yjs、Automerge 中的实现）给每个字符分配唯一 id，副本以任意顺序应用都能收敛，更适合长时间离线。只要讲清取舍，两种都可以。",
+            "协议：客户端与文档会话建立 WebSocket，发送带客户端 id 和序列号的操作，并接收其他人已确认的操作。重连时客户端发送最后确认的版本或状态向量，只接收缺失的部分。",
+            "存储：每份文档一个只追加的操作日志，再加定期快照，打开文档时不必重放全部历史。评论和光标是独立的短期数据。闲置文档存放在数据库或对象存储中，首次打开时加载。",
+            "扩展：按文档 id 做一致性哈希，把同一文档的所有客户端路由到同一台会话服务器。它在内存中持有实时状态，批量写日志，部署时移交文档。面对 2,000 名读者，通过 pub/sub 层扇出，并对光标更新限频。",
+            "故障与取舍：会话服务器宕机时，客户端重连，新的负责节点加载最新快照和日志，客户端重发未确认的操作，这些操作必须幂等。CRDT 元数据会随删除的文本增长，需要压缩；富文本格式的合并也比纯文本难。"
+          ],
+          "pitfalls": [
+            "对整份文档或每个段落使用 last-write-wins，悄无声息地丢掉协作者输入的内容。",
+            "只说“用 CRDT”，却讲不清元素 id、墓碑标记，以及内存和存储会如何随时间增长。",
+            "在 OT 方案下允许任意服务器接受同一文档的编辑，破坏了 OT 依赖的唯一顺序。"
+          ],
+          "followUps": [
+            "某人离线且有未同步的修改时，他的编辑权限被撤销了，你怎么处理？",
+            "如何实现版本历史，把文档恢复到昨天下午 3 点的样子？"
+          ]
+        },
+        "ja": {
+          "title": "リッチテキスト文書のリアルタイム共同編集エディターを設計する",
+          "prompt": "最大 50 人が同じ文書を同時に編集し、互いの変更を約 200 ミリ秒以内に見られるリッチテキストエディターのバックエンドと同期プロトコルを設計してください。電車の中で 1 時間オフラインのまま入力を続けるユーザーもいて、再接続したときには誰の文章も失わずに編集をマージする必要があります。文書は 1,000 万件あり、大半はめったに編集されません。並行する編集をどうマージするか、サーバーが文書をどう保存して配信するか、ある文書に突然 2,000 人の閲覧者が来たらどうするかを説明してください。",
+          "hints": [
+            "2 人が同じ位置に同時に入力したとします。操作変換（OT）と CRDT を比べると、操作を順序付ける中央サーバーが必要なのはどちらですか。",
+            "1 時間のオフライン編集があると答えが変わります。長く分岐した履歴をマージするために、それぞれの方式は何を必要としますか。",
+            "ほとんどの文書はアイドル状態です。編集中の文書の状態はどこに置きますか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：文書あたり同時編集者 50 人で反映は約 200 ミリ秒、オフライン編集と後からのマージ、1,000 万件の文書のうちアクティブなのはごく一部、版の履歴、多数の閲覧専用ユーザー。1 操作は数百バイトですが、タイピングの速さで届きます。",
+            "マージ方式：操作変換は並行する操作に合わせて操作を書き換え、一般的なクライアント・サーバー型では文書ごとに順序を決める 1 台のサーバーが必要です。Yjs や Automerge のようなシーケンス CRDT は各文字に一意な id を振り、どの順で適用してもレプリカが収束するため、長いオフラインに向いています。トレードオフを説明できればどちらでも構いません。",
+            "プロトコル：クライアントは文書セッションへ WebSocket を張り、クライアント id と連番付きで操作を送り、他の人の確定済み操作を受け取ります。再接続時は最後に確定したバージョンか状態ベクトルを送り、足りない分だけを受け取ります。",
+            "保存：文書ごとの追記専用の操作ログと定期的なスナップショットを持ち、開くたびに全履歴を再生しなくて済むようにします。コメントやカーソルは別の短命なデータです。アイドルな文書はデータベースかオブジェクトストレージに置き、最初に開いたときに読み込みます。",
+            "スケーリング：文書 id のコンシステントハッシュで、同じ文書のクライアントを 1 台のセッションサーバーに集めます。そのサーバーが状態をメモリに持ち、ログ書き込みをまとめ、デプロイ時には文書を引き渡します。閲覧者 2,000 人には pub/sub 層で配信し、カーソル更新は間引きます。",
+            "障害とトレードオフ：セッションサーバーが落ちたらクライアントは再接続し、新しい担当が最新スナップショットとログを読み込み、クライアントは未確定の操作を再送します。この操作は冪等でなければなりません。CRDT のメタデータは削除された文字の分だけ増えるのでコンパクションが必要で、書式のマージはプレーンテキストより難しくなります。"
+          ],
+          "pitfalls": [
+            "文書全体や段落単位で last-write-wins を使い、共同編集者の入力を黙って捨ててしまう。",
+            "「CRDT を使う」と言うだけで、要素 id、トゥームストーン、メモリと保存量の増え方を説明しない。",
+            "OT なのにどのサーバーでも文書の編集を受け付け、OT が前提とする単一の順序を壊す。"
+          ],
+          "followUps": [
+            "未送信の編集を抱えてオフライン中の人の編集権限を取り消す場合、どう扱いますか。",
+            "昨日の 15 時時点の状態に文書を戻せる版履歴をどう作りますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "metrics-ingestion-pipeline-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": [
+        "site-reliability-engineer",
+        "data-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design an ingestion and storage pipeline for infrastructure metrics",
+          "prompt": "Your infrastructure team wants its own metrics platform. About 20,000 hosts and containers each emit around 500 time series and report every 10 seconds. Engineers view dashboards over the last hour, alert rules run every 30 seconds, and sometimes someone looks at a year of history. Design the pipeline from the agent on each host to query results, and explain what happens when a team accidentally adds a label whose value is a request id.",
+          "hints": [
+            "Work out the sample rate first: series count times reporting frequency. Then estimate bytes per sample before and after compression.",
+            "Writes arrive in time order for each series and are almost never updated. Which storage layout benefits from that?",
+            "Think about what a request-id label does to the number of series, and where in the pipeline you would stop it."
+          ],
+          "goodAnswerOutline": [
+            "Estimates: 20,000 sources times 500 series is 10 million active series and about a million samples per second. A raw sample is 16 bytes; delta-of-delta timestamps and XOR-encoded values bring it to roughly 1 to 2 bytes, about 100 to 200 GB per day before replication.",
+            "Ingestion API: agents batch samples and push compressed payloads, for example Prometheus remote write or OTLP, to a stateless gateway. It authenticates, validates and writes to a partitioned durable log such as Kafka, keyed by series hash so each series always lands in one partition.",
+            "Storage: ingesters consume partitions, keep recent data in memory behind a write-ahead log, and flush immutable compressed blocks of about two hours to object storage. An inverted index maps label pairs to series ids. Compaction merges blocks and downsamples old data for the yearly view.",
+            "Query path: a query layer splits the time range between recent in-memory data and stored blocks, fans out by shard and merges results. Repeated dashboard queries are cached by aligned time step, and alert rules run through the same path on a fixed schedule.",
+            "Cardinality and failure modes: a request-id label creates a new series per request and can exhaust ingester memory. Enforce per-tenant limits on active series and label values at the gateway, reject the offending metric and tell the team which one it was. The log absorbs ingester restarts, and replicating ingesters protects recent data.",
+            "Trade-offs: push versus pull collection, freshness lost to batching, and the cost of a year at full resolution versus downsampling, which hides short spikes unless min and max are stored with the average."
+          ],
+          "pitfalls": [
+            "Storing each sample as a row in a general relational table with every label indexed, which falls over long before a million writes per second.",
+            "Treating cardinality as someone else's problem until it causes an outage, instead of building limits into ingestion.",
+            "Downsampling by averaging only, so a brief CPU spike vanishes from the yearly view."
+          ],
+          "followUps": [
+            "How would you keep alert evaluation working while the long-term storage tier is down?",
+            "How would you add per-team quotas and cost reporting for metric usage?"
+          ]
+        },
+        "es": {
+          "title": "Diseña la ingesta y el almacenamiento de métricas de infraestructura",
+          "prompt": "Tu equipo de infraestructura quiere su propia plataforma de métricas. Unos 20.000 hosts y contenedores emiten cerca de 500 series temporales cada uno y reportan cada 10 segundos. Los ingenieros miran paneles de la última hora, las reglas de alerta se ejecutan cada 30 segundos y a veces alguien consulta un año de historia. Diseña el flujo desde el agente de cada host hasta el resultado de las consultas, y explica qué pasa cuando un equipo añade por error una etiqueta cuyo valor es un id de petición.",
+          "hints": [
+            "Calcula primero la tasa de muestras: número de series por frecuencia de reporte. Después estima los bytes por muestra antes y después de comprimir.",
+            "Las escrituras llegan en orden temporal por serie y casi nunca se actualizan. ¿Qué organización del almacenamiento aprovecha eso?",
+            "Piensa en lo que una etiqueta con el id de petición hace al número de series y en qué punto del flujo la frenarías."
+          ],
+          "goodAnswerOutline": [
+            "Estimaciones: 20.000 fuentes por 500 series son 10 millones de series activas y cerca de un millón de muestras por segundo. Una muestra en bruto ocupa 16 bytes; con delta de deltas en los tiempos y XOR en los valores queda en 1 o 2 bytes, unos 100 a 200 GB al día antes de replicar.",
+            "API de ingesta: los agentes agrupan muestras y envían cargas comprimidas, por ejemplo Prometheus remote write u OTLP, a un gateway sin estado. Este autentica, valida y escribe en un log duradero particionado como Kafka, con clave por hash de serie para que cada serie caiga siempre en la misma partición.",
+            "Almacenamiento: los ingesters consumen particiones, guardan lo reciente en memoria con un write-ahead log y vuelcan bloques inmutables y comprimidos de unas dos horas a almacenamiento de objetos. Un índice invertido relaciona pares de etiquetas con ids de serie. La compactación fusiona bloques y reduce la resolución de los datos viejos.",
+            "Consultas: una capa de consulta reparte el rango de tiempo entre los datos recientes en memoria y los bloques guardados, consulta cada shard y combina resultados. Las consultas repetidas de los paneles se cachean por paso de tiempo alineado, y las alertas usan el mismo camino a intervalos fijos.",
+            "Cardinalidad y fallos: una etiqueta con id de petición crea una serie por petición y puede agotar la memoria. Pon límites por tenant de series activas y valores de etiqueta en el gateway, rechaza la métrica culpable e indica al equipo cuál fue. El log absorbe reinicios y la réplica de ingesters protege lo reciente.",
+            "Compromisos: push frente a pull, frescura perdida al agrupar y el coste de un año a resolución completa frente a reducirla, que oculta picos cortos si no se guardan mínimo y máximo junto a la media."
+          ],
+          "pitfalls": [
+            "Guardar cada muestra como fila en una tabla relacional genérica con todas las etiquetas indexadas, algo que se cae mucho antes del millón de escrituras por segundo.",
+            "Tratar la cardinalidad como problema ajeno hasta que provoca una caída, en vez de poner límites en la ingesta.",
+            "Reducir la resolución solo con medias, de modo que un pico breve de CPU desaparece de la vista anual."
+          ],
+          "followUps": [
+            "¿Cómo mantendrías la evaluación de alertas mientras la capa de almacenamiento a largo plazo está caída?",
+            "¿Cómo añadirías cuotas por equipo e informes de coste por uso de métricas?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir l’ingestion et le stockage des métriques d’infrastructure",
+          "prompt": "Votre équipe infrastructure veut sa propre plateforme de métriques. Environ 20 000 hôtes et conteneurs émettent chacun près de 500 séries temporelles, envoyées toutes les 10 secondes. Les ingénieurs consultent des tableaux de bord sur la dernière heure, les règles d’alerte tournent toutes les 30 secondes et il arrive qu’on regarde un an d’historique. Concevez la chaîne, de l’agent sur chaque hôte jusqu’aux résultats des requêtes, et expliquez ce qui se passe quand une équipe ajoute par erreur une étiquette dont la valeur est un id de requête.",
+          "hints": [
+            "Calculez d’abord le débit d’échantillons : nombre de séries multiplié par la fréquence d’envoi. Estimez ensuite les octets par échantillon avant et après compression.",
+            "Les écritures arrivent dans l’ordre chronologique pour chaque série et ne sont presque jamais modifiées. Quelle organisation du stockage en profite ?",
+            "Réfléchissez à l’effet d’une étiquette contenant un id de requête sur le nombre de séries, et à l’endroit où vous l’arrêteriez."
+          ],
+          "goodAnswerOutline": [
+            "Estimations : 20 000 sources fois 500 séries font 10 millions de séries actives et environ un million d’échantillons par seconde. Un échantillon brut pèse 16 octets ; le delta de delta sur les horodatages et le XOR sur les valeurs le ramènent à 1 ou 2 octets, soit 100 à 200 Go par jour avant réplication.",
+            "API d’ingestion : les agents regroupent les échantillons et poussent des charges compressées, par exemple Prometheus remote write ou OTLP, vers une passerelle sans état. Elle authentifie, valide et écrit dans un journal durable partitionné comme Kafka, avec une clé par hachage de série pour que chaque série tombe toujours dans la même partition.",
+            "Stockage : les ingesters consomment les partitions, gardent les données récentes en mémoire derrière un write-ahead log et écrivent dans le stockage objet des blocs immuables et compressés d’environ deux heures. Un index inversé relie les paires d’étiquettes aux ids de séries. La compaction fusionne les blocs et sous-échantillonne l’ancien.",
+            "Requêtes : une couche de requête découpe la plage de temps entre les données récentes en mémoire et les blocs stockés, interroge chaque shard et fusionne. Les requêtes répétées des tableaux de bord sont mises en cache par pas de temps aligné, et les alertes passent par le même chemin à intervalle fixe.",
+            "Cardinalité et pannes : une étiquette avec un id de requête crée une série par requête et peut épuiser la mémoire. Imposez à la passerelle des limites par tenant sur les séries actives et les valeurs d’étiquettes, rejetez la métrique fautive et dites à l’équipe laquelle. Le journal absorbe les redémarrages, la réplication protège le récent.",
+            "Compromis : collecte push ou pull, fraîcheur perdue par le regroupement, et coût d’un an en pleine résolution face au sous-échantillonnage, qui masque les pics courts si l’on ne garde pas min et max avec la moyenne."
+          ],
+          "pitfalls": [
+            "Stocker chaque échantillon comme une ligne d’une table relationnelle générique avec toutes les étiquettes indexées, ce qui s’effondre bien avant un million d’écritures par seconde.",
+            "Considérer la cardinalité comme le problème des autres jusqu’à la panne, au lieu d’intégrer des limites à l’ingestion.",
+            "Sous-échantillonner uniquement par moyenne, si bien qu’un bref pic de CPU disparaît de la vue annuelle."
+          ],
+          "followUps": [
+            "Comment garder l’évaluation des alertes fonctionnelle pendant que le stockage long terme est en panne ?",
+            "Comment ajouteriez-vous des quotas par équipe et un suivi des coûts liés aux métriques ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Ingestion- und Speicher-Pipeline für Infrastrukturmetriken entwerfen",
+          "prompt": "Ihr Infrastrukturteam möchte eine eigene Metrikplattform. Rund 20.000 Hosts und Container senden je etwa 500 Zeitreihen im 10-Sekunden-Takt. Engineers schauen Dashboards über die letzte Stunde an, Alarmregeln laufen alle 30 Sekunden, und gelegentlich will jemand ein Jahr Historie sehen. Entwerfen Sie die Pipeline vom Agenten auf dem Host bis zum Abfrageergebnis, und erklären Sie, was passiert, wenn ein Team versehentlich ein Label hinzufügt, dessen Wert eine Request-ID ist.",
+          "hints": [
+            "Berechnen Sie zuerst die Samplerate: Anzahl der Zeitreihen mal Meldefrequenz. Schätzen Sie dann die Bytes pro Sample vor und nach der Kompression.",
+            "Schreibvorgänge kommen pro Zeitreihe in zeitlicher Reihenfolge und werden fast nie geändert. Welche Speicherstruktur profitiert davon?",
+            "Überlegen Sie, was ein Request-ID-Label mit der Zahl der Zeitreihen macht und an welcher Stelle der Pipeline Sie es stoppen."
+          ],
+          "goodAnswerOutline": [
+            "Schätzung: 20.000 Quellen mal 500 Reihen ergeben 10 Millionen aktive Reihen und rund eine Million Samples pro Sekunde. Ein Roh-Sample hat 16 Bytes; Delta-of-Delta für Zeitstempel und XOR für Werte drücken das auf 1 bis 2 Bytes, also etwa 100 bis 200 GB pro Tag vor Replikation.",
+            "Ingestion-API: Agenten bündeln Samples und senden komprimierte Payloads, etwa per Prometheus Remote Write oder OTLP, an ein zustandsloses Gateway. Es authentifiziert, validiert und schreibt in ein partitioniertes Log wie Kafka, geschlüsselt nach Reihen-Hash, damit jede Reihe stets in derselben Partition landet.",
+            "Speicherung: Ingester lesen Partitionen, halten aktuelle Daten im Speicher hinter einem Write-Ahead-Log und schreiben unveränderliche, komprimierte Blöcke von etwa zwei Stunden in Object Storage. Ein invertierter Index bildet Label-Paare auf Reihen-IDs ab. Kompaktierung führt Blöcke zusammen und dünnt alte Daten aus.",
+            "Abfragepfad: Eine Abfrageschicht teilt den Zeitraum zwischen frischen Daten im Speicher und gespeicherten Blöcken auf, fragt jeden Shard ab und führt Ergebnisse zusammen. Wiederholte Dashboard-Abfragen werden pro ausgerichtetem Zeitschritt gecacht; Alarmregeln nutzen denselben Pfad im festen Takt.",
+            "Kardinalität und Fehler: Ein Request-ID-Label erzeugt pro Anfrage eine neue Reihe und kann den Speicher erschöpfen. Das Gateway setzt Limits pro Mandant für aktive Reihen und Label-Werte, weist die Metrik ab und nennt dem Team die Ursache. Das Log fängt Neustarts ab, Replikation schützt frische Daten.",
+            "Abwägungen: Push oder Pull, durch Bündelung verlorene Aktualität und die Kosten eines Jahres in voller Auflösung gegenüber Ausdünnung, die kurze Spitzen verbirgt, wenn neben dem Mittelwert nicht Minimum und Maximum gespeichert werden."
+          ],
+          "pitfalls": [
+            "Jedes Sample als Zeile in einer allgemeinen relationalen Tabelle speichern und jedes Label indexieren. Das bricht lange vor einer Million Schreibvorgängen pro Sekunde zusammen.",
+            "Kardinalität als Problem anderer behandeln, bis sie einen Ausfall verursacht, statt Limits in die Ingestion einzubauen.",
+            "Nur per Mittelwert ausdünnen, sodass eine kurze CPU-Spitze aus der Jahresansicht verschwindet."
+          ],
+          "followUps": [
+            "Wie halten Sie die Alarmauswertung am Laufen, während die Langzeitspeicherschicht ausgefallen ist?",
+            "Wie würden Sie Kontingente pro Team und Kostenberichte für die Metriknutzung ergänzen?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم مسار استقبال وتخزين لمقاييس البنية التحتية",
+          "prompt": "يريد فريق البنية التحتية منصة مقاييس خاصة به. يرسل نحو 20,000 خادم وحاوية حوالي 500 سلسلة زمنية لكل منها، مع تقرير كل 10 ثوانٍ. يشاهد المهندسون لوحات تغطي الساعة الأخيرة، وتعمل قواعد التنبيه كل 30 ثانية، وأحيانًا ينظر أحدهم إلى سنة كاملة من التاريخ. صمّم المسار من الوكيل على كل خادم حتى نتائج الاستعلامات، واشرح ماذا يحدث عندما يضيف فريق بالخطأ وسمًا قيمته معرّف الطلب.",
+          "hints": [
+            "احسب معدل العينات أولًا: عدد السلاسل مضروبًا في تكرار الإرسال. ثم قدّر البايتات لكل عينة قبل الضغط وبعده.",
+            "تصل الكتابات بترتيب زمني لكل سلسلة ولا تُحدَّث تقريبًا أبدًا. أي تنظيم للتخزين يستفيد من ذلك؟",
+            "فكّر فيما يفعله وسم بمعرّف الطلب بعدد السلاسل، وأين في المسار ستوقفه."
+          ],
+          "goodAnswerOutline": [
+            "التقديرات: 20,000 مصدر في 500 سلسلة تعني 10 ملايين سلسلة نشطة ونحو مليون عينة في الثانية. العينة الخام 16 بايت، ومع ترميز فرق الفرق للطوابع الزمنية وXOR للقيم تنخفض إلى بايت أو اثنين، أي نحو 100 إلى 200 GB يوميًا قبل النسخ.",
+            "واجهة الاستقبال: تجمّع الوكلاء العينات وترسل حمولات مضغوطة، مثل Prometheus remote write أو OTLP، إلى بوابة عديمة الحالة. تتحقق البوابة من الهوية والصحة وتكتب إلى سجل دائم مقسّم مثل Kafka، بمفتاح هو تجزئة السلسلة حتى تقع كل سلسلة دائمًا في القسم نفسه.",
+            "التخزين: تستهلك عُقد الاستقبال الأقسام، وتحتفظ بالبيانات الحديثة في الذاكرة خلف write-ahead log، وتكتب كتلًا مضغوطة غير قابلة للتعديل لنحو ساعتين في تخزين الكائنات. يربط فهرس مقلوب أزواج الوسوم بمعرّفات السلاسل، ويدمج الضغط الكتل ويخفض دقة البيانات القديمة.",
+            "مسار الاستعلام: تقسم طبقة الاستعلام المدى الزمني بين البيانات الحديثة في الذاكرة والكتل المخزنة، وتستعلم كل جزء ثم تدمج النتائج. تُخزَّن نتائج استعلامات اللوحات المتكررة مؤقتًا حسب خطوة زمنية محاذاة، وتمر قواعد التنبيه بالمسار نفسه بفاصل ثابت.",
+            "التعدد والفشل: وسم بمعرّف الطلب ينشئ سلسلة جديدة لكل طلب وقد يستنفد الذاكرة. ضع في البوابة حدودًا لكل مستأجر على السلاسل النشطة وقيم الوسوم، وارفض المقياس المسبب وأخبر الفريق باسمه. يمتص السجل إعادة تشغيل العقد، والنسخ المتعدد يحمي البيانات الحديثة.",
+            "المفاضلات: الدفع مقابل السحب، والحداثة المفقودة بسبب التجميع، وكلفة سنة بدقة كاملة مقابل خفض الدقة الذي يخفي القفزات القصيرة ما لم يُحفظ الحد الأدنى والأقصى مع المتوسط."
+          ],
+          "pitfalls": [
+            "تخزين كل عينة صفًا في جدول علائقي عام مع فهرسة كل الوسوم، وهو ما ينهار قبل الوصول إلى مليون كتابة في الثانية بكثير.",
+            "اعتبار التعدد مشكلة الآخرين حتى يسبب انقطاعًا، بدل بناء الحدود في مسار الاستقبال.",
+            "خفض الدقة بالمتوسط فقط، فتختفي قفزة قصيرة في استهلاك المعالج من عرض السنة."
+          ],
+          "followUps": [
+            "كيف تبقي تقييم التنبيهات يعمل بينما طبقة التخزين طويل الأمد معطلة؟",
+            "كيف تضيف حصصًا لكل فريق وتقارير كلفة لاستخدام المقاييس؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте конвейер приёма и хранения инфраструктурных метрик",
+          "prompt": "Инфраструктурная команда хочет собственную платформу метрик. Около 20 000 хостов и контейнеров отдают примерно по 500 временных рядов и отчитываются каждые 10 секунд. Инженеры смотрят дашборды за последний час, правила алертов выполняются каждые 30 секунд, а иногда кто-то открывает историю за год. Спроектируйте конвейер от агента на хосте до результатов запросов и объясните, что произойдёт, если команда по ошибке добавит метку, значением которой служит id запроса.",
+          "hints": [
+            "Сначала посчитайте поток точек: число рядов умножить на частоту отправки. Затем оцените байты на точку до и после сжатия.",
+            "Записи в каждом ряду приходят по порядку времени и почти никогда не изменяются. Какая организация хранения на этом выигрывает?",
+            "Подумайте, что метка с id запроса делает с количеством рядов и в каком месте конвейера вы её остановите."
+          ],
+          "goodAnswerOutline": [
+            "Оценки: 20 000 источников по 500 рядов дают 10 миллионов активных рядов и около миллиона точек в секунду. Сырая точка весит 16 байт; delta-of-delta для меток времени и XOR для значений сжимают её до одного-двух байт, то есть примерно от 100 до 200 ГБ в сутки до репликации.",
+            "API приёма: агенты копят точки и отправляют сжатые пакеты, например через Prometheus remote write или OTLP, на шлюз без состояния. Он аутентифицирует, проверяет и пишет в надёжный партиционированный лог вроде Kafka с ключом по хешу ряда, чтобы каждый ряд всегда попадал в одну партицию.",
+            "Хранение: ingester-узлы читают партиции, держат свежие данные в памяти за write-ahead log и сбрасывают в объектное хранилище неизменяемые сжатые блоки примерно по два часа. Инвертированный индекс связывает пары меток с id рядов. Компакция сливает блоки и прореживает старые данные.",
+            "Запросы: слой запросов делит интервал между свежими данными в памяти и сохранёнными блоками, опрашивает шарды и сливает результат. Повторяющиеся запросы дашбордов кэшируются по выровненному шагу времени, а правила алертов идут тем же путём по расписанию.",
+            "Кардинальность и отказы: метка с id запроса создаёт ряд на каждый запрос и может исчерпать память. Шлюз вводит лимиты на тенанта по активным рядам и значениям меток, отклоняет виновную метрику и сообщает команде, какую именно. Лог переживает перезапуски узлов, репликация защищает свежие данные.",
+            "Компромиссы: push или pull, свежесть, теряемая при пакетировании, и цена года в полном разрешении против прореживания, которое скрывает короткие пики, если рядом со средним не хранить минимум и максимум."
+          ],
+          "pitfalls": [
+            "Хранить каждую точку строкой в обычной реляционной таблице с индексом по каждой метке. Это ломается задолго до миллиона записей в секунду.",
+            "Считать кардинальность чужой проблемой, пока она не вызовет аварию, вместо того чтобы заложить лимиты в приём.",
+            "Прореживать только по среднему, из-за чего короткий всплеск CPU исчезает из годового графика."
+          ],
+          "followUps": [
+            "Как сохранить работу алертов, пока слой долговременного хранения недоступен?",
+            "Как добавить квоты по командам и отчёты о стоимости использования метрик?"
+          ]
+        },
+        "zh": {
+          "title": "为基础设施指标设计采集与存储管道",
+          "prompt": "基础设施团队想搭建自己的指标平台。大约 20,000 台主机和容器，每台产生约 500 条时间序列，每 10 秒上报一次。工程师查看最近一小时的仪表盘，告警规则每 30 秒执行一次，偶尔也有人查看一整年的历史。请设计从每台主机上的 agent 到查询结果的完整管道，并说明当某个团队误加了一个取值为请求 id 的标签时会发生什么。",
+          "hints": [
+            "先算样本速率：序列数乘以上报频率。再估算压缩前后每个样本的字节数。",
+            "每条序列的写入按时间顺序到达，几乎不会更新。哪种存储布局能利用这一点？",
+            "想想以请求 id 为值的标签会让序列数变成多少，以及应该在管道的哪个环节拦住它。"
+          ],
+          "goodAnswerOutline": [
+            "估算：20,000 个来源乘以 500 条序列，得到 1,000 万条活跃序列，约每秒 100 万个样本。原始样本 16 字节；时间戳用 delta-of-delta、数值用 XOR 编码后约为 1 到 2 字节，即复制前每天约 100 到 200 GB。",
+            "采集 API：agent 批量打包样本，以 Prometheus remote write 或 OTLP 等格式把压缩数据推送到无状态网关。网关负责鉴权和校验，再写入 Kafka 这类分区的持久日志，按序列哈希作为键，保证同一序列总是落在同一分区。",
+            "存储：ingester 消费分区，把近期数据放在内存中并以 write-ahead log 保护，再把约两小时一块的不可变压缩数据块刷到对象存储。倒排索引把标签键值对映射到序列 id。压缩任务合并数据块，并对旧数据降采样，供年度视图使用。",
+            "查询路径：查询层把时间范围拆成内存中的近期数据和已存储的数据块，按分片扇出后合并结果。仪表盘的重复查询按对齐的时间步长缓存，告警规则按固定周期走同一条路径。",
+            "基数与故障：以请求 id 为值的标签会让每个请求都产生一条新序列，可能耗尽 ingester 内存。在网关按租户限制活跃序列数和标签取值数，拒绝出问题的指标并告诉团队是哪一个。日志可以吸收 ingester 重启，多副本保护近期数据。",
+            "取舍：推送还是拉取，批量带来的新鲜度损失，以及全精度保存一年与降采样的成本对比；如果降采样时不同时保留最小值和最大值，短暂尖峰就会被平均掉。"
+          ],
+          "pitfalls": [
+            "把每个样本作为一行存进通用关系表，并给每个标签建索引，远没到每秒百万写入就撑不住了。",
+            "等基数问题引发故障才去处理，而不是在采集链路里预先设好限制。",
+            "降采样只保留平均值，导致短暂的 CPU 尖峰在年度视图里消失。"
+          ],
+          "followUps": [
+            "长期存储层宕机时，如何保证告警计算继续工作？",
+            "如何增加按团队的配额和指标使用成本报表？"
+          ]
+        },
+        "ja": {
+          "title": "インフラメトリクスの取り込み・保存パイプラインを設計する",
+          "prompt": "インフラチームが自前のメトリクス基盤を作ろうとしています。約 20,000 台のホストとコンテナがそれぞれ約 500 本の時系列を出し、10 秒ごとに送信します。エンジニアは直近 1 時間のダッシュボードを見て、アラートルールは 30 秒ごとに実行され、ときどき 1 年分の履歴を見る人もいます。各ホストのエージェントからクエリ結果までのパイプラインを設計し、あるチームが誤ってリクエスト id を値に持つラベルを追加したら何が起きるかを説明してください。",
+          "hints": [
+            "まずサンプルレートを出しましょう。系列数 × 送信頻度です。次に圧縮前後のサンプルあたりバイト数を見積もります。",
+            "書き込みは系列ごとに時刻順で届き、ほぼ更新されません。その性質を生かせる保存形式は何でしょうか。",
+            "リクエスト id のラベルが系列数にどう影響するか、そしてパイプラインのどこで止めるかを考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "見積もり：20,000 ソース × 500 系列で 1,000 万本のアクティブ系列、毎秒約 100 万サンプル。生のサンプルは 16 バイトですが、タイムスタンプの delta-of-delta と値の XOR 符号化で 1〜2 バイト程度になり、レプリケーション前で 1 日あたり約 100〜200 GB です。",
+            "取り込み API：エージェントはサンプルをまとめ、Prometheus remote write や OTLP などの圧縮ペイロードでステートレスなゲートウェイに送ります。ゲートウェイは認証と検証を行い、Kafka のようなパーティション分割された永続ログに書き込みます。キーは系列のハッシュにし、同じ系列が常に同じパーティションに入るようにします。",
+            "保存：インジェスターがパーティションを読み、直近のデータを write-ahead log 付きでメモリに保持し、約 2 時間単位の不変な圧縮ブロックをオブジェクトストレージに書き出します。転置インデックスがラベルの組を系列 id に対応付けます。コンパクションがブロックを統合し、古いデータをダウンサンプリングします。",
+            "クエリ経路：クエリ層が時間範囲をメモリ上の直近データと保存済みブロックに分け、シャードごとに問い合わせて結果を統合します。ダッシュボードの繰り返しクエリは揃えた時間ステップ単位でキャッシュし、アラートルールも同じ経路を一定間隔で通ります。",
+            "カーディナリティと障害：リクエスト id のラベルはリクエストごとに新しい系列を作り、インジェスターのメモリを使い果たしかねません。ゲートウェイでテナントごとにアクティブ系列数とラベル値の上限を設け、原因のメトリクスを拒否してどれだったかをチームに伝えます。ログが再起動を吸収し、レプリケーションで直近データを守ります。",
+            "トレードオフ：push か pull か、バッチ化で失う鮮度、そして 1 年分をフル解像度で持つコストとダウンサンプリングの比較です。平均に加えて最小と最大を残さないと、短いスパイクは消えてしまいます。"
+          ],
+          "pitfalls": [
+            "サンプルを汎用のリレーショナルテーブルの 1 行として保存し、全ラベルにインデックスを張る。毎秒 100 万書き込みにはとても届きません。",
+            "障害が起きるまでカーディナリティを他人事として扱い、取り込み経路に上限を組み込まない。",
+            "平均だけでダウンサンプリングし、短い CPU スパイクが年次グラフから消える。"
+          ],
+          "followUps": [
+            "長期保存層が落ちている間も、アラート評価を動かし続けるにはどうしますか。",
+            "チームごとのクォータと、メトリクス利用のコストレポートをどう追加しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "chat-presence-system-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design online status and last-seen presence for a team chat app",
+          "prompt": "A team chat app wants to show a green dot next to people who are online and 'last seen 5 minutes ago' for people who are not. It has 2 million daily users and about 400,000 online at peak. Each user has up to a few hundred contacts and often uses both a phone and a laptop. Design the presence system. Explain how you detect that someone went offline, how status changes reach the people who can see them, and how you keep the update traffic reasonable.",
+          "hints": [
+            "Closing a laptop lid does not send a goodbye message. How does the server notice that a client is gone?",
+            "One user can have three devices. What is the user's status when only one of them is connected?",
+            "Does every contact need every status change right away, or only the people who are currently looking?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 400,000 concurrent users on persistent connections, one status per user combined across devices, offline detection within 30 to 60 seconds, and last-seen times. If each user follows 200 contacts, pushing every change to every contact means tens of millions of messages.",
+            "Detection: clients keep a WebSocket to a gateway and send a heartbeat every 20 to 30 seconds. The gateway refreshes a presence key with a TTL a bit longer than two heartbeat intervals, so a missed heartbeat lets the key expire. A clean disconnect deletes it at once.",
+            "Data model: in a Redis cluster, a key per device with a TTL and a per-user set of online devices. When the last device goes away, last_seen is written to durable storage. Presence is soft state that can be rebuilt from live connections after a failure.",
+            "Fan-out: publish status changes on a per-user pub/sub channel, and let gateways subscribe only for users whose contacts are connected and looking at a screen where presence shows. Wait a few seconds before announcing offline to absorb flapping, and batch updates per connection.",
+            "Failure modes and trade-offs: a gateway crash looks like thousands of users going offline at once, so hold back mass offline events briefly while clients reconnect elsewhere. Presence is eventually consistent; a few seconds of staleness is fine, and exact last-seen values would cost far more writes."
+          ],
+          "pitfalls": [
+            "Writing every heartbeat to the main relational database, which creates a large write load for data nobody keeps.",
+            "Pushing each status change to every contact, including those who are offline or not looking at the contact list.",
+            "Relying only on disconnect events, so users who lose network without closing the socket appear online forever."
+          ],
+          "followUps": [
+            "How would you add a privacy setting that hides last-seen from everyone except chosen contacts?"
+          ]
+        },
+        "es": {
+          "title": "Diseña el estado en línea y la última conexión de una app de chat de equipo",
+          "prompt": "Una app de chat de equipo quiere mostrar un punto verde junto a quienes están en línea y «visto hace 5 minutos» para quienes no lo están. Tiene 2 millones de usuarios diarios y unos 400.000 conectados en el pico. Cada usuario tiene hasta unos cientos de contactos y suele usar el móvil y el portátil a la vez. Diseña el sistema de presencia. Explica cómo detectas que alguien se desconectó, cómo llegan los cambios de estado a quienes pueden verlos y cómo mantienes razonable el tráfico de actualizaciones.",
+          "hints": [
+            "Cerrar la tapa del portátil no envía ningún mensaje de despedida. ¿Cómo se entera el servidor de que el cliente ya no está?",
+            "Un usuario puede tener tres dispositivos. ¿Cuál es su estado si solo uno está conectado?",
+            "¿Cada contacto necesita cada cambio de estado al momento, o solo quienes están mirando la pantalla?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 400.000 usuarios simultáneos con conexiones persistentes, un estado por usuario combinando dispositivos, detección de desconexión en 30 a 60 segundos y hora de última conexión. Si cada usuario sigue a 200 contactos, enviar cada cambio a todos supone decenas de millones de mensajes.",
+            "Detección: el cliente mantiene un WebSocket con un gateway y envía un latido cada 20 a 30 segundos. El gateway renueva una clave de presencia con un TTL algo mayor que dos intervalos de latido, así que si falta un latido la clave caduca. Una desconexión limpia la borra al instante.",
+            "Modelo de datos: en un clúster de Redis, una clave por dispositivo con TTL y un conjunto por usuario con sus dispositivos en línea. Cuando se va el último, last_seen se guarda en almacenamiento duradero. La presencia es estado blando que se reconstruye a partir de las conexiones vivas.",
+            "Difusión: publicar los cambios en un canal pub/sub por usuario y que los gateways solo se suscriban a usuarios cuyos contactos están conectados y en una pantalla que muestra presencia. Esperar unos segundos antes de anunciar la desconexión para absorber parpadeos, y agrupar actualizaciones por conexión.",
+            "Fallos y compromisos: la caída de un gateway parece miles de usuarios desconectándose a la vez, así que conviene retener un momento esas bajas masivas mientras los clientes reconectan. La presencia es eventualmente consistente; unos segundos de retraso son aceptables y una última conexión exacta costaría muchas más escrituras."
+          ],
+          "pitfalls": [
+            "Escribir cada latido en la base de datos relacional principal, lo que genera mucha carga de escritura para datos que nadie conserva.",
+            "Enviar cada cambio de estado a todos los contactos, incluidos los desconectados o los que no miran la lista.",
+            "Depender solo de los eventos de desconexión, de modo que quien pierde la red sin cerrar el socket aparece en línea para siempre."
+          ],
+          "followUps": [
+            "¿Cómo añadirías una opción de privacidad que oculte la última conexión a todos salvo a contactos elegidos?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir le statut en ligne et la dernière connexion d’une messagerie d’équipe",
+          "prompt": "Une messagerie d’équipe veut afficher un point vert à côté des personnes en ligne et « vu il y a 5 minutes » pour les autres. Elle compte 2 millions d’utilisateurs quotidiens et environ 400 000 connectés au pic. Chaque utilisateur a jusqu’à quelques centaines de contacts et utilise souvent un téléphone et un ordinateur portable. Concevez le système de présence. Expliquez comment détecter qu’une personne s’est déconnectée, comment les changements de statut parviennent à ceux qui peuvent les voir et comment garder un trafic de mises à jour raisonnable.",
+          "hints": [
+            "Fermer le capot d’un portable n’envoie aucun message d’au revoir. Comment le serveur s’aperçoit-il qu’un client a disparu ?",
+            "Un utilisateur peut avoir trois appareils. Quel est son statut quand un seul est connecté ?",
+            "Chaque contact a-t-il besoin de chaque changement de statut immédiatement, ou seulement ceux qui regardent l’écran ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 400 000 utilisateurs simultanés sur connexions persistantes, un statut par utilisateur combinant ses appareils, détection de déconnexion en 30 à 60 secondes et heure de dernière connexion. Si chacun suit 200 contacts, pousser chaque changement à tous représente des dizaines de millions de messages.",
+            "Détection : le client garde un WebSocket vers une passerelle et envoie un battement toutes les 20 à 30 secondes. La passerelle renouvelle une clé de présence avec un TTL un peu supérieur à deux intervalles, donc un battement manqué la fait expirer. Une déconnexion propre la supprime aussitôt.",
+            "Modèle de données : dans un cluster Redis, une clé par appareil avec TTL et un ensemble par utilisateur de ses appareils en ligne. Quand le dernier part, last_seen est écrit dans un stockage durable. La présence est un état léger qu’on reconstruit à partir des connexions actives.",
+            "Diffusion : publier les changements sur un canal pub/sub par utilisateur et ne faire abonner les passerelles qu’aux utilisateurs dont les contacts sont connectés et sur un écran qui affiche la présence. Attendre quelques secondes avant d’annoncer une déconnexion pour absorber les oscillations, et regrouper les mises à jour par connexion.",
+            "Pannes et compromis : la chute d’une passerelle ressemble à des milliers de déconnexions simultanées, il faut donc retenir brièvement ces départs massifs pendant que les clients se reconnectent ailleurs. La présence est cohérente à terme ; quelques secondes de retard passent, une dernière connexion exacte coûterait bien plus d’écritures."
+          ],
+          "pitfalls": [
+            "Écrire chaque battement dans la base relationnelle principale, ce qui crée une forte charge d’écriture pour des données que personne ne garde.",
+            "Pousser chaque changement de statut à tous les contacts, y compris ceux hors ligne ou qui ne regardent pas la liste.",
+            "Se fier uniquement aux événements de déconnexion, si bien qu’une personne qui perd le réseau sans fermer le socket reste en ligne indéfiniment."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous un réglage de confidentialité qui masque la dernière connexion à tous sauf aux contacts choisis ?"
+          ]
+        },
+        "de": {
+          "title": "Online-Status und „zuletzt gesehen“ für eine Team-Chat-App entwerfen",
+          "prompt": "Eine Team-Chat-App möchte neben Personen, die online sind, einen grünen Punkt zeigen und bei den anderen „zuletzt gesehen vor 5 Minuten“. Sie hat 2 Millionen tägliche Nutzer und in der Spitze rund 400.000 gleichzeitig online. Jeder Nutzer hat bis zu einige hundert Kontakte und nutzt oft Smartphone und Laptop parallel. Entwerfen Sie das Präsenzsystem. Erklären Sie, wie Sie erkennen, dass jemand offline gegangen ist, wie Statusänderungen bei den Personen ankommen, die sie sehen dürfen, und wie Sie den Update-Verkehr in Grenzen halten.",
+          "hints": [
+            "Wer den Laptop zuklappt, schickt keine Abschiedsnachricht. Wie bemerkt der Server, dass ein Client weg ist?",
+            "Ein Nutzer kann drei Geräte haben. Welchen Status hat er, wenn nur eines verbunden ist?",
+            "Braucht jeder Kontakt jede Statusänderung sofort, oder nur die, die gerade hinschauen?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 400.000 gleichzeitige Nutzer mit dauerhaften Verbindungen, ein Status pro Nutzer über alle Geräte, Offline-Erkennung in 30 bis 60 Sekunden und Zeitpunkt der letzten Aktivität. Folgt jeder 200 Kontakten, bedeutet jede Änderung an alle Dutzende Millionen Nachrichten.",
+            "Erkennung: Clients halten einen WebSocket zu einem Gateway und senden alle 20 bis 30 Sekunden einen Heartbeat. Das Gateway erneuert einen Präsenzschlüssel mit einer TTL etwas über zwei Heartbeat-Intervallen; fehlt ein Heartbeat, läuft der Schlüssel ab. Ein sauberer Disconnect löscht ihn sofort.",
+            "Datenmodell: in einem Redis-Cluster ein Schlüssel pro Gerät mit TTL und pro Nutzer eine Menge seiner Online-Geräte. Geht das letzte Gerät, wird last_seen dauerhaft gespeichert. Präsenz ist weicher Zustand, der sich nach einem Ausfall aus den aktiven Verbindungen neu aufbauen lässt.",
+            "Verteilung: Statusänderungen auf einem Pub/Sub-Kanal pro Nutzer veröffentlichen; Gateways abonnieren nur Nutzer, deren Kontakte verbunden sind und gerade eine Ansicht mit Präsenz offen haben. Vor einer Offline-Meldung einige Sekunden warten, um Flattern abzufangen, und Updates pro Verbindung bündeln.",
+            "Fehlerfälle und Abwägungen: Ein Gateway-Absturz sieht aus wie tausende gleichzeitige Abmeldungen, daher solche Massenereignisse kurz zurückhalten, während Clients sich neu verbinden. Präsenz ist letztlich konsistent; ein paar Sekunden Verzögerung sind in Ordnung, exakte Zeitstempel kosteten viel mehr Schreiblast."
+          ],
+          "pitfalls": [
+            "Jeden Heartbeat in die relationale Hauptdatenbank schreiben. Das erzeugt große Schreiblast für Daten, die niemand aufbewahrt.",
+            "Jede Statusänderung an alle Kontakte schicken, auch an solche, die offline sind oder die Kontaktliste gar nicht ansehen.",
+            "Nur auf Disconnect-Ereignisse setzen, sodass Nutzer, die ohne Schließen des Sockets das Netz verlieren, für immer online wirken."
+          ],
+          "followUps": [
+            "Wie würden Sie eine Privatsphäre-Einstellung ergänzen, die „zuletzt gesehen“ vor allen außer ausgewählten Kontakten verbirgt?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم حالة الاتصال و«آخر ظهور» لتطبيق دردشة الفرق",
+          "prompt": "يريد تطبيق دردشة للفرق إظهار نقطة خضراء بجانب المتصلين، وعبارة «آخر ظهور منذ 5 دقائق» لغير المتصلين. لدى التطبيق مليونا مستخدم يوميًا ونحو 400,000 متصل في الذروة. لكل مستخدم ما يصل إلى بضع مئات من جهات الاتصال، ويستخدم كثيرون الهاتف والحاسوب المحمول معًا. صمّم نظام الحضور. اشرح كيف تكتشف أن شخصًا انقطع، وكيف تصل تغييرات الحالة إلى من يحق لهم رؤيتها، وكيف تبقي حركة التحديثات معقولة.",
+          "hints": [
+            "إغلاق غطاء الحاسوب لا يرسل رسالة وداع. كيف يلاحظ الخادم أن العميل اختفى؟",
+            "قد يملك المستخدم ثلاثة أجهزة. ما حالته إذا كان جهاز واحد فقط متصلًا؟",
+            "هل تحتاج كل جهة اتصال إلى كل تغيير في الحالة فورًا، أم فقط من ينظرون إلى الشاشة الآن؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 400,000 مستخدم متزامن على اتصالات دائمة، وحالة واحدة لكل مستخدم تجمع أجهزته، واكتشاف الانقطاع خلال 30 إلى 60 ثانية، ووقت آخر ظهور. إذا تابع كل مستخدم 200 جهة اتصال، فإرسال كل تغيير إلى الجميع يعني عشرات الملايين من الرسائل.",
+            "الاكتشاف: يحتفظ العميل بـ WebSocket مع بوابة ويرسل نبضة كل 20 إلى 30 ثانية. تجدد البوابة مفتاح حضور بمدة صلاحية أطول قليلًا من فترتي نبض، فإذا فاتت نبضة انتهت صلاحية المفتاح. أما قطع الاتصال النظيف فيحذفه فورًا.",
+            "نموذج البيانات: في عنقود Redis، مفتاح لكل جهاز بمدة صلاحية، ومجموعة لكل مستخدم بأجهزته المتصلة. عند خروج آخر جهاز يُكتب last_seen في تخزين دائم. الحضور حالة مؤقتة يمكن إعادة بنائها من الاتصالات الحية بعد أي عطل.",
+            "التوزيع: نشر تغييرات الحالة على قناة pub/sub لكل مستخدم، مع اشتراك البوابات فقط في المستخدمين الذين جهات اتصالهم متصلة وتعرض شاشة فيها الحضور. الانتظار بضع ثوانٍ قبل إعلان الانقطاع لامتصاص التذبذب، وتجميع التحديثات لكل اتصال.",
+            "الفشل والمفاضلات: تعطل بوابة يبدو كأن آلاف المستخدمين خرجوا معًا، لذا يُؤجَّل إعلان هذا الخروج الجماعي قليلًا بينما يعيد العملاء الاتصال بمكان آخر. الحضور متسق في النهاية، وتأخير بضع ثوانٍ مقبول، أما دقة آخر ظهور التامة فتكلف كتابات أكثر بكثير."
+          ],
+          "pitfalls": [
+            "كتابة كل نبضة في قاعدة البيانات العلائقية الرئيسية، مما يولد حمل كتابة كبيرًا لبيانات لا يحتفظ بها أحد.",
+            "دفع كل تغيير في الحالة إلى كل جهات الاتصال، حتى غير المتصلين أو من لا ينظرون إلى القائمة.",
+            "الاعتماد على أحداث قطع الاتصال وحدها، فيبقى من فقد الشبكة دون إغلاق المقبس ظاهرًا متصلًا إلى الأبد."
+          ],
+          "followUps": [
+            "كيف تضيف إعداد خصوصية يخفي «آخر ظهور» عن الجميع إلا جهات اتصال يختارها المستخدم؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте статус «в сети» и «был в сети» для командного чата",
+          "prompt": "Командный чат хочет показывать зелёную точку рядом с теми, кто в сети, и «был 5 минут назад» для остальных. В приложении 2 миллиона пользователей в день и около 400 000 онлайн в пике. У каждого до нескольких сотен контактов, и многие сидят одновременно с телефона и ноутбука. Спроектируйте систему присутствия. Объясните, как вы обнаруживаете, что человек вышел из сети, как изменения статуса доходят до тех, кому они видны, и как удержать трафик обновлений в разумных пределах.",
+          "hints": [
+            "Закрытая крышка ноутбука не отправляет прощального сообщения. Как сервер замечает, что клиент пропал?",
+            "У пользователя может быть три устройства. Какой у него статус, если подключено только одно?",
+            "Нужно ли каждому контакту каждое изменение статуса сразу или только тем, кто сейчас смотрит на экран?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 400 000 одновременных пользователей на постоянных соединениях, один статус на пользователя по всем устройствам, обнаружение выхода за время от 30 до 60 секунд и время последнего визита. Если каждый следит за 200 контактами, рассылка каждого изменения всем даёт десятки миллионов сообщений.",
+            "Обнаружение: клиент держит WebSocket со шлюзом и шлёт heartbeat каждые 20-30 секунд. Шлюз обновляет ключ присутствия с TTL чуть больше двух интервалов, поэтому пропущенный heartbeat даёт ключу истечь. Чистое отключение удаляет его сразу.",
+            "Модель данных: в кластере Redis ключ на устройство с TTL и множество онлайн-устройств на пользователя. Когда уходит последнее устройство, last_seen записывается в надёжное хранилище. Присутствие считается мягким состоянием и восстанавливается из живых соединений после сбоя.",
+            "Рассылка: изменения публикуются в pub/sub-канал пользователя, а шлюзы подписываются только на тех, чьи контакты подключены и открыли экран, где видно присутствие. Перед объявлением «не в сети» стоит подождать несколько секунд, чтобы погасить дребезг, и группировать обновления по соединению.",
+            "Отказы и компромиссы: падение шлюза выглядит как одновременный уход тысяч людей, поэтому такие массовые события ненадолго придерживают, пока клиенты переподключаются. Присутствие согласовано в конечном счёте; задержка в несколько секунд допустима, а точное время визита стоило бы гораздо больше записей."
+          ],
+          "pitfalls": [
+            "Записывать каждый heartbeat в основную реляционную базу и создавать большую нагрузку ради данных, которые никто не хранит.",
+            "Рассылать каждое изменение статуса всем контактам, включая тех, кто не в сети или не смотрит список.",
+            "Полагаться только на события отключения, из-за чего потерявший сеть без закрытия сокета пользователь навсегда остаётся «в сети»."
+          ],
+          "followUps": [
+            "Как добавить настройку приватности, скрывающую время последнего визита от всех, кроме выбранных контактов?"
+          ]
+        },
+        "zh": {
+          "title": "为团队聊天应用设计在线状态和“最后在线”功能",
+          "prompt": "一款团队聊天应用希望在在线用户旁显示绿点，对不在线的用户显示“5 分钟前在线”。应用有 200 万日活用户，高峰时约 40 万人同时在线。每个用户最多有几百个联系人，很多人同时使用手机和笔记本电脑。请设计在线状态系统，说明如何检测某人已下线、状态变化如何送达有权看到它的人，以及如何把更新流量控制在合理范围内。",
+          "hints": [
+            "合上笔记本盖子不会发送告别消息。服务器怎么发现客户端已经不在了？",
+            "一个用户可能有三台设备。只有一台连着时，他的状态是什么？",
+            "每个联系人都需要立刻收到每次状态变化吗？还是只有正在看屏幕的人需要？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：40 万并发用户保持长连接，每个用户合并多设备后只有一个状态，30 到 60 秒内检测到下线，并记录最后在线时间。如果每人关注 200 个联系人，把每次变化推给所有人就是数千万条消息。",
+            "检测：客户端与网关保持 WebSocket，每 20 到 30 秒发一次心跳。网关刷新一个在线键，TTL 略大于两个心跳周期，漏掉心跳后键会自动过期。正常断开时立即删除。",
+            "数据模型：在 Redis 集群中，每台设备一个带 TTL 的键，每个用户一个在线设备集合。最后一台设备离开时，把 last_seen 写入持久存储。在线状态属于软状态，故障后可以根据现有连接重建。",
+            "扇出：状态变化发布到每个用户的 pub/sub 频道，网关只订阅那些联系人已连接、且正停留在显示在线状态页面的用户。宣布下线前等几秒，过滤抖动，并按连接批量发送更新。",
+            "故障与取舍：网关崩溃看起来像几千人同时下线，因此应在客户端重连到其他网关期间短暂压住这类批量下线事件。在线状态是最终一致的，几秒延迟可以接受；要做到精确的最后在线时间，写入量会大得多。"
+          ],
+          "pitfalls": [
+            "把每次心跳都写进主关系数据库，为没人保留的数据制造大量写入。",
+            "把每次状态变化推给所有联系人，包括不在线或没在看联系人列表的人。",
+            "只依赖断开事件，导致网络中断但没关闭 socket 的用户永远显示在线。"
+          ],
+          "followUps": [
+            "如何加入隐私设置，只让选定的联系人看到“最后在线”时间？"
+          ]
+        },
+        "ja": {
+          "title": "チームチャットアプリのオンライン状態と「最終ログイン」表示を設計する",
+          "prompt": "チームチャットアプリで、オンラインの人には緑の点を、そうでない人には「5 分前にオンライン」と表示したいと考えています。1 日のユーザーは 200 万人、ピーク時の同時オンラインは約 40 万人です。各ユーザーには最大数百人の連絡先があり、スマートフォンとノートパソコンを併用する人が多くいます。プレゼンスシステムを設計してください。オフラインになったことをどう検知するか、状態の変化を見られる人にどう届けるか、更新トラフィックをどう抑えるかを説明してください。",
+          "hints": [
+            "ノートパソコンのふたを閉じても別れのメッセージは送られません。サーバーはクライアントがいなくなったことにどう気付きますか。",
+            "1 人が 3 台の端末を持つこともあります。1 台だけ接続しているとき、その人の状態は何ですか。",
+            "すべての連絡先が状態の変化をすぐに必要としますか。それとも、いま画面を見ている人だけですか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：常時接続の同時ユーザー 40 万人、端末をまとめたユーザーごとの 1 つの状態、30〜60 秒以内のオフライン検知、最終オンライン時刻。1 人が 200 人の連絡先をフォローするなら、変化のたびに全員へ送ると数千万件のメッセージになります。",
+            "検知：クライアントはゲートウェイと WebSocket をつなぎ、20〜30 秒ごとにハートビートを送ります。ゲートウェイはハートビート 2 回分より少し長い TTL でプレゼンスキーを更新するので、ハートビートが途切れるとキーが失効します。正常に切断したときはすぐ削除します。",
+            "データモデル：Redis クラスターに、端末ごとの TTL 付きキーと、ユーザーごとのオンライン端末の集合を置きます。最後の端末が離れたら last_seen を永続ストレージに書きます。プレゼンスはソフトステートで、障害後は生きている接続から再構築できます。",
+            "配信：状態の変化はユーザーごとの pub/sub チャネルに発行し、ゲートウェイは、連絡先が接続中でプレゼンスを表示する画面を開いているユーザーだけを購読します。オフライン通知は数秒待ってから出してちらつきを吸収し、更新は接続ごとにまとめて送ります。",
+            "障害とトレードオフ：ゲートウェイが落ちると数千人が一斉にオフラインになったように見えるので、クライアントが別のゲートウェイに再接続する間、一斉オフラインの通知を少し保留します。プレゼンスは結果整合で数秒の遅れは許容できます。最終オンライン時刻を正確にすると書き込みが大幅に増えます。"
+          ],
+          "pitfalls": [
+            "ハートビートを毎回メインのリレーショナル DB に書き込み、誰も保存しないデータのために大きな書き込み負荷を生む。",
+            "状態の変化をオフラインの人や一覧を見ていない人も含め、全連絡先に送る。",
+            "切断イベントだけに頼り、ソケットを閉じずにネットワークを失ったユーザーがずっとオンライン表示のままになる。"
+          ],
+          "followUps": [
+            "選んだ連絡先以外には最終オンライン時刻を隠すプライバシー設定をどう追加しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

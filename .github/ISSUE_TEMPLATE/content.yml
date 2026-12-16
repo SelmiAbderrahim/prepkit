@@ -1,0 +1,41 @@
+name: Content correction or takedown
+description: Report wrong or outdated content, a missing credit or a rights problem
+title: "content: "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: This form is public. Do not include private contact details or legal documents. For those, write to support@prepkit.dev.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is the problem?
+      options:
+        - Wrong or outdated information
+        - Company AI policy is wrong or has changed
+        - Broken link
+        - Missing or wrong attribution or licence
+        - Takedown request from the rights holder
+        - Translation problem
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or file
+      description: The URL on the site, or the path in this repository.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should change?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A public link that supports the correction. For a takedown, name the original work and your relation to it.
+    validations:
+      required: true

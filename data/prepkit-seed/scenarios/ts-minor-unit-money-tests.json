@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "ts-minor-unit-money-tests",
+    "mode": "review",
+    "language": "typescript",
+    "difficulty": "medium",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review money helpers and the tests that came with them",
+        "brief": "The invoicing service of (call it X) stores money as integer minor units, such as cents, and refunds are negative. You asked an AI assistant for two helpers with Vitest in-source tests. formatMinor turns minor units into a decimal string with a leading minus for negative amounts, so -5 becomes -0.05. splitEvenly divides an amount into n integer shares that always add up to the amount, with the leftover units going to the earliest shares, so 1000 in 3 parts is 334, 333 and 333. CI is green. Review the helpers and the tests. Point to the lines that are wrong, explain what breaks and for whom, and say how you would fix the code and make the tests able to fail."
+      },
+      "es": {
+        "title": "Revisa unas funciones de dinero y las pruebas que venían con ellas",
+        "brief": "El servicio de facturación de X (llamémosla así) guarda el dinero como enteros en unidades menores, como céntimos, y los reembolsos son negativos. Le pediste a un asistente de IA dos funciones con pruebas de Vitest en el propio archivo. formatMinor convierte unidades menores en una cadena decimal con un signo menos delante para importes negativos, así que -5 se convierte en -0.05. splitEvenly divide un importe en n partes enteras que siempre suman el importe, y las unidades sobrantes van a las primeras partes, así que 1000 en 3 partes da 334, 333 y 333. La CI está en verde. Revisa las funciones y las pruebas. Señala las líneas incorrectas, explica qué falla y a quién afecta, y di cómo corregirías el código y cómo harías que las pruebas puedan fallar."
+      },
+      "fr": {
+        "title": "Relire des fonctions monétaires et les tests livrés avec",
+        "brief": "Le service de facturation de X (appelons-la ainsi) stocke l’argent en unités mineures entières, comme les centimes, et les remboursements sont négatifs. Vous avez demandé à un assistant IA deux fonctions avec des tests Vitest intégrés au fichier source. formatMinor transforme des unités mineures en chaîne décimale, avec un signe moins devant les montants négatifs : -5 devient -0.05. splitEvenly divise un montant en n parts entières dont la somme est toujours égale au montant, les unités restantes allant aux premières parts : 1000 en 3 parts donne 334, 333 et 333. La CI est au vert. Relisez les fonctions et les tests. Indiquez les lignes fautives, expliquez ce qui casse et pour qui, et dites comment vous corrigeriez le code et rendriez les tests capables d’échouer."
+      },
+      "de": {
+        "title": "Geldfunktionen und die mitgelieferten Tests prüfen",
+        "brief": "Der Rechnungsdienst von X (nennen wir die Firma so) speichert Geld als ganze Zahlen in kleinsten Einheiten, etwa Cent, und Erstattungen sind negativ. Sie haben einen KI-Assistenten um zwei Hilfsfunktionen mit Vitest-Tests direkt in der Quelldatei gebeten. formatMinor wandelt kleinste Einheiten in einen Dezimalstring um, mit führendem Minus bei negativen Beträgen, aus -5 wird also -0.05. splitEvenly teilt einen Betrag in n ganzzahlige Anteile, die immer genau den Betrag ergeben, wobei übrige Einheiten an die ersten Anteile gehen: 1000 in 3 Teilen ergibt 334, 333 und 333. Die CI ist grün. Prüfen Sie die Funktionen und die Tests. Zeigen Sie auf die fehlerhaften Zeilen, erklären Sie, was kaputtgeht und wen es trifft, und sagen Sie, wie Sie den Code beheben und die Tests so ändern würden, dass sie fehlschlagen können."
+      },
+      "ar": {
+        "title": "مراجعة دوال للمبالغ المالية والاختبارات التي جاءت معها",
+        "brief": "تحفظ خدمة الفوترة لدى شركة (لنسمّها X) المبالغ أعدادًا صحيحة بالوحدات الصغرى مثل السنتات، والمبالغ المستردة سالبة. طلبت من مساعد ذكاء اصطناعي دالتين مع اختبارات Vitest داخل الملف نفسه. تحوّل formatMinor الوحدات الصغرى إلى سلسلة عشرية مع علامة ناقص في بداية المبالغ السالبة، فتصبح -5 هي -0.05. وتقسم splitEvenly مبلغًا إلى n حصص صحيحة يساوي مجموعها المبلغ دائمًا، وتذهب الوحدات المتبقية إلى الحصص الأولى، فقسمة 1000 على 3 أجزاء تعطي 334 و333 و333. نتيجة CI خضراء. راجع الدالتين والاختبارات. حدّد الأسطر الخاطئة، واشرح ما الذي يتعطل ومن يتأثر به، وقل كيف ستصلح الشيفرة وتجعل الاختبارات قادرة على الفشل."
+      },
+      "ru": {
+        "title": "Проверка денежных функций и тестов, которые пришли вместе с ними",
+        "brief": "Сервис выставления счетов компании X (назовём её так) хранит деньги как целые числа в минимальных единицах, например в центах, а возвраты отрицательны. Вы попросили ИИ-ассистента написать две функции с тестами Vitest прямо в исходном файле. formatMinor превращает минимальные единицы в десятичную строку с минусом в начале для отрицательных сумм, так что -5 становится -0.05. splitEvenly делит сумму на n целых долей, которые всегда в сумме дают исходную сумму, а остаток уходит первым долям, так что 1000 на 3 части даёт 334, 333 и 333. CI зелёная. Проверьте функции и тесты. Укажите ошибочные строки, объясните, что ломается и для кого, и скажите, как бы вы исправили код и сделали так, чтобы тесты могли падать."
+      },
+      "zh": {
+        "title": "审查金额辅助函数以及随附的测试",
+        "brief": "某公司（姑且称为 X）的开票服务把金额存为以最小货币单位（如分）计的整数，退款为负数。你让 AI 助手写两个辅助函数，并在源文件内附上 Vitest 测试。formatMinor 把最小单位转成小数字符串，负数金额前加减号，所以 -5 会变成 -0.05。splitEvenly 把一个金额分成 n 份整数，各份之和始终等于原金额，多出的单位分给靠前的几份，所以 1000 分成 3 份是 334、333、333。CI 全部通过。请审查这两个函数和测试：指出有问题的行，说明会出什么问题、影响到谁，并说明你会怎样修复代码，以及怎样让测试真正能够失败。"
+      },
+      "ja": {
+        "title": "金額ヘルパーと付属のテストをレビューする",
+        "brief": "ある企業（仮に X とします）の請求サービスは、金額をセントなどの最小通貨単位の整数で保存しており、返金は負の値です。AI アシスタントに、Vitest のインソーステスト付きで 2 つのヘルパーを頼みました。formatMinor は最小単位を小数の文字列に変換し、負の金額には先頭にマイナスを付けます。たとえば -5 は -0.05 になります。splitEvenly は金額を n 個の整数に分け、合計は常に元の金額と一致し、余りの単位は先頭のほうに配ります。たとえば 1000 を 3 つに分けると 334、333、333 です。CI はすべて成功しています。ヘルパーとテストをレビューしてください。誤っている行を示し、何が壊れて誰に影響するかを説明し、コードをどう修正し、テストをどう失敗しうるものにするかを述べてください。"
+      }
+    },
+    "code": "/** Format integer minor units as a decimal string: 1999 -> \"19.99\", -5 -> \"-0.05\". */\nexport function formatMinor(amount: number): string {\n  if (!Number.isSafeInteger(amount)) {\n    throw new RangeError(`Expected integer minor units, got ${amount}`);\n  }\n  const major = Math.trunc(amount / 100);\n  const minor = Math.abs(amount % 100);\n  return `${major}.${String(minor).padStart(2, \"0\")}`;\n}\n\n/**\n * Split an amount into `parts` integer shares that add up to the amount.\n * Earlier shares take the leftover units: 1000 into 3 -> [334, 333, 333].\n */\nexport function splitEvenly(amount: number, parts: number): number[] {\n  if (!Number.isSafeInteger(amount) || !Number.isInteger(parts) || parts < 1) {\n    throw new RangeError(\"amount must be an integer and parts a positive integer\");\n  }\n  const share = Math.floor(amount / parts);\n  return Array.from({ length: parts }, () => share);\n}\n\nif (import.meta.vitest) {\n  const { describe, it, expect } = import.meta.vitest;\n\n  describe(\"formatMinor\", () => {\n    it(\"formats whole and fractional amounts\", () => {\n      expect(formatMinor(1999)).toBe(\"19.99\");\n      expect(formatMinor(100)).toBe(\"1.00\");\n      expect(formatMinor(7)).toBe(\"0.07\");\n    });\n\n    it(\"keeps the sign of negative amounts\", () => {\n      expect(formatMinor(-1999)).toMatch(/-?19\\.99/);\n    });\n  });\n\n  describe(\"splitEvenly\", () => {\n    it(\"never loses a minor unit\", () => {\n      const shares = splitEvenly(1000, 3);\n      const total = shares.reduce((sum, share) => sum + share, 0);\n      expect(total).toBe(shares.reduce((sum, share) => sum + share, 0));\n    });\n\n    it(\"gives every part a share\", () => {\n      expect(splitEvenly(1000, 3)).toHaveLength(3);\n    });\n  });\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [6, 8],
+        "type": "edge_case",
+        "severity": "high",
+        "why": {
+          "en": "For amounts from -1 to -99, Math.trunc returns -0, and a template string prints -0 as 0, so -5 becomes 0.05. A small refund or credit is shown and exported as a charge of the same size, which misleads customers and breaks reconciliation.",
+          "es": "Para importes de -1 a -99, Math.trunc devuelve -0, y una plantilla de texto imprime -0 como 0, así que -5 se convierte en 0.05. Un reembolso o abono pequeño se muestra y se exporta como un cargo del mismo importe, lo que confunde a los clientes y rompe la conciliación.",
+          "fr": "Pour les montants de -1 à -99, Math.trunc renvoie -0, et un gabarit de chaîne affiche -0 comme 0 : -5 devient donc 0.05. Un petit remboursement ou avoir est affiché et exporté comme un débit du même montant, ce qui induit les clients en erreur et casse le rapprochement.",
+          "de": "Bei Beträgen von -1 bis -99 liefert Math.trunc den Wert -0, und ein Template-String gibt -0 als 0 aus, aus -5 wird also 0.05. Eine kleine Erstattung oder Gutschrift wird als Belastung in gleicher Höhe angezeigt und exportiert. Das führt Kunden in die Irre und bricht den Abgleich.",
+          "ar": "للمبالغ من -1 إلى -99 تعيد Math.trunc القيمة -0، وتطبع سلسلة القالب -0 على أنها 0، فتصبح -5 هي 0.05. فيظهر استرداد أو رصيد صغير ويُصدَّر على أنه رسم بالمبلغ نفسه، ما يضلّل العملاء ويُفسد التسوية.",
+          "ru": "Для сумм от -1 до -99 Math.trunc возвращает -0, а шаблонная строка печатает -0 как 0, поэтому -5 превращается в 0.05. Небольшой возврат или кредит показывается и выгружается как списание той же суммы, что вводит клиентов в заблуждение и ломает сверку.",
+          "zh": "金额在 -1 到 -99 之间时，Math.trunc 返回 -0，而模板字符串会把 -0 打印成 0，于是 -5 变成 0.05。一笔小额退款或抵扣在显示和导出时都变成了同等金额的扣费，既误导客户，也会让对账出错。",
+          "ja": "-1 から -99 の金額では Math.trunc が -0 を返し、テンプレート文字列は -0 を 0 と出力するため、-5 が 0.05 になります。少額の返金やクレジットが、同じ額の請求として表示・出力され、顧客を誤解させ、照合も合わなくなります。"
+        },
+        "fixes": {
+          "en": [
+            "Handle the sign separately: format Math.abs(amount) and prefix a minus when amount < 0."
+          ],
+          "es": [
+            "Trata el signo por separado: formatea Math.abs(amount) y añade un menos delante cuando amount < 0."
+          ],
+          "fr": [
+            "Traitez le signe à part : formatez Math.abs(amount) et ajoutez un signe moins devant quand amount < 0."
+          ],
+          "de": [
+            "Das Vorzeichen getrennt behandeln: Math.abs(amount) formatieren und bei amount < 0 ein Minus voranstellen."
+          ],
+          "ar": [
+            "عالج الإشارة على حدة: نسّق Math.abs(amount) وأضف علامة ناقص في البداية عندما يكون amount < 0."
+          ],
+          "ru": [
+            "Обрабатывать знак отдельно: форматировать Math.abs(amount) и добавлять минус в начале, когда amount < 0."
+          ],
+          "zh": [
+            "单独处理符号：先格式化 Math.abs(amount)，当 amount < 0 时在前面加上减号。"
+          ],
+          "ja": [
+            "符号を別に扱う。Math.abs(amount) を整形し、amount < 0 のときは先頭にマイナスを付ける。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [19, 20],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "Every share is the rounded-down quotient and the remainder is dropped, so 1000 in 3 parts gives 333, 333 and 333 and one unit disappears. Split invoices no longer add up to their total, which contradicts the documented example and breaks accounting checks.",
+          "es": "Todas las partes son el cociente redondeado hacia abajo y el resto se pierde, así que 1000 en 3 partes da 333, 333 y 333 y desaparece una unidad. Las facturas divididas ya no suman su total, lo que contradice el ejemplo documentado y rompe los controles contables.",
+          "fr": "Chaque part vaut le quotient arrondi à l’entier inférieur et le reste est perdu : 1000 en 3 parts donne 333, 333 et 333, et une unité disparaît. Les factures réparties ne correspondent plus à leur total, ce qui contredit l’exemple documenté et casse les contrôles comptables.",
+          "de": "Jeder Anteil ist der abgerundete Quotient, und der Rest geht verloren. 1000 in 3 Teilen ergibt 333, 333 und 333, eine Einheit verschwindet. Aufgeteilte Rechnungen ergeben nicht mehr ihre Summe, was dem dokumentierten Beispiel widerspricht und Buchhaltungsprüfungen bricht.",
+          "ar": "كل حصة هي ناتج القسمة مقرّبًا إلى الأسفل، ويُهمل الباقي، فقسمة 1000 على 3 تعطي 333 و333 و333 وتختفي وحدة. ولا يعود مجموع الفواتير المقسّمة مساويًا لإجماليها، وهذا يناقض المثال الموثّق ويُفشل التحقق المحاسبي.",
+          "ru": "Каждая доля равна частному с округлением вниз, а остаток теряется, поэтому 1000 на 3 части даёт 333, 333 и 333, и одна единица пропадает. Разделённые счета больше не сходятся с итогом, что противоречит описанному примеру и ломает бухгалтерские проверки.",
+          "zh": "每一份都是向下取整后的商，余数被直接丢掉，所以 1000 分成 3 份得到 333、333、333，少了一个单位。拆分后的账单加起来不再等于总额，这与文档中的示例相矛盾，也会让会计核对失败。",
+          "ja": "どの取り分も切り捨てた商になり、余りが捨てられるため、1000 を 3 つに分けると 333、333、333 になって 1 単位が消えます。分割した請求の合計が元の総額と合わなくなり、ドキュメントの例とも食い違い、会計上のチェックも通らなくなります。"
+        },
+        "fixes": {
+          "en": [
+            "Compute leftover = amount - share * parts and add 1 to each of the first leftover shares."
+          ],
+          "es": [
+            "Calcula leftover = amount - share * parts y suma 1 a cada una de las primeras leftover partes."
+          ],
+          "fr": [
+            "Calculez leftover = amount - share * parts et ajoutez 1 à chacune des leftover premières parts."
+          ],
+          "de": [
+            "leftover = amount - share * parts berechnen und zu jedem der ersten leftover Anteile 1 addieren."
+          ],
+          "ar": [
+            "احسب leftover = amount - share * parts وأضف 1 إلى كل حصة من الحصص الأولى التي عددها leftover."
+          ],
+          "ru": [
+            "Вычислить leftover = amount - share * parts и прибавить 1 к каждой из первых leftover долей."
+          ],
+          "zh": [
+            "计算 leftover = amount - share * parts，并给前 leftover 份各加 1。"
+          ],
+          "ja": [
+            "leftover = amount - share * parts を求め、先頭から leftover 個の取り分にそれぞれ 1 を足す。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [34, 34],
+        "type": "untestable_test",
+        "severity": "medium",
+        "why": {
+          "en": "The pattern makes the minus sign optional, so the test passes whether or not the sign is there. It also uses -1999, where Math.trunc happens to work, so the -1 to -99 range is never exercised. The test cannot fail for the bug it is named after.",
+          "es": "El patrón hace opcional el signo menos, así que la prueba pasa haya signo o no. Además usa -1999, donde Math.trunc funciona por casualidad, de modo que nunca se prueba el rango de -1 a -99. No puede fallar por el error que indica su propio nombre.",
+          "fr": "Le motif rend le signe moins facultatif : le test réussit que le signe soit présent ou non. Il utilise aussi -1999, où Math.trunc fonctionne par chance, si bien que la plage de -1 à -99 n’est jamais testée. Le test ne peut pas échouer pour le bogue qu’il prétend couvrir.",
+          "de": "Das Muster macht das Minuszeichen optional, der Test besteht also mit und ohne Vorzeichen. Außerdem verwendet er -1999, wo Math.trunc zufällig funktioniert, sodass der Bereich von -1 bis -99 nie geprüft wird. Der Test kann für genau den Fehler, nach dem er benannt ist, nicht fehlschlagen.",
+          "ar": "يجعل النمط علامة الناقص اختيارية، فينجح الاختبار سواء وُجدت العلامة أم لا. كما يستخدم -1999 حيث تعمل Math.trunc مصادفةً، فلا يُختبر النطاق من -1 إلى -99 أبدًا. لا يمكن لهذا الاختبار أن يفشل بسبب الخلل الذي سُمّي باسمه.",
+          "ru": "Шаблон делает минус необязательным, поэтому тест проходит и со знаком, и без него. К тому же он использует -1999, где Math.trunc случайно работает, так что диапазон от -1 до -99 не проверяется вовсе. Тест не может упасть из-за той ошибки, в честь которой назван.",
+          "zh": "这个正则让减号变成可选的，所以不管有没有符号测试都会通过。而且它用的是 -1999，Math.trunc 在这里碰巧是对的，-1 到 -99 这个区间根本没有测到。这个测试不可能因为它名字里说的那个缺陷而失败。",
+          "ja": "このパターンではマイナス記号が省略可能になっているため、符号があってもなくてもテストは通ります。しかも -1999 を使っており、ここでは Math.trunc がたまたま正しく動くので、-1 から -99 の範囲はまったく試されません。テスト名にあるバグでこのテストが失敗することはありえません。"
+        },
+        "fixes": {
+          "en": [
+            "Assert exact strings with toBe: -1999 gives -19.99, -5 gives -0.05 and -99 gives -0.99."
+          ],
+          "es": [
+            "Comprueba cadenas exactas con toBe: -1999 da -19.99, -5 da -0.05 y -99 da -0.99."
+          ],
+          "fr": [
+            "Vérifiez des chaînes exactes avec toBe : -1999 donne -19.99, -5 donne -0.05 et -99 donne -0.99."
+          ],
+          "de": [
+            "Exakte Strings mit toBe prüfen: -1999 ergibt -19.99, -5 ergibt -0.05 und -99 ergibt -0.99."
+          ],
+          "ar": [
+            "تحقّق من سلاسل مطابقة تمامًا باستخدام toBe: -1999 تعطي -19.99، و-5 تعطي -0.05، و-99 تعطي -0.99."
+          ],
+          "ru": [
+            "Проверять точные строки через toBe: -1999 даёт -19.99, -5 даёт -0.05, -99 даёт -0.99."
+          ],
+          "zh": [
+            "用 toBe 断言精确的字符串：-1999 得到 -19.99，-5 得到 -0.05，-99 得到 -0.99。"
+          ],
+          "ja": [
+            "toBe で文字列を厳密に検証する。-1999 は -19.99、-5 は -0.05、-99 は -0.99。"
+          ]
+        }
+      },
+      {
+        "id": "d4",
+        "lines": [42, 42],
+        "type": "untestable_test",
+        "severity": "medium",
+        "why": {
+          "en": "The test compares the total with the same sum computed a second time, so it always passes. It would stay green whatever splitEvenly returned, which is how the lost unit in splitEvenly reached a green CI.",
+          "es": "La prueba compara el total con la misma suma calculada otra vez, así que siempre pasa. Seguiría en verde devolviera lo que devolviera splitEvenly, y por eso la unidad perdida en splitEvenly llegó a una CI en verde.",
+          "fr": "Le test compare le total à la même somme calculée une seconde fois : il réussit toujours. Il resterait au vert quoi que renvoie splitEvenly, et c’est ainsi que l’unité perdue dans splitEvenly est passée avec une CI au vert.",
+          "de": "Der Test vergleicht die Summe mit derselben, ein zweites Mal berechneten Summe und besteht deshalb immer. Er bliebe grün, egal was splitEvenly zurückgibt, und so kam die verlorene Einheit in splitEvenly durch eine grüne CI.",
+          "ar": "يقارن الاختبار المجموع بالمجموع نفسه محسوبًا مرة ثانية، فينجح دائمًا. وسيبقى أخضر مهما أعادت splitEvenly، وهكذا وصلت الوحدة المفقودة في splitEvenly إلى CI خضراء.",
+          "ru": "Тест сравнивает итог с той же суммой, посчитанной второй раз, поэтому проходит всегда. Он остался бы зелёным, что бы ни вернула splitEvenly, и именно так потерянная единица в splitEvenly прошла через зелёную CI.",
+          "zh": "这个测试把总和与再次计算出的同一个总和做比较，所以永远通过。不管 splitEvenly 返回什么它都会是绿的，splitEvenly 里丢掉的那个单位正是这样通过了 CI。",
+          "ja": "このテストは合計を、もう一度計算した同じ合計と比べているだけなので、必ず通ります。splitEvenly が何を返しても成功のままで、splitEvenly で 1 単位が失われる問題もこうして CI を素通りしました。"
+        },
+        "fixes": {
+          "en": [
+            "Assert against the input: the total is 1000 and the shares equal [334, 333, 333].",
+            "Add a property test over random amounts and part counts that checks the shares add up to the amount and differ by at most 1."
+          ],
+          "es": [
+            "Compara con la entrada: el total es 1000 y las partes son [334, 333, 333].",
+            "Añade una prueba de propiedades con importes y números de partes aleatorios que compruebe que las partes suman el importe y difieren como mucho en 1."
+          ],
+          "fr": [
+            "Comparez à l’entrée : le total vaut 1000 et les parts valent [334, 333, 333].",
+            "Ajoutez un test de propriétés sur des montants et des nombres de parts aléatoires qui vérifie que la somme des parts égale le montant et qu’elles diffèrent d’au plus 1."
+          ],
+          "de": [
+            "Gegen die Eingabe prüfen: Die Summe ist 1000 und die Anteile sind [334, 333, 333].",
+            "Einen Property-Test über zufällige Beträge und Teilzahlen ergänzen, der prüft, dass die Anteile den Betrag ergeben und sich höchstens um 1 unterscheiden."
+          ],
+          "ar": [
+            "قارن بالمدخل: المجموع 1000 والحصص تساوي [334, 333, 333].",
+            "أضف اختبار خصائص على مبالغ وأعداد أجزاء عشوائية يتحقق من أن مجموع الحصص يساوي المبلغ وأن الفرق بينها لا يتجاوز 1."
+          ],
+          "ru": [
+            "Сравнивать с входными данными: итог равен 1000, а доли равны [334, 333, 333].",
+            "Добавить тест свойств на случайных суммах и числе частей, который проверяет, что доли в сумме дают исходную сумму и отличаются не больше чем на 1."
+          ],
+          "zh": [
+            "与输入做比较：总和为 1000，各份等于 [334, 333, 333]。",
+            "增加一个基于性质的测试，用随机金额和份数检查各份之和等于原金额，且各份之间最多相差 1。"
+          ],
+          "ja": [
+            "入力と比べて検証する。合計は 1000、取り分は [334, 333, 333]。",
+            "金額と分割数をランダムに変えるプロパティテストを追加し、取り分の合計が元の金額と一致し、差が最大 1 であることを確かめる。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "Exact-string tests for formatMinor that fail on the shipped code: -5 gives -0.05, -99 gives -0.99, -100 gives -1.00 and 0 gives 0.00.",
+        "splitEvenly tests against fixed expectations: 1000 in 3 parts gives [334, 333, 333], 7 in 4 gives [2, 2, 2, 1], and the shares always add up to the input.",
+        "A mutation check: break each helper on purpose (drop the sign, drop the remainder) and confirm that a test turns red, which proves the tests can fail.",
+        "Invalid input: a fractional amount, parts 0 and parts 2.5 each throw a RangeError."
+      ],
+      "es": [
+        "Pruebas de cadenas exactas para formatMinor que fallan con el código entregado: -5 da -0.05, -99 da -0.99, -100 da -1.00 y 0 da 0.00.",
+        "Pruebas de splitEvenly con resultados fijos: 1000 en 3 partes da [334, 333, 333], 7 en 4 da [2, 2, 2, 1], y las partes siempre suman la entrada.",
+        "Una comprobación por mutación: rompe cada función a propósito (quita el signo, quita el resto) y confirma que alguna prueba se pone en rojo, lo que demuestra que las pruebas pueden fallar.",
+        "Entrada no válida: un importe decimal, parts 0 y parts 2.5 lanzan cada uno un RangeError."
+      ],
+      "fr": [
+        "Des tests de chaînes exactes pour formatMinor qui échouent sur le code livré : -5 donne -0.05, -99 donne -0.99, -100 donne -1.00 et 0 donne 0.00.",
+        "Des tests de splitEvenly sur des résultats fixes : 1000 en 3 parts donne [334, 333, 333], 7 en 4 donne [2, 2, 2, 1], et la somme des parts égale toujours l’entrée.",
+        "Un contrôle par mutation : cassez volontairement chaque fonction (retirez le signe, retirez le reste) et vérifiez qu’un test passe au rouge, ce qui prouve que les tests peuvent échouer.",
+        "Entrées invalides : un montant décimal, parts 0 et parts 2.5 lèvent chacun une RangeError."
+      ],
+      "de": [
+        "Tests mit exakten Strings für formatMinor, die mit dem gelieferten Code fehlschlagen: -5 ergibt -0.05, -99 ergibt -0.99, -100 ergibt -1.00 und 0 ergibt 0.00.",
+        "Tests für splitEvenly mit festen Erwartungen: 1000 in 3 Teilen ergibt [334, 333, 333], 7 in 4 Teilen ergibt [2, 2, 2, 1], und die Anteile ergeben immer die Eingabe.",
+        "Eine Mutationsprüfung: Jede Funktion absichtlich kaputt machen (Vorzeichen weglassen, Rest weglassen) und bestätigen, dass ein Test rot wird. Das beweist, dass die Tests fehlschlagen können.",
+        "Ungültige Eingaben: ein gebrochener Betrag, parts 0 und parts 2.5 werfen jeweils einen RangeError."
+      ],
+      "ar": [
+        "اختبارات سلاسل مطابقة تمامًا لـ formatMinor تفشل على الشيفرة المسلَّمة: -5 تعطي -0.05، و-99 تعطي -0.99، و-100 تعطي -1.00، و0 تعطي 0.00.",
+        "اختبارات لـ splitEvenly بنتائج ثابتة: قسمة 1000 على 3 تعطي [334, 333, 333]، وقسمة 7 على 4 تعطي [2, 2, 2, 1]، ومجموع الحصص يساوي المدخل دائمًا.",
+        "فحص بالطفرات: أفسد كل دالة عمدًا (احذف الإشارة، احذف الباقي) وتأكد من أن اختبارًا ما يصبح أحمر، فهذا يثبت أن الاختبارات قادرة على الفشل.",
+        "المدخلات غير الصالحة: مبلغ كسري، وparts بقيمة 0، وparts بقيمة 2.5، كل منها يرمي RangeError."
+      ],
+      "ru": [
+        "Тесты точных строк для formatMinor, которые падают на присланном коде: -5 даёт -0.05, -99 даёт -0.99, -100 даёт -1.00, 0 даёт 0.00.",
+        "Тесты splitEvenly с фиксированными ожиданиями: 1000 на 3 части даёт [334, 333, 333], 7 на 4 части даёт [2, 2, 2, 1], и доли всегда в сумме дают вход.",
+        "Проверка мутациями: намеренно сломать каждую функцию (убрать знак, убрать остаток) и убедиться, что какой-то тест краснеет. Это доказывает, что тесты способны падать.",
+        "Некорректный ввод: дробная сумма, parts 0 и parts 2.5 выбрасывают RangeError."
+      ],
+      "zh": [
+        "为 formatMinor 写精确字符串测试，在交付的代码上会失败：-5 得到 -0.05，-99 得到 -0.99，-100 得到 -1.00，0 得到 0.00。",
+        "用固定期望值测试 splitEvenly：1000 分 3 份得到 [334, 333, 333]，7 分 4 份得到 [2, 2, 2, 1]，且各份之和始终等于输入。",
+        "做变异检查：故意改坏每个函数（去掉符号、丢掉余数），确认至少有一个测试变红，以此证明测试能够失败。",
+        "非法输入：小数金额、parts 为 0、parts 为 2.5 都应抛出 RangeError。"
+      ],
+      "ja": [
+        "提出されたコードで失敗する formatMinor の厳密な文字列テスト。-5 は -0.05、-99 は -0.99、-100 は -1.00、0 は 0.00。",
+        "固定の期待値による splitEvenly のテスト。1000 を 3 つに分けると [334, 333, 333]、7 を 4 つに分けると [2, 2, 2, 1] で、取り分の合計は常に入力と一致する。",
+        "ミューテーションによる確認。各ヘルパーをわざと壊し（符号を落とす、余りを捨てる）、いずれかのテストが失敗に変わることを確かめて、テストが失敗しうることを示す。",
+        "不正な入力。小数の金額、parts が 0、parts が 2.5 のときはそれぞれ RangeError を投げる。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "machine-verified"
+  }
+}

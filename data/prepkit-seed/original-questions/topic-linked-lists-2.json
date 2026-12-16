@@ -1,0 +1,830 @@
+{
+  "version": 1,
+  "batch": "topic-linked-lists-2",
+  "questions": [
+    {
+      "slug": "linked-lists-vs-dynamic-arrays-hot-path",
+      "kind": "concept",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "When a linked list loses to a dynamic array in a hot path",
+          "prompt": "A teammate replaced an ArrayList with a LinkedList in a hot path because the code inserts items, and textbook tables list linked-list insertion as O(1). The service got slower. Explain why that can happen, and describe the situations where a linked list really is the better choice.",
+          "hints": [
+            "The O(1) insert assumes you already hold a reference to the node. How does the code find the insertion point?",
+            "Think about how each structure sits in memory and what the CPU cache does with it."
+          ],
+          "goodAnswerOutline": [
+            "Linked-list insertion is O(1) only once you have the node. Finding a position by index or value is O(n), and that walk usually dominates.",
+            "Dynamic arrays store elements contiguously, so scans are cache friendly and hardware prefetching helps. Linked-list nodes are separate heap allocations, so each hop can be a cache miss, and every node carries pointer and allocator overhead.",
+            "Inserting into the middle of an array shifts elements, but that shift is a fast memory move and often beats pointer chasing at moderate sizes. Appending to a dynamic array is amortized O(1).",
+            "Linked lists win when you already hold node references and need O(1) removal or splicing: LRU caches paired with a hash map, intrusive lists in kernels and allocators, and queues where references must stay valid as other elements come and go.",
+            "End with measurement: benchmark the real access pattern before choosing."
+          ],
+          "pitfalls": [
+            "Reasoning only from big-O tables and ignoring constant factors and memory layout.",
+            "Saying linked lists are never useful in modern code, which ignores cases where stable references and splicing matter."
+          ],
+          "followUps": [
+            "How does a deque built as a ring buffer or as linked blocks compare with both?",
+            "In a garbage-collected runtime, what extra cost do many small nodes add?"
+          ]
+        },
+        "es": {
+          "title": "Cuándo una lista enlazada pierde frente a un array dinámico en una ruta crítica",
+          "prompt": "Un compañero sustituyó un ArrayList por una LinkedList en una ruta crítica porque el código inserta elementos y las tablas de los libros dan la inserción en lista enlazada como O(1). El servicio se volvió más lento. Explica por qué puede pasar y describe las situaciones en las que una lista enlazada sí es la mejor opción.",
+          "hints": [
+            "La inserción O(1) supone que ya tienes una referencia al nodo. ¿Cómo encuentra el código el punto de inserción?",
+            "Piensa en cómo se coloca cada estructura en memoria y qué hace con ella la caché de la CPU."
+          ],
+          "goodAnswerOutline": [
+            "Insertar en una lista enlazada es O(1) solo cuando ya tienes el nodo. Encontrar una posición por índice o por valor es O(n), y ese recorrido suele dominar.",
+            "Los arrays dinámicos guardan los elementos de forma contigua, así que los recorridos aprovechan la caché y la precarga del hardware. Los nodos de una lista son reservas separadas en el heap: cada salto puede ser un fallo de caché y cada nodo arrastra el coste del puntero y del asignador.",
+            "Insertar en medio de un array desplaza elementos, pero ese desplazamiento es una copia de memoria rápida que a tamaños moderados suele ganar a seguir punteros. Añadir al final de un array dinámico es O(1) amortizado.",
+            "Las listas enlazadas ganan cuando ya tienes referencias a nodos y necesitas eliminar o empalmar en O(1): cachés LRU junto a un mapa hash, listas intrusivas en kernels y asignadores, y colas donde las referencias deben seguir siendo válidas.",
+            "Terminar con medición: comparar el patrón de acceso real antes de decidir."
+          ],
+          "pitfalls": [
+            "Razonar solo con tablas de O grande e ignorar los factores constantes y la disposición en memoria.",
+            "Decir que las listas enlazadas nunca sirven en código moderno, ignorando los casos donde importan las referencias estables y los empalmes."
+          ],
+          "followUps": [
+            "¿Cómo se compara con ambas una deque implementada como búfer circular o como bloques enlazados?",
+            "En un entorno con recolector de basura, ¿qué coste extra añaden muchos nodos pequeños?"
+          ]
+        },
+        "fr": {
+          "title": "Quand une liste chaînée perd face à un tableau dynamique sur un chemin critique",
+          "prompt": "Un collègue a remplacé un ArrayList par une LinkedList sur un chemin critique, parce que le code insère des éléments et que les tableaux des manuels donnent l’insertion en liste chaînée en O(1). Le service est devenu plus lent. Expliquez pourquoi cela peut arriver, puis décrivez les situations où une liste chaînée est vraiment le meilleur choix.",
+          "hints": [
+            "L’insertion en O(1) suppose que vous tenez déjà une référence vers le nœud. Comment le code trouve-t-il le point d’insertion ?",
+            "Pensez à la façon dont chaque structure est placée en mémoire et à ce qu’en fait le cache du processeur."
+          ],
+          "goodAnswerOutline": [
+            "L’insertion en liste chaînée n’est en O(1) qu’une fois le nœud en main. Trouver une position par indice ou par valeur coûte O(n), et ce parcours domine en général.",
+            "Un tableau dynamique stocke ses éléments de façon contiguë : les parcours profitent du cache et du préchargement matériel. Les nœuds d’une liste sont des allocations séparées sur le tas, chaque saut peut provoquer un défaut de cache, et chaque nœud porte le coût d’un pointeur et de l’allocateur.",
+            "Insérer au milieu d’un tableau décale des éléments, mais ce décalage est une copie mémoire rapide qui bat souvent le suivi de pointeurs aux tailles modérées. L’ajout en fin de tableau dynamique est en O(1) amorti.",
+            "La liste chaînée gagne quand on tient déjà les références et qu’il faut retirer ou raccorder en O(1) : caches LRU couplés à une table de hachage, listes intrusives des noyaux et allocateurs, files où les références doivent rester valides.",
+            "Conclure par la mesure : comparer sur le vrai schéma d’accès avant de choisir."
+          ],
+          "pitfalls": [
+            "Raisonner uniquement à partir des tableaux de complexité en ignorant les facteurs constants et la disposition mémoire.",
+            "Dire que les listes chaînées ne servent jamais dans du code moderne, en ignorant les cas où les références stables et le raccordement comptent."
+          ],
+          "followUps": [
+            "Comment une deque implémentée en tampon circulaire ou en blocs chaînés se compare-t-elle aux deux ?",
+            "Dans un environnement avec ramasse-miettes, quel coût supplémentaire ajoutent de nombreux petits nœuds ?"
+          ]
+        },
+        "de": {
+          "title": "Wann eine verkettete Liste im Hot Path gegen ein dynamisches Array verliert",
+          "prompt": "Ein Kollege hat in einem Hot Path eine ArrayList durch eine LinkedList ersetzt, weil der Code Elemente einfügt und Lehrbuchtabellen das Einfügen in eine verkettete Liste mit O(1) angeben. Der Dienst wurde langsamer. Erklären Sie, warum das passieren kann, und beschreiben Sie die Situationen, in denen eine verkettete Liste wirklich die bessere Wahl ist.",
+          "hints": [
+            "Das O(1)-Einfügen setzt voraus, dass Sie bereits eine Referenz auf den Knoten haben. Wie findet der Code die Einfügestelle?",
+            "Denken Sie daran, wie jede Struktur im Speicher liegt und was der CPU-Cache damit macht."
+          ],
+          "goodAnswerOutline": [
+            "Einfügen in eine verkettete Liste ist nur dann O(1), wenn man den Knoten schon hat. Eine Position per Index oder Wert zu finden ist O(n), und dieser Durchlauf dominiert meist.",
+            "Dynamische Arrays speichern Elemente zusammenhängend, daher sind Durchläufe cachefreundlich und das Hardware-Prefetching hilft. Listenknoten sind einzelne Heap-Allokationen: Jeder Sprung kann ein Cache-Miss sein, und jeder Knoten trägt Zeiger- und Allokator-Overhead.",
+            "Einfügen in der Mitte eines Arrays verschiebt Elemente, aber das ist ein schnelles Speicherkopieren, das bei mittleren Größen oft das Zeigerverfolgen schlägt. Anhängen an ein dynamisches Array ist amortisiert O(1).",
+            "Verkettete Listen gewinnen, wenn man bereits Knotenreferenzen hält und O(1)-Entfernen oder Umhängen braucht: LRU-Caches mit Hash-Map, intrusive Listen in Kerneln und Allokatoren, Warteschlangen mit stabil gültigen Referenzen.",
+            "Mit Messung abschließen: das echte Zugriffsmuster benchmarken, bevor man sich entscheidet."
+          ],
+          "pitfalls": [
+            "Nur mit O-Notation-Tabellen argumentieren und konstante Faktoren sowie das Speicherlayout ignorieren.",
+            "Behaupten, verkettete Listen seien in modernem Code nie nützlich, und die Fälle übersehen, in denen stabile Referenzen und Umhängen zählen."
+          ],
+          "followUps": [
+            "Wie schneidet eine Deque als Ringpuffer oder aus verketteten Blöcken im Vergleich zu beiden ab?",
+            "Welche zusätzlichen Kosten verursachen viele kleine Knoten in einer Laufzeitumgebung mit Garbage Collection?"
+          ]
+        },
+        "ar": {
+          "title": "متى تخسر القائمة المترابطة أمام المصفوفة الديناميكية في مسار حرج",
+          "prompt": "استبدل أحد الزملاء ArrayList بـ LinkedList في مسار حرج للأداء لأن الكود يُدرج عناصر، وجداول الكتب تذكر أن الإدراج في القائمة المترابطة O(1). فأصبحت الخدمة أبطأ. اشرح لماذا قد يحدث ذلك، وصِف الحالات التي تكون فيها القائمة المترابطة الخيار الأفضل فعلًا.",
+          "hints": [
+            "الإدراج في O(1) يفترض أنك تملك مرجعًا إلى العقدة مسبقًا. كيف يجد الكود موضع الإدراج؟",
+            "فكّر في طريقة توزّع كل بنية في الذاكرة وما تفعله ذاكرة التخزين المؤقت للمعالج بها."
+          ],
+          "goodAnswerOutline": [
+            "الإدراج في القائمة المترابطة O(1) فقط بعد امتلاك العقدة. أما إيجاد الموضع بالفهرس أو بالقيمة فهو O(n)، وهذا المرور هو الغالب عادة.",
+            "المصفوفات الديناميكية تخزّن العناصر متجاورة، فيستفيد المسح من الذاكرة المؤقتة ومن الجلب المسبق في العتاد. أما عُقد القائمة فحجوزات منفصلة في الكومة، فقد تكون كل قفزة إخفاقًا في الذاكرة المؤقتة، وتحمل كل عقدة كلفة المؤشر والمُخصِّص.",
+            "الإدراج في وسط المصفوفة يزيح العناصر، لكن الإزاحة نسخ سريع للذاكرة يتفوق غالبًا على تتبّع المؤشرات في الأحجام المتوسطة. والإضافة في نهاية المصفوفة الديناميكية O(1) بالمتوسط المستهلك.",
+            "تتفوق القوائم المترابطة عندما تملك مراجع العُقد وتحتاج إلى حذف أو وصل في O(1): ذاكرات LRU المؤقتة مع خريطة تجزئة، والقوائم المدمجة في الأنوية والمُخصِّصات، والطوابير التي يجب أن تبقى مراجعها صالحة.",
+            "الختام بالقياس: اختبار نمط الوصول الحقيقي قبل الاختيار."
+          ],
+          "pitfalls": [
+            "الاستناد إلى جداول التعقيد وحدها وتجاهل العوامل الثابتة وتخطيط الذاكرة.",
+            "القول إن القوائم المترابطة لا فائدة منها في الكود الحديث، وتجاهل الحالات التي تهم فيها المراجع الثابتة والوصل."
+          ],
+          "followUps": [
+            "كيف يقارَن الطابور المزدوج (deque) المبني كمخزن دائري أو ككتل مترابطة بكليهما؟",
+            "في بيئة تشغيل بجامع قمامة، ما الكلفة الإضافية لكثرة العُقد الصغيرة؟"
+          ]
+        },
+        "ru": {
+          "title": "Когда связный список проигрывает динамическому массиву на горячем пути",
+          "prompt": "Коллега заменил ArrayList на LinkedList на горячем пути, потому что код вставляет элементы, а в таблицах из учебников вставка в связный список указана как O(1). Сервис стал медленнее. Объясните, почему так бывает, и опишите ситуации, где связный список действительно лучше.",
+          "hints": [
+            "Вставка за O(1) предполагает, что ссылка на узел у вас уже есть. Как код находит место вставки?",
+            "Подумайте, как каждая структура лежит в памяти и что с ней делает кэш процессора."
+          ],
+          "goodAnswerOutline": [
+            "Вставка в связный список стоит O(1), только когда узел уже найден. Поиск позиции по индексу или значению стоит O(n), и обычно именно он доминирует.",
+            "Динамический массив хранит элементы подряд, поэтому обход дружит с кэшем и аппаратной предвыборкой. Узлы списка — отдельные выделения в куче: каждый переход может дать промах кэша, а каждый узел несёт накладные расходы на указатель и аллокатор.",
+            "Вставка в середину массива сдвигает элементы, но это быстрое копирование памяти, которое на умеренных размерах часто обгоняет переходы по указателям. Добавление в конец динамического массива стоит O(1) амортизированно.",
+            "Связный список выигрывает, когда ссылки на узлы уже есть и нужно удаление или перецепление за O(1): LRU-кэши вместе с хеш-таблицей, интрузивные списки в ядрах и аллокаторах, очереди, где ссылки должны оставаться валидными.",
+            "Закончить измерениями: сравнить на реальном шаблоне доступа, прежде чем выбирать."
+          ],
+          "pitfalls": [
+            "Рассуждать только по таблицам асимптотики, игнорируя константы и раскладку в памяти.",
+            "Говорить, что связные списки в современном коде не нужны никогда, забывая о случаях, где важны стабильные ссылки и перецепление."
+          ],
+          "followUps": [
+            "Как с обоими вариантами соотносится дек на кольцевом буфере или на связанных блоках?",
+            "Какие дополнительные расходы дают множество мелких узлов в среде со сборкой мусора?"
+          ]
+        },
+        "zh": {
+          "title": "在热点路径上链表何时会输给动态数组",
+          "prompt": "一位同事在热点路径上把 ArrayList 换成了 LinkedList，理由是代码要插入元素，而教科书的表格把链表插入列为 O(1)。结果服务变慢了。请解释为什么会这样，并说明在哪些场景下链表才真正是更好的选择。",
+          "hints": [
+            "O(1) 插入的前提是你已经持有节点的引用。代码是如何找到插入位置的？",
+            "想想两种结构在内存中如何分布，以及 CPU 缓存会如何对待它们。"
+          ],
+          "goodAnswerOutline": [
+            "链表插入只有在已经拿到节点时才是 O(1)。按下标或按值查找位置是 O(n)，而这段遍历通常占了大头。",
+            "动态数组连续存放元素，遍历对缓存友好，硬件预取也能发挥作用。链表节点是堆上分散的独立分配，每次跳转都可能缓存未命中，每个节点还要承担指针和分配器的开销。",
+            "在数组中间插入需要移动元素，但这是一次很快的内存搬移，在中等规模下往往胜过追指针。在动态数组末尾追加是均摊 O(1)。",
+            "当你已经持有节点引用并需要 O(1) 删除或拼接时，链表更有优势：与哈希表配合的 LRU 缓存、内核和分配器中的侵入式链表，以及要求引用在增删时保持有效的队列。",
+            "最后落到测量：选择之前先用真实的访问模式做基准测试。"
+          ],
+          "pitfalls": [
+            "只依据大 O 表格推理，忽视常数因子和内存布局。",
+            "断言链表在现代代码中毫无用处，忽视了稳定引用和拼接很重要的场景。"
+          ],
+          "followUps": [
+            "用环形缓冲区或链式分块实现的双端队列，与这两者相比如何？",
+            "在有垃圾回收的运行时中，大量小节点会带来什么额外开销？"
+          ]
+        },
+        "ja": {
+          "title": "ホットパスで連結リストが動的配列に負けるとき",
+          "prompt": "同僚が、コードで要素を挿入しており、教科書の表では連結リストへの挿入が O(1) とされているという理由で、ホットパスの ArrayList を LinkedList に置き換えました。するとサービスが遅くなりました。なぜそうなりうるのかを説明し、連結リストが本当に適している状況を挙げてください。",
+          "hints": [
+            "O(1) の挿入は、すでにノードへの参照を持っていることが前提です。コードは挿入位置をどうやって見つけていますか？",
+            "それぞれの構造がメモリ上でどう配置され、CPU キャッシュがそれをどう扱うかを考えましょう。"
+          ],
+          "goodAnswerOutline": [
+            "連結リストへの挿入が O(1) なのはノードを手にしてからです。インデックスや値で位置を探すのは O(n) で、通常はこの走査が支配的です。",
+            "動的配列は要素を連続して格納するので、走査はキャッシュに優しく、ハードウェアのプリフェッチも効きます。連結リストのノードはヒープ上の個別の確保なので、たどるたびにキャッシュミスが起こりえ、各ノードにはポインタとアロケータのオーバーヘッドが付きます。",
+            "配列の途中への挿入は要素をずらしますが、それは高速なメモリ移動で、中程度のサイズならポインタをたどるより速いことがよくあります。動的配列の末尾への追加はならし O(1) です。",
+            "連結リストが勝つのは、すでにノードへの参照を持ち、O(1) の削除やつなぎ替えが必要な場合です。ハッシュマップと組み合わせた LRU キャッシュ、カーネルやアロケータの侵入型リスト、参照が有効なままである必要があるキューなどです。",
+            "最後は計測で締めます。選ぶ前に実際のアクセスパターンでベンチマークします。"
+          ],
+          "pitfalls": [
+            "オーダー記法の表だけで判断し、定数倍やメモリレイアウトを無視する。",
+            "連結リストは現代のコードでは決して役に立たないと言い、安定した参照やつなぎ替えが重要な場面を見落とす。"
+          ],
+          "followUps": [
+            "リングバッファや連結されたブロックで実装した両端キューは、両者と比べてどうですか？",
+            "ガベージコレクションのあるランタイムでは、小さなノードが大量にあると何が追加のコストになりますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "linked-lists-reverse-route-between-stops",
+      "kind": "coding",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Reverse the section of a delivery route between two stop ids",
+          "prompt": "A delivery app stores a driver's route as a singly linked list of stops with unique ids. Dispatch sometimes asks for one section to be driven in the opposite direction: given two stop ids, first and last, where first comes before last, reverse the stops from first to last inclusive and leave the rest of the route unchanged. Do it in one pass with O(1) extra space and return the head, which can change.",
+          "hints": [
+            "You need a handle on the node just before first so you can reconnect the reversed section.",
+            "A dummy node in front of the head covers the case where first is the head.",
+            "Reverse while you walk, then fix the two boundary links."
+          ],
+          "goodAnswerOutline": [
+            "Put a dummy node before the head and walk to before, the node whose next is first. If first is not found, return the list unchanged.",
+            "Reverse links starting at first until the node with id last has been reversed, using prev and cur pointers. Keep a reference to the original first node, which becomes the tail of the reversed section.",
+            "Reconnect: before.next = the old last node, and the old first node's next = the node that followed last.",
+            "One pass, O(n) time and O(1) extra space. Return dummy.next.",
+            "Edge cases: first equals last (nothing changes), first is the head, last is the tail, and last missing or before first, which must be detected instead of leaving a corrupted list."
+          ],
+          "pitfalls": [
+            "Losing the node after last, so the rest of the route is cut off.",
+            "Handling first at the head without a dummy node, which leaves the old head pointer in use.",
+            "Reversing without a plan for invalid input, so a missing last leaves a half-reversed route."
+          ],
+          "followUps": [
+            "How would you detect that last never follows first without a second pass, and what do you return in that case?",
+            "If the route were a doubly linked list, which extra links must be updated?"
+          ]
+        },
+        "es": {
+          "title": "Invertir el tramo de una ruta de reparto entre dos identificadores de parada",
+          "prompt": "Una app de reparto guarda la ruta de un conductor como una lista simplemente enlazada de paradas con identificadores únicos. A veces la central pide recorrer un tramo en sentido contrario: dados dos identificadores, first y last, donde first va antes que last, invierte las paradas de first a last, ambas incluidas, y deja el resto de la ruta igual. Hazlo en una pasada con espacio adicional O(1) y devuelve la cabeza, que puede cambiar.",
+          "hints": [
+            "Necesitas una referencia al nodo justo anterior a first para volver a conectar el tramo invertido.",
+            "Un nodo ficticio delante de la cabeza cubre el caso en que first es la cabeza.",
+            "Invierte mientras recorres y después arregla los dos enlaces de los extremos."
+          ],
+          "goodAnswerOutline": [
+            "Poner un nodo ficticio antes de la cabeza y avanzar hasta before, el nodo cuyo next es first. Si first no existe, devolver la lista sin cambios.",
+            "Invertir enlaces desde first hasta haber invertido el nodo con id last, con punteros prev y cur. Guardar una referencia al first original, que pasa a ser el final del tramo invertido.",
+            "Reconectar: before.next = el antiguo nodo last, y el next del antiguo first = el nodo que seguía a last.",
+            "Una pasada, tiempo O(n) y espacio adicional O(1). Devolver dummy.next.",
+            "Casos límite: first igual a last (no cambia nada), first es la cabeza, last es el final, y last ausente o anterior a first, que debe detectarse en vez de dejar la lista corrupta."
+          ],
+          "pitfalls": [
+            "Perder el nodo que sigue a last, con lo que se corta el resto de la ruta.",
+            "Tratar first en la cabeza sin nodo ficticio, de modo que sigue usándose el puntero a la cabeza antigua.",
+            "Invertir sin plan para entradas inválidas, de modo que si falta last queda una ruta medio invertida."
+          ],
+          "followUps": [
+            "¿Cómo detectarías sin una segunda pasada que last nunca aparece después de first, y qué devolverías en ese caso?",
+            "Si la ruta fuera una lista doblemente enlazada, ¿qué enlaces adicionales habría que actualizar?"
+          ]
+        },
+        "fr": {
+          "title": "Inverser la portion d’une tournée de livraison entre deux identifiants d’arrêt",
+          "prompt": "Une application de livraison stocke la tournée d’un chauffeur dans une liste simplement chaînée d’arrêts aux identifiants uniques. Le dispatch demande parfois de parcourir une portion en sens inverse : avec deux identifiants, first et last, first venant avant last, inversez les arrêts de first à last inclus sans toucher au reste de la tournée. Faites-le en une passe avec un espace supplémentaire O(1) et renvoyez la tête, qui peut changer.",
+          "hints": [
+            "Il vous faut une prise sur le nœud juste avant first pour raccorder la portion inversée.",
+            "Un nœud factice devant la tête couvre le cas où first est la tête.",
+            "Inversez pendant le parcours, puis corrigez les deux liens aux extrémités."
+          ],
+          "goodAnswerOutline": [
+            "Placer un nœud factice avant la tête et avancer jusqu’à before, le nœud dont le next est first. Si first est introuvable, renvoyer la liste inchangée.",
+            "Inverser les liens à partir de first jusqu’à avoir inversé le nœud d’identifiant last, avec des pointeurs prev et cur. Garder une référence au first d’origine, qui devient la fin de la portion inversée.",
+            "Raccorder : before.next = l’ancien nœud last, et le next de l’ancien first = le nœud qui suivait last.",
+            "Une passe, temps O(n), espace supplémentaire O(1). Renvoyer dummy.next.",
+            "Cas limites : first égal à last (rien ne change), first en tête, last en fin, et last absent ou placé avant first, à détecter plutôt que de laisser une liste corrompue."
+          ],
+          "pitfalls": [
+            "Perdre le nœud qui suit last, ce qui coupe le reste de la tournée.",
+            "Traiter first en tête sans nœud factice, si bien que l’ancien pointeur de tête reste utilisé.",
+            "Inverser sans prévoir d’entrée invalide, de sorte qu’un last absent laisse une tournée à moitié inversée."
+          ],
+          "followUps": [
+            "Comment détecter sans seconde passe que last ne suit jamais first, et que renvoyer dans ce cas ?",
+            "Si la tournée était une liste doublement chaînée, quels liens supplémentaires faudrait-il mettre à jour ?"
+          ]
+        },
+        "de": {
+          "title": "Den Abschnitt einer Lieferroute zwischen zwei Stopp-IDs umkehren",
+          "prompt": "Eine Liefer-App speichert die Route eines Fahrers als einfach verkettete Liste von Stopps mit eindeutigen IDs. Die Disposition verlangt manchmal, einen Abschnitt in umgekehrter Richtung zu fahren: Gegeben sind zwei Stopp-IDs, first und last, wobei first vor last liegt. Kehren Sie die Stopps von first bis last einschließlich um und lassen Sie den Rest der Route unverändert. Erledigen Sie das in einem Durchlauf mit O(1) Zusatzspeicher und geben Sie den Kopf zurück, der sich ändern kann.",
+          "hints": [
+            "Sie brauchen einen Verweis auf den Knoten direkt vor first, um den umgekehrten Abschnitt wieder anzuschließen.",
+            "Ein Dummy-Knoten vor dem Kopf deckt den Fall ab, dass first der Kopf ist.",
+            "Kehren Sie beim Durchlaufen um und korrigieren Sie danach die beiden Randverbindungen."
+          ],
+          "goodAnswerOutline": [
+            "Einen Dummy-Knoten vor den Kopf setzen und bis before laufen, dem Knoten, dessen next first ist. Wird first nicht gefunden, die Liste unverändert zurückgeben.",
+            "Ab first die Verweise umkehren, bis der Knoten mit der ID last umgekehrt ist, mit Zeigern prev und cur. Einen Verweis auf den ursprünglichen first-Knoten behalten, der das Ende des umgekehrten Abschnitts wird.",
+            "Wieder verbinden: before.next = der alte last-Knoten, und next des alten first-Knotens = der Knoten, der auf last folgte.",
+            "Ein Durchlauf, Laufzeit O(n), Zusatzspeicher O(1). dummy.next zurückgeben.",
+            "Randfälle: first gleich last (nichts ändert sich), first ist der Kopf, last ist das Ende, und last fehlt oder liegt vor first, was erkannt werden muss, statt eine beschädigte Liste zu hinterlassen."
+          ],
+          "pitfalls": [
+            "Den Knoten nach last verlieren, wodurch der Rest der Route abgeschnitten wird.",
+            "first am Kopf ohne Dummy-Knoten behandeln, sodass der alte Kopfzeiger weiter verwendet wird.",
+            "Ohne Plan für ungültige Eingaben umkehren, sodass ein fehlendes last eine halb umgekehrte Route hinterlässt."
+          ],
+          "followUps": [
+            "Wie würden Sie ohne zweiten Durchlauf erkennen, dass last nie auf first folgt, und was geben Sie dann zurück?",
+            "Welche zusätzlichen Verweise müssten aktualisiert werden, wenn die Route doppelt verkettet wäre?"
+          ]
+        },
+        "ar": {
+          "title": "عكس جزء من مسار توصيل بين معرّفَي محطتين",
+          "prompt": "يخزّن تطبيق توصيل مسار السائق في قائمة مترابطة أحادية من المحطات ذات معرّفات فريدة. يطلب مركز التوزيع أحيانًا قطع جزء من المسار في الاتجاه المعاكس: إذا أُعطيت معرّفين first وlast حيث تأتي first قبل last، فاعكس المحطات من first إلى last شاملةً الطرفين واترك بقية المسار كما هو. نفّذ ذلك في مرور واحد بمساحة إضافية O(1) وأعد الرأس، الذي قد يتغير.",
+          "hints": [
+            "تحتاج إلى مرجع للعقدة التي تسبق first مباشرة لتعيد وصل الجزء المعكوس.",
+            "العقدة الوهمية قبل الرأس تغطي حالة كون first هي الرأس.",
+            "اعكس أثناء المرور، ثم أصلح رابطي الطرفين."
+          ],
+          "goodAnswerOutline": [
+            "وضع عقدة وهمية قبل الرأس والتقدم حتى before، وهي العقدة التي يشير next فيها إلى first. إذا لم توجد first تُعاد القائمة دون تغيير.",
+            "عكس الروابط بدءًا من first حتى تُعكس العقدة ذات المعرّف last، باستخدام المؤشرين prev وcur، مع الاحتفاظ بمرجع لعقدة first الأصلية التي تصبح ذيل الجزء المعكوس.",
+            "إعادة الوصل: before.next = عقدة last القديمة، وnext في عقدة first القديمة = العقدة التي كانت تلي last.",
+            "مرور واحد، وزمن O(n) ومساحة إضافية O(1). تُعاد dummy.next.",
+            "الحالات الحدية: first تساوي last (لا تغيير)، وfirst هي الرأس، وlast هي الذيل، وlast غير موجودة أو تسبق first، وهذا يجب اكتشافه بدل ترك قائمة تالفة."
+          ],
+          "pitfalls": [
+            "فقدان العقدة التي تلي last، فيُقطع باقي المسار.",
+            "معالجة first عند الرأس دون عقدة وهمية، فيبقى مؤشر الرأس القديم قيد الاستخدام.",
+            "العكس دون خطة للمدخلات غير الصالحة، فيترك غياب last مسارًا معكوسًا جزئيًا."
+          ],
+          "followUps": [
+            "كيف تكتشف دون مرور ثانٍ أن last لا تأتي بعد first أبدًا، وماذا تعيد في تلك الحالة؟",
+            "لو كان المسار قائمة مزدوجة الترابط، فما الروابط الإضافية التي يجب تحديثها؟"
+          ]
+        },
+        "ru": {
+          "title": "Разворот участка маршрута доставки между двумя идентификаторами остановок",
+          "prompt": "Приложение доставки хранит маршрут водителя как односвязный список остановок с уникальными идентификаторами. Иногда диспетчер просит проехать участок в обратном направлении: по двум идентификаторам first и last, где first идёт раньше last, разверните остановки от first до last включительно, не меняя остальной маршрут. Сделайте это за один проход с O(1) дополнительной памяти и верните голову, которая может измениться.",
+          "hints": [
+            "Нужна ссылка на узел прямо перед first, чтобы снова подключить развёрнутый участок.",
+            "Фиктивный узел перед головой покрывает случай, когда first и есть голова.",
+            "Разворачивайте по ходу обхода, а потом исправьте две граничные связи."
+          ],
+          "goodAnswerOutline": [
+            "Поставить фиктивный узел перед головой и дойти до before — узла, чей next равен first. Если first не найден, вернуть список без изменений.",
+            "Разворачивать связи начиная с first, пока не будет развёрнут узел с идентификатором last, с помощью указателей prev и cur. Сохранить ссылку на исходный first, который станет хвостом развёрнутого участка.",
+            "Переподключить: before.next = бывший узел last, а next бывшего first = узел, который шёл после last.",
+            "Один проход, время O(n), дополнительная память O(1). Вернуть dummy.next.",
+            "Граничные случаи: first равен last (ничего не меняется), first — голова, last — хвост, last отсутствует или стоит раньше first; это нужно обнаружить, а не оставлять испорченный список."
+          ],
+          "pitfalls": [
+            "Потерять узел после last, из-за чего остаток маршрута отрезается.",
+            "Обрабатывать first в голове без фиктивного узла, так что продолжает использоваться старый указатель на голову.",
+            "Разворачивать без плана на некорректный ввод, так что отсутствующий last оставляет наполовину развёрнутый маршрут."
+          ],
+          "followUps": [
+            "Как без второго прохода обнаружить, что last так и не встречается после first, и что вернуть в этом случае?",
+            "Если бы маршрут был двусвязным списком, какие дополнительные связи пришлось бы обновить?"
+          ]
+        },
+        "zh": {
+          "title": "反转配送路线中两个站点 ID 之间的路段",
+          "prompt": "某配送应用用单链表保存司机的路线，每个站点有唯一 ID。调度有时要求某一段反方向行驶：给定两个站点 ID first 和 last，且 first 在 last 之前，请把从 first 到 last（含两端）的站点顺序反转，路线其余部分保持不变。要求一次遍历、O(1) 额外空间，并返回可能发生变化的头节点。",
+          "hints": [
+            "你需要拿到 first 前面那个节点，才能把反转后的路段接回去。",
+            "在头节点前放一个哑节点，可以覆盖 first 就是头节点的情况。",
+            "边走边反转，最后修正两端的连接。"
+          ],
+          "goodAnswerOutline": [
+            "在头节点前放一个哑节点，走到 before，即 next 为 first 的节点。如果找不到 first，原样返回链表。",
+            "用 prev 和 cur 指针从 first 开始反转链接，直到 ID 为 last 的节点也被反转。保留对原 first 节点的引用，它会成为反转段的尾部。",
+            "重新连接：before.next = 原来的 last 节点，原 first 节点的 next = 原本跟在 last 后面的节点。",
+            "一次遍历，时间 O(n)，额外空间 O(1)。返回 dummy.next。",
+            "边界情况：first 等于 last（不变）、first 是头节点、last 是尾节点，以及 last 不存在或位于 first 之前，这种情况必须检测出来，而不是留下损坏的链表。"
+          ],
+          "pitfalls": [
+            "丢失 last 之后的节点，路线剩余部分被切断。",
+            "first 在头部时没有使用哑节点，导致仍在使用旧的头指针。",
+            "反转时没有考虑非法输入，last 缺失时留下一个反转了一半的路线。"
+          ],
+          "followUps": [
+            "如何在不做第二次遍历的情况下发现 last 根本不在 first 之后？这种情况下返回什么？",
+            "如果路线是双向链表，还需要更新哪些额外的链接？"
+          ]
+        },
+        "ja": {
+          "title": "配送ルートのうち 2 つの停車地 ID の間の区間を逆順にする",
+          "prompt": "ある配送アプリは、ドライバーのルートを一意の ID を持つ停車地の単方向連結リストとして保存しています。配車担当から、ある区間を逆方向に走るよう求められることがあります。first が last より前にある 2 つの停車地 ID、first と last が与えられたとき、first から last まで（両端を含む）の停車地を逆順にし、ルートの他の部分は変えないでください。1 回の走査と O(1) の追加メモリで行い、変わる可能性のある先頭を返してください。",
+          "hints": [
+            "逆順にした区間をつなぎ直すため、first の直前のノードを押さえておく必要があります。",
+            "先頭の前にダミーノードを置けば、first が先頭の場合も扱えます。",
+            "たどりながら逆順にし、最後に両端の 2 つのリンクを直します。"
+          ],
+          "goodAnswerOutline": [
+            "先頭の前にダミーノードを置き、next が first であるノード before まで進みます。first が見つからなければ、リストをそのまま返します。",
+            "prev と cur のポインタを使い、ID が last のノードを反転し終えるまで first からリンクを反転します。元の first ノードへの参照を残しておきます。これが反転区間の末尾になります。",
+            "つなぎ直します。before.next = 元の last ノード、元の first ノードの next = last の後ろにあったノードです。",
+            "1 回の走査で、時間は O(n)、追加メモリは O(1) です。dummy.next を返します。",
+            "境界ケースとして、first と last が同じ（何も変わらない）、first が先頭、last が末尾、last が存在しないか first より前にある場合を挙げます。最後のケースは壊れたリストを残さず検出する必要があります。"
+          ],
+          "pitfalls": [
+            "last の後ろのノードを見失い、ルートの残りが切り離される。",
+            "first が先頭のときにダミーノードを使わず、古い先頭ポインタを使い続けてしまう。",
+            "不正な入力への対処を考えずに反転し、last がないときに半分だけ反転したルートが残る。"
+          ],
+          "followUps": [
+            "2 回目の走査なしに、last が first の後ろに現れないことをどう検出し、その場合に何を返しますか？",
+            "ルートが双方向連結リストだったら、追加でどのリンクを更新する必要がありますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "linked-lists-stable-sort-ledger",
+      "kind": "coding",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "data-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Stable sort of a linked payment ledger with constant extra memory",
+          "prompt": "A payment ledger keeps transactions in a singly linked list that arrived out of order from several sources. Sort the list by timestamp so that transactions with equal timestamps keep their original relative order. The list can hold millions of nodes, recursion depth is limited, and you may use only O(1) extra memory beyond the nodes themselves. Describe your algorithm and its complexity.",
+          "hints": [
+            "Which O(n log n) sort needs only sequential access and is naturally stable?",
+            "Top-down recursion uses O(log n) stack. Can you merge runs of size 1, then 2, then 4, with a loop instead?"
+          ],
+          "goodAnswerOutline": [
+            "Use bottom-up merge sort. Count the length n once. For width = 1, 2, 4, ... while width < n, walk the list, cut off two runs of length width, merge them and attach the result to the tail of the rebuilt list.",
+            "Merge stably: when timestamps are equal, take the node from the left run. That one comparison choice keeps equal timestamps in arrival order.",
+            "A split helper detaches the first k nodes and returns the rest. Merge returns both the head and the tail of the merged run, so attaching costs O(1).",
+            "Time is O(n log n) over about log2(n) passes. Extra space is O(1): a few pointers and no recursion, which also avoids stack overflow on millions of nodes.",
+            "Name the trade-off: copying into an array, using a library stable sort and relinking is simpler and often faster thanks to cache behavior, but needs O(n) extra memory, which the constraint rules out."
+          ],
+          "pitfalls": [
+            "Taking the right node when timestamps are equal (using < where <= is needed), which makes the sort unstable.",
+            "Writing recursive top-down merge sort and calling it O(1) space.",
+            "Forgetting to end each cut run with next = null, so merge walks into the next run."
+          ],
+          "followUps": [
+            "If most of the list is already sorted, how could you take advantage of existing runs?",
+            "How would you sort by timestamp and then by source id without changing the merge code much?"
+          ]
+        },
+        "es": {
+          "title": "Ordenación estable de un libro de pagos enlazado con memoria adicional constante",
+          "prompt": "Un libro de pagos guarda las transacciones en una lista simplemente enlazada que llegó desordenada desde varias fuentes. Ordena la lista por marca de tiempo de forma que las transacciones con la misma marca conserven su orden relativo original. La lista puede tener millones de nodos, la profundidad de recursión es limitada y solo puedes usar O(1) de memoria adicional aparte de los propios nodos. Describe tu algoritmo y su complejidad.",
+          "hints": [
+            "¿Qué ordenación O(n log n) solo necesita acceso secuencial y es estable de forma natural?",
+            "La recursión de arriba abajo usa O(log n) de pila. ¿Puedes fusionar tramos de tamaño 1, luego 2, luego 4, con un bucle?"
+          ],
+          "goodAnswerOutline": [
+            "Usar merge sort de abajo arriba. Contar la longitud n una vez. Para width = 1, 2, 4, ... mientras width < n, recorrer la lista, separar dos tramos de longitud width, fusionarlos y enganchar el resultado al final de la lista reconstruida.",
+            "Fusionar de forma estable: con marcas iguales, tomar el nodo del tramo izquierdo. Esa sola decisión en la comparación mantiene el orden de llegada.",
+            "Una función de corte separa los primeros k nodos y devuelve el resto. La fusión devuelve la cabeza y el final del tramo fusionado, así que engancharlo cuesta O(1).",
+            "El tiempo es O(n log n) en unas log2(n) pasadas. El espacio adicional es O(1): unos pocos punteros y sin recursión, lo que además evita desbordar la pila con millones de nodos.",
+            "Nombrar la alternativa: copiar a un array, usar una ordenación estable de biblioteca y reenlazar es más sencillo y a menudo más rápido por la caché, pero necesita O(n) de memoria, que la restricción no permite."
+          ],
+          "pitfalls": [
+            "Tomar el nodo derecho cuando las marcas son iguales (usar < donde hace falta <=), lo que hace la ordenación inestable.",
+            "Escribir un merge sort recursivo de arriba abajo y llamarlo O(1) en espacio.",
+            "Olvidar cerrar cada tramo cortado con next = null, de modo que la fusión se mete en el tramo siguiente."
+          ],
+          "followUps": [
+            "Si la mayor parte de la lista ya está ordenada, ¿cómo aprovecharías los tramos existentes?",
+            "¿Cómo ordenarías por marca de tiempo y después por id de fuente sin cambiar mucho el código de fusión?"
+          ]
+        },
+        "fr": {
+          "title": "Tri stable d’un registre de paiements chaîné avec une mémoire supplémentaire constante",
+          "prompt": "Un registre de paiements conserve les transactions dans une liste simplement chaînée, arrivées dans le désordre depuis plusieurs sources. Triez la liste par horodatage de sorte que les transactions de même horodatage gardent leur ordre relatif d’origine. La liste peut contenir des millions de nœuds, la profondeur de récursion est limitée et vous ne disposez que de O(1) mémoire supplémentaire en dehors des nœuds. Décrivez votre algorithme et sa complexité.",
+          "hints": [
+            "Quel tri en O(n log n) n’a besoin que d’un accès séquentiel et est naturellement stable ?",
+            "La récursion descendante utilise O(log n) de pile. Pouvez-vous fusionner des segments de taille 1, puis 2, puis 4, avec une boucle ?"
+          ],
+          "goodAnswerOutline": [
+            "Utiliser un tri fusion ascendant. Compter la longueur n une fois. Pour width = 1, 2, 4, ... tant que width < n, parcourir la liste, détacher deux segments de longueur width, les fusionner et accrocher le résultat à la fin de la liste reconstruite.",
+            "Fusionner de façon stable : à horodatage égal, prendre le nœud du segment de gauche. Ce seul choix dans la comparaison préserve l’ordre d’arrivée.",
+            "Une fonction de découpe détache les k premiers nœuds et renvoie le reste. La fusion renvoie la tête et la fin du segment fusionné, donc l’accrochage coûte O(1).",
+            "Le temps est O(n log n) sur environ log2(n) passes. L’espace supplémentaire est O(1) : quelques pointeurs et aucune récursion, ce qui évite aussi le débordement de pile sur des millions de nœuds.",
+            "Nommer le compromis : copier dans un tableau, appliquer un tri stable de bibliothèque et rechaîner est plus simple et souvent plus rapide grâce au cache, mais demande O(n) mémoire, ce que la contrainte exclut."
+          ],
+          "pitfalls": [
+            "Prendre le nœud de droite à horodatage égal (utiliser < au lieu de <=), ce qui rend le tri instable.",
+            "Écrire un tri fusion récursif descendant et le dire en espace O(1).",
+            "Oublier de terminer chaque segment découpé par next = null, si bien que la fusion déborde sur le segment suivant."
+          ],
+          "followUps": [
+            "Si la majeure partie de la liste est déjà triée, comment tirer parti des segments existants ?",
+            "Comment trier par horodatage puis par identifiant de source sans trop modifier le code de fusion ?"
+          ]
+        },
+        "de": {
+          "title": "Stabiles Sortieren eines verketteten Zahlungsjournals mit konstantem Zusatzspeicher",
+          "prompt": "Ein Zahlungsjournal hält Transaktionen in einer einfach verketteten Liste, die ungeordnet aus mehreren Quellen eingetroffen sind. Sortieren Sie die Liste nach Zeitstempel so, dass Transaktionen mit gleichem Zeitstempel ihre ursprüngliche relative Reihenfolge behalten. Die Liste kann Millionen Knoten enthalten, die Rekursionstiefe ist begrenzt, und Sie dürfen außer den Knoten nur O(1) Zusatzspeicher verwenden. Beschreiben Sie Ihren Algorithmus und seine Komplexität.",
+          "hints": [
+            "Welches O(n log n)-Sortierverfahren braucht nur sequenziellen Zugriff und ist von Natur aus stabil?",
+            "Top-down-Rekursion braucht O(log n) Stack. Können Sie Läufe der Größe 1, dann 2, dann 4 mit einer Schleife mergen?"
+          ],
+          "goodAnswerOutline": [
+            "Bottom-up-Mergesort verwenden. Die Länge n einmal zählen. Für width = 1, 2, 4, ... solange width < n die Liste durchlaufen, zwei Läufe der Länge width abtrennen, mergen und das Ergebnis an das Ende der neu aufgebauten Liste hängen.",
+            "Stabil mergen: Bei gleichem Zeitstempel den Knoten aus dem linken Lauf nehmen. Diese eine Entscheidung im Vergleich erhält die Ankunftsreihenfolge.",
+            "Eine Split-Hilfsfunktion trennt die ersten k Knoten ab und gibt den Rest zurück. Merge liefert Kopf und Ende des gemergten Laufs, sodass das Anhängen O(1) kostet.",
+            "Die Laufzeit ist O(n log n) über etwa log2(n) Durchläufe. Der Zusatzspeicher ist O(1): ein paar Zeiger, keine Rekursion, also auch kein Stack Overflow bei Millionen Knoten.",
+            "Den Kompromiss benennen: In ein Array kopieren, eine stabile Bibliothekssortierung nutzen und neu verketten ist einfacher und dank Cache oft schneller, braucht aber O(n) Speicher, was die Vorgabe ausschließt."
+          ],
+          "pitfalls": [
+            "Bei gleichem Zeitstempel den rechten Knoten nehmen (< statt <=), wodurch die Sortierung instabil wird.",
+            "Einen rekursiven Top-down-Mergesort schreiben und ihn O(1) Speicher nennen.",
+            "Vergessen, jeden abgetrennten Lauf mit next = null abzuschließen, sodass Merge in den nächsten Lauf hineinläuft."
+          ],
+          "followUps": [
+            "Wenn der größte Teil der Liste schon sortiert ist, wie könnten Sie vorhandene Läufe nutzen?",
+            "Wie würden Sie nach Zeitstempel und dann nach Quell-ID sortieren, ohne den Merge-Code stark zu ändern?"
+          ]
+        },
+        "ar": {
+          "title": "فرز مستقر لسجل مدفوعات مترابط بذاكرة إضافية ثابتة",
+          "prompt": "يحتفظ سجل مدفوعات بالمعاملات في قائمة مترابطة أحادية وصلت دون ترتيب من عدة مصادر. افرز القائمة حسب الطابع الزمني بحيث تحتفظ المعاملات ذات الطابع الزمني نفسه بترتيبها النسبي الأصلي. قد تضم القائمة ملايين العُقد، وعمق العودية محدود، ولا يُسمح إلا بذاكرة إضافية O(1) خارج العُقد نفسها. صِف الخوارزم وتعقيده.",
+          "hints": [
+            "أي فرز بتعقيد O(n log n) لا يحتاج إلا إلى وصول تسلسلي ويكون مستقرًا بطبيعته؟",
+            "العودية من الأعلى إلى الأسفل تستهلك O(log n) من المكدّس. هل يمكنك دمج مقاطع بطول 1 ثم 2 ثم 4 باستخدام حلقة؟"
+          ],
+          "goodAnswerOutline": [
+            "استخدام الفرز بالدمج من الأسفل إلى الأعلى. يُحسب الطول n مرة واحدة. لكل width = 1, 2, 4, ... ما دام width < n يُمر على القائمة ويُفصل مقطعان بطول width ويُدمجان ثم تُلحق النتيجة بذيل القائمة المعاد بناؤها.",
+            "الدمج المستقر: عند تساوي الطابع الزمني تؤخذ العقدة من المقطع الأيسر. هذا الاختيار الوحيد في المقارنة يحفظ ترتيب الوصول.",
+            "دالة مساعدة للقطع تفصل أول k عقدة وتعيد البقية. ويعيد الدمج رأس المقطع المدمج وذيله معًا، فيكلف الإلحاق O(1).",
+            "الزمن O(n log n) عبر نحو log2(n) مرورًا. المساحة الإضافية O(1): بضعة مؤشرات دون عودية، مما يجنّب أيضًا فيضان المكدّس مع ملايين العُقد.",
+            "ذكر المقايضة: النسخ إلى مصفوفة واستخدام فرز مستقر من المكتبة ثم إعادة الربط أبسط وأسرع غالبًا بفضل الذاكرة المؤقتة، لكنه يحتاج إلى ذاكرة O(n) يمنعها القيد."
+          ],
+          "pitfalls": [
+            "أخذ العقدة اليمنى عند تساوي الطوابع الزمنية (استخدام < بدل <=)، مما يجعل الفرز غير مستقر.",
+            "كتابة فرز بالدمج عودي من الأعلى إلى الأسفل ووصفه بأنه O(1) في المساحة.",
+            "نسيان إنهاء كل مقطع مقطوع بـ next = null، فيتمدد الدمج إلى المقطع التالي."
+          ],
+          "followUps": [
+            "إذا كان معظم القائمة مرتبًا أصلًا، كيف تستفيد من المقاطع المرتبة الموجودة؟",
+            "كيف تفرز حسب الطابع الزمني ثم حسب معرّف المصدر دون تغيير كبير في كود الدمج؟"
+          ]
+        },
+        "ru": {
+          "title": "Устойчивая сортировка связного журнала платежей с постоянной дополнительной памятью",
+          "prompt": "Журнал платежей хранит транзакции в односвязном списке, которые пришли вперемешку из нескольких источников. Отсортируйте список по метке времени так, чтобы транзакции с одинаковой меткой сохранили исходный относительный порядок. В списке могут быть миллионы узлов, глубина рекурсии ограничена, а помимо самих узлов можно использовать только O(1) дополнительной памяти. Опишите алгоритм и его сложность.",
+          "hints": [
+            "Какая сортировка за O(n log n) требует только последовательного доступа и естественно устойчива?",
+            "Рекурсия сверху вниз тратит O(log n) стека. Можно ли сливать серии длины 1, потом 2, потом 4 в цикле?"
+          ],
+          "goodAnswerOutline": [
+            "Использовать восходящую сортировку слиянием. Один раз посчитать длину n. Для width = 1, 2, 4, ... пока width < n обходить список, отрезать две серии длины width, сливать их и прицеплять результат к хвосту пересобираемого списка.",
+            "Сливать устойчиво: при равных метках брать узел из левой серии. Это единственное решение в сравнении сохраняет порядок поступления.",
+            "Вспомогательная функция split отрезает первые k узлов и возвращает остаток. Слияние возвращает и голову, и хвост слитой серии, поэтому прицепление стоит O(1).",
+            "Время O(n log n) примерно за log2(n) проходов. Дополнительная память O(1): несколько указателей и никакой рекурсии, что заодно исключает переполнение стека на миллионах узлов.",
+            "Назвать компромисс: копирование в массив, библиотечная устойчивая сортировка и перевязка проще и часто быстрее из-за кэша, но требуют O(n) памяти, что запрещено условием."
+          ],
+          "pitfalls": [
+            "Брать правый узел при равных метках (использовать < там, где нужно <=), из-за чего сортировка становится неустойчивой.",
+            "Написать рекурсивную сортировку слиянием сверху вниз и назвать её O(1) по памяти.",
+            "Забыть завершать каждую отрезанную серию через next = null, из-за чего слияние заходит в следующую серию."
+          ],
+          "followUps": [
+            "Если большая часть списка уже отсортирована, как использовать существующие серии?",
+            "Как отсортировать по метке времени, а затем по идентификатору источника, почти не меняя код слияния?"
+          ]
+        },
+        "zh": {
+          "title": "以常数额外内存对链式支付账本做稳定排序",
+          "prompt": "某支付账本用单链表保存交易，这些交易从多个来源乱序到达。请按时间戳对链表排序，并保证时间戳相同的交易保持原有的相对顺序。链表可能有数百万个节点，递归深度受限，除节点本身外只能使用 O(1) 的额外内存。请描述你的算法及其复杂度。",
+          "hints": [
+            "哪种 O(n log n) 排序只需要顺序访问，并且天然稳定？",
+            "自顶向下的递归需要 O(log n) 的栈。能否用循环依次合并长度为 1、2、4 的片段？"
+          ],
+          "goodAnswerOutline": [
+            "使用自底向上的归并排序。先数一次长度 n。对 width = 1, 2, 4, ...，只要 width < n，就遍历链表，切下两段长度为 width 的片段，合并后接到重建链表的尾部。",
+            "稳定合并：时间戳相等时取左段的节点。比较时的这一个选择就能保持到达顺序。",
+            "切分辅助函数摘下前 k 个节点并返回剩余部分；合并函数同时返回合并段的头和尾，使拼接成本为 O(1)。",
+            "时间为 O(n log n)，约 log2(n) 轮。额外空间 O(1)：只有几个指针，没有递归，也避免了数百万节点时的栈溢出。",
+            "说明取舍：复制到数组、用库里的稳定排序、再重新链接，更简单而且由于缓存友好往往更快，但需要 O(n) 额外内存，而约束条件不允许。"
+          ],
+          "pitfalls": [
+            "时间戳相等时取了右段节点（该用 <= 的地方用了 <），导致排序不稳定。",
+            "写成递归的自顶向下归并排序，却称其空间为 O(1)。",
+            "切下的片段末尾忘记设置 next = null，导致合并时越界走进下一段。"
+          ],
+          "followUps": [
+            "如果链表大部分已经有序，如何利用现有的有序片段？",
+            "如何在基本不改动合并代码的情况下，先按时间戳再按来源 ID 排序？"
+          ]
+        },
+        "ja": {
+          "title": "連結リストの決済台帳を定数の追加メモリで安定ソートする",
+          "prompt": "ある決済台帳は、複数のソースから順不同で届いた取引を単方向連結リストで保持しています。タイムスタンプが同じ取引は元の相対順序を保つように、リストをタイムスタンプ順にソートしてください。リストには数百万のノードがありえ、再帰の深さは制限されており、ノード自体以外には O(1) の追加メモリしか使えません。アルゴリズムとその計算量を説明してください。",
+          "hints": [
+            "逐次アクセスだけで済み、もともと安定な O(n log n) のソートはどれでしょうか？",
+            "トップダウンの再帰は O(log n) のスタックを使います。長さ 1、2、4 のランをループでマージできませんか？"
+          ],
+          "goodAnswerOutline": [
+            "ボトムアップのマージソートを使います。長さ n を一度数え、width = 1, 2, 4, ... について width < n の間、リストを走査して長さ width のランを 2 つ切り出し、マージして再構築中のリストの末尾につなぎます。",
+            "安定にマージします。タイムスタンプが等しければ左のランのノードを取ります。比較でのこの 1 つの選択が到着順を保ちます。",
+            "split 用の補助関数は先頭 k 個のノードを切り離して残りを返します。merge はマージしたランの先頭と末尾の両方を返すので、つなぐコストは O(1) です。",
+            "時間は約 log2(n) 回のパスで O(n log n) です。追加メモリは数個のポインタだけで再帰もないため O(1) で、数百万ノードでもスタックオーバーフローを避けられます。",
+            "トレードオフにも触れます。配列にコピーしてライブラリの安定ソートを使い、つなぎ直す方が簡単でキャッシュの効果で速いことも多いですが、O(n) の追加メモリが必要で、今回の制約では使えません。"
+          ],
+          "pitfalls": [
+            "タイムスタンプが等しいときに右のノードを取り（<= が必要なところで < を使い）、ソートが不安定になる。",
+            "再帰のトップダウン・マージソートを書いて、空間 O(1) だと言ってしまう。",
+            "切り出した各ランを next = null で終端し忘れ、マージが次のランに入り込む。"
+          ],
+          "followUps": [
+            "リストの大部分がすでにソート済みなら、既存のランをどう活用できますか？",
+            "マージのコードをあまり変えずに、タイムスタンプ順、次にソース ID 順でソートするにはどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "linked-lists-lock-free-stack-aba",
+      "kind": "concept",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "The ABA problem in a lock-free linked stack",
+          "prompt": "A service uses a lock-free stack built on a singly linked list: push and pop update the head with a compare-and-swap (CAS) loop. Under load it sometimes loses nodes or hands out the same node twice, and the bug disappears when node memory is never reused. Explain the ABA problem behind this, walk through a failing interleaving, and describe the main ways to fix it.",
+          "hints": [
+            "CAS only checks that the head still holds the same address. Does the same address mean the same stack?",
+            "Write down what thread 1 reads before its CAS, then let thread 2 pop twice and push one node back."
+          ],
+          "goodAnswerOutline": [
+            "Pop reads head A and A.next = B, then CASes the head from A to B. Interleaving: thread 1 reads A and B, then stalls. Thread 2 pops A, pops B, and pushes A back (or a new node allocated at A's freed address). Head is A again, now with A.next = C.",
+            "Thread 1 resumes. Its CAS succeeds because the head equals A, and it sets the head to B, a node that is no longer in the stack. C is lost, and B may be used twice or after being freed.",
+            "Tagged pointers fix the comparison: pair the head pointer with a counter that changes on every update and CAS both together, using a double-width CAS or spare pointer bits. The counter can wrap, but that is unlikely at practical widths.",
+            "Safe memory reclamation fixes the reuse: hazard pointers, epoch-based reclamation or RCU delay freeing a node until no thread can still reference it. In garbage-collected runtimes such as the JVM a referenced node is never reused, so this form of ABA does not arise.",
+            "Mention the simpler option too: a mutex-protected stack or a well-tested library structure is often fast enough. Measure before taking on lock-free code."
+          ],
+          "pitfalls": [
+            "Believing CAS alone proves the structure did not change between the read and the write.",
+            "Freeing popped nodes immediately in a lock-free structure without a reclamation scheme.",
+            "Concluding that lock-free code is correct in general because the bug disappears under a garbage collector."
+          ],
+          "followUps": [
+            "How do hazard pointers and epoch-based reclamation differ in memory overhead and in what happens when a thread stalls?",
+            "Which hardware instructions support a double-width CAS, and what do you do on platforms without one?"
+          ]
+        },
+        "es": {
+          "title": "El problema ABA en una pila enlazada sin bloqueos",
+          "prompt": "Un servicio usa una pila sin bloqueos construida sobre una lista simplemente enlazada: push y pop actualizan la cabeza con un bucle de compare-and-swap (CAS). Con carga, a veces pierde nodos o entrega el mismo nodo dos veces, y el error desaparece cuando la memoria de los nodos nunca se reutiliza. Explica el problema ABA que hay detrás, recorre un entrelazado que falle y describe las principales formas de corregirlo.",
+          "hints": [
+            "CAS solo comprueba que la cabeza conserva la misma dirección. ¿La misma dirección significa la misma pila?",
+            "Anota lo que lee el hilo 1 antes de su CAS y luego deja que el hilo 2 haga pop dos veces y vuelva a hacer push de un nodo."
+          ],
+          "goodAnswerOutline": [
+            "Pop lee la cabeza A y A.next = B, y luego hace CAS de la cabeza de A a B. Entrelazado: el hilo 1 lee A y B y se detiene. El hilo 2 saca A, saca B y vuelve a meter A (o un nodo nuevo en la dirección liberada de A). La cabeza vuelve a ser A, ahora con A.next = C.",
+            "El hilo 1 continúa. Su CAS tiene éxito porque la cabeza es A, y pone la cabeza en B, un nodo que ya no está en la pila. C se pierde y B puede usarse dos veces o después de liberarse.",
+            "Los punteros etiquetados corrigen la comparación: se empareja la cabeza con un contador que cambia en cada actualización y se hace CAS de ambos a la vez, con un CAS de doble ancho o bits libres del puntero. El contador puede dar la vuelta, pero es improbable con anchos prácticos.",
+            "La recuperación segura de memoria corrige la reutilización: hazard pointers, recuperación por épocas o RCU retrasan la liberación hasta que ningún hilo pueda referenciar el nodo. En entornos con recolector, como la JVM, un nodo referenciado nunca se reutiliza y esta forma de ABA no aparece.",
+            "Mencionar también la opción sencilla: una pila protegida por un mutex o una estructura de biblioteca probada suele ser suficientemente rápida. Medir antes de asumir código sin bloqueos."
+          ],
+          "pitfalls": [
+            "Creer que CAS por sí solo demuestra que la estructura no cambió entre la lectura y la escritura.",
+            "Liberar en el acto los nodos sacados de una estructura sin bloqueos sin un esquema de recuperación.",
+            "Concluir que el código sin bloqueos es correcto en general porque el error desaparece con un recolector de basura."
+          ],
+          "followUps": [
+            "¿En qué se diferencian los hazard pointers y la recuperación por épocas en consumo de memoria y en lo que ocurre cuando un hilo se detiene?",
+            "¿Qué instrucciones de hardware permiten un CAS de doble ancho y qué haces en plataformas que no lo tienen?"
+          ]
+        },
+        "fr": {
+          "title": "Le problème ABA dans une pile chaînée sans verrou",
+          "prompt": "Un service utilise une pile sans verrou bâtie sur une liste simplement chaînée : push et pop mettent à jour la tête avec une boucle de compare-and-swap (CAS). Sous charge, elle perd parfois des nœuds ou distribue deux fois le même nœud, et le bug disparaît quand la mémoire des nœuds n’est jamais réutilisée. Expliquez le problème ABA en cause, déroulez un entrelacement qui échoue et décrivez les principales façons de le corriger.",
+          "hints": [
+            "Le CAS vérifie seulement que la tête contient toujours la même adresse. La même adresse signifie-t-elle la même pile ?",
+            "Notez ce que lit le thread 1 avant son CAS, puis laissez le thread 2 dépiler deux fois et rempiler un nœud."
+          ],
+          "goodAnswerOutline": [
+            "Pop lit la tête A et A.next = B, puis fait un CAS de la tête de A vers B. Entrelacement : le thread 1 lit A et B puis est suspendu. Le thread 2 dépile A, dépile B et rempile A (ou un nouveau nœud alloué à l’adresse libérée de A). La tête vaut de nouveau A, avec A.next = C.",
+            "Le thread 1 reprend. Son CAS réussit car la tête vaut A, et il place la tête sur B, un nœud qui n’est plus dans la pile. C est perdu, et B peut être utilisé deux fois ou après sa libération.",
+            "Les pointeurs étiquetés corrigent la comparaison : associer à la tête un compteur modifié à chaque mise à jour et faire un CAS sur les deux, via un CAS double largeur ou des bits libres du pointeur. Le compteur peut reboucler, mais c’est improbable aux largeurs usuelles.",
+            "La récupération mémoire sûre corrige la réutilisation : hazard pointers, récupération par époques ou RCU retardent la libération tant qu’un thread peut encore référencer le nœud. Dans les environnements à ramasse-miettes comme la JVM, un nœud référencé n’est jamais réutilisé et cette forme d’ABA n’apparaît pas.",
+            "Citer aussi l’option simple : une pile protégée par un mutex ou une structure de bibliothèque éprouvée est souvent assez rapide. Mesurer avant de s’engager dans du code sans verrou."
+          ],
+          "pitfalls": [
+            "Croire qu’un CAS seul prouve que la structure n’a pas changé entre la lecture et l’écriture.",
+            "Libérer immédiatement les nœuds dépilés dans une structure sans verrou, sans schéma de récupération.",
+            "Conclure que le code sans verrou est correct en général parce que le bug disparaît avec un ramasse-miettes."
+          ],
+          "followUps": [
+            "En quoi les hazard pointers et la récupération par époques diffèrent-ils en surcoût mémoire et quand un thread est bloqué ?",
+            "Quelles instructions matérielles permettent un CAS double largeur, et que faire sur les plateformes qui n’en ont pas ?"
+          ]
+        },
+        "de": {
+          "title": "Das ABA-Problem in einem lock-freien verketteten Stack",
+          "prompt": "Ein Dienst verwendet einen lock-freien Stack auf Basis einer einfach verketteten Liste: push und pop aktualisieren den Kopf mit einer Compare-and-Swap-Schleife (CAS). Unter Last gehen manchmal Knoten verloren oder derselbe Knoten wird zweimal ausgegeben, und der Fehler verschwindet, wenn Knotenspeicher nie wiederverwendet wird. Erklären Sie das zugrunde liegende ABA-Problem, spielen Sie eine fehlschlagende Verschränkung durch und beschreiben Sie die wichtigsten Lösungen.",
+          "hints": [
+            "CAS prüft nur, ob der Kopf noch dieselbe Adresse enthält. Bedeutet dieselbe Adresse denselben Stack?",
+            "Notieren Sie, was Thread 1 vor seinem CAS liest, und lassen Sie dann Thread 2 zweimal poppen und einen Knoten zurückpushen."
+          ],
+          "goodAnswerOutline": [
+            "Pop liest Kopf A und A.next = B und setzt dann per CAS den Kopf von A auf B. Verschränkung: Thread 1 liest A und B und hält an. Thread 2 poppt A, poppt B und pusht A zurück (oder einen neuen Knoten an A's freigegebener Adresse). Der Kopf ist wieder A, jetzt mit A.next = C.",
+            "Thread 1 läuft weiter. Sein CAS gelingt, weil der Kopf A ist, und er setzt den Kopf auf B, einen Knoten, der nicht mehr im Stack liegt. C geht verloren, und B kann doppelt oder nach dem Freigeben benutzt werden.",
+            "Getaggte Zeiger reparieren den Vergleich: Den Kopfzeiger mit einem Zähler koppeln, der sich bei jeder Änderung ändert, und beide zusammen per CAS setzen, mit doppelt breitem CAS oder freien Zeigerbits. Der Zähler kann überlaufen, was bei üblichen Breiten unwahrscheinlich ist.",
+            "Sichere Speicherfreigabe repariert die Wiederverwendung: Hazard Pointer, epochenbasierte Freigabe oder RCU verzögern das Freigeben, bis kein Thread den Knoten mehr referenzieren kann. In Laufzeitumgebungen mit Garbage Collection wie der JVM wird ein referenzierter Knoten nie wiederverwendet, diese Form von ABA tritt also nicht auf.",
+            "Auch die einfache Option nennen: Ein per Mutex geschützter Stack oder eine bewährte Bibliotheksstruktur ist oft schnell genug. Messen, bevor man sich lock-freien Code auflädt."
+          ],
+          "pitfalls": [
+            "Glauben, dass CAS allein beweist, dass sich die Struktur zwischen Lesen und Schreiben nicht geändert hat.",
+            "Gepoppte Knoten in einer lock-freien Struktur sofort freigeben, ohne Freigabeschema.",
+            "Schließen, dass lock-freier Code allgemein korrekt ist, weil der Fehler mit Garbage Collector verschwindet."
+          ],
+          "followUps": [
+            "Wie unterscheiden sich Hazard Pointer und epochenbasierte Freigabe beim Speicher-Overhead und wenn ein Thread hängen bleibt?",
+            "Welche Hardwarebefehle unterstützen ein doppelt breites CAS, und was tun Sie auf Plattformen ohne?"
+          ]
+        },
+        "ar": {
+          "title": "مشكلة ABA في مكدّس مترابط خالٍ من الأقفال",
+          "prompt": "تستخدم خدمة مكدّسًا خاليًا من الأقفال مبنيًا على قائمة مترابطة أحادية: تحدّث push وpop الرأس بحلقة compare-and-swap ‏(CAS). تحت الضغط يفقد المكدّس أحيانًا عُقدًا أو يسلّم العقدة نفسها مرتين، ويختفي الخطأ عندما لا تُعاد أبدًا ذاكرة العُقد للاستخدام. اشرح مشكلة ABA وراء ذلك، وتتبّع تداخلًا فاشلًا بين الخيوط، وصِف الطرق الرئيسية لإصلاحها.",
+          "hints": [
+            "يتحقق CAS فقط من أن الرأس ما زال يحمل العنوان نفسه. فهل العنوان نفسه يعني المكدّس نفسه؟",
+            "دوّن ما يقرأه الخيط 1 قبل CAS، ثم دع الخيط 2 ينفّذ pop مرتين ويعيد push لعقدة واحدة."
+          ],
+          "goodAnswerOutline": [
+            "يقرأ pop الرأس A وA.next = B ثم ينفّذ CAS لتغيير الرأس من A إلى B. التداخل: يقرأ الخيط 1 القيمتين A وB ثم يتوقف. يسحب الخيط 2 العقدة A ثم B ثم يعيد A (أو عقدة جديدة حُجزت في عنوان A المحرَّر). يعود الرأس إلى A لكن مع A.next = C.",
+            "يستأنف الخيط 1، فينجح CAS لأن الرأس يساوي A، ويضع الرأس على B، وهي عقدة لم تعد في المكدّس. تضيع C، وقد تُستخدم B مرتين أو بعد تحريرها.",
+            "المؤشرات الموسومة تصلح المقارنة: يُقرن مؤشر الرأس بعدّاد يتغير مع كل تحديث ويُطبَّق CAS عليهما معًا، عبر CAS مزدوج العرض أو بتات غير مستخدمة في المؤشر. قد يلتف العدّاد، لكن ذلك مستبعد بالأعراض العملية.",
+            "الاسترداد الآمن للذاكرة يصلح إعادة الاستخدام: hazard pointers أو الاسترداد القائم على الحِقب أو RCU تؤخر تحرير العقدة حتى لا يبقى خيط يشير إليها. في بيئات جمع القمامة مثل JVM لا تُعاد عقدة ما زال يُشار إليها، فلا يظهر هذا الشكل من ABA.",
+            "ذكر الخيار الأبسط أيضًا: مكدّس محمي بقفل mutex أو بنية مكتبية مُختبَرة جيدًا يكون غالبًا سريعًا بما يكفي. القياس قبل تبنّي كود خالٍ من الأقفال."
+          ],
+          "pitfalls": [
+            "الاعتقاد بأن CAS وحده يثبت أن البنية لم تتغير بين القراءة والكتابة.",
+            "تحرير العُقد المسحوبة فورًا في بنية خالية من الأقفال دون آلية استرداد.",
+            "الاستنتاج بأن الكود الخالي من الأقفال صحيح عمومًا لأن الخطأ يختفي مع جامع القمامة."
+          ],
+          "followUps": [
+            "كيف تختلف hazard pointers عن الاسترداد القائم على الحِقب في كلفة الذاكرة وفيما يحدث عند توقف خيط؟",
+            "ما تعليمات العتاد التي تدعم CAS مزدوج العرض، وماذا تفعل على المنصات التي لا تدعمه؟"
+          ]
+        },
+        "ru": {
+          "title": "Проблема ABA в неблокирующем связном стеке",
+          "prompt": "Сервис использует неблокирующий стек на односвязном списке: push и pop обновляют голову в цикле compare-and-swap (CAS). Под нагрузкой он иногда теряет узлы или выдаёт один и тот же узел дважды, а ошибка пропадает, если память узлов никогда не переиспользуется. Объясните, какая здесь проблема ABA, разберите неудачное чередование потоков и опишите основные способы исправления.",
+          "hints": [
+            "CAS проверяет только, что в голове всё ещё тот же адрес. Означает ли тот же адрес тот же стек?",
+            "Запишите, что читает поток 1 перед своим CAS, а затем пусть поток 2 дважды сделает pop и вернёт один узел через push."
+          ],
+          "goodAnswerOutline": [
+            "Pop читает голову A и A.next = B, затем через CAS меняет голову с A на B. Чередование: поток 1 читает A и B и засыпает. Поток 2 снимает A, снимает B и возвращает A (или новый узел, выделенный по освобождённому адресу A). Голова снова A, но теперь A.next = C.",
+            "Поток 1 продолжает. Его CAS проходит, потому что голова равна A, и он ставит голову на B, узел, которого в стеке уже нет. C теряется, а B может быть использован дважды или после освобождения.",
+            "Помеченные указатели исправляют сравнение: голова идёт в паре со счётчиком, который меняется при каждом обновлении, и CAS выполняется над обоими сразу, через CAS двойной ширины или свободные биты указателя. Счётчик может переполниться, но при практических ширинах это маловероятно.",
+            "Безопасное освобождение памяти исправляет переиспользование: hazard pointers, освобождение по эпохам или RCU откладывают освобождение узла, пока на него может ссылаться хоть один поток. В средах со сборкой мусора вроде JVM узел, на который есть ссылка, не переиспользуется, и такая форма ABA не возникает.",
+            "Упомянуть и простой вариант: стек под мьютексом или проверенная библиотечная структура часто достаточно быстры. Измерить, прежде чем браться за неблокирующий код."
+          ],
+          "pitfalls": [
+            "Считать, что CAS сам по себе доказывает, что структура не менялась между чтением и записью.",
+            "Сразу освобождать снятые узлы в неблокирующей структуре без схемы освобождения памяти.",
+            "Делать вывод, что неблокирующий код корректен вообще, раз ошибка пропадает со сборщиком мусора."
+          ],
+          "followUps": [
+            "Чем hazard pointers и освобождение по эпохам отличаются по накладным расходам памяти и по поведению, когда поток завис?",
+            "Какие аппаратные инструкции поддерживают CAS двойной ширины и что делать на платформах без него?"
+          ]
+        },
+        "zh": {
+          "title": "无锁链式栈中的 ABA 问题",
+          "prompt": "某服务使用基于单链表的无锁栈：push 和 pop 通过 compare-and-swap（CAS）循环更新头指针。在高负载下，它有时会丢失节点，或把同一个节点交出去两次；而当节点内存永不复用时，问题就消失了。请解释其背后的 ABA 问题，推演一个出错的线程交错过程，并说明主要的修复方法。",
+          "hints": [
+            "CAS 只检查头指针是否仍是同一个地址。同一个地址就意味着同一个栈吗？",
+            "写下线程 1 在 CAS 之前读到了什么，然后让线程 2 弹出两次，再把一个节点压回去。"
+          ],
+          "goodAnswerOutline": [
+            "pop 读取头 A 和 A.next = B，然后用 CAS 把头从 A 改为 B。交错过程：线程 1 读到 A 和 B 后被挂起。线程 2 弹出 A、弹出 B，再把 A 压回去（或者压入一个恰好分配在 A 被释放地址上的新节点）。头又变成了 A，但此时 A.next = C。",
+            "线程 1 恢复执行。由于头等于 A，CAS 成功，头被设为 B，而 B 已经不在栈中。C 丢失，B 可能被使用两次或在释放后被使用。",
+            "带标签的指针修复比较环节：给头指针配一个每次更新都会变化的计数器，用双字宽 CAS 或指针的空闲位同时比较并交换二者。计数器可能回绕，但在实际位宽下可能性很小。",
+            "安全内存回收修复复用环节：hazard pointer、基于纪元的回收或 RCU 会推迟释放节点，直到没有线程还能引用它。在 JVM 等带垃圾回收的运行时中，仍被引用的节点不会被复用，因此不会出现这种形式的 ABA。",
+            "也要提到更简单的选择：用互斥锁保护的栈或经过充分测试的库结构往往已经够快。决定写无锁代码之前先测量。"
+          ],
+          "pitfalls": [
+            "以为仅凭 CAS 就能证明结构在读和写之间没有变化。",
+            "在无锁结构中没有回收方案就立即释放弹出的节点。",
+            "因为有垃圾回收时问题消失，就认为无锁代码总体上是正确的。"
+          ],
+          "followUps": [
+            "hazard pointer 与基于纪元的回收在内存开销以及线程卡住时的表现上有何不同？",
+            "哪些硬件指令支持双字宽 CAS？在不支持的平台上你会怎么做？"
+          ]
+        },
+        "ja": {
+          "title": "ロックフリーな連結スタックにおける ABA 問題",
+          "prompt": "あるサービスは、単方向連結リストで作ったロックフリーのスタックを使っています。push と pop は compare-and-swap（CAS）のループで先頭を更新します。高負荷時にノードを失ったり同じノードを 2 回渡したりすることがあり、ノードのメモリを再利用しないとバグは消えます。背後にある ABA 問題を説明し、失敗するインターリーブを順に追い、主な対策を述べてください。",
+          "hints": [
+            "CAS が確かめるのは、先頭が同じアドレスを保持していることだけです。同じアドレスなら同じスタックだと言えるでしょうか？",
+            "スレッド 1 が CAS の前に何を読んだかを書き出し、次にスレッド 2 に 2 回 pop させてから 1 つのノードを push し直させてみましょう。"
+          ],
+          "goodAnswerOutline": [
+            "pop は先頭 A と A.next = B を読み、CAS で先頭を A から B に変えます。インターリーブの例です。スレッド 1 が A と B を読んで停止します。スレッド 2 が A を pop、B を pop し、A を（あるいは解放された A のアドレスに確保された新しいノードを）push し直します。先頭は再び A ですが、A.next = C になっています。",
+            "スレッド 1 が再開します。先頭が A なので CAS は成功し、先頭を、もうスタックにないノード B にしてしまいます。C は失われ、B は二重に、あるいは解放後に使われるおそれがあります。",
+            "タグ付きポインタで比較を直します。更新のたびに変わるカウンタを先頭ポインタと組にし、ダブル幅の CAS やポインタの空きビットを使って両方まとめて CAS します。カウンタは一周しえますが、実用的なビット幅ではまず起きません。",
+            "安全なメモリ回収で再利用を直します。ハザードポインタ、エポックベースの回収、RCU は、どのスレッドも参照しえなくなるまでノードの解放を遅らせます。JVM のようなガベージコレクションのあるランタイムでは参照中のノードは再利用されないので、この形の ABA は起きません。",
+            "より単純な選択肢にも触れます。ミューテックスで守ったスタックや、よくテストされたライブラリの構造で十分速いことが多いです。ロックフリーのコードを抱え込む前に計測します。"
+          ],
+          "pitfalls": [
+            "CAS だけで、読み取りから書き込みまでの間に構造が変わっていないことが証明されると思い込む。",
+            "回収の仕組みなしに、ロックフリー構造から pop したノードをすぐに解放する。",
+            "ガベージコレクタの下ではバグが消えるので、ロックフリーのコードは一般に正しいと結論づける。"
+          ],
+          "followUps": [
+            "ハザードポインタとエポックベースの回収は、メモリのオーバーヘッドや、スレッドが停止したときの挙動の点でどう違いますか？",
+            "ダブル幅の CAS をサポートするハードウェア命令は何で、それがないプラットフォームではどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

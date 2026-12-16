@@ -1,0 +1,1516 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-10-02T00:00:00.000Z",
+  "roadmaps": [
+    {
+      "slug": "grind-75-by-topic",
+      "title": "Grind 75 questions by topic",
+      "description": "The 75 questions from Grind 75 by Yangshun Tay, grouped by topic so you can work through one technique at a time. PrepKit chose the topic order and sorts each group from easy to hard. This is not Grind 75's weekly schedule. Each question links to its original problem page.",
+      "roleId": "software-engineer",
+      "topicId": null,
+      "origin": "derived",
+      "provenance": {
+        "sourceId": "tech-interview-handbook",
+        "sourceCommit": "e1d28e8886c0b6ff3e50da991ce0e895134ddc59",
+        "sourcePath": "apps/website/contents/_components/QuestionGroups.json",
+        "license": "mit",
+        "modificationNote": "PrepKit regrouped the 75 Grind 75 questions by their topic, chose the topic order, and sorted each group by difficulty and title. The weekly schedule, durations and original order are not copied. Topic notes are PrepKit's own, and no LeetCode problem text is stored.",
+        "collection": {
+          "listMembership": "grind_75",
+          "size": 75
+        }
+      },
+      "selection": {
+        "mode": "all-targets"
+      },
+      "nodes": [
+        {
+          "key": "root",
+          "title": "Grind 75 by topic",
+          "directAnswer": "Work through the topics in this order, or jump to the one you find hardest. Tick a topic once you can solve its questions without hints.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "data-structures-and-algorithms-study-cheatsheets-for-coding-interviews"
+            }
+          ],
+          "parentKey": null,
+          "position": 0
+        },
+        {
+          "key": "topic-array",
+          "title": "Arrays",
+          "directAnswer": "Start with arrays: indexing, prefix sums, two pointers and hashing inside a single pass. Most later topics build on these moves.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "array-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "best-time-to-buy-and-sell-stock"
+            },
+            {
+              "kind": "question",
+              "slug": "contains-duplicate"
+            },
+            {
+              "kind": "question",
+              "slug": "majority-element"
+            },
+            {
+              "kind": "question",
+              "slug": "two-sum"
+            },
+            {
+              "kind": "question",
+              "slug": "3sum"
+            },
+            {
+              "kind": "question",
+              "slug": "combination-sum"
+            },
+            {
+              "kind": "question",
+              "slug": "container-with-most-water"
+            },
+            {
+              "kind": "question",
+              "slug": "insert-interval"
+            },
+            {
+              "kind": "question",
+              "slug": "merge-intervals"
+            },
+            {
+              "kind": "question",
+              "slug": "product-of-array-except-self"
+            },
+            {
+              "kind": "question",
+              "slug": "sort-colors"
+            }
+          ],
+          "parentKey": "root",
+          "position": 0
+        },
+        {
+          "key": "topic-string",
+          "title": "Strings",
+          "directAnswer": "String problems test character counting, sliding windows and careful handling of edge cases such as empty input.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "string-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "longest-palindrome"
+            },
+            {
+              "kind": "question",
+              "slug": "valid-anagram"
+            },
+            {
+              "kind": "question",
+              "slug": "valid-palindrome"
+            },
+            {
+              "kind": "question",
+              "slug": "find-all-anagrams-in-a-string"
+            },
+            {
+              "kind": "question",
+              "slug": "longest-palindromic-substring"
+            },
+            {
+              "kind": "question",
+              "slug": "longest-substring-without-repeating-characters"
+            },
+            {
+              "kind": "question",
+              "slug": "string-to-integer-atoi"
+            },
+            {
+              "kind": "question",
+              "slug": "minimum-window-substring"
+            }
+          ],
+          "parentKey": "root",
+          "position": 1
+        },
+        {
+          "key": "topic-hash-table",
+          "title": "Hash tables",
+          "directAnswer": "Use a map or set to trade memory for constant-time lookups. Say the space cost out loud when you choose one.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "hash-table-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "ransom-note"
+            }
+          ],
+          "parentKey": "root",
+          "position": 2
+        },
+        {
+          "key": "topic-matrix",
+          "title": "Matrices",
+          "directAnswer": "Treat a grid as rows and columns of indices. Watch the bounds and decide early whether you may change the input in place.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "matrix-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "spiral-matrix"
+            }
+          ],
+          "parentKey": "root",
+          "position": 3
+        },
+        {
+          "key": "topic-linked-list",
+          "title": "Linked lists",
+          "directAnswer": "Practice pointer updates with a dummy head, fast and slow pointers, and in-place reversal.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "linked-list-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "linked-list-cycle"
+            },
+            {
+              "kind": "question",
+              "slug": "merge-two-sorted-lists"
+            },
+            {
+              "kind": "question",
+              "slug": "middle-of-the-linked-list"
+            },
+            {
+              "kind": "question",
+              "slug": "reverse-linked-list"
+            },
+            {
+              "kind": "question",
+              "slug": "lru-cache"
+            }
+          ],
+          "parentKey": "root",
+          "position": 4
+        },
+        {
+          "key": "topic-stack",
+          "title": "Stacks",
+          "directAnswer": "A stack keeps the most recent unmatched item on top. It fits bracket matching, monotonic sequences and expression parsing.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "stack-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "implement-queue-using-stacks"
+            },
+            {
+              "kind": "question",
+              "slug": "valid-parentheses"
+            },
+            {
+              "kind": "question",
+              "slug": "evaluate-reverse-polish-notation"
+            },
+            {
+              "kind": "question",
+              "slug": "min-stack"
+            },
+            {
+              "kind": "question",
+              "slug": "basic-calculator"
+            },
+            {
+              "kind": "question",
+              "slug": "largest-rectangle-in-histogram"
+            },
+            {
+              "kind": "question",
+              "slug": "trapping-rain-water"
+            }
+          ],
+          "parentKey": "root",
+          "position": 5
+        },
+        {
+          "key": "topic-binary-search",
+          "title": "Binary search",
+          "directAnswer": "Binary search works on any sorted or monotonic condition, not only sorted arrays. Write the loop invariant before the code.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "sorting-and-searching-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "binary-search"
+            },
+            {
+              "kind": "question",
+              "slug": "first-bad-version"
+            },
+            {
+              "kind": "question",
+              "slug": "search-in-rotated-sorted-array"
+            },
+            {
+              "kind": "question",
+              "slug": "time-based-key-value-store"
+            },
+            {
+              "kind": "question",
+              "slug": "maximum-profit-in-job-scheduling"
+            }
+          ],
+          "parentKey": "root",
+          "position": 6
+        },
+        {
+          "key": "topic-binary",
+          "title": "Bit manipulation",
+          "directAnswer": "Bit tricks such as masks, shifts and XOR show up rarely, but each one is quick to learn.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "binary-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "add-binary"
+            }
+          ],
+          "parentKey": "root",
+          "position": 7
+        },
+        {
+          "key": "topic-recursion",
+          "title": "Recursion",
+          "directAnswer": "Define the base case and what one call returns. Then trust the recursive call to solve the smaller input.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "recursion-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "letter-combinations-of-a-phone-number"
+            },
+            {
+              "kind": "question",
+              "slug": "permutations"
+            },
+            {
+              "kind": "question",
+              "slug": "subsets"
+            }
+          ],
+          "parentKey": "root",
+          "position": 8
+        },
+        {
+          "key": "topic-binary-tree",
+          "title": "Binary trees",
+          "directAnswer": "Most tree problems are a depth-first or breadth-first traversal with a little state carried between calls.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "tree-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "balanced-binary-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "diameter-of-binary-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "invert-binary-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "maximum-depth-of-binary-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "binary-tree-level-order-traversal"
+            },
+            {
+              "kind": "question",
+              "slug": "binary-tree-right-side-view"
+            },
+            {
+              "kind": "question",
+              "slug": "construct-binary-tree-from-preorder-and-inorder-traversal"
+            },
+            {
+              "kind": "question",
+              "slug": "lowest-common-ancestor-of-a-binary-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "serialize-and-deserialize-binary-tree"
+            }
+          ],
+          "parentKey": "root",
+          "position": 9
+        },
+        {
+          "key": "topic-binary-search-tree",
+          "title": "Binary search trees",
+          "directAnswer": "A binary search tree keeps an ordering rule at every node. In-order traversal returns the values in sorted order.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "tree-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "kth-smallest-element-in-a-bst"
+            },
+            {
+              "kind": "question",
+              "slug": "lowest-common-ancestor-of-a-binary-search-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "validate-binary-search-tree"
+            }
+          ],
+          "parentKey": "root",
+          "position": 10
+        },
+        {
+          "key": "topic-trie",
+          "title": "Tries",
+          "directAnswer": "A trie stores strings by shared prefixes. It is the usual answer when a question asks about prefixes or word lookup.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "trie-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "implement-trie-prefix-tree"
+            },
+            {
+              "kind": "question",
+              "slug": "word-break"
+            }
+          ],
+          "parentKey": "root",
+          "position": 11
+        },
+        {
+          "key": "topic-heap",
+          "title": "Heaps",
+          "directAnswer": "A heap gives the smallest or largest item quickly. Reach for it for top-k questions, merging sorted inputs and scheduling.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "heap-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "k-closest-points-to-origin"
+            },
+            {
+              "kind": "question",
+              "slug": "task-scheduler"
+            },
+            {
+              "kind": "question",
+              "slug": "find-median-from-data-stream"
+            },
+            {
+              "kind": "question",
+              "slug": "merge-k-sorted-lists"
+            }
+          ],
+          "parentKey": "root",
+          "position": 12
+        },
+        {
+          "key": "topic-graph",
+          "title": "Graphs",
+          "directAnswer": "Model the input as nodes and edges first. Then pick breadth-first search, depth-first search or topological sort.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "graph-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "flood-fill"
+            },
+            {
+              "kind": "question",
+              "slug": "01-matrix"
+            },
+            {
+              "kind": "question",
+              "slug": "accounts-merge"
+            },
+            {
+              "kind": "question",
+              "slug": "clone-graph"
+            },
+            {
+              "kind": "question",
+              "slug": "course-schedule"
+            },
+            {
+              "kind": "question",
+              "slug": "minimum-height-trees"
+            },
+            {
+              "kind": "question",
+              "slug": "number-of-islands"
+            },
+            {
+              "kind": "question",
+              "slug": "rotting-oranges"
+            },
+            {
+              "kind": "question",
+              "slug": "word-search"
+            },
+            {
+              "kind": "question",
+              "slug": "word-ladder"
+            }
+          ],
+          "parentKey": "root",
+          "position": 13
+        },
+        {
+          "key": "topic-dynamic-programming",
+          "title": "Dynamic programming",
+          "directAnswer": "Name the state, the transition and the base cases. Write the recursive version first if the table is not obvious.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "dynamic-programming-cheatsheet-for-coding-interviews"
+            },
+            {
+              "kind": "question",
+              "slug": "climbing-stairs"
+            },
+            {
+              "kind": "question",
+              "slug": "coin-change"
+            },
+            {
+              "kind": "question",
+              "slug": "maximum-subarray"
+            },
+            {
+              "kind": "question",
+              "slug": "partition-equal-subset-sum"
+            },
+            {
+              "kind": "question",
+              "slug": "unique-paths"
+            }
+          ],
+          "parentKey": "root",
+          "position": 14
+        }
+      ]
+    },
+    {
+      "slug": "system-design-fundamentals",
+      "title": "System design fundamentals",
+      "description": "A PrepKit path through the basics of system design interviews: requirements, scaling, reliability, storage, APIs and observability, followed by classic design exercises to practice on.",
+      "roleId": "backend-engineer",
+      "topicId": "system-design",
+      "origin": "original",
+      "selection": {
+        "mode": "minimum-nodes",
+        "minimumResolvedNodes": 8
+      },
+      "nodes": [
+        {
+          "key": "root",
+          "title": "System design fundamentals",
+          "directAnswer": "Learn the building blocks first, then practice whole designs out loud. Interviewers care more about your reasoning and trade-offs than a perfect diagram.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "system-design-interview-guide-for-software-engineers"
+            }
+          ],
+          "parentKey": null,
+          "position": 0
+        },
+        {
+          "key": "requirements",
+          "title": "Start from requirements",
+          "directAnswer": "Ask about users, traffic, data size and latency before drawing anything. Separate what the system must do from how well it must do it.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "non-functional-requirements-capture"
+            },
+            {
+              "kind": "listing",
+              "slug": "trade-studies"
+            }
+          ],
+          "parentKey": "root",
+          "position": 0
+        },
+        {
+          "key": "scaling",
+          "title": "Scale one step at a time",
+          "directAnswer": "Begin with a single server and add load balancers, replicas and caches only when a stated requirement needs them.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "design-a-system-that-scales-to-millions-of-users-on-aws"
+            },
+            {
+              "kind": "listing",
+              "slug": "scalability"
+            },
+            {
+              "kind": "listing",
+              "slug": "capacity"
+            }
+          ],
+          "parentKey": "root",
+          "position": 1
+        },
+        {
+          "key": "reliability",
+          "title": "Availability and reliability",
+          "directAnswer": "Know what happens when a machine, a zone or a dependency fails, and how the design recovers.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "availability"
+            },
+            {
+              "kind": "listing",
+              "slug": "reliability"
+            },
+            {
+              "kind": "listing",
+              "slug": "disaster-recovery-and-continuity"
+            }
+          ],
+          "parentKey": "root",
+          "position": 2
+        },
+        {
+          "key": "caching",
+          "title": "Caching",
+          "directAnswer": "A cache cuts read latency and load. Be ready to explain what you cache, how entries expire and what happens on a miss.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "design-a-key-value-cache-to-save-the-results-of-the-most-recent-web-server-queri"
+            }
+          ],
+          "parentKey": "root",
+          "position": 3
+        },
+        {
+          "key": "storage",
+          "title": "Data storage",
+          "directAnswer": "Choose a store from the access pattern. Indexes, partitioning and integrity rules matter more than the brand name.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "data-integrity"
+            },
+            {
+              "kind": "listing",
+              "slug": "data-and-dataops-fundamentals"
+            },
+            {
+              "kind": "listing",
+              "slug": "use-the-index-luke-a-guide-to-sql-database-performance"
+            }
+          ],
+          "parentKey": "root",
+          "position": 4
+        },
+        {
+          "key": "apis",
+          "title": "APIs and messaging",
+          "directAnswer": "Define the interfaces between services and decide when a request should be synchronous and when an event or queue fits better.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "rest-api-design-guidance"
+            },
+            {
+              "kind": "listing",
+              "slug": "microservices-vs-service-oriented-architecture"
+            },
+            {
+              "kind": "listing",
+              "slug": "designing-event-driven-systems-concepts-and-patterns-for-streaming-services-with"
+            }
+          ],
+          "parentKey": "root",
+          "position": 5
+        },
+        {
+          "key": "observability",
+          "title": "Observability",
+          "directAnswer": "Explain how you would know the system is healthy: logs, metrics, traces and the IDs that tie them together.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "logs-vs-metrics-vs-traces"
+            },
+            {
+              "kind": "listing",
+              "slug": "observability-in-microservices"
+            },
+            {
+              "kind": "listing",
+              "slug": "correlation-ids"
+            }
+          ],
+          "parentKey": "root",
+          "position": 6
+        },
+        {
+          "key": "communication",
+          "title": "Explain your design",
+          "directAnswer": "Use simple diagrams and name the trade-off behind each choice. A design review checklist is good practice for this.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "design-reviews"
+            },
+            {
+              "kind": "listing",
+              "slug": "component-diagrams"
+            },
+            {
+              "kind": "listing",
+              "slug": "sequence-diagrams"
+            }
+          ],
+          "parentKey": "root",
+          "position": 7
+        },
+        {
+          "key": "exercises",
+          "title": "Practice classic exercises",
+          "directAnswer": "Time-box each exercise to about 45 minutes and talk through it as you would in the interview.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "design-pastebin-com-or-bit-ly"
+            },
+            {
+              "kind": "listing",
+              "slug": "design-a-web-crawler"
+            },
+            {
+              "kind": "listing",
+              "slug": "design-the-twitter-timeline-and-search"
+            },
+            {
+              "kind": "listing",
+              "slug": "design-mint-com"
+            },
+            {
+              "kind": "listing",
+              "slug": "design-amazon-s-sales-rank-by-category-feature"
+            },
+            {
+              "kind": "listing",
+              "slug": "design-the-data-structures-for-a-social-network"
+            }
+          ],
+          "parentKey": "root",
+          "position": 8
+        },
+        {
+          "key": "review",
+          "title": "Review with flash cards",
+          "directAnswer": "Short spaced reviews help the vocabulary stick between practice sessions.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "system-design-flash-cards-system-design"
+            },
+            {
+              "kind": "listing",
+              "slug": "system-design-flash-cards-system-design-exercises"
+            }
+          ],
+          "parentKey": "root",
+          "position": 9
+        }
+      ]
+    },
+    {
+      "slug": "behavioral-star-interviews",
+      "title": "Behavioral interviews with STAR",
+      "description": "A PrepKit path for behavioral rounds: how answers are judged, building a set of stories, telling them with the STAR structure, and the questions to ask at the end.",
+      "roleId": "software-engineer",
+      "topicId": "behavioral",
+      "origin": "original",
+      "selection": {
+        "mode": "minimum-nodes",
+        "minimumResolvedNodes": 6
+      },
+      "nodes": [
+        {
+          "key": "root",
+          "title": "Behavioral interviews with STAR",
+          "directAnswer": "Prepare a small set of true stories and practice telling them clearly. Recognizable structure helps the interviewer follow you.",
+          "targets": [],
+          "parentKey": null,
+          "position": 0
+        },
+        {
+          "key": "evaluation",
+          "title": "Know how answers are judged",
+          "directAnswer": "Interviewers look for ownership, collaboration, judgment and growth. Read how companies score these rounds before you write stories.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "how-candidates-are-evaluated-in-behavioral-interviews-at-top-tech-companies"
+            }
+          ],
+          "parentKey": "root",
+          "position": 0
+        },
+        {
+          "key": "story-bank",
+          "title": "Build a story bank",
+          "directAnswer": "Pick six to eight real situations from your work and map each one to the common questions it can answer.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "the-30-most-common-software-engineer-behavioral-interview-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 1
+        },
+        {
+          "key": "star",
+          "title": "Tell each story with STAR",
+          "directAnswer": "Situation, Task, Action, Result. Keep the setup short, spend most of the time on what you did, and end with a measurable outcome or a lesson.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "behavioral-interviews-for-software-engineers-how-to-prepare"
+            }
+          ],
+          "parentKey": "root",
+          "position": 2
+        },
+        {
+          "key": "introduction",
+          "title": "Open with a short introduction",
+          "directAnswer": "Prepare a one-minute introduction that connects your experience to the role.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "software-engineer-interviews-crafting-the-perfect-self-introduction"
+            }
+          ],
+          "parentKey": "root",
+          "position": 3
+        },
+        {
+          "key": "collaboration",
+          "title": "Collaboration stories",
+          "directAnswer": "Have at least one story about working closely with others, including code review and pairing.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "why-collaboration"
+            },
+            {
+              "kind": "listing",
+              "slug": "virtual-collaboration-and-pair-programming"
+            },
+            {
+              "kind": "listing",
+              "slug": "inclusion-in-code-review"
+            }
+          ],
+          "parentKey": "root",
+          "position": 4
+        },
+        {
+          "key": "decisions",
+          "title": "Risk and difficult decisions",
+          "directAnswer": "Prepare a story where you weighed risks or disagreed with a decision, and show how you reached an outcome.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "risk-management"
+            },
+            {
+              "kind": "listing",
+              "slug": "design-decision-log"
+            }
+          ],
+          "parentKey": "root",
+          "position": 5
+        },
+        {
+          "key": "senior",
+          "title": "Senior and leadership signals",
+          "directAnswer": "For senior roles, expect questions about scope, influence without authority and growing other people.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "behavioral-interviews-for-senior-candidates"
+            },
+            {
+              "kind": "listing",
+              "slug": "leadership-and-governance"
+            }
+          ],
+          "parentKey": "root",
+          "position": 6
+        },
+        {
+          "key": "questions",
+          "title": "Questions to ask at the end",
+          "directAnswer": "Bring a few questions about the team, the work and how success is measured.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "software-engineer-interviews-best-end-of-interview-questions-to-ask"
+            }
+          ],
+          "parentKey": "root",
+          "position": 7
+        }
+      ]
+    },
+    {
+      "slug": "frontend-interview-prep",
+      "title": "Frontend engineer interview preparation",
+      "description": "A PrepKit path for frontend interviews: quiz rounds on HTML, CSS and JavaScript, coding and UI exercises, frontend system design, accessibility and testing.",
+      "roleId": "frontend-engineer",
+      "topicId": null,
+      "origin": "original",
+      "selection": {
+        "mode": "minimum-nodes",
+        "minimumResolvedNodes": 8
+      },
+      "nodes": [
+        {
+          "key": "root",
+          "title": "Frontend interview preparation",
+          "directAnswer": "Frontend loops usually mix quiz questions, coding in JavaScript, building a small UI and a design discussion. Cover each format at least once.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "introduction"
+            }
+          ],
+          "parentKey": null,
+          "position": 0
+        },
+        {
+          "key": "quiz",
+          "title": "Quiz rounds",
+          "directAnswer": "Short knowledge questions check fundamentals. Answer briefly and give an example when you can.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "quiz-trivia-questions-in-front-end-interviews"
+            },
+            {
+              "kind": "listing",
+              "slug": "general-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 0
+        },
+        {
+          "key": "html",
+          "title": "HTML",
+          "directAnswer": "Review semantic elements, forms and how markup affects accessibility.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "html-interview-questions-quiz-for-front-end-interviews"
+            },
+            {
+              "kind": "listing",
+              "slug": "html-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 1
+        },
+        {
+          "key": "css",
+          "title": "CSS",
+          "directAnswer": "Review the box model, specificity, layout with flexbox and grid, and responsive design.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "css-interview-questions-quiz-for-front-end-interviews"
+            },
+            {
+              "kind": "listing",
+              "slug": "css-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 2
+        },
+        {
+          "key": "javascript",
+          "title": "JavaScript",
+          "directAnswer": "Review scope, closures, this, promises and the event loop.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "javascript-interview-questions-quiz-for-front-end-interviews"
+            },
+            {
+              "kind": "listing",
+              "slug": "javascript-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 3
+        },
+        {
+          "key": "js-coding",
+          "title": "JavaScript coding",
+          "directAnswer": "Practice writing utility functions such as debounce or deep clone from scratch, with tests in mind.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "javascript-interview-questions-machine-coding-for-front-end-interviews"
+            },
+            {
+              "kind": "listing",
+              "slug": "coding-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 4
+        },
+        {
+          "key": "ui-coding",
+          "title": "UI coding",
+          "directAnswer": "Build small components under time pressure. Talk about state, events and accessibility as you go.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "user-interface-interview-questions-machine-coding-in-front-end-interviews"
+            }
+          ],
+          "parentKey": "root",
+          "position": 5
+        },
+        {
+          "key": "algorithms",
+          "title": "Algorithms in a frontend loop",
+          "directAnswer": "Some frontend loops still include a data structures round. Practice it in JavaScript.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "algorithms-interview-questions-machine-coding-in-front-end-interviews"
+            }
+          ],
+          "parentKey": "root",
+          "position": 6
+        },
+        {
+          "key": "system-design",
+          "title": "Frontend system design",
+          "directAnswer": "Expect to design a component or an application: data flow, rendering, performance and the API it needs.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "front-end-system-design-interview-overview"
+            },
+            {
+              "kind": "listing",
+              "slug": "front-end-system-design-interview-user-interface-components"
+            },
+            {
+              "kind": "listing",
+              "slug": "front-end-system-design-interview-applications"
+            }
+          ],
+          "parentKey": "root",
+          "position": 7
+        },
+        {
+          "key": "accessibility",
+          "title": "Accessibility",
+          "directAnswer": "Know keyboard support, focus handling, labels and color contrast well enough to explain them.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "accessibility"
+            },
+            {
+              "kind": "listing",
+              "slug": "accessibility-best-practices-for-your-project"
+            }
+          ],
+          "parentKey": "root",
+          "position": 8
+        },
+        {
+          "key": "testing",
+          "title": "Testing user interfaces",
+          "directAnswer": "Be ready to say what you would test at the unit, component and end-to-end levels.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "user-interface-testing"
+            },
+            {
+              "kind": "listing",
+              "slug": "e2e-testing"
+            }
+          ],
+          "parentKey": "root",
+          "position": 9
+        },
+        {
+          "key": "i18n",
+          "title": "Internationalization and usability",
+          "directAnswer": "Mention right-to-left layouts, text expansion and usability checks when the product serves many languages.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "internationalization-and-localization"
+            },
+            {
+              "kind": "listing",
+              "slug": "usability"
+            }
+          ],
+          "parentKey": "root",
+          "position": 10
+        }
+      ]
+    },
+    {
+      "slug": "backend-interview-prep",
+      "title": "Backend engineer interview preparation",
+      "description": "A PrepKit path for backend interviews: coding basics, APIs, databases, networking, concurrency, system design, messaging, observability, testing and security.",
+      "roleId": "backend-engineer",
+      "topicId": null,
+      "origin": "original",
+      "selection": {
+        "mode": "minimum-nodes",
+        "minimumResolvedNodes": 8
+      },
+      "nodes": [
+        {
+          "key": "root",
+          "title": "Backend interview preparation",
+          "directAnswer": "Backend loops combine a coding round with questions about how services store data, talk to each other and fail. Cover each area before going deep on one.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "software-engineer-interviews-everything-you-need-to-prepare"
+            }
+          ],
+          "parentKey": null,
+          "position": 0
+        },
+        {
+          "key": "coding",
+          "title": "Coding round basics",
+          "directAnswer": "Keep your data structures and algorithms practice going alongside the backend topics.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "coding-interviews-everything-you-need-to-prepare"
+            },
+            {
+              "kind": "listing",
+              "slug": "data-structures-and-algorithms-study-cheatsheets-for-coding-interviews"
+            }
+          ],
+          "parentKey": "root",
+          "position": 0
+        },
+        {
+          "key": "apis",
+          "title": "API design",
+          "directAnswer": "Explain resource naming, versioning, pagination, idempotency and how errors are reported.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "rest-api-design-guidance"
+            },
+            {
+              "kind": "listing",
+              "slug": "exception-handling"
+            }
+          ],
+          "parentKey": "root",
+          "position": 1
+        },
+        {
+          "key": "databases",
+          "title": "Databases and SQL",
+          "directAnswer": "Write joins and aggregates by hand, and explain indexes, transactions and data integrity.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "learning-sql"
+            },
+            {
+              "kind": "listing",
+              "slug": "use-the-index-luke-a-guide-to-sql-database-performance"
+            },
+            {
+              "kind": "listing",
+              "slug": "data-integrity"
+            }
+          ],
+          "parentKey": "root",
+          "position": 2
+        },
+        {
+          "key": "networking",
+          "title": "Networking",
+          "directAnswer": "Know what happens in an HTTP request, how TLS protects it and where latency comes from.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "introduction-to-http"
+            },
+            {
+              "kind": "listing",
+              "slug": "how-https-works"
+            },
+            {
+              "kind": "listing",
+              "slug": "an-introduction-to-computer-networks"
+            }
+          ],
+          "parentKey": "root",
+          "position": 3
+        },
+        {
+          "key": "concurrency",
+          "title": "Concurrency and operating systems",
+          "directAnswer": "Review processes, threads, locks and common race conditions.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "operating-systems-three-easy-pieces"
+            },
+            {
+              "kind": "listing",
+              "slug": "is-parallel-programming-hard-and-if-so-what-can-you-do-about-it"
+            }
+          ],
+          "parentKey": "root",
+          "position": 4
+        },
+        {
+          "key": "system-design",
+          "title": "System design for backend roles",
+          "directAnswer": "Practice scaling a service and explaining availability trade-offs. The System design fundamentals roadmap goes further.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "system-design-interview-guide-for-software-engineers"
+            },
+            {
+              "kind": "listing",
+              "slug": "scalability"
+            },
+            {
+              "kind": "listing",
+              "slug": "availability"
+            }
+          ],
+          "parentKey": "root",
+          "position": 5
+        },
+        {
+          "key": "messaging",
+          "title": "Queues and events",
+          "directAnswer": "Know when to use a queue or an event stream, and how to handle retries and duplicate messages.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "kafka-gentle-introduction"
+            },
+            {
+              "kind": "listing",
+              "slug": "designing-event-driven-systems-concepts-and-patterns-for-streaming-services-with"
+            }
+          ],
+          "parentKey": "root",
+          "position": 6
+        },
+        {
+          "key": "observability",
+          "title": "Observability",
+          "directAnswer": "Describe how you would log, measure and trace a request across services.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "logging"
+            },
+            {
+              "kind": "listing",
+              "slug": "metrics"
+            },
+            {
+              "kind": "listing",
+              "slug": "tracing"
+            }
+          ],
+          "parentKey": "root",
+          "position": 7
+        },
+        {
+          "key": "testing",
+          "title": "Testing services",
+          "directAnswer": "Cover integration tests, contract tests between services and load tests.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "integration-testing"
+            },
+            {
+              "kind": "listing",
+              "slug": "consumer-driven-contract-testing-cdc"
+            },
+            {
+              "kind": "listing",
+              "slug": "load-testing"
+            }
+          ],
+          "parentKey": "root",
+          "position": 8
+        },
+        {
+          "key": "security",
+          "title": "Security basics",
+          "directAnswer": "Be ready to threat-model a feature and explain how secrets are stored and rotated.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "threat-modeling"
+            },
+            {
+              "kind": "listing",
+              "slug": "secrets-management"
+            }
+          ],
+          "parentKey": "root",
+          "position": 9
+        }
+      ]
+    },
+    {
+      "slug": "ml-engineer-interview-prep",
+      "title": "ML engineer interview preparation",
+      "description": "A PrepKit path for machine learning engineer interviews: math, core concepts, theory and technical questions, deep learning, data work, experiments, production readiness, language models and responsible AI.",
+      "roleId": "ml-engineer",
+      "topicId": null,
+      "origin": "original",
+      "selection": {
+        "mode": "minimum-nodes",
+        "minimumResolvedNodes": 8
+      },
+      "nodes": [
+        {
+          "key": "root",
+          "title": "ML engineer interview preparation",
+          "directAnswer": "ML engineer loops test theory, coding and how models behave in production. Refresh the basics, then practice explaining your own projects.",
+          "targets": [],
+          "parentKey": null,
+          "position": 0
+        },
+        {
+          "key": "math",
+          "title": "Math foundations",
+          "directAnswer": "Review linear algebra, probability and basic statistics. Many theory questions reduce to these.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "mathematics-for-machine-learning"
+            },
+            {
+              "kind": "listing",
+              "slug": "a-brief-introduction-to-statistics-and-probability"
+            }
+          ],
+          "parentKey": "root",
+          "position": 0
+        },
+        {
+          "key": "concepts",
+          "title": "Core machine learning concepts",
+          "directAnswer": "Know bias and variance, regularization, common models and how to evaluate them.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "an-introduction-to-statistical-learning"
+            },
+            {
+              "kind": "listing",
+              "slug": "machine-learning-crash-course"
+            }
+          ],
+          "parentKey": "root",
+          "position": 1
+        },
+        {
+          "key": "theory",
+          "title": "Theory questions",
+          "directAnswer": "Practice short spoken answers to common theory questions.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "theoretical-interview-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 2
+        },
+        {
+          "key": "technical",
+          "title": "Technical and SQL questions",
+          "directAnswer": "Expect coding and SQL questions on data you have to clean or aggregate.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "technical-interview-questions"
+            }
+          ],
+          "parentKey": "root",
+          "position": 3
+        },
+        {
+          "key": "deep-learning",
+          "title": "Deep learning",
+          "directAnswer": "Review how neural networks train, common architectures and how to debug a model that does not learn.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "dive-into-deep-learning"
+            },
+            {
+              "kind": "listing",
+              "slug": "the-little-book-of-deep-learning"
+            }
+          ],
+          "parentKey": "root",
+          "position": 4
+        },
+        {
+          "key": "data",
+          "title": "Data exploration",
+          "directAnswer": "Show how you inspect a dataset before modeling: distributions, missing values and leakage.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "data-exploration"
+            }
+          ],
+          "parentKey": "root",
+          "position": 5
+        },
+        {
+          "key": "experiments",
+          "title": "Experiments",
+          "directAnswer": "Explain how you track experiments and compare models fairly.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "model-experimentation"
+            }
+          ],
+          "parentKey": "root",
+          "position": 6
+        },
+        {
+          "key": "production",
+          "title": "Production readiness",
+          "directAnswer": "Talk about testing ML code, monitoring a deployed model and what to check before release.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "ml-model-production-checklist"
+            },
+            {
+              "kind": "listing",
+              "slug": "testing-data-science-and-mlops-code"
+            }
+          ],
+          "parentKey": "root",
+          "position": 7
+        },
+        {
+          "key": "llm",
+          "title": "Language models",
+          "directAnswer": "Many teams now ask about language models, retrieval and agents. Know the basic building blocks and their limits.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "hugging-face-llm-course"
+            },
+            {
+              "kind": "listing",
+              "slug": "understanding-modern-llm-systems-a-field-guide-to-rag-agents-and-beyond"
+            }
+          ],
+          "parentKey": "root",
+          "position": 8
+        },
+        {
+          "key": "responsible",
+          "title": "Responsible AI",
+          "directAnswer": "Be ready to discuss fairness, interpretability and how to explain model decisions.",
+          "targets": [
+            {
+              "kind": "listing",
+              "slug": "responsible-ai-in-ise"
+            },
+            {
+              "kind": "listing",
+              "slug": "interpretable-machine-learning"
+            }
+          ],
+          "parentKey": "root",
+          "position": 9
+        }
+      ]
+    }
+  ]
+}

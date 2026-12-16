@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "batch": "lang-swift-2",
+  "questions": [
+    {
+      "slug": "swift-mainactor-ui-isolation",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "swift",
+        "code": "final class FeedViewModel: ObservableObject {\n    @Published var items: [Item] = []\n\n    func refresh() {\n        api.fetchItems { result in // runs on a background queue\n            self.items = (try? result.get()) ?? []\n        }\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Moving UI state updates onto the main actor",
+          "prompt": "This view model sets a @Published property from a completion handler that runs on a background queue, and SwiftUI warns about publishing changes from a background thread. Explain how you would move it to Swift concurrency with @MainActor, what the Swift 6 language mode adds, and what the default isolation settings in Swift 6.2 change.",
+          "hints": [
+            "Which actor should own state that SwiftUI reads?",
+            "After an await inside a @MainActor method, where does the method resume?",
+            "Compare how Swift 5 mode and Swift 6 mode report the same isolation mistake."
+          ],
+          "goodAnswerOutline": [
+            "Mark the view model @MainActor so its state and methods are isolated to the main actor. Make refresh async and write items = try await api.items(). The method resumes on the main actor after the await, so the assignment happens on the main thread.",
+            "From nonisolated code, reach the main actor by awaiting a @MainActor function or with await MainActor.run { }. Avoid mixing DispatchQueue.main.async into code that already uses actors.",
+            "The Swift 6 language mode turns data-race safety checks into errors. Touching main-actor state from a nonisolated context, or passing a non-Sendable value across isolation boundaries, no longer compiles. In Swift 5 mode, strict concurrency checking reports the same problems as warnings.",
+            "Swift 6.2 lets a module make MainActor its default isolation (SE-0466), so unannotated code is main-actor isolated and background work is marked nonisolated or @concurrent. New app projects in Xcode 26 turn this on. Swift 6.2 also offers an upcoming feature (SE-0461) that runs nonisolated async functions on the caller's actor unless they are marked @concurrent.",
+            "Keep heavy work such as decoding or image processing off the main actor, in a nonisolated or @concurrent function or a separate actor, and come back only for the UI update."
+          ],
+          "pitfalls": [
+            "Assuming async means the code runs in the background. An async method on a @MainActor type runs on the main actor.",
+            "Marking everything @MainActor and then decoding large JSON there, which freezes the UI.",
+            "Silencing compiler errors with @unchecked Sendable or nonisolated(unsafe) instead of fixing the isolation."
+          ],
+          "followUps": [
+            "A shared library module also switches to MainActor default isolation. What problems could that cause for its callers?",
+            "How would you unit test that refresh updates items without running any UI?"
+          ]
+        },
+        "es": {
+          "title": "Llevar las actualizaciones de estado de la UI al main actor",
+          "prompt": "Este view model asigna una propiedad @Published desde un completion handler que se ejecuta en una cola en segundo plano, y SwiftUI avisa de que se publican cambios desde un hilo en segundo plano. Explica cómo lo pasarías a Swift concurrency con @MainActor, qué añade el modo de lenguaje Swift 6 y qué cambian los ajustes de aislamiento por defecto de Swift 6.2.",
+          "hints": [
+            "¿Qué actor debería ser dueño del estado que lee SwiftUI?",
+            "Después de un await dentro de un método @MainActor, ¿dónde se reanuda el método?",
+            "Compara cómo informan del mismo error de aislamiento el modo Swift 5 y el modo Swift 6."
+          ],
+          "goodAnswerOutline": [
+            "Marca el view model con @MainActor para que su estado y sus métodos queden aislados en el main actor. Haz refresh async y escribe items = try await api.items(). El método se reanuda en el main actor tras el await, así que la asignación ocurre en el hilo principal.",
+            "Desde código nonisolated, llega al main actor esperando una función @MainActor o con await MainActor.run { }. Evita mezclar DispatchQueue.main.async en código que ya usa actores.",
+            "El modo de lenguaje Swift 6 convierte en errores las comprobaciones de seguridad frente a carreras de datos. Tocar estado del main actor desde un contexto nonisolated, o pasar un valor no Sendable entre dominios de aislamiento, deja de compilar. En modo Swift 5, la comprobación estricta de concurrencia muestra los mismos problemas como avisos.",
+            "Swift 6.2 permite que un módulo use MainActor como aislamiento por defecto (SE-0466): el código sin anotar queda en el main actor y el trabajo en segundo plano se marca nonisolated o @concurrent. Xcode 26 lo activa en los proyectos de app nuevos. Además, una función próxima (SE-0461) ejecuta las funciones async nonisolated en el actor del llamador salvo que lleven @concurrent.",
+            "Mantén el trabajo pesado, como decodificar o procesar imágenes, fuera del main actor, en una función nonisolated o @concurrent o en otro actor, y vuelve solo para actualizar la UI."
+          ],
+          "pitfalls": [
+            "Suponer que async significa que el código se ejecuta en segundo plano. Un método async de un tipo @MainActor se ejecuta en el main actor.",
+            "Marcar todo con @MainActor y luego decodificar un JSON grande ahí, lo que congela la UI.",
+            "Silenciar los errores del compilador con @unchecked Sendable o nonisolated(unsafe) en lugar de corregir el aislamiento."
+          ],
+          "followUps": [
+            "Un módulo de biblioteca compartido también pasa a MainActor como aislamiento por defecto. ¿Qué problemas podría causar a quienes lo usan?",
+            "¿Cómo probarías con un test unitario que refresh actualiza items sin ejecutar ninguna UI?"
+          ]
+        },
+        "fr": {
+          "title": "Ramener les mises à jour d'état de l'UI sur le main actor",
+          "prompt": "Ce view model modifie une propriété @Published depuis un completion handler exécuté sur une file en arrière-plan, et SwiftUI signale la publication de changements depuis un thread d'arrière-plan. Expliquez comment vous le passeriez à Swift concurrency avec @MainActor, ce qu'apporte le mode de langage Swift 6 et ce que changent les réglages d'isolation par défaut de Swift 6.2.",
+          "hints": [
+            "Quel actor devrait posséder l'état que lit SwiftUI ?",
+            "Après un await dans une méthode @MainActor, où la méthode reprend-elle ?",
+            "Comparez la façon dont le mode Swift 5 et le mode Swift 6 signalent la même erreur d'isolation."
+          ],
+          "goodAnswerOutline": [
+            "Annotez le view model avec @MainActor pour isoler son état et ses méthodes sur le main actor. Rendez refresh async et écrivez items = try await api.items(). La méthode reprend sur le main actor après le await, donc l'affectation se fait sur le thread principal.",
+            "Depuis du code nonisolated, rejoignez le main actor en attendant une fonction @MainActor ou avec await MainActor.run { }. Évitez de mêler DispatchQueue.main.async à du code qui utilise déjà des actors.",
+            "Le mode de langage Swift 6 transforme les vérifications de sûreté face aux data races en erreurs. Toucher à l'état du main actor depuis un contexte nonisolated, ou passer une valeur non Sendable d'un domaine d'isolation à un autre, ne compile plus. En mode Swift 5, la vérification stricte de la concurrence signale les mêmes problèmes sous forme d'avertissements.",
+            "Swift 6.2 permet à un module de prendre MainActor comme isolation par défaut (SE-0466) : le code non annoté est sur le main actor, le travail de fond est marqué nonisolated ou @concurrent. Xcode 26 l'active pour les nouveaux projets d'app. Une fonctionnalité à venir (SE-0461) exécute aussi les fonctions async nonisolated sur l'actor de l'appelant, sauf avec @concurrent.",
+            "Gardez le travail lourd, comme le décodage ou le traitement d'images, hors du main actor, dans une fonction nonisolated ou @concurrent ou dans un autre actor, et revenez seulement pour la mise à jour de l'UI."
+          ],
+          "pitfalls": [
+            "Croire que async veut dire exécution en arrière-plan. Une méthode async d'un type @MainActor s'exécute sur le main actor.",
+            "Tout annoter @MainActor puis y décoder un gros JSON, ce qui fige l'UI.",
+            "Faire taire le compilateur avec @unchecked Sendable ou nonisolated(unsafe) au lieu de corriger l'isolation."
+          ],
+          "followUps": [
+            "Un module de bibliothèque partagé passe lui aussi à MainActor comme isolation par défaut. Quels problèmes cela peut-il poser à ses appelants ?",
+            "Comment testeriez-vous unitairement que refresh met à jour items sans lancer d'UI ?"
+          ]
+        },
+        "de": {
+          "title": "UI-Zustandsänderungen auf den Main Actor verlagern",
+          "prompt": "Dieses View Model setzt eine @Published-Property in einem Completion Handler, der auf einer Hintergrund-Queue läuft, und SwiftUI warnt vor Änderungen aus einem Hintergrund-Thread. Erklären Sie, wie Sie es mit @MainActor auf Swift Concurrency umstellen, was der Swift-6-Sprachmodus hinzufügt und was die Standard-Isolationseinstellungen in Swift 6.2 ändern.",
+          "hints": [
+            "Welcher Actor sollte den Zustand besitzen, den SwiftUI liest?",
+            "Wo läuft eine @MainActor-Methode nach einem await weiter?",
+            "Vergleichen Sie, wie der Swift-5-Modus und der Swift-6-Modus denselben Isolationsfehler melden."
+          ],
+          "goodAnswerOutline": [
+            "Markieren Sie das View Model mit @MainActor, damit Zustand und Methoden auf den Main Actor isoliert sind. Machen Sie refresh async und schreiben Sie items = try await api.items(). Nach dem await läuft die Methode auf dem Main Actor weiter, die Zuweisung passiert also auf dem Main Thread.",
+            "Aus nonisolated Code erreichen Sie den Main Actor, indem Sie auf eine @MainActor-Funktion warten oder await MainActor.run { } verwenden. Mischen Sie kein DispatchQueue.main.async in Code, der bereits Actors nutzt.",
+            "Der Swift-6-Sprachmodus macht die Prüfungen auf Data Races zu Fehlern. Zugriffe auf Main-Actor-Zustand aus einem nonisolated Kontext oder die Übergabe eines nicht Sendable-Werts über Isolationsgrenzen kompilieren nicht mehr. Im Swift-5-Modus meldet Strict Concurrency Checking dieselben Probleme als Warnungen.",
+            "Mit Swift 6.2 kann ein Modul MainActor als Standardisolation festlegen (SE-0466): Nicht annotierter Code läuft auf dem Main Actor, Hintergrundarbeit wird mit nonisolated oder @concurrent markiert. Xcode 26 aktiviert das für neue App-Projekte. Ein Upcoming Feature (SE-0461) führt nonisolated async-Funktionen zudem auf dem Actor des Aufrufers aus, außer mit @concurrent.",
+            "Halten Sie schwere Arbeit wie Dekodierung oder Bildverarbeitung vom Main Actor fern, etwa in einer nonisolated oder @concurrent Funktion oder in einem eigenen Actor, und wechseln Sie nur für das UI-Update zurück."
+          ],
+          "pitfalls": [
+            "Anzunehmen, async bedeute Ausführung im Hintergrund. Eine async-Methode eines @MainActor-Typs läuft auf dem Main Actor.",
+            "Alles mit @MainActor zu markieren und dort dann großes JSON zu dekodieren, was die UI einfriert.",
+            "Compilerfehler mit @unchecked Sendable oder nonisolated(unsafe) zum Schweigen zu bringen, statt die Isolation zu korrigieren."
+          ],
+          "followUps": [
+            "Ein gemeinsam genutztes Bibliotheksmodul stellt ebenfalls auf MainActor als Standardisolation um. Welche Probleme kann das für seine Aufrufer verursachen?",
+            "Wie würden Sie per Unit-Test prüfen, dass refresh items aktualisiert, ohne eine UI zu starten?"
+          ]
+        },
+        "ar": {
+          "title": "نقل تحديثات حالة الواجهة إلى الـ main actor",
+          "prompt": "يعيّن نموذج العرض هذا خاصية @Published من داخل completion handler يعمل على طابور في الخلفية، ويُصدر SwiftUI تحذيرًا من نشر تغييرات من خيط خلفي. اشرح كيف تنقله إلى Swift concurrency باستخدام @MainActor، وما الذي يضيفه وضع اللغة Swift 6، وما الذي تغيّره إعدادات العزل الافتراضية في Swift 6.2.",
+          "hints": [
+            "أي actor يجب أن يملك الحالة التي يقرؤها SwiftUI؟",
+            "بعد await داخل دالة @MainActor، أين تستأنف الدالة عملها؟",
+            "قارن كيف يبلّغ وضع Swift 5 ووضع Swift 6 عن خطأ العزل نفسه."
+          ],
+          "goodAnswerOutline": [
+            "علّم نموذج العرض بـ @MainActor كي تُعزل حالته ودواله على الـ main actor. اجعل refresh دالة async واكتب items = try await api.items(). تستأنف الدالة على الـ main actor بعد await، فيحدث الإسناد على الخيط الرئيسي.",
+            "من كود nonisolated، اصل إلى الـ main actor بانتظار دالة @MainActor أو عبر await MainActor.run { }. وتجنّب خلط DispatchQueue.main.async مع كود يستخدم الـ actors أصلًا.",
+            "يحوّل وضع اللغة Swift 6 فحوص الأمان من سباقات البيانات إلى أخطاء. فالوصول إلى حالة الـ main actor من سياق nonisolated، أو تمرير قيمة غير Sendable عبر حدود العزل، لم يعد يُترجَم. أما في وضع Swift 5 فيعرض الفحص الصارم للتزامن المشكلات نفسها كتحذيرات.",
+            "يتيح Swift 6.2 للوحدة البرمجية جعل MainActor عزلها الافتراضي (SE-0466)، فيصبح الكود غير الموسوم معزولًا على الـ main actor ويُعلَّم العمل الخلفي بـ nonisolated أو @concurrent. وتفعّل مشاريع التطبيقات الجديدة في Xcode 26 هذا الإعداد. كما يقدم Swift 6.2 ميزة قادمة (SE-0461) تشغّل دوال async غير المعزولة على actor المستدعي ما لم تُعلَّم بـ @concurrent.",
+            "أبقِ العمل الثقيل، مثل فك الترميز أو معالجة الصور، خارج الـ main actor في دالة nonisolated أو @concurrent أو في actor منفصل، وعُد إليه فقط لتحديث الواجهة."
+          ],
+          "pitfalls": [
+            "افتراض أن async تعني التنفيذ في الخلفية. دالة async في نوع موسوم بـ @MainActor تعمل على الـ main actor.",
+            "وسم كل شيء بـ @MainActor ثم فك ترميز JSON كبير هناك، ما يجمّد الواجهة.",
+            "إسكات أخطاء المترجم بـ @unchecked Sendable أو nonisolated(unsafe) بدلًا من إصلاح العزل."
+          ],
+          "followUps": [
+            "انتقلت وحدة مكتبة مشتركة أيضًا إلى MainActor كعزل افتراضي. ما المشكلات التي قد يسببها ذلك لمن يستدعونها؟",
+            "كيف تختبر باختبار وحدة أن refresh يحدّث items دون تشغيل أي واجهة؟"
+          ]
+        },
+        "ru": {
+          "title": "Перенос обновлений состояния UI на main actor",
+          "prompt": "Этот view model меняет свойство @Published из completion handler, который выполняется на фоновой очереди, и SwiftUI предупреждает о публикации изменений из фонового потока. Объясните, как перевести его на Swift concurrency с @MainActor, что добавляет языковой режим Swift 6 и что меняют настройки изоляции по умолчанию в Swift 6.2.",
+          "hints": [
+            "Какой actor должен владеть состоянием, которое читает SwiftUI?",
+            "Где продолжается метод с @MainActor после await?",
+            "Сравните, как режим Swift 5 и режим Swift 6 сообщают об одной и той же ошибке изоляции."
+          ],
+          "goodAnswerOutline": [
+            "Пометьте view model как @MainActor, чтобы его состояние и методы были изолированы на main actor. Сделайте refresh асинхронным и пишите items = try await api.items(). После await метод продолжается на main actor, так что присваивание происходит в главном потоке.",
+            "Из nonisolated-кода на main actor попадают через await вызова функции с @MainActor или через await MainActor.run { }. Не смешивайте DispatchQueue.main.async с кодом, который уже использует акторы.",
+            "Языковой режим Swift 6 превращает проверки на гонки данных в ошибки. Обращение к состоянию main actor из nonisolated-контекста или передача не-Sendable значения через границу изоляции больше не компилируется. В режиме Swift 5 строгая проверка конкурентности выдаёт те же проблемы как предупреждения.",
+            "В Swift 6.2 модуль может сделать MainActor изоляцией по умолчанию (SE-0466): неаннотированный код изолирован на main actor, а фоновую работу помечают nonisolated или @concurrent. Новые проекты приложений в Xcode 26 включают это. Ещё в Swift 6.2 есть upcoming feature (SE-0461), при которой nonisolated async-функции выполняются на акторе вызывающего, если они не помечены @concurrent.",
+            "Тяжёлую работу, например декодирование или обработку изображений, держите вне main actor: в nonisolated или @concurrent функции или в отдельном акторе, а возвращайтесь только для обновления UI."
+          ],
+          "pitfalls": [
+            "Считать, что async означает выполнение в фоне. Асинхронный метод типа с @MainActor выполняется на main actor.",
+            "Пометить всё как @MainActor и декодировать там большой JSON, из-за чего UI зависает.",
+            "Глушить ошибки компилятора через @unchecked Sendable или nonisolated(unsafe) вместо исправления изоляции."
+          ],
+          "followUps": [
+            "Общий библиотечный модуль тоже переходит на MainActor как изоляцию по умолчанию. Какие проблемы это может создать для его пользователей?",
+            "Как юнит-тестом проверить, что refresh обновляет items, не запуская UI?"
+          ]
+        },
+        "zh": {
+          "title": "把界面状态更新移到 main actor 上",
+          "prompt": "这个视图模型在后台队列上运行的 completion handler 中设置 @Published 属性，SwiftUI 因此警告不能从后台线程发布更改。请说明你会如何借助 @MainActor 把它迁移到 Swift 并发、Swift 6 语言模式带来了什么，以及 Swift 6.2 的默认隔离设置改变了什么。",
+          "hints": [
+            "SwiftUI 读取的状态应该归哪个 actor 所有？",
+            "在 @MainActor 方法内的 await 之后，方法会在哪里恢复执行？",
+            "比较一下 Swift 5 模式和 Swift 6 模式如何报告同一个隔离错误。"
+          ],
+          "goodAnswerOutline": [
+            "给视图模型标注 @MainActor，让它的状态和方法隔离在 main actor 上。把 refresh 改成 async，写成 items = try await api.items()。方法在 await 之后会回到 main actor 上恢复，所以赋值发生在主线程。",
+            "在 nonisolated 代码中，可以通过 await 调用 @MainActor 函数，或用 await MainActor.run { } 回到 main actor。不要在已经使用 actor 的代码里再混用 DispatchQueue.main.async。",
+            "Swift 6 语言模式把数据竞争安全检查变成错误。从 nonisolated 上下文访问 main actor 的状态，或跨隔离边界传递非 Sendable 的值，都无法通过编译。在 Swift 5 模式下，严格并发检查会把同样的问题报告为警告。",
+            "Swift 6.2 允许模块把 MainActor 设为默认隔离（SE-0466），未标注的代码就隔离在 main actor 上，后台工作要标注 nonisolated 或 @concurrent。Xcode 26 新建的应用项目会开启这一设置。Swift 6.2 还提供了一个即将启用的特性（SE-0461），让 nonisolated 的 async 函数在调用者的 actor 上运行，除非它被标注为 @concurrent。",
+            "把解码、图片处理等繁重工作放在 main actor 之外，例如 nonisolated 或 @concurrent 函数，或单独的 actor 中，只在更新界面时切回来。"
+          ],
+          "pitfalls": [
+            "以为 async 就意味着在后台运行。@MainActor 类型上的 async 方法是在 main actor 上运行的。",
+            "把所有东西都标成 @MainActor，然后在上面解码大型 JSON，导致界面卡住。",
+            "用 @unchecked Sendable 或 nonisolated(unsafe) 压掉编译错误，而不是修正隔离。"
+          ],
+          "followUps": [
+            "一个共享的库模块也改用 MainActor 作为默认隔离。这会给调用方带来哪些问题？",
+            "你会如何在不运行任何界面的情况下，用单元测试验证 refresh 会更新 items？"
+          ]
+        },
+        "ja": {
+          "title": "UI の状態更新を main actor に移す",
+          "prompt": "このビューモデルは、バックグラウンドキューで実行される completion handler の中で @Published プロパティを更新しており、SwiftUI がバックグラウンドスレッドからの変更通知について警告を出しています。@MainActor を使って Swift Concurrency に移行する方法、Swift 6 言語モードで何が加わるか、Swift 6.2 のデフォルト分離設定で何が変わるかを説明してください。",
+          "hints": [
+            "SwiftUI が読む状態は、どの actor が所有するべきでしょうか。",
+            "@MainActor のメソッド内で await した後、メソッドはどこで再開しますか。",
+            "同じ分離のミスを、Swift 5 モードと Swift 6 モードがそれぞれどう報告するか比べてください。"
+          ],
+          "goodAnswerOutline": [
+            "ビューモデルに @MainActor を付け、状態とメソッドを main actor に分離します。refresh を async にして items = try await api.items() と書きます。await の後は main actor 上で再開するため、代入はメインスレッドで行われます。",
+            "nonisolated なコードからは、@MainActor の関数を await で呼ぶか、await MainActor.run { } で main actor に移ります。すでに actor を使っているコードに DispatchQueue.main.async を混ぜるのは避けます。",
+            "Swift 6 言語モードでは、データ競合の安全性チェックがエラーになります。nonisolated なコンテキストから main actor の状態に触れたり、Sendable でない値を分離境界をまたいで渡したりするとコンパイルできません。Swift 5 モードでは、厳格な並行性チェックが同じ問題を警告として報告します。",
+            "Swift 6.2 では、モジュールのデフォルト分離を MainActor にできます（SE-0466）。注釈のないコードは main actor に分離され、バックグラウンド処理には nonisolated や @concurrent を付けます。Xcode 26 で新規作成したアプリプロジェクトではこれが有効です。Swift 6.2 には、@concurrent が付いていない nonisolated な async 関数を呼び出し元の actor で実行する今後有効化予定の機能（SE-0461）もあります。",
+            "デコードや画像処理のような重い処理は、nonisolated や @concurrent の関数、あるいは別の actor に置いて main actor から外し、UI の更新時だけ戻ります。"
+          ],
+          "pitfalls": [
+            "async ならバックグラウンドで動くと思い込むこと。@MainActor 型の async メソッドは main actor 上で動きます。",
+            "すべてに @MainActor を付け、そこで大きな JSON をデコードして UI を固まらせること。",
+            "分離を直さずに、@unchecked Sendable や nonisolated(unsafe) でコンパイラのエラーを黙らせること。"
+          ],
+          "followUps": [
+            "共有ライブラリのモジュールもデフォルト分離を MainActor に切り替えました。呼び出し側にどんな問題が起こり得ますか。",
+            "UI を一切動かさずに、refresh が items を更新することをユニットテストでどう確かめますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-sendable-data-race-fixes",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "swift",
+        "code": "class Counter {\n    var value = 0\n}\n\nfunc start() {\n    let counter = Counter()\n    Task.detached {\n        counter.value += 1 // error in the Swift 6 language mode\n    }\n    counter.value += 1\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Fixing a Sendable error instead of silencing it",
+          "prompt": "After switching a package to the Swift 6 language mode, this code no longer compiles. Explain what the compiler is protecting you from, then describe at least three different ways to fix it and when you would pick each one.",
+          "hints": [
+            "Which two pieces of code can touch counter.value at the same time?",
+            "What makes a class Sendable, and does Counter meet those rules?",
+            "Consider whether the state needs to be shared at all."
+          ],
+          "goodAnswerOutline": [
+            "The detached task runs concurrently with the rest of start(), and both modify counter.value. Counter is a non-final class with mutable state, so it is not Sendable, and the Swift 6 language mode rejects sharing it across that boundary.",
+            "Swift 6 region-based isolation and sending parameters let a non-Sendable value move into a task when the caller never uses it again. Here the last line still uses counter, so the transfer is unsafe and stays an error.",
+            "Fix by not sharing: use a struct and give the task its own copy, or return a result from the task instead of mutating shared state.",
+            "Fix by protecting the state: make Counter an actor and await its methods, or keep a final class whose only stored property is a Mutex from the Synchronization module (Swift 6, iOS 18 and macOS 15 or later). A Mutex fits short synchronous critical sections; an actor fits when callers can await.",
+            "@unchecked Sendable tells the compiler to trust you. Use it only when the type really synchronizes its own state, such as with a lock, and document why."
+          ],
+          "pitfalls": [
+            "Adding @unchecked Sendable to Counter without adding any synchronization, which hides a real data race.",
+            "Making Counter an actor and then calling it from synchronous code that cannot await.",
+            "Believing a final class is Sendable just because it is final, even though it still has var properties."
+          ],
+          "followUps": [
+            "When would you choose Mutex over an actor for this counter?",
+            "The class comes from a third-party module that has not adopted Sendable. What are your options?"
+          ]
+        },
+        "es": {
+          "title": "Corregir un error de Sendable en lugar de silenciarlo",
+          "prompt": "Tras pasar un paquete al modo de lenguaje Swift 6, este código ya no compila. Explica de qué te protege el compilador y describe al menos tres formas distintas de arreglarlo y cuándo elegirías cada una.",
+          "hints": [
+            "¿Qué dos partes del código pueden tocar counter.value al mismo tiempo?",
+            "¿Qué hace que una clase sea Sendable y cumple Counter esas reglas?",
+            "Plantéate si de verdad hace falta compartir el estado."
+          ],
+          "goodAnswerOutline": [
+            "La tarea desacoplada se ejecuta en paralelo con el resto de start() y ambas modifican counter.value. Counter es una clase no final con estado mutable, así que no es Sendable, y el modo de lenguaje Swift 6 rechaza compartirla a través de esa frontera.",
+            "El aislamiento por regiones de Swift 6 y los parámetros sending permiten mover un valor no Sendable a una tarea si el llamador no lo vuelve a usar. Aquí la última línea sigue usando counter, así que la transferencia no es segura y sigue siendo un error.",
+            "Arreglo sin compartir: usa un struct y da a la tarea su propia copia, o devuelve un resultado desde la tarea en lugar de mutar estado compartido.",
+            "Arreglo protegiendo el estado: convierte Counter en un actor y espera sus métodos con await, o usa una clase final cuya única propiedad almacenada sea un Mutex del módulo Synchronization (Swift 6, iOS 18 y macOS 15 o posteriores). Un Mutex encaja en secciones críticas síncronas y cortas; un actor, cuando los llamadores pueden usar await.",
+            "@unchecked Sendable le dice al compilador que confíe en ti. Úsalo solo cuando el tipo sincronice de verdad su propio estado, por ejemplo con un lock, y documenta el motivo."
+          ],
+          "pitfalls": [
+            "Añadir @unchecked Sendable a Counter sin ninguna sincronización, lo que esconde una carrera de datos real.",
+            "Convertir Counter en un actor y luego llamarlo desde código síncrono que no puede usar await.",
+            "Creer que una clase es Sendable solo por ser final, aunque siga teniendo propiedades var."
+          ],
+          "followUps": [
+            "¿Cuándo elegirías Mutex en lugar de un actor para este contador?",
+            "La clase viene de un módulo de terceros que no ha adoptado Sendable. ¿Qué opciones tienes?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger une erreur Sendable au lieu de la faire taire",
+          "prompt": "Après le passage d'un package au mode de langage Swift 6, ce code ne compile plus. Expliquez contre quoi le compilateur vous protège, puis décrivez au moins trois façons différentes de corriger le problème et quand vous choisiriez chacune.",
+          "hints": [
+            "Quelles deux parties du code peuvent toucher counter.value en même temps ?",
+            "Qu'est-ce qui rend une classe Sendable, et Counter respecte-t-elle ces règles ?",
+            "Demandez-vous si l'état a vraiment besoin d'être partagé."
+          ],
+          "goodAnswerOutline": [
+            "La tâche détachée s'exécute en parallèle avec la suite de start(), et les deux modifient counter.value. Counter est une classe non final avec un état mutable, donc pas Sendable, et le mode de langage Swift 6 refuse de la partager à travers cette frontière.",
+            "L'isolation par régions de Swift 6 et les paramètres sending permettent de transférer une valeur non Sendable dans une tâche si l'appelant ne s'en sert plus ensuite. Ici, la dernière ligne utilise encore counter : le transfert n'est pas sûr et l'erreur reste.",
+            "Corriger sans partager : utiliser un struct et donner à la tâche sa propre copie, ou renvoyer un résultat depuis la tâche au lieu de modifier un état partagé.",
+            "Corriger en protégeant l'état : faire de Counter un actor et attendre ses méthodes avec await, ou garder une classe final dont la seule propriété stockée est un Mutex du module Synchronization (Swift 6, iOS 18 et macOS 15 ou ultérieurs). Un Mutex convient aux sections critiques synchrones et courtes ; un actor, quand les appelants peuvent faire await.",
+            "@unchecked Sendable demande au compilateur de vous faire confiance. Ne l'utilisez que si le type synchronise réellement son propre état, par exemple avec un verrou, et documentez pourquoi."
+          ],
+          "pitfalls": [
+            "Ajouter @unchecked Sendable à Counter sans aucune synchronisation, ce qui cache une vraie data race.",
+            "Faire de Counter un actor puis l'appeler depuis du code synchrone qui ne peut pas faire await.",
+            "Croire qu'une classe est Sendable parce qu'elle est final, alors qu'elle a encore des propriétés var."
+          ],
+          "followUps": [
+            "Quand préféreriez-vous un Mutex à un actor pour ce compteur ?",
+            "La classe vient d'un module tiers qui n'a pas adopté Sendable. Quelles sont vos options ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Sendable-Fehler beheben statt ihn zu unterdrücken",
+          "prompt": "Nachdem ein Package auf den Swift-6-Sprachmodus umgestellt wurde, kompiliert dieser Code nicht mehr. Erklären Sie, wovor der Compiler Sie schützt, und beschreiben Sie mindestens drei verschiedene Lösungen und wann Sie welche wählen.",
+          "hints": [
+            "Welche zwei Codestellen können gleichzeitig auf counter.value zugreifen?",
+            "Was macht eine Klasse Sendable, und erfüllt Counter diese Regeln?",
+            "Überlegen Sie, ob der Zustand überhaupt geteilt werden muss."
+          ],
+          "goodAnswerOutline": [
+            "Der detached Task läuft parallel zum Rest von start(), und beide ändern counter.value. Counter ist eine nicht finale Klasse mit veränderlichem Zustand und damit nicht Sendable, deshalb lehnt der Swift-6-Sprachmodus das Teilen über diese Grenze ab.",
+            "Region-based Isolation und sending-Parameter in Swift 6 erlauben es, einen nicht Sendable-Wert in einen Task zu übergeben, wenn der Aufrufer ihn danach nicht mehr nutzt. Hier verwendet die letzte Zeile counter noch, also ist die Übergabe unsicher und bleibt ein Fehler.",
+            "Lösung ohne Teilen: ein Struct verwenden und dem Task eine eigene Kopie geben, oder aus dem Task ein Ergebnis zurückgeben, statt geteilten Zustand zu ändern.",
+            "Lösung durch Schutz des Zustands: Counter zu einem Actor machen und seine Methoden mit await aufrufen, oder eine finale Klasse behalten, deren einzige gespeicherte Property ein Mutex aus dem Modul Synchronization ist (Swift 6, iOS 18 und macOS 15 oder neuer). Ein Mutex passt zu kurzen synchronen kritischen Abschnitten, ein Actor, wenn Aufrufer warten können.",
+            "@unchecked Sendable sagt dem Compiler, er solle Ihnen vertrauen. Setzen Sie es nur ein, wenn der Typ seinen Zustand wirklich selbst synchronisiert, etwa mit einem Lock, und dokumentieren Sie den Grund."
+          ],
+          "pitfalls": [
+            "Counter mit @unchecked Sendable zu markieren, ohne irgendeine Synchronisation einzubauen. Das versteckt ein echtes Data Race.",
+            "Counter zu einem Actor zu machen und ihn dann aus synchronem Code aufzurufen, der nicht warten kann.",
+            "Zu glauben, eine Klasse sei Sendable, nur weil sie final ist, obwohl sie noch var-Properties hat."
+          ],
+          "followUps": [
+            "Wann würden Sie für diesen Zähler einen Mutex statt eines Actors wählen?",
+            "Die Klasse stammt aus einem Drittanbieter-Modul, das Sendable nicht übernommen hat. Welche Möglichkeiten haben Sie?"
+          ]
+        },
+        "ar": {
+          "title": "إصلاح خطأ Sendable بدلًا من إسكاته",
+          "prompt": "بعد نقل حزمة إلى وضع اللغة Swift 6، لم يعد هذا الكود يُترجَم. اشرح ما الذي يحميك منه المترجم، ثم صِف ثلاث طرق مختلفة على الأقل لإصلاحه ومتى تختار كلًّا منها.",
+          "hints": [
+            "ما الجزءان من الكود اللذان قد يصلان إلى counter.value في الوقت نفسه؟",
+            "ما الذي يجعل الصنف Sendable، وهل يستوفي Counter هذه الشروط؟",
+            "فكّر في ما إذا كانت الحالة تحتاج إلى المشاركة أصلًا."
+          ],
+          "goodAnswerOutline": [
+            "تعمل المهمة المنفصلة بالتوازي مع بقية start()، وكلاهما يعدّل counter.value. الصنف Counter غير نهائي وله حالة قابلة للتعديل، فهو ليس Sendable، ويرفض وضع اللغة Swift 6 مشاركته عبر هذه الحدود.",
+            "يسمح العزل القائم على المناطق ومعاملات sending في Swift 6 بنقل قيمة غير Sendable إلى مهمة إذا لم يستخدمها المستدعي بعد ذلك. لكن السطر الأخير هنا ما زال يستخدم counter، فالنقل غير آمن ويبقى خطأً.",
+            "الإصلاح بعدم المشاركة: استخدم struct وأعطِ المهمة نسختها الخاصة، أو أعِد نتيجة من المهمة بدلًا من تعديل حالة مشتركة.",
+            "الإصلاح بحماية الحالة: اجعل Counter من نوع actor واستدعِ دواله مع await، أو أبقِ صنفًا نهائيًا (final) خاصيته المخزنة الوحيدة Mutex من وحدة Synchronization (في Swift 6، ويتطلب iOS 18 وmacOS 15 أو أحدث). يناسب Mutex الأقسام الحرجة المتزامنة القصيرة، ويناسب الـ actor حين يستطيع المستدعون الانتظار بـ await.",
+            "تطلب @unchecked Sendable من المترجم أن يثق بك. استخدمها فقط حين يزامن النوع حالته فعلًا، مثلًا بقفل، ووثّق السبب."
+          ],
+          "pitfalls": [
+            "إضافة @unchecked Sendable إلى Counter دون أي مزامنة، ما يخفي سباق بيانات حقيقيًا.",
+            "تحويل Counter إلى actor ثم استدعاؤه من كود متزامن لا يستطيع استخدام await.",
+            "الاعتقاد بأن الصنف Sendable لمجرد أنه final رغم أنه ما زال يملك خصائص var."
+          ],
+          "followUps": [
+            "متى تختار Mutex بدلًا من actor لهذا العدّاد؟",
+            "الصنف يأتي من وحدة لطرف ثالث لم تعتمد Sendable. ما الخيارات المتاحة لك؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправить ошибку Sendable, а не заглушить её",
+          "prompt": "После перевода пакета на языковой режим Swift 6 этот код перестал компилироваться. Объясните, от чего вас защищает компилятор, и опишите хотя бы три разных способа исправления и когда вы выберете каждый из них.",
+          "hints": [
+            "Какие два участка кода могут одновременно обращаться к counter.value?",
+            "Что делает класс Sendable и соответствует ли Counter этим правилам?",
+            "Подумайте, нужно ли вообще разделять это состояние."
+          ],
+          "goodAnswerOutline": [
+            "Отсоединённая задача выполняется параллельно с остальной частью start(), и обе меняют counter.value. Counter не final и содержит изменяемое состояние, поэтому он не Sendable, и языковой режим Swift 6 не даёт разделять его через эту границу.",
+            "Изоляция по регионам и параметры sending в Swift 6 позволяют передать не-Sendable значение в задачу, если вызывающий больше его не использует. Здесь последняя строка всё ещё обращается к counter, так что передача небезопасна и ошибка остаётся.",
+            "Исправление без разделения: использовать структуру и дать задаче собственную копию или возвращать из задачи результат вместо изменения общего состояния.",
+            "Исправление с защитой состояния: сделать Counter актором и вызывать его методы через await или оставить final-класс, единственное хранимое свойство которого Mutex из модуля Synchronization (Swift 6, iOS 18 и macOS 15 или новее). Mutex подходит для коротких синхронных критических секций, актор подходит, когда вызывающие могут ждать.",
+            "@unchecked Sendable просит компилятор поверить вам на слово. Используйте его, только если тип действительно сам синхронизирует состояние, например блокировкой, и объясните это в комментарии."
+          ],
+          "pitfalls": [
+            "Добавить Counter атрибут @unchecked Sendable без всякой синхронизации и тем самым спрятать настоящую гонку данных.",
+            "Сделать Counter актором и вызывать его из синхронного кода, который не может использовать await.",
+            "Считать класс Sendable только потому, что он final, хотя у него остались var-свойства."
+          ],
+          "followUps": [
+            "Когда для этого счётчика вы выберете Mutex, а не актор?",
+            "Класс приходит из стороннего модуля, который не поддерживает Sendable. Какие у вас варианты?"
+          ]
+        },
+        "zh": {
+          "title": "修复 Sendable 错误，而不是把它压下去",
+          "prompt": "某个包切换到 Swift 6 语言模式后，这段代码无法编译了。请解释编译器在防止什么问题，然后至少给出三种不同的修复方式，并说明各自适用的场景。",
+          "hints": [
+            "哪两段代码可能同时访问 counter.value？",
+            "怎样的类才是 Sendable 的？Counter 满足这些条件吗？",
+            "想一想这个状态是否真的需要共享。"
+          ],
+          "goodAnswerOutline": [
+            "分离任务与 start() 的剩余部分并发运行，两者都会修改 counter.value。Counter 是带可变状态的非 final 类，所以不是 Sendable，Swift 6 语言模式会拒绝跨越这个边界共享它。",
+            "Swift 6 的基于区域的隔离和 sending 参数允许把非 Sendable 的值转移进任务，前提是调用方之后不再使用它。这里最后一行仍在使用 counter，所以转移不安全，依然报错。",
+            "不共享的修复：改用结构体，让任务拿到自己的副本；或者让任务返回结果，而不是修改共享状态。",
+            "保护状态的修复：把 Counter 改成 actor，用 await 调用它的方法；或者保留一个 final 类，让它唯一的存储属性是 Synchronization 模块中的 Mutex（Swift 6，需要 iOS 18 和 macOS 15 或更高版本）。Mutex 适合短小的同步临界区，actor 适合调用方可以 await 的场景。",
+            "@unchecked Sendable 是让编译器相信你。只有当类型确实自己做了同步（例如用锁）时才使用，并写明理由。"
+          ],
+          "pitfalls": [
+            "给 Counter 加上 @unchecked Sendable 却没有任何同步，掩盖了真实的数据竞争。",
+            "把 Counter 改成 actor，却从无法 await 的同步代码中调用它。",
+            "以为类只要是 final 就是 Sendable，即使它还有 var 属性。"
+          ],
+          "followUps": [
+            "对这个计数器，什么情况下你会选择 Mutex 而不是 actor？",
+            "这个类来自一个尚未采用 Sendable 的第三方模块。你有哪些选择？"
+          ]
+        },
+        "ja": {
+          "title": "Sendable のエラーを黙らせずに直す",
+          "prompt": "パッケージを Swift 6 言語モードに切り替えたところ、このコードがコンパイルできなくなりました。コンパイラが何から守ってくれているのかを説明し、異なる修正方法を少なくとも 3 つ挙げて、それぞれをどんなときに選ぶか述べてください。",
+          "hints": [
+            "counter.value に同時にアクセスし得るのは、コードのどの 2 か所ですか。",
+            "クラスが Sendable になる条件は何で、Counter はそれを満たしていますか。",
+            "そもそもこの状態を共有する必要があるか考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "デタッチされたタスクは start() の残りの部分と並行して動き、どちらも counter.value を変更します。Counter は可変状態を持つ final でないクラスなので Sendable ではなく、Swift 6 言語モードはこの境界をまたいだ共有を拒否します。",
+            "Swift 6 のリージョンベースの分離と sending パラメーターを使えば、呼び出し側がその後使わない限り、Sendable でない値をタスクに移せます。ここでは最後の行がまだ counter を使っているため、移動は安全でなく、エラーのままです。",
+            "共有しない修正：構造体にしてタスクに独自のコピーを渡すか、共有状態を変更する代わりにタスクから結果を返します。",
+            "状態を守る修正：Counter を actor にして await でメソッドを呼ぶか、保存プロパティが Synchronization モジュールの Mutex だけの final クラスにします（Swift 6、iOS 18 と macOS 15 以降が必要）。Mutex は短い同期的なクリティカルセクション向きで、actor は呼び出し側が await できる場合に向いています。",
+            "@unchecked Sendable はコンパイラに自分を信用させるものです。ロックなどで型が自分の状態を本当に同期している場合だけ使い、理由を書き残します。"
+          ],
+          "pitfalls": [
+            "同期を何も加えずに Counter に @unchecked Sendable を付け、本物のデータ競合を隠すこと。",
+            "Counter を actor にしたのに、await できない同期コードから呼ぼうとすること。",
+            "var プロパティが残っているのに、final だから Sendable だと考えること。"
+          ],
+          "followUps": [
+            "このカウンターで actor ではなく Mutex を選ぶのはどんなときですか。",
+            "このクラスが Sendable に対応していないサードパーティのモジュールのものだとしたら、どんな選択肢がありますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-optional-unwrapping-choices",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "swift",
+        "code": "struct User {\n    let id: UUID\n    let nickname: String?\n}\n\nfunc greeting(for user: User?) -> String {\n    return \"Hello, \" + user!.nickname!\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Replacing force unwraps in a greeting function",
+          "prompt": "This function crashes in production for some users. Rewrite it in idiomatic Swift and explain when each unwrapping tool fits: if let, guard let, the nil-coalescing operator, optional chaining and force unwrapping.",
+          "hints": [
+            "There are two different values here that can be nil. What should the greeting say in each case?",
+            "Which tool lets you exit early and keep the main path unindented?"
+          ],
+          "goodAnswerOutline": [
+            "The crash comes from force unwrapping: if user or nickname is nil, the ! traps at runtime.",
+            "A direct rewrite is \"Hello, \" + (user?.nickname ?? \"there\"). Optional chaining stops at the first nil and returns nil, and ?? supplies the default.",
+            "guard let fits early exits: the bound names stay available for the rest of the function. if let fits a branch that only runs when a value exists. Since Swift 5.7 you can write the shorthand guard let user or if let user.",
+            "Force unwrapping is fine when nil can only mean a programmer error and a crash is the right signal, such as a resource bundled with the app. Even then, guard with preconditionFailure and a message makes the cause clearer in a crash report.",
+            "Implicitly unwrapped optionals (String!) exist mostly for outlets and two-phase initialization. They crash just like ! if read while nil."
+          ],
+          "pitfalls": [
+            "Replacing every ! with ?? \"\" so bad data silently turns into empty strings on screen.",
+            "Nesting several if let blocks when one guard statement with multiple conditions reads better."
+          ],
+          "followUps": [
+            "How would you model a nickname that is not loaded yet, as opposed to one the user never set?",
+            "What does optional chaining return when you call a method that returns Void?"
+          ]
+        },
+        "es": {
+          "title": "Sustituir los force unwraps de una función de saludo",
+          "prompt": "Esta función falla en producción para algunos usuarios. Reescríbela en Swift idiomático y explica cuándo encaja cada herramienta para desenvolver opcionales: if let, guard let, el operador de coalescencia nula, el encadenamiento opcional y el desenvolvimiento forzado.",
+          "hints": [
+            "Aquí hay dos valores distintos que pueden ser nil. ¿Qué debería decir el saludo en cada caso?",
+            "¿Qué herramienta te permite salir pronto y mantener el camino principal sin sangría?"
+          ],
+          "goodAnswerOutline": [
+            "El fallo viene del desenvolvimiento forzado: si user o nickname es nil, el ! detiene la app en tiempo de ejecución.",
+            "Una reescritura directa es \"Hello, \" + (user?.nickname ?? \"there\"). El encadenamiento opcional se detiene en el primer nil y devuelve nil, y ?? aporta el valor por defecto.",
+            "guard let encaja en salidas tempranas: los nombres enlazados siguen disponibles en el resto de la función. if let encaja en una rama que solo se ejecuta si hay valor. Desde Swift 5.7 se puede escribir la forma abreviada guard let user o if let user.",
+            "Forzar el desenvolvimiento está bien cuando nil solo puede significar un error de programación y fallar es la señal correcta, como con un recurso incluido en la app. Aun así, guard con preconditionFailure y un mensaje deja más clara la causa en el informe de fallo.",
+            "Los opcionales desenvueltos implícitamente (String!) existen sobre todo para outlets e inicialización en dos fases. Fallan igual que ! si se leen cuando valen nil."
+          ],
+          "pitfalls": [
+            "Sustituir cada ! por ?? \"\" para que los datos erróneos se conviertan en cadenas vacías en pantalla sin que nadie se entere.",
+            "Anidar varios if let cuando un solo guard con varias condiciones se lee mejor."
+          ],
+          "followUps": [
+            "¿Cómo modelarías un apodo que todavía no se ha cargado frente a uno que el usuario nunca definió?",
+            "¿Qué devuelve el encadenamiento opcional al llamar a un método que devuelve Void?"
+          ]
+        },
+        "fr": {
+          "title": "Remplacer les déballages forcés d'une fonction de salutation",
+          "prompt": "Cette fonction plante en production pour certains utilisateurs. Réécrivez-la en Swift idiomatique et expliquez quand utiliser chaque outil de déballage : if let, guard let, l'opérateur de coalescence nil, le chaînage optionnel et le déballage forcé.",
+          "hints": [
+            "Deux valeurs différentes peuvent être nil ici. Que devrait dire la salutation dans chaque cas ?",
+            "Quel outil permet de sortir tôt et de garder le chemin principal sans indentation ?"
+          ],
+          "goodAnswerOutline": [
+            "Le plantage vient du déballage forcé : si user ou nickname vaut nil, le ! interrompt l'app à l'exécution.",
+            "Une réécriture directe est \"Hello, \" + (user?.nickname ?? \"there\"). Le chaînage optionnel s'arrête au premier nil et renvoie nil, et ?? fournit la valeur par défaut.",
+            "guard let convient aux sorties anticipées : les noms liés restent disponibles dans le reste de la fonction. if let convient à une branche qui ne s'exécute que si la valeur existe. Depuis Swift 5.7, on peut écrire la forme courte guard let user ou if let user.",
+            "Le déballage forcé est acceptable quand nil ne peut signifier qu'une erreur de programmation et qu'un plantage est le bon signal, par exemple pour une ressource livrée avec l'app. Même là, guard avec preconditionFailure et un message rend la cause plus claire dans le rapport de plantage.",
+            "Les optionnels implicitement déballés (String!) servent surtout aux outlets et à l'initialisation en deux temps. Ils plantent comme ! s'ils sont lus alors qu'ils valent nil."
+          ],
+          "pitfalls": [
+            "Remplacer chaque ! par ?? \"\" pour que des données erronées deviennent en silence des chaînes vides à l'écran.",
+            "Imbriquer plusieurs if let alors qu'un seul guard avec plusieurs conditions se lit mieux."
+          ],
+          "followUps": [
+            "Comment modéliseriez-vous un pseudo pas encore chargé, par opposition à un pseudo que l'utilisateur n'a jamais défini ?",
+            "Que renvoie le chaînage optionnel quand on appelle une méthode qui renvoie Void ?"
+          ]
+        },
+        "de": {
+          "title": "Force Unwraps in einer Begrüßungsfunktion ersetzen",
+          "prompt": "Diese Funktion stürzt in Produktion bei manchen Nutzern ab. Schreiben Sie sie in idiomatisches Swift um und erklären Sie, wann welches Werkzeug zum Entpacken passt: if let, guard let, der Nil-Coalescing-Operator, Optional Chaining und Force Unwrapping.",
+          "hints": [
+            "Hier gibt es zwei verschiedene Werte, die nil sein können. Was soll die Begrüßung jeweils sagen?",
+            "Mit welchem Werkzeug können Sie früh aussteigen und den Hauptpfad ohne Einrückung halten?"
+          ],
+          "goodAnswerOutline": [
+            "Der Absturz kommt vom Force Unwrapping: Ist user oder nickname nil, bricht ! die App zur Laufzeit ab.",
+            "Eine direkte Umschreibung ist \"Hello, \" + (user?.nickname ?? \"there\"). Optional Chaining stoppt beim ersten nil und liefert nil, ?? liefert den Standardwert.",
+            "guard let passt für frühes Aussteigen, die gebundenen Namen bleiben für den Rest der Funktion verfügbar. if let passt für einen Zweig, der nur bei vorhandenem Wert läuft. Seit Swift 5.7 gibt es die Kurzform guard let user oder if let user.",
+            "Force Unwrapping ist in Ordnung, wenn nil nur einen Programmierfehler bedeuten kann und ein Absturz das richtige Signal ist, etwa bei einer mit der App ausgelieferten Ressource. Auch dann macht guard mit preconditionFailure und einer Meldung die Ursache im Absturzbericht klarer.",
+            "Implicitly Unwrapped Optionals (String!) gibt es vor allem für Outlets und zweistufige Initialisierung. Sie stürzen genauso ab wie !, wenn man sie liest, während sie nil sind."
+          ],
+          "pitfalls": [
+            "Jedes ! durch ?? \"\" zu ersetzen, sodass fehlerhafte Daten stillschweigend als leere Strings auf dem Bildschirm landen.",
+            "Mehrere if let ineinander zu schachteln, wo ein einziges guard mit mehreren Bedingungen besser lesbar ist."
+          ],
+          "followUps": [
+            "Wie würden Sie einen Spitznamen modellieren, der noch nicht geladen ist, im Unterschied zu einem, den der Nutzer nie gesetzt hat?",
+            "Was liefert Optional Chaining, wenn Sie eine Methode aufrufen, die Void zurückgibt?"
+          ]
+        },
+        "ar": {
+          "title": "استبدال فك القيم الاختيارية القسري في دالة ترحيب",
+          "prompt": "تنهار هذه الدالة في بيئة الإنتاج لدى بعض المستخدمين. أعد كتابتها بأسلوب Swift المعتاد، واشرح متى تناسب كل أداة لفك القيم الاختيارية: if let وguard let وعامل الدمج مع nil والتسلسل الاختياري والفك القسري.",
+          "hints": [
+            "هناك قيمتان مختلفتان قد تكونان nil. ماذا يجب أن تقول رسالة الترحيب في كل حالة؟",
+            "أي أداة تتيح لك الخروج المبكر وإبقاء المسار الرئيسي دون إزاحة؟"
+          ],
+          "goodAnswerOutline": [
+            "يأتي الانهيار من الفك القسري: إذا كان user أو nickname مساويًا لـ nil، يوقف ! التطبيق أثناء التشغيل.",
+            "إعادة كتابة مباشرة هي \"Hello, \" + (user?.nickname ?? \"there\"). يتوقف التسلسل الاختياري عند أول nil ويعيد nil، ويوفّر ?? القيمة الافتراضية.",
+            "يناسب guard let الخروج المبكر، إذ تبقى الأسماء المربوطة متاحة في بقية الدالة. ويناسب if let فرعًا لا يُنفَّذ إلا عند وجود القيمة. ومنذ Swift 5.7 يمكن كتابة الصيغة المختصرة guard let user أو if let user.",
+            "الفك القسري مقبول حين لا يعني nil إلا خطأً برمجيًا ويكون الانهيار هو الإشارة الصحيحة، مثل مورد مضمَّن مع التطبيق. وحتى في هذه الحالة، يوضّح guard مع preconditionFailure ورسالة السبب في تقرير الانهيار.",
+            "القيم الاختيارية المفكوكة ضمنيًا (String!) موجودة أساسًا من أجل الـ outlets والتهيئة على مرحلتين، وتنهار مثل ! إذا قُرئت وهي nil."
+          ],
+          "pitfalls": [
+            "استبدال كل ! بـ ?? \"\" فتتحول البيانات الخاطئة بصمت إلى نصوص فارغة على الشاشة.",
+            "تداخل عدة كتل if let بينما تكون جملة guard واحدة بعدة شروط أوضح."
+          ],
+          "followUps": [
+            "كيف تمثّل اسمًا مستعارًا لم يُحمَّل بعد، مقارنةً باسم لم يحدده المستخدم أبدًا؟",
+            "ماذا يعيد التسلسل الاختياري عند استدعاء دالة تعيد Void؟"
+          ]
+        },
+        "ru": {
+          "title": "Замена принудительных разворачиваний в функции приветствия",
+          "prompt": "Эта функция падает в продакшене у части пользователей. Перепишите её в идиоматичном стиле Swift и объясните, когда уместен каждый способ развернуть опционал: if let, guard let, оператор объединения с nil, опциональная цепочка и принудительное разворачивание.",
+          "hints": [
+            "Здесь nil могут быть два разных значения. Что должно говорить приветствие в каждом случае?",
+            "Какой инструмент позволяет выйти раньше и не сдвигать основной путь вправо?"
+          ],
+          "goodAnswerOutline": [
+            "Падение вызывает принудительное разворачивание: если user или nickname равен nil, ! аварийно завершает приложение во время выполнения.",
+            "Прямая замена: \"Hello, \" + (user?.nickname ?? \"there\"). Опциональная цепочка останавливается на первом nil и возвращает nil, а ?? подставляет значение по умолчанию.",
+            "guard let подходит для раннего выхода: связанные имена доступны до конца функции. if let подходит для ветки, которая выполняется только при наличии значения. Начиная со Swift 5.7 можно писать сокращённо guard let user или if let user.",
+            "Принудительное разворачивание допустимо, когда nil может означать только ошибку программиста и падение и есть правильный сигнал, например для ресурса, поставляемого с приложением. Но и тогда guard с preconditionFailure и сообщением делает причину понятнее в отчёте о сбое.",
+            "Неявно развёрнутые опционалы (String!) нужны в основном для outlet-ов и двухфазной инициализации. Если прочитать их, пока там nil, они падают так же, как !."
+          ],
+          "pitfalls": [
+            "Заменить каждый ! на ?? \"\", чтобы ошибочные данные молча превращались на экране в пустые строки.",
+            "Вкладывать несколько if let друг в друга, когда один guard с несколькими условиями читается лучше."
+          ],
+          "followUps": [
+            "Как вы смоделируете никнейм, который ещё не загружен, в отличие от никнейма, который пользователь никогда не задавал?",
+            "Что возвращает опциональная цепочка при вызове метода, который возвращает Void?"
+          ]
+        },
+        "zh": {
+          "title": "替换问候函数中的强制解包",
+          "prompt": "这个函数在生产环境中会让部分用户的应用崩溃。请用地道的 Swift 重写它，并说明各种解包方式分别适合什么场景：if let、guard let、空合运算符、可选链和强制解包。",
+          "hints": [
+            "这里有两个不同的值可能为 nil。每种情况下问候语应该显示什么？",
+            "哪种方式能让你提前退出，并让主流程不用缩进？"
+          ],
+          "goodAnswerOutline": [
+            "崩溃来自强制解包：只要 user 或 nickname 为 nil，! 就会在运行时触发崩溃。",
+            "直接的改法是 \"Hello, \" + (user?.nickname ?? \"there\")。可选链遇到第一个 nil 就停止并返回 nil，?? 则提供默认值。",
+            "guard let 适合提前退出，绑定的名字在函数剩余部分都可用。if let 适合只在有值时才执行的分支。从 Swift 5.7 起可以使用简写 guard let user 或 if let user。",
+            "当 nil 只可能意味着程序员错误、崩溃正是正确信号时（例如随应用打包的资源），强制解包是可以的。即便如此，用 guard 加上带消息的 preconditionFailure，能让崩溃报告里的原因更清楚。",
+            "隐式解包可选值（String!）主要用于 outlet 和两阶段初始化。在值为 nil 时读取它，会像 ! 一样崩溃。"
+          ],
+          "pitfalls": [
+            "把每个 ! 都换成 ?? \"\"，让错误数据悄悄变成屏幕上的空字符串。",
+            "嵌套多层 if let，而一条带多个条件的 guard 语句会更易读。"
+          ],
+          "followUps": [
+            "你会如何区分建模“昵称尚未加载”和“用户从未设置昵称”这两种情况？",
+            "调用一个返回 Void 的方法时，可选链会返回什么？"
+          ]
+        },
+        "ja": {
+          "title": "あいさつ関数の強制アンラップを置き換える",
+          "prompt": "この関数は本番環境で一部のユーザーに対してクラッシュします。Swift らしい書き方に直し、if let、guard let、nil 結合演算子、オプショナルチェーン、強制アンラップがそれぞれどんな場面に向いているか説明してください。",
+          "hints": [
+            "ここには nil になり得る値が 2 つあります。それぞれの場合、あいさつは何と表示すべきでしょうか。",
+            "早めに抜けて、メインの処理をインデントせずに書けるのはどの方法ですか。"
+          ],
+          "goodAnswerOutline": [
+            "クラッシュの原因は強制アンラップです。user か nickname が nil だと、! が実行時にトラップします。",
+            "素直な書き換えは \"Hello, \" + (user?.nickname ?? \"there\") です。オプショナルチェーンは最初の nil で止まって nil を返し、?? がデフォルト値を補います。",
+            "guard let は早期リターンに向いており、束縛した名前を関数の残りで使えます。if let は値があるときだけ実行する分岐に向いています。Swift 5.7 以降は guard let user や if let user という省略形が使えます。",
+            "nil がプログラマーのミスしか意味せず、クラッシュこそが正しいシグナルである場合、たとえばアプリに同梱したリソースなら、強制アンラップでも構いません。それでも、guard とメッセージ付きの preconditionFailure を使うと、クラッシュレポートで原因がわかりやすくなります。",
+            "暗黙的にアンラップされるオプショナル（String!）は、主にアウトレットや 2 段階の初期化のためにあります。nil のときに読むと ! と同じようにクラッシュします。"
+          ],
+          "pitfalls": [
+            "すべての ! を ?? \"\" に置き換え、不正なデータが画面上で黙って空文字列になるようにしてしまうこと。",
+            "複数の条件を持つ guard 文 1 つで読みやすく書けるのに、if let を何重にも入れ子にすること。"
+          ],
+          "followUps": [
+            "まだ読み込まれていないニックネームと、ユーザーが一度も設定していないニックネームをどう区別してモデル化しますか。",
+            "Void を返すメソッドをオプショナルチェーンで呼ぶと、何が返りますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-typed-throws-vs-result",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "swift",
+        "code": "enum PortError: Error {\n    case empty\n    case notANumber(String)\n    case outOfRange(Int)\n}\n\nfunc parsePort(_ text: String) throws(PortError) -> Int {\n    guard !text.isEmpty else { throw .empty }\n    guard let value = Int(text) else { throw .notANumber(text) }\n    guard (1...65535).contains(value) else { throw .outOfRange(value) }\n    return value\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Typed throws, untyped throws or Result for a port parser",
+          "prompt": "This parser uses typed throws from Swift 6. Compare it with a plain throws version and with a function that returns Result<Int, PortError>. Which would you choose inside an app, and which in a public library that other teams depend on?",
+          "hints": [
+            "What does a caller's catch block know about the error in each version?",
+            "Think about what happens later if parsing also needs to report a different kind of failure.",
+            "When is it useful for a failure to be a value you can store?"
+          ],
+          "goodAnswerOutline": [
+            "Typed throws (SE-0413, Swift 6) declares the exact error type. A do-catch whose body only calls parsePort can treat error as PortError and switch over its cases without a general fallback, and no any Error box is needed.",
+            "Plain throws is equivalent to throws(any Error). Callers need a general catch, but the function can add new failure sources later without changing its signature. The proposal itself recommends untyped throws as the default, with typed throws for closed error sets inside a module or for generic code that passes a caller's error through.",
+            "Result turns the outcome into a value you can store, put in a collection or hand to a completion handler. In async code, throws is usually simpler than returning Result.",
+            "A public API with typed throws commits to that error type: adding a case breaks callers that switch exhaustively, and wrapping a new kind of error means changing the signature.",
+            "try? turns any error into nil and loses the reason, try! traps on error, and generic throws(E) or rethrows lets a higher-order function throw only what its closure throws."
+          ],
+          "pitfalls": [
+            "Using typed throws everywhere in a public API, then having to wrap unrelated errors when the implementation changes.",
+            "Using try? in validation code, so the user never learns why the input was rejected.",
+            "Saying Result is obsolete now that Swift has async and typed throws."
+          ],
+          "followUps": [
+            "How would you write a map-like function whose closure can throw any error type and that throws exactly that type?",
+            "How would you turn PortError cases into messages users can read in every supported language?"
+          ]
+        },
+        "es": {
+          "title": "Typed throws, throws sin tipo o Result para un parser de puertos",
+          "prompt": "Este parser usa typed throws de Swift 6. Compáralo con una versión con throws normal y con una función que devuelva Result<Int, PortError>. ¿Cuál elegirías dentro de una app y cuál en una biblioteca pública de la que dependen otros equipos?",
+          "hints": [
+            "¿Qué sabe el bloque catch del llamador sobre el error en cada versión?",
+            "Piensa qué pasa si más adelante el parseo también necesita informar de otro tipo de fallo.",
+            "¿Cuándo resulta útil que un fallo sea un valor que se pueda guardar?"
+          ],
+          "goodAnswerOutline": [
+            "Typed throws (SE-0413, Swift 6) declara el tipo exacto del error. Un do-catch cuyo cuerpo solo llama a parsePort puede tratar error como PortError y hacer switch sobre sus casos sin un caso general, y no hace falta una caja any Error.",
+            "throws normal equivale a throws(any Error). Los llamadores necesitan un catch general, pero la función puede añadir nuevas fuentes de fallo sin cambiar su firma. La propia propuesta recomienda throws sin tipo por defecto, y typed throws para conjuntos de errores cerrados dentro de un módulo o para código genérico que deja pasar el error del llamador.",
+            "Result convierte el resultado en un valor que puedes guardar, meter en una colección o pasar a un completion handler. En código async, throws suele ser más sencillo que devolver Result.",
+            "Una API pública con typed throws se compromete con ese tipo de error: añadir un caso rompe a los llamadores que hacen switch exhaustivo, y envolver un error de otro tipo obliga a cambiar la firma.",
+            "try? convierte cualquier error en nil y pierde el motivo, try! detiene la app si hay error, y throws(E) genérico o rethrows permiten que una función de orden superior lance solo lo que lanza su closure."
+          ],
+          "pitfalls": [
+            "Usar typed throws en toda una API pública y luego tener que envolver errores que no tienen nada que ver cuando cambia la implementación.",
+            "Usar try? en código de validación, de modo que el usuario nunca sabe por qué se rechazó su entrada.",
+            "Decir que Result está obsoleto ahora que Swift tiene async y typed throws."
+          ],
+          "followUps": [
+            "¿Cómo escribirías una función tipo map cuya closure puede lanzar cualquier tipo de error y que lance exactamente ese tipo?",
+            "¿Cómo convertirías los casos de PortError en mensajes que los usuarios puedan leer en todos los idiomas admitidos?"
+          ]
+        },
+        "fr": {
+          "title": "Typed throws, throws non typé ou Result pour un parseur de port",
+          "prompt": "Ce parseur utilise les typed throws de Swift 6. Comparez-le à une version avec un throws classique et à une fonction qui renvoie Result<Int, PortError>. Lequel choisiriez-vous dans une app, et lequel dans une bibliothèque publique dont dépendent d'autres équipes ?",
+          "hints": [
+            "Que sait le bloc catch de l'appelant sur l'erreur dans chaque version ?",
+            "Pensez à ce qui se passe si le parsing doit plus tard signaler un autre type d'échec.",
+            "Quand est-il utile qu'un échec soit une valeur que l'on peut stocker ?"
+          ],
+          "goodAnswerOutline": [
+            "Les typed throws (SE-0413, Swift 6) déclarent le type exact de l'erreur. Un do-catch dont le corps n'appelle que parsePort peut traiter error comme un PortError et faire un switch sur ses cas sans cas général, sans boîte any Error.",
+            "Un throws classique équivaut à throws(any Error). Les appelants ont besoin d'un catch général, mais la fonction peut ajouter de nouvelles sources d'échec sans changer sa signature. La proposition elle-même recommande le throws non typé par défaut, et les typed throws pour des ensembles d'erreurs fermés au sein d'un module ou pour du code générique qui relaie l'erreur de l'appelant.",
+            "Result transforme l'issue en une valeur que l'on peut stocker, mettre dans une collection ou passer à un completion handler. En code async, throws est en général plus simple que de renvoyer un Result.",
+            "Une API publique en typed throws s'engage sur ce type d'erreur : ajouter un cas casse les appelants qui font un switch exhaustif, et envelopper un autre type d'erreur oblige à changer la signature.",
+            "try? transforme toute erreur en nil et perd la raison, try! plante en cas d'erreur, et un throws(E) générique ou rethrows permet à une fonction d'ordre supérieur de ne lancer que ce que lance sa closure."
+          ],
+          "pitfalls": [
+            "Mettre des typed throws partout dans une API publique, puis devoir envelopper des erreurs sans rapport quand l'implémentation change.",
+            "Utiliser try? dans du code de validation, si bien que l'utilisateur ne sait jamais pourquoi sa saisie a été refusée.",
+            "Dire que Result est obsolète maintenant que Swift a async et les typed throws."
+          ],
+          "followUps": [
+            "Comment écririez-vous une fonction de type map dont la closure peut lancer n'importe quel type d'erreur et qui lance exactement ce type ?",
+            "Comment transformeriez-vous les cas de PortError en messages lisibles par les utilisateurs dans toutes les langues prises en charge ?"
+          ]
+        },
+        "de": {
+          "title": "Typed Throws, untypisiertes throws oder Result für einen Port-Parser",
+          "prompt": "Dieser Parser nutzt Typed Throws aus Swift 6. Vergleichen Sie ihn mit einer Version mit einfachem throws und mit einer Funktion, die Result<Int, PortError> zurückgibt. Was würden Sie innerhalb einer App wählen und was in einer öffentlichen Bibliothek, von der andere Teams abhängen?",
+          "hints": [
+            "Was weiß der catch-Block des Aufrufers in jeder Variante über den Fehler?",
+            "Überlegen Sie, was passiert, wenn das Parsen später noch eine andere Art von Fehler melden muss.",
+            "Wann ist es nützlich, dass ein Fehler ein Wert ist, den man speichern kann?"
+          ],
+          "goodAnswerOutline": [
+            "Typed Throws (SE-0413, Swift 6) deklarieren den genauen Fehlertyp. Ein do-catch, dessen Rumpf nur parsePort aufruft, kann error als PortError behandeln und ohne allgemeinen Fallback über die Fälle switchen, eine any-Error-Box ist nicht nötig.",
+            "Einfaches throws entspricht throws(any Error). Aufrufer brauchen einen allgemeinen catch, dafür kann die Funktion später neue Fehlerquellen hinzufügen, ohne ihre Signatur zu ändern. Der Proposal selbst empfiehlt untypisiertes throws als Standard und Typed Throws für geschlossene Fehlermengen innerhalb eines Moduls oder für generischen Code, der den Fehler des Aufrufers durchreicht.",
+            "Result macht das Ergebnis zu einem Wert, den man speichern, in eine Collection legen oder an einen Completion Handler übergeben kann. In async-Code ist throws meist einfacher als ein zurückgegebenes Result.",
+            "Eine öffentliche API mit Typed Throws legt sich auf diesen Fehlertyp fest: Ein neuer Fall bricht Aufrufer mit erschöpfendem switch, und das Einpacken einer neuen Fehlerart erfordert eine Signaturänderung.",
+            "try? macht aus jedem Fehler nil und verliert den Grund, try! bricht bei einem Fehler ab, und generisches throws(E) oder rethrows lässt eine Higher-Order-Funktion nur das werfen, was ihre Closure wirft."
+          ],
+          "pitfalls": [
+            "Typed Throws überall in einer öffentlichen API einzusetzen und später fremde Fehler einpacken zu müssen, wenn sich die Implementierung ändert.",
+            "try? in Validierungscode zu verwenden, sodass der Nutzer nie erfährt, warum seine Eingabe abgelehnt wurde.",
+            "Zu behaupten, Result sei überholt, seit Swift async und Typed Throws hat."
+          ],
+          "followUps": [
+            "Wie würden Sie eine map-ähnliche Funktion schreiben, deren Closure jeden Fehlertyp werfen kann und die genau diesen Typ weiterwirft?",
+            "Wie würden Sie die Fälle von PortError in Meldungen übersetzen, die Nutzer in jeder unterstützten Sprache lesen können?"
+          ]
+        },
+        "ar": {
+          "title": "typed throws أم throws غير محدد النوع أم Result لمحلل منافذ",
+          "prompt": "يستخدم هذا المحلل ميزة typed throws من Swift 6. قارنه بنسخة تستخدم throws العادية وبدالة تعيد Result<Int, PortError>. أيها تختار داخل تطبيق، وأيها في مكتبة عامة تعتمد عليها فرق أخرى؟",
+          "hints": [
+            "ماذا تعرف كتلة catch لدى المستدعي عن الخطأ في كل نسخة؟",
+            "فكّر فيما يحدث لاحقًا إذا احتاج التحليل إلى الإبلاغ عن نوع آخر من الأخطاء.",
+            "متى يكون مفيدًا أن يكون الفشل قيمة يمكنك تخزينها؟"
+          ],
+          "goodAnswerOutline": [
+            "تعلن typed throws (SE-0413، في Swift 6) نوع الخطأ بدقة. يمكن لكتلة do-catch لا يستدعي جسمها إلا parsePort أن تعامل error على أنه PortError وتستخدم switch على حالاته دون حالة عامة، ولا حاجة إلى صندوق any Error.",
+            "throws العادية تكافئ throws(any Error). يحتاج المستدعون إلى catch عام، لكن الدالة تستطيع إضافة مصادر فشل جديدة لاحقًا دون تغيير توقيعها. ويوصي المقترح نفسه بـ throws غير المحددة كخيار افتراضي، وبـ typed throws لمجموعات أخطاء مغلقة داخل وحدة برمجية أو لكود عام يمرر خطأ المستدعي كما هو.",
+            "يحوّل Result النتيجة إلى قيمة يمكنك تخزينها أو وضعها في مجموعة أو تمريرها إلى completion handler. وفي الكود غير المتزامن تكون throws عادةً أبسط من إعادة Result.",
+            "الواجهة العامة التي تستخدم typed throws تلتزم بنوع الخطأ هذا: إضافة حالة جديدة تكسر المستدعين الذين يستخدمون switch شاملًا، وتغليف نوع جديد من الأخطاء يتطلب تغيير التوقيع.",
+            "تحوّل try? أي خطأ إلى nil وتضيّع السبب، وتسبب try! انهيارًا عند الخطأ، وتتيح throws(E) العامة أو rethrows لدالة من رتبة أعلى أن ترمي فقط ما ترميه الـ closure الخاصة بها."
+          ],
+          "pitfalls": [
+            "استخدام typed throws في كل مكان من واجهة عامة، ثم الاضطرار إلى تغليف أخطاء لا علاقة لها عند تغيّر التنفيذ.",
+            "استخدام try? في كود التحقق، فلا يعرف المستخدم أبدًا لماذا رُفض إدخاله.",
+            "القول إن Result أصبح بلا فائدة بعد أن صار في Swift كلٌّ من async وtyped throws."
+          ],
+          "followUps": [
+            "كيف تكتب دالة شبيهة بـ map يمكن للـ closure فيها أن ترمي أي نوع خطأ، وترمي الدالة ذلك النوع بالضبط؟",
+            "كيف تحوّل حالات PortError إلى رسائل يقرؤها المستخدمون بكل اللغات المدعومة؟"
+          ]
+        },
+        "ru": {
+          "title": "Typed throws, нетипизированный throws или Result для парсера порта",
+          "prompt": "Этот парсер использует typed throws из Swift 6. Сравните его с версией на обычном throws и с функцией, которая возвращает Result<Int, PortError>. Что вы выберете внутри приложения, а что в публичной библиотеке, от которой зависят другие команды?",
+          "hints": [
+            "Что знает блок catch вызывающего кода об ошибке в каждом варианте?",
+            "Подумайте, что будет, если позже парсеру понадобится сообщать о другом виде сбоя.",
+            "Когда полезно, чтобы сбой был значением, которое можно сохранить?"
+          ],
+          "goodAnswerOutline": [
+            "Typed throws (SE-0413, Swift 6) объявляет точный тип ошибки. Блок do-catch, тело которого вызывает только parsePort, может считать error значением PortError и перебирать его случаи в switch без общей ветки, без упаковки в any Error.",
+            "Обычный throws равнозначен throws(any Error). Вызывающему нужен общий catch, зато функция может позже добавить новые источники ошибок, не меняя сигнатуру. Само предложение советует по умолчанию нетипизированный throws, а typed throws оставлять для закрытых наборов ошибок внутри модуля или для обобщённого кода, который пробрасывает ошибку вызывающего.",
+            "Result превращает итог в значение, которое можно сохранить, положить в коллекцию или передать в completion handler. В асинхронном коде throws обычно проще, чем возврат Result.",
+            "Публичный API с typed throws привязан к этому типу ошибки: новый случай ломает вызывающих с исчерпывающим switch, а обёртка ошибки нового вида требует смены сигнатуры.",
+            "try? превращает любую ошибку в nil и теряет причину, try! аварийно завершает программу при ошибке, а обобщённый throws(E) или rethrows позволяет функции высшего порядка бросать только то, что бросает её замыкание."
+          ],
+          "pitfalls": [
+            "Использовать typed throws по всему публичному API, а потом при смене реализации заворачивать посторонние ошибки.",
+            "Использовать try? в коде валидации, так что пользователь никогда не узнает, почему его ввод отклонён.",
+            "Говорить, что Result устарел, раз в Swift появились async и typed throws."
+          ],
+          "followUps": [
+            "Как написать функцию наподобие map, замыкание которой может бросать ошибку любого типа, а сама функция бросает ровно этот тип?",
+            "Как превратить случаи PortError в сообщения, понятные пользователям на всех поддерживаемых языках?"
+          ]
+        },
+        "zh": {
+          "title": "端口解析器该用 typed throws、无类型 throws 还是 Result",
+          "prompt": "这个解析器使用了 Swift 6 的 typed throws。请把它与使用普通 throws 的版本，以及返回 Result<Int, PortError> 的函数进行比较。在应用内部你会选哪种？在其他团队依赖的公共库里又会选哪种？",
+          "hints": [
+            "在每个版本中，调用方的 catch 块对错误了解多少？",
+            "想一想，如果以后解析还需要报告另一种失败，会发生什么。",
+            "什么时候把失败作为一个可以保存的值会很有用？"
+          ],
+          "goodAnswerOutline": [
+            "typed throws（SE-0413，Swift 6）声明了确切的错误类型。只调用 parsePort 的 do-catch 可以把 error 当作 PortError，对它的各个 case 做 switch 而不需要兜底分支，也不需要 any Error 装箱。",
+            "普通 throws 等价于 throws(any Error)。调用方需要通用的 catch，但函数以后可以增加新的失败来源而不必修改签名。提案本身建议默认使用无类型 throws，typed throws 用于模块内部的封闭错误集合，或用于原样传递调用方错误的泛型代码。",
+            "Result 把结果变成一个值，可以保存、放进集合，或交给 completion handler。在 async 代码中，throws 通常比返回 Result 更简单。",
+            "使用 typed throws 的公共 API 就绑定了这个错误类型：新增 case 会破坏做穷尽 switch 的调用方，而包装一种新的错误则需要修改签名。",
+            "try? 把任何错误变成 nil，丢掉了原因；try! 遇到错误会崩溃；泛型的 throws(E) 或 rethrows 让高阶函数只抛出其闭包所抛出的错误。"
+          ],
+          "pitfalls": [
+            "在公共 API 中到处使用 typed throws，等实现变化时又不得不包装无关的错误。",
+            "在校验代码中使用 try?，导致用户永远不知道输入为何被拒绝。",
+            "声称既然 Swift 有了 async 和 typed throws，Result 就过时了。"
+          ],
+          "followUps": [
+            "你会如何编写一个类似 map 的函数，让它的闭包可以抛出任意类型的错误，并且函数恰好抛出这个类型？",
+            "你会如何把 PortError 的各个 case 转换成用户能在所有支持语言中读懂的消息？"
+          ]
+        },
+        "ja": {
+          "title": "ポート番号パーサーに typed throws、型なし throws、Result のどれを使うか",
+          "prompt": "このパーサーは Swift 6 の typed throws を使っています。通常の throws を使う版、および Result<Int, PortError> を返す関数と比較してください。アプリ内部ならどれを選び、他のチームが依存する公開ライブラリならどれを選びますか。",
+          "hints": [
+            "それぞれの版で、呼び出し側の catch ブロックはエラーについて何を知っていますか。",
+            "後からパースで別の種類の失敗も報告する必要が出たらどうなるか考えてください。",
+            "失敗を保存できる値として扱えると便利なのはどんなときですか。"
+          ],
+          "goodAnswerOutline": [
+            "typed throws（SE-0413、Swift 6）はエラーの正確な型を宣言します。本体で parsePort だけを呼ぶ do-catch では error を PortError として扱え、汎用の分岐なしでケースごとに switch でき、any Error のボックスも不要です。",
+            "通常の throws は throws(any Error) と同じです。呼び出し側には汎用の catch が必要ですが、関数はシグネチャを変えずに後から新しい失敗要因を追加できます。提案自体も、デフォルトは型なしの throws とし、typed throws はモジュール内の閉じたエラー集合や、呼び出し側のエラーをそのまま通すジェネリックなコードに使うよう勧めています。",
+            "Result は結果を値にするので、保存したり、コレクションに入れたり、completion handler に渡したりできます。async なコードでは、Result を返すより throws のほうが通常はシンプルです。",
+            "typed throws を使う公開 API はそのエラー型に縛られます。ケースを追加すると網羅的に switch している呼び出し側が壊れ、新しい種類のエラーを包むにはシグネチャの変更が必要です。",
+            "try? はどんなエラーも nil に変えて理由を失い、try! はエラー時にトラップします。ジェネリックな throws(E) や rethrows を使うと、高階関数はクロージャが投げるものだけを投げられます。"
+          ],
+          "pitfalls": [
+            "公開 API の至る所で typed throws を使い、実装が変わったときに無関係なエラーを包む羽目になること。",
+            "バリデーションのコードで try? を使い、入力が拒否された理由をユーザーが知る手段をなくすこと。",
+            "async と typed throws があるので Result はもう不要だと答えること。"
+          ],
+          "followUps": [
+            "クロージャが任意の型のエラーを投げられ、関数がちょうどその型を投げる map のような関数をどう書きますか。",
+            "PortError の各ケースを、サポートするすべての言語でユーザーが読めるメッセージにどう変換しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

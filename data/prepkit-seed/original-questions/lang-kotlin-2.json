@@ -1,0 +1,614 @@
+{
+  "version": 1,
+  "batch": "lang-kotlin-2",
+  "questions": [
+    {
+      "slug": "kotlin-stateflow-sharedflow-one-off-events",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "kotlin",
+        "code": "class CheckoutViewModel : ViewModel() {\n    private val _message = MutableStateFlow<String?>(null)\n    val message: StateFlow<String?> = _message\n\n    fun onPayFailed() {\n        _message.value = \"Card declined\"   // UI shows a snackbar\n    }\n}\n\n// Screen\nlifecycleScope.launch {\n    viewModel.message.collect { text ->\n        if (text != null) showSnackbar(text)\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "One-off UI events with StateFlow, SharedFlow or Channel",
+          "prompt": "QA reports three bugs with this checkout screen: the second \"Card declined\" in a row shows no snackbar, the snackbar appears again after rotation, and a message sent while the app is in the background is sometimes lost after a switch to SharedFlow. Explain each bug from the semantics of the flow types, and describe how you would model this message instead.",
+          "hints": [
+            "What does StateFlow do when you assign a value equal to the current one?",
+            "What does a new collector receive first from a StateFlow, and what does a SharedFlow with replay = 0 do when nobody is collecting?",
+            "Consider making the message part of the screen state that the UI marks as handled."
+          ],
+          "goodAnswerOutline": [
+            "StateFlow always holds a value, conflates updates and skips a value equal to the current one, so setting the same string twice emits nothing.",
+            "A new collector immediately gets the current value. After rotation the new screen collects again and shows the old message.",
+            "A MutableSharedFlow with replay = 0 drops emissions when it has no subscribers, so an event sent while collection is stopped is lost. A Channel buffers and delivers each element to one receiver, but delivery still depends on collector timing.",
+            "A common and safer model is to keep the message in UI state with an id, show it, then call a ViewModel function such as messageShown(id) to clear it. The event becomes state that survives rotation and cannot be shown twice.",
+            "Collect with repeatOnLifecycle(Lifecycle.State.STARTED) or collectAsStateWithLifecycle in Compose, so the screen stops collecting in the background without leaking work."
+          ],
+          "pitfalls": [
+            "Fixing the duplicate problem by appending a timestamp or random suffix to the string. It hides the model problem.",
+            "Collecting with lifecycleScope.launch alone, which keeps collecting while the app is in the background.",
+            "Saying SharedFlow fixes everything without mentioning replay, buffer and what happens with no subscribers."
+          ],
+          "followUps": [
+            "Two different messages arrive before the UI shows the first one. How does your state model handle a queue?",
+            "How would you test that a message is shown exactly once across a configuration change?"
+          ]
+        },
+        "es": {
+          "title": "Eventos de UI puntuales con StateFlow, SharedFlow o Channel",
+          "prompt": "QA reporta tres fallos en esta pantalla de pago: el segundo \"Card declined\" seguido no muestra snackbar, el snackbar vuelve a aparecer tras girar la pantalla y, después de pasar a SharedFlow, a veces se pierde un mensaje enviado con la app en segundo plano. Explica cada fallo a partir de la semántica de los tipos de flow y describe cómo modelarías este mensaje.",
+          "hints": [
+            "¿Qué hace StateFlow cuando asignas un valor igual al actual?",
+            "¿Qué recibe primero un nuevo colector de un StateFlow, y qué hace un SharedFlow con replay = 0 cuando nadie lo está recolectando?",
+            "Piensa en hacer que el mensaje forme parte del estado de la pantalla y que la UI lo marque como gestionado."
+          ],
+          "goodAnswerOutline": [
+            "StateFlow siempre tiene un valor, combina actualizaciones y omite un valor igual al actual, así que asignar el mismo texto dos veces no emite nada.",
+            "Un colector nuevo recibe de inmediato el valor actual. Tras girar, la nueva pantalla vuelve a recolectar y muestra el mensaje antiguo.",
+            "Un MutableSharedFlow con replay = 0 descarta las emisiones si no tiene suscriptores, así que un evento enviado con la recolección parada se pierde. Un Channel guarda en buffer y entrega cada elemento a un solo receptor, pero la entrega sigue dependiendo del momento en que recolecta el colector.",
+            "Un modelo habitual y más seguro es guardar el mensaje en el estado de UI con un id, mostrarlo y luego llamar a una función del ViewModel como messageShown(id) para limpiarlo. El evento pasa a ser estado, sobrevive a la rotación y no puede mostrarse dos veces.",
+            "Recolecta con repeatOnLifecycle(Lifecycle.State.STARTED) o con collectAsStateWithLifecycle en Compose, para que la pantalla deje de recolectar en segundo plano sin dejar trabajo colgado."
+          ],
+          "pitfalls": [
+            "Arreglar el duplicado añadiendo una marca de tiempo o un sufijo aleatorio al texto. Oculta el problema de modelo.",
+            "Recolectar solo con lifecycleScope.launch, que sigue recolectando con la app en segundo plano.",
+            "Decir que SharedFlow lo arregla todo sin mencionar replay, el buffer ni qué ocurre sin suscriptores."
+          ],
+          "followUps": [
+            "Llegan dos mensajes distintos antes de que la UI muestre el primero. ¿Cómo gestiona tu modelo de estado una cola?",
+            "¿Cómo probarías que un mensaje se muestra exactamente una vez a través de un cambio de configuración?"
+          ]
+        },
+        "fr": {
+          "title": "Événements d'interface ponctuels avec StateFlow, SharedFlow ou Channel",
+          "prompt": "La QA signale trois bugs sur cet écran de paiement : le deuxième \"Card declined\" consécutif n'affiche pas de snackbar, la snackbar réapparaît après une rotation et, après le passage à SharedFlow, un message envoyé pendant que l'application est en arrière-plan se perd parfois. Expliquez chaque bug à partir de la sémantique des types de flow, puis décrivez comment vous modéliseriez ce message.",
+          "hints": [
+            "Que fait StateFlow quand on lui affecte une valeur égale à la valeur actuelle ?",
+            "Que reçoit d'abord un nouveau collecteur d'un StateFlow, et que fait un SharedFlow avec replay = 0 quand personne ne collecte ?",
+            "Envisagez d'intégrer le message à l'état de l'écran, que l'interface marque comme traité."
+          ],
+          "goodAnswerOutline": [
+            "StateFlow contient toujours une valeur, fusionne les mises à jour et ignore une valeur égale à l'actuelle : affecter deux fois le même texte n'émet rien.",
+            "Un nouveau collecteur reçoit immédiatement la valeur actuelle. Après une rotation, le nouvel écran collecte de nouveau et affiche l'ancien message.",
+            "Un MutableSharedFlow avec replay = 0 abandonne les émissions sans abonné, donc un événement envoyé pendant l'arrêt de la collecte est perdu. Un Channel met en buffer et livre chaque élément à un seul receveur, mais la livraison dépend toujours du moment où le collecteur tourne.",
+            "Un modèle courant et plus sûr consiste à garder le message dans l'état d'interface avec un id, à l'afficher, puis à appeler une fonction du ViewModel comme messageShown(id) pour l'effacer. L'événement devient un état qui survit à la rotation et ne peut pas s'afficher deux fois.",
+            "Collectez avec repeatOnLifecycle(Lifecycle.State.STARTED) ou collectAsStateWithLifecycle dans Compose, pour que l'écran arrête de collecter en arrière-plan sans laisser de travail en suspens."
+          ],
+          "pitfalls": [
+            "Corriger le doublon en ajoutant un horodatage ou un suffixe aléatoire au texte. Cela masque le problème de modèle.",
+            "Collecter avec lifecycleScope.launch seul, qui continue de collecter quand l'application est en arrière-plan.",
+            "Dire que SharedFlow règle tout sans parler de replay, du buffer ni du cas sans abonné."
+          ],
+          "followUps": [
+            "Deux messages différents arrivent avant que l'interface n'affiche le premier. Comment votre modèle d'état gère-t-il une file ?",
+            "Comment testeriez-vous qu'un message s'affiche exactement une fois malgré un changement de configuration ?"
+          ]
+        },
+        "de": {
+          "title": "Einmalige UI-Ereignisse mit StateFlow, SharedFlow oder Channel",
+          "prompt": "Die QA meldet drei Fehler im Checkout-Screen: Das zweite \"Card declined\" in Folge zeigt keine Snackbar, die Snackbar erscheint nach dem Drehen erneut, und nach der Umstellung auf SharedFlow geht eine Nachricht, die im Hintergrund gesendet wurde, manchmal verloren. Erklären Sie jeden Fehler aus der Semantik der Flow-Typen und beschreiben Sie, wie Sie diese Nachricht stattdessen modellieren würden.",
+          "hints": [
+            "Was tut StateFlow, wenn Sie einen Wert zuweisen, der dem aktuellen gleicht?",
+            "Was erhält ein neuer Collector zuerst von einem StateFlow, und was macht ein SharedFlow mit replay = 0, wenn niemand sammelt?",
+            "Überlegen Sie, die Nachricht zum Teil des Screen-Zustands zu machen, den die UI als erledigt markiert."
+          ],
+          "goodAnswerOutline": [
+            "StateFlow hat immer einen Wert, fasst Updates zusammen und überspringt Werte, die dem aktuellen gleichen. Zweimal denselben Text zu setzen, emittiert also nichts.",
+            "Ein neuer Collector bekommt sofort den aktuellen Wert. Nach dem Drehen sammelt der neue Screen erneut und zeigt die alte Nachricht.",
+            "Ein MutableSharedFlow mit replay = 0 verwirft Emissionen ohne Abonnenten, also geht ein Ereignis verloren, das bei gestopptem Sammeln gesendet wird. Ein Channel puffert und liefert jedes Element an genau einen Empfänger, aber die Zustellung hängt weiterhin vom Timing des Collectors ab.",
+            "Ein verbreitetes und sichereres Modell: Die Nachricht steht mit einer id im UI-Zustand, wird angezeigt, und danach ruft die UI eine ViewModel-Funktion wie messageShown(id) auf, die sie entfernt. Das Ereignis wird zu Zustand, übersteht das Drehen und kann nicht doppelt erscheinen.",
+            "Sammeln Sie mit repeatOnLifecycle(Lifecycle.State.STARTED) oder in Compose mit collectAsStateWithLifecycle, damit der Screen im Hintergrund aufhört zu sammeln, ohne Arbeit hängen zu lassen."
+          ],
+          "pitfalls": [
+            "Das Duplikat zu beheben, indem man dem Text einen Zeitstempel oder ein zufälliges Suffix anhängt. Das verdeckt das Modellproblem.",
+            "Nur mit lifecycleScope.launch zu sammeln, was auch im Hintergrund weitersammelt.",
+            "Zu sagen, SharedFlow löse alles, ohne replay, den Puffer und den Fall ohne Abonnenten zu erwähnen."
+          ],
+          "followUps": [
+            "Zwei verschiedene Nachrichten kommen an, bevor die UI die erste anzeigt. Wie behandelt Ihr Zustandsmodell eine Warteschlange?",
+            "Wie würden Sie testen, dass eine Nachricht über eine Konfigurationsänderung hinweg genau einmal erscheint?"
+          ]
+        },
+        "ar": {
+          "title": "أحداث واجهة لمرة واحدة باستخدام StateFlow أو SharedFlow أو Channel",
+          "prompt": "أبلغ فريق الجودة عن ثلاث مشكلات في شاشة الدفع هذه: رسالة \"Card declined\" الثانية على التوالي لا تُظهر أي snackbar، والـ snackbar يظهر مجددًا بعد تدوير الشاشة، وبعد التحول إلى SharedFlow تضيع أحيانًا رسالة أُرسلت والتطبيق في الخلفية. اشرح كل مشكلة انطلاقًا من دلالات أنواع الـ flow، وصِف كيف تنمذج هذه الرسالة بدلًا من ذلك.",
+          "hints": [
+            "ماذا يفعل StateFlow عندما تُسند إليه قيمة مساوية للقيمة الحالية؟",
+            "ما الذي يتلقاه المجمِّع الجديد أولًا من StateFlow، وماذا يفعل SharedFlow بقيمة replay = 0 عندما لا يجمع منه أحد؟",
+            "فكّر في جعل الرسالة جزءًا من حالة الشاشة تضع عليها الواجهة علامة أنها عولجت."
+          ],
+          "goodAnswerOutline": [
+            "يحمل StateFlow قيمة دائمًا، ويدمج التحديثات، ويتجاهل القيمة المساوية للحالية، لذا فإن إسناد النص نفسه مرتين لا يُصدر شيئًا.",
+            "يتلقى المجمِّع الجديد القيمة الحالية فورًا. بعد التدوير تبدأ الشاشة الجديدة الجمع من جديد فتعرض الرسالة القديمة.",
+            "يُسقط MutableSharedFlow بقيمة replay = 0 ما يُصدَر حين لا يوجد مشتركون، فيضيع الحدث المرسل أثناء توقف الجمع. أما Channel فيخزّن العناصر ويسلّم كل عنصر لمستقبِل واحد، لكن التسليم يظل مرتبطًا بتوقيت المجمِّع.",
+            "النموذج الشائع والأكثر أمانًا هو حفظ الرسالة في حالة الواجهة مع معرّف id، ثم عرضها، ثم استدعاء دالة في الـ ViewModel مثل messageShown(id) لمسحها. يصبح الحدث حالةً تصمد أمام التدوير ولا يمكن عرضها مرتين.",
+            "اجمع باستخدام repeatOnLifecycle(Lifecycle.State.STARTED) أو collectAsStateWithLifecycle في Compose، كي تتوقف الشاشة عن الجمع في الخلفية دون ترك عمل معلّق."
+          ],
+          "pitfalls": [
+            "إصلاح التكرار بإضافة طابع زمني أو لاحقة عشوائية إلى النص. هذا يخفي مشكلة النموذج.",
+            "الجمع باستخدام lifecycleScope.launch وحده، فيستمر الجمع والتطبيق في الخلفية.",
+            "القول إن SharedFlow يحل كل شيء دون ذكر replay والمخزن المؤقت وما يحدث عند غياب المشتركين."
+          ],
+          "followUps": [
+            "وصلت رسالتان مختلفتان قبل أن تعرض الواجهة الأولى. كيف يتعامل نموذج الحالة لديك مع طابور من الرسائل؟",
+            "كيف تختبر أن الرسالة تُعرض مرة واحدة بالضبط عبر تغيير في الإعدادات (configuration change)؟"
+          ]
+        },
+        "ru": {
+          "title": "Одноразовые UI-события через StateFlow, SharedFlow или Channel",
+          "prompt": "QA сообщает о трёх ошибках на экране оплаты: второй подряд \"Card declined\" не показывает snackbar, snackbar появляется снова после поворота экрана, а после перехода на SharedFlow сообщение, отправленное, пока приложение в фоне, иногда теряется. Объясните каждую ошибку через семантику типов flow и опишите, как бы вы смоделировали это сообщение.",
+          "hints": [
+            "Что делает StateFlow, если присвоить значение, равное текущему?",
+            "Что новый коллектор первым получает от StateFlow и что делает SharedFlow с replay = 0, когда его никто не собирает?",
+            "Подумайте о том, чтобы сделать сообщение частью состояния экрана, которое UI помечает как обработанное."
+          ],
+          "goodAnswerOutline": [
+            "У StateFlow всегда есть значение, он объединяет обновления и пропускает значение, равное текущему, поэтому повторное присваивание той же строки ничего не испускает.",
+            "Новый коллектор сразу получает текущее значение. После поворота новый экран снова начинает сбор и показывает старое сообщение.",
+            "MutableSharedFlow с replay = 0 отбрасывает значения, если подписчиков нет, поэтому событие, отправленное во время остановленного сбора, теряется. Channel буферизует и отдаёт каждый элемент одному получателю, но доставка всё равно зависит от того, когда работает коллектор.",
+            "Распространённая и более надёжная модель: хранить сообщение в UI-состоянии с id, показать его и затем вызвать функцию ViewModel вроде messageShown(id), которая его очистит. Событие становится состоянием, переживает поворот и не может показаться дважды.",
+            "Собирайте через repeatOnLifecycle(Lifecycle.State.STARTED) или collectAsStateWithLifecycle в Compose, чтобы экран переставал собирать в фоне и не оставлял висящую работу."
+          ],
+          "pitfalls": [
+            "Лечить дубликат, добавляя к строке метку времени или случайный суффикс. Это прячет проблему модели.",
+            "Собирать только через lifecycleScope.launch, который продолжает сбор, пока приложение в фоне.",
+            "Говорить, что SharedFlow всё решает, не упомянув replay, буфер и поведение без подписчиков."
+          ],
+          "followUps": [
+            "Два разных сообщения приходят раньше, чем UI покажет первое. Как ваша модель состояния работает с очередью?",
+            "Как вы проверите тестом, что сообщение показывается ровно один раз при смене конфигурации?"
+          ]
+        },
+        "zh": {
+          "title": "用 StateFlow、SharedFlow 还是 Channel 处理一次性界面事件",
+          "prompt": "QA 报告了这个结账页面的三个问题：连续第二次出现 \"Card declined\" 时没有显示 snackbar；旋转屏幕后 snackbar 又出现了一次；改用 SharedFlow 后，应用在后台时发出的消息有时会丢失。请根据各种 flow 类型的语义解释每个问题，并说明你会如何重新建模这条消息。",
+          "hints": [
+            "给 StateFlow 赋一个与当前值相等的值时，它会怎么做？",
+            "新的收集者首先会从 StateFlow 收到什么？replay = 0 的 SharedFlow 在没有收集者时又会怎样？",
+            "考虑把消息作为页面状态的一部分，由界面在处理后标记为已显示。"
+          ],
+          "goodAnswerOutline": [
+            "StateFlow 总是持有一个值，会合并更新，并跳过与当前值相等的值，所以连续两次设置同一个字符串不会发出任何东西。",
+            "新的收集者会立刻收到当前值。旋转后新页面重新开始收集，于是又显示了旧消息。",
+            "replay = 0 的 MutableSharedFlow 在没有订阅者时会丢弃发射的值，所以收集停止期间发出的事件会丢失。Channel 会缓冲，并把每个元素只交给一个接收者，但能否送达仍取决于收集者的时机。",
+            "一种常见且更稳妥的做法是：把消息连同 id 放进界面状态，显示之后调用 ViewModel 的 messageShown(id) 之类的函数把它清除。事件变成了状态，能跨越旋转，也不会被显示两次。",
+            "用 repeatOnLifecycle(Lifecycle.State.STARTED) 收集，或在 Compose 中用 collectAsStateWithLifecycle，让页面在后台时停止收集，不留下悬挂的工作。"
+          ],
+          "pitfalls": [
+            "通过给字符串加时间戳或随机后缀来解决重复问题。这掩盖了建模上的问题。",
+            "只用 lifecycleScope.launch 收集，这样应用在后台时仍在收集。",
+            "说 SharedFlow 能解决一切，却不提 replay、缓冲区以及没有订阅者时会发生什么。"
+          ],
+          "followUps": [
+            "在界面显示第一条消息之前又来了第二条不同的消息。你的状态模型如何处理消息队列？",
+            "你会如何测试一条消息在配置变更前后恰好只显示一次？"
+          ]
+        },
+        "ja": {
+          "title": "一度きりの UI イベントを StateFlow、SharedFlow、Channel のどれで扱うか",
+          "prompt": "QA からこの決済画面について 3 つの不具合が報告されました。2 回続けて \"Card declined\" になると 2 回目のスナックバーが出ない、画面を回転するとスナックバーがもう一度出る、そして SharedFlow に切り替えた後は、アプリがバックグラウンドにある間に送ったメッセージがときどき消える、というものです。各 Flow 型の性質から不具合をそれぞれ説明し、代わりにこのメッセージをどうモデル化するか述べてください。",
+          "hints": [
+            "現在と等しい値を代入すると、StateFlow はどう動きますか。",
+            "新しいコレクターは StateFlow から最初に何を受け取りますか。replay = 0 の SharedFlow は、誰も収集していないときどうなりますか。",
+            "メッセージを画面の状態の一部にして、UI が処理済みとして印を付ける形を考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "StateFlow は常に値を持ち、更新をまとめ、現在の値と等しい値はスキップします。そのため同じ文字列を 2 回設定しても何も流れません。",
+            "新しいコレクターはすぐに現在の値を受け取ります。回転後に新しい画面が収集を始めると、古いメッセージがまた表示されます。",
+            "replay = 0 の MutableSharedFlow は購読者がいないと値を捨てるため、収集を止めている間に送ったイベントは失われます。Channel はバッファして各要素を 1 つの受信者に届けますが、届くかどうかは依然としてコレクターのタイミング次第です。",
+            "よく使われ、より安全なのは、メッセージを id 付きで UI 状態に持たせ、表示した後に messageShown(id) のような ViewModel の関数を呼んで消す方法です。イベントが状態になるので回転をまたいでも残り、2 回表示されることもありません。",
+            "repeatOnLifecycle(Lifecycle.State.STARTED) か、Compose では collectAsStateWithLifecycle で収集し、バックグラウンドでは収集を止めつつ処理を宙に浮かせないようにします。"
+          ],
+          "pitfalls": [
+            "文字列にタイムスタンプやランダムな接尾辞を付けて重複を回避すること。モデルの問題が隠れるだけです。",
+            "lifecycleScope.launch だけで収集すること。アプリがバックグラウンドでも収集が続きます。",
+            "replay、バッファ、購読者がいない場合の挙動に触れずに、SharedFlow ならすべて解決すると言うこと。"
+          ],
+          "followUps": [
+            "UI が 1 つ目を表示する前に、別のメッセージが 2 つ届きました。あなたの状態モデルはキューをどう扱いますか。",
+            "設定変更をまたいでもメッセージがちょうど 1 回だけ表示されることを、どうテストしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-data-class-copy-shallow-equality",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "kotlin",
+        "code": "data class Cart(val id: String, val items: MutableList<String>) {\n    var note: String = \"\"\n}\n\nval a = Cart(\"c1\", mutableListOf(\"apple\"))\na.note = \"gift\"\nval b = a.copy()\nb.items += \"pear\"\n\nprintln(a.items)   // ?\nprintln(a == b)    // ?\nprintln(b.note)    // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "What copy() and == really do in a Kotlin data class",
+          "prompt": "Predict the three lines this snippet prints and explain each one. Then say how you would change Cart so that copies are independent and equality covers everything that matters.",
+          "hints": [
+            "Which properties does the compiler use when it generates equals, hashCode, toString and copy?",
+            "Does copy() duplicate the list, or only the reference to it?"
+          ],
+          "goodAnswerOutline": [
+            "a.items prints [apple, pear]. copy() is shallow, so a and b share the same MutableList, and += on a val MutableList calls plusAssign, which mutates it.",
+            "a == b is true. Generated equals compares only primary-constructor properties: id and the shared list.",
+            "b.note prints an empty line. note is declared in the class body, so copy() does not carry it over and it gets its initializer value.",
+            "Use a read-only List<String> and replace it on change (items = items + \"pear\" inside copy), and move note into the primary constructor if it should take part in equality and copy."
+          ],
+          "pitfalls": [
+            "Expecting copy() to deep-copy collections or nested objects.",
+            "Using a mutable data class as a HashMap key or in a HashSet and then changing it."
+          ],
+          "followUps": [
+            "Would changing the type to List<String> alone make Cart immutable? What could still change it?",
+            "When would you avoid a data class and write a regular class with explicit equals?"
+          ]
+        },
+        "es": {
+          "title": "Qué hacen realmente copy() y == en una data class de Kotlin",
+          "prompt": "Predice las tres líneas que imprime este fragmento y explica cada una. Después di cómo cambiarías Cart para que las copias sean independientes y la igualdad tenga en cuenta todo lo que importa.",
+          "hints": [
+            "¿Qué propiedades usa el compilador al generar equals, hashCode, toString y copy?",
+            "¿copy() duplica la lista o solo la referencia a ella?"
+          ],
+          "goodAnswerOutline": [
+            "a.items imprime [apple, pear]. copy() es superficial, así que a y b comparten la misma MutableList, y += sobre una MutableList declarada con val llama a plusAssign, que la modifica.",
+            "a == b es true. El equals generado solo compara las propiedades del constructor primario: id y la lista compartida.",
+            "b.note imprime una línea vacía. note está declarada en el cuerpo de la clase, así que copy() no la traslada y toma el valor de su inicializador.",
+            "Usa una List<String> de solo lectura y sustitúyela al cambiar (items = items + \"pear\" dentro de copy), y pasa note al constructor primario si debe contar en la igualdad y en copy."
+          ],
+          "pitfalls": [
+            "Esperar que copy() haga una copia profunda de colecciones u objetos anidados.",
+            "Usar una data class mutable como clave de un HashMap o en un HashSet y modificarla después."
+          ],
+          "followUps": [
+            "¿Bastaría con cambiar el tipo a List<String> para que Cart fuera inmutable? ¿Qué podría seguir cambiándolo?",
+            "¿Cuándo evitarías una data class y escribirías una clase normal con equals explícito?"
+          ]
+        },
+        "fr": {
+          "title": "Ce que font vraiment copy() et == dans une data class Kotlin",
+          "prompt": "Prédisez les trois lignes affichées par cet extrait et expliquez chacune. Dites ensuite comment vous modifieriez Cart pour que les copies soient indépendantes et que l'égalité couvre tout ce qui compte.",
+          "hints": [
+            "Quelles propriétés le compilateur utilise-t-il pour générer equals, hashCode, toString et copy ?",
+            "copy() duplique-t-il la liste, ou seulement la référence vers elle ?"
+          ],
+          "goodAnswerOutline": [
+            "a.items affiche [apple, pear]. copy() est superficiel : a et b partagent la même MutableList, et += sur une MutableList en val appelle plusAssign, qui la modifie.",
+            "a == b vaut true. Le equals généré ne compare que les propriétés du constructeur primaire : id et la liste partagée.",
+            "b.note affiche une ligne vide. note est déclarée dans le corps de la classe, donc copy() ne la reprend pas et elle reçoit la valeur de son initialiseur.",
+            "Utilisez une List<String> en lecture seule remplacée à chaque changement (items = items + \"pear\" dans copy), et déplacez note dans le constructeur primaire si elle doit compter pour l'égalité et la copie."
+          ],
+          "pitfalls": [
+            "S'attendre à ce que copy() copie en profondeur les collections ou les objets imbriqués.",
+            "Utiliser une data class mutable comme clé de HashMap ou dans un HashSet, puis la modifier."
+          ],
+          "followUps": [
+            "Passer le type à List<String> suffirait-il à rendre Cart immuable ? Qu'est-ce qui pourrait encore le modifier ?",
+            "Quand éviteriez-vous une data class pour écrire une classe ordinaire avec un equals explicite ?"
+          ]
+        },
+        "de": {
+          "title": "Was copy() und == in einer Kotlin-data class wirklich tun",
+          "prompt": "Sagen Sie die drei Ausgaben dieses Snippets voraus und erklären Sie jede. Beschreiben Sie dann, wie Sie Cart ändern würden, damit Kopien unabhängig sind und die Gleichheit alles berücksichtigt, was zählt.",
+          "hints": [
+            "Welche Properties nutzt der Compiler, wenn er equals, hashCode, toString und copy erzeugt?",
+            "Dupliziert copy() die Liste oder nur die Referenz darauf?"
+          ],
+          "goodAnswerOutline": [
+            "a.items gibt [apple, pear] aus. copy() ist flach, a und b teilen sich also dieselbe MutableList, und += auf einer MutableList mit val ruft plusAssign auf, das sie verändert.",
+            "a == b ist true. Das generierte equals vergleicht nur Properties des primären Konstruktors: id und die geteilte Liste.",
+            "b.note gibt eine leere Zeile aus. note ist im Klassenrumpf deklariert, copy() übernimmt es daher nicht, und es erhält den Wert seines Initialisierers.",
+            "Nutzen Sie eine schreibgeschützte List<String> und ersetzen Sie sie bei Änderungen (items = items + \"pear\" innerhalb von copy). Verschieben Sie note in den primären Konstruktor, wenn es bei Gleichheit und copy zählen soll."
+          ],
+          "pitfalls": [
+            "Zu erwarten, dass copy() Collections oder verschachtelte Objekte tief kopiert.",
+            "Eine veränderliche data class als HashMap-Schlüssel oder in einem HashSet zu verwenden und sie danach zu ändern."
+          ],
+          "followUps": [
+            "Würde allein der Wechsel zu List<String> Cart unveränderlich machen? Was könnte es dann noch ändern?",
+            "Wann würden Sie auf eine data class verzichten und eine normale Klasse mit explizitem equals schreiben?"
+          ]
+        },
+        "ar": {
+          "title": "ما الذي تفعله copy() و== فعلًا في data class بلغة Kotlin",
+          "prompt": "توقّع الأسطر الثلاثة التي يطبعها هذا المقتطف واشرح كل سطر. ثم قل كيف تعدّل Cart بحيث تكون النسخ مستقلة وتشمل المساواة كل ما يهم.",
+          "hints": [
+            "ما الخصائص التي يستخدمها المترجم عند توليد equals وhashCode وtoString وcopy؟",
+            "هل تنسخ copy() القائمة نفسها أم المرجع إليها فقط؟"
+          ],
+          "goodAnswerOutline": [
+            "يطبع a.items القيمة [apple, pear]. النسخ في copy() سطحي، فيتشارك a وb القائمة MutableList نفسها، و+= على MutableList معرَّفة بـ val تستدعي plusAssign التي تعدّلها.",
+            "قيمة a == b هي true. تقارن equals المولَّدة خصائص المُنشئ الأساسي فقط: id والقائمة المشتركة.",
+            "يطبع b.note سطرًا فارغًا. الخاصية note معرَّفة في جسم الصنف، فلا تنقلها copy() وتأخذ قيمة مُهيِّئها.",
+            "استخدم List<String> للقراءة فقط واستبدلها عند التغيير (items = items + \"pear\" داخل copy)، وانقل note إلى المُنشئ الأساسي إذا كان يجب أن تدخل في المساواة وفي copy."
+          ],
+          "pitfalls": [
+            "توقّع أن تنسخ copy() المجموعات أو الكائنات المتداخلة نسخًا عميقًا.",
+            "استخدام data class قابلة للتعديل مفتاحًا في HashMap أو عنصرًا في HashSet ثم تعديلها."
+          ],
+          "followUps": [
+            "هل يكفي تغيير النوع إلى List<String> لجعل Cart غير قابل للتعديل؟ ما الذي قد يغيّره رغم ذلك؟",
+            "متى تتجنب data class وتكتب صنفًا عاديًا بدالة equals صريحة؟"
+          ]
+        },
+        "ru": {
+          "title": "Что на самом деле делают copy() и == в data class на Kotlin",
+          "prompt": "Предскажите три строки, которые выведет этот фрагмент, и объясните каждую. Затем скажите, как изменить Cart, чтобы копии были независимыми, а равенство учитывало всё, что важно.",
+          "hints": [
+            "Какие свойства использует компилятор, когда генерирует equals, hashCode, toString и copy?",
+            "copy() копирует сам список или только ссылку на него?"
+          ],
+          "goodAnswerOutline": [
+            "a.items выведет [apple, pear]. copy() поверхностный, поэтому a и b делят одну MutableList, а += для MutableList, объявленной через val, вызывает plusAssign, который её изменяет.",
+            "a == b даёт true. Сгенерированный equals сравнивает только свойства первичного конструктора: id и общий список.",
+            "b.note выведет пустую строку. note объявлено в теле класса, поэтому copy() его не переносит, и оно получает значение из инициализатора.",
+            "Используйте read-only List<String> и заменяйте его при изменении (items = items + \"pear\" внутри copy), а note перенесите в первичный конструктор, если оно должно участвовать в равенстве и копировании."
+          ],
+          "pitfalls": [
+            "Ожидать, что copy() делает глубокую копию коллекций или вложенных объектов.",
+            "Использовать изменяемый data class как ключ HashMap или элемент HashSet, а потом менять его."
+          ],
+          "followUps": [
+            "Сделает ли Cart неизменяемым одна только замена типа на List<String>? Что всё ещё может его изменить?",
+            "Когда вы откажетесь от data class и напишете обычный класс с явным equals?"
+          ]
+        },
+        "zh": {
+          "title": "Kotlin data class 中 copy() 和 == 实际做了什么",
+          "prompt": "预测这段代码打印的三行内容，并逐一解释。然后说明你会如何修改 Cart，让副本彼此独立，并让相等性涵盖所有重要的字段。",
+          "hints": [
+            "编译器生成 equals、hashCode、toString 和 copy 时会用到哪些属性？",
+            "copy() 复制的是列表本身，还是只复制了对它的引用？"
+          ],
+          "goodAnswerOutline": [
+            "a.items 打印 [apple, pear]。copy() 是浅拷贝，a 和 b 共享同一个 MutableList；对 val 声明的 MutableList 使用 += 会调用 plusAssign，直接修改它。",
+            "a == b 为 true。生成的 equals 只比较主构造函数中的属性：id 和那个共享列表。",
+            "b.note 打印一个空行。note 声明在类体中，copy() 不会带上它，它会取初始化器中的值。",
+            "改用只读的 List<String>，变更时整体替换（在 copy 中写 items = items + \"pear\"）；如果 note 应参与相等比较和复制，就把它移到主构造函数中。"
+          ],
+          "pitfalls": [
+            "以为 copy() 会深拷贝集合或嵌套对象。",
+            "把可变的 data class 用作 HashMap 的键或放进 HashSet，之后又修改它。"
+          ],
+          "followUps": [
+            "只把类型改成 List<String> 就能让 Cart 不可变吗？还有什么可能改变它？",
+            "什么情况下你会放弃 data class，改写一个带显式 equals 的普通类？"
+          ]
+        },
+        "ja": {
+          "title": "Kotlin の data class で copy() と == が実際にしていること",
+          "prompt": "このスニペットが出力する 3 行を予想し、それぞれを説明してください。そのうえで、コピーが互いに独立し、等価性が重要な項目をすべて含むように Cart をどう変えるか述べてください。",
+          "hints": [
+            "コンパイラが equals、hashCode、toString、copy を生成するとき、どのプロパティを使いますか。",
+            "copy() はリストそのものを複製しますか。それとも参照だけですか。"
+          ],
+          "goodAnswerOutline": [
+            "a.items は [apple, pear] を出力します。copy() は浅いコピーなので a と b は同じ MutableList を共有し、val の MutableList に対する += は plusAssign を呼んでリストを変更します。",
+            "a == b は true です。生成された equals はプライマリコンストラクターのプロパティ、つまり id と共有しているリストだけを比べます。",
+            "b.note は空行を出力します。note はクラス本体で宣言されているため copy() では引き継がれず、初期化子の値になります。",
+            "読み取り専用の List<String> を使い、変更時は置き換えます（copy の中で items = items + \"pear\"）。note を等価性と copy の対象にしたいなら、プライマリコンストラクターに移します。"
+          ],
+          "pitfalls": [
+            "copy() がコレクションやネストしたオブジェクトまで深くコピーすると思い込むこと。",
+            "可変な data class を HashMap のキーや HashSet の要素に使い、その後で変更すること。"
+          ],
+          "followUps": [
+            "型を List<String> に変えるだけで Cart は不変になりますか。それでも何が変更しうるでしょうか。",
+            "data class を使わず、equals を明示した普通のクラスを書くのはどんなときですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-sealed-interface-exhaustive-when",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "kotlin",
+        "code": "sealed interface ProfileState {\n    data object Loading : ProfileState\n    data class Content(val name: String) : ProfileState\n    data class Error(val message: String, val canRetry: Boolean) : ProfileState\n}\n\nfun render(state: ProfileState): String = when (state) {\n    ProfileState.Loading -> \"spinner\"\n    is ProfileState.Content -> \"Hello, ${state.name}\"\n    is ProfileState.Error -> if (state.canRetry) \"Retry?\" else state.message\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Modeling screen state with a sealed interface and exhaustive when",
+          "prompt": "A teammate wants to add an Empty state to ProfileState and suggests putting an else branch in every when \"to be safe\". Explain what the compiler checks in the snippet, what adding Empty does with and without else branches, and why Loading is a data object rather than a plain object or a class.",
+          "hints": [
+            "render uses when as an expression with no else. Why does it compile?",
+            "What happens to when statements, not just expressions, over a sealed type in current Kotlin versions?"
+          ],
+          "goodAnswerOutline": [
+            "All direct subtypes of a sealed interface are known at compile time, so the compiler can check that when covers every case and needs no else.",
+            "Adding Empty makes render fail to compile until it handles the new case. Since Kotlin 1.7, non-exhaustive when statements over sealed, enum and Boolean subjects are errors too, not only expressions.",
+            "An else branch turns that compile error into a silent default, so a new state could render as something wrong without anyone noticing.",
+            "is checks give smart casts, so state.name and state.canRetry work without casting. Loading has no data, so a singleton fits.",
+            "data object (stable since Kotlin 1.9) gives a readable toString (\"Loading\") and consistent equals and hashCode, which helps logs and tests compared with a plain object."
+          ],
+          "pitfalls": [
+            "Using an enum when some states need to carry different data.",
+            "Adding else to every when, which removes the warning the team needs when a state is added."
+          ],
+          "followUps": [
+            "When would you use a sealed class instead of a sealed interface?",
+            "The state comes from a library module compiled separately. What changes for exhaustiveness checks across modules?"
+          ]
+        },
+        "es": {
+          "title": "Modelar el estado de una pantalla con una sealed interface y un when exhaustivo",
+          "prompt": "Un compañero quiere añadir un estado Empty a ProfileState y propone poner una rama else en cada when \"por si acaso\". Explica qué comprueba el compilador en el fragmento, qué ocurre al añadir Empty con y sin ramas else, y por qué Loading es un data object y no un object normal ni una clase.",
+          "hints": [
+            "render usa when como expresión y sin else. ¿Por qué compila?",
+            "En las versiones actuales de Kotlin, ¿qué pasa con las sentencias when sobre un tipo sealed, no solo con las expresiones?"
+          ],
+          "goodAnswerOutline": [
+            "Todos los subtipos directos de una sealed interface se conocen en tiempo de compilación, así que el compilador puede comprobar que when cubre todos los casos y no necesita else.",
+            "Al añadir Empty, render deja de compilar hasta que trate el nuevo caso. Desde Kotlin 1.7, las sentencias when no exhaustivas sobre sujetos sealed, enum y Boolean también son errores, no solo las expresiones.",
+            "Una rama else convierte ese error de compilación en un valor por defecto silencioso, y un estado nuevo podría mostrarse mal sin que nadie lo note.",
+            "Las comprobaciones is dan smart casts, así que state.name y state.canRetry funcionan sin conversión. Loading no tiene datos, así que encaja un singleton.",
+            "data object (estable desde Kotlin 1.9) ofrece un toString legible (\"Loading\") y equals y hashCode coherentes, lo que ayuda en logs y pruebas frente a un object normal."
+          ],
+          "pitfalls": [
+            "Usar un enum cuando algunos estados necesitan llevar datos distintos.",
+            "Añadir else a cada when, lo que elimina el aviso que el equipo necesita cuando aparece un estado nuevo."
+          ],
+          "followUps": [
+            "¿Cuándo usarías una sealed class en lugar de una sealed interface?",
+            "El estado viene de un módulo de librería compilado aparte. ¿Qué cambia en las comprobaciones de exhaustividad entre módulos?"
+          ]
+        },
+        "fr": {
+          "title": "Modéliser l'état d'un écran avec une sealed interface et un when exhaustif",
+          "prompt": "Un collègue veut ajouter un état Empty à ProfileState et propose de mettre une branche else dans chaque when \"par sécurité\". Expliquez ce que le compilateur vérifie dans l'extrait, ce que provoque l'ajout d'Empty avec et sans branches else, et pourquoi Loading est un data object plutôt qu'un object simple ou une classe.",
+          "hints": [
+            "render utilise when comme expression, sans else. Pourquoi cela compile-t-il ?",
+            "Dans les versions actuelles de Kotlin, qu'en est-il des instructions when sur un type sealed, et pas seulement des expressions ?"
+          ],
+          "goodAnswerOutline": [
+            "Tous les sous-types directs d'une sealed interface sont connus à la compilation : le compilateur peut vérifier que when couvre tous les cas, sans else.",
+            "Ajouter Empty empêche render de compiler tant que le nouveau cas n'est pas traité. Depuis Kotlin 1.7, les instructions when non exhaustives sur des sujets sealed, enum et Boolean sont aussi des erreurs, pas seulement les expressions.",
+            "Une branche else transforme cette erreur de compilation en valeur par défaut silencieuse, et un nouvel état pourrait s'afficher de travers sans que personne ne le remarque.",
+            "Les tests is donnent des smart casts : state.name et state.canRetry fonctionnent sans conversion. Loading ne porte aucune donnée, un singleton convient donc.",
+            "data object (stable depuis Kotlin 1.9) fournit un toString lisible (\"Loading\") et des equals et hashCode cohérents, ce qui aide pour les logs et les tests par rapport à un object simple."
+          ],
+          "pitfalls": [
+            "Utiliser un enum alors que certains états doivent porter des données différentes.",
+            "Ajouter else à chaque when, ce qui supprime l'alerte dont l'équipe a besoin quand un état est ajouté."
+          ],
+          "followUps": [
+            "Quand utiliseriez-vous une sealed class plutôt qu'une sealed interface ?",
+            "L'état vient d'un module de bibliothèque compilé séparément. Qu'est-ce qui change pour la vérification d'exhaustivité entre modules ?"
+          ]
+        },
+        "de": {
+          "title": "Screen-Zustand mit sealed interface und vollständigem when modellieren",
+          "prompt": "Ein Kollege möchte ProfileState um einen Zustand Empty erweitern und schlägt vor, in jedes when \"zur Sicherheit\" einen else-Zweig zu setzen. Erklären Sie, was der Compiler im Snippet prüft, was das Hinzufügen von Empty mit und ohne else-Zweige bewirkt und warum Loading ein data object ist und kein einfaches object oder eine Klasse.",
+          "hints": [
+            "render verwendet when als Ausdruck ohne else. Warum kompiliert das?",
+            "Was gilt in aktuellen Kotlin-Versionen für when-Anweisungen über einem sealed-Typ, nicht nur für Ausdrücke?"
+          ],
+          "goodAnswerOutline": [
+            "Alle direkten Untertypen einer sealed interface sind zur Compile-Zeit bekannt. Der Compiler kann daher prüfen, dass when jeden Fall abdeckt, und braucht kein else.",
+            "Mit Empty kompiliert render nicht mehr, bis der neue Fall behandelt wird. Seit Kotlin 1.7 sind auch unvollständige when-Anweisungen über sealed-, enum- und Boolean-Subjekten Fehler, nicht nur Ausdrücke.",
+            "Ein else-Zweig macht aus diesem Compilerfehler einen stillen Standardfall, sodass ein neuer Zustand falsch dargestellt werden kann, ohne dass es jemand merkt.",
+            "is-Prüfungen liefern Smart Casts, daher funktionieren state.name und state.canRetry ohne Cast. Loading trägt keine Daten, ein Singleton passt also.",
+            "data object (stabil seit Kotlin 1.9) liefert ein lesbares toString (\"Loading\") sowie konsistente equals- und hashCode-Implementierungen. Das hilft gegenüber einem einfachen object in Logs und Tests."
+          ],
+          "pitfalls": [
+            "Ein enum zu verwenden, obwohl manche Zustände unterschiedliche Daten tragen müssen.",
+            "Jedem when ein else zu geben und damit genau die Warnung zu entfernen, die das Team bei einem neuen Zustand braucht."
+          ],
+          "followUps": [
+            "Wann würden Sie eine sealed class statt einer sealed interface verwenden?",
+            "Der Zustand stammt aus einem separat kompilierten Bibliotheksmodul. Was ändert sich bei der Vollständigkeitsprüfung über Modulgrenzen?"
+          ]
+        },
+        "ar": {
+          "title": "نمذجة حالة الشاشة بـ sealed interface وتعبير when شامل",
+          "prompt": "يريد زميل إضافة حالة Empty إلى ProfileState، ويقترح وضع فرع else في كل when \"احتياطًا\". اشرح ما يتحقق منه المترجم في المقتطف، وما الذي تفعله إضافة Empty مع فروع else ومن دونها، ولماذا Loading هو data object وليس object عاديًا أو صنفًا.",
+          "hints": [
+            "تستخدم الدالة render التعبير when دون else. لماذا يُترجَم الكود؟",
+            "في إصدارات Kotlin الحالية، ما الذي يحدث لجمل when (وليس التعبيرات فقط) على نوع sealed؟"
+          ],
+          "goodAnswerOutline": [
+            "كل الأنواع الفرعية المباشرة لـ sealed interface معروفة وقت الترجمة، فيستطيع المترجم التحقق من أن when تغطي كل الحالات دون حاجة إلى else.",
+            "إضافة Empty تجعل render تفشل في الترجمة حتى تعالج الحالة الجديدة. ومنذ Kotlin 1.7 صارت جمل when غير الشاملة على مواضيع sealed وenum وBoolean أخطاءً أيضًا، لا التعبيرات وحدها.",
+            "فرع else يحوّل خطأ الترجمة هذا إلى حالة افتراضية صامتة، فقد تُعرض حالة جديدة بشكل خاطئ دون أن يلاحظ أحد.",
+            "فحوص is تمنح تحويلات ذكية (smart casts)، فيعمل state.name وstate.canRetry دون تحويل صريح. أما Loading فلا يحمل بيانات، لذا يناسبه كائن وحيد (singleton).",
+            "يوفّر data object (مستقر منذ Kotlin 1.9) دالة toString مقروءة (\"Loading\") ودوال equals وhashCode متسقة، وهذا يفيد في السجلات والاختبارات مقارنةً بـ object عادي."
+          ],
+          "pitfalls": [
+            "استخدام enum مع أن بعض الحالات تحتاج إلى حمل بيانات مختلفة.",
+            "إضافة else إلى كل when، مما يُزيل التنبيه الذي يحتاجه الفريق عند إضافة حالة جديدة."
+          ],
+          "followUps": [
+            "متى تستخدم sealed class بدلًا من sealed interface؟",
+            "تأتي الحالة من وحدة مكتبة تُترجَم بشكل منفصل. ما الذي يتغير في فحص الشمول عبر الوحدات؟"
+          ]
+        },
+        "ru": {
+          "title": "Состояние экрана через sealed interface и исчерпывающий when",
+          "prompt": "Коллега хочет добавить в ProfileState состояние Empty и предлагает поставить ветку else в каждый when \"на всякий случай\". Объясните, что проверяет компилятор в этом фрагменте, к чему приведёт добавление Empty с ветками else и без них и почему Loading объявлен как data object, а не обычный object или класс.",
+          "hints": [
+            "render использует when как выражение без else. Почему это компилируется?",
+            "Что в текущих версиях Kotlin происходит с when-инструкциями над sealed-типом, а не только с выражениями?"
+          ],
+          "goodAnswerOutline": [
+            "Все прямые подтипы sealed interface известны на этапе компиляции, поэтому компилятор может проверить, что when покрывает все случаи, и else не нужен.",
+            "После добавления Empty функция render перестанет компилироваться, пока не обработает новый случай. С Kotlin 1.7 неисчерпывающие when-инструкции над sealed, enum и Boolean тоже считаются ошибкой, а не только выражения.",
+            "Ветка else превращает эту ошибку компиляции в тихий вариант по умолчанию, и новое состояние может отображаться неправильно, а никто этого не заметит.",
+            "Проверки is дают smart cast, поэтому state.name и state.canRetry доступны без приведения. У Loading нет данных, так что подходит синглтон.",
+            "data object (стабилен с Kotlin 1.9) даёт читаемый toString (\"Loading\") и согласованные equals и hashCode, что удобнее обычного object в логах и тестах."
+          ],
+          "pitfalls": [
+            "Использовать enum, когда некоторым состояниям нужно нести разные данные.",
+            "Добавлять else в каждый when и тем самым убирать сигнал, который нужен команде при появлении нового состояния."
+          ],
+          "followUps": [
+            "Когда вы выберете sealed class вместо sealed interface?",
+            "Состояние приходит из библиотечного модуля, который компилируется отдельно. Что меняется в проверке исчерпываемости между модулями?"
+          ]
+        },
+        "zh": {
+          "title": "用 sealed interface 和穷尽式 when 建模页面状态",
+          "prompt": "一位同事想给 ProfileState 增加一个 Empty 状态，并建议在每个 when 中都加上 else 分支以防万一。请解释编译器在这段代码中检查了什么、在有和没有 else 分支的情况下加入 Empty 会怎样，以及为什么 Loading 是 data object，而不是普通 object 或类。",
+          "hints": [
+            "render 把 when 当作表达式使用，并且没有 else。它为什么能编译通过？",
+            "在当前的 Kotlin 版本中，针对 sealed 类型的 when 语句（不只是表达式）会怎样处理？"
+          ],
+          "goodAnswerOutline": [
+            "sealed interface 的所有直接子类型在编译期都是已知的，所以编译器能检查 when 是否覆盖了所有情况，不需要 else。",
+            "加入 Empty 后，render 在处理新情况之前无法通过编译。从 Kotlin 1.7 起，针对 sealed、enum 和 Boolean 的非穷尽 when 语句也会报错，不再只限于表达式。",
+            "else 分支会把这个编译错误变成一个静默的默认分支，新状态可能被错误地渲染，却没有人察觉。",
+            "is 检查带来智能转换，所以 state.name 和 state.canRetry 无需强制转换即可使用。Loading 不携带数据，适合用单例。",
+            "data object（自 Kotlin 1.9 起稳定）提供可读的 toString（\"Loading\"）以及一致的 equals 和 hashCode，与普通 object 相比更便于日志和测试。"
+          ],
+          "pitfalls": [
+            "在某些状态需要携带不同数据时仍然使用 enum。",
+            "给每个 when 都加 else，结果去掉了团队在新增状态时最需要的提醒。"
+          ],
+          "followUps": [
+            "什么时候你会用 sealed class 而不是 sealed interface？",
+            "状态来自一个单独编译的库模块。跨模块时穷尽性检查会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "sealed interface と網羅的な when で画面の状態をモデル化する",
+          "prompt": "同僚が ProfileState に Empty 状態を追加したいと考えており、念のためすべての when に else 分岐を入れようと提案しています。スニペットでコンパイラが何をチェックしているか、else 分岐がある場合とない場合に Empty を追加するとどうなるか、そして Loading が普通の object やクラスではなく data object である理由を説明してください。",
+          "hints": [
+            "render は else なしで when を式として使っています。なぜコンパイルできるのでしょうか。",
+            "現在の Kotlin では、式だけでなく、sealed 型に対する when 文はどう扱われますか。"
+          ],
+          "goodAnswerOutline": [
+            "sealed interface の直接のサブタイプはすべてコンパイル時にわかっているため、コンパイラは when がすべてのケースを網羅しているか確認でき、else は不要です。",
+            "Empty を追加すると、新しいケースを処理するまで render はコンパイルできなくなります。Kotlin 1.7 以降は、sealed、enum、Boolean を対象とする網羅的でない when 文も、式と同様にエラーになります。",
+            "else 分岐があると、このコンパイルエラーが黙ったデフォルト処理に変わり、新しい状態が誤って表示されても誰も気づきません。",
+            "is チェックでスマートキャストが効くので、state.name や state.canRetry はキャストなしで使えます。Loading はデータを持たないので、シングルトンが適しています。",
+            "data object（Kotlin 1.9 で安定版）は読みやすい toString（\"Loading\"）と一貫した equals、hashCode を提供するため、普通の object よりログやテストで扱いやすくなります。"
+          ],
+          "pitfalls": [
+            "状態ごとに異なるデータを持たせる必要があるのに enum を使うこと。",
+            "すべての when に else を付けて、状態追加時にチームが必要とする警告を消してしまうこと。"
+          ],
+          "followUps": [
+            "sealed interface ではなく sealed class を使うのはどんなときですか。",
+            "状態が別々にコンパイルされるライブラリモジュールから来ています。モジュールをまたぐ網羅性チェックでは何が変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

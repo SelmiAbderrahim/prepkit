@@ -1,0 +1,842 @@
+{
+  "version": 1,
+  "batch": "topic-mathematics",
+  "questions": [
+    {
+      "slug": "mathematics-largest-square-tiles",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["frontend-engineer", "software-engineer", "mobile-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Largest square tile that exactly fills a photo-wall canvas",
+          "prompt": "A photo-wall feature fills a W by H pixel canvas with identical square tiles: no gaps, no overlap and no partial tiles. The designer wants the largest tile possible. Write a function that returns the tile's side length and the number of tiles, for positive integers W and H up to 10^9.",
+          "hints": [
+            "A tile side must divide both W and H exactly.",
+            "You want the largest number that divides both. There is a fast classic way to compute it."
+          ],
+          "goodAnswerOutline": [
+            "The tile side is g = gcd(W, H), and the tile count is (W / g) * (H / g).",
+            "Compute g with Euclid's algorithm, gcd(a, b) = gcd(b, a mod b) until b is 0. It takes O(log(min(W, H))) steps.",
+            "Why Euclid works: any common divisor of a and b also divides a mod b, so each step keeps the same set of common divisors.",
+            "The count can reach W * H, up to 10^18, so store it in a 64-bit integer.",
+            "Edge cases: W equals H (one tile), one side a multiple of the other, and coprime W and H, which gives 1-pixel tiles. That last case is worth raising with the designer."
+          ],
+          "pitfalls": [
+            "Trying every size from min(W, H) down to 1, which is O(min(W, H)) and too slow at 10^9.",
+            "Computing the count with 32-bit arithmetic, which overflows."
+          ],
+          "followUps": [
+            "The designer now wants tiles of at least 40 pixels and accepts a small unused border. How would you choose the size?",
+            "How would you extend this to fill a 3D volume with identical cubes?"
+          ]
+        },
+        "es": {
+          "title": "La mayor baldosa cuadrada que llena exactamente un lienzo de muro de fotos",
+          "prompt": "Una función de muro de fotos llena un lienzo de W por H píxeles con baldosas cuadradas idénticas: sin huecos, sin solapes y sin baldosas parciales. El diseñador quiere la baldosa más grande posible. Escribe una función que devuelva el lado de la baldosa y el número de baldosas, para enteros positivos W y H de hasta 10^9.",
+          "hints": [
+            "El lado de la baldosa debe dividir exactamente a W y a H.",
+            "Buscas el mayor número que divide a ambos. Hay una forma clásica y rápida de calcularlo."
+          ],
+          "goodAnswerOutline": [
+            "El lado de la baldosa es g = gcd(W, H) y el número de baldosas es (W / g) * (H / g).",
+            "Calcular g con el algoritmo de Euclides, gcd(a, b) = gcd(b, a mod b) hasta que b sea 0. Requiere O(log(min(W, H))) pasos.",
+            "Por qué funciona Euclides: todo divisor común de a y b también divide a a mod b, así que cada paso conserva el mismo conjunto de divisores comunes.",
+            "El número de baldosas puede llegar a W * H, hasta 10^18, así que hay que guardarlo en un entero de 64 bits.",
+            "Casos límite: W igual a H (una baldosa), un lado múltiplo del otro, y W y H coprimos, que da baldosas de 1 píxel. Este último caso conviene comentarlo con el diseñador."
+          ],
+          "pitfalls": [
+            "Probar todos los tamaños desde min(W, H) hasta 1, que es O(min(W, H)) y demasiado lento con 10^9.",
+            "Calcular el número de baldosas con aritmética de 32 bits, que se desborda."
+          ],
+          "followUps": [
+            "Ahora el diseñador quiere baldosas de al menos 40 píxeles y acepta un pequeño borde sin usar. ¿Cómo elegirías el tamaño?",
+            "¿Cómo lo extenderías para llenar un volumen 3D con cubos idénticos?"
+          ]
+        },
+        "fr": {
+          "title": "La plus grande tuile carrée qui remplit exactement un mur de photos",
+          "prompt": "Une fonction de mur de photos remplit une zone de W par H pixels avec des tuiles carrées identiques : sans vide, sans chevauchement et sans tuile partielle. Le designer veut la plus grande tuile possible. Écrivez une fonction qui renvoie le côté de la tuile et le nombre de tuiles, pour des entiers positifs W et H jusqu’à 10^9.",
+          "hints": [
+            "Le côté d’une tuile doit diviser exactement W et H.",
+            "Vous cherchez le plus grand nombre qui divise les deux. Il existe une méthode classique et rapide pour le calculer."
+          ],
+          "goodAnswerOutline": [
+            "Le côté de la tuile est g = gcd(W, H) et le nombre de tuiles vaut (W / g) * (H / g).",
+            "Calculer g avec l’algorithme d’Euclide, gcd(a, b) = gcd(b, a mod b) jusqu’à ce que b vaille 0. Il faut O(log(min(W, H))) étapes.",
+            "Pourquoi Euclide fonctionne : tout diviseur commun de a et b divise aussi a mod b, donc chaque étape conserve le même ensemble de diviseurs communs.",
+            "Le nombre de tuiles peut atteindre W * H, soit jusqu’à 10^18 : il faut un entier 64 bits.",
+            "Cas limites : W égal à H (une seule tuile), un côté multiple de l’autre, et W et H premiers entre eux, ce qui donne des tuiles de 1 pixel. Ce dernier cas mérite d’être signalé au designer."
+          ],
+          "pitfalls": [
+            "Essayer toutes les tailles de min(W, H) jusqu’à 1, ce qui coûte O(min(W, H)) et est trop lent à 10^9.",
+            "Calculer le nombre de tuiles en arithmétique 32 bits, qui déborde."
+          ],
+          "followUps": [
+            "Le designer veut maintenant des tuiles d’au moins 40 pixels et accepte une petite bordure inutilisée. Comment choisiriez-vous la taille ?",
+            "Comment étendre cela pour remplir un volume 3D avec des cubes identiques ?"
+          ]
+        },
+        "de": {
+          "title": "Die größte quadratische Kachel, die eine Fotowand-Fläche exakt füllt",
+          "prompt": "Eine Fotowand-Funktion füllt eine Fläche von W mal H Pixeln mit identischen quadratischen Kacheln: ohne Lücken, ohne Überlappung und ohne angeschnittene Kacheln. Die Designerin möchte die größtmögliche Kachel. Schreiben Sie eine Funktion, die Seitenlänge und Anzahl der Kacheln für positive ganze Zahlen W und H bis 10^9 zurückgibt.",
+          "hints": [
+            "Die Kachelseite muss W und H exakt teilen.",
+            "Gesucht ist die größte Zahl, die beide teilt. Dafür gibt es ein schnelles klassisches Verfahren."
+          ],
+          "goodAnswerOutline": [
+            "Die Kachelseite ist g = gcd(W, H), die Anzahl ist (W / g) * (H / g).",
+            "g mit dem euklidischen Algorithmus berechnen: gcd(a, b) = gcd(b, a mod b), bis b gleich 0 ist. Das braucht O(log(min(W, H))) Schritte.",
+            "Warum Euklid funktioniert: Jeder gemeinsame Teiler von a und b teilt auch a mod b, also bleibt die Menge der gemeinsamen Teiler in jedem Schritt gleich.",
+            "Die Anzahl kann W * H erreichen, also bis 10^18. Sie gehört in einen 64-Bit-Integer.",
+            "Randfälle: W gleich H (eine Kachel), eine Seite ist Vielfaches der anderen, und teilerfremde W und H, die 1-Pixel-Kacheln ergeben. Letzteres sollte man mit der Designerin besprechen."
+          ],
+          "pitfalls": [
+            "Alle Größen von min(W, H) bis 1 durchprobieren, was O(min(W, H)) kostet und bei 10^9 zu langsam ist.",
+            "Die Anzahl mit 32-Bit-Arithmetik berechnen, die überläuft."
+          ],
+          "followUps": [
+            "Die Designerin will jetzt Kacheln von mindestens 40 Pixeln und akzeptiert einen kleinen ungenutzten Rand. Wie würden Sie die Größe wählen?",
+            "Wie würden Sie das auf das Füllen eines 3D-Volumens mit identischen Würfeln erweitern?"
+          ]
+        },
+        "ar": {
+          "title": "أكبر بلاطة مربعة تملأ مساحة جدار الصور بالضبط",
+          "prompt": "تملأ ميزة جدار الصور مساحة بأبعاد W في H بكسل ببلاطات مربعة متطابقة: دون فراغات ولا تداخل ولا بلاطات مقطوعة. يريد المصمم أكبر بلاطة ممكنة. اكتب دالة تعيد طول ضلع البلاطة وعدد البلاطات، حيث W وH عددان صحيحان موجبان يصلان إلى 10^9.",
+          "hints": [
+            "يجب أن يقسم ضلع البلاطة كلًّا من W وH قسمة تامة.",
+            "تبحث عن أكبر عدد يقسم الاثنين. توجد طريقة كلاسيكية سريعة لحسابه."
+          ],
+          "goodAnswerOutline": [
+            "ضلع البلاطة هو g = gcd(W, H)، وعدد البلاطات (W / g) * (H / g).",
+            "حساب g بخوارزمية إقليدس: gcd(a, b) = gcd(b, a mod b) حتى يصبح b صفرًا، وتحتاج O(log(min(W, H))) خطوة.",
+            "سبب صحة خوارزمية إقليدس: كل قاسم مشترك لـ a وb يقسم أيضًا a mod b، فتبقى مجموعة القواسم المشتركة نفسها في كل خطوة.",
+            "قد يصل العدد إلى W * H، أي حتى 10^18، فيُخزَّن في عدد صحيح بـ 64 بت.",
+            "الحالات الحدية: W يساوي H (بلاطة واحدة)، وضلع مضاعف للآخر، وW وH أوليان فيما بينهما فتكون البلاطات بحجم بكسل واحد. الحالة الأخيرة تستحق أن تُطرح على المصمم."
+          ],
+          "pitfalls": [
+            "تجربة كل الأحجام من min(W, H) نزولًا إلى 1، وهذا O(min(W, H)) وبطيء جدًا عند 10^9.",
+            "حساب العدد بحساب 32 بت، فيحدث فيض."
+          ],
+          "followUps": [
+            "يريد المصمم الآن بلاطات لا تقل عن 40 بكسل ويقبل حافة صغيرة غير مستخدمة. كيف تختار الحجم؟",
+            "كيف توسّع ذلك لملء حجم ثلاثي الأبعاد بمكعبات متطابقة؟"
+          ]
+        },
+        "ru": {
+          "title": "Самая большая квадратная плитка, ровно заполняющая холст фотостены",
+          "prompt": "Функция фотостены заполняет холст размером W на H пикселей одинаковыми квадратными плитками: без зазоров, без наложений и без обрезанных плиток. Дизайнер хочет плитку максимального размера. Напишите функцию, которая возвращает сторону плитки и число плиток для натуральных W и H до 10^9.",
+          "hints": [
+            "Сторона плитки должна нацело делить и W, и H.",
+            "Нужно наибольшее число, делящее оба. Есть быстрый классический способ его найти."
+          ],
+          "goodAnswerOutline": [
+            "Сторона плитки g = gcd(W, H), число плиток (W / g) * (H / g).",
+            "Вычислять g алгоритмом Евклида: gcd(a, b) = gcd(b, a mod b), пока b не станет 0. Это O(log(min(W, H))) шагов.",
+            "Почему алгоритм Евклида работает: любой общий делитель a и b делит и a mod b, поэтому на каждом шаге множество общих делителей не меняется.",
+            "Число плиток может достигать W * H, то есть до 10^18, поэтому его нужно хранить в 64-битном целом.",
+            "Граничные случаи: W равно H (одна плитка), одна сторона кратна другой, и взаимно простые W и H, что даёт плитки в 1 пиксель. Последний случай стоит обсудить с дизайнером."
+          ],
+          "pitfalls": [
+            "Перебирать все размеры от min(W, H) до 1, что стоит O(min(W, H)) и слишком медленно при 10^9.",
+            "Считать число плиток в 32-битной арифметике, которая переполняется."
+          ],
+          "followUps": [
+            "Теперь дизайнер хочет плитки не меньше 40 пикселей и согласен на небольшую неиспользуемую рамку. Как выбрать размер?",
+            "Как обобщить это на заполнение трёхмерного объёма одинаковыми кубами?"
+          ]
+        },
+        "zh": {
+          "title": "恰好铺满照片墙画布的最大正方形图块",
+          "prompt": "照片墙功能要用相同的正方形图块铺满一块 W × H 像素的画布：不留空隙、不重叠、也没有被裁切的图块。设计师希望图块尽可能大。请编写一个函数，对不超过 10^9 的正整数 W 和 H，返回图块边长和图块数量。",
+          "hints": [
+            "图块边长必须同时整除 W 和 H。",
+            "你要找同时整除两者的最大数。有一种经典的快速算法可以计算它。"
+          ],
+          "goodAnswerOutline": [
+            "图块边长为 g = gcd(W, H)，图块数量为 (W / g) * (H / g)。",
+            "用欧几里得算法计算 g：gcd(a, b) = gcd(b, a mod b)，直到 b 为 0。需要 O(log(min(W, H))) 步。",
+            "欧几里得算法成立的原因：a 和 b 的任何公约数也整除 a mod b，所以每一步公约数集合都不变。",
+            "数量最多可达 W * H，即 10^18，因此要用 64 位整数保存。",
+            "边界情况：W 等于 H（一块图块）、一边是另一边的倍数，以及 W 与 H 互质时图块只有 1 像素。最后这种情况值得和设计师沟通。"
+          ],
+          "pitfalls": [
+            "从 min(W, H) 往下逐一尝试到 1，复杂度 O(min(W, H))，在 10^9 时太慢。",
+            "用 32 位运算计算数量，导致溢出。"
+          ],
+          "followUps": [
+            "设计师现在要求图块至少 40 像素，并允许留下一小圈未使用的边框。你会如何选择尺寸？",
+            "如何推广到用相同的立方体填满一个三维空间？"
+          ]
+        },
+        "ja": {
+          "title": "フォトウォールのキャンバスをちょうど埋める最大の正方形タイル",
+          "prompt": "あるフォトウォール機能は、W × H ピクセルのキャンバスを同じ大きさの正方形タイルで埋めます。すき間も重なりも、はみ出したタイルもあってはいけません。デザイナーはできるだけ大きなタイルを望んでいます。10^9 以下の正の整数 W と H に対して、タイルの辺の長さとタイルの枚数を返す関数を書いてください。",
+          "hints": [
+            "タイルの辺は W と H の両方を割り切る必要があります。",
+            "両方を割り切る最大の数を求めたいわけです。それを速く求める古典的な方法があります。"
+          ],
+          "goodAnswerOutline": [
+            "タイルの辺は g = gcd(W, H)、枚数は (W / g) * (H / g) です。",
+            "g はユークリッドの互除法で求めます。b が 0 になるまで gcd(a, b) = gcd(b, a mod b) を繰り返し、O(log(min(W, H))) ステップで済みます。",
+            "互除法が正しい理由は、a と b の公約数は a mod b も割り切るため、各ステップで公約数の集合が変わらないことです。",
+            "枚数は最大で W * H、つまり 10^18 になりうるので、64 ビット整数で保持します。",
+            "境界ケースとして、W と H が等しい（1 枚）、一方が他方の倍数、W と H が互いに素で 1 ピクセルのタイルになる場合を挙げます。最後のケースはデザイナーに伝えるべきです。"
+          ],
+          "pitfalls": [
+            "min(W, H) から 1 まですべての大きさを試し、O(min(W, H)) となって 10^9 では遅すぎる。",
+            "枚数を 32 ビット演算で計算し、オーバーフローさせる。"
+          ],
+          "followUps": [
+            "デザイナーが、タイルは 40 ピクセル以上で、使わない縁が少し残ってもよいと言い出しました。大きさをどう選びますか？",
+            "同じ立方体で 3 次元の空間を埋める場合にどう拡張しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "mathematics-modular-power-large-exponent",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "security-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Modular exponentiation with 64-bit values and no big-integer library",
+          "prompt": "A license-check service verifies codes by computing a^e mod m, where a, e and m are non-negative 64-bit integers, m is at least 1, and e can be close to 2^63. A big-integer library is not allowed in this hot path. Write the function and explain how you keep every intermediate value in range.",
+          "hints": [
+            "Multiplying a by itself e times is hopeless. How can the binary digits of e help?",
+            "a^(2k) = (a^k)^2. Each bit of e decides whether to multiply in one more factor.",
+            "Even after reducing mod m, the product of two values below m may not fit in 64 bits."
+          ],
+          "goodAnswerOutline": [
+            "Use binary exponentiation: result = 1 mod m, base = a mod m. While e > 0, if the low bit of e is set, multiply result by base mod m; then square base mod m and shift e right by one.",
+            "That is O(log e) multiplications, about 63 for the largest exponents.",
+            "Each product of two values below m can approach m^2, which overflows 64 bits once m exceeds 2^32. Use a 128-bit intermediate where the language has one (unsigned __int128 in GCC and Clang, u128 in Rust), or Montgomery multiplication.",
+            "Without a wider type, a mulmod built from doubling and adding (O(log m) additions per multiply) is a fallback. It is slower, and it stays within unsigned 64-bit arithmetic as long as m is below 2^63.",
+            "Edge cases: m = 1 always gives 0, e = 0 gives 1 mod m, and a = 0 with e = 0 needs a stated convention (usually 1)."
+          ],
+          "pitfalls": [
+            "Reducing only at the end, which overflows long before then.",
+            "Starting result at 1 instead of 1 mod m, which returns 1 instead of 0 when m = 1 and e = 0.",
+            "Using floating-point pow and then taking the remainder, which loses precision for large values."
+          ],
+          "followUps": [
+            "If m is prime, how can the same function compute a modular inverse, and when does that fail?",
+            "Why do cryptographic libraries need constant-time exponentiation, and what could this version leak?"
+          ]
+        },
+        "es": {
+          "title": "Exponenciación modular con valores de 64 bits y sin biblioteca de enteros grandes",
+          "prompt": "Un servicio de verificación de licencias valida códigos calculando a^e mod m, donde a, e y m son enteros no negativos de 64 bits, m es al menos 1 y e puede acercarse a 2^63. En esta ruta crítica no se permite una biblioteca de enteros grandes. Escribe la función y explica cómo mantienes cada valor intermedio dentro de rango.",
+          "hints": [
+            "Multiplicar a por sí mismo e veces es inviable. ¿Cómo pueden ayudar los dígitos binarios de e?",
+            "a^(2k) = (a^k)^2. Cada bit de e decide si se multiplica un factor más.",
+            "Incluso tras reducir módulo m, el producto de dos valores menores que m puede no caber en 64 bits."
+          ],
+          "goodAnswerOutline": [
+            "Usar exponenciación binaria: result = 1 mod m, base = a mod m. Mientras e > 0, si el bit bajo de e vale 1, multiplicar result por base mod m; después elevar base al cuadrado mod m y desplazar e un bit a la derecha.",
+            "Son O(log e) multiplicaciones, unas 63 para los exponentes más grandes.",
+            "Cada producto de dos valores menores que m puede acercarse a m^2, que desborda 64 bits en cuanto m supera 2^32. Usar un intermedio de 128 bits si el lenguaje lo tiene (unsigned __int128 en GCC y Clang, u128 en Rust) o multiplicación de Montgomery.",
+            "Sin un tipo más ancho, un mulmod a base de duplicar y sumar (O(log m) sumas por multiplicación) sirve de alternativa. Es más lento, y se mantiene en aritmética sin signo de 64 bits mientras m sea menor que 2^63.",
+            "Casos límite: m = 1 siempre da 0, e = 0 da 1 mod m, y a = 0 con e = 0 necesita una convención explícita (normalmente 1)."
+          ],
+          "pitfalls": [
+            "Reducir solo al final, cuando el desbordamiento ya ocurrió mucho antes.",
+            "Iniciar result en 1 en lugar de 1 mod m, lo que devuelve 1 en vez de 0 cuando m = 1 y e = 0.",
+            "Usar pow en coma flotante y luego tomar el resto, lo que pierde precisión con valores grandes."
+          ],
+          "followUps": [
+            "Si m es primo, ¿cómo puede la misma función calcular un inverso modular y cuándo falla?",
+            "¿Por qué las bibliotecas criptográficas necesitan exponenciación en tiempo constante y qué podría filtrar esta versión?"
+          ]
+        },
+        "fr": {
+          "title": "Exponentiation modulaire sur 64 bits sans bibliothèque de grands entiers",
+          "prompt": "Un service de vérification de licences valide des codes en calculant a^e mod m, où a, e et m sont des entiers 64 bits non négatifs, m vaut au moins 1 et e peut approcher 2^63. Une bibliothèque de grands entiers est interdite sur ce chemin critique. Écrivez la fonction et expliquez comment chaque valeur intermédiaire reste dans les bornes.",
+          "hints": [
+            "Multiplier a par lui-même e fois est sans espoir. Comment les chiffres binaires de e peuvent-ils aider ?",
+            "a^(2k) = (a^k)^2. Chaque bit de e décide s’il faut multiplier par un facteur de plus.",
+            "Même après réduction modulo m, le produit de deux valeurs inférieures à m peut ne pas tenir sur 64 bits."
+          ],
+          "goodAnswerOutline": [
+            "Utiliser l’exponentiation binaire : result = 1 mod m, base = a mod m. Tant que e > 0, si le bit de poids faible de e vaut 1, multiplier result par base mod m ; puis élever base au carré mod m et décaler e d’un bit vers la droite.",
+            "Cela fait O(log e) multiplications, environ 63 pour les plus grands exposants.",
+            "Chaque produit de deux valeurs inférieures à m peut approcher m^2, ce qui dépasse 64 bits dès que m dépasse 2^32. Utiliser un intermédiaire 128 bits si le langage en a un (unsigned __int128 avec GCC et Clang, u128 en Rust), ou la multiplication de Montgomery.",
+            "Sans type plus large, un mulmod par doublements et additions (O(log m) additions par multiplication) sert de repli. C’est plus lent, et cela reste en arithmétique non signée 64 bits tant que m est inférieur à 2^63.",
+            "Cas limites : m = 1 donne toujours 0, e = 0 donne 1 mod m, et a = 0 avec e = 0 demande une convention explicite (en général 1)."
+          ],
+          "pitfalls": [
+            "Réduire seulement à la fin, alors que le dépassement s’est produit bien avant.",
+            "Initialiser result à 1 au lieu de 1 mod m, ce qui renvoie 1 au lieu de 0 quand m = 1 et e = 0.",
+            "Utiliser pow en virgule flottante puis prendre le reste, ce qui perd en précision pour les grandes valeurs."
+          ],
+          "followUps": [
+            "Si m est premier, comment la même fonction peut-elle calculer un inverse modulaire, et quand cela échoue-t-il ?",
+            "Pourquoi les bibliothèques cryptographiques ont-elles besoin d’une exponentiation en temps constant, et que pourrait laisser fuiter cette version ?"
+          ]
+        },
+        "de": {
+          "title": "Modulare Exponentiation mit 64-Bit-Werten ohne Bibliothek für große Ganzzahlen",
+          "prompt": "Ein Lizenzprüfdienst verifiziert Codes, indem er a^e mod m berechnet. a, e und m sind nichtnegative 64-Bit-Ganzzahlen, m ist mindestens 1, und e kann nahe 2^63 liegen. Eine Bibliothek für große Ganzzahlen ist in diesem Hot Path nicht erlaubt. Schreiben Sie die Funktion und erklären Sie, wie jeder Zwischenwert im gültigen Bereich bleibt.",
+          "hints": [
+            "a e-mal mit sich selbst zu multiplizieren ist aussichtslos. Wie helfen die Binärziffern von e?",
+            "a^(2k) = (a^k)^2. Jedes Bit von e entscheidet, ob ein weiterer Faktor hinzumultipliziert wird.",
+            "Auch nach der Reduktion modulo m passt das Produkt zweier Werte unter m nicht unbedingt in 64 Bit."
+          ],
+          "goodAnswerOutline": [
+            "Binäre Exponentiation verwenden: result = 1 mod m, base = a mod m. Solange e > 0: Ist das niedrigste Bit von e gesetzt, result mit base mod m multiplizieren; dann base mod m quadrieren und e um ein Bit nach rechts schieben.",
+            "Das sind O(log e) Multiplikationen, etwa 63 bei den größten Exponenten.",
+            "Jedes Produkt zweier Werte unter m kann fast m^2 erreichen und läuft über 64 Bit, sobald m größer als 2^32 ist. Einen 128-Bit-Zwischenwert nutzen, wo die Sprache ihn bietet (unsigned __int128 in GCC und Clang, u128 in Rust), oder Montgomery-Multiplikation.",
+            "Ohne breiteren Typ ist ein mulmod aus Verdoppeln und Addieren (O(log m) Additionen pro Multiplikation) die Ausweichlösung. Es ist langsamer und bleibt in vorzeichenloser 64-Bit-Arithmetik, solange m kleiner als 2^63 ist.",
+            "Randfälle: m = 1 ergibt immer 0, e = 0 ergibt 1 mod m, und a = 0 mit e = 0 braucht eine festgelegte Konvention (meist 1)."
+          ],
+          "pitfalls": [
+            "Erst am Ende reduzieren, obwohl der Überlauf längst passiert ist.",
+            "result mit 1 statt 1 mod m starten, was bei m = 1 und e = 0 die 1 statt 0 liefert.",
+            "Gleitkomma-pow verwenden und danach den Rest bilden, was bei großen Werten Genauigkeit kostet."
+          ],
+          "followUps": [
+            "Wie kann dieselbe Funktion bei primem m ein modulares Inverses berechnen, und wann schlägt das fehl?",
+            "Warum brauchen Kryptografie-Bibliotheken Exponentiation in konstanter Zeit, und was könnte diese Version preisgeben?"
+          ]
+        },
+        "ar": {
+          "title": "الرفع إلى قوة بالمقياس بقيم 64 بت ودون مكتبة أعداد كبيرة",
+          "prompt": "تتحقق خدمة فحص التراخيص من الرموز بحساب a^e mod m، حيث a وe وm أعداد صحيحة غير سالبة بـ 64 بت، وm لا تقل عن 1، وقد تقترب e من 2^63. لا يُسمح باستخدام مكتبة أعداد كبيرة في هذا المسار الحرج. اكتب الدالة واشرح كيف تُبقي كل قيمة وسيطة ضمن النطاق.",
+          "hints": [
+            "ضرب a في نفسها e مرة أمر مستحيل عمليًا. كيف تساعدك الأرقام الثنائية لـ e؟",
+            "a^(2k) = (a^k)^2. كل بت في e يقرر هل يُضرب عامل إضافي أم لا.",
+            "حتى بعد الاختزال بالمقياس m، قد لا يتسع حاصل ضرب قيمتين أصغر من m في 64 بت."
+          ],
+          "goodAnswerOutline": [
+            "استخدام الرفع الثنائي: result = 1 mod m وbase = a mod m. ما دام e > 0: إذا كان البت الأدنى في e مضبوطًا يُضرب result في base بالمقياس m، ثم يُربَّع base بالمقياس m ويُزاح e بتًا واحدًا إلى اليمين.",
+            "هذا O(log e) عملية ضرب، نحو 63 لأكبر الأسس.",
+            "قد يقترب حاصل ضرب قيمتين أصغر من m من m^2، فيتجاوز 64 بت متى تجاوزت m القيمة 2^32. يُستخدم وسيط بـ 128 بت إن وفّرته اللغة (unsigned __int128 في GCC وClang، وu128 في Rust)، أو ضرب Montgomery.",
+            "دون نوع أعرض، يكون mulmod المبني على المضاعفة والجمع (O(log m) عملية جمع لكل ضرب) حلًا بديلًا. هو أبطأ، ويبقى ضمن حساب 64 بت بلا إشارة ما دامت m أصغر من 2^63.",
+            "الحالات الحدية: m = 1 تعطي 0 دائمًا، وe = 0 تعطي 1 mod m، وa = 0 مع e = 0 تحتاج إلى اصطلاح صريح (عادةً 1)."
+          ],
+          "pitfalls": [
+            "الاختزال في النهاية فقط، بينما يكون الفيض قد حدث قبل ذلك بكثير.",
+            "بدء result بالقيمة 1 بدل 1 mod m، فتُعاد 1 بدل 0 عندما m = 1 وe = 0.",
+            "استخدام pow بالفاصلة العائمة ثم أخذ الباقي، مما يفقد الدقة مع القيم الكبيرة."
+          ],
+          "followUps": [
+            "إذا كانت m أولية، كيف يمكن للدالة نفسها حساب المعكوس بالمقياس، ومتى يفشل ذلك؟",
+            "لماذا تحتاج مكتبات التشفير إلى رفع بزمن ثابت، وما الذي قد تسرّبه هذه النسخة؟"
+          ]
+        },
+        "ru": {
+          "title": "Модульное возведение в степень с 64-битными значениями без библиотеки длинной арифметики",
+          "prompt": "Сервис проверки лицензий проверяет коды, вычисляя a^e mod m, где a, e и m — неотрицательные 64-битные целые, m не меньше 1, а e может быть близко к 2^63. Библиотеку длинной арифметики на этом горячем пути использовать нельзя. Напишите функцию и объясните, как каждое промежуточное значение остаётся в допустимом диапазоне.",
+          "hints": [
+            "Умножать a на себя e раз безнадёжно. Чем помогут двоичные разряды e?",
+            "a^(2k) = (a^k)^2. Каждый бит e решает, домножать ли ещё на один множитель.",
+            "Даже после взятия по модулю m произведение двух значений меньше m может не поместиться в 64 бита."
+          ],
+          "goodAnswerOutline": [
+            "Использовать двоичное возведение в степень: result = 1 mod m, base = a mod m. Пока e > 0: если младший бит e равен 1, умножить result на base по модулю m; затем возвести base в квадрат по модулю m и сдвинуть e вправо на один бит.",
+            "Это O(log e) умножений, около 63 для самых больших показателей.",
+            "Произведение двух значений меньше m может приближаться к m^2 и переполняет 64 бита, как только m больше 2^32. Использовать 128-битный промежуточный тип, если он есть в языке (unsigned __int128 в GCC и Clang, u128 в Rust), или умножение Монтгомери.",
+            "Без более широкого типа запасной вариант — mulmod через удвоение и сложение (O(log m) сложений на умножение). Он медленнее и остаётся в беззнаковой 64-битной арифметике, пока m меньше 2^63.",
+            "Граничные случаи: m = 1 всегда даёт 0, e = 0 даёт 1 mod m, а a = 0 при e = 0 требует явного соглашения (обычно 1)."
+          ],
+          "pitfalls": [
+            "Брать остаток только в конце, хотя переполнение произошло задолго до этого.",
+            "Начинать result с 1, а не с 1 mod m, из-за чего при m = 1 и e = 0 возвращается 1 вместо 0.",
+            "Использовать pow с плавающей точкой и потом брать остаток, что теряет точность на больших значениях."
+          ],
+          "followUps": [
+            "Если m простое, как та же функция может вычислить обратный элемент по модулю и когда это не работает?",
+            "Зачем криптографическим библиотекам возведение в степень за постоянное время и что может выдать эта версия?"
+          ]
+        },
+        "zh": {
+          "title": "不用大整数库、在 64 位范围内做模幂运算",
+          "prompt": "某许可证校验服务通过计算 a^e mod m 来验证代码，其中 a、e、m 都是非负的 64 位整数，m 至少为 1，e 可能接近 2^63。在这条热点路径上不允许使用大整数库。请编写该函数，并说明如何让每个中间值都不越界。",
+          "hints": [
+            "把 a 自乘 e 次是不可行的。e 的二进制位能帮上什么忙？",
+            "a^(2k) = (a^k)^2。e 的每一位决定是否再乘上一个因子。",
+            "即使对 m 取模之后，两个小于 m 的值相乘也可能放不进 64 位。"
+          ],
+          "goodAnswerOutline": [
+            "使用二进制快速幂：result = 1 mod m，base = a mod m。当 e > 0 时，若 e 的最低位为 1，则 result 乘以 base 再对 m 取模；然后 base 平方再对 m 取模，e 右移一位。",
+            "共需 O(log e) 次乘法，最大的指数约 63 次。",
+            "两个小于 m 的值相乘可能接近 m^2，一旦 m 超过 2^32 就会溢出 64 位。如果语言提供 128 位类型就用它作中间值（GCC 和 Clang 的 unsigned __int128、Rust 的 u128），或者使用 Montgomery 乘法。",
+            "没有更宽的类型时，可以退而使用基于加倍与加法的 mulmod（每次乘法 O(log m) 次加法）。它更慢，但只要 m 小于 2^63，就能保持在无符号 64 位运算范围内。",
+            "边界情况：m = 1 时结果总为 0；e = 0 时结果为 1 mod m；a = 0 且 e = 0 时需要明确约定（通常为 1）。"
+          ],
+          "pitfalls": [
+            "只在最后取模，而溢出早已发生。",
+            "把 result 初始化为 1 而不是 1 mod m，当 m = 1 且 e = 0 时返回 1 而不是 0。",
+            "用浮点 pow 再取余数，大数值时会丢失精度。"
+          ],
+          "followUps": [
+            "如果 m 是质数，同一个函数如何计算模逆元？什么时候会失败？",
+            "为什么密码学库需要常数时间的模幂？这个版本可能泄露什么？"
+          ]
+        },
+        "ja": {
+          "title": "多倍長整数ライブラリを使わずに 64 ビット値でべき剰余を計算する",
+          "prompt": "あるライセンス確認サービスは、a^e mod m を計算してコードを検証します。a、e、m は非負の 64 ビット整数で、m は 1 以上、e は 2^63 近くになることもあります。このホットパスでは多倍長整数ライブラリは使えません。関数を書き、すべての中間値をどう範囲内に収めるかを説明してください。",
+          "hints": [
+            "a を e 回掛けるのは現実的ではありません。e の 2 進数の各桁をどう使えるでしょうか？",
+            "a^(2k) = (a^k)^2 です。e の各ビットが、因子をもう 1 つ掛けるかどうかを決めます。",
+            "m で剰余を取った後でも、m 未満の 2 つの値の積は 64 ビットに収まらないことがあります。"
+          ],
+          "goodAnswerOutline": [
+            "2 進べき乗法を使います。result = 1 mod m、base = a mod m とし、e > 0 の間、e の最下位ビットが 1 なら result に base を掛けて m で剰余を取り、次に base を 2 乗して m で剰余を取り、e を 1 ビット右シフトします。",
+            "乗算は O(log e) 回で、最大の指数でも約 63 回です。",
+            "m 未満の 2 つの値の積は m^2 近くになりうるので、m が 2^32 を超えると 64 ビットをあふれます。言語にあれば 128 ビットの中間値（GCC や Clang の unsigned __int128、Rust の u128）を使うか、モンゴメリ乗算を使います。",
+            "より広い型がなければ、倍加と加算で作る mulmod（乗算 1 回あたり O(log m) 回の加算）が代替策です。遅くなりますが、m が 2^63 未満なら符号なし 64 ビット演算に収まります。",
+            "境界ケースとして、m = 1 なら常に 0、e = 0 なら 1 mod m、a = 0 かつ e = 0 なら明示的な取り決め（通常は 1）が必要です。"
+          ],
+          "pitfalls": [
+            "最後にだけ剰余を取り、それよりずっと前にオーバーフローしている。",
+            "result を 1 mod m ではなく 1 で始め、m = 1 かつ e = 0 のときに 0 ではなく 1 を返す。",
+            "浮動小数点の pow を使ってから剰余を取り、大きな値で精度を失う。"
+          ],
+          "followUps": [
+            "m が素数なら、同じ関数でモジュラ逆数をどう計算できますか？また、それが失敗するのはどんなときですか？",
+            "暗号ライブラリが定数時間のべき乗を必要とするのはなぜで、このバージョンは何を漏らしうるでしょうか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "mathematics-reservoir-sample-event-stream",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["data-engineer", "ml-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Uniform sample of k events from a stream of unknown length",
+          "prompt": "A data pipeline reads an event stream of unknown length that is too large to store. When the stream ends, it must output k events chosen uniformly at random, so that every subset of k events is equally likely. Each event is seen once. Describe the algorithm and prove that each event ends up in the sample with probability k/n, where n is the final stream length.",
+          "hints": [
+            "Start with k = 1. When the i-th event arrives, with what probability should it replace the current choice?",
+            "Prove the claim by induction on the number of events seen so far."
+          ],
+          "goodAnswerOutline": [
+            "Fill a reservoir with the first k events. For the i-th event (1-based, i > k), draw a uniform integer j in [1, i]. If j <= k, replace slot j with the event.",
+            "Induction: after i - 1 events, each event is in the reservoir with probability k/(i - 1). Event i enters with probability k/i. An event already inside survives step i with probability 1 - (k/i)(1/k) = (i - 1)/i, so its probability becomes k/(i - 1) * (i - 1)/i = k/i.",
+            "Time is O(n), memory is O(k), and the algorithm draws one random number per event.",
+            "When n is much larger than k, a skip-based variant (Algorithm L) jumps over events by drawing geometric gaps and needs about O(k(1 + log(n/k))) random numbers.",
+            "If n < k, the output is the whole stream; state that contract."
+          ],
+          "pitfalls": [
+            "Drawing j from [1, i - 1] or [0, i] through an off-by-one, which biases the sample.",
+            "Getting j by taking a random integer modulo i, which adds modulo bias for large i.",
+            "Proving only that the last event has probability k/n and skipping the earlier ones."
+          ],
+          "followUps": [
+            "Each event now has a weight, and heavier events should be more likely to be chosen. What changes?",
+            "How would you combine reservoir samples from 16 parallel workers into one uniform sample?"
+          ]
+        },
+        "es": {
+          "title": "Muestra uniforme de k eventos de un flujo de longitud desconocida",
+          "prompt": "Una canalización de datos lee un flujo de eventos de longitud desconocida, demasiado grande para almacenarlo. Al terminar el flujo debe devolver k eventos elegidos de forma uniformemente aleatoria, de modo que todo subconjunto de k eventos sea igual de probable. Cada evento se ve una sola vez. Describe el algoritmo y demuestra que cada evento acaba en la muestra con probabilidad k/n, donde n es la longitud final del flujo.",
+          "hints": [
+            "Empieza con k = 1. Cuando llega el evento i-ésimo, ¿con qué probabilidad debe sustituir a la elección actual?",
+            "Demuéstralo por inducción sobre el número de eventos vistos hasta el momento."
+          ],
+          "goodAnswerOutline": [
+            "Llenar un reservorio con los primeros k eventos. Para el evento i-ésimo (empezando en 1, i > k), sacar un entero uniforme j en [1, i]. Si j <= k, sustituir la posición j por el evento.",
+            "Inducción: tras i - 1 eventos, cada uno está en el reservorio con probabilidad k/(i - 1). El evento i entra con probabilidad k/i. Un evento que ya estaba sobrevive al paso i con probabilidad 1 - (k/i)(1/k) = (i - 1)/i, así que su probabilidad pasa a ser k/(i - 1) * (i - 1)/i = k/i.",
+            "El tiempo es O(n), la memoria O(k) y se genera un número aleatorio por evento.",
+            "Cuando n es mucho mayor que k, una variante con saltos (Algorithm L) se salta eventos sorteando huecos geométricos y necesita unos O(k(1 + log(n/k))) números aleatorios.",
+            "Si n < k, la salida es el flujo completo; hay que dejar claro ese contrato."
+          ],
+          "pitfalls": [
+            "Sacar j de [1, i - 1] o de [0, i] por un error de uno, lo que sesga la muestra.",
+            "Obtener j tomando un entero aleatorio módulo i, lo que añade sesgo de módulo con i grandes.",
+            "Demostrar solo que el último evento tiene probabilidad k/n y olvidar los anteriores."
+          ],
+          "followUps": [
+            "Ahora cada evento tiene un peso y los más pesados deben tener más probabilidad de salir. ¿Qué cambia?",
+            "¿Cómo combinarías las muestras de reservorio de 16 workers en paralelo en una única muestra uniforme?"
+          ]
+        },
+        "fr": {
+          "title": "Échantillon uniforme de k événements dans un flux de longueur inconnue",
+          "prompt": "Un pipeline de données lit un flux d’événements de longueur inconnue, trop grand pour être stocké. À la fin du flux, il doit produire k événements tirés uniformément au hasard, de sorte que tout sous-ensemble de k événements soit également probable. Chaque événement n’est vu qu’une fois. Décrivez l’algorithme et prouvez que chaque événement finit dans l’échantillon avec une probabilité k/n, n étant la longueur finale du flux.",
+          "hints": [
+            "Commencez avec k = 1. Quand le i-ième événement arrive, avec quelle probabilité doit-il remplacer le choix courant ?",
+            "Prouvez l’affirmation par récurrence sur le nombre d’événements déjà vus."
+          ],
+          "goodAnswerOutline": [
+            "Remplir un réservoir avec les k premiers événements. Pour le i-ième événement (indexé à partir de 1, i > k), tirer un entier uniforme j dans [1, i]. Si j <= k, remplacer la case j par l’événement.",
+            "Récurrence : après i - 1 événements, chacun est dans le réservoir avec une probabilité k/(i - 1). L’événement i entre avec une probabilité k/i. Un événement déjà présent survit à l’étape i avec une probabilité 1 - (k/i)(1/k) = (i - 1)/i, donc sa probabilité devient k/(i - 1) * (i - 1)/i = k/i.",
+            "Le temps est O(n), la mémoire O(k), avec un tirage aléatoire par événement.",
+            "Quand n est très supérieur à k, une variante par sauts (Algorithm L) saute des événements en tirant des écarts géométriques et n’utilise qu’environ O(k(1 + log(n/k))) nombres aléatoires.",
+            "Si n < k, la sortie est le flux entier ; il faut énoncer ce contrat."
+          ],
+          "pitfalls": [
+            "Tirer j dans [1, i - 1] ou [0, i] à cause d’une erreur d’un, ce qui biaise l’échantillon.",
+            "Obtenir j en prenant un entier aléatoire modulo i, ce qui ajoute un biais de modulo pour les grands i.",
+            "Ne prouver la probabilité k/n que pour le dernier événement en oubliant les précédents."
+          ],
+          "followUps": [
+            "Chaque événement a maintenant un poids, et les plus lourds doivent avoir plus de chances d’être retenus. Qu’est-ce qui change ?",
+            "Comment combiner les échantillons de réservoir de 16 workers parallèles en un seul échantillon uniforme ?"
+          ]
+        },
+        "de": {
+          "title": "Gleichverteilte Stichprobe von k Ereignissen aus einem Strom unbekannter Länge",
+          "prompt": "Eine Datenpipeline liest einen Ereignisstrom unbekannter Länge, der zu groß zum Speichern ist. Am Ende des Stroms soll sie k gleichverteilt zufällig gewählte Ereignisse ausgeben, sodass jede Teilmenge von k Ereignissen gleich wahrscheinlich ist. Jedes Ereignis wird nur einmal gesehen. Beschreiben Sie den Algorithmus und beweisen Sie, dass jedes Ereignis mit Wahrscheinlichkeit k/n in der Stichprobe landet, wobei n die endgültige Stromlänge ist.",
+          "hints": [
+            "Beginnen Sie mit k = 1. Mit welcher Wahrscheinlichkeit sollte das i-te Ereignis die aktuelle Wahl ersetzen?",
+            "Beweisen Sie die Aussage per Induktion über die Zahl der bisher gesehenen Ereignisse."
+          ],
+          "goodAnswerOutline": [
+            "Ein Reservoir mit den ersten k Ereignissen füllen. Für das i-te Ereignis (ab 1 gezählt, i > k) eine gleichverteilte ganze Zahl j in [1, i] ziehen. Ist j <= k, Platz j durch das Ereignis ersetzen.",
+            "Induktion: Nach i - 1 Ereignissen ist jedes mit Wahrscheinlichkeit k/(i - 1) im Reservoir. Ereignis i kommt mit Wahrscheinlichkeit k/i hinein. Ein bereits enthaltenes Ereignis übersteht Schritt i mit Wahrscheinlichkeit 1 - (k/i)(1/k) = (i - 1)/i, seine Wahrscheinlichkeit wird also k/(i - 1) * (i - 1)/i = k/i.",
+            "Die Laufzeit ist O(n), der Speicher O(k), mit einer Zufallszahl pro Ereignis.",
+            "Ist n viel größer als k, überspringt eine Sprungvariante (Algorithm L) Ereignisse durch geometrisch verteilte Abstände und braucht nur etwa O(k(1 + log(n/k))) Zufallszahlen.",
+            "Bei n < k ist die Ausgabe der ganze Strom; diesen Vertrag ausdrücklich nennen."
+          ],
+          "pitfalls": [
+            "j durch einen Off-by-one-Fehler aus [1, i - 1] oder [0, i] ziehen, was die Stichprobe verzerrt.",
+            "j als Zufallszahl modulo i bilden, was bei großen i einen Modulo-Bias erzeugt.",
+            "Nur für das letzte Ereignis die Wahrscheinlichkeit k/n beweisen und die früheren auslassen."
+          ],
+          "followUps": [
+            "Jedes Ereignis hat jetzt ein Gewicht, und schwerere sollen eher gewählt werden. Was ändert sich?",
+            "Wie würden Sie Reservoir-Stichproben von 16 parallelen Workern zu einer gleichverteilten Stichprobe kombinieren?"
+          ]
+        },
+        "ar": {
+          "title": "عينة منتظمة من k حدث من تدفق مجهول الطول",
+          "prompt": "يقرأ مسار بيانات تدفقًا من الأحداث مجهول الطول وأكبر من أن يُخزَّن. عند انتهاء التدفق يجب أن يُخرج k حدثًا مختارة عشوائيًا بتوزيع منتظم، بحيث تتساوى احتمالات كل مجموعة جزئية من k حدث. يُرى كل حدث مرة واحدة فقط. صِف الخوارزم وأثبت أن كل حدث ينتهي في العينة باحتمال k/n، حيث n هو الطول النهائي للتدفق.",
+          "hints": [
+            "ابدأ بـ k = 1. عندما يصل الحدث رقم i، بأي احتمال يجب أن يحل محل الاختيار الحالي؟",
+            "أثبت ذلك بالاستقراء على عدد الأحداث التي رأيتها حتى الآن."
+          ],
+          "goodAnswerOutline": [
+            "ملء مستودع بأول k حدث. للحدث رقم i (العدّ من 1، وi > k) يُسحب عدد صحيح منتظم j من [1, i]. إذا كان j <= k يُستبدل الموضع j بالحدث.",
+            "الاستقراء: بعد i - 1 حدث يكون كل حدث في المستودع باحتمال k/(i - 1). يدخل الحدث i باحتمال k/i. والحدث الموجود أصلًا يبقى بعد الخطوة i باحتمال 1 - (k/i)(1/k) = (i - 1)/i، فيصبح احتماله k/(i - 1) * (i - 1)/i = k/i.",
+            "الزمن O(n) والذاكرة O(k)، مع رقم عشوائي واحد لكل حدث.",
+            "عندما تكون n أكبر بكثير من k، تقفز نسخة قائمة على التخطي (Algorithm L) فوق الأحداث بسحب فجوات هندسية، وتحتاج إلى نحو O(k(1 + log(n/k))) رقم عشوائي.",
+            "إذا كانت n < k فالإخراج هو التدفق كله، ويجب ذكر هذا العقد."
+          ],
+          "pitfalls": [
+            "سحب j من [1, i - 1] أو [0, i] بسبب خطأ بمقدار واحد، مما ينحاز بالعينة.",
+            "الحصول على j بأخذ عدد عشوائي بالمقياس i، مما يضيف انحياز المقياس عندما تكون i كبيرة.",
+            "إثبات أن احتمال الحدث الأخير وحده k/n وإغفال الأحداث السابقة."
+          ],
+          "followUps": [
+            "أصبح لكل حدث وزن، ويجب أن تكون الأحداث الأثقل أرجح اختيارًا. ما الذي يتغير؟",
+            "كيف تجمع عينات المستودع من 16 عاملًا متوازيًا في عينة منتظمة واحدة؟"
+          ]
+        },
+        "ru": {
+          "title": "Равномерная выборка k событий из потока неизвестной длины",
+          "prompt": "Конвейер данных читает поток событий неизвестной длины, слишком большой для хранения. Когда поток закончится, он должен выдать k событий, выбранных равномерно случайно, так чтобы любое подмножество из k событий было равновероятным. Каждое событие видно один раз. Опишите алгоритм и докажите, что каждое событие попадает в выборку с вероятностью k/n, где n — итоговая длина потока.",
+          "hints": [
+            "Начните с k = 1. С какой вероятностью i-е событие должно заменить текущий выбор?",
+            "Докажите утверждение индукцией по числу уже просмотренных событий."
+          ],
+          "goodAnswerOutline": [
+            "Заполнить резервуар первыми k событиями. Для i-го события (нумерация с 1, i > k) выбрать равномерное целое j из [1, i]. Если j <= k, заменить ячейку j этим событием.",
+            "Индукция: после i - 1 событий каждое лежит в резервуаре с вероятностью k/(i - 1). Событие i попадает туда с вероятностью k/i. Событие, уже лежащее в резервуаре, переживает шаг i с вероятностью 1 - (k/i)(1/k) = (i - 1)/i, значит его вероятность становится k/(i - 1) * (i - 1)/i = k/i.",
+            "Время O(n), память O(k), одно случайное число на событие.",
+            "Когда n намного больше k, вариант с пропусками (Algorithm L) перескакивает через события, разыгрывая геометрические промежутки, и тратит около O(k(1 + log(n/k))) случайных чисел.",
+            "Если n < k, на выходе весь поток; этот контракт нужно оговорить."
+          ],
+          "pitfalls": [
+            "Из-за ошибки на единицу выбирать j из [1, i - 1] или [0, i], что смещает выборку.",
+            "Получать j как случайное целое по модулю i, что даёт смещение по модулю при больших i.",
+            "Доказать вероятность k/n только для последнего события и пропустить предыдущие."
+          ],
+          "followUps": [
+            "Теперь у каждого события есть вес, и более тяжёлые должны выбираться чаще. Что меняется?",
+            "Как объединить выборки из резервуаров 16 параллельных воркеров в одну равномерную выборку?"
+          ]
+        },
+        "zh": {
+          "title": "从长度未知的流中均匀抽取 k 个事件",
+          "prompt": "某数据管道读取一个长度未知、大到无法存储的事件流。流结束时，必须输出 k 个均匀随机选出的事件，使任意 k 个事件组成的子集出现的概率都相同。每个事件只会看到一次。请描述算法，并证明每个事件最终进入样本的概率为 k/n，其中 n 是流的最终长度。",
+          "hints": [
+            "先考虑 k = 1。第 i 个事件到来时，它应以多大概率替换当前的选择？",
+            "对已看到的事件数做数学归纳来证明。"
+          ],
+          "goodAnswerOutline": [
+            "用前 k 个事件填满蓄水池。对第 i 个事件（从 1 开始计数，i > k），在 [1, i] 中均匀抽取整数 j。若 j <= k，就用该事件替换第 j 个位置。",
+            "归纳：处理完 i - 1 个事件后，每个事件在蓄水池中的概率为 k/(i - 1)。事件 i 以 k/i 的概率进入。已在池中的事件在第 i 步存活的概率为 1 - (k/i)(1/k) = (i - 1)/i，因此其概率变为 k/(i - 1) * (i - 1)/i = k/i。",
+            "时间 O(n)，内存 O(k)，每个事件抽一个随机数。",
+            "当 n 远大于 k 时，基于跳跃的变体（Algorithm L）通过抽取几何分布的间隔来跳过事件，只需约 O(k(1 + log(n/k))) 个随机数。",
+            "如果 n < k，输出就是整个流，需要说明这一约定。"
+          ],
+          "pitfalls": [
+            "因差一错误从 [1, i - 1] 或 [0, i] 中抽取 j，导致样本有偏。",
+            "用随机整数对 i 取模得到 j，i 较大时会引入取模偏差。",
+            "只证明了最后一个事件的概率为 k/n，没有处理之前的事件。"
+          ],
+          "followUps": [
+            "现在每个事件有权重，权重大的事件应更容易被选中。需要改什么？",
+            "如何把 16 个并行 worker 的蓄水池样本合并成一个均匀样本？"
+          ]
+        },
+        "ja": {
+          "title": "長さの分からないストリームから k 件のイベントを一様に抽出する",
+          "prompt": "あるデータパイプラインは、長さが分からず保存しきれないほど大きなイベントストリームを読みます。ストリームが終わったら、どの k 件の部分集合も等しい確率になるように、一様ランダムに選んだ k 件のイベントを出力しなければなりません。各イベントは 1 回しか見られません。アルゴリズムを説明し、最終的なストリーム長を n としたとき、各イベントが確率 k/n でサンプルに残ることを証明してください。",
+          "hints": [
+            "まず k = 1 で考えましょう。i 番目のイベントが来たとき、どの確率で現在の選択と入れ替えるべきでしょうか？",
+            "これまでに見たイベント数に関する帰納法で証明しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "最初の k 件でリザーバを満たします。i 番目のイベント（1 始まり、i > k）について、[1, i] から一様に整数 j を引き、j <= k ならスロット j をそのイベントで置き換えます。",
+            "帰納法です。i - 1 件を処理した時点で、各イベントがリザーバにある確率は k/(i - 1) です。イベント i は確率 k/i で入ります。すでに入っているイベントがステップ i を生き残る確率は 1 - (k/i)(1/k) = (i - 1)/i なので、その確率は k/(i - 1) * (i - 1)/i = k/i になります。",
+            "時間は O(n)、メモリは O(k) で、イベントごとに乱数を 1 つ引きます。",
+            "n が k よりはるかに大きい場合、スキップ型の変種（Algorithm L）は幾何分布の間隔を引いてイベントを飛ばし、乱数は約 O(k(1 + log(n/k))) 個で済みます。",
+            "n < k ならストリーム全体を出力します。この取り決めを明示します。"
+          ],
+          "pitfalls": [
+            "1 つずれた範囲 [1, i - 1] や [0, i] から j を引いてしまい、サンプルが偏る。",
+            "乱数の整数を i で割った余りで j を作り、i が大きいときに剰余による偏りが生じる。",
+            "最後のイベントの確率が k/n であることだけを示し、それ以前のイベントを扱わない。"
+          ],
+          "followUps": [
+            "各イベントに重みが付き、重いイベントほど選ばれやすくする必要が出てきました。何が変わりますか？",
+            "16 個の並列ワーカーのリザーバサンプルを、1 つの一様なサンプルにどうまとめますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "mathematics-primes-in-large-window",
+      "kind": "coding",
+      "topicId": "mathematics",
+      "patternId": "mathematics",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "List the prime shard counts inside a narrow window below 10^12",
+          "prompt": "A sharding tool wants to offer only prime shard counts. Given L and R with 1 <= L <= R <= 10^12 and R - L <= 10^6, list every prime in [L, R]. A sieve up to R does not fit in memory, and testing each number by trial division is too slow. Describe an algorithm that finishes within a few hundred milliseconds.",
+          "hints": [
+            "Every composite number up to R has a prime factor no larger than sqrt(R).",
+            "sqrt(10^12) is 10^6, which an ordinary sieve handles easily.",
+            "Use the small primes to cross out their multiples inside the window [L, R] only."
+          ],
+          "goodAnswerOutline": [
+            "Sieve the primes up to floor(sqrt(R)), at most 10^6, with an ordinary sieve of Eratosthenes.",
+            "Allocate a boolean array of size R - L + 1 for the window, with every entry marked as a candidate prime.",
+            "For each small prime p, start at max(p * p, ceil(L / p) * p) and mark every p-th position in the window as composite. Starting no lower than p * p keeps p itself unmarked when p lies inside the window.",
+            "Mark 1 as not prime when L = 1, then collect the unmarked positions.",
+            "Time is about O(sqrt(R) log log R + (R - L) log log R) and memory is O(sqrt(R) + (R - L)).",
+            "Do the arithmetic in 64-bit integers: L, R and the multiples are near 10^12."
+          ],
+          "pitfalls": [
+            "Starting each prime's marking at its first multiple >= L without the p * p guard, which marks small primes inside the window as composite.",
+            "Forgetting that 1 is not prime when L = 1.",
+            "Using 32-bit integers for L, R or the multiples."
+          ],
+          "followUps": [
+            "If you only need to test one 64-bit number, which primality test would you use, and is it deterministic for that range?",
+            "How would you split the work across machines if the window were 10^9 wide?"
+          ]
+        },
+        "es": {
+          "title": "Listar los números de shards primos dentro de una ventana estrecha por debajo de 10^12",
+          "prompt": "Una herramienta de sharding quiere ofrecer solo números primos de shards. Dados L y R con 1 <= L <= R <= 10^12 y R - L <= 10^6, lista todos los primos de [L, R]. Una criba hasta R no cabe en memoria y probar cada número por división es demasiado lento. Describe un algoritmo que termine en unos cientos de milisegundos.",
+          "hints": [
+            "Todo número compuesto hasta R tiene un factor primo no mayor que sqrt(R).",
+            "sqrt(10^12) es 10^6, algo que una criba normal resuelve sin problema.",
+            "Usa los primos pequeños para tachar sus múltiplos solo dentro de la ventana [L, R]."
+          ],
+          "goodAnswerOutline": [
+            "Cribar los primos hasta floor(sqrt(R)), como mucho 10^6, con una criba de Eratóstenes normal.",
+            "Reservar un array booleano de tamaño R - L + 1 para la ventana, con todas las posiciones marcadas como candidatas a primo.",
+            "Para cada primo pequeño p, empezar en max(p * p, ceil(L / p) * p) y marcar como compuesta cada p-ésima posición de la ventana. Empezar no antes de p * p evita marcar el propio p cuando está dentro de la ventana.",
+            "Marcar 1 como no primo si L = 1 y recoger las posiciones sin marcar.",
+            "El tiempo es de orden O(sqrt(R) log log R + (R - L) log log R) y la memoria O(sqrt(R) + (R - L)).",
+            "Hacer las cuentas con enteros de 64 bits: L, R y los múltiplos rondan 10^12."
+          ],
+          "pitfalls": [
+            "Empezar a marcar cada primo en su primer múltiplo >= L sin la protección de p * p, lo que marca como compuestos los primos pequeños que caen en la ventana.",
+            "Olvidar que 1 no es primo cuando L = 1.",
+            "Usar enteros de 32 bits para L, R o los múltiplos."
+          ],
+          "followUps": [
+            "Si solo necesitas comprobar un número de 64 bits, ¿qué test de primalidad usarías y es determinista en ese rango?",
+            "¿Cómo repartirías el trabajo entre máquinas si la ventana tuviera 10^9 de ancho?"
+          ]
+        },
+        "fr": {
+          "title": "Lister les nombres de shards premiers dans une fenêtre étroite sous 10^12",
+          "prompt": "Un outil de sharding veut ne proposer que des nombres de shards premiers. Avec L et R tels que 1 <= L <= R <= 10^12 et R - L <= 10^6, listez tous les nombres premiers de [L, R]. Un crible jusqu’à R ne tient pas en mémoire, et tester chaque nombre par divisions successives est trop lent. Décrivez un algorithme qui termine en quelques centaines de millisecondes.",
+          "hints": [
+            "Tout nombre composé inférieur ou égal à R a un facteur premier au plus égal à sqrt(R).",
+            "sqrt(10^12) vaut 10^6, ce qu’un crible ordinaire gère sans peine.",
+            "Utilisez les petits nombres premiers pour barrer leurs multiples uniquement dans la fenêtre [L, R]."
+          ],
+          "goodAnswerOutline": [
+            "Cribler les nombres premiers jusqu’à floor(sqrt(R)), au plus 10^6, avec un crible d’Ératosthène ordinaire.",
+            "Allouer un tableau de booléens de taille R - L + 1 pour la fenêtre, chaque case marquée comme candidate.",
+            "Pour chaque petit premier p, partir de max(p * p, ceil(L / p) * p) et marquer comme composée chaque p-ième position de la fenêtre. Ne pas partir en dessous de p * p laisse p lui-même non marqué s’il est dans la fenêtre.",
+            "Marquer 1 comme non premier si L = 1, puis récupérer les positions non marquées.",
+            "Le temps est de l’ordre de O(sqrt(R) log log R + (R - L) log log R) et la mémoire O(sqrt(R) + (R - L)).",
+            "Calculer en entiers 64 bits : L, R et les multiples sont proches de 10^12."
+          ],
+          "pitfalls": [
+            "Commencer le marquage de chaque premier à son premier multiple >= L sans la garde p * p, ce qui marque comme composés les petits premiers situés dans la fenêtre.",
+            "Oublier que 1 n’est pas premier quand L = 1.",
+            "Utiliser des entiers 32 bits pour L, R ou les multiples."
+          ],
+          "followUps": [
+            "S’il suffit de tester un seul nombre de 64 bits, quel test de primalité utiliseriez-vous, et est-il déterministe sur cet intervalle ?",
+            "Comment répartir le travail entre machines si la fenêtre faisait 10^9 de large ?"
+          ]
+        },
+        "de": {
+          "title": "Prime Shard-Anzahlen in einem schmalen Fenster unterhalb von 10^12 auflisten",
+          "prompt": "Ein Sharding-Tool soll nur Primzahlen als Shard-Anzahl anbieten. Gegeben sind L und R mit 1 <= L <= R <= 10^12 und R - L <= 10^6. Listen Sie alle Primzahlen in [L, R] auf. Ein Sieb bis R passt nicht in den Speicher, und jede Zahl per Probedivision zu testen ist zu langsam. Beschreiben Sie einen Algorithmus, der in wenigen hundert Millisekunden fertig ist.",
+          "hints": [
+            "Jede zusammengesetzte Zahl bis R hat einen Primfaktor, der nicht größer als sqrt(R) ist.",
+            "sqrt(10^12) ist 10^6, was ein gewöhnliches Sieb leicht schafft.",
+            "Streichen Sie mit den kleinen Primzahlen deren Vielfache nur innerhalb des Fensters [L, R]."
+          ],
+          "goodAnswerOutline": [
+            "Die Primzahlen bis floor(sqrt(R)), also höchstens 10^6, mit einem gewöhnlichen Sieb des Eratosthenes bestimmen.",
+            "Ein boolesches Array der Größe R - L + 1 für das Fenster anlegen, alle Einträge als Primzahlkandidaten markiert.",
+            "Für jede kleine Primzahl p bei max(p * p, ceil(L / p) * p) beginnen und jede p-te Position im Fenster als zusammengesetzt markieren. Wer nicht unterhalb von p * p beginnt, lässt p selbst unmarkiert, wenn p im Fenster liegt.",
+            "Bei L = 1 die 1 als nicht prim markieren und dann die unmarkierten Positionen einsammeln.",
+            "Die Laufzeit liegt bei etwa O(sqrt(R) log log R + (R - L) log log R), der Speicher bei O(sqrt(R) + (R - L)).",
+            "In 64-Bit-Ganzzahlen rechnen: L, R und die Vielfachen liegen nahe 10^12."
+          ],
+          "pitfalls": [
+            "Das Markieren jeder Primzahl beim ersten Vielfachen >= L beginnen, ohne die p * p-Grenze, wodurch kleine Primzahlen im Fenster als zusammengesetzt gelten.",
+            "Vergessen, dass 1 bei L = 1 keine Primzahl ist.",
+            "32-Bit-Ganzzahlen für L, R oder die Vielfachen verwenden."
+          ],
+          "followUps": [
+            "Welchen Primzahltest würden Sie nehmen, wenn nur eine einzelne 64-Bit-Zahl zu prüfen ist, und ist er in diesem Bereich deterministisch?",
+            "Wie würden Sie die Arbeit auf mehrere Rechner verteilen, wenn das Fenster 10^9 breit wäre?"
+          ]
+        },
+        "ar": {
+          "title": "سرد أعداد الأجزاء (shards) الأولية داخل نافذة ضيقة أقل من 10^12",
+          "prompt": "تريد أداة تقسيم بيانات (sharding) أن تعرض أعدادًا أولية فقط لعدد الأجزاء. إذا أُعطيت L وR حيث 1 <= L <= R <= 10^12 وR - L <= 10^6، فاسرد كل الأعداد الأولية في [L, R]. الغربال حتى R لا يتسع في الذاكرة، واختبار كل عدد بالقسمة التجريبية بطيء جدًا. صِف خوارزمًا ينتهي خلال بضع مئات من الميلي ثانية.",
+          "hints": [
+            "كل عدد مركب حتى R له عامل أولي لا يتجاوز sqrt(R).",
+            "sqrt(10^12) تساوي 10^6، وهذا يتعامل معه الغربال العادي بسهولة.",
+            "استخدم الأعداد الأولية الصغيرة لشطب مضاعفاتها داخل النافذة [L, R] فقط."
+          ],
+          "goodAnswerOutline": [
+            "غربلة الأعداد الأولية حتى floor(sqrt(R))، أي 10^6 على الأكثر، بغربال إراتوستينس العادي.",
+            "حجز مصفوفة منطقية بحجم R - L + 1 للنافذة، كل عناصرها معلَّمة كمرشحة للأولية.",
+            "لكل عدد أولي صغير p يُبدأ من max(p * p, ceil(L / p) * p) ويُعلَّم كل موضع p-ي في النافذة كمركب. البدء من p * p أو بعده يترك p نفسه دون تعليم إن كان داخل النافذة.",
+            "تعليم 1 كغير أولي إذا كانت L = 1، ثم جمع المواضع غير المعلَّمة.",
+            "الزمن بحدود O(sqrt(R) log log R + (R - L) log log R) والذاكرة O(sqrt(R) + (R - L)).",
+            "إجراء الحساب بأعداد صحيحة بـ 64 بت، لأن L وR والمضاعفات قريبة من 10^12."
+          ],
+          "pitfalls": [
+            "بدء التعليم لكل عدد أولي من أول مضاعف >= L دون شرط p * p، فتُعلَّم الأعداد الأولية الصغيرة داخل النافذة كمركبة.",
+            "نسيان أن 1 ليس أوليًا عندما L = 1.",
+            "استخدام أعداد صحيحة بـ 32 بت لـ L أو R أو المضاعفات."
+          ],
+          "followUps": [
+            "إذا كنت تحتاج فقط إلى اختبار عدد واحد بـ 64 بت، فأي اختبار أولية ستستخدم، وهل هو حتمي في هذا النطاق؟",
+            "كيف توزّع العمل على عدة أجهزة لو كان عرض النافذة 10^9؟"
+          ]
+        },
+        "ru": {
+          "title": "Список простых чисел шардов в узком окне ниже 10^12",
+          "prompt": "Инструмент шардирования хочет предлагать только простые числа шардов. Даны L и R, 1 <= L <= R <= 10^12 и R - L <= 10^6. Выведите все простые числа из [L, R]. Решето до R не помещается в память, а проверять каждое число пробным делением слишком медленно. Опишите алгоритм, укладывающийся в несколько сотен миллисекунд.",
+          "hints": [
+            "У любого составного числа до R есть простой делитель не больше sqrt(R).",
+            "sqrt(10^12) равно 10^6, а с этим обычное решето справляется легко.",
+            "Вычёркивайте кратные малых простых только внутри окна [L, R]."
+          ],
+          "goodAnswerOutline": [
+            "Обычным решетом Эратосфена найти простые до floor(sqrt(R)), то есть не больше 10^6.",
+            "Завести булев массив размера R - L + 1 для окна, все элементы помечены как кандидаты в простые.",
+            "Для каждого малого простого p начинать с max(p * p, ceil(L / p) * p) и помечать каждую p-ю позицию окна как составную. Старт не ниже p * p оставляет само p непомеченным, если оно лежит в окне.",
+            "Пометить 1 как не простое при L = 1 и собрать непомеченные позиции.",
+            "Время порядка O(sqrt(R) log log R + (R - L) log log R), память O(sqrt(R) + (R - L)).",
+            "Вычисления вести в 64-битных целых: L, R и кратные близки к 10^12."
+          ],
+          "pitfalls": [
+            "Начинать вычёркивание для каждого простого с первого кратного >= L без ограничения p * p, из-за чего малые простые в окне помечаются составными.",
+            "Забыть, что 1 не простое при L = 1.",
+            "Использовать 32-битные целые для L, R или кратных."
+          ],
+          "followUps": [
+            "Если нужно проверить только одно 64-битное число, какой тест простоты вы бы выбрали и детерминирован ли он на этом диапазоне?",
+            "Как разделить работу между машинами, если ширина окна 10^9?"
+          ]
+        },
+        "zh": {
+          "title": "列出 10^12 以下窄窗口内的质数分片数",
+          "prompt": "某分片工具只想提供质数作为分片数。给定 L 和 R，满足 1 <= L <= R <= 10^12 且 R - L <= 10^6，请列出 [L, R] 中的所有质数。筛到 R 的数组放不进内存，而对每个数做试除又太慢。请描述一个能在几百毫秒内完成的算法。",
+          "hints": [
+            "不超过 R 的每个合数都有一个不大于 sqrt(R) 的质因数。",
+            "sqrt(10^12) 是 10^6，普通筛法可以轻松处理。",
+            "用这些小质数只在窗口 [L, R] 内划掉它们的倍数。"
+          ],
+          "goodAnswerOutline": [
+            "用普通的埃拉托斯特尼筛法求出不超过 floor(sqrt(R)) 的质数，最多 10^6。",
+            "为窗口分配大小为 R - L + 1 的布尔数组，所有位置先标记为候选质数。",
+            "对每个小质数 p，从 max(p * p, ceil(L / p) * p) 开始，把窗口中每隔 p 个的位置标记为合数。起点不低于 p * p，可以保证 p 本身在窗口内时不被误标。",
+            "当 L = 1 时把 1 标记为非质数，然后收集未被标记的位置。",
+            "时间约为 O(sqrt(R) log log R + (R - L) log log R)，内存为 O(sqrt(R) + (R - L))。",
+            "用 64 位整数计算：L、R 及其倍数都接近 10^12。"
+          ],
+          "pitfalls": [
+            "每个质数都从第一个 >= L 的倍数开始标记而没有 p * p 的限制，导致窗口内的小质数被标成合数。",
+            "L = 1 时忘了 1 不是质数。",
+            "对 L、R 或倍数使用 32 位整数。"
+          ],
+          "followUps": [
+            "如果只需判断一个 64 位整数是否为质数，你会用哪种素性测试？它在这个范围内是确定性的吗？",
+            "如果窗口宽度是 10^9，你会如何把工作分配到多台机器上？"
+          ]
+        },
+        "ja": {
+          "title": "10^12 未満の狭い区間にある素数のシャード数を列挙する",
+          "prompt": "あるシャーディングツールは、シャード数として素数だけを提示したいと考えています。1 <= L <= R <= 10^12 かつ R - L <= 10^6 を満たす L と R が与えられたとき、[L, R] にあるすべての素数を列挙してください。R までのふるいはメモリに収まらず、各数を試し割りで調べるのは遅すぎます。数百ミリ秒以内に終わるアルゴリズムを説明してください。",
+          "hints": [
+            "R 以下の合成数には、必ず sqrt(R) 以下の素因数があります。",
+            "sqrt(10^12) は 10^6 で、普通のふるいで簡単に扱えます。",
+            "小さな素数を使って、その倍数を区間 [L, R] の中だけで消していきます。"
+          ],
+          "goodAnswerOutline": [
+            "通常のエラトステネスのふるいで、floor(sqrt(R)) 以下、つまり最大 10^6 までの素数を求めます。",
+            "区間用にサイズ R - L + 1 の真偽値配列を用意し、すべて素数候補として印を付けます。",
+            "各小素数 p について max(p * p, ceil(L / p) * p) から始め、区間内の p 個おきの位置を合成数として印を付けます。開始位置を p * p 未満にしないことで、p 自体が区間内にあっても消されません。",
+            "L = 1 のときは 1 を素数でないとし、印の付いていない位置を集めます。",
+            "時間はおよそ O(sqrt(R) log log R + (R - L) log log R)、メモリは O(sqrt(R) + (R - L)) です。",
+            "L、R、その倍数は 10^12 近くになるので、64 ビット整数で計算します。"
+          ],
+          "pitfalls": [
+            "p * p の条件なしに、各素数の印付けを L 以上の最初の倍数から始め、区間内の小さな素数を合成数にしてしまう。",
+            "L = 1 のとき 1 が素数でないことを忘れる。",
+            "L、R、倍数に 32 ビット整数を使う。"
+          ],
+          "followUps": [
+            "64 ビットの数を 1 つだけ判定すればよい場合、どの素数判定法を使いますか？また、その範囲で決定的ですか？",
+            "区間の幅が 10^9 なら、作業を複数のマシンにどう分けますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

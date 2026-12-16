@@ -1,0 +1,862 @@
+{
+  "version": 1,
+  "batch": "topic-strings",
+  "questions": [
+    {
+      "slug": "strings-log-digit-run-masking",
+      "kind": "coding",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "security-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Mask long digit runs in support log lines",
+          "prompt": "A support tool shows raw log lines to agents. Before display, any run of 8 or more consecutive ASCII digits must be masked so that only its last 4 digits stay visible, and every other digit in the run becomes '*'. Shorter digit runs and all other characters stay unchanged. Write a function that takes one log line and returns the masked line. For example, 'order 1234567890 ok' becomes 'order ******7890 ok'.",
+          "hints": [
+            "Scan the line once and remember where the current digit run started.",
+            "You only know a run's length when you reach a non-digit or the end of the line, so decide about masking at that moment."
+          ],
+          "goodAnswerOutline": [
+            "Walk the string left to right, copy characters into an output buffer and keep the start index of the current digit run.",
+            "When a run ends (a non-digit or the end of input), compute its length L. If L >= 8, overwrite the first L - 4 positions of that run in the buffer with '*'.",
+            "Flush the final run after the loop. A run that ends at the last character is the most common miss.",
+            "Time is O(n). Extra space is O(n) for the output, which immutable strings need anyway.",
+            "State the digit definition: ASCII 0-9 only, so full-width or Arabic-Indic digits are not masked unless the requirements say so."
+          ],
+          "pitfalls": [
+            "Forgetting the run that ends at the end of the line, so a trailing account number leaks.",
+            "Using a regex such as \\d{8,} without knowing that \\d matches any Unicode decimal digit in some engines (Python 3 str patterns, .NET by default), which changes which runs get masked.",
+            "Building the result with repeated string concatenation inside the loop, which can make a linear scan quadratic in some languages."
+          ],
+          "followUps": [
+            "How would you change the rule so that digits separated by single spaces or hyphens count as one run, the way card numbers are often written?",
+            "This runs on every log line at high volume. What would you measure before optimizing it?"
+          ]
+        },
+        "es": {
+          "title": "Enmascarar secuencias largas de dígitos en líneas de log de soporte",
+          "prompt": "Una herramienta de soporte muestra líneas de log sin procesar a los agentes. Antes de mostrarlas, toda secuencia de 8 o más dígitos ASCII consecutivos debe enmascararse: solo quedan visibles sus 4 últimos dígitos y el resto de dígitos de la secuencia se sustituye por '*'. Las secuencias más cortas y los demás caracteres no cambian. Escribe una función que reciba una línea de log y devuelva la línea enmascarada. Por ejemplo, 'order 1234567890 ok' pasa a ser 'order ******7890 ok'.",
+          "hints": [
+            "Recorre la línea una sola vez y recuerda dónde empezó la secuencia de dígitos actual.",
+            "Solo conoces la longitud de una secuencia cuando llegas a un carácter que no es dígito o al final de la línea, así que decide el enmascarado en ese momento."
+          ],
+          "goodAnswerOutline": [
+            "Recorre la cadena de izquierda a derecha, copia los caracteres a un búfer de salida y guarda el índice de inicio de la secuencia de dígitos actual.",
+            "Cuando una secuencia termina (un carácter no numérico o el final de la entrada), calcula su longitud L. Si L >= 8, sobrescribe con '*' las primeras L - 4 posiciones de esa secuencia en el búfer.",
+            "Procesa la última secuencia después del bucle. La secuencia que acaba en el último carácter es el olvido más habitual.",
+            "El tiempo es O(n). El espacio adicional es O(n) para la salida, que las cadenas inmutables exigen de todos modos.",
+            "Deja clara la definición de dígito: solo ASCII 0-9, de modo que los dígitos de ancho completo o arábigo-índicos no se enmascaran salvo que los requisitos lo pidan."
+          ],
+          "pitfalls": [
+            "Olvidar la secuencia que termina al final de la línea, con lo que se filtra un número de cuenta situado al final.",
+            "Usar una expresión regular como \\d{8,} sin saber que \\d coincide con cualquier dígito decimal Unicode en algunos motores (patrones str de Python 3, .NET por defecto), lo que cambia qué secuencias se enmascaran.",
+            "Construir el resultado concatenando cadenas repetidamente dentro del bucle, lo que en algunos lenguajes puede volver cuadrático un recorrido lineal."
+          ],
+          "followUps": [
+            "¿Cómo cambiarías la regla para que los dígitos separados por un solo espacio o guion cuenten como una única secuencia, tal como se suelen escribir los números de tarjeta?",
+            "Esto se ejecuta en cada línea de log con mucho volumen. ¿Qué medirías antes de optimizarlo?"
+          ]
+        },
+        "fr": {
+          "title": "Masquer les longues suites de chiffres dans les lignes de log du support",
+          "prompt": "Un outil de support affiche des lignes de log brutes aux agents. Avant l’affichage, toute suite d’au moins 8 chiffres ASCII consécutifs doit être masquée : seuls ses 4 derniers chiffres restent visibles et les autres chiffres de la suite deviennent '*'. Les suites plus courtes et tous les autres caractères restent inchangés. Écrivez une fonction qui prend une ligne de log et renvoie la ligne masquée. Par exemple, 'order 1234567890 ok' devient 'order ******7890 ok'.",
+          "hints": [
+            "Parcourez la ligne une seule fois et retenez où la suite de chiffres en cours a commencé.",
+            "La longueur d’une suite n’est connue qu’en atteignant un caractère non numérique ou la fin de la ligne : c’est à ce moment qu’il faut décider du masquage."
+          ],
+          "goodAnswerOutline": [
+            "Parcourir la chaîne de gauche à droite, copier les caractères dans un tampon de sortie et garder l’indice de début de la suite de chiffres en cours.",
+            "Quand une suite se termine (caractère non numérique ou fin de l’entrée), calculer sa longueur L. Si L >= 8, remplacer par '*' les L - 4 premières positions de cette suite dans le tampon.",
+            "Traiter la dernière suite après la boucle. Une suite qui se termine sur le dernier caractère est l’oubli le plus fréquent.",
+            "Le temps est O(n). L’espace supplémentaire est O(n) pour la sortie, que des chaînes immuables imposent de toute façon.",
+            "Préciser la définition d’un chiffre : uniquement ASCII 0-9, donc les chiffres pleine largeur ou arabes-indiens ne sont pas masqués sauf exigence contraire."
+          ],
+          "pitfalls": [
+            "Oublier la suite qui se termine en fin de ligne, si bien qu’un numéro de compte placé à la fin fuit.",
+            "Utiliser une regex comme \\d{8,} sans savoir que \\d correspond à n’importe quel chiffre décimal Unicode dans certains moteurs (motifs str de Python 3, .NET par défaut), ce qui change les suites masquées.",
+            "Construire le résultat par concaténations successives dans la boucle, ce qui peut rendre quadratique un parcours linéaire dans certains langages."
+          ],
+          "followUps": [
+            "Comment modifier la règle pour que des chiffres séparés par une seule espace ou un tiret comptent comme une seule suite, comme on écrit souvent les numéros de carte ?",
+            "Ce code s’exécute sur chaque ligne de log à fort volume. Que mesureriez-vous avant de l’optimiser ?"
+          ]
+        },
+        "de": {
+          "title": "Lange Ziffernfolgen in Support-Logzeilen maskieren",
+          "prompt": "Ein Support-Tool zeigt Mitarbeitenden rohe Logzeilen an. Vor der Anzeige muss jede Folge von 8 oder mehr aufeinanderfolgenden ASCII-Ziffern maskiert werden: Nur die letzten 4 Ziffern bleiben sichtbar, alle anderen Ziffern der Folge werden zu '*'. Kürzere Ziffernfolgen und alle übrigen Zeichen bleiben unverändert. Schreiben Sie eine Funktion, die eine Logzeile entgegennimmt und die maskierte Zeile zurückgibt. Beispiel: Aus 'order 1234567890 ok' wird 'order ******7890 ok'.",
+          "hints": [
+            "Durchlaufen Sie die Zeile einmal und merken Sie sich, wo die aktuelle Ziffernfolge begonnen hat.",
+            "Die Länge einer Folge kennen Sie erst, wenn Sie auf ein Nicht-Ziffern-Zeichen oder das Zeilenende stoßen. Entscheiden Sie genau dann über die Maskierung."
+          ],
+          "goodAnswerOutline": [
+            "Den String von links nach rechts durchlaufen, Zeichen in einen Ausgabepuffer kopieren und den Startindex der aktuellen Ziffernfolge festhalten.",
+            "Endet eine Folge (Nicht-Ziffer oder Ende der Eingabe), ihre Länge L berechnen. Bei L >= 8 die ersten L - 4 Positionen dieser Folge im Puffer mit '*' überschreiben.",
+            "Die letzte Folge nach der Schleife abschließen. Eine Folge, die am letzten Zeichen endet, wird am häufigsten vergessen.",
+            "Die Laufzeit ist O(n). Der zusätzliche Speicher ist O(n) für die Ausgabe, die bei unveränderlichen Strings ohnehin nötig ist.",
+            "Die Definition von Ziffer klar benennen: nur ASCII 0-9. Vollbreite oder arabisch-indische Ziffern werden nur maskiert, wenn die Anforderungen das verlangen."
+          ],
+          "pitfalls": [
+            "Die Folge am Zeilenende vergessen, sodass eine Kontonummer am Ende sichtbar bleibt.",
+            "Eine Regex wie \\d{8,} verwenden, ohne zu wissen, dass \\d in manchen Engines jede Unicode-Dezimalziffer trifft (str-Muster in Python 3, .NET standardmäßig). Das ändert, welche Folgen maskiert werden.",
+            "Das Ergebnis in der Schleife durch wiederholte String-Verkettung aufbauen, was einen linearen Durchlauf in manchen Sprachen quadratisch machen kann."
+          ],
+          "followUps": [
+            "Wie würden Sie die Regel ändern, damit Ziffern, die durch einzelne Leerzeichen oder Bindestriche getrennt sind, als eine Folge zählen, so wie Kartennummern oft geschrieben werden?",
+            "Der Code läuft bei hohem Volumen auf jeder Logzeile. Was würden Sie messen, bevor Sie optimieren?"
+          ]
+        },
+        "ar": {
+          "title": "إخفاء سلاسل الأرقام الطويلة في أسطر سجلات الدعم",
+          "prompt": "تعرض أداة دعم أسطر السجلات الخام على موظفي الدعم. قبل العرض، يجب إخفاء كل سلسلة من 8 أرقام ASCII متتالية أو أكثر بحيث تبقى آخر 4 أرقام منها ظاهرة فقط، ويُستبدل كل رقم آخر في السلسلة بالرمز '*'. تبقى السلاسل الأقصر وجميع المحارف الأخرى كما هي. اكتب دالة تستقبل سطر سجل واحدًا وتعيد السطر بعد الإخفاء. مثال: يصبح 'order 1234567890 ok' هو 'order ******7890 ok'.",
+          "hints": [
+            "امسح السطر مرة واحدة وتذكّر موضع بداية سلسلة الأرقام الحالية.",
+            "لا تعرف طول السلسلة إلا عندما تصل إلى محرف ليس رقمًا أو إلى نهاية السطر، فاتخذ قرار الإخفاء في تلك اللحظة."
+          ],
+          "goodAnswerOutline": [
+            "المرور على السلسلة من اليسار إلى اليمين، ونسخ المحارف إلى مخزن إخراج، والاحتفاظ بفهرس بداية سلسلة الأرقام الحالية.",
+            "عند انتهاء السلسلة (محرف غير رقمي أو نهاية المدخل) يُحسب طولها L. إذا كان L >= 8 تُستبدل أول L - 4 مواضع منها في المخزن بالرمز '*'.",
+            "معالجة السلسلة الأخيرة بعد انتهاء الحلقة. السلسلة التي تنتهي عند آخر محرف هي أكثر ما يُنسى.",
+            "الزمن O(n)، والمساحة الإضافية O(n) للإخراج، وهي مطلوبة على أي حال مع السلاسل غير القابلة للتعديل.",
+            "توضيح تعريف الرقم: أرقام ASCII من 0 إلى 9 فقط، فلا تُخفى الأرقام كاملة العرض أو الأرقام العربية الهندية ما لم تطلب المتطلبات ذلك."
+          ],
+          "pitfalls": [
+            "نسيان السلسلة التي تنتهي عند نهاية السطر، فيتسرب رقم حساب موجود في آخره.",
+            "استخدام تعبير نمطي مثل \\d{8,} دون معرفة أن \\d يطابق أي رقم عشري في Unicode في بعض المحركات (أنماط str في Python 3، و.NET افتراضيًا)، مما يغيّر السلاسل التي تُخفى.",
+            "بناء النتيجة بدمج السلاسل مرارًا داخل الحلقة، وهو ما قد يحوّل المسح الخطي إلى زمن تربيعي في بعض اللغات."
+          ],
+          "followUps": [
+            "كيف تغيّر القاعدة بحيث تُعد الأرقام المفصولة بمسافة واحدة أو شرطة سلسلةً واحدة، كما تُكتب أرقام البطاقات غالبًا؟",
+            "تعمل هذه الدالة على كل سطر سجل بحجم كبير. ما الذي ستقيسه قبل تحسين أدائها؟"
+          ]
+        },
+        "ru": {
+          "title": "Маскирование длинных последовательностей цифр в строках логов поддержки",
+          "prompt": "Инструмент поддержки показывает сотрудникам сырые строки логов. Перед показом любую последовательность из 8 и более подряд идущих цифр ASCII нужно замаскировать: видимыми остаются только последние 4 цифры, остальные цифры последовательности заменяются на '*'. Более короткие последовательности и все прочие символы не меняются. Напишите функцию, которая принимает одну строку лога и возвращает замаскированную строку. Например, 'order 1234567890 ok' превращается в 'order ******7890 ok'.",
+          "hints": [
+            "Пройдите по строке один раз и запоминайте, где началась текущая последовательность цифр.",
+            "Длина последовательности известна только тогда, когда вы дошли до нецифрового символа или конца строки. Решение о маскировании принимайте в этот момент."
+          ],
+          "goodAnswerOutline": [
+            "Идти по строке слева направо, копировать символы в выходной буфер и хранить индекс начала текущей последовательности цифр.",
+            "Когда последовательность заканчивается (нецифровой символ или конец ввода), вычислить её длину L. Если L >= 8, заменить в буфере первые L - 4 позиции этой последовательности на '*'.",
+            "Обработать последнюю последовательность после цикла. Последовательность, которая заканчивается на последнем символе, забывают чаще всего.",
+            "Время O(n). Дополнительная память O(n) на результат, который при неизменяемых строках всё равно нужен.",
+            "Явно оговорить, что считается цифрой: только ASCII 0-9. Полноширинные и арабско-индийские цифры не маскируются, если требования не говорят иначе."
+          ],
+          "pitfalls": [
+            "Забыть последовательность в конце строки, из-за чего номер счёта в конце остаётся открытым.",
+            "Использовать регулярное выражение вроде \\d{8,}, не зная, что в некоторых движках \\d совпадает с любой десятичной цифрой Unicode (str-шаблоны в Python 3, .NET по умолчанию). Это меняет набор маскируемых последовательностей.",
+            "Собирать результат многократной конкатенацией строк внутри цикла, из-за чего в некоторых языках линейный проход становится квадратичным."
+          ],
+          "followUps": [
+            "Как изменить правило, чтобы цифры, разделённые одним пробелом или дефисом, считались одной последовательностью, как часто пишут номера карт?",
+            "Код выполняется на каждой строке лога при большом потоке. Что вы измерите, прежде чем оптимизировать?"
+          ]
+        },
+        "zh": {
+          "title": "屏蔽支持日志行中的长数字串",
+          "prompt": "一个客服支持工具会把原始日志行展示给客服人员。展示前，任何由 8 个或更多连续 ASCII 数字组成的数字串都必须屏蔽：只保留最后 4 位可见，串中其余数字替换为 '*'。较短的数字串和其他所有字符保持不变。请编写一个函数，接收一行日志并返回屏蔽后的结果。例如，'order 1234567890 ok' 应变为 'order ******7890 ok'。",
+          "hints": [
+            "只扫描一遍，并记住当前数字串从哪里开始。",
+            "只有遇到非数字字符或行尾时才知道一个数字串的长度，所以就在那一刻决定是否屏蔽。"
+          ],
+          "goodAnswerOutline": [
+            "从左到右遍历字符串，把字符复制到输出缓冲区，同时记录当前数字串的起始下标。",
+            "数字串结束时（遇到非数字字符或输入结束），计算其长度 L。若 L >= 8，就把缓冲区中该串的前 L - 4 个位置改写为 '*'。",
+            "循环结束后要处理最后一个数字串。恰好在最后一个字符结束的数字串最容易被漏掉。",
+            "时间复杂度 O(n)。额外空间 O(n) 用于输出，对不可变字符串来说这部分本来就省不掉。",
+            "明确“数字”的定义：只算 ASCII 0-9，因此全角数字或阿拉伯-印度数字不会被屏蔽，除非需求另有规定。"
+          ],
+          "pitfalls": [
+            "漏掉位于行尾的数字串，导致行末的账号泄露。",
+            "使用 \\d{8,} 之类的正则，却不知道在某些引擎中 \\d 会匹配任意 Unicode 十进制数字（Python 3 的 str 模式、.NET 默认行为），从而改变被屏蔽的范围。",
+            "在循环里反复拼接字符串来构造结果，这在某些语言中会让线性扫描退化为平方级。"
+          ],
+          "followUps": [
+            "如果要让以单个空格或连字符分隔的数字也算作一个数字串（银行卡号常这样书写），规则该怎么改？",
+            "这段代码要在高流量下处理每一行日志。优化之前你会先测量什么？"
+          ]
+        },
+        "ja": {
+          "title": "サポート用ログ行に含まれる長い数字列をマスクする",
+          "prompt": "あるサポートツールは、生のログ行を担当者に表示します。表示前に、ASCII の数字が 8 個以上連続する部分はすべてマスクしなければなりません。最後の 4 桁だけを残し、それ以外の数字は '*' に置き換えます。それより短い数字列やその他の文字は変更しません。ログ 1 行を受け取り、マスク後の行を返す関数を書いてください。たとえば 'order 1234567890 ok' は 'order ******7890 ok' になります。",
+          "hints": [
+            "行を 1 回だけ走査し、現在の数字列がどこから始まったかを覚えておきましょう。",
+            "数字列の長さは、数字以外の文字か行末に到達した時点で初めて分かります。マスクするかどうかはそのタイミングで決めます。"
+          ],
+          "goodAnswerOutline": [
+            "文字列を左から右へ走査し、文字を出力バッファにコピーしながら、現在の数字列の開始位置を保持します。",
+            "数字列が終わったら（数字以外の文字か入力の終端）、長さ L を求めます。L >= 8 なら、バッファ内のその数字列の先頭 L - 4 文字を '*' で上書きします。",
+            "ループの後で最後の数字列を処理します。最後の文字で終わる数字列は最も見落とされやすい箇所です。",
+            "時間計算量は O(n) です。追加メモリは出力用の O(n) で、イミュータブルな文字列ではどのみち必要になります。",
+            "数字の定義を明言します。ASCII の 0-9 のみとし、全角数字やアラビア・インド数字は要件で求められない限りマスクしません。"
+          ],
+          "pitfalls": [
+            "行末で終わる数字列を処理し忘れ、末尾の口座番号が漏れてしまう。",
+            "\\d{8,} のような正規表現を使い、一部のエンジン（Python 3 の str パターン、.NET の既定動作）では \\d が Unicode の任意の 10 進数字にマッチすることを知らず、マスク対象が変わってしまう。",
+            "ループ内で文字列の連結を繰り返して結果を組み立て、言語によっては線形の走査が 2 乗時間になってしまう。"
+          ],
+          "followUps": [
+            "カード番号のように、1 つの空白やハイフンで区切られた数字も 1 つの数字列として扱うには、ルールをどう変えますか？",
+            "この処理は大量のログ行すべてに対して実行されます。最適化の前に何を計測しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "strings-shortest-snippet-covering-terms",
+      "kind": "coding",
+      "topicId": "strings",
+      "patternId": "sliding-window",
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Shortest search snippet that covers every query term",
+          "prompt": "A search results page shows one snippet per document. The document is already split into a list of lowercase words, and the query is a list of terms that may repeat (the query 'data data model' needs 'data' twice). Return the start and end index of the shortest contiguous span of words that contains every query term at least as many times as it appears in the query. If several spans have the same length, return the one that starts first. If no span qualifies, return null.",
+          "hints": [
+            "Count what the query needs per term, then think about a window that grows on the right and shrinks on the left.",
+            "Track how many distinct terms are fully satisfied, so you can check validity in O(1) instead of comparing two maps.",
+            "Shrink from the left for as long as the window stays valid, and record the best span each time."
+          ],
+          "goodAnswerOutline": [
+            "Build need[term] from the query. Keep have[term] for the current window and a counter of how many distinct terms have have >= need.",
+            "Move the right pointer one word at a time. When the word is a query term, increment have; if it just reached need, increment the satisfied counter.",
+            "While every distinct term is satisfied, record the window if it is strictly shorter than the best so far (the strict comparison keeps the earliest start on ties), then remove the left word and advance left.",
+            "Each word enters and leaves the window at most once, so time is O(n + q) for n document words and q query terms, with O(q) extra space for the maps.",
+            "Edge cases: an empty query (state the contract), query terms missing from the document, a document shorter than the query, and non-query words, which should cost almost nothing."
+          ],
+          "pitfalls": [
+            "Treating the query as a set and ignoring repeated terms.",
+            "Using <= when comparing lengths, which replaces an earlier span with a later one of the same length.",
+            "Re-checking the whole need map at every step, which turns the scan into O(n * q)."
+          ],
+          "followUps": [
+            "The snippet must now be at most 30 words. How does that change the algorithm, and what do you return when the best span is longer?",
+            "How would you rank candidate snippets if terms that appear close together as a phrase should score higher?"
+          ]
+        },
+        "es": {
+          "title": "El fragmento de búsqueda más corto que cubre todos los términos de la consulta",
+          "prompt": "Una página de resultados de búsqueda muestra un fragmento por documento. El documento ya está dividido en una lista de palabras en minúsculas y la consulta es una lista de términos que pueden repetirse (la consulta 'data data model' necesita 'data' dos veces). Devuelve el índice inicial y final del tramo contiguo de palabras más corto que contenga cada término de la consulta al menos tantas veces como aparece en ella. Si varios tramos tienen la misma longitud, devuelve el que empieza antes. Si ningún tramo cumple, devuelve null.",
+          "hints": [
+            "Cuenta cuántas veces necesita la consulta cada término y piensa en una ventana que crece por la derecha y se encoge por la izquierda.",
+            "Lleva la cuenta de cuántos términos distintos están completamente cubiertos para comprobar la validez en O(1) en lugar de comparar dos mapas.",
+            "Encoge por la izquierda mientras la ventana siga siendo válida y anota el mejor tramo en cada paso."
+          ],
+          "goodAnswerOutline": [
+            "Construir need[term] a partir de la consulta. Mantener have[term] para la ventana actual y un contador de cuántos términos distintos cumplen have >= need.",
+            "Avanzar el puntero derecho palabra a palabra. Si la palabra es un término de la consulta, incrementar have; si acaba de alcanzar need, incrementar el contador de cubiertos.",
+            "Mientras todos los términos distintos estén cubiertos, guardar la ventana si es estrictamente más corta que la mejor hasta ahora (la comparación estricta conserva el inicio más temprano en caso de empate), quitar la palabra de la izquierda y avanzar.",
+            "Cada palabra entra y sale de la ventana como mucho una vez, así que el tiempo es O(n + q) para n palabras del documento y q términos, con O(q) de espacio adicional para los mapas.",
+            "Casos límite: consulta vacía (define el contrato), términos que no aparecen en el documento, un documento más corto que la consulta y palabras que no son de la consulta, que deben costar casi nada."
+          ],
+          "pitfalls": [
+            "Tratar la consulta como un conjunto e ignorar los términos repetidos.",
+            "Usar <= al comparar longitudes, con lo que un tramo posterior de la misma longitud sustituye al anterior.",
+            "Volver a revisar todo el mapa need en cada paso, lo que convierte el recorrido en O(n * q)."
+          ],
+          "followUps": [
+            "Ahora el fragmento debe tener como máximo 30 palabras. ¿Cómo cambia el algoritmo y qué devuelves si el mejor tramo es más largo?",
+            "¿Cómo ordenarías los fragmentos candidatos si los términos que aparecen juntos como frase deben puntuar más alto?"
+          ]
+        },
+        "fr": {
+          "title": "Le plus court extrait de recherche couvrant tous les termes de la requête",
+          "prompt": "Une page de résultats de recherche affiche un extrait par document. Le document est déjà découpé en une liste de mots en minuscules, et la requête est une liste de termes qui peuvent se répéter (la requête 'data data model' exige 'data' deux fois). Renvoyez l’indice de début et de fin du plus court intervalle contigu de mots qui contient chaque terme de la requête au moins autant de fois qu’il y apparaît. Si plusieurs intervalles ont la même longueur, renvoyez celui qui commence le plus tôt. Si aucun ne convient, renvoyez null.",
+          "hints": [
+            "Comptez ce que la requête exige pour chaque terme, puis pensez à une fenêtre qui s’agrandit à droite et rétrécit à gauche.",
+            "Suivez le nombre de termes distincts entièrement satisfaits pour vérifier la validité en O(1) au lieu de comparer deux tables.",
+            "Rétrécissez à gauche tant que la fenêtre reste valide, en notant à chaque fois le meilleur intervalle."
+          ],
+          "goodAnswerOutline": [
+            "Construire need[term] à partir de la requête. Tenir have[term] pour la fenêtre courante et un compteur des termes distincts pour lesquels have >= need.",
+            "Avancer le pointeur droit mot par mot. Si le mot est un terme de la requête, incrémenter have ; s’il vient d’atteindre need, incrémenter le compteur.",
+            "Tant que tous les termes distincts sont satisfaits, enregistrer la fenêtre si elle est strictement plus courte que la meilleure (la comparaison stricte garde le début le plus tôt en cas d’égalité), puis retirer le mot de gauche et avancer.",
+            "Chaque mot entre et sort de la fenêtre au plus une fois : le temps est O(n + q) pour n mots du document et q termes, avec O(q) d’espace supplémentaire pour les tables.",
+            "Cas limites : requête vide (fixer le contrat), termes absents du document, document plus court que la requête, et mots hors requête, qui doivent ne presque rien coûter."
+          ],
+          "pitfalls": [
+            "Traiter la requête comme un ensemble et ignorer les termes répétés.",
+            "Utiliser <= pour comparer les longueurs, si bien qu’un intervalle plus tardif de même longueur remplace le précédent.",
+            "Revérifier toute la table need à chaque étape, ce qui rend le parcours O(n * q)."
+          ],
+          "followUps": [
+            "L’extrait doit maintenant faire au plus 30 mots. Qu’est-ce qui change dans l’algorithme, et que renvoyez-vous si le meilleur intervalle est plus long ?",
+            "Comment classeriez-vous les extraits candidats si des termes proches les uns des autres, formant une expression, devaient obtenir un meilleur score ?"
+          ]
+        },
+        "de": {
+          "title": "Kürzester Such-Snippet, der alle Suchbegriffe abdeckt",
+          "prompt": "Eine Suchergebnisseite zeigt pro Dokument einen Snippet. Das Dokument liegt bereits als Liste kleingeschriebener Wörter vor, und die Anfrage ist eine Liste von Begriffen, die sich wiederholen können (die Anfrage 'data data model' braucht 'data' zweimal). Geben Sie Start- und Endindex des kürzesten zusammenhängenden Wortabschnitts zurück, der jeden Suchbegriff mindestens so oft enthält, wie er in der Anfrage vorkommt. Haben mehrere Abschnitte dieselbe Länge, geben Sie den zuerst beginnenden zurück. Erfüllt kein Abschnitt die Bedingung, geben Sie null zurück.",
+          "hints": [
+            "Zählen Sie, was die Anfrage pro Begriff braucht, und denken Sie an ein Fenster, das rechts wächst und links schrumpft.",
+            "Zählen Sie mit, wie viele verschiedene Begriffe vollständig erfüllt sind. So prüfen Sie die Gültigkeit in O(1), statt zwei Maps zu vergleichen.",
+            "Schrumpfen Sie links, solange das Fenster gültig bleibt, und merken Sie sich jedes Mal den besten Abschnitt."
+          ],
+          "goodAnswerOutline": [
+            "need[term] aus der Anfrage aufbauen. Für das aktuelle Fenster have[term] führen und einen Zähler, wie viele verschiedene Begriffe have >= need erfüllen.",
+            "Den rechten Zeiger Wort für Wort bewegen. Ist das Wort ein Suchbegriff, have erhöhen; hat es need gerade erreicht, den Zähler erhöhen.",
+            "Solange alle Begriffe erfüllt sind, das Fenster speichern, wenn es echt kürzer als das bisher beste ist (der strikte Vergleich behält bei Gleichstand den früheren Start), dann das linke Wort entfernen und weiterrücken.",
+            "Jedes Wort betritt und verlässt das Fenster höchstens einmal. Die Laufzeit ist O(n + q) für n Dokumentwörter und q Suchbegriffe, der Zusatzspeicher O(q) für die Maps.",
+            "Randfälle: leere Anfrage (Vertrag festlegen), Begriffe, die im Dokument fehlen, ein Dokument, das kürzer als die Anfrage ist, und Wörter ohne Suchbezug, die fast nichts kosten sollten."
+          ],
+          "pitfalls": [
+            "Die Anfrage als Menge behandeln und wiederholte Begriffe ignorieren.",
+            "Beim Längenvergleich <= verwenden, sodass ein späterer Abschnitt gleicher Länge den früheren ersetzt.",
+            "In jedem Schritt die gesamte need-Map prüfen, was den Durchlauf zu O(n * q) macht."
+          ],
+          "followUps": [
+            "Der Snippet darf jetzt höchstens 30 Wörter lang sein. Was ändert sich am Algorithmus, und was geben Sie zurück, wenn der beste Abschnitt länger ist?",
+            "Wie würden Sie Kandidaten-Snippets bewerten, wenn eng beieinanderstehende Begriffe als Phrase höher zählen sollen?"
+          ]
+        },
+        "ar": {
+          "title": "أقصر مقتطف بحث يغطي كل مصطلحات الاستعلام",
+          "prompt": "تعرض صفحة نتائج بحث مقتطفًا واحدًا لكل مستند. المستند مقسّم مسبقًا إلى قائمة كلمات بأحرف صغيرة، والاستعلام قائمة مصطلحات قد تتكرر (الاستعلام 'data data model' يحتاج إلى 'data' مرتين). أعد فهرس البداية والنهاية لأقصر مقطع متصل من الكلمات يحتوي كل مصطلح من الاستعلام بعدد مرات لا يقل عن عدد ظهوره فيه. إذا تساوت عدة مقاطع في الطول فأعد الذي يبدأ أولًا. وإذا لم يوجد مقطع مناسب فأعد null.",
+          "hints": [
+            "احسب ما يحتاجه الاستعلام من كل مصطلح، ثم فكّر في نافذة تتسع من اليمين وتضيق من اليسار.",
+            "تتبّع عدد المصطلحات المختلفة المستوفاة بالكامل حتى تتحقق من صلاحية النافذة في O(1) بدل مقارنة خريطتين.",
+            "ضيّق النافذة من اليسار ما دامت صالحة، وسجّل أفضل مقطع في كل مرة."
+          ],
+          "goodAnswerOutline": [
+            "بناء need[term] من الاستعلام، والاحتفاظ بـ have[term] للنافذة الحالية وبعدّاد للمصطلحات المختلفة التي تحقق have >= need.",
+            "تحريك المؤشر الأيمن كلمةً كلمة. إذا كانت الكلمة من مصطلحات الاستعلام تُزاد have، وإذا بلغت need للتو يُزاد العدّاد.",
+            "ما دامت كل المصطلحات مستوفاة، تُسجَّل النافذة إن كانت أقصر تمامًا من الأفضل حتى الآن (المقارنة الصارمة تُبقي البداية الأبكر عند التساوي)، ثم تُزال الكلمة اليسرى ويتقدم المؤشر.",
+            "تدخل كل كلمة النافذة وتخرج منها مرة واحدة على الأكثر، فالزمن O(n + q) لـ n كلمة في المستند وq مصطلح، مع مساحة إضافية O(q) للخرائط.",
+            "الحالات الحدية: استعلام فارغ (يُحدَّد العقد)، ومصطلحات غير موجودة في المستند، ومستند أقصر من الاستعلام، وكلمات خارج الاستعلام يجب ألا تكلف شيئًا يُذكر."
+          ],
+          "pitfalls": [
+            "معاملة الاستعلام كمجموعة وتجاهل المصطلحات المكررة.",
+            "استخدام <= عند مقارنة الأطوال، فيحل مقطع لاحق بالطول نفسه محل المقطع الأسبق.",
+            "إعادة فحص خريطة need كاملة في كل خطوة، مما يجعل المسح O(n * q)."
+          ],
+          "followUps": [
+            "يجب الآن ألا يتجاوز المقتطف 30 كلمة. كيف يتغير الخوارزم، وماذا تعيد إذا كان أفضل مقطع أطول من ذلك؟",
+            "كيف ترتّب المقتطفات المرشحة إذا كان يجب أن تحصل المصطلحات المتقاربة التي تشكّل عبارة على درجة أعلى؟"
+          ]
+        },
+        "ru": {
+          "title": "Самый короткий поисковый сниппет, покрывающий все термины запроса",
+          "prompt": "Страница результатов поиска показывает по одному сниппету на документ. Документ уже разбит на список слов в нижнем регистре, а запрос представляет собой список терминов, которые могут повторяться (запросу 'data data model' нужно слово 'data' дважды). Верните индексы начала и конца самого короткого непрерывного отрезка слов, который содержит каждый термин запроса не меньше раз, чем он встречается в запросе. Если несколько отрезков одинаковой длины, верните тот, что начинается раньше. Если подходящего отрезка нет, верните null.",
+          "hints": [
+            "Посчитайте, сколько раз запросу нужен каждый термин, и подумайте об окне, которое растёт справа и сжимается слева.",
+            "Храните число различных терминов, которые уже полностью покрыты: так корректность окна проверяется за O(1), без сравнения двух словарей.",
+            "Сжимайте окно слева, пока оно остаётся корректным, и каждый раз запоминайте лучший отрезок."
+          ],
+          "goodAnswerOutline": [
+            "Построить need[term] по запросу. Для текущего окна хранить have[term] и счётчик различных терминов, для которых have >= need.",
+            "Сдвигать правый указатель по одному слову. Если слово входит в запрос, увеличить have; если оно только что достигло need, увеличить счётчик.",
+            "Пока покрыты все термины, сохранять окно, если оно строго короче лучшего найденного (строгое сравнение при равенстве оставляет более ранний старт), затем убирать левое слово и сдвигать левую границу.",
+            "Каждое слово входит в окно и выходит из него не больше одного раза, поэтому время O(n + q) для n слов документа и q терминов запроса, дополнительная память O(q) на словари.",
+            "Граничные случаи: пустой запрос (зафиксировать контракт), термины, которых нет в документе, документ короче запроса и слова вне запроса, которые должны почти ничего не стоить."
+          ],
+          "pitfalls": [
+            "Считать запрос множеством и игнорировать повторяющиеся термины.",
+            "Сравнивать длины через <=, из-за чего более поздний отрезок той же длины заменяет более ранний.",
+            "На каждом шаге заново проверять весь словарь need, что превращает проход в O(n * q)."
+          ],
+          "followUps": [
+            "Теперь сниппет должен быть не длиннее 30 слов. Как меняется алгоритм и что возвращать, если лучший отрезок длиннее?",
+            "Как ранжировать сниппеты-кандидаты, если термины, стоящие рядом как фраза, должны получать более высокий балл?"
+          ]
+        },
+        "zh": {
+          "title": "覆盖全部查询词的最短搜索摘要",
+          "prompt": "搜索结果页为每个文档显示一段摘要。文档已经切分成小写单词列表，查询是一个可能包含重复词的列表（查询 'data data model' 需要两次 'data'）。请返回最短连续单词区间的起止下标，要求区间中每个查询词出现的次数不少于它在查询中出现的次数。如果多个区间长度相同，返回起点最靠前的那个。如果没有符合条件的区间，返回 null。",
+          "hints": [
+            "先统计查询对每个词的需求次数，再考虑一个右边扩张、左边收缩的窗口。",
+            "记录有多少个不同的词已经完全满足，这样就能在 O(1) 内判断窗口是否有效，而不必比较两个哈希表。",
+            "只要窗口仍然有效就从左边收缩，并在每一步记录最佳区间。"
+          ],
+          "goodAnswerOutline": [
+            "根据查询构建 need[term]。为当前窗口维护 have[term]，以及一个计数器，记录有多少个不同的词满足 have >= need。",
+            "右指针每次前进一个单词。若该词属于查询，就增加 have；若它刚好达到 need，就增加计数器。",
+            "只要所有不同的词都已满足，若窗口严格短于当前最佳就记录下来（严格比较能在长度相同时保留更早的起点），然后移除最左边的单词并右移左指针。",
+            "每个单词最多进出窗口各一次，因此对 n 个文档单词和 q 个查询词，时间复杂度为 O(n + q)，哈希表额外占用 O(q) 空间。",
+            "边界情况：空查询（需先约定行为）、文档中不存在的查询词、文档比查询还短，以及非查询词，处理它们几乎不应有开销。"
+          ],
+          "pitfalls": [
+            "把查询当成集合处理，忽略重复的词。",
+            "比较长度时用了 <=，导致后出现的同长度区间替换掉了更早的区间。",
+            "每一步都重新检查整个 need 表，使扫描变成 O(n * q)。"
+          ],
+          "followUps": [
+            "现在摘要最多只能有 30 个单词。算法要怎么改？如果最佳区间更长，应该返回什么？",
+            "如果相互靠近、构成短语的查询词应该得分更高，你会如何给候选摘要排序？"
+          ]
+        },
+        "ja": {
+          "title": "すべての検索語を含む最短の検索スニペット",
+          "prompt": "検索結果ページでは、ドキュメントごとに 1 つのスニペットを表示します。ドキュメントはすでに小文字の単語リストに分割されており、クエリは重複を含みうる語のリストです（クエリ 'data data model' では 'data' が 2 回必要です）。各クエリ語を、クエリ内の出現回数以上含む連続した単語区間のうち、最短のものの開始位置と終了位置を返してください。同じ長さの区間が複数あれば、最も早く始まるものを返します。条件を満たす区間がなければ null を返します。",
+          "hints": [
+            "クエリが語ごとに何回必要とするかを数え、右に広がり左から縮むウィンドウを考えてみましょう。",
+            "完全に満たされた異なる語の数を数えておけば、2 つのマップを比較せずに O(1) で有効かどうかを判定できます。",
+            "ウィンドウが有効な間は左から縮め、そのたびに最良の区間を記録します。"
+          ],
+          "goodAnswerOutline": [
+            "クエリから need[term] を作ります。現在のウィンドウ用に have[term] を持ち、have >= need を満たす異なる語の数をカウンターで管理します。",
+            "右ポインタを 1 語ずつ進めます。クエリ語なら have を増やし、ちょうど need に達したらカウンターを増やします。",
+            "すべての語が満たされている間は、これまでの最良より厳密に短ければウィンドウを記録し（厳密な比較により、同じ長さなら早い開始位置が残ります）、左端の語を外して左ポインタを進めます。",
+            "各単語がウィンドウに入るのも出るのも高々 1 回なので、ドキュメントの単語数 n とクエリ語数 q に対して時間は O(n + q)、マップ用の追加メモリは O(q) です。",
+            "境界ケースとして、空のクエリ（仕様を決めておく）、ドキュメントにないクエリ語、クエリより短いドキュメント、クエリに含まれない語（ほぼコストなしで処理すべき）を挙げます。"
+          ],
+          "pitfalls": [
+            "クエリを集合として扱い、重複する語を無視してしまう。",
+            "長さの比較に <= を使い、同じ長さの後の区間が前の区間を上書きしてしまう。",
+            "毎ステップで need マップ全体を確認し、走査が O(n * q) になってしまう。"
+          ],
+          "followUps": [
+            "スニペットは最大 30 語までになりました。アルゴリズムはどう変わり、最良の区間がそれより長い場合は何を返しますか？",
+            "近くに並んでフレーズになっている語をより高く評価したい場合、候補スニペットをどう順位付けしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "strings-config-key-collisions",
+      "kind": "coding",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "devops-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Detect configuration keys that collide after normalization",
+          "prompt": "A deployment tool merges configuration from YAML files, environment variables and command-line flags. The same setting can arrive as 'maxRetryCount', 'max_retry_count', 'MAX-RETRY-COUNT' or 'Max Retry Count'. Write a function that converts any key to a canonical snake_case form. Then, given the keys from all sources, report every group of two or more distinct original keys that map to the same canonical key. 'HTTPServerPort' should become 'http_server_port'.",
+          "hints": [
+            "Split the key into words first, then join them. The hard part is finding the word boundaries.",
+            "Separators (space, '-', '_', '.') are easy boundaries. For camelCase, look at the characters before and after each uppercase letter.",
+            "Inside a run of capitals, an uppercase letter followed by a lowercase one starts a new word. That is how 'HTTPServer' splits into 'HTTP' and 'Server'."
+          ],
+          "goodAnswerOutline": [
+            "Tokenize in one pass. Separators end the current word. A boundary also falls between a lowercase and an uppercase letter (retryCount), before the last capital of an acronym that is followed by a lowercase letter (HTTPServer), and, if the spec says so, between letters and digits.",
+            "Lowercase each token and join with '_'. Drop the empty tokens that leading, trailing or doubled separators produce.",
+            "Group original keys in a hash map from canonical key to a set of originals and report sets of size two or more. A set keeps the same original key from two sources from counting as a collision.",
+            "Time and space are both O(total characters).",
+            "Settle the digit rule before coding: 'oauth2Token' could become 'oauth2_token' or 'oauth_2_token'. Either is fine if applied consistently."
+          ],
+          "pitfalls": [
+            "Splitting before every uppercase letter, which turns 'HTTPServer' into 'h_t_t_p_server'.",
+            "Lowercasing before tokenizing, which destroys the camelCase boundaries.",
+            "Reporting a collision when the same original key appears in two sources. That is an override, not a conflict."
+          ],
+          "followUps": [
+            "Users want to know which source wins when keys collide. How would you add precedence and a warning without changing the canonical form?",
+            "How would you handle non-ASCII letters in keys, for example a key written in Turkish or German?"
+          ]
+        },
+        "es": {
+          "title": "Detectar claves de configuración que colisionan tras normalizarlas",
+          "prompt": "Una herramienta de despliegue combina configuración de archivos YAML, variables de entorno y flags de línea de comandos. El mismo ajuste puede llegar como 'maxRetryCount', 'max_retry_count', 'MAX-RETRY-COUNT' o 'Max Retry Count'. Escribe una función que convierta cualquier clave a una forma canónica en snake_case. Después, dadas las claves de todas las fuentes, informa de cada grupo de dos o más claves originales distintas que se correspondan con la misma clave canónica. 'HTTPServerPort' debe quedar como 'http_server_port'.",
+          "hints": [
+            "Primero divide la clave en palabras y luego únelas. Lo difícil es encontrar los límites entre palabras.",
+            "Los separadores (espacio, '-', '_', '.') son límites fáciles. Para camelCase, fíjate en los caracteres anteriores y posteriores a cada mayúscula.",
+            "Dentro de una serie de mayúsculas, una mayúscula seguida de una minúscula empieza palabra nueva. Así se divide 'HTTPServer' en 'HTTP' y 'Server'."
+          ],
+          "goodAnswerOutline": [
+            "Tokenizar en una pasada. Los separadores cierran la palabra actual. También hay límite entre una minúscula y una mayúscula (retryCount), antes de la última mayúscula de un acrónimo seguida de minúscula (HTTPServer) y, si la especificación lo pide, entre letras y dígitos.",
+            "Pasar cada token a minúsculas y unirlos con '_'. Descartar los tokens vacíos que generan los separadores iniciales, finales o duplicados.",
+            "Agrupar las claves originales en un mapa de clave canónica a conjunto de originales y señalar los conjuntos de tamaño dos o más. El conjunto evita que la misma clave original en dos fuentes cuente como colisión.",
+            "Tiempo y espacio son O(total de caracteres).",
+            "Fijar la regla de los dígitos antes de programar: 'oauth2Token' puede quedar como 'oauth2_token' u 'oauth_2_token'. Cualquiera sirve si se aplica de forma coherente."
+          ],
+          "pitfalls": [
+            "Cortar antes de cada mayúscula, con lo que 'HTTPServer' se convierte en 'h_t_t_p_server'.",
+            "Pasar a minúsculas antes de tokenizar, lo que destruye los límites de camelCase.",
+            "Señalar una colisión cuando la misma clave original aparece en dos fuentes. Eso es una sobrescritura, no un conflicto."
+          ],
+          "followUps": [
+            "Los usuarios quieren saber qué fuente gana cuando las claves colisionan. ¿Cómo añadirías precedencia y un aviso sin cambiar la forma canónica?",
+            "¿Cómo tratarías letras no ASCII en las claves, por ejemplo una clave escrita en turco o en alemán?"
+          ]
+        },
+        "fr": {
+          "title": "Détecter les clés de configuration qui entrent en collision après normalisation",
+          "prompt": "Un outil de déploiement fusionne la configuration de fichiers YAML, de variables d’environnement et d’options de ligne de commande. Un même réglage peut arriver sous la forme 'maxRetryCount', 'max_retry_count', 'MAX-RETRY-COUNT' ou 'Max Retry Count'. Écrivez une fonction qui convertit n’importe quelle clé en une forme canonique snake_case. Ensuite, à partir des clés de toutes les sources, signalez chaque groupe d’au moins deux clés d’origine distinctes qui aboutissent à la même clé canonique. 'HTTPServerPort' doit devenir 'http_server_port'.",
+          "hints": [
+            "Découpez d’abord la clé en mots, puis assemblez-les. La difficulté est de trouver les frontières entre les mots.",
+            "Les séparateurs (espace, '-', '_', '.') sont des frontières faciles. Pour le camelCase, regardez les caractères avant et après chaque majuscule.",
+            "Dans une suite de majuscules, une majuscule suivie d’une minuscule commence un nouveau mot. C’est ainsi que 'HTTPServer' se découpe en 'HTTP' et 'Server'."
+          ],
+          "goodAnswerOutline": [
+            "Découper en une passe. Les séparateurs terminent le mot courant. Il y a aussi une frontière entre une minuscule et une majuscule (retryCount), avant la dernière majuscule d’un acronyme suivie d’une minuscule (HTTPServer) et, si la spécification le prévoit, entre lettres et chiffres.",
+            "Mettre chaque segment en minuscules et les joindre avec '_'. Écarter les segments vides produits par des séparateurs en tête, en fin ou doublés.",
+            "Regrouper les clés d’origine dans une table qui associe la clé canonique à un ensemble d’originaux, puis signaler les ensembles d’au moins deux éléments. L’ensemble évite de compter comme collision la même clé présente dans deux sources.",
+            "Le temps et l’espace sont O(nombre total de caractères).",
+            "Fixer la règle des chiffres avant de coder : 'oauth2Token' peut donner 'oauth2_token' ou 'oauth_2_token'. Les deux conviennent si la règle est appliquée partout."
+          ],
+          "pitfalls": [
+            "Couper avant chaque majuscule, ce qui transforme 'HTTPServer' en 'h_t_t_p_server'.",
+            "Mettre en minuscules avant de découper, ce qui efface les frontières du camelCase.",
+            "Signaler une collision quand la même clé d’origine apparaît dans deux sources. C’est une surcharge, pas un conflit."
+          ],
+          "followUps": [
+            "Les utilisateurs veulent savoir quelle source l’emporte en cas de collision. Comment ajouter une priorité et un avertissement sans changer la forme canonique ?",
+            "Comment traiteriez-vous des lettres non ASCII dans les clés, par exemple une clé écrite en turc ou en allemand ?"
+          ]
+        },
+        "de": {
+          "title": "Konfigurationsschlüssel finden, die nach der Normalisierung kollidieren",
+          "prompt": "Ein Deployment-Tool führt Konfiguration aus YAML-Dateien, Umgebungsvariablen und Kommandozeilen-Flags zusammen. Dieselbe Einstellung kann als 'maxRetryCount', 'max_retry_count', 'MAX-RETRY-COUNT' oder 'Max Retry Count' ankommen. Schreiben Sie eine Funktion, die jeden Schlüssel in eine kanonische snake_case-Form umwandelt. Melden Sie dann für die Schlüssel aller Quellen jede Gruppe aus zwei oder mehr verschiedenen Originalschlüsseln, die auf denselben kanonischen Schlüssel abgebildet werden. Aus 'HTTPServerPort' soll 'http_server_port' werden.",
+          "hints": [
+            "Zerlegen Sie den Schlüssel zuerst in Wörter und fügen Sie sie dann zusammen. Schwierig ist das Finden der Wortgrenzen.",
+            "Trennzeichen (Leerzeichen, '-', '_', '.') sind einfache Grenzen. Bei camelCase betrachten Sie die Zeichen vor und nach jedem Großbuchstaben.",
+            "Innerhalb einer Folge von Großbuchstaben beginnt ein Großbuchstabe, auf den ein Kleinbuchstabe folgt, ein neues Wort. So zerfällt 'HTTPServer' in 'HTTP' und 'Server'."
+          ],
+          "goodAnswerOutline": [
+            "In einem Durchlauf tokenisieren. Trennzeichen beenden das aktuelle Wort. Eine Grenze liegt außerdem zwischen Klein- und Großbuchstabe (retryCount), vor dem letzten Großbuchstaben eines Akronyms, auf den ein Kleinbuchstabe folgt (HTTPServer), und, falls die Spezifikation es verlangt, zwischen Buchstaben und Ziffern.",
+            "Jedes Token kleinschreiben und mit '_' verbinden. Leere Tokens aus führenden, abschließenden oder doppelten Trennzeichen verwerfen.",
+            "Originalschlüssel in einer Hash-Map vom kanonischen Schlüssel auf eine Menge von Originalen gruppieren und Mengen mit zwei oder mehr Einträgen melden. Die Menge verhindert, dass derselbe Originalschlüssel aus zwei Quellen als Kollision zählt.",
+            "Laufzeit und Speicher sind O(Gesamtzahl der Zeichen).",
+            "Die Ziffernregel vor dem Programmieren festlegen: 'oauth2Token' kann zu 'oauth2_token' oder 'oauth_2_token' werden. Beides ist vertretbar, wenn es einheitlich gilt."
+          ],
+          "pitfalls": [
+            "Vor jedem Großbuchstaben trennen, wodurch aus 'HTTPServer' 'h_t_t_p_server' wird.",
+            "Vor dem Tokenisieren kleinschreiben, was die camelCase-Grenzen zerstört.",
+            "Eine Kollision melden, wenn derselbe Originalschlüssel in zwei Quellen vorkommt. Das ist ein Überschreiben, kein Konflikt."
+          ],
+          "followUps": [
+            "Nutzer möchten wissen, welche Quelle bei einer Kollision gewinnt. Wie würden Sie Priorität und eine Warnung ergänzen, ohne die kanonische Form zu ändern?",
+            "Wie würden Sie mit Nicht-ASCII-Buchstaben in Schlüsseln umgehen, etwa bei einem Schlüssel auf Türkisch oder Deutsch?"
+          ]
+        },
+        "ar": {
+          "title": "اكتشاف مفاتيح الإعدادات التي تتصادم بعد التوحيد",
+          "prompt": "تدمج أداة نشر الإعدادات من ملفات YAML ومتغيرات البيئة وخيارات سطر الأوامر. قد يصل الإعداد نفسه بالصيغة 'maxRetryCount' أو 'max_retry_count' أو 'MAX-RETRY-COUNT' أو 'Max Retry Count'. اكتب دالة تحوّل أي مفتاح إلى صيغة قياسية بنمط snake_case. ثم، انطلاقًا من مفاتيح جميع المصادر، أبلغ عن كل مجموعة من مفتاحين أصليين مختلفين أو أكثر يؤولان إلى المفتاح القياسي نفسه. يجب أن يصبح 'HTTPServerPort' هو 'http_server_port'.",
+          "hints": [
+            "قسّم المفتاح إلى كلمات أولًا ثم اجمعها. الصعوبة في إيجاد حدود الكلمات.",
+            "الفواصل (المسافة و'-' و'_' و'.') حدود سهلة. أما في camelCase فانظر إلى المحرفين قبل كل حرف كبير وبعده.",
+            "داخل سلسلة من الأحرف الكبيرة، يبدأ الحرفُ الكبير الذي يليه حرف صغير كلمةً جديدة. هكذا ينقسم 'HTTPServer' إلى 'HTTP' و'Server'."
+          ],
+          "goodAnswerOutline": [
+            "التقطيع في مرور واحد: الفواصل تُنهي الكلمة الحالية، ويوجد حد أيضًا بين حرف صغير وحرف كبير (retryCount)، وقبل آخر حرف كبير في اختصار يليه حرف صغير (HTTPServer)، وبين الحروف والأرقام إن نصّت المواصفات على ذلك.",
+            "تحويل كل جزء إلى أحرف صغيرة ووصل الأجزاء بالرمز '_'، مع إسقاط الأجزاء الفارغة الناتجة عن فواصل في البداية أو النهاية أو مكررة.",
+            "تجميع المفاتيح الأصلية في خريطة تربط المفتاح القياسي بمجموعة من الأصول، ثم الإبلاغ عن المجموعات التي تضم عنصرين أو أكثر. استخدام المجموعة يمنع احتساب المفتاح الأصلي نفسه في مصدرين تصادمًا.",
+            "الزمن والمساحة كلاهما O(إجمالي المحارف).",
+            "حسم قاعدة الأرقام قبل البرمجة: قد يصبح 'oauth2Token' إما 'oauth2_token' أو 'oauth_2_token'، وكلاهما مقبول إذا طُبّق باتساق."
+          ],
+          "pitfalls": [
+            "القطع قبل كل حرف كبير، فيصبح 'HTTPServer' هو 'h_t_t_p_server'.",
+            "التحويل إلى أحرف صغيرة قبل التقطيع، مما يمحو حدود camelCase.",
+            "الإبلاغ عن تصادم عندما يظهر المفتاح الأصلي نفسه في مصدرين، وهذا تجاوز للقيمة وليس تعارضًا."
+          ],
+          "followUps": [
+            "يريد المستخدمون معرفة المصدر الذي يُعتمد عند التصادم. كيف تضيف أولوية وتحذيرًا دون تغيير الصيغة القياسية؟",
+            "كيف تتعامل مع أحرف غير ASCII في المفاتيح، مثل مفتاح مكتوب بالتركية أو الألمانية؟"
+          ]
+        },
+        "ru": {
+          "title": "Поиск ключей конфигурации, которые совпадают после нормализации",
+          "prompt": "Инструмент деплоя объединяет конфигурацию из YAML-файлов, переменных окружения и флагов командной строки. Одна и та же настройка может прийти как 'maxRetryCount', 'max_retry_count', 'MAX-RETRY-COUNT' или 'Max Retry Count'. Напишите функцию, которая приводит любой ключ к канонической форме snake_case. Затем по ключам из всех источников выведите каждую группу из двух и более разных исходных ключей, которые дают один и тот же канонический ключ. 'HTTPServerPort' должен стать 'http_server_port'.",
+          "hints": [
+            "Сначала разбейте ключ на слова, потом соедините их. Сложность в том, чтобы найти границы слов.",
+            "Разделители (пробел, '-', '_', '.') дают простые границы. Для camelCase смотрите на символы до и после каждой заглавной буквы.",
+            "Внутри серии заглавных букв заглавная, за которой идёт строчная, начинает новое слово. Так 'HTTPServer' делится на 'HTTP' и 'Server'."
+          ],
+          "goodAnswerOutline": [
+            "Разбивать на токены за один проход. Разделители завершают текущее слово. Граница есть также между строчной и заглавной буквой (retryCount), перед последней заглавной аббревиатуры, за которой следует строчная (HTTPServer), и, если так сказано в спецификации, между буквами и цифрами.",
+            "Перевести каждый токен в нижний регистр и соединить через '_'. Отбросить пустые токены от начальных, конечных или повторяющихся разделителей.",
+            "Сгруппировать исходные ключи в хеш-таблице из канонического ключа в множество исходных и вывести множества размером от двух. Множество не даёт считать коллизией один и тот же исходный ключ из двух источников.",
+            "Время и память O(общего числа символов).",
+            "До написания кода решить, что делать с цифрами: 'oauth2Token' может стать 'oauth2_token' или 'oauth_2_token'. Подходит любой вариант, если он применяется последовательно."
+          ],
+          "pitfalls": [
+            "Резать перед каждой заглавной буквой, из-за чего 'HTTPServer' превращается в 'h_t_t_p_server'.",
+            "Переводить в нижний регистр до разбиения, что уничтожает границы camelCase.",
+            "Сообщать о коллизии, когда один и тот же исходный ключ встречается в двух источниках. Это переопределение, а не конфликт."
+          ],
+          "followUps": [
+            "Пользователи хотят знать, какой источник побеждает при коллизии. Как добавить приоритет и предупреждение, не меняя каноническую форму?",
+            "Как обрабатывать не-ASCII буквы в ключах, например ключ на турецком или немецком?"
+          ]
+        },
+        "zh": {
+          "title": "检测规范化后发生冲突的配置键",
+          "prompt": "一个部署工具会合并来自 YAML 文件、环境变量和命令行参数的配置。同一个设置可能以 'maxRetryCount'、'max_retry_count'、'MAX-RETRY-COUNT' 或 'Max Retry Count' 的形式出现。请编写一个函数，把任意键转换为规范的 snake_case 形式。然后，针对所有来源的键，报告每一组映射到同一规范键的两个或更多不同原始键。'HTTPServerPort' 应转换为 'http_server_port'。",
+          "hints": [
+            "先把键拆成单词，再拼接起来。难点在于找到单词边界。",
+            "分隔符（空格、'-'、'_'、'.'）是容易处理的边界。对于 camelCase，要看每个大写字母前后的字符。",
+            "在连续的大写字母中，后面紧跟小写字母的那个大写字母开启一个新单词。'HTTPServer' 就是这样拆成 'HTTP' 和 'Server' 的。"
+          ],
+          "goodAnswerOutline": [
+            "一次遍历完成分词。分隔符结束当前单词；小写字母与大写字母之间（retryCount）、缩写词中后跟小写字母的最后一个大写字母之前（HTTPServer）也是边界；如果规范要求，字母与数字之间也算边界。",
+            "把每个词转为小写，用 '_' 连接。丢弃由开头、结尾或连续分隔符产生的空词。",
+            "用哈希表把规范键映射到原始键的集合，报告元素数不少于两个的集合。用集合可以避免把同一个原始键出现在两个来源中误判为冲突。",
+            "时间和空间复杂度都是 O(字符总数)。",
+            "写代码前先确定数字规则：'oauth2Token' 可以转成 'oauth2_token' 或 'oauth_2_token'，只要始终如一，两种都可以。"
+          ],
+          "pitfalls": [
+            "在每个大写字母前都切分，结果 'HTTPServer' 变成 'h_t_t_p_server'。",
+            "分词前先转成小写，破坏了 camelCase 的边界。",
+            "同一个原始键出现在两个来源时报告冲突。这只是覆盖，不是冲突。"
+          ],
+          "followUps": [
+            "用户想知道键冲突时哪个来源生效。在不改变规范形式的前提下，你会如何加入优先级和警告？",
+            "键中出现非 ASCII 字母时（例如用土耳其语或德语写的键），你会如何处理？"
+          ]
+        },
+        "ja": {
+          "title": "正規化後に衝突する設定キーを検出する",
+          "prompt": "あるデプロイツールは、YAML ファイル、環境変数、コマンドラインフラグから設定をマージします。同じ設定が 'maxRetryCount'、'max_retry_count'、'MAX-RETRY-COUNT'、'Max Retry Count' のいずれかの形で届くことがあります。任意のキーを正規の snake_case 形式に変換する関数を書いてください。そのうえで、すべてのソースのキーについて、同じ正規キーに対応する 2 つ以上の異なる元のキーのグループをすべて報告してください。'HTTPServerPort' は 'http_server_port' になる必要があります。",
+          "hints": [
+            "まずキーを単語に分割し、それから結合します。難しいのは単語の境界を見つけることです。",
+            "区切り文字（空白、'-'、'_'、'.'）は簡単な境界です。camelCase では、各大文字の前後の文字を見ます。",
+            "大文字が続く中で、直後に小文字が続く大文字は新しい単語の始まりです。こうして 'HTTPServer' は 'HTTP' と 'Server' に分かれます。"
+          ],
+          "goodAnswerOutline": [
+            "1 回の走査でトークンに分けます。区切り文字は現在の単語を終わらせます。小文字と大文字の間（retryCount）、直後に小文字が続く略語の最後の大文字の前（HTTPServer）、さらに仕様で求められれば文字と数字の間も境界です。",
+            "各トークンを小文字にして '_' で結合します。先頭、末尾、連続した区切り文字から生じる空のトークンは捨てます。",
+            "正規キーから元のキーの集合へのハッシュマップでグループ化し、要素が 2 つ以上の集合を報告します。集合を使うことで、同じ元のキーが 2 つのソースにあっても衝突として数えません。",
+            "時間も空間も O(総文字数) です。",
+            "コードを書く前に数字の扱いを決めます。'oauth2Token' は 'oauth2_token' にも 'oauth_2_token' にもなりえます。一貫していればどちらでも構いません。"
+          ],
+          "pitfalls": [
+            "すべての大文字の前で区切り、'HTTPServer' が 'h_t_t_p_server' になってしまう。",
+            "トークン化の前に小文字にしてしまい、camelCase の境界が失われる。",
+            "同じ元のキーが 2 つのソースに現れたときに衝突と報告してしまう。これは上書きであって衝突ではありません。"
+          ],
+          "followUps": [
+            "キーが衝突したとき、どのソースが優先されるかを知りたいという要望があります。正規形式を変えずに、優先順位と警告をどう追加しますか？",
+            "トルコ語やドイツ語で書かれたキーのように、ASCII 以外の文字を含むキーはどう扱いますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "strings-chunked-stream-phrase-match",
+      "kind": "coding",
+      "topicId": "strings",
+      "patternId": "strings",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "security-engineer", "data-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Find a blocked phrase across chat message chunks",
+          "prompt": "A chat service receives each message as a sequence of chunks, and a chunk boundary can fall anywhere, even in the middle of a word. Moderation needs every position where a fixed blocked phrase occurs in the full message, including overlapping occurrences. You may not buffer the whole message. Design a matcher with a feed(chunk) method that returns the end offsets of matches completed inside that chunk, using memory proportional to the phrase length rather than the message length.",
+          "hints": [
+            "Restarting the comparison after each mismatch can miss matches or rescan characters. What do you need to remember between chunks?",
+            "It is enough to remember how much of the phrase the most recent characters already match.",
+            "The Knuth-Morris-Pratt prefix function tells you where to fall back after a mismatch without looking at earlier text."
+          ],
+          "goodAnswerOutline": [
+            "Precompute the KMP failure table for the phrase in O(m) time and space, where m is the phrase length.",
+            "Keep one integer of state: the length of the longest phrase prefix that is also a suffix of all text seen so far. This state carries across chunk boundaries.",
+            "For each character, fall back through the failure table while the next phrase character does not match, then advance on a match. When the state reaches m, report a match at the current global offset and set the state to failure[m - 1] so overlapping matches are found.",
+            "Keep a global character offset across calls so reported positions refer to the full message.",
+            "Total time is O(total characters + m) amortized, because the state can only fall back as far as it has advanced. Memory is O(m) no matter how long the message is.",
+            "Edge cases: empty chunks, a phrase longer than any single chunk, a match spread across three or more chunks, and an empty phrase, which the constructor should reject."
+          ],
+          "pitfalls": [
+            "Keeping the last m - 1 characters of the previous chunk and searching again, which reports duplicates unless offsets are deduplicated carefully.",
+            "Resetting the state to 0 after a match, which misses overlapping occurrences such as 'aa' in 'aaa'.",
+            "Mixing byte offsets and character offsets when chunks are UTF-8 bytes that can split a multibyte character."
+          ],
+          "followUps": [
+            "Moderation now has 5,000 blocked phrases. Which structure replaces the single failure table, and how does its state cross chunk boundaries?",
+            "How would you make matching case-insensitive without allocating a lowercased copy of each chunk?"
+          ]
+        },
+        "es": {
+          "title": "Encontrar una frase bloqueada repartida entre fragmentos de mensajes de chat",
+          "prompt": "Un servicio de chat recibe cada mensaje como una secuencia de fragmentos, y el corte entre fragmentos puede caer en cualquier sitio, incluso en mitad de una palabra. Moderación necesita todas las posiciones donde aparece una frase bloqueada fija en el mensaje completo, incluidas las apariciones solapadas. No puedes almacenar el mensaje entero. Diseña un buscador con un método feed(chunk) que devuelva las posiciones finales de las coincidencias completadas dentro de ese fragmento, usando memoria proporcional a la longitud de la frase y no a la del mensaje.",
+          "hints": [
+            "Reiniciar la comparación tras cada fallo puede perder coincidencias o volver a leer caracteres. ¿Qué necesitas recordar entre fragmentos?",
+            "Basta con recordar qué parte de la frase coincide ya con los caracteres más recientes.",
+            "La función de prefijos de Knuth-Morris-Pratt indica a dónde retroceder tras un fallo sin mirar el texto anterior."
+          ],
+          "goodAnswerOutline": [
+            "Precalcular la tabla de fallos de KMP para la frase en tiempo y espacio O(m), donde m es la longitud de la frase.",
+            "Guardar un único entero de estado: la longitud del prefijo más largo de la frase que también es sufijo de todo el texto visto. Ese estado se conserva entre fragmentos.",
+            "Para cada carácter, retroceder por la tabla de fallos mientras el siguiente carácter de la frase no coincida y avanzar cuando coincida. Cuando el estado llega a m, informar de una coincidencia en la posición global actual y poner el estado en failure[m - 1] para detectar coincidencias solapadas.",
+            "Mantener un desplazamiento global de caracteres entre llamadas para que las posiciones se refieran al mensaje completo.",
+            "El tiempo total es O(total de caracteres + m) amortizado, porque el estado solo puede retroceder lo que ha avanzado. La memoria es O(m) sea cual sea la longitud del mensaje.",
+            "Casos límite: fragmentos vacíos, una frase más larga que cualquier fragmento, una coincidencia repartida en tres o más fragmentos y una frase vacía, que el constructor debe rechazar."
+          ],
+          "pitfalls": [
+            "Guardar los últimos m - 1 caracteres del fragmento anterior y volver a buscar, lo que da duplicados si no se deduplican las posiciones con cuidado.",
+            "Poner el estado a 0 tras una coincidencia, con lo que se pierden apariciones solapadas como 'aa' en 'aaa'.",
+            "Mezclar posiciones en bytes y en caracteres cuando los fragmentos son bytes UTF-8 que pueden partir un carácter multibyte."
+          ],
+          "followUps": [
+            "Moderación tiene ahora 5.000 frases bloqueadas. ¿Qué estructura sustituye a la tabla de fallos única y cómo pasa su estado de un fragmento a otro?",
+            "¿Cómo harías la búsqueda insensible a mayúsculas sin crear una copia en minúsculas de cada fragmento?"
+          ]
+        },
+        "fr": {
+          "title": "Repérer une expression bloquée répartie sur plusieurs fragments d’un message",
+          "prompt": "Un service de messagerie reçoit chaque message sous forme d’une suite de fragments, et la coupure entre fragments peut tomber n’importe où, même au milieu d’un mot. La modération veut toutes les positions où une expression bloquée fixe apparaît dans le message complet, y compris les occurrences qui se chevauchent. Vous ne pouvez pas conserver le message entier. Concevez un détecteur avec une méthode feed(chunk) qui renvoie les positions de fin des correspondances terminées dans ce fragment, avec une mémoire proportionnelle à la longueur de l’expression et non à celle du message.",
+          "hints": [
+            "Recommencer la comparaison après chaque échec peut manquer des correspondances ou relire des caractères. Que faut-il retenir d’un fragment à l’autre ?",
+            "Il suffit de savoir quelle partie de l’expression correspond déjà aux derniers caractères lus.",
+            "La fonction préfixe de Knuth-Morris-Pratt indique où revenir après un échec sans regarder le texte précédent."
+          ],
+          "goodAnswerOutline": [
+            "Précalculer la table d’échec KMP de l’expression en temps et espace O(m), m étant la longueur de l’expression.",
+            "Garder un seul entier d’état : la longueur du plus long préfixe de l’expression qui est aussi suffixe de tout le texte lu. Cet état traverse les frontières de fragments.",
+            "Pour chaque caractère, revenir dans la table d’échec tant que le caractère suivant de l’expression ne correspond pas, puis avancer en cas de correspondance. Quand l’état atteint m, signaler une correspondance à la position globale courante et remettre l’état à failure[m - 1] pour trouver les chevauchements.",
+            "Tenir un décalage global en caractères d’un appel à l’autre pour que les positions renvoyées se rapportent au message complet.",
+            "Le temps total est O(nombre total de caractères + m) amorti, car l’état ne peut reculer que de ce qu’il a avancé. La mémoire est O(m) quelle que soit la longueur du message.",
+            "Cas limites : fragments vides, expression plus longue que n’importe quel fragment, correspondance étalée sur trois fragments ou plus, et expression vide, que le constructeur doit refuser."
+          ],
+          "pitfalls": [
+            "Garder les m - 1 derniers caractères du fragment précédent et relancer la recherche, ce qui produit des doublons si les positions ne sont pas dédupliquées avec soin.",
+            "Remettre l’état à 0 après une correspondance, ce qui fait manquer des chevauchements comme 'aa' dans 'aaa'.",
+            "Mélanger positions en octets et en caractères quand les fragments sont des octets UTF-8 qui peuvent couper un caractère multioctet."
+          ],
+          "followUps": [
+            "La modération a maintenant 5 000 expressions bloquées. Quelle structure remplace la table d’échec unique, et comment son état passe-t-il d’un fragment à l’autre ?",
+            "Comment rendre la recherche insensible à la casse sans créer une copie en minuscules de chaque fragment ?"
+          ]
+        },
+        "de": {
+          "title": "Eine gesperrte Phrase über Chat-Nachrichtenfragmente hinweg finden",
+          "prompt": "Ein Chat-Dienst empfängt jede Nachricht als Folge von Fragmenten, und eine Fragmentgrenze kann überall liegen, auch mitten in einem Wort. Die Moderation braucht jede Position, an der eine feste gesperrte Phrase in der vollständigen Nachricht vorkommt, überlappende Vorkommen eingeschlossen. Die ganze Nachricht dürfen Sie nicht puffern. Entwerfen Sie einen Matcher mit einer Methode feed(chunk), die die Endpositionen der in diesem Fragment abgeschlossenen Treffer zurückgibt und dabei Speicher proportional zur Phrasenlänge statt zur Nachrichtenlänge verwendet.",
+          "hints": [
+            "Wer nach jedem Fehlvergleich neu anfängt, kann Treffer verpassen oder Zeichen erneut lesen. Was müssen Sie sich zwischen Fragmenten merken?",
+            "Es genügt zu wissen, wie viel der Phrase die zuletzt gelesenen Zeichen bereits abdecken.",
+            "Die Präfixfunktion von Knuth-Morris-Pratt sagt Ihnen, wohin Sie nach einem Fehlvergleich zurückspringen, ohne früheren Text anzusehen."
+          ],
+          "goodAnswerOutline": [
+            "Die KMP-Fehlertabelle für die Phrase in O(m) Zeit und Speicher vorberechnen, wobei m die Phrasenlänge ist.",
+            "Einen einzigen Integer als Zustand halten: die Länge des längsten Phrasenpräfixes, das zugleich Suffix des gesamten bisher gelesenen Textes ist. Dieser Zustand überdauert Fragmentgrenzen.",
+            "Für jedes Zeichen über die Fehlertabelle zurückspringen, solange das nächste Phrasenzeichen nicht passt, und bei Übereinstimmung vorrücken. Erreicht der Zustand m, einen Treffer an der aktuellen globalen Position melden und den Zustand auf failure[m - 1] setzen, damit Überlappungen gefunden werden.",
+            "Über alle Aufrufe hinweg einen globalen Zeichenoffset führen, damit sich die gemeldeten Positionen auf die ganze Nachricht beziehen.",
+            "Die Gesamtlaufzeit ist amortisiert O(Gesamtzeichen + m), weil der Zustand nur so weit zurückfallen kann, wie er vorgerückt ist. Der Speicher ist O(m), unabhängig von der Nachrichtenlänge.",
+            "Randfälle: leere Fragmente, eine Phrase, die länger als jedes einzelne Fragment ist, ein Treffer über drei oder mehr Fragmente und eine leere Phrase, die der Konstruktor ablehnen sollte."
+          ],
+          "pitfalls": [
+            "Die letzten m - 1 Zeichen des vorigen Fragments aufbewahren und erneut suchen, was Duplikate liefert, wenn die Positionen nicht sorgfältig dedupliziert werden.",
+            "Den Zustand nach einem Treffer auf 0 setzen, wodurch überlappende Vorkommen wie 'aa' in 'aaa' verloren gehen.",
+            "Byte- und Zeichenoffsets vermischen, wenn Fragmente UTF-8-Bytes sind, die ein Mehrbytezeichen teilen können."
+          ],
+          "followUps": [
+            "Die Moderation hat jetzt 5.000 gesperrte Phrasen. Welche Struktur ersetzt die einzelne Fehlertabelle, und wie überquert ihr Zustand Fragmentgrenzen?",
+            "Wie würden Sie die Suche unabhängig von Groß- und Kleinschreibung machen, ohne für jedes Fragment eine kleingeschriebene Kopie anzulegen?"
+          ]
+        },
+        "ar": {
+          "title": "العثور على عبارة محظورة موزعة على أجزاء رسالة دردشة",
+          "prompt": "تستقبل خدمة دردشة كل رسالة على هيئة سلسلة من الأجزاء، وقد يقع الحد بين جزأين في أي مكان، حتى في منتصف كلمة. يحتاج فريق الإشراف إلى كل موضع تظهر فيه عبارة محظورة ثابتة في الرسالة الكاملة، بما في ذلك الظهورات المتداخلة. لا يُسمح لك بتخزين الرسالة كاملة. صمّم مُطابِقًا يملك الدالة feed(chunk) التي تعيد مواضع نهاية التطابقات المكتملة داخل ذلك الجزء، باستخدام ذاكرة تتناسب مع طول العبارة لا مع طول الرسالة.",
+          "hints": [
+            "إعادة المقارنة من البداية بعد كل عدم تطابق قد تُفوّت تطابقات أو تعيد قراءة المحارف. ما الذي تحتاج إلى تذكّره بين الأجزاء؟",
+            "يكفي أن تتذكر مقدار ما يطابقه آخر ما قرأته من محارف من بداية العبارة.",
+            "دالة البادئة في خوارزمية Knuth-Morris-Pratt تخبرك إلى أين ترجع بعد عدم التطابق دون النظر إلى النص السابق."
+          ],
+          "goodAnswerOutline": [
+            "حساب جدول الفشل في KMP للعبارة مسبقًا بزمن ومساحة O(m)، حيث m طول العبارة.",
+            "الاحتفاظ بعدد صحيح واحد كحالة: طول أطول بادئة من العبارة تكون أيضًا لاحقة لكل النص المقروء حتى الآن. هذه الحالة تنتقل عبر حدود الأجزاء.",
+            "لكل محرف، الرجوع عبر جدول الفشل ما دام المحرف التالي في العبارة لا يطابق، ثم التقدم عند التطابق. عندما تبلغ الحالة m يُبلَّغ عن تطابق عند الموضع العام الحالي وتُضبط الحالة على failure[m - 1] لاكتشاف التطابقات المتداخلة.",
+            "الاحتفاظ بإزاحة عامة للمحارف عبر الاستدعاءات حتى تشير المواضع المُبلَّغ عنها إلى الرسالة الكاملة.",
+            "الزمن الكلي O(إجمالي المحارف + m) بالمتوسط المستهلك، لأن الحالة لا ترجع إلا بقدر ما تقدمت. والذاكرة O(m) مهما طالت الرسالة.",
+            "الحالات الحدية: أجزاء فارغة، وعبارة أطول من أي جزء منفرد، وتطابق موزع على ثلاثة أجزاء أو أكثر، وعبارة فارغة يجب أن يرفضها المُنشئ."
+          ],
+          "pitfalls": [
+            "الاحتفاظ بآخر m - 1 محرف من الجزء السابق ثم البحث من جديد، مما يُنتج تكرارات ما لم تُزل المواضع المكررة بعناية.",
+            "إعادة الحالة إلى 0 بعد التطابق، فتضيع الظهورات المتداخلة مثل 'aa' داخل 'aaa'.",
+            "الخلط بين إزاحات البايت وإزاحات المحارف عندما تكون الأجزاء بايتات UTF-8 قد تقسم محرفًا متعدد البايتات."
+          ],
+          "followUps": [
+            "أصبح لدى فريق الإشراف 5,000 عبارة محظورة. ما البنية التي تحل محل جدول الفشل الواحد، وكيف تعبر حالتها حدود الأجزاء؟",
+            "كيف تجعل المطابقة غير حساسة لحالة الأحرف دون إنشاء نسخة بأحرف صغيرة من كل جزء؟"
+          ]
+        },
+        "ru": {
+          "title": "Поиск запрещённой фразы в сообщении чата, разбитом на фрагменты",
+          "prompt": "Сервис чата получает каждое сообщение как последовательность фрагментов, и граница фрагмента может оказаться где угодно, даже посреди слова. Модерации нужны все позиции, где фиксированная запрещённая фраза встречается в полном сообщении, включая перекрывающиеся вхождения. Хранить сообщение целиком нельзя. Спроектируйте поисковик с методом feed(chunk), который возвращает конечные позиции совпадений, завершившихся внутри этого фрагмента, и использует память, пропорциональную длине фразы, а не длине сообщения.",
+          "hints": [
+            "Если после каждого несовпадения начинать сравнение заново, можно пропустить совпадения или перечитать символы. Что нужно помнить между фрагментами?",
+            "Достаточно помнить, какую часть фразы уже покрывают последние прочитанные символы.",
+            "Префикс-функция Кнута-Морриса-Пратта подсказывает, куда откатиться после несовпадения, не заглядывая в предыдущий текст."
+          ],
+          "goodAnswerOutline": [
+            "Заранее построить таблицу отказов KMP для фразы за O(m) времени и памяти, где m — длина фразы.",
+            "Хранить одно целое число как состояние: длину самого длинного префикса фразы, который одновременно является суффиксом всего прочитанного текста. Это состояние переносится через границы фрагментов.",
+            "Для каждого символа откатываться по таблице отказов, пока следующий символ фразы не совпадает, и продвигаться при совпадении. Когда состояние достигает m, сообщить о совпадении в текущей глобальной позиции и установить состояние в failure[m - 1], чтобы находить перекрытия.",
+            "Вести глобальное смещение в символах между вызовами, чтобы позиции относились к полному сообщению.",
+            "Общее время O(всех символов + m) амортизированно, потому что состояние может откатиться не дальше, чем продвинулось. Память O(m) при любой длине сообщения.",
+            "Граничные случаи: пустые фрагменты, фраза длиннее любого отдельного фрагмента, совпадение, растянутое на три и более фрагментов, и пустая фраза, которую конструктор должен отклонить."
+          ],
+          "pitfalls": [
+            "Хранить последние m - 1 символов предыдущего фрагмента и искать заново, что даёт дубликаты, если аккуратно не убирать повторяющиеся позиции.",
+            "Сбрасывать состояние в 0 после совпадения, из-за чего теряются перекрывающиеся вхождения вроде 'aa' в 'aaa'.",
+            "Путать смещения в байтах и в символах, когда фрагменты — это байты UTF-8, способные разрезать многобайтовый символ."
+          ],
+          "followUps": [
+            "Теперь у модерации 5000 запрещённых фраз. Какая структура заменит одну таблицу отказов и как её состояние переходит через границы фрагментов?",
+            "Как сделать поиск нечувствительным к регистру, не создавая копию каждого фрагмента в нижнем регистре?"
+          ]
+        },
+        "zh": {
+          "title": "在分块到达的聊天消息中查找屏蔽短语",
+          "prompt": "某聊天服务以一系列分块的形式接收每条消息，分块边界可能落在任何位置，甚至在单词中间。内容审核需要知道某个固定屏蔽短语在完整消息中出现的每一个位置，包括相互重叠的出现。不能缓存整条消息。请设计一个匹配器，提供 feed(chunk) 方法，返回在该分块内完成的匹配的结束位置，并且内存占用与短语长度成正比，而不是与消息长度成正比。",
+          "hints": [
+            "每次失配后从头比较，可能漏掉匹配，也可能重复扫描字符。分块之间需要记住什么？",
+            "只需记住最近读到的字符已经匹配了短语的多长前缀。",
+            "Knuth-Morris-Pratt 的前缀函数能告诉你失配后应回退到哪里，而不必回看之前的文本。"
+          ],
+          "goodAnswerOutline": [
+            "以 O(m) 的时间和空间预先计算短语的 KMP 失配表，m 为短语长度。",
+            "只保存一个整数状态：短语最长前缀的长度，该前缀同时也是目前已读全部文本的后缀。这个状态可以跨越分块边界。",
+            "对每个字符，若短语的下一个字符不匹配，就沿失配表回退；匹配时前进一步。状态达到 m 时，在当前全局位置报告一次匹配，并把状态设为 failure[m - 1]，以便找到重叠匹配。",
+            "在各次调用之间维护全局字符偏移量，使报告的位置对应完整消息。",
+            "总时间为均摊 O(字符总数 + m)，因为状态回退的幅度不会超过它前进的幅度。无论消息多长，内存都是 O(m)。",
+            "边界情况：空分块、比任何单个分块都长的短语、横跨三个或更多分块的匹配，以及空短语（构造函数应拒绝）。"
+          ],
+          "pitfalls": [
+            "保留上一个分块的最后 m - 1 个字符再重新搜索，如果不仔细去重，就会报告重复的位置。",
+            "匹配后把状态重置为 0，从而漏掉像 'aaa' 中的 'aa' 这样的重叠出现。",
+            "分块是可能切断多字节字符的 UTF-8 字节时，混用字节偏移和字符偏移。"
+          ],
+          "followUps": [
+            "现在审核有 5,000 个屏蔽短语。用什么结构替代单个失配表？它的状态如何跨越分块边界？",
+            "如何在不为每个分块分配小写副本的情况下实现不区分大小写的匹配？"
+          ]
+        },
+        "ja": {
+          "title": "分割されたチャットメッセージをまたいで禁止フレーズを見つける",
+          "prompt": "あるチャットサービスは、各メッセージをチャンクの列として受け取ります。チャンクの境界は単語の途中も含め、どこにでも現れます。モデレーションでは、完全なメッセージ中で固定の禁止フレーズが現れるすべての位置を、重なり合う出現も含めて知る必要があります。メッセージ全体をバッファすることはできません。feed(chunk) メソッドを持ち、そのチャンク内で完成したマッチの終了位置を返すマッチャーを設計してください。メモリ使用量はメッセージ長ではなくフレーズ長に比例させます。",
+          "hints": [
+            "不一致のたびに比較をやり直すと、マッチを見落としたり文字を読み直したりします。チャンク間で何を覚えておく必要がありますか？",
+            "直近の文字がフレーズの先頭からどこまで一致しているかを覚えておけば十分です。",
+            "Knuth-Morris-Pratt の接頭辞関数を使えば、それ以前のテキストを見なくても、不一致の後にどこへ戻ればよいかが分かります。"
+          ],
+          "goodAnswerOutline": [
+            "フレーズ長を m として、フレーズの KMP 失敗表を O(m) の時間と空間で事前計算します。",
+            "状態として整数を 1 つだけ持ちます。これまでに読んだテキスト全体の接尾辞でもある、フレーズの最長接頭辞の長さです。この状態はチャンクの境界をまたいで保持されます。",
+            "各文字について、フレーズの次の文字が一致しない間は失敗表をたどって戻り、一致すれば進みます。状態が m に達したら現在のグローバル位置でマッチを報告し、重なったマッチも見つけられるよう状態を failure[m - 1] にします。",
+            "呼び出しをまたいでグローバルな文字オフセットを保持し、報告する位置がメッセージ全体を基準にするようにします。",
+            "状態は進んだ分しか戻れないので、全体の時間はならし O(総文字数 + m) です。メモリはメッセージの長さに関係なく O(m) です。",
+            "境界ケースとして、空のチャンク、どのチャンクよりも長いフレーズ、3 つ以上のチャンクにまたがるマッチ、コンストラクタで拒否すべき空のフレーズを挙げます。"
+          ],
+          "pitfalls": [
+            "前のチャンクの最後の m - 1 文字を保持して検索し直し、位置を丁寧に重複排除しないと同じマッチを二重に報告してしまう。",
+            "マッチ後に状態を 0 に戻し、'aaa' の中の 'aa' のような重なった出現を見落とす。",
+            "チャンクがマルチバイト文字を分断しうる UTF-8 のバイト列なのに、バイトオフセットと文字オフセットを混同する。"
+          ],
+          "followUps": [
+            "禁止フレーズが 5,000 件になりました。単一の失敗表の代わりにどんな構造を使い、その状態はどのようにチャンクの境界をまたぎますか？",
+            "チャンクごとに小文字化したコピーを作らずに、大文字小文字を区別しないマッチングを実現するにはどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

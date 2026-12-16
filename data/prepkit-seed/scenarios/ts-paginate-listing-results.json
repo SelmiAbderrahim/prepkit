@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "ts-paginate-listing-results",
+    "mode": "review",
+    "language": "typescript",
+    "difficulty": "easy",
+    "starter": true,
+    "copies": {
+      "en": {
+        "title": "Review a pagination helper for a listing page",
+        "brief": "You asked an AI assistant for the TypeScript helper behind the results list of a job board (call it X). paginate(items, page, pageSize) returns one page of items with the page number, the total number of pages and whether a next page exists. Pages are 1-based. A page past the end is clamped to the last page, and a page below 1 becomes page 1. An empty list is one empty page: page 1 of 1. The page number comes from Number(searchParams.get(\"page\")), so it can be NaN or a fraction. NaN means page 1, and fractions round down. pageSize must be a positive integer; anything else throws a RangeError. Review the assistant’s code. Point to the lines that are wrong, explain what breaks and for whom, and say how you would fix and test it."
+      },
+      "es": {
+        "title": "Revisa una función de paginación para una página de resultados",
+        "brief": "Le pediste a un asistente de IA la función en TypeScript que hay detrás de la lista de resultados de una bolsa de empleo (llamémosla X). paginate(items, page, pageSize) devuelve una página de elementos junto con el número de página, el total de páginas y si existe una página siguiente. Las páginas empiezan en 1. Una página posterior a la última se ajusta a la última, y una página menor que 1 pasa a ser la página 1. Una lista vacía es una sola página vacía: la página 1 de 1. El número de página sale de Number(searchParams.get(\"page\")), así que puede ser NaN o un decimal. NaN equivale a la página 1 y los decimales se redondean hacia abajo. pageSize debe ser un entero positivo; cualquier otro valor lanza un RangeError. Revisa el código del asistente. Señala las líneas incorrectas, explica qué falla y a quién afecta, y di cómo lo corregirías y cómo lo probarías."
+      },
+      "fr": {
+        "title": "Relire une fonction de pagination pour une liste de résultats",
+        "brief": "Vous avez demandé à un assistant IA la fonction TypeScript qui alimente la liste de résultats d’un site d’offres d’emploi (appelons-le X). paginate(items, page, pageSize) renvoie une page d’éléments avec le numéro de page, le nombre total de pages et l’existence ou non d’une page suivante. Les pages commencent à 1. Une page au-delà de la fin est ramenée à la dernière page, et une page inférieure à 1 devient la page 1. Une liste vide forme une seule page vide : la page 1 sur 1. Le numéro de page provient de Number(searchParams.get(\"page\")) ; il peut donc valoir NaN ou être décimal. NaN signifie la page 1, et les décimales sont arrondies à l’entier inférieur. pageSize doit être un entier positif ; toute autre valeur lève une RangeError. Relisez le code de l’assistant. Indiquez les lignes fautives, expliquez ce qui casse et pour qui, et dites comment vous le corrigeriez et le testeriez."
+      },
+      "de": {
+        "title": "Eine Paginierungsfunktion für eine Ergebnisliste prüfen",
+        "brief": "Sie haben einen KI-Assistenten um die TypeScript-Funktion hinter der Ergebnisliste einer Jobbörse gebeten (nennen wir sie X). paginate(items, page, pageSize) gibt eine Seite mit Einträgen zurück, dazu die Seitennummer, die Gesamtzahl der Seiten und ob es eine nächste Seite gibt. Seiten beginnen bei 1. Eine Seite hinter dem Ende wird auf die letzte Seite begrenzt, eine Seite unter 1 wird zu Seite 1. Eine leere Liste ist eine einzige leere Seite: Seite 1 von 1. Die Seitennummer stammt aus Number(searchParams.get(\"page\")) und kann deshalb NaN oder eine Kommazahl sein. NaN bedeutet Seite 1, Kommazahlen werden abgerundet. pageSize muss eine positive ganze Zahl sein, sonst wird ein RangeError geworfen. Prüfen Sie den Code des Assistenten. Zeigen Sie auf die fehlerhaften Zeilen, erklären Sie, was kaputtgeht und wen es trifft, und sagen Sie, wie Sie es beheben und testen würden."
+      },
+      "ar": {
+        "title": "مراجعة دالة ترقيم صفحات لقائمة نتائج",
+        "brief": "طلبت من مساعد ذكاء اصطناعي دالة TypeScript التي تقف خلف قائمة النتائج في موقع وظائف (لنسمّه X). تعيد paginate(items, page, pageSize) صفحة واحدة من العناصر مع رقم الصفحة وإجمالي عدد الصفحات وما إذا كانت هناك صفحة تالية. ترقيم الصفحات يبدأ من 1. الصفحة التي تتجاوز النهاية تُحصر في الصفحة الأخيرة، والصفحة الأقل من 1 تصبح الصفحة 1. القائمة الفارغة صفحة واحدة فارغة: الصفحة 1 من 1. يأتي رقم الصفحة من Number(searchParams.get(\"page\"))، لذلك قد يكون NaN أو عددًا كسريًا. القيمة NaN تعني الصفحة 1، والكسور تُقرَّب إلى الأسفل. يجب أن يكون pageSize عددًا صحيحًا موجبًا، وأي قيمة أخرى ترمي RangeError. راجع شيفرة المساعد. حدّد الأسطر الخاطئة، واشرح ما الذي يتعطل ومن يتأثر به، وقل كيف ستصلحه وتختبره."
+      },
+      "ru": {
+        "title": "Проверка функции пагинации для списка результатов",
+        "brief": "Вы попросили ИИ-ассистента написать на TypeScript функцию для списка результатов на сайте вакансий (назовём его X). paginate(items, page, pageSize) возвращает одну страницу элементов, номер страницы, общее число страниц и признак того, есть ли следующая страница. Страницы нумеруются с 1. Страница за концом списка приводится к последней, страница меньше 1 становится первой. Пустой список даёт одну пустую страницу: страница 1 из 1. Номер страницы берётся из Number(searchParams.get(\"page\")), поэтому он может быть NaN или дробным. NaN означает страницу 1, дробные значения округляются вниз. pageSize должен быть положительным целым числом, иначе функция выбрасывает RangeError. Проверьте код ассистента. Укажите ошибочные строки, объясните, что ломается и для кого, и скажите, как бы вы это исправили и протестировали."
+      },
+      "zh": {
+        "title": "审查列表页的分页函数",
+        "brief": "你让 AI 助手为一个招聘网站（姑且称为 X）的结果列表写一个 TypeScript 函数。paginate(items, page, pageSize) 返回一页数据，同时返回页码、总页数以及是否还有下一页。页码从 1 开始。超过末尾的页码会被限制为最后一页，小于 1 的页码按第 1 页处理。空列表算作一页空白页，即第 1 页，共 1 页。页码来自 Number(searchParams.get(\"page\"))，所以可能是 NaN 或小数。NaN 按第 1 页处理，小数向下取整。pageSize 必须是正整数，否则抛出 RangeError。请审查助手写的代码：指出有问题的行，说明会出什么问题、影响到谁，并说明你会怎样修复和测试。"
+      },
+      "ja": {
+        "title": "一覧ページのページネーション関数をレビューする",
+        "brief": "求人サイト（仮に X とします）の検索結果一覧を支える TypeScript の関数を AI アシスタントに頼みました。paginate(items, page, pageSize) は 1 ページ分の項目と、ページ番号、総ページ数、次のページがあるかどうかを返します。ページ番号は 1 から始まります。最後を超えるページは最終ページに丸め、1 未満のページは 1 ページ目として扱います。空のリストは空のページ 1 つ、つまり 1 ページ中の 1 ページ目です。ページ番号は Number(searchParams.get(\"page\")) から来るため、NaN や小数になることがあります。NaN は 1 ページ目とし、小数は切り捨てます。pageSize は正の整数でなければならず、それ以外は RangeError を投げます。アシスタントのコードをレビューしてください。誤っている行を示し、何が壊れて誰に影響するかを説明し、どう修正してどうテストするかを述べてください。"
+      }
+    },
+    "code": "export interface Page<T> {\n  items: T[];\n  page: number;\n  totalPages: number;\n  hasNext: boolean;\n}\n\n/**\n * Return one page of a listing. Pages are 1-based: a page past the end\n * is clamped to the last page, and a page below 1 becomes page 1.\n */\nexport function paginate<T>(\n  items: readonly T[],\n  page: number,\n  pageSize: number,\n): Page<T> {\n  if (!Number.isInteger(pageSize) || pageSize < 1) {\n    throw new RangeError(\"pageSize must be a positive integer\");\n  }\n\n  const totalPages = Math.ceil(items.length / pageSize);\n  const current = Math.min(Math.max(page, 1), totalPages);\n\n  const start = current * pageSize;\n  const end = start + pageSize;\n\n  return {\n    items: items.slice(start, end),\n    page: current,\n    totalPages,\n    hasNext: current < totalPages,\n  };\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [21, 21],
+        "type": "edge_case",
+        "severity": "medium",
+        "why": {
+          "en": "For an empty list, Math.ceil(0 / pageSize) is 0, so current is clamped to 0 and the response says page 0 of 0. The brief asks for page 1 of 1. Any search with no results then shows a pager reading page 0 of 0, and code that divides by totalPages breaks.",
+          "es": "Con una lista vacía, Math.ceil(0 / pageSize) da 0, así que current se ajusta a 0 y la respuesta dice página 0 de 0. El enunciado pide página 1 de 1. Cualquier búsqueda sin resultados muestra un paginador con página 0 de 0, y el código que divide entre totalPages falla.",
+          "fr": "Pour une liste vide, Math.ceil(0 / pageSize) vaut 0 : current est ramené à 0 et la réponse indique page 0 sur 0. L’énoncé demande page 1 sur 1. Toute recherche sans résultat affiche alors une pagination page 0 sur 0, et le code qui divise par totalPages casse.",
+          "de": "Bei einer leeren Liste ergibt Math.ceil(0 / pageSize) den Wert 0, current wird also auf 0 begrenzt und die Antwort lautet Seite 0 von 0. Verlangt ist Seite 1 von 1. Jede Suche ohne Treffer zeigt dann eine Seitennavigation mit Seite 0 von 0, und Code, der durch totalPages teilt, bricht.",
+          "ar": "مع قائمة فارغة تكون قيمة Math.ceil(0 / pageSize) صفرًا، فيُحصر current في 0 وتقول الاستجابة الصفحة 0 من 0، بينما يطلب الوصف الصفحة 1 من 1. عندها يعرض أي بحث بلا نتائج شريط تنقل مكتوبًا عليه الصفحة 0 من 0، وتتعطل أي شيفرة تقسم على totalPages.",
+          "ru": "Для пустого списка Math.ceil(0 / pageSize) равно 0, поэтому current приводится к 0 и ответ сообщает страницу 0 из 0. По условию нужна страница 1 из 1. Любой поиск без результатов показывает переключатель «страница 0 из 0», а код, который делит на totalPages, ломается.",
+          "zh": "列表为空时，Math.ceil(0 / pageSize) 等于 0，于是 current 被限制为 0，返回结果是第 0 页，共 0 页。需求要求的是第 1 页，共 1 页。任何没有结果的搜索都会显示“第 0 页，共 0 页”，而用 totalPages 做除数的代码也会出错。",
+          "ja": "空のリストでは Math.ceil(0 / pageSize) が 0 になるため、current は 0 に丸められ、結果は 0 ページ中の 0 ページ目になります。要件は 1 ページ中の 1 ページ目です。結果が 0 件の検索ではページ送りに 0 ページ中 0 ページ目と表示され、totalPages で割り算するコードも壊れます。"
+        },
+        "fixes": {
+          "en": [
+            "Use Math.max(1, Math.ceil(items.length / pageSize)) so an empty list still has one page.",
+            "Return { items: [], page: 1, totalPages: 1, hasNext: false } early when the list is empty."
+          ],
+          "es": [
+            "Usa Math.max(1, Math.ceil(items.length / pageSize)) para que una lista vacía siga teniendo una página.",
+            "Devuelve antes { items: [], page: 1, totalPages: 1, hasNext: false } cuando la lista esté vacía."
+          ],
+          "fr": [
+            "Utilisez Math.max(1, Math.ceil(items.length / pageSize)) pour qu’une liste vide ait toujours une page.",
+            "Renvoyez tout de suite { items: [], page: 1, totalPages: 1, hasNext: false } quand la liste est vide."
+          ],
+          "de": [
+            "Math.max(1, Math.ceil(items.length / pageSize)) verwenden, damit auch eine leere Liste eine Seite hat.",
+            "Bei leerer Liste sofort { items: [], page: 1, totalPages: 1, hasNext: false } zurückgeben."
+          ],
+          "ar": [
+            "استخدم Math.max(1, Math.ceil(items.length / pageSize)) حتى تبقى للقائمة الفارغة صفحة واحدة.",
+            "أعد { items: [], page: 1, totalPages: 1, hasNext: false } مبكرًا عندما تكون القائمة فارغة."
+          ],
+          "ru": [
+            "Использовать Math.max(1, Math.ceil(items.length / pageSize)), чтобы у пустого списка оставалась одна страница.",
+            "Для пустого списка сразу возвращать { items: [], page: 1, totalPages: 1, hasNext: false }."
+          ],
+          "zh": [
+            "改用 Math.max(1, Math.ceil(items.length / pageSize))，让空列表也有一页。",
+            "列表为空时提前返回 { items: [], page: 1, totalPages: 1, hasNext: false }。"
+          ],
+          "ja": [
+            "Math.max(1, Math.ceil(items.length / pageSize)) を使い、空のリストでも 1 ページあるようにする。",
+            "リストが空なら { items: [], page: 1, totalPages: 1, hasNext: false } を先に返す。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [22, 22],
+        "type": "edge_case",
+        "severity": "medium",
+        "why": {
+          "en": "Math.max(NaN, 1) is NaN, so a missing or non-numeric ?page= gives page NaN, no items and hasNext false. Anyone who opens a shared link without a page number sees an empty list. A fraction such as 2.5 also reaches slice unrounded and returns the wrong items.",
+          "es": "Math.max(NaN, 1) da NaN, así que un ?page= ausente o no numérico produce la página NaN, ningún elemento y hasNext en false. Quien abra un enlace compartido sin número de página ve una lista vacía. Un decimal como 2.5 también llega sin redondear a slice y devuelve elementos equivocados.",
+          "fr": "Math.max(NaN, 1) vaut NaN : un ?page= absent ou non numérique donne la page NaN, aucun élément et hasNext à false. Quiconque ouvre un lien partagé sans numéro de page voit une liste vide. Une valeur décimale comme 2.5 arrive aussi non arrondie dans slice et renvoie les mauvais éléments.",
+          "de": "Math.max(NaN, 1) ergibt NaN, ein fehlendes oder nicht numerisches ?page= führt also zu Seite NaN, keinen Einträgen und hasNext false. Wer einen geteilten Link ohne Seitennummer öffnet, sieht eine leere Liste. Auch eine Kommazahl wie 2.5 landet ungerundet in slice und liefert falsche Einträge.",
+          "ar": "قيمة Math.max(NaN, 1) هي NaN، لذا فإن ?page= الغائب أو غير الرقمي ينتج الصفحة NaN بلا عناصر وhasNext بقيمة false. كل من يفتح رابطًا مشتركًا بلا رقم صفحة يرى قائمة فارغة. كما يصل عدد كسري مثل 2.5 إلى slice دون تقريب فيعيد عناصر خاطئة.",
+          "ru": "Math.max(NaN, 1) даёт NaN, поэтому отсутствующий или нечисловой ?page= приводит к странице NaN, пустому списку и hasNext, равному false. Любой, кто открывает присланную ссылку без номера страницы, видит пустой список. Дробное значение вроде 2.5 тоже попадает в slice без округления и возвращает не те элементы.",
+          "zh": "Math.max(NaN, 1) 的结果是 NaN，所以缺失或非数字的 ?page= 会得到页码 NaN、空的结果和值为 false 的 hasNext。打开不带页码的分享链接的人看到的是空列表。像 2.5 这样的小数也会不经取整就传给 slice，返回错误的数据。",
+          "ja": "Math.max(NaN, 1) は NaN なので、?page= がない、または数値でない場合はページが NaN、項目が 0 件、hasNext が false になります。ページ番号のない共有リンクを開いた人には空の一覧が表示されます。2.5 のような小数も丸められずに slice に渡り、誤った項目を返します。"
+        },
+        "fixes": {
+          "en": [
+            "Normalize the page before clamping: const requested = Number.isFinite(page) ? Math.floor(page) : 1, then clamp requested."
+          ],
+          "es": [
+            "Normaliza la página antes de ajustarla: const requested = Number.isFinite(page) ? Math.floor(page) : 1, y después ajusta requested."
+          ],
+          "fr": [
+            "Normalisez la page avant de la borner : const requested = Number.isFinite(page) ? Math.floor(page) : 1, puis bornez requested."
+          ],
+          "de": [
+            "Die Seite vor dem Begrenzen normalisieren: const requested = Number.isFinite(page) ? Math.floor(page) : 1, dann requested begrenzen."
+          ],
+          "ar": [
+            "طبّع رقم الصفحة قبل حصره: const requested = Number.isFinite(page) ? Math.floor(page) : 1، ثم احصر requested."
+          ],
+          "ru": [
+            "Нормализовать страницу до ограничения: const requested = Number.isFinite(page) ? Math.floor(page) : 1, затем ограничивать requested."
+          ],
+          "zh": [
+            "在限制范围之前先规范化页码：const requested = Number.isFinite(page) ? Math.floor(page) : 1，再对 requested 做范围限制。"
+          ],
+          "ja": [
+            "範囲に収める前にページを正規化する。const requested = Number.isFinite(page) ? Math.floor(page) : 1 とし、そのうえで requested を範囲に収める。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [24, 24],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "Pages are 1-based, but the start index treats them as 0-based. With pageSize 10, page 1 shows items 11 to 20, the first ten items never appear, and the last page comes back empty. Every visitor sees the wrong results.",
+          "es": "Las páginas empiezan en 1, pero el índice inicial las trata como si empezaran en 0. Con pageSize 10, la página 1 muestra los elementos 11 a 20, los diez primeros no aparecen nunca y la última página llega vacía. Todos los visitantes ven resultados equivocados.",
+          "fr": "Les pages commencent à 1, mais l’indice de départ les traite comme si elles commençaient à 0. Avec pageSize 10, la page 1 affiche les éléments 11 à 20, les dix premiers n’apparaissent jamais et la dernière page revient vide. Tous les visiteurs voient de mauvais résultats.",
+          "de": "Seiten beginnen bei 1, der Startindex behandelt sie aber, als begännen sie bei 0. Bei pageSize 10 zeigt Seite 1 die Einträge 11 bis 20, die ersten zehn erscheinen nie, und die letzte Seite ist leer. Jeder Besucher sieht falsche Ergebnisse.",
+          "ar": "ترقيم الصفحات يبدأ من 1، لكن فهرس البداية يعاملها كأنها تبدأ من 0. مع pageSize يساوي 10 تعرض الصفحة 1 العناصر من 11 إلى 20، ولا تظهر العناصر العشرة الأولى أبدًا، وتعود الصفحة الأخيرة فارغة. كل زائر يرى نتائج خاطئة.",
+          "ru": "Страницы нумеруются с 1, а начальный индекс считает их с 0. При pageSize 10 первая страница показывает элементы с 11 по 20, первые десять не появляются никогда, а последняя страница приходит пустой. Неверные результаты видит каждый посетитель.",
+          "zh": "页码从 1 开始，但起始下标却按从 0 开始计算。pageSize 为 10 时，第 1 页显示第 11 到 20 条，前 10 条永远不会出现，最后一页则是空的。所有访问者看到的结果都是错的。",
+          "ja": "ページは 1 始まりなのに、開始インデックスは 0 始まりとして計算しています。pageSize が 10 のとき、1 ページ目には 11 件目から 20 件目が表示され、最初の 10 件は一度も表示されず、最終ページは空で返ります。すべての訪問者が誤った結果を見ることになります。"
+        },
+        "fixes": {
+          "en": ["Compute the start index as (current - 1) * pageSize."],
+          "es": ["Calcula el índice inicial como (current - 1) * pageSize."],
+          "fr": ["Calculez l’indice de départ comme (current - 1) * pageSize."],
+          "de": ["Den Startindex als (current - 1) * pageSize berechnen."],
+          "ar": ["احسب فهرس البداية بالصيغة (current - 1) * pageSize."],
+          "ru": ["Считать начальный индекс как (current - 1) * pageSize."],
+          "zh": ["将起始下标改为 (current - 1) * pageSize。"],
+          "ja": ["開始インデックスを (current - 1) * pageSize で計算する。"]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A table-driven test over 25 items with pageSize 10: page 1 returns items 1 to 10, page 3 returns 21 to 25 and page 4 is clamped to page 3. The page 1 case fails on the shipped code.",
+        "An empty list returns page 1, totalPages 1, no items and hasNext false.",
+        "Page values NaN, 0, -3 and 2.5 map to pages 1, 1, 1 and 2.",
+        "pageSize values 0, -1 and 2.5 throw a RangeError, and hasNext is true on every page except the last."
+      ],
+      "es": [
+        "Una prueba basada en tabla con 25 elementos y pageSize 10: la página 1 devuelve los elementos 1 a 10, la página 3 devuelve del 21 al 25 y la página 4 se ajusta a la 3. El caso de la página 1 falla con el código entregado.",
+        "Una lista vacía devuelve la página 1, totalPages 1, ningún elemento y hasNext en false.",
+        "Los valores de página NaN, 0, -3 y 2.5 corresponden a las páginas 1, 1, 1 y 2.",
+        "Los valores de pageSize 0, -1 y 2.5 lanzan un RangeError, y hasNext es true en todas las páginas salvo la última."
+      ],
+      "fr": [
+        "Un test piloté par une table sur 25 éléments avec pageSize 10 : la page 1 renvoie les éléments 1 à 10, la page 3 renvoie 21 à 25 et la page 4 est ramenée à la page 3. Le cas de la page 1 échoue sur le code livré.",
+        "Une liste vide renvoie la page 1, totalPages 1, aucun élément et hasNext à false.",
+        "Les valeurs de page NaN, 0, -3 et 2.5 donnent les pages 1, 1, 1 et 2.",
+        "Les valeurs de pageSize 0, -1 et 2.5 lèvent une RangeError, et hasNext vaut true sur toutes les pages sauf la dernière."
+      ],
+      "de": [
+        "Ein tabellengesteuerter Test mit 25 Einträgen und pageSize 10: Seite 1 liefert die Einträge 1 bis 10, Seite 3 liefert 21 bis 25 und Seite 4 wird auf Seite 3 begrenzt. Der Fall für Seite 1 schlägt mit dem gelieferten Code fehl.",
+        "Eine leere Liste liefert Seite 1, totalPages 1, keine Einträge und hasNext false.",
+        "Die Seitenwerte NaN, 0, -3 und 2.5 ergeben die Seiten 1, 1, 1 und 2.",
+        "Die pageSize-Werte 0, -1 und 2.5 werfen einen RangeError, und hasNext ist auf jeder Seite außer der letzten true."
+      ],
+      "ar": [
+        "اختبار قائم على جدول لـ 25 عنصرًا مع pageSize يساوي 10: تعيد الصفحة 1 العناصر من 1 إلى 10، وتعيد الصفحة 3 العناصر من 21 إلى 25، وتُحصر الصفحة 4 في الصفحة 3. حالة الصفحة 1 تفشل على الشيفرة المسلَّمة.",
+        "القائمة الفارغة تعيد الصفحة 1 وtotalPages يساوي 1 بلا عناصر وhasNext بقيمة false.",
+        "قيم الصفحة NaN و0 و-3 و2.5 تقابل الصفحات 1 و1 و1 و2.",
+        "قيم pageSize 0 و-1 و2.5 ترمي RangeError، وتكون hasNext بقيمة true في كل صفحة عدا الأخيرة."
+      ],
+      "ru": [
+        "Табличный тест на 25 элементах с pageSize 10: страница 1 возвращает элементы с 1 по 10, страница 3 возвращает с 21 по 25, страница 4 приводится к странице 3. Случай со страницей 1 падает на присланном коде.",
+        "Пустой список возвращает страницу 1, totalPages 1, ни одного элемента и hasNext, равный false.",
+        "Значения страницы NaN, 0, -3 и 2.5 дают страницы 1, 1, 1 и 2.",
+        "Значения pageSize 0, -1 и 2.5 выбрасывают RangeError, а hasNext равен true на всех страницах, кроме последней."
+      ],
+      "zh": [
+        "用 25 条数据、pageSize 为 10 写一个表驱动测试：第 1 页返回第 1 到 10 条，第 3 页返回第 21 到 25 条，第 4 页被限制为第 3 页。第 1 页的用例在交付的代码上会失败。",
+        "空列表返回第 1 页、totalPages 为 1、没有数据、hasNext 为 false。",
+        "页码 NaN、0、-3 和 2.5 分别对应第 1、1、1、2 页。",
+        "pageSize 为 0、-1 和 2.5 时抛出 RangeError；除最后一页外，每一页的 hasNext 都为 true。"
+      ],
+      "ja": [
+        "25 件、pageSize 10 のテーブル駆動テスト。1 ページ目は 1 件目から 10 件目、3 ページ目は 21 件目から 25 件目を返し、4 ページ目は 3 ページ目に丸められる。1 ページ目のケースは提出されたコードで失敗する。",
+        "空のリストは 1 ページ目、totalPages 1、項目 0 件、hasNext false を返す。",
+        "ページ値 NaN、0、-3、2.5 はそれぞれ 1、1、1、2 ページ目になる。",
+        "pageSize が 0、-1、2.5 のときは RangeError を投げ、hasNext は最終ページ以外のすべてのページで true になる。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "machine-verified"
+  }
+}

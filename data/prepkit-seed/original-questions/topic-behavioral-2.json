@@ -1,0 +1,662 @@
+{
+  "version": 1,
+  "batch": "topic-behavioral-2",
+  "questions": [
+    {
+      "slug": "behavioral-api-design-disagreement",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "A disagreement with a peer over an API design",
+          "prompt": "Tell me about a time you strongly disagreed with a colleague about a design, for example the shape of an API, its error handling or a database schema. What was the disagreement, how did you work through it, and where did you end up?",
+          "hints": [
+            "Explain the other person's position fairly before your own.",
+            "Focus on how you moved from opinions to evidence, such as a prototype, data or a written comparison.",
+            "It is fine if your view did not win. Say what you learned either way."
+          ],
+          "goodAnswerOutline": [
+            "A real technical disagreement with stakes, described neutrally.",
+            "The other side's reasoning stated in a way that person would accept.",
+            "The candidate's actions to resolve it: a one-to-one conversation, a written comparison of options, agreed criteria, and escalation only as a last resort.",
+            "The decision, who made it, and how the candidate supported it if their view lost.",
+            "What changed afterwards in how the candidate handles disagreement."
+          ],
+          "pitfalls": [
+            "Picking a story where the other person was plainly wrong and painting them as unreasonable.",
+            "A conflict that was really a personal dispute with no technical content.",
+            "Claiming they never disagree with anyone."
+          ],
+          "followUps": [
+            "How did your working relationship with that colleague change?",
+            "When is it right to disagree and still commit to the decision?"
+          ]
+        },
+        "es": {
+          "title": "Un desacuerdo con un compañero sobre el diseño de una API",
+          "prompt": "Cuéntame una ocasión en la que estuviste muy en desacuerdo con un compañero sobre un diseño, por ejemplo la forma de una API, su manejo de errores o un esquema de base de datos. ¿En qué consistía el desacuerdo, cómo lo resolvisteis y en qué quedó?",
+          "hints": [
+            "Explica con justicia la postura de la otra persona antes que la tuya.",
+            "Céntrate en cómo pasasteis de opiniones a pruebas, como un prototipo, datos o una comparación por escrito.",
+            "No pasa nada si tu postura no ganó. Di qué aprendiste en cualquier caso."
+          ],
+          "goodAnswerOutline": [
+            "Un desacuerdo técnico real y con consecuencias, descrito de forma neutral.",
+            "El razonamiento de la otra parte expuesto de un modo que esa persona aceptaría.",
+            "Lo que hizo el candidato para resolverlo: una conversación a solas, una comparación escrita de opciones, criterios acordados y escalar solo como último recurso.",
+            "La decisión, quién la tomó y cómo la apoyó el candidato si su postura perdió.",
+            "Qué cambió después en su forma de gestionar los desacuerdos."
+          ],
+          "pitfalls": [
+            "Elegir una historia en la que el otro estaba claramente equivocado y pintarlo como poco razonable.",
+            "Un conflicto que en realidad era personal y no tenía contenido técnico.",
+            "Afirmar que nunca está en desacuerdo con nadie."
+          ],
+          "followUps": [
+            "¿Cómo cambió tu relación de trabajo con esa persona?",
+            "¿Cuándo es correcto discrepar y aun así comprometerse con la decisión?"
+          ]
+        },
+        "fr": {
+          "title": "Un désaccord avec un collègue sur la conception d'une API",
+          "prompt": "Parlez-moi d'un moment où vous étiez en net désaccord avec un collègue sur une conception, par exemple la forme d'une API, sa gestion des erreurs ou un schéma de base de données. Sur quoi portait le désaccord, comment l'avez-vous traité et où en êtes-vous arrivés ?",
+          "hints": [
+            "Exposez honnêtement la position de l'autre avant la vôtre.",
+            "Montrez comment vous êtes passés des opinions aux éléments concrets : prototype, données ou comparaison écrite.",
+            "Peu importe que votre avis l'ait emporté. Dites ce que vous en avez retiré."
+          ],
+          "goodAnswerOutline": [
+            "Un vrai désaccord technique avec des enjeux, décrit de manière neutre.",
+            "Le raisonnement de l'autre partie formulé d'une façon qu'elle accepterait.",
+            "Les actions du candidat pour le résoudre : un échange en tête-à-tête, une comparaison écrite des options, des critères partagés, et l'escalade seulement en dernier recours.",
+            "La décision, qui l'a prise, et comment le candidat l'a soutenue si son avis n'a pas été retenu.",
+            "Ce qui a changé ensuite dans sa façon de gérer les désaccords."
+          ],
+          "pitfalls": [
+            "Choisir une histoire où l'autre avait clairement tort et le dépeindre comme déraisonnable.",
+            "Un conflit qui était en fait personnel, sans contenu technique.",
+            "Affirmer ne jamais être en désaccord avec personne."
+          ],
+          "followUps": [
+            "Comment votre relation de travail avec ce collègue a-t-elle évolué ?",
+            "Quand est-il juste d'exprimer son désaccord tout en s'engageant sur la décision ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Meinungsverschiedenheit mit einem Kollegen über ein API-Design",
+          "prompt": "Erzählen Sie von einer Situation, in der Sie mit einer Kollegin oder einem Kollegen über ein Design deutlich uneins waren, etwa über die Form einer API, ihre Fehlerbehandlung oder ein Datenbankschema. Worum ging es, wie sind Sie damit umgegangen, und wo sind Sie gelandet?",
+          "hints": [
+            "Stellen Sie die Position der anderen Person fair dar, bevor Sie Ihre eigene erklären.",
+            "Zeigen Sie, wie Sie von Meinungen zu Belegen gekommen sind, etwa durch einen Prototyp, Daten oder einen schriftlichen Vergleich.",
+            "Es ist in Ordnung, wenn sich Ihre Sicht nicht durchgesetzt hat. Sagen Sie, was Sie daraus gelernt haben."
+          ],
+          "goodAnswerOutline": [
+            "Eine echte technische Meinungsverschiedenheit mit Tragweite, neutral beschrieben.",
+            "Die Argumente der Gegenseite so wiedergegeben, dass diese Person sie unterschreiben würde.",
+            "Das eigene Vorgehen zur Klärung: ein Gespräch unter vier Augen, ein schriftlicher Vergleich der Optionen, gemeinsame Kriterien und Eskalation nur als letztes Mittel.",
+            "Die Entscheidung, wer sie getroffen hat und wie die Person sie mitgetragen hat, falls ihre Sicht unterlag.",
+            "Was sich danach im Umgang mit Meinungsverschiedenheiten geändert hat."
+          ],
+          "pitfalls": [
+            "Eine Geschichte wählen, in der die andere Person offensichtlich falsch lag, und sie als uneinsichtig darstellen.",
+            "Ein Konflikt, der eigentlich persönlich war und keinen technischen Kern hatte.",
+            "Behaupten, nie mit jemandem uneins zu sein."
+          ],
+          "followUps": [
+            "Wie hat sich Ihre Zusammenarbeit mit dieser Person danach verändert?",
+            "Wann ist es richtig, zu widersprechen und die Entscheidung trotzdem mitzutragen?"
+          ]
+        },
+        "ar": {
+          "title": "خلاف مع زميل حول تصميم واجهة API",
+          "prompt": "حدّثني عن موقف اختلفت فيه بشدة مع زميل حول تصميم ما، مثل شكل واجهة API أو طريقة معالجة الأخطاء فيها أو مخطط قاعدة بيانات. ما موضوع الخلاف، وكيف تعاملتما معه، وإلى أين انتهى الأمر؟",
+          "hints": [
+            "اعرض موقف الطرف الآخر بإنصاف قبل موقفك.",
+            "ركّز على كيف انتقلتما من الآراء إلى الأدلة، مثل نموذج أولي أو بيانات أو مقارنة مكتوبة.",
+            "لا بأس إن لم يُعتمد رأيك. اذكر ما تعلمته في الحالتين."
+          ],
+          "goodAnswerOutline": [
+            "خلاف تقني حقيقي له عواقب، موصوف بحياد.",
+            "حجة الطرف الآخر معروضة بصيغة يقبلها هو نفسه.",
+            "ما فعله المرشح لحل الخلاف: حديث ثنائي، ومقارنة مكتوبة للخيارات، ومعايير متفق عليها، واللجوء إلى التصعيد كحل أخير فقط.",
+            "القرار ومن اتخذه، وكيف دعمه المرشح إن لم يُعتمد رأيه.",
+            "ما الذي تغيّر بعد ذلك في طريقة تعامل المرشح مع الخلافات."
+          ],
+          "pitfalls": [
+            "اختيار قصة كان فيها الطرف الآخر مخطئًا بوضوح وتصويره كشخص غير منطقي.",
+            "خلاف كان في حقيقته شخصيًا ولا مضمون تقنيًا له.",
+            "الادعاء بعدم الاختلاف مع أي أحد أبدًا."
+          ],
+          "followUps": [
+            "كيف تغيّرت علاقة العمل بينك وبين ذلك الزميل؟",
+            "متى يكون من الصواب أن تعترض ثم تلتزم بالقرار رغم ذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Разногласие с коллегой по поводу дизайна API",
+          "prompt": "Расскажите о случае, когда вы серьёзно разошлись с коллегой во мнениях о дизайне, например о форме API, обработке ошибок в нём или о схеме базы данных. В чём было разногласие, как вы его разбирали и к чему пришли?",
+          "hints": [
+            "Сначала честно изложите позицию другого человека, потом свою.",
+            "Покажите, как вы перешли от мнений к доказательствам: прототип, данные, письменное сравнение.",
+            "Не страшно, если ваша точка зрения не победила. Скажите, что вы вынесли из этого в любом случае."
+          ],
+          "goodAnswerOutline": [
+            "Настоящее техническое разногласие с ощутимыми последствиями, описанное нейтрально.",
+            "Аргументы другой стороны изложены так, что этот человек с ними согласился бы.",
+            "Действия кандидата: разговор один на один, письменное сравнение вариантов, согласованные критерии и эскалация только в крайнем случае.",
+            "Решение, кто его принял и как кандидат поддержал его, если его позиция проиграла.",
+            "Что потом изменилось в том, как кандидат ведёт себя в спорах."
+          ],
+          "pitfalls": [
+            "Выбрать историю, где другой человек был явно неправ, и выставить его неразумным.",
+            "Конфликт, который на деле был личным и не имел технического содержания.",
+            "Утверждать, что никогда ни с кем не спорит."
+          ],
+          "followUps": [
+            "Как изменились ваши рабочие отношения с этим коллегой?",
+            "Когда правильно возразить, но всё же принять решение и работать по нему?"
+          ]
+        },
+        "zh": {
+          "title": "与同事在 API 设计上的分歧",
+          "prompt": "请讲一次您和同事在设计上有明显分歧的经历，例如 API 的形态、错误处理方式或数据库表结构。分歧是什么？你们是如何解决的？最后结果怎样？",
+          "hints": [
+            "先公正地陈述对方的观点，再讲自己的。",
+            "重点讲你们如何从各执己见走向用证据说话，例如原型、数据或书面对比。",
+            "您的观点没被采纳也没关系，无论结果如何，都说说您学到了什么。"
+          ],
+          "goodAnswerOutline": [
+            "一个真实、有实际影响的技术分歧，叙述保持中立。",
+            "对方的理由被表述得让对方本人也会认可。",
+            "候选人为解决分歧采取的行动：一对一沟通、书面对比各方案、事先约定评判标准，升级只作为最后手段。",
+            "最终决定、由谁做出，以及如果候选人的观点未被采纳，他是如何支持这个决定的。",
+            "此后候选人处理分歧的方式有什么变化。"
+          ],
+          "pitfalls": [
+            "挑一个对方明显错误的故事，并把对方描绘得不讲道理。",
+            "所谓冲突其实是私人矛盾，没有技术内容。",
+            "声称自己从不和别人意见不合。"
+          ],
+          "followUps": [
+            "您和那位同事的合作关系后来有什么变化？",
+            "什么时候应该提出异议，但仍然执行既定决定？"
+          ]
+        },
+        "ja": {
+          "title": "API 設計をめぐる同僚との意見の対立",
+          "prompt": "設計について同僚と強く意見が分かれた経験を話してください。たとえば API の形、エラー処理、データベーススキーマなどです。何が争点で、どのように解決に向けて進め、最終的にどうなりましたか？",
+          "hints": [
+            "自分の意見の前に、相手の立場を公平に説明しましょう。",
+            "プロトタイプ、データ、書面での比較など、意見の言い合いから根拠のある議論へどう移ったかを中心に話しましょう。",
+            "自分の案が採用されなくても構いません。どちらの場合でも学んだことを話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "影響のある実際の技術的対立を、中立的に説明している。",
+            "相手の論拠を、相手本人が納得する形で説明している。",
+            "解決に向けた本人の行動。1対1の対話、選択肢の比較文書、合意した判断基準。エスカレーションは最後の手段。",
+            "決定内容と決定者。自分の案が通らなかった場合、その決定をどう支えたか。",
+            "その後、意見の対立への向き合い方がどう変わったか。"
+          ],
+          "pitfalls": [
+            "相手が明らかに間違っていた話を選び、相手を理不尽な人として描く。",
+            "技術的な中身がなく、実は個人的な揉め事だった。",
+            "誰とも意見が対立したことがないと言う。"
+          ],
+          "followUps": [
+            "その同僚との仕事上の関係はどう変わりましたか？",
+            "反対意見を述べつつ決定に従うべきなのはどんなときですか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-owning-an-unowned-problem",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "devops-engineer",
+        "site-reliability-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Taking ownership of a problem nobody owned",
+          "prompt": "Tell me about a problem that sat between teams or outside anyone's job description, such as a flaky test suite, an unowned service or a recurring alert everyone ignored. What made you take it on, what did you do, and how did it end?",
+          "hints": [
+            "Say why it was nobody's problem and what it was costing.",
+            "Describe how you made sure it stayed fixed, not only how you fixed it once.",
+            "Mention what you dropped or deferred to make time for it."
+          ],
+          "goodAnswerOutline": [
+            "A concrete problem with a cost the candidate can describe, such as hours lost, failed deploys or noisy pages.",
+            "The decision to act, including who they told and whether they asked for the time.",
+            "Their own actions from diagnosis to fix, ending with a lasting owner, runbook or alert change.",
+            "A measurable result and how they kept the problem from coming back.",
+            "Judgment about scope: what they chose not to take on."
+          ],
+          "pitfalls": [
+            "Heroics with no follow-through, such as a weekend fix that nobody else can maintain.",
+            "Taking over another team's work without telling them.",
+            "Describing an assigned task as ownership."
+          ],
+          "followUps": [
+            "How do you decide whether to pick something up yourself or raise it with your manager?",
+            "Who owns it now?"
+          ]
+        },
+        "es": {
+          "title": "Hacerte cargo de un problema que no era de nadie",
+          "prompt": "Háblame de un problema que estaba entre equipos o fuera de las funciones de cualquiera, como una batería de pruebas inestable, un servicio sin responsable o una alerta recurrente que todos ignoraban. ¿Por qué decidiste encargarte, qué hiciste y cómo terminó?",
+          "hints": [
+            "Explica por qué no era problema de nadie y cuánto estaba costando.",
+            "Describe cómo te aseguraste de que siguiera arreglado, no solo cómo lo arreglaste una vez.",
+            "Menciona qué dejaste de hacer o aplazaste para tener tiempo."
+          ],
+          "goodAnswerOutline": [
+            "Un problema concreto con un coste que el candidato sabe describir, como horas perdidas, despliegues fallidos o avisos ruidosos.",
+            "La decisión de actuar, incluido a quién se lo dijo y si pidió tiempo para ello.",
+            "Sus propias acciones desde el diagnóstico hasta la solución, terminando con un responsable estable, un runbook o un cambio en las alertas.",
+            "Un resultado medible y cómo evitó que el problema volviera.",
+            "Criterio sobre el alcance: qué decidió no asumir."
+          ],
+          "pitfalls": [
+            "Heroicidades sin continuidad, como un arreglo de fin de semana que nadie más puede mantener.",
+            "Quedarse con el trabajo de otro equipo sin avisarle.",
+            "Presentar una tarea asignada como si fuera iniciativa propia."
+          ],
+          "followUps": [
+            "¿Cómo decides si te encargas tú de algo o se lo planteas a tu responsable?",
+            "¿Quién es responsable de ello ahora?"
+          ]
+        },
+        "fr": {
+          "title": "Prendre en charge un problème qui n'appartenait à personne",
+          "prompt": "Parlez-moi d'un problème situé entre plusieurs équipes ou hors de toute fiche de poste, par exemple une suite de tests instable, un service sans responsable ou une alerte récurrente que tout le monde ignorait. Pourquoi l'avez-vous pris en main, qu'avez-vous fait et comment cela s'est-il terminé ?",
+          "hints": [
+            "Expliquez pourquoi personne ne s'en occupait et ce que cela coûtait.",
+            "Décrivez comment vous avez fait en sorte que la correction tienne, pas seulement comment vous l'avez corrigé une fois.",
+            "Mentionnez ce que vous avez abandonné ou repoussé pour y consacrer du temps."
+          ],
+          "goodAnswerOutline": [
+            "Un problème concret dont le candidat sait décrire le coût : heures perdues, déploiements échoués, alertes bruyantes.",
+            "La décision d'agir, y compris qui il a prévenu et s'il a demandé du temps pour cela.",
+            "Ses propres actions, du diagnostic à la correction, jusqu'à un responsable durable, un runbook ou une modification des alertes.",
+            "Un résultat mesurable et la façon dont il a empêché le problème de revenir.",
+            "Du discernement sur le périmètre : ce qu'il a choisi de ne pas prendre."
+          ],
+          "pitfalls": [
+            "Un coup d'éclat sans suite, comme une correction faite un week-end que personne d'autre ne sait maintenir.",
+            "Reprendre le travail d'une autre équipe sans la prévenir.",
+            "Présenter une tâche assignée comme une prise d'initiative."
+          ],
+          "followUps": [
+            "Comment décidez-vous entre vous en charger vous-même et le signaler à votre manager ?",
+            "Qui en est responsable aujourd'hui ?"
+          ]
+        },
+        "de": {
+          "title": "Verantwortung für ein Problem übernehmen, das niemandem gehörte",
+          "prompt": "Erzählen Sie von einem Problem, das zwischen Teams lag oder in keine Stellenbeschreibung fiel, etwa eine instabile Testsuite, ein Service ohne Verantwortliche oder ein wiederkehrender Alarm, den alle ignorierten. Warum haben Sie es übernommen, was haben Sie getan, und wie ging es aus?",
+          "hints": [
+            "Erklären Sie, warum sich niemand zuständig fühlte und was das Problem kostete.",
+            "Beschreiben Sie, wie Sie dafür gesorgt haben, dass es behoben bleibt, nicht nur, wie Sie es einmal behoben haben.",
+            "Sagen Sie, was Sie dafür liegen gelassen oder verschoben haben."
+          ],
+          "goodAnswerOutline": [
+            "Ein konkretes Problem mit benennbaren Kosten, etwa verlorene Stunden, fehlgeschlagene Deployments oder störende Alarme.",
+            "Die Entscheidung zu handeln, einschließlich wen die Person informiert und ob sie um Zeit gebeten hat.",
+            "Das eigene Vorgehen von der Analyse bis zur Lösung, abgeschlossen mit einer dauerhaften Zuständigkeit, einem Runbook oder geänderten Alarmen.",
+            "Ein messbares Ergebnis und wie verhindert wurde, dass das Problem zurückkehrt.",
+            "Urteilsvermögen beim Umfang: was die Person bewusst nicht übernommen hat."
+          ],
+          "pitfalls": [
+            "Heldentaten ohne Nachhaltigkeit, etwa ein Wochenend-Fix, den sonst niemand warten kann.",
+            "Die Arbeit eines anderen Teams übernehmen, ohne es zu informieren.",
+            "Eine zugewiesene Aufgabe als Eigeninitiative darstellen."
+          ],
+          "followUps": [
+            "Wie entscheiden Sie, ob Sie etwas selbst übernehmen oder es mit Ihrer Führungskraft besprechen?",
+            "Wer ist heute dafür zuständig?"
+          ]
+        },
+        "ar": {
+          "title": "تولّي مسؤولية مشكلة لم يكن أحد مسؤولًا عنها",
+          "prompt": "حدّثني عن مشكلة كانت واقعة بين الفرق أو خارج مهام أي شخص، مثل مجموعة اختبارات غير مستقرة، أو خدمة بلا مسؤول، أو تنبيه متكرر يتجاهله الجميع. ما الذي دفعك إلى تولّيها، وماذا فعلت، وكيف انتهت؟",
+          "hints": [
+            "وضّح لماذا لم تكن المشكلة من مسؤولية أحد، وما الذي كانت تكلّفه.",
+            "صف كيف ضمنت أن يبقى الإصلاح قائمًا، لا كيف أصلحتها مرة واحدة فقط.",
+            "اذكر ما تركته أو أجّلته لتتفرغ لها."
+          ],
+          "goodAnswerOutline": [
+            "مشكلة محددة يستطيع المرشح وصف كلفتها، مثل ساعات ضائعة أو عمليات نشر فاشلة أو تنبيهات مزعجة.",
+            "قرار التصرف، بما في ذلك من أبلغ وهل طلب وقتًا لذلك.",
+            "ما قام به بنفسه من التشخيص إلى الإصلاح، وصولًا إلى مسؤول دائم أو دليل تشغيل أو تعديل في التنبيهات.",
+            "نتيجة قابلة للقياس وكيف منع عودة المشكلة.",
+            "حسن تقدير للنطاق: ما الذي قرر ألا يتولاه."
+          ],
+          "pitfalls": [
+            "بطولات بلا متابعة، مثل إصلاح في عطلة نهاية الأسبوع لا يستطيع غيره صيانته.",
+            "الاستيلاء على عمل فريق آخر دون إبلاغه.",
+            "تقديم مهمة مُسندة على أنها مبادرة شخصية."
+          ],
+          "followUps": [
+            "كيف تقرر متى تتولى أمرًا بنفسك ومتى تطرحه على مديرك؟",
+            "من المسؤول عنها الآن؟"
+          ]
+        },
+        "ru": {
+          "title": "Взять на себя проблему, которая была ничьей",
+          "prompt": "Расскажите о проблеме, которая находилась между командами или вне чьих-либо обязанностей, например нестабильный набор тестов, сервис без владельца или повторяющийся алерт, который все игнорировали. Почему вы за неё взялись, что сделали и чем всё закончилось?",
+          "hints": [
+            "Объясните, почему проблема была ничьей и во что она обходилась.",
+            "Опишите, как вы добились, чтобы она не вернулась, а не только как исправили её один раз.",
+            "Скажите, что вы отложили или бросили, чтобы найти на это время."
+          ],
+          "goodAnswerOutline": [
+            "Конкретная проблема с понятной ценой: потерянные часы, упавшие деплои, шумные алерты.",
+            "Решение действовать, включая то, кого кандидат предупредил и просил ли он на это время.",
+            "Собственные действия от диагностики до исправления, вплоть до постоянного владельца, runbook или изменения алертов.",
+            "Измеримый результат и то, как кандидат не дал проблеме вернуться.",
+            "Здравое суждение о масштабе: что он сознательно не стал брать на себя."
+          ],
+          "pitfalls": [
+            "Геройство без продолжения, например исправление за выходные, которое больше никто не может поддерживать.",
+            "Забрать работу другой команды, не предупредив её.",
+            "Выдавать порученную задачу за собственную инициативу."
+          ],
+          "followUps": [
+            "Как вы решаете, взяться за что-то самому или поднять вопрос с руководителем?",
+            "Кто отвечает за это сейчас?"
+          ]
+        },
+        "zh": {
+          "title": "主动接手一个没人负责的问题",
+          "prompt": "请讲一个处于团队之间、或不在任何人职责范围内的问题，例如不稳定的测试套件、没有负责人的服务，或者大家都忽略的反复告警。您为什么决定接手？做了什么？最后结果如何？",
+          "hints": [
+            "说明为什么这个问题没人负责，以及它造成了多大代价。",
+            "讲清您如何确保问题不再复发，而不只是如何修好了一次。",
+            "提一下为了腾出时间，您放下或推迟了哪些工作。"
+          ],
+          "goodAnswerOutline": [
+            "一个具体问题，候选人能说出它的代价，例如浪费的工时、失败的部署或干扰性告警。",
+            "决定行动的过程，包括告知了谁，以及是否申请了时间。",
+            "候选人从诊断到修复的亲自行动，最后落实到长期负责人、运行手册或告警调整。",
+            "可衡量的结果，以及如何防止问题再次出现。",
+            "对范围的判断：哪些事情他选择不接手。"
+          ],
+          "pitfalls": [
+            "只有个人英雄主义、没有后续，例如周末赶出来的修复，别人都无法维护。",
+            "未告知对方就接管其他团队的工作。",
+            "把上级分配的任务说成主动担当。"
+          ],
+          "followUps": [
+            "您如何判断一件事是自己接手，还是向经理反映？",
+            "现在由谁负责这件事？"
+          ]
+        },
+        "ja": {
+          "title": "誰も担当していなかった問題を引き受けた経験",
+          "prompt": "チームの間に落ちていたり、誰の職務にも含まれていなかったりした問題について話してください。たとえば不安定なテストスイート、担当者のいないサービス、皆が無視していた繰り返し発生するアラートなどです。なぜ引き受け、何をして、最終的にどうなりましたか？",
+          "hints": [
+            "なぜ誰の問題でもなかったのか、どんなコストが発生していたのかを話しましょう。",
+            "一度直した方法だけでなく、直った状態を保つために何をしたかを説明しましょう。",
+            "時間を作るために何をやめたり後回しにしたりしたかも触れましょう。"
+          ],
+          "goodAnswerOutline": [
+            "失われた工数、失敗したデプロイ、うるさいアラートなど、本人がコストを説明できる具体的な問題。",
+            "行動すると決めた経緯。誰に伝えたか、時間をもらうよう相談したか。",
+            "診断から修正までの本人の行動と、継続的な担当者、ランブック、アラート変更といった定着策。",
+            "測定できる結果と、問題の再発を防いだ方法。",
+            "範囲についての判断。あえて引き受けなかったこと。"
+          ],
+          "pitfalls": [
+            "週末に一人で直したが誰も保守できないなど、後が続かない英雄的行動。",
+            "相手チームに伝えずにその仕事を引き取る。",
+            "割り当てられたタスクを主体的な取り組みとして語る。"
+          ],
+          "followUps": [
+            "自分で引き受けるか、マネージャーに相談するかをどう判断していますか？",
+            "今は誰がそれを担当していますか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-leading-change-without-authority",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "frontend-engineer",
+        "site-reliability-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Leading a technical change you could not mandate",
+          "prompt": "Describe a time you got several engineers or teams to adopt a change you had no authority to require, such as a new testing standard, a framework migration or an on-call practice. How did you build support, how did you handle resistance, and what was the measurable effect?",
+          "hints": [
+            "Start with why the change mattered and who had to change their habits.",
+            "Describe how you lowered the cost of adoption for other people.",
+            "Give a number for adoption or impact, and be honest about who never adopted it."
+          ],
+          "goodAnswerOutline": [
+            "The change, the people affected and why the candidate could not simply require it.",
+            "How they built the case: data, a pilot with one team, a written proposal open for comment.",
+            "How they handled objections and changed the plan based on feedback.",
+            "Adoption and outcome measured, for example the share of services migrated or a drop in incidents.",
+            "For managers: how they developed others to carry the change instead of doing everything themselves."
+          ],
+          "pitfalls": [
+            "Confusing influence with getting leadership to order the change.",
+            "Reporting that the proposal launched, with no evidence anyone adopted it.",
+            "Leaving out the resistance, which removes the most informative part of the story."
+          ],
+          "followUps": [
+            "What did you change in your proposal because of pushback?",
+            "How would you have approached it if your own manager had opposed it?"
+          ]
+        },
+        "es": {
+          "title": "Liderar un cambio técnico que no podías imponer",
+          "prompt": "Describe una ocasión en la que conseguiste que varios ingenieros o equipos adoptaran un cambio que no tenías autoridad para exigir, como un nuevo estándar de pruebas, la migración a otro framework o una práctica de guardias. ¿Cómo lograste apoyos, cómo manejaste la resistencia y qué efecto medible tuvo?",
+          "hints": [
+            "Empieza por qué importaba el cambio y quién tenía que cambiar sus hábitos.",
+            "Describe cómo redujiste el coste de adopción para los demás.",
+            "Da una cifra de adopción o impacto y sé honesto sobre quién nunca lo adoptó."
+          ],
+          "goodAnswerOutline": [
+            "El cambio, las personas afectadas y por qué el candidato no podía simplemente exigirlo.",
+            "Cómo construyó el caso: datos, un piloto con un equipo, una propuesta por escrito abierta a comentarios.",
+            "Cómo gestionó las objeciones y ajustó el plan según lo que oyó.",
+            "Adopción y resultado medidos, por ejemplo el porcentaje de servicios migrados o una bajada de incidentes.",
+            "Para managers: cómo desarrolló a otras personas para que impulsaran el cambio en lugar de hacerlo todo él mismo."
+          ],
+          "pitfalls": [
+            "Confundir influencia con conseguir que la dirección ordene el cambio.",
+            "Contar que la propuesta se lanzó sin pruebas de que alguien la adoptara.",
+            "Omitir la resistencia, que es la parte más reveladora de la historia."
+          ],
+          "followUps": [
+            "¿Qué cambiaste en tu propuesta por las objeciones que recibiste?",
+            "¿Cómo lo habrías planteado si tu propio responsable se hubiera opuesto?"
+          ]
+        },
+        "fr": {
+          "title": "Mener un changement technique que vous ne pouviez pas imposer",
+          "prompt": "Décrivez une situation où vous avez amené plusieurs ingénieurs ou équipes à adopter un changement que vous n'aviez pas le pouvoir d'exiger, comme une nouvelle norme de tests, une migration de framework ou une pratique d'astreinte. Comment avez-vous obtenu des soutiens, comment avez-vous géré les résistances, et quel a été l'effet mesurable ?",
+          "hints": [
+            "Commencez par l'enjeu du changement et par les personnes qui devaient modifier leurs habitudes.",
+            "Décrivez comment vous avez réduit le coût d'adoption pour les autres.",
+            "Donnez un chiffre d'adoption ou d'impact, et dites honnêtement qui ne l'a jamais adopté."
+          ],
+          "goodAnswerOutline": [
+            "Le changement, les personnes concernées et la raison pour laquelle le candidat ne pouvait pas l'imposer.",
+            "La manière de construire l'argumentaire : données, pilote avec une équipe, proposition écrite ouverte aux commentaires.",
+            "La gestion des objections et les ajustements du plan à partir des retours.",
+            "Adoption et résultat mesurés, par exemple la part de services migrés ou une baisse des incidents.",
+            "Pour les managers : comment ils ont fait grandir d'autres personnes pour porter le changement au lieu de tout faire eux-mêmes."
+          ],
+          "pitfalls": [
+            "Confondre influence et obtenir de la direction qu'elle ordonne le changement.",
+            "Annoncer que la proposition a été lancée, sans preuve que quiconque l'ait adoptée.",
+            "Omettre les résistances, qui sont la partie la plus instructive de l'histoire."
+          ],
+          "followUps": [
+            "Qu'avez-vous modifié dans votre proposition à cause des objections ?",
+            "Comment auriez-vous procédé si votre propre manager s'y était opposé ?"
+          ]
+        },
+        "de": {
+          "title": "Eine technische Veränderung anstoßen, die Sie nicht anordnen konnten",
+          "prompt": "Beschreiben Sie eine Situation, in der Sie mehrere Engineers oder Teams dazu gebracht haben, eine Änderung zu übernehmen, die Sie nicht vorschreiben konnten, etwa einen neuen Teststandard, eine Framework-Migration oder eine Praxis für die Rufbereitschaft. Wie haben Sie Unterstützung gewonnen, wie sind Sie mit Widerstand umgegangen, und welche messbare Wirkung hatte es?",
+          "hints": [
+            "Beginnen Sie damit, warum die Änderung wichtig war und wer seine Gewohnheiten ändern musste.",
+            "Beschreiben Sie, wie Sie den Aufwand für andere gesenkt haben.",
+            "Nennen Sie eine Zahl zu Verbreitung oder Wirkung und sagen Sie offen, wer nie mitgezogen hat."
+          ],
+          "goodAnswerOutline": [
+            "Die Änderung, die Betroffenen und warum die Person sie nicht einfach vorschreiben konnte.",
+            "Wie sie die Argumente aufgebaut hat: Daten, ein Pilot mit einem Team, ein schriftlicher Vorschlag zur Kommentierung.",
+            "Wie sie mit Einwänden umging und den Plan aufgrund von Feedback angepasst hat.",
+            "Gemessene Verbreitung und Wirkung, etwa der Anteil migrierter Services oder ein Rückgang der Incidents.",
+            "Für Führungskräfte: wie sie andere befähigt hat, die Änderung zu tragen, statt alles selbst zu machen."
+          ],
+          "pitfalls": [
+            "Einfluss mit einer Anordnung von oben verwechseln.",
+            "Berichten, dass der Vorschlag veröffentlicht wurde, ohne Beleg, dass ihn jemand übernommen hat.",
+            "Den Widerstand weglassen, also den aufschlussreichsten Teil der Geschichte."
+          ],
+          "followUps": [
+            "Was haben Sie an Ihrem Vorschlag wegen der Einwände geändert?",
+            "Wie wären Sie vorgegangen, wenn Ihre eigene Führungskraft dagegen gewesen wäre?"
+          ]
+        },
+        "ar": {
+          "title": "قيادة تغيير تقني لم تكن تملك صلاحية فرضه",
+          "prompt": "صف موقفًا أقنعت فيه عدة مهندسين أو فرق بتبنّي تغيير لم تكن تملك صلاحية فرضه، مثل معيار اختبار جديد، أو الانتقال إلى إطار عمل آخر، أو ممارسة جديدة في المناوبة. كيف حشدت الدعم، وكيف تعاملت مع المقاومة، وما الأثر الذي أمكن قياسه؟",
+          "hints": [
+            "ابدأ بأهمية التغيير ومن كان عليه أن يغيّر عاداته.",
+            "صف كيف خفّضت كلفة التبنّي على الآخرين.",
+            "اذكر رقمًا للتبنّي أو الأثر، وكن صريحًا بشأن من لم يتبنَّ التغيير قط."
+          ],
+          "goodAnswerOutline": [
+            "التغيير والأشخاص المتأثرون به، ولماذا لم يكن بوسع المرشح فرضه ببساطة.",
+            "كيف بنى حجته: بيانات، وتجربة أولية مع فريق واحد، ومقترح مكتوب مفتوح للتعليق.",
+            "كيف تعامل مع الاعتراضات وعدّل الخطة بناءً على الملاحظات.",
+            "قياس التبنّي والنتيجة، مثل نسبة الخدمات المنقولة أو انخفاض الحوادث.",
+            "للمديرين: كيف طوّر آخرين ليحملوا التغيير بدل أن يقوم بكل شيء بنفسه."
+          ],
+          "pitfalls": [
+            "الخلط بين التأثير وبين دفع القيادة إلى إصدار أمر بالتغيير.",
+            "القول إن المقترح أُطلق دون دليل على أن أحدًا تبنّاه.",
+            "إغفال المقاومة، وهي أكثر أجزاء القصة دلالة."
+          ],
+          "followUps": [
+            "ما الذي غيّرته في مقترحك بسبب الاعتراضات؟",
+            "كيف كنت ستتصرف لو عارض مديرك المباشر الفكرة؟"
+          ]
+        },
+        "ru": {
+          "title": "Провести техническое изменение, которое нельзя было навязать",
+          "prompt": "Опишите случай, когда вы убедили нескольких инженеров или команды принять изменение, которое не могли потребовать своей властью, например новый стандарт тестирования, миграцию на другой фреймворк или практику дежурств. Как вы находили поддержку, как работали с сопротивлением и какой был измеримый эффект?",
+          "hints": [
+            "Начните с того, почему изменение было важно и кому пришлось менять привычки.",
+            "Опишите, как вы снизили стоимость перехода для других.",
+            "Назовите цифру охвата или эффекта и честно скажите, кто так и не перешёл."
+          ],
+          "goodAnswerOutline": [
+            "Само изменение, затронутые люди и почему кандидат не мог просто его потребовать.",
+            "Как он строил аргументацию: данные, пилот с одной командой, письменное предложение, открытое для комментариев.",
+            "Как он отвечал на возражения и менял план по обратной связи.",
+            "Измеренные охват и результат, например доля переведённых сервисов или снижение числа инцидентов.",
+            "Для руководителей: как они вырастили людей, способных продвигать изменение, вместо того чтобы делать всё самим."
+          ],
+          "pitfalls": [
+            "Путать влияние с тем, чтобы добиться приказа от руководства.",
+            "Сообщить, что предложение запущено, без доказательств, что его кто-то принял.",
+            "Опустить сопротивление, то есть самую показательную часть истории."
+          ],
+          "followUps": [
+            "Что вы изменили в предложении из-за возражений?",
+            "Как бы вы действовали, если бы против был ваш собственный руководитель?"
+          ]
+        },
+        "zh": {
+          "title": "推动一项您无权强制要求的技术变革",
+          "prompt": "请讲一次您说服多位工程师或多个团队采纳一项变更的经历，而您并没有权力强制要求，例如新的测试规范、框架迁移或值班做法。您是如何争取支持的？如何应对阻力？产生了什么可衡量的效果？",
+          "hints": [
+            "先说明这项变更为什么重要，以及谁需要改变自己的习惯。",
+            "讲讲您如何降低了别人采纳的成本。",
+            "给出采纳率或影响的数字，并如实说明哪些人始终没有采纳。"
+          ],
+          "goodAnswerOutline": [
+            "变更内容、受影响的人，以及候选人为什么无法直接强制推行。",
+            "如何建立说服力：数据、先在一个团队试点、公开征求意见的书面方案。",
+            "如何回应反对意见，并根据反馈调整计划。",
+            "有数据的采纳情况和结果，例如已迁移服务的比例或故障数量的下降。",
+            "对于管理者：如何培养他人一起推动变更，而不是事事亲力亲为。"
+          ],
+          "pitfalls": [
+            "把影响力等同于让领导下命令。",
+            "只说方案发布了，却拿不出有人采纳的证据。",
+            "略过遇到的阻力，而这恰恰是故事中最能说明问题的部分。"
+          ],
+          "followUps": [
+            "因为反对意见，您对方案做了哪些修改？",
+            "如果您的直属经理反对，您会怎么推进？"
+          ]
+        },
+        "ja": {
+          "title": "強制できない技術的な変更を主導した経験",
+          "prompt": "自分には義務づける権限がない変更を、複数のエンジニアやチームに取り入れてもらった経験を話してください。たとえば新しいテスト基準、フレームワークの移行、オンコールの運用方法などです。どのように支持を得て、反発にどう対応し、どのような測定可能な効果がありましたか？",
+          "hints": [
+            "なぜその変更が重要だったのか、誰が習慣を変える必要があったのかから話しましょう。",
+            "ほかの人にとっての導入コストをどう下げたかを説明しましょう。",
+            "導入率や効果の数字を示し、最後まで導入しなかった人がいたことも正直に話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "変更の内容、影響を受ける人、そして本人がそれを単に義務づけられなかった理由。",
+            "根拠の固め方。データ、1チームでの試行、コメントを受け付ける提案書など。",
+            "反対意見への対応と、フィードバックをもとにした計画の修正。",
+            "移行済みサービスの割合や障害件数の減少など、測定された導入状況と成果。",
+            "マネージャーの場合は、自分ですべてやるのではなく、変更を担える人をどう育てたか。"
+          ],
+          "pitfalls": [
+            "影響力と、上層部に命令してもらうことを混同する。",
+            "提案を出したことだけを報告し、実際に導入された証拠がない。",
+            "反発の話を省き、最も多くを語る部分が抜け落ちる。"
+          ],
+          "followUps": [
+            "反対意見を受けて、提案のどこを変えましたか？",
+            "自分の上司が反対していたら、どう進めていましたか？"
+          ]
+        }
+      }
+    }
+  ]
+}

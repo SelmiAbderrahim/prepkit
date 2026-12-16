@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "batch": "topic-security-4",
+  "questions": [
+    {
+      "slug": "fde-least-privilege-access-request",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "security-engineer",
+        "devops-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Writing a least-privilege access request for a six-week integration at a bank",
+          "prompt": "You are starting a six-week project at a retail bank (call it Wrenford Savings Bank) to connect its customer onboarding system to a document-verification service your team runs. Before day one, the bank's security team asks for an access request. It must state which systems you need, which permissions on each, for how long, and how the bank will know when you no longer need them. Outline that request and explain each choice.",
+          "hints": [
+            "List the project's tasks week by week. Which of them need production at all?",
+            "For each system, ask whether you need to read, write or administer it, and whether test data would do.",
+            "In week seven, how would an auditor confirm that your access is gone?"
+          ],
+          "goodAnswerOutline": [
+            "Starts from tasks rather than systems: discovery, building against a test environment, a production cutover and a support period. Requests access per task and phase, beginning with non-production, instead of one broad production grant for six weeks.",
+            "Names the narrowest permission for each system: the onboarding system's test environment and API documentation, a service identity (not a personal account) for the integration limited to the endpoints it calls, and no direct database access unless a task needs it, then read-only on named tables.",
+            "Makes production access time-bound and approved per use: just-in-time or break-glass access for the cutover window, used with bank staff present or with session recording, instead of standing access.",
+            "Separates the person from the integration: the service credential belongs to the bank, sits in the bank's secret store and is rotated when the engagement ends. Personal accounts expire with the contract.",
+            "Proves the end: each grant has an expiry date, an offboarding checklist lists every account and credential with its owner, and the bank confirms revocation from its own access logs, so the evidence comes from their systems rather than your word."
+          ],
+          "pitfalls": [
+            "Asking for administrator access to avoid delays, which slows approval and widens the damage if your laptop or account is compromised.",
+            "Requesting a personal account for the integration to run under, so it breaks or has to be shared when you leave.",
+            "Leaving out end dates and assuming the bank will clean up."
+          ],
+          "followUps": [
+            "On day three you find you need read access to a table you did not request. What do you do?",
+            "The bank cannot provide a test environment with realistic data. How does your request change?"
+          ]
+        },
+        "es": {
+          "title": "Redactar una solicitud de acceso con mínimo privilegio para una integración de seis semanas en un banco",
+          "prompt": "Empiezas un proyecto de seis semanas en un banco minorista (llamémoslo Wrenford Savings Bank) para conectar su sistema de alta de clientes con un servicio de verificación de documentos que gestiona tu equipo. Antes del primer día, el equipo de seguridad del banco te pide una solicitud de acceso. Debe indicar qué sistemas necesitas, qué permisos en cada uno, durante cuánto tiempo y cómo sabrá el banco que ya no los necesitas. Esboza esa solicitud y explica cada decisión.",
+          "hints": [
+            "Enumera las tareas del proyecto semana a semana. ¿Cuáles necesitan producción?",
+            "Para cada sistema, pregúntate si necesitas leer, escribir o administrar, y si te bastarían datos de prueba.",
+            "En la séptima semana, ¿cómo comprobaría un auditor que tu acceso ha desaparecido?"
+          ],
+          "goodAnswerOutline": [
+            "Parte de las tareas y no de los sistemas: descubrimiento, desarrollo contra un entorno de pruebas, el paso a producción y un periodo de soporte. Pide acceso por tarea y fase, empezando por entornos que no son de producción, en lugar de un permiso amplio de producción durante seis semanas.",
+            "Nombra el permiso mínimo en cada sistema: el entorno de pruebas y la documentación de la API del sistema de alta, una identidad de servicio (no una cuenta personal) para la integración limitada a los endpoints que usa, y ningún acceso directo a la base de datos salvo que una tarea lo exija, y entonces solo lectura sobre tablas concretas.",
+            "Hace que el acceso a producción sea temporal y aprobado para cada uso: acceso just-in-time o de emergencia (break-glass) para la ventana del paso a producción, con personal del banco presente o con grabación de la sesión, en lugar de un acceso permanente.",
+            "Separa a la persona de la integración: la credencial de servicio pertenece al banco, vive en su almacén de secretos y se rota al terminar el proyecto. Las cuentas personales caducan con el contrato.",
+            "Demuestra el final: cada permiso tiene fecha de caducidad, una lista de salida enumera cada cuenta y credencial con su responsable, y el banco confirma la revocación con sus propios registros de acceso, de modo que la prueba sale de sus sistemas y no de tu palabra."
+          ],
+          "pitfalls": [
+            "Pedir acceso de administrador para evitar retrasos, lo que ralentiza la aprobación y agrava el daño si tu portátil o tu cuenta se ven comprometidos.",
+            "Pedir una cuenta personal para que la integración funcione con ella, de modo que se rompe o hay que compartirla cuando te vas.",
+            "No poner fechas de fin y dar por hecho que el banco hará la limpieza."
+          ],
+          "followUps": [
+            "El tercer día descubres que necesitas leer una tabla que no solicitaste. ¿Qué haces?",
+            "El banco no puede ofrecer un entorno de pruebas con datos realistas. ¿Cómo cambia tu solicitud?"
+          ]
+        },
+        "fr": {
+          "title": "Rédiger une demande d’accès au moindre privilège pour une intégration de six semaines dans une banque",
+          "prompt": "Vous démarrez un projet de six semaines dans une banque de détail (appelons-la Wrenford Savings Bank) pour relier son système d’entrée en relation client à un service de vérification de documents géré par votre équipe. Avant le premier jour, l’équipe sécurité de la banque vous demande une demande d’accès. Elle doit indiquer de quels systèmes vous avez besoin, quelles permissions sur chacun, pour combien de temps, et comment la banque saura que vous n’en avez plus besoin. Esquissez cette demande et justifiez chaque choix.",
+          "hints": [
+            "Listez les tâches du projet semaine par semaine. Lesquelles ont réellement besoin de la production ?",
+            "Pour chaque système, demandez-vous s’il faut lire, écrire ou administrer, et si des données de test suffiraient.",
+            "En septième semaine, comment un auditeur vérifierait-il que vos accès ont disparu ?"
+          ],
+          "goodAnswerOutline": [
+            "Part des tâches plutôt que des systèmes : cadrage, développement sur un environnement de test, bascule en production et période de support. Demande des accès par tâche et par phase, en commençant hors production, plutôt qu’un large accès production pour six semaines.",
+            "Nomme la permission la plus étroite pour chaque système : l’environnement de test et la documentation de l’API du système d’entrée en relation, une identité de service (pas un compte personnel) pour l’intégration limitée aux endpoints qu’elle appelle, et aucun accès direct à la base sauf si une tâche l’exige, alors en lecture seule sur des tables nommées.",
+            "Rend l’accès production limité dans le temps et approuvé à chaque usage : accès juste-à-temps ou d’urgence (break-glass) pour la fenêtre de bascule, en présence du personnel de la banque ou avec enregistrement de session, plutôt qu’un accès permanent.",
+            "Sépare la personne de l’intégration : l’identifiant de service appartient à la banque, réside dans son coffre à secrets et est renouvelé à la fin de la mission. Les comptes personnels expirent avec le contrat.",
+            "Prouve la fin : chaque accès a une date d’expiration, une liste de départ recense chaque compte et identifiant avec son responsable, et la banque confirme la révocation à partir de ses propres journaux d’accès, si bien que la preuve vient de ses systèmes et non de votre parole."
+          ],
+          "pitfalls": [
+            "Demander un accès administrateur pour éviter les retards, ce qui ralentit l’approbation et aggrave les dégâts si votre portable ou votre compte est compromis.",
+            "Demander un compte personnel sous lequel l’intégration tournera, si bien qu’elle casse ou doit être partagée à votre départ.",
+            "Omettre les dates de fin en supposant que la banque fera le ménage."
+          ],
+          "followUps": [
+            "Le troisième jour, vous découvrez qu’il vous faut lire une table que vous n’avez pas demandée. Que faites-vous ?",
+            "La banque ne peut pas fournir d’environnement de test avec des données réalistes. Comment votre demande change-t-elle ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Zugriffsantrag nach Least Privilege für eine sechswöchige Integration bei einer Bank schreiben",
+          "prompt": "Sie beginnen ein sechswöchiges Projekt bei einer Privatkundenbank (nennen wir sie Wrenford Savings Bank), um deren Kunden-Onboarding-System an einen Dokumentenprüfdienst Ihres Teams anzubinden. Vor dem ersten Tag verlangt das Sicherheitsteam der Bank einen Zugriffsantrag. Er muss angeben, welche Systeme Sie brauchen, welche Berechtigungen auf jedem, für wie lange und woran die Bank erkennt, dass Sie sie nicht mehr brauchen. Skizzieren Sie diesen Antrag und begründen Sie jede Entscheidung.",
+          "hints": [
+            "Listen Sie die Aufgaben des Projekts Woche für Woche auf. Welche davon brauchen überhaupt Produktion?",
+            "Fragen Sie für jedes System, ob Sie lesen, schreiben oder administrieren müssen und ob Testdaten genügen würden.",
+            "Wie würde ein Prüfer in Woche sieben feststellen, dass Ihr Zugriff weg ist?"
+          ],
+          "goodAnswerOutline": [
+            "Geht von Aufgaben aus, nicht von Systemen: Analyse, Entwicklung gegen eine Testumgebung, Produktionsumstellung und eine Supportphase. Beantragt Zugriff pro Aufgabe und Phase, beginnend außerhalb der Produktion, statt einer breiten Produktionsberechtigung für sechs Wochen.",
+            "Nennt für jedes System die engste Berechtigung: Testumgebung und API-Dokumentation des Onboarding-Systems, eine Service-Identität (kein persönliches Konto) für die Integration, beschränkt auf die aufgerufenen Endpunkte, und keinen direkten Datenbankzugriff, außer eine Aufgabe verlangt ihn, dann nur lesend auf benannte Tabellen.",
+            "Macht Produktionszugriff befristet und pro Nutzung genehmigt: Just-in-time- oder Notfallzugriff (Break-Glass) für das Umstellungsfenster, mit anwesenden Bankmitarbeitern oder Sitzungsaufzeichnung, statt eines dauerhaften Zugriffs.",
+            "Trennt Person und Integration: Die Service-Zugangsdaten gehören der Bank, liegen in deren Secret Store und werden zum Projektende rotiert. Persönliche Konten laufen mit dem Vertrag ab.",
+            "Belegt das Ende: Jede Berechtigung hat ein Ablaufdatum, eine Offboarding-Checkliste führt jedes Konto und jede Zugangsdaten mit Verantwortlichem auf, und die Bank bestätigt den Entzug aus ihren eigenen Zugriffsprotokollen. Der Nachweis kommt so aus ihren Systemen, nicht aus Ihrer Zusage."
+          ],
+          "pitfalls": [
+            "Administratorzugriff beantragen, um Verzögerungen zu vermeiden. Das verlangsamt die Genehmigung und vergrößert den Schaden, falls Ihr Laptop oder Konto kompromittiert wird.",
+            "Ein persönliches Konto beantragen, unter dem die Integration läuft, sodass sie bei Ihrem Weggang ausfällt oder geteilt werden muss.",
+            "Enddaten weglassen und davon ausgehen, dass die Bank aufräumt."
+          ],
+          "followUps": [
+            "Am dritten Tag merken Sie, dass Sie Lesezugriff auf eine Tabelle brauchen, die Sie nicht beantragt haben. Was tun Sie?",
+            "Die Bank kann keine Testumgebung mit realistischen Daten bereitstellen. Wie ändert sich Ihr Antrag?"
+          ]
+        },
+        "ar": {
+          "title": "كتابة طلب وصول بأقل صلاحيات لمشروع تكامل مدته ستة أسابيع في بنك",
+          "prompt": "تبدأ مشروعًا مدته ستة أسابيع في بنك للأفراد (لنسمّه Wrenford Savings Bank) لربط نظام تسجيل العملاء الجدد لديه بخدمة للتحقق من المستندات يديرها فريقك. قبل اليوم الأول يطلب منك فريق الأمن في البنك طلب وصول. يجب أن يذكر الأنظمة التي تحتاجها، والصلاحيات على كل منها، والمدة، وكيف سيعرف البنك أنك لم تعد بحاجة إليها. اكتب مخطط هذا الطلب واشرح كل اختيار.",
+          "hints": [
+            "اكتب مهام المشروع أسبوعًا بأسبوع. أيّها يحتاج إلى بيئة الإنتاج أصلًا؟",
+            "لكل نظام اسأل: هل تحتاج إلى القراءة أم الكتابة أم الإدارة، وهل تكفي بيانات اختبار؟",
+            "في الأسبوع السابع، كيف سيتأكد مدقق من أن وصولك قد أُزيل؟"
+          ],
+          "goodAnswerOutline": [
+            "ينطلق من المهام لا من الأنظمة: الاستكشاف، ثم البناء على بيئة اختبار، ثم الانتقال إلى الإنتاج، ثم فترة دعم. ويطلب الوصول لكل مهمة ومرحلة، بدءًا من البيئات غير الإنتاجية، بدل صلاحية إنتاج واسعة لستة أسابيع.",
+            "يحدد أضيق صلاحية لكل نظام: بيئة الاختبار ووثائق API لنظام التسجيل، وهوية خدمة (لا حسابًا شخصيًا) للتكامل مقصورة على نقاط الوصول (endpoints) التي يستدعيها، ولا وصول مباشر إلى قاعدة البيانات إلا إذا تطلبته مهمة، وعندها قراءة فقط على جداول محددة.",
+            "يجعل الوصول إلى الإنتاج محدودًا بوقت وموافقًا عليه عند كل استخدام: وصول عند الحاجة (just-in-time) أو وصول طارئ (break-glass) لنافذة الانتقال، بحضور موظفي البنك أو مع تسجيل الجلسة، بدل وصول دائم.",
+            "يفصل الشخص عن التكامل: بيانات اعتماد الخدمة ملك للبنك، وتُحفظ في مخزن الأسرار لديه، وتُدوَّر عند انتهاء المهمة. أما الحسابات الشخصية فتنتهي بانتهاء العقد.",
+            "يثبت النهاية: لكل صلاحية تاريخ انتهاء، وقائمة مغادرة تسرد كل حساب وبيانات اعتماد مع المسؤول عنه، ويؤكد البنك الإلغاء من سجلات الوصول لديه، فيأتي الدليل من أنظمته لا من كلامك."
+          ],
+          "pitfalls": [
+            "طلب صلاحيات المسؤول لتجنّب التأخير، فيتباطأ الاعتماد ويتسع الضرر إذا اختُرق حاسوبك أو حسابك.",
+            "طلب حساب شخصي ليعمل التكامل من خلاله، فيتعطل أو يجب مشاركته عند مغادرتك.",
+            "إغفال تواريخ الانتهاء وافتراض أن البنك سيتولى التنظيف."
+          ],
+          "followUps": [
+            "في اليوم الثالث تكتشف أنك تحتاج إلى قراءة جدول لم تطلبه. ماذا تفعل؟",
+            "لا يستطيع البنك توفير بيئة اختبار ببيانات واقعية. كيف يتغير طلبك؟"
+          ]
+        },
+        "ru": {
+          "title": "Заявка на доступ по принципу наименьших привилегий для шестинедельной интеграции в банке",
+          "prompt": "Вы начинаете шестинедельный проект в розничном банке (назовём его Wrenford Savings Bank): нужно подключить его систему онбординга клиентов к сервису проверки документов, который поддерживает ваша команда. До первого рабочего дня служба безопасности банка просит подать заявку на доступ. В ней нужно указать, какие системы вам нужны, какие права в каждой, на какой срок и как банк узнает, что они вам больше не нужны. Набросайте такую заявку и объясните каждое решение.",
+          "hints": [
+            "Распишите задачи проекта по неделям. Каким из них вообще нужна продуктивная среда?",
+            "Для каждой системы спросите себя: нужно читать, писать или администрировать? Хватит ли тестовых данных?",
+            "Как аудитор на седьмой неделе убедится, что ваш доступ закрыт?"
+          ],
+          "goodAnswerOutline": [
+            "Исходит из задач, а не из систем: исследование, разработка на тестовой среде, переключение в продуктив и период поддержки. Запрашивает доступ под каждую задачу и этап, начиная с непродуктивных сред, вместо одного широкого доступа к продуктиву на шесть недель.",
+            "Называет самые узкие права в каждой системе: тестовая среда и документация API системы онбординга, сервисная учётная запись (не личная) для интеграции, ограниченная вызываемыми endpoint, и никакого прямого доступа к базе, если задача его не требует, а если требует, то только чтение конкретных таблиц.",
+            "Делает доступ к продуктиву ограниченным по времени и согласуемым на каждое использование: доступ just-in-time или аварийный (break-glass) на окно переключения, в присутствии сотрудников банка или с записью сеанса, а не постоянный доступ.",
+            "Разделяет человека и интеграцию: сервисные учётные данные принадлежат банку, лежат в его хранилище секретов и ротируются по окончании проекта. Личные учётные записи истекают вместе с договором.",
+            "Доказывает окончание: у каждого доступа есть срок действия, в чек-листе выхода перечислены все учётные записи и учётные данные с владельцами, а банк подтверждает отзыв по своим журналам доступа. Доказательство берётся из их систем, а не с ваших слов."
+          ],
+          "pitfalls": [
+            "Просить права администратора, чтобы избежать задержек. Это замедляет согласование и увеличивает ущерб, если ваш ноутбук или учётную запись взломают.",
+            "Просить личную учётную запись, под которой будет работать интеграция, и тогда после вашего ухода она ломается или ею приходится делиться.",
+            "Не указывать даты окончания и рассчитывать, что банк сам всё уберёт."
+          ],
+          "followUps": [
+            "На третий день выясняется, что вам нужно чтение таблицы, которую вы не запрашивали. Что вы делаете?",
+            "Банк не может предоставить тестовую среду с реалистичными данными. Как меняется ваша заявка?"
+          ]
+        },
+        "zh": {
+          "title": "为银行的六周集成项目撰写最小权限访问申请",
+          "prompt": "你要在一家零售银行（称它为 Wrenford Savings Bank）开始一个为期六周的项目，把它的客户开户系统接入你们团队运营的证件核验服务。第一天之前，银行安全团队要求你提交访问申请，写明你需要哪些系统、每个系统的哪些权限、需要多久，以及银行如何知道你已不再需要这些权限。请列出这份申请的要点，并解释每个选择。",
+          "hints": [
+            "按周列出项目任务。其中哪些真的需要生产环境？",
+            "对每个系统问自己：需要读、写还是管理？测试数据够不够用？",
+            "到第七周，审计人员如何确认你的权限已经收回？"
+          ],
+          "goodAnswerOutline": [
+            "从任务而不是系统出发：调研、在测试环境开发、生产切换、支持期。按任务和阶段申请权限，先从非生产环境开始，而不是一次申请六周的宽泛生产权限。",
+            "为每个系统写明最小权限：开户系统的测试环境和 API 文档；集成使用服务身份（而非个人账号），只限于它调用的接口；除非任务需要，否则不直接访问数据库，需要时也只对指定表只读。",
+            "生产权限有时限并按次审批：在切换窗口使用即时（just-in-time）或紧急（break-glass）访问，在银行员工在场或会话录制下使用，而不是常驻权限。",
+            "把人和集成分开：服务凭据属于银行，保存在银行的密钥管理系统中，项目结束时轮换；个人账号随合同到期失效。",
+            "证明权限已结束：每项授权都有到期日；离场清单列出每个账号和凭据及其负责人；由银行根据自己的访问日志确认已撤销，证据来自他们的系统而不是你的口头保证。"
+          ],
+          "pitfalls": [
+            "为了避免拖延而申请管理员权限，结果审批更慢，一旦你的笔记本或账号被攻破，损失也更大。",
+            "申请个人账号给集成使用，你离开后集成就会中断，或者只能共享账号。",
+            "不写结束日期，以为银行会自己清理。"
+          ],
+          "followUps": [
+            "第三天你发现需要读取一张没申请过的表。你怎么办？",
+            "银行无法提供带有真实感数据的测试环境。你的申请要怎么改？"
+          ]
+        },
+        "ja": {
+          "title": "銀行での 6 週間の連携案件に向けて最小権限のアクセス申請を書く",
+          "prompt": "あなたはリテール銀行（仮に Wrenford Savings Bank とします）で 6 週間のプロジェクトを始めます。銀行の顧客オンボーディングシステムを、あなたのチームが運用する書類確認サービスにつなぐ仕事です。初日の前に、銀行のセキュリティチームからアクセス申請を求められました。必要なシステム、それぞれの権限、期間、そして不要になったことを銀行がどう確認するかを書く必要があります。申請の骨子を示し、それぞれの選択の理由を説明してください。",
+          "hints": [
+            "プロジェクトの作業を週ごとに並べてみましょう。本番環境が本当に必要なのはどれですか。",
+            "システムごとに、読み取り、書き込み、管理のどれが必要か、テストデータで足りないかを考えましょう。",
+            "7 週目に、監査人はあなたのアクセスがなくなったことをどう確認しますか。"
+          ],
+          "goodAnswerOutline": [
+            "システムではなく作業から考える。調査、テスト環境での開発、本番切り替え、サポート期間。6 週間分の広い本番権限を一度に求めず、作業と段階ごとに、非本番環境から順に申請する。",
+            "システムごとに最も狭い権限を示す。オンボーディングシステムのテスト環境と API ドキュメント、連携用のサービス ID（個人アカウントではない）で呼び出すエンドポイントに限定したもの。データベースへの直接アクセスは作業上必要な場合だけ、それも指定テーブルの読み取りのみ。",
+            "本番アクセスは期限付きで、使うたびに承認を得る。切り替え時間帯だけのジャストインタイムまたは緊急（break-glass）アクセスを、銀行の担当者の立ち会いかセッション記録のもとで使う。常時アクセスは持たない。",
+            "人と連携を分ける。サービスの認証情報は銀行のもので、銀行のシークレットストアに置き、契約終了時にローテーションする。個人アカウントは契約とともに失効する。",
+            "終了を証明する。すべての権限に有効期限を付け、離任チェックリストに各アカウントと認証情報を担当者とともに記載し、銀行自身のアクセスログで失効を確認してもらう。証拠はあなたの言葉ではなく銀行のシステムから得る。"
+          ],
+          "pitfalls": [
+            "遅れを避けるために管理者権限を求める。承認は遅くなり、ノート PC やアカウントが侵害されたときの被害も広がる。",
+            "連携を自分の個人アカウントで動かすよう申請し、離任時に止まるか共有せざるを得なくなる。",
+            "終了日を書かず、銀行が後始末をしてくれると思い込む。"
+          ],
+          "followUps": [
+            "3 日目に、申請していないテーブルの読み取りが必要だと分かりました。どうしますか。",
+            "銀行が現実的なデータを持つテスト環境を用意できません。申請はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-regulated-data-while-debugging",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "security-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Debugging a lab-results import without copying patient records to your laptop",
+          "prompt": "You are deployed at a hospital network (call it Ferncastle Health) to fix an integration that imports lab results. About 1 in 2,000 real records fails to parse, and you cannot reproduce the failure with test data. Trying to help, a clinical systems manager offers to export 500 real patient records to a spreadsheet so you can debug on your laptop tonight. Explain why you decline, and how you find and fix the bug without taking patient data off the customer's controlled systems.",
+          "hints": [
+            "Which agreements and laws cover this data, and do any of them allow a copy on your laptop?",
+            "The parser fails because of some property of the record, not because of who the patient is. What would you need to see to find that property?",
+            "Where could the debugging run so the data never leaves the customer's environment?"
+          ],
+          "goodAnswerOutline": [
+            "Declines without blaming anyone: health data is regulated (for example HIPAA in the United States, or special-category data under the GDPR in the EU), the contract and data processing terms say where it may be processed, and a laptop copy creates breach risk and an audit finding. Offers alternatives in the same conversation so the work is not blocked.",
+            "Debugs where the data lives: runs the parser inside the customer's environment (a jump host, a sandbox on their network, or a shared session with their staff) with logging that records structural facts about failures, such as field lengths, encodings, segment counts and character classes, never the values.",
+            "Builds a synthetic reproduction: once the failing property is known (for example a byte sequence that is not valid UTF-8 in a free-text field, or an unexpected repeated segment), generates fake records with that property and adds them to the test suite.",
+            "If real values must be seen, uses the customer's approved route: a de-identified extract prepared by their staff, limited to the fields needed, viewed on their systems, with the request and purpose recorded.",
+            "Cleans up afterwards: removes the debug logging, checks that no temporary files or logs on shared systems hold patient values, and notes in the handover what was accessed and why."
+          ],
+          "pitfalls": [
+            "Accepting because the customer offered, as if a manager's offer overrides the data agreement and the law.",
+            "Assuming that removing names makes records anonymous, when dates of birth, postcodes and record numbers can still identify people.",
+            "Adding debug logs that print the failing message in full, which moves patient data into log storage with weaker controls and longer retention."
+          ],
+          "followUps": [
+            "The customer has no environment where you can run code. What do you propose?",
+            "Reproducing the bug needs the exact text of a free-text clinical note. How do you get it safely?"
+          ]
+        },
+        "es": {
+          "title": "Depurar una importación de resultados de laboratorio sin copiar historiales de pacientes a tu portátil",
+          "prompt": "Estás destinado en una red de hospitales (llamémosla Ferncastle Health) para arreglar una integración que importa resultados de laboratorio. Aproximadamente 1 de cada 2.000 registros reales no se puede analizar, y no consigues reproducir el fallo con datos de prueba. Con ánimo de ayudar, un responsable de sistemas clínicos se ofrece a exportar 500 registros reales de pacientes a una hoja de cálculo para que depures esta noche en tu portátil. Explica por qué lo rechazas y cómo encuentras y corriges el fallo sin sacar datos de pacientes de los sistemas controlados del cliente.",
+          "hints": [
+            "¿Qué acuerdos y leyes cubren estos datos, y alguno permite una copia en tu portátil?",
+            "El analizador falla por alguna propiedad del registro, no por quién es el paciente. ¿Qué necesitarías ver para encontrar esa propiedad?",
+            "¿Dónde podría ejecutarse la depuración para que los datos nunca salgan del entorno del cliente?"
+          ],
+          "goodAnswerOutline": [
+            "Lo rechaza sin culpar a nadie: los datos de salud están regulados (por ejemplo, HIPAA en Estados Unidos, o datos de categoría especial según el RGPD en la UE), el contrato y las condiciones de tratamiento de datos dicen dónde pueden tratarse, y una copia en un portátil crea riesgo de brecha y un hallazgo de auditoría. Ofrece alternativas en la misma conversación para que el trabajo no se bloquee.",
+            "Depura donde están los datos: ejecuta el analizador dentro del entorno del cliente (un jump host, un sandbox en su red o una sesión compartida con su personal) con registros que anotan hechos estructurales de los fallos, como longitudes de campo, codificaciones, número de segmentos y clases de caracteres, nunca los valores.",
+            "Construye una reproducción sintética: una vez conocida la propiedad que falla (por ejemplo, una secuencia de bytes que no es UTF-8 válido en un campo de texto libre, o un segmento repetido inesperado), genera registros ficticios con esa propiedad y los añade a las pruebas.",
+            "Si hay que ver valores reales, usa la vía aprobada por el cliente: un extracto desidentificado preparado por su personal, limitado a los campos necesarios, consultado en sus sistemas y con la solicitud y el propósito registrados.",
+            "Limpia después: elimina los registros de depuración, comprueba que ningún archivo temporal ni log en sistemas compartidos contenga valores de pacientes y anota en el traspaso qué se consultó y por qué."
+          ],
+          "pitfalls": [
+            "Aceptar porque el cliente lo ofreció, como si la oferta de un responsable estuviera por encima del acuerdo de datos y de la ley.",
+            "Suponer que quitar los nombres anonimiza los registros, cuando las fechas de nacimiento, los códigos postales y los números de historia aún pueden identificar a las personas.",
+            "Añadir logs de depuración que imprimen el mensaje fallido completo, lo que lleva datos de pacientes a un almacenamiento de logs con controles más débiles y retención más larga."
+          ],
+          "followUps": [
+            "El cliente no tiene ningún entorno donde puedas ejecutar código. ¿Qué propones?",
+            "Para reproducir el fallo hace falta el texto exacto de una nota clínica libre. ¿Cómo lo obtienes de forma segura?"
+          ]
+        },
+        "fr": {
+          "title": "Déboguer un import de résultats d’analyses sans copier de dossiers patients sur votre portable",
+          "prompt": "Vous êtes détaché dans un réseau hospitalier (appelons-le Ferncastle Health) pour corriger une intégration qui importe des résultats d’analyses. Environ 1 enregistrement réel sur 2 000 échoue à l’analyse syntaxique, et vous n’arrivez pas à reproduire l’erreur avec des données de test. Pour vous aider, un responsable des systèmes cliniques propose d’exporter 500 dossiers réels de patients dans un tableur afin que vous déboguiez ce soir sur votre portable. Expliquez pourquoi vous refusez, et comment vous trouvez et corrigez le bug sans sortir de données patients des systèmes contrôlés du client.",
+          "hints": [
+            "Quels accords et quelles lois couvrent ces données, et l’un d’eux autorise-t-il une copie sur votre portable ?",
+            "Le parseur échoue à cause d’une propriété de l’enregistrement, pas de l’identité du patient. Que faudrait-il voir pour trouver cette propriété ?",
+            "Où le débogage pourrait-il tourner pour que les données ne quittent jamais l’environnement du client ?"
+          ],
+          "goodAnswerOutline": [
+            "Refuse sans accuser personne : les données de santé sont réglementées (par exemple HIPAA aux États-Unis, ou données de catégorie particulière au sens du RGPD dans l’UE), le contrat et les clauses de traitement fixent où les traiter, et une copie sur un portable crée un risque de violation et un constat d’audit. Propose aussitôt des alternatives pour ne pas bloquer le travail.",
+            "Débogue là où vivent les données : exécute le parseur dans l’environnement du client (un bastion, un bac à sable sur son réseau ou une session partagée avec son personnel) avec une journalisation qui consigne des faits structurels sur les échecs, comme longueurs de champs, encodages, nombre de segments et classes de caractères, jamais les valeurs.",
+            "Construit une reproduction synthétique : une fois la propriété fautive connue (par exemple une séquence d’octets qui n’est pas de l’UTF-8 valide dans un champ libre, ou un segment répété inattendu), génère de faux enregistrements avec cette propriété et les ajoute aux tests.",
+            "S’il faut voir de vraies valeurs, passe par la voie approuvée du client : un extrait désidentifié préparé par son personnel, limité aux champs nécessaires, consulté sur ses systèmes, avec la demande et sa finalité consignées.",
+            "Fait le ménage ensuite : retire la journalisation de débogage, vérifie qu’aucun fichier temporaire ni journal sur des systèmes partagés ne contient de valeurs patients, et note dans la passation ce qui a été consulté et pourquoi."
+          ],
+          "pitfalls": [
+            "Accepter parce que le client l’a proposé, comme si l’offre d’un responsable primait sur l’accord de traitement et sur la loi.",
+            "Croire que retirer les noms rend les dossiers anonymes, alors que dates de naissance, codes postaux et numéros de dossier peuvent encore identifier les personnes.",
+            "Ajouter des journaux de débogage qui impriment le message fautif en entier, ce qui déplace des données patients vers un stockage de journaux moins protégé et conservé plus longtemps."
+          ],
+          "followUps": [
+            "Le client n’a aucun environnement où vous pouvez exécuter du code. Que proposez-vous ?",
+            "Reproduire le bug exige le texte exact d’une note clinique en texte libre. Comment l’obtenir sans risque ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Laborbefund-Import debuggen, ohne Patientendaten auf den eigenen Laptop zu kopieren",
+          "prompt": "Sie sind bei einem Klinikverbund (nennen wir ihn Ferncastle Health) im Einsatz, um eine Schnittstelle zu reparieren, die Laborbefunde importiert. Etwa 1 von 2.000 echten Datensätzen lässt sich nicht parsen, und mit Testdaten können Sie den Fehler nicht nachstellen. Ein Leiter der klinischen Systeme will helfen und bietet an, 500 echte Patientendatensätze in eine Tabelle zu exportieren, damit Sie heute Abend auf Ihrem Laptop debuggen können. Erklären Sie, warum Sie ablehnen und wie Sie den Fehler finden und beheben, ohne Patientendaten aus den kontrollierten Systemen des Kunden zu holen.",
+          "hints": [
+            "Welche Verträge und Gesetze gelten für diese Daten, und erlaubt einer davon eine Kopie auf Ihrem Laptop?",
+            "Der Parser scheitert an einer Eigenschaft des Datensatzes, nicht daran, wer der Patient ist. Was müssten Sie sehen, um diese Eigenschaft zu finden?",
+            "Wo könnte das Debugging laufen, damit die Daten die Umgebung des Kunden nie verlassen?"
+          ],
+          "goodAnswerOutline": [
+            "Lehnt ohne Vorwürfe ab: Gesundheitsdaten sind reguliert (etwa durch HIPAA in den USA oder als besondere Datenkategorie nach der DSGVO in der EU), Vertrag und Auftragsverarbeitungsvereinbarung legen den Verarbeitungsort fest, und eine Laptopkopie schafft ein Datenschutzrisiko und einen Prüfungsbefund. Bietet gleich Alternativen an, damit die Arbeit weitergeht.",
+            "Debuggt dort, wo die Daten liegen: Führt den Parser in der Umgebung des Kunden aus (Jump Host, Sandbox im Kundennetz oder gemeinsame Sitzung mit dessen Personal), mit Logging, das strukturelle Fakten zu Fehlern festhält, etwa Feldlängen, Kodierungen, Segmentanzahlen und Zeichenklassen, nie die Werte.",
+            "Baut eine synthetische Reproduktion: Sobald die fehlerhafte Eigenschaft bekannt ist (zum Beispiel eine Bytefolge in einem Freitextfeld, die kein gültiges UTF-8 ist, oder ein unerwartet wiederholtes Segment), erzeugt er künstliche Datensätze mit dieser Eigenschaft und nimmt sie in die Tests auf.",
+            "Müssen echte Werte gesehen werden, nutzt er den vom Kunden freigegebenen Weg: einen vom Kundenpersonal erstellten, de-identifizierten Auszug, beschränkt auf die nötigen Felder, angesehen auf Kundensystemen, mit dokumentiertem Antrag und Zweck.",
+            "Räumt danach auf: entfernt das Debug-Logging, prüft, dass keine temporären Dateien oder Logs auf gemeinsam genutzten Systemen Patientenwerte enthalten, und hält in der Übergabe fest, worauf zugegriffen wurde und warum."
+          ],
+          "pitfalls": [
+            "Zusagen, weil der Kunde es angeboten hat, als ginge das Angebot eines Leiters der Datenvereinbarung und dem Gesetz vor.",
+            "Annehmen, dass Datensätze ohne Namen anonym sind, obwohl Geburtsdaten, Postleitzahlen und Fallnummern Personen weiterhin identifizieren können.",
+            "Debug-Logs einbauen, die die fehlerhafte Nachricht vollständig ausgeben. So landen Patientendaten in einem Log-Speicher mit schwächeren Kontrollen und längerer Aufbewahrung."
+          ],
+          "followUps": [
+            "Der Kunde hat keine Umgebung, in der Sie Code ausführen können. Was schlagen Sie vor?",
+            "Um den Fehler nachzustellen, braucht es den genauen Text einer klinischen Freitextnotiz. Wie kommen Sie sicher daran?"
+          ]
+        },
+        "ar": {
+          "title": "تصحيح استيراد نتائج المختبر دون نسخ سجلات المرضى إلى حاسوبك المحمول",
+          "prompt": "تعمل ميدانيًا لدى شبكة مستشفيات (لنسمّها Ferncastle Health) لإصلاح تكامل يستورد نتائج المختبر. يفشل تحليل نحو سجل واحد من كل 2,000 سجل حقيقي، ولا تستطيع إعادة إنتاج الخطأ ببيانات الاختبار. وفي محاولة للمساعدة، يعرض مدير الأنظمة السريرية تصدير 500 سجل حقيقي لمرضى إلى جدول بيانات لتصحح الخطأ على حاسوبك المحمول الليلة. اشرح لماذا ترفض، وكيف تجد الخطأ وتصلحه دون إخراج بيانات المرضى من الأنظمة الخاضعة لرقابة العميل.",
+          "hints": [
+            "ما الاتفاقيات والقوانين التي تحكم هذه البيانات، وهل يسمح أي منها بنسخة على حاسوبك؟",
+            "يفشل المحلل بسبب خاصية في السجل، لا بسبب هوية المريض. ما الذي تحتاج إلى رؤيته لتجد هذه الخاصية؟",
+            "أين يمكن أن يجري التصحيح بحيث لا تغادر البيانات بيئة العميل أبدًا؟"
+          ],
+          "goodAnswerOutline": [
+            "يرفض دون لوم أحد: البيانات الصحية خاضعة للتنظيم (مثل HIPAA في الولايات المتحدة، أو بوصفها فئة خاصة من البيانات بموجب GDPR في الاتحاد الأوروبي)، والعقد وشروط معالجة البيانات تحدد أين يجوز معالجتها، ونسخة على حاسوب محمول تعني خطر تسريب وملاحظة في التدقيق. ويقترح بدائل في المحادثة نفسها حتى لا يتوقف العمل.",
+            "يصحح الخطأ حيث توجد البيانات: يشغّل المحلل داخل بيئة العميل (خادم وسيط jump host، أو بيئة معزولة في شبكته، أو جلسة مشتركة مع موظفيه) مع تسجيل يدوّن حقائق بنيوية عن الأخطاء مثل أطوال الحقول والترميزات وعدد المقاطع وفئات الأحرف، ولا يدوّن القيم أبدًا.",
+            "يبني إعادة إنتاج اصطناعية: بعد معرفة الخاصية المسببة (مثل تسلسل بايتات ليس UTF-8 صالحًا في حقل نصي حر، أو مقطع متكرر غير متوقع)، يولّد سجلات وهمية بهذه الخاصية ويضيفها إلى مجموعة الاختبارات.",
+            "إذا لزم رؤية قيم حقيقية، يسلك الطريق الذي يعتمده العميل: مستخرج منزوع الهوية يُعدّه موظفوه، مقصور على الحقول اللازمة، يُطّلع عليه في أنظمتهم، مع تسجيل الطلب وغرضه.",
+            "ينظّف بعد ذلك: يزيل تسجيل التصحيح، ويتحقق من أن لا ملفات مؤقتة ولا سجلات على الأنظمة المشتركة تحمل قيمًا للمرضى، ويدوّن في وثيقة التسليم ما جرى الاطلاع عليه ولماذا."
+          ],
+          "pitfalls": [
+            "القبول لأن العميل عرض ذلك، كأن عرض مدير يعلو على اتفاقية البيانات والقانون.",
+            "افتراض أن حذف الأسماء يجعل السجلات مجهولة الهوية، مع أن تواريخ الميلاد والرموز البريدية وأرقام الملفات قد تكشف هوية الأشخاص.",
+            "إضافة سجلات تصحيح تطبع الرسالة الفاشلة كاملة، فتنتقل بيانات المرضى إلى مخزن سجلات بضوابط أضعف ومدة احتفاظ أطول."
+          ],
+          "followUps": [
+            "لا يملك العميل أي بيئة يمكنك تشغيل الشيفرة فيها. ماذا تقترح؟",
+            "إعادة إنتاج الخطأ تتطلب النص الحرفي لملاحظة سريرية حرة. كيف تحصل عليه بأمان؟"
+          ]
+        },
+        "ru": {
+          "title": "Отладка импорта лабораторных результатов без копирования данных пациентов на свой ноутбук",
+          "prompt": "Вы работаете на месте в сети больниц (назовём её Ferncastle Health) и чините интеграцию, которая импортирует результаты анализов. Примерно 1 из 2000 реальных записей не разбирается, а на тестовых данных ошибку воспроизвести не удаётся. Желая помочь, руководитель клинических систем предлагает выгрузить 500 реальных записей пациентов в таблицу, чтобы вы отладили всё вечером на своём ноутбуке. Объясните, почему вы отказываетесь, и как найдёте и исправите ошибку, не вынося данные пациентов из контролируемых систем заказчика.",
+          "hints": [
+            "Какие договоры и законы распространяются на эти данные, и разрешает ли хоть один из них копию на вашем ноутбуке?",
+            "Парсер падает из-за какого-то свойства записи, а не из-за того, кто пациент. Что нужно увидеть, чтобы найти это свойство?",
+            "Где можно вести отладку так, чтобы данные никогда не покидали среду заказчика?"
+          ],
+          "goodAnswerOutline": [
+            "Отказывает, никого не обвиняя: медицинские данные регулируются (например, HIPAA в США или как особая категория данных по GDPR в ЕС), договор и условия обработки данных определяют, где их можно обрабатывать, а копия на ноутбуке создаёт риск утечки и замечание аудита. В том же разговоре предлагает альтернативы, чтобы работа не встала.",
+            "Отлаживает там, где лежат данные: запускает парсер в среде заказчика (jump host, песочница в его сети или совместный сеанс с его сотрудниками) с логированием структурных фактов об ошибках, таких как длины полей, кодировки, число сегментов и классы символов, но никогда не значений.",
+            "Строит синтетическое воспроизведение: когда проблемное свойство найдено (например, последовательность байтов в поле свободного текста, не являющаяся корректным UTF-8, или неожиданно повторённый сегмент), генерирует вымышленные записи с этим свойством и добавляет их в тесты.",
+            "Если без реальных значений не обойтись, идёт утверждённым путём заказчика: обезличенная выборка, подготовленная его сотрудниками, только с нужными полями, просмотр в его системах, с записью запроса и цели.",
+            "Прибирает за собой: удаляет отладочное логирование, проверяет, что временные файлы и логи на общих системах не содержат данных пациентов, и указывает в документах передачи, к чему был доступ и зачем."
+          ],
+          "pitfalls": [
+            "Согласиться, раз заказчик сам предложил, как будто предложение руководителя важнее соглашения об обработке данных и закона.",
+            "Считать, что без имён записи анонимны, хотя даты рождения, почтовые индексы и номера карт всё ещё позволяют установить личность.",
+            "Добавить отладочные логи, которые печатают проблемное сообщение целиком, и тем самым перенести данные пациентов в хранилище логов со слабым контролем и долгим сроком хранения."
+          ],
+          "followUps": [
+            "У заказчика нет среды, где вы можете запускать код. Что вы предложите?",
+            "Чтобы воспроизвести ошибку, нужен точный текст свободной клинической заметки. Как получить его безопасно?"
+          ]
+        },
+        "zh": {
+          "title": "不把病人记录拷到笔记本上，调试化验结果导入问题",
+          "prompt": "你被派驻到一家医院集团（称它为 Ferncastle Health），修复一个导入化验结果的集成。真实记录中大约每 2,000 条就有 1 条解析失败，而用测试数据无法复现。一位临床系统经理想帮忙，提出把 500 条真实病人记录导出到电子表格，让你今晚在笔记本上调试。请说明你为什么拒绝，以及如何在病人数据不离开客户受控系统的前提下找到并修复这个问题。",
+          "hints": [
+            "哪些协议和法律约束这些数据？其中有没有允许把副本放在你的笔记本上？",
+            "解析器失败是因为记录的某种特征，而不是因为病人是谁。要找到这个特征，你需要看到什么？",
+            "调试可以在哪里进行，才能让数据始终不离开客户的环境？"
+          ],
+          "goodAnswerOutline": [
+            "拒绝时不责怪任何人：健康数据受监管（例如美国的 HIPAA，或欧盟 GDPR 下的特殊类别数据），合同和数据处理条款规定了数据可以在哪里处理，笔记本上的副本会带来泄露风险和审计问题。在同一次对话中给出替代方案，不让工作停下来。",
+            "在数据所在的地方调试：在客户环境中运行解析器（跳板机、客户网络内的沙箱，或与客户员工共享的会话），日志只记录失败记录的结构性特征，例如字段长度、编码、段数和字符类别，绝不记录值本身。",
+            "构造合成复现：一旦知道出问题的特征（例如自由文本字段中出现不是有效 UTF-8 的字节序列，或出现意外的重复段），就生成具有该特征的虚构记录，加入测试集。",
+            "如果确实需要看到真实值，就走客户批准的流程：由客户员工制作去标识化的数据摘录，只含必要字段，在客户系统上查看，并记录申请和用途。",
+            "事后清理：移除调试日志，确认共享系统上的临时文件和日志中没有病人数据，并在交接文档里写明访问了什么、为什么访问。"
+          ],
+          "pitfalls": [
+            "因为客户主动提出就接受，好像一位经理的提议可以凌驾于数据协议和法律之上。",
+            "以为去掉姓名记录就匿名了，其实出生日期、邮编和病历号仍可能识别出个人。",
+            "加入把失败消息完整打印出来的调试日志，把病人数据带进管控更弱、保留更久的日志存储。"
+          ],
+          "followUps": [
+            "客户没有任何可以让你运行代码的环境。你会提出什么方案？",
+            "复现这个问题需要一段临床自由文本备注的原文。你如何安全地拿到它？"
+          ]
+        },
+        "ja": {
+          "title": "患者記録をノート PC にコピーせずに検査結果の取り込みをデバッグする",
+          "prompt": "あなたは病院グループ（仮に Ferncastle Health とします）に常駐し、検査結果を取り込む連携を修正しています。実データのおよそ 2,000 件に 1 件がパースに失敗し、テストデータでは再現できません。臨床システムの管理者が手助けのつもりで、実際の患者記録 500 件をスプレッドシートに書き出すので今夜ノート PC でデバッグしてはどうかと申し出ました。なぜ断るのか、そして患者データを顧客の管理下にあるシステムから持ち出さずに、どうやって不具合を見つけて直すのかを説明してください。",
+          "hints": [
+            "このデータにはどの契約や法律が適用されますか。その中に、あなたのノート PC へのコピーを認めるものはありますか。",
+            "パーサーが失敗するのはレコードの何らかの性質のせいで、患者が誰かとは関係ありません。その性質を見つけるには何を見る必要がありますか。",
+            "データが顧客の環境から一度も出ないようにするには、デバッグをどこで行えばよいでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "誰も責めずに断る。健康データは規制対象であり（たとえば米国の HIPAA、EU の GDPR における特別な種類のデータ）、契約とデータ処理条件が処理場所を定めている。ノート PC へのコピーは漏えいリスクと監査指摘を生む。仕事が止まらないよう、同じ会話の中で代替案を示す。",
+            "データがある場所でデバッグする。顧客の環境内（踏み台サーバー、顧客ネットワーク内のサンドボックス、または顧客スタッフとの共有セッション）でパーサーを動かし、失敗の構造的な事実だけをログに残す。フィールド長、エンコーディング、セグメント数、文字種などで、値そのものは残さない。",
+            "合成データで再現する。失敗の原因となる性質（たとえば自由記述欄にある UTF-8 として不正なバイト列や、想定外に繰り返されるセグメント）が分かったら、その性質を持つ架空のレコードを生成してテストに加える。",
+            "実際の値をどうしても見る必要があれば、顧客が承認した手順に従う。顧客のスタッフが作成した識別情報を取り除いた抽出データを、必要な項目に限り、顧客のシステム上で確認し、依頼と目的を記録する。",
+            "後片付けをする。デバッグ用のログを外し、共有システム上の一時ファイルやログに患者の値が残っていないことを確認し、何にアクセスしたか、なぜかを引き継ぎ資料に記す。"
+          ],
+          "pitfalls": [
+            "顧客から申し出があったからと受け入れる。管理者の申し出がデータ契約や法律より優先するかのように扱ってしまう。",
+            "氏名を消せば匿名になると思い込む。生年月日、郵便番号、カルテ番号からも個人は特定されうる。",
+            "失敗したメッセージを丸ごと出力するデバッグログを追加し、管理が弱く保存期間の長いログ基盤に患者データを移してしまう。"
+          ],
+          "followUps": [
+            "顧客側にコードを実行できる環境がまったくありません。何を提案しますか。",
+            "不具合の再現に、臨床メモ（自由記述）の正確な文面が必要です。どうすれば安全に入手できますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-handling-credentials-customers-send",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "security-engineer",
+        "devops-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Responding when a customer emails you a production password and an API key",
+          "prompt": "Two weeks into a project with a haulage company (call it Pellbrook Haulage), their IT lead emails you the production database password and an API key for their carrier booking service in plain text, with three colleagues in copy, so you can get started faster. Describe what you do about the credentials, about the email itself, and about the process so that it does not happen again.",
+          "hints": [
+            "Who has seen these values by now, and where are copies stored?",
+            "You did not leak them, but can you still treat them as secret?",
+            "Which channel should the customer use next time, and who should own these credentials?"
+          ],
+          "goodAnswerOutline": [
+            "Treats both credentials as exposed: they now sit in at least four mailboxes, on mail servers, in backups and perhaps on phones. Does not use them, and promptly and politely tells the sender, through a separate channel such as a call, that they need rotating.",
+            "Asks the customer to rotate both: a new database credential, ideally a dedicated account for the integration with only the rights it needs, and a new API key, with the old ones revoked and their access logs checked for unexpected use.",
+            "Handles the email: deletes it from their own mailbox and trash, asks the other recipients to do the same, and accepts that deletion proves nothing, which is why rotation matters. Does not forward it or paste the values into tickets or chat.",
+            "Fixes the process: agrees a channel for secrets, such as the customer's secret manager with access granted to your identity, or a one-time sharing link that expires, and adds it to the kickoff checklist so the next contact knows it.",
+            "Records what happened in the project log without the secret values, and informs the customer's security contact if their policy requires incidents to be reported."
+          ],
+          "pitfalls": [
+            "Using the password just once to start work before rotation, which makes you a user of a credential you know is exposed.",
+            "Replying to all with a warning that quotes the original email, credentials included.",
+            "Lecturing the IT lead in front of colleagues instead of fixing it quietly and offering a better route."
+          ],
+          "followUps": [
+            "The customer says rotating the database password needs a change window three weeks away. What do you do in the meantime?",
+            "How would you design the integration so that nobody ever needs to send you a production password?"
+          ]
+        },
+        "es": {
+          "title": "Qué hacer cuando un cliente te envía por correo una contraseña de producción y una clave de API",
+          "prompt": "A las dos semanas de un proyecto con una empresa de transporte por carretera (llamémosla Pellbrook Haulage), su responsable de TI te envía por correo, en texto plano y con tres compañeros en copia, la contraseña de la base de datos de producción y una clave de API de su servicio de reservas con transportistas, para que puedas empezar antes. Describe qué haces con las credenciales, con el propio correo y con el proceso para que no vuelva a ocurrir.",
+          "hints": [
+            "¿Quién ha visto ya estos valores y dónde hay copias guardadas?",
+            "Tú no los filtraste, pero ¿puedes seguir considerándolos secretos?",
+            "¿Qué canal debería usar el cliente la próxima vez y quién debería ser el dueño de estas credenciales?"
+          ],
+          "goodAnswerOutline": [
+            "Trata ambas credenciales como expuestas: ya están en al menos cuatro buzones, en servidores de correo, en copias de seguridad y quizá en teléfonos. No las usa, y avisa al remitente enseguida y con cortesía, por otro canal como una llamada, de que hay que rotarlas.",
+            "Pide al cliente que rote las dos: una nueva credencial de base de datos, idealmente una cuenta dedicada para la integración con solo los permisos que necesita, y una nueva clave de API, revocando las antiguas y revisando sus registros de acceso por si hubo usos inesperados.",
+            "Gestiona el correo: lo borra de su buzón y de la papelera, pide al resto de destinatarios que hagan lo mismo y asume que borrar no demuestra nada, por eso importa la rotación. No lo reenvía ni pega los valores en tickets o en el chat.",
+            "Corrige el proceso: acuerda un canal para secretos, como el gestor de secretos del cliente con acceso concedido a tu identidad o un enlace de un solo uso que caduca, y lo añade a la lista de arranque del proyecto para que el siguiente contacto lo conozca.",
+            "Registra lo ocurrido en el diario del proyecto sin los valores secretos e informa al contacto de seguridad del cliente si su política exige notificar incidentes."
+          ],
+          "pitfalls": [
+            "Usar la contraseña solo una vez para empezar antes de la rotación, lo que te convierte en usuario de una credencial que sabes expuesta.",
+            "Responder a todos con un aviso que cita el correo original, credenciales incluidas.",
+            "Sermonear al responsable de TI delante de sus compañeros en lugar de resolverlo con discreción y ofrecer una vía mejor."
+          ],
+          "followUps": [
+            "El cliente dice que rotar la contraseña de la base de datos requiere una ventana de cambios dentro de tres semanas. ¿Qué haces mientras tanto?",
+            "¿Cómo diseñarías la integración para que nadie tenga que enviarte nunca una contraseña de producción?"
+          ]
+        },
+        "fr": {
+          "title": "Réagir quand un client vous envoie par e-mail un mot de passe de production et une clé d’API",
+          "prompt": "Deux semaines après le début d’un projet avec une entreprise de transport routier (appelons-la Pellbrook Haulage), son responsable informatique vous envoie par e-mail, en clair et avec trois collègues en copie, le mot de passe de la base de données de production et une clé d’API de son service de réservation auprès des transporteurs, pour que vous puissiez démarrer plus vite. Décrivez ce que vous faites des identifiants, de l’e-mail lui-même et du processus, pour que cela ne se reproduise pas.",
+          "hints": [
+            "Qui a déjà vu ces valeurs, et où en existe-t-il des copies ?",
+            "Ce n’est pas vous qui les avez divulguées, mais pouvez-vous encore les considérer comme secrètes ?",
+            "Quel canal le client devrait-il utiliser la prochaine fois, et à qui devraient appartenir ces identifiants ?"
+          ],
+          "goodAnswerOutline": [
+            "Considère les deux identifiants comme exposés : ils se trouvent dans au moins quatre boîtes aux lettres, sur des serveurs de messagerie, dans des sauvegardes et peut-être sur des téléphones. Ne les utilise pas, et prévient l’expéditeur rapidement et poliment, par un autre canal comme un appel, qu’il faut les renouveler.",
+            "Demande au client de renouveler les deux : un nouvel identifiant de base de données, idéalement un compte dédié à l’intégration avec les seuls droits nécessaires, et une nouvelle clé d’API, avec révocation des anciens et vérification de leurs journaux d’accès pour repérer un usage inattendu.",
+            "Traite l’e-mail : le supprime de sa boîte et de la corbeille, demande aux autres destinataires d’en faire autant, et admet que la suppression ne prouve rien, d’où l’importance du renouvellement. Ne le transfère pas et ne colle pas les valeurs dans des tickets ou une messagerie instantanée.",
+            "Corrige le processus : convient d’un canal pour les secrets, comme le gestionnaire de secrets du client avec un accès accordé à votre identité, ou un lien de partage à usage unique qui expire, et l’ajoute à la check-list de lancement pour que le prochain interlocuteur le connaisse.",
+            "Consigne l’incident dans le journal du projet sans les valeurs secrètes, et informe le contact sécurité du client si sa politique impose de signaler les incidents."
+          ],
+          "pitfalls": [
+            "Utiliser le mot de passe une seule fois pour commencer avant le renouvellement, ce qui fait de vous l’utilisateur d’un identifiant que vous savez exposé.",
+            "Répondre à tous avec un avertissement qui cite l’e-mail d’origine, identifiants compris.",
+            "Faire la leçon au responsable informatique devant ses collègues au lieu de régler cela discrètement et de proposer une meilleure voie."
+          ],
+          "followUps": [
+            "Le client explique que changer le mot de passe de la base exige une fenêtre de changement dans trois semaines. Que faites-vous d’ici là ?",
+            "Comment concevriez-vous l’intégration pour que personne n’ait jamais à vous envoyer un mot de passe de production ?"
+          ]
+        },
+        "de": {
+          "title": "Reagieren, wenn ein Kunde Ihnen ein Produktionspasswort und einen API-Schlüssel per E-Mail schickt",
+          "prompt": "Zwei Wochen nach Projektstart bei einer Spedition (nennen wir sie Pellbrook Haulage) schickt Ihnen deren IT-Leiter das Passwort der Produktionsdatenbank und einen API-Schlüssel für den Buchungsdienst bei Frachtführern im Klartext per E-Mail, mit drei Kollegen in Kopie, damit Sie schneller loslegen können. Beschreiben Sie, was Sie mit den Zugangsdaten, mit der E-Mail selbst und mit dem Ablauf tun, damit das nicht wieder passiert.",
+          "hints": [
+            "Wer hat diese Werte inzwischen gesehen, und wo liegen Kopien?",
+            "Sie haben sie nicht weitergegeben, aber können Sie sie noch als geheim betrachten?",
+            "Welchen Kanal sollte der Kunde beim nächsten Mal nutzen, und wem sollten diese Zugangsdaten gehören?"
+          ],
+          "goodAnswerOutline": [
+            "Behandelt beide Zugangsdaten als offengelegt: Sie liegen nun in mindestens vier Postfächern, auf Mailservern, in Backups und vielleicht auf Handys. Nutzt sie nicht und sagt dem Absender schnell und freundlich über einen anderen Kanal, etwa telefonisch, dass sie rotiert werden müssen.",
+            "Bittet den Kunden, beide zu rotieren: neue Datenbank-Zugangsdaten, am besten ein eigenes Konto für die Integration mit nur den nötigen Rechten, und einen neuen API-Schlüssel. Die alten werden widerrufen und ihre Zugriffsprotokolle auf unerwartete Nutzung geprüft.",
+            "Kümmert sich um die E-Mail: löscht sie aus dem eigenen Postfach und Papierkorb, bittet die anderen Empfänger um dasselbe und akzeptiert, dass Löschen nichts beweist. Deshalb ist die Rotation so wichtig. Leitet sie nicht weiter und kopiert die Werte nicht in Tickets oder Chats.",
+            "Repariert den Ablauf: vereinbart einen Kanal für Geheimnisse, etwa den Secret Manager des Kunden mit Zugriff für Ihre Identität oder einen einmaligen, ablaufenden Freigabelink, und nimmt ihn in die Kickoff-Checkliste auf, damit der nächste Ansprechpartner ihn kennt.",
+            "Hält den Vorfall im Projektprotokoll fest, ohne die geheimen Werte, und informiert den Sicherheitskontakt des Kunden, falls dessen Richtlinie eine Meldung von Vorfällen verlangt."
+          ],
+          "pitfalls": [
+            "Das Passwort vor der Rotation nur einmal benutzen, um anzufangen. Damit nutzen Sie Zugangsdaten, von denen Sie wissen, dass sie offengelegt sind.",
+            "Allen mit einer Warnung antworten, die die ursprüngliche E-Mail samt Zugangsdaten zitiert.",
+            "Den IT-Leiter vor seinen Kollegen belehren, statt es diskret zu lösen und einen besseren Weg anzubieten."
+          ],
+          "followUps": [
+            "Der Kunde sagt, das Datenbankpasswort lasse sich erst in einem Wartungsfenster in drei Wochen ändern. Was tun Sie bis dahin?",
+            "Wie würden Sie die Integration gestalten, damit Ihnen nie jemand ein Produktionspasswort schicken muss?"
+          ]
+        },
+        "ar": {
+          "title": "التصرف عندما يرسل لك عميل كلمة مرور الإنتاج ومفتاح API بالبريد الإلكتروني",
+          "prompt": "بعد أسبوعين من بدء مشروع مع شركة نقل بري (لنسمّها Pellbrook Haulage)، يرسل لك مسؤول تقنية المعلومات لديها بالبريد الإلكتروني كلمة مرور قاعدة بيانات الإنتاج ومفتاح API لخدمة حجز الناقلين لديهم، نصًا صريحًا ومع ثلاثة زملاء في النسخة، لكي تبدأ أسرع. صف ما تفعله بشأن بيانات الاعتماد، وبشأن الرسالة نفسها، وبشأن طريقة العمل حتى لا يتكرر ذلك.",
+          "hints": [
+            "من رأى هذه القيم حتى الآن، وأين توجد نسخ منها؟",
+            "لم تكن أنت من سرّبها، لكن هل ما زال بإمكانك اعتبارها سرية؟",
+            "ما القناة التي ينبغي للعميل استخدامها في المرة القادمة، ومن يجب أن يملك بيانات الاعتماد هذه؟"
+          ],
+          "goodAnswerOutline": [
+            "يعامل بيانات الاعتماد كلها على أنها مكشوفة: فهي الآن في أربعة صناديق بريد على الأقل، وعلى خوادم البريد، وفي النسخ الاحتياطية، وربما على الهواتف. لا يستخدمها، ويبلغ المرسل فورًا وبلطف، عبر قناة أخرى كمكالمة هاتفية، بضرورة تغييرها.",
+            "يطلب من العميل تدوير الاثنين: بيانات اعتماد جديدة لقاعدة البيانات، ويُفضَّل حساب مخصص للتكامل بالصلاحيات اللازمة فقط، ومفتاح API جديد، مع إلغاء القديمين وفحص سجلات الوصول بحثًا عن استخدام غير متوقع.",
+            "يتعامل مع الرسالة: يحذفها من صندوقه ومن سلة المحذوفات، ويطلب من بقية المستلمين فعل الشيء نفسه، ويقرّ بأن الحذف لا يثبت شيئًا، ولهذا يهم التدوير. لا يعيد توجيهها ولا يلصق القيم في التذاكر أو المحادثات.",
+            "يصلح طريقة العمل: يتفق على قناة للأسرار، مثل مدير الأسرار لدى العميل مع منح هويتك صلاحية الوصول، أو رابط مشاركة لمرة واحدة تنتهي صلاحيته، ويضيفها إلى قائمة انطلاق المشروع ليعرفها جهة الاتصال التالية.",
+            "يدوّن ما حدث في سجل المشروع دون القيم السرية، ويبلغ مسؤول الأمن لدى العميل إذا كانت سياسته تشترط الإبلاغ عن الحوادث."
+          ],
+          "pitfalls": [
+            "استخدام كلمة المرور مرة واحدة فقط للبدء قبل التدوير، فتصبح مستخدمًا لبيانات اعتماد تعلم أنها مكشوفة.",
+            "الرد على الجميع بتحذير يقتبس الرسالة الأصلية بما فيها بيانات الاعتماد.",
+            "إلقاء محاضرة على مسؤول تقنية المعلومات أمام زملائه بدل معالجة الأمر بهدوء واقتراح طريق أفضل."
+          ],
+          "followUps": [
+            "يقول العميل إن تغيير كلمة مرور قاعدة البيانات يحتاج إلى نافذة تغيير بعد ثلاثة أسابيع. ماذا تفعل في هذه الأثناء؟",
+            "كيف تصمّم التكامل بحيث لا يحتاج أحد أبدًا إلى إرسال كلمة مرور الإنتاج إليك؟"
+          ]
+        },
+        "ru": {
+          "title": "Что делать, если заказчик прислал по почте пароль от продуктивной базы и API-ключ",
+          "prompt": "Через две недели после начала проекта с транспортной компанией (назовём её Pellbrook Haulage) её ИТ-руководитель присылает вам по почте открытым текстом пароль от продуктивной базы данных и API-ключ от их сервиса бронирования перевозчиков, поставив в копию трёх коллег, чтобы вы быстрее начали работу. Опишите, что вы делаете с учётными данными, с самим письмом и с процессом, чтобы такое не повторилось.",
+          "hints": [
+            "Кто уже видел эти значения и где хранятся копии?",
+            "Утекли они не по вашей вине, но можно ли по-прежнему считать их секретными?",
+            "Каким каналом заказчику пользоваться в следующий раз и кому должны принадлежать эти учётные данные?"
+          ],
+          "goodAnswerOutline": [
+            "Считает оба секрета скомпрометированными: они лежат как минимум в четырёх почтовых ящиках, на почтовых серверах, в резервных копиях и, возможно, на телефонах. Не использует их и быстро и вежливо, по другому каналу, например звонком, сообщает отправителю, что их нужно сменить.",
+            "Просит заказчика сменить оба: новые учётные данные для базы, лучше отдельную учётную запись для интеграции только с нужными правами, и новый API-ключ. Старые отзываются, а их журналы доступа проверяются на неожиданное использование.",
+            "Разбирается с письмом: удаляет его из своего ящика и корзины, просит остальных получателей сделать то же самое и признаёт, что удаление ничего не доказывает, поэтому и важна смена секретов. Не пересылает письмо и не вставляет значения в тикеты или чаты.",
+            "Исправляет процесс: договаривается о канале для секретов, например менеджер секретов заказчика с доступом для вашей учётной записи или одноразовая ссылка с истекающим сроком, и вносит его в чек-лист старта проекта, чтобы следующий контакт о нём знал.",
+            "Фиксирует случившееся в журнале проекта без самих секретов и сообщает контакту заказчика по безопасности, если его политика требует сообщать об инцидентах."
+          ],
+          "pitfalls": [
+            "Воспользоваться паролем всего один раз, чтобы начать до смены. Так вы становитесь пользователем учётных данных, о компрометации которых знаете.",
+            "Ответить всем с предупреждением, в котором процитировано исходное письмо вместе с учётными данными.",
+            "Отчитывать ИТ-руководителя при коллегах вместо того, чтобы спокойно всё исправить и предложить способ получше."
+          ],
+          "followUps": [
+            "Заказчик говорит, что сменить пароль базы можно только в окно изменений через три недели. Что вы делаете до тех пор?",
+            "Как спроектировать интеграцию, чтобы никому никогда не пришлось присылать вам продуктивный пароль?"
+          ]
+        },
+        "zh": {
+          "title": "客户把生产环境密码和 API 密钥用邮件发给你时该怎么办",
+          "prompt": "你和一家公路运输公司（称它为 Pellbrook Haulage）的项目开始两周后，对方的 IT 负责人为了让你尽快开工，用明文邮件把生产数据库密码和他们承运商订舱服务的 API 密钥发给了你，还抄送了三位同事。请说明你如何处理这些凭据、这封邮件本身，以及如何改进流程避免再次发生。",
+          "hints": [
+            "到现在为止谁看过这些值？副本存放在哪些地方？",
+            "泄露的不是你，但你还能把它们当作秘密吗？",
+            "下次客户应该用什么渠道？这些凭据应该归谁所有？"
+          ],
+          "goodAnswerOutline": [
+            "把两项凭据都视为已暴露：它们现在至少在四个邮箱里，还在邮件服务器、备份中，可能还在手机上。不使用它们，并尽快、礼貌地通过另一个渠道（例如电话）告诉发件人需要轮换。",
+            "请客户把两项都轮换：新的数据库凭据，最好是给集成专用、只有所需权限的账号；新的 API 密钥。同时吊销旧凭据，并检查它们的访问日志里有没有异常使用。",
+            "处理邮件：从自己的邮箱和回收站删除，请其他收件人也这样做，并承认删除证明不了什么，这正是要轮换的原因。不转发，也不把这些值贴到工单或聊天里。",
+            "修复流程：约定传递秘密的渠道，比如客户的密钥管理系统并为你的身份授权访问，或者会过期的一次性分享链接；把它写进项目启动清单，让下一位对接人也知道。",
+            "在项目日志里记录这件事但不写入秘密值；如果客户的制度要求上报事件，就通知客户的安全联系人。"
+          ],
+          "pitfalls": [
+            "在轮换之前“只用一次”密码先开工，这等于明知凭据已暴露还在使用它。",
+            "点“全部回复”发出警告，却引用了包含凭据的原邮件。",
+            "当着同事的面教训 IT 负责人，而不是低调解决并提供更好的做法。"
+          ],
+          "followUps": [
+            "客户说轮换数据库密码需要等三周后的变更窗口。这段时间你怎么办？",
+            "你会如何设计集成，让任何人都不需要把生产密码发给你？"
+          ]
+        },
+        "ja": {
+          "title": "顧客から本番パスワードと API キーをメールで送られたときの対応",
+          "prompt": "運送会社（仮に Pellbrook Haulage とします）とのプロジェクトが始まって 2 週間後、先方の IT 責任者が、早く作業を始められるようにと、本番データベースのパスワードと運送業者予約サービスの API キーを平文のメールで送ってきました。同僚 3 人も CC に入っています。認証情報、メールそのもの、そして再発を防ぐための手順について、それぞれどう対応するかを説明してください。",
+          "hints": [
+            "この時点で誰がこれらの値を見ていて、コピーはどこに残っていますか。",
+            "漏らしたのはあなたではありませんが、まだ秘密として扱えるでしょうか。",
+            "次回、顧客はどの経路を使うべきですか。また、これらの認証情報は誰が持つべきですか。"
+          ],
+          "goodAnswerOutline": [
+            "どちらの認証情報も漏えいしたものとして扱う。少なくとも 4 つのメールボックス、メールサーバー、バックアップ、場合によってはスマートフォンにも残っている。使わずに、電話など別の経路で、すぐに丁寧に送信者へ変更が必要だと伝える。",
+            "顧客に両方のローテーションを依頼する。新しいデータベース認証情報（できれば必要な権限だけを持つ連携専用アカウント）と新しい API キーを発行し、古いものは失効させ、アクセスログで想定外の利用がないか確認してもらう。",
+            "メールを処理する。自分の受信箱とごみ箱から削除し、他の受信者にも同じ対応を頼む。ただし削除では何も証明できないので、だからこそローテーションが必要だと理解している。転送したり、値をチケットやチャットに貼ったりしない。",
+            "手順を直す。秘密情報の受け渡し経路を決める。たとえば顧客のシークレットマネージャーであなたの ID にアクセス権を付与する方法や、期限付きの使い捨て共有リンク。これをキックオフのチェックリストに加え、次の担当者にも伝わるようにする。",
+            "経緯をプロジェクトの記録に残す（秘密の値は書かない）。顧客の規程でインシデント報告が必要なら、顧客のセキュリティ担当に知らせる。"
+          ],
+          "pitfalls": [
+            "ローテーション前に「一度だけ」パスワードを使って作業を始める。漏えいしたと分かっている認証情報の利用者になってしまう。",
+            "全員に返信して警告し、その中で認証情報を含む元のメールを引用してしまう。",
+            "静かに解決してより良い方法を示す代わりに、同僚の前で IT 責任者に説教する。"
+          ],
+          "followUps": [
+            "顧客によると、データベースのパスワード変更には 3 週間後の変更ウィンドウが必要です。それまでの間どうしますか。",
+            "誰もあなたに本番パスワードを送る必要がないように、連携をどう設計しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

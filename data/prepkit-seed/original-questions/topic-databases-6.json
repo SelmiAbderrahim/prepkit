@@ -1,0 +1,1137 @@
+{
+  "version": 1,
+  "batch": "topic-databases-6",
+  "questions": [
+    {
+      "slug": "fde-model-water-utility-maintenance",
+      "kind": "system_design",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Data model for a water utility's assets, inspections, work orders and failures",
+          "prompt": "You are deployed to a regional water utility (call it Tallow Creek Water). About 180,000 assets (pipes, valves, pumps, hydrants) are listed in a spreadsheet, work orders live in a ticketing tool, and crews submit inspection forms from tablets. Assets are sometimes replaced in place: a valve is swapped, but the map location keeps its ID. Planners want to ask which asset types and materials fail most often within 12 months of an inspection that rated them good. Crews want an asset's full history on site. Design the data model: the main entities and keys, how inspections, work orders and failures relate to assets, and how the planners' question becomes a query.",
+          "hints": [
+            "Separate the physical asset from the place where it is installed. What happens to the history when a valve is swapped?",
+            "Is a failure its own record or just a type of work order? Think about work orders that are not failures, and failures reported before any work order exists.",
+            "Write the planners' question as SQL in your head. Which timestamps and which join does it need?"
+          ],
+          "goodAnswerOutline": [
+            "Clarifies before modelling: what counts as a failure, which rating scale inspections use, how many years of history exist, and whether crews work offline. Agrees the 12-month window and the meaning of \"rated good\" with the planners.",
+            "Separates asset_location (the network position, with the stable map ID) from asset (the physical item: type, material, manufacturer, install date), joined by an installation table with installed_at and removed_at. A swapped valve keeps its own history, and the location keeps a record of every replacement.",
+            "inspection (asset_id, inspected_at, inspector, condition_rating from a fixed scale, form_version) and work_order (asset or location, type, status, opened_at, closed_at). failure is its own table (asset_id, failed_at, failure_mode code, optional work_order_id), because not every work order is a failure.",
+            "The query: for each inspection rated good, look for a failure on the same physical asset within 12 months of inspected_at, group by type and material, and divide failures by inspections. Count each inspection once, skip inspections younger than 12 months, and index failure (asset_id, failed_at).",
+            "Data quality and lineage: keep the source IDs from the spreadsheet, the ticketing tool and the forms; use code tables for materials and failure modes instead of free text; record when a form version changed the rating scale.",
+            "Crews on site get a denormalized asset history view or read model built from these tables, cached on the tablet where coverage is poor, while the normalized tables stay the record used for analysis."
+          ],
+          "pitfalls": [
+            "Keying everything on the map location, so a new pump inherits the failures of the one it replaced and the failure rates are wrong.",
+            "Treating every closed work order as a failure, which counts routine flushing and planned replacements.",
+            "Storing the failure cause as free text that nobody can group by later.",
+            "Counting inspections from last month in the rate, which makes recent inspections look better than they are because their 12-month window is still open."
+          ],
+          "followUps": [
+            "Planners now want failure rates per kilometre of pipe instead of per asset. What changes in the model and the query?",
+            "Two inspection contractors use different rating scales. How do you compare their results?"
+          ]
+        },
+        "es": {
+          "title": "Modelo de datos de activos, inspecciones, órdenes de trabajo y averías de una empresa de agua",
+          "prompt": "Te asignan a una empresa regional de agua (llamémosla Tallow Creek Water). Unos 180.000 activos (tuberías, válvulas, bombas, hidrantes) están en una hoja de cálculo, las órdenes de trabajo viven en una herramienta de tickets y las cuadrillas envían formularios de inspección desde tabletas. A veces un activo se sustituye en el mismo sitio: se cambia una válvula, pero la ubicación del mapa conserva su ID. Los planificadores quieren saber qué tipos de activo y materiales fallan más en los 12 meses siguientes a una inspección que los calificó como buenos. Las cuadrillas quieren ver el historial completo de un activo sobre el terreno. Diseña el modelo de datos: las entidades y claves principales, cómo se relacionan inspecciones, órdenes de trabajo y averías con los activos, y cómo la pregunta de los planificadores se convierte en una consulta.",
+          "hints": [
+            "Separa el activo físico del lugar donde está instalado. ¿Qué pasa con el historial cuando se cambia una válvula?",
+            "¿Una avería es un registro propio o solo un tipo de orden de trabajo? Piensa en órdenes que no son averías y en averías notificadas antes de que exista una orden.",
+            "Escribe mentalmente la pregunta de los planificadores en SQL. ¿Qué marcas de tiempo y qué join necesita?"
+          ],
+          "goodAnswerOutline": [
+            "Aclara antes de modelar: qué cuenta como avería, qué escala de calificación usan las inspecciones, cuántos años de historial hay y si las cuadrillas trabajan sin conexión. Acuerda con los planificadores la ventana de 12 meses y qué significa \"calificado como bueno\".",
+            "Separa asset_location (la posición en la red, con el ID estable del mapa) de asset (el elemento físico: tipo, material, fabricante, fecha de instalación), unidos por una tabla installation con installed_at y removed_at. Una válvula cambiada conserva su historial y la ubicación registra cada sustitución.",
+            "inspection (asset_id, inspected_at, inspector, condition_rating de una escala fija, form_version) y work_order (activo o ubicación, tipo, estado, opened_at, closed_at). failure es una tabla propia (asset_id, failed_at, código failure_mode, work_order_id opcional), porque no toda orden es una avería.",
+            "La consulta: para cada inspección calificada como buena, busca una avería del mismo activo físico en los 12 meses siguientes a inspected_at, agrupa por tipo y material y divide averías entre inspecciones. Cuenta cada inspección una vez, omite las de menos de 12 meses e indexa failure (asset_id, failed_at).",
+            "Calidad y trazabilidad: conserva los ID de origen de la hoja de cálculo, la herramienta de tickets y los formularios; usa tablas de códigos para materiales y modos de avería en lugar de texto libre; registra cuándo una versión del formulario cambió la escala.",
+            "Las cuadrillas reciben una vista o modelo de lectura desnormalizado con el historial del activo, construido a partir de estas tablas y guardado en la tableta donde hay poca cobertura, mientras las tablas normalizadas siguen siendo el registro para el análisis."
+          ],
+          "pitfalls": [
+            "Usar la ubicación del mapa como clave de todo, de modo que una bomba nueva hereda las averías de la que sustituyó y las tasas salen mal.",
+            "Tratar toda orden de trabajo cerrada como avería, lo que cuenta las purgas rutinarias y las sustituciones planificadas.",
+            "Guardar la causa de la avería como texto libre que luego nadie puede agrupar.",
+            "Incluir en la tasa inspecciones del mes pasado, que parecen mejores de lo que son porque su ventana de 12 meses sigue abierta."
+          ],
+          "followUps": [
+            "Ahora los planificadores quieren tasas de avería por kilómetro de tubería en lugar de por activo. ¿Qué cambia en el modelo y en la consulta?",
+            "Dos contratistas de inspección usan escalas de calificación distintas. ¿Cómo comparas sus resultados?"
+          ]
+        },
+        "fr": {
+          "title": "Modèle de données des équipements, inspections, ordres de travail et défaillances d’un service d’eau",
+          "prompt": "Vous êtes détaché chez un service d’eau régional (appelons-le Tallow Creek Water). Environ 180 000 équipements (conduites, vannes, pompes, bornes d’incendie) figurent dans un tableur, les ordres de travail sont dans un outil de tickets, et les équipes envoient leurs fiches d’inspection depuis des tablettes. Un équipement est parfois remplacé sur place : on change une vanne, mais l’emplacement sur la carte garde son identifiant. Les planificateurs veulent savoir quels types d’équipement et quels matériaux tombent le plus souvent en panne dans les 12 mois suivant une inspection qui les jugeait en bon état. Les équipes veulent voir l’historique complet d’un équipement sur le terrain. Concevez le modèle de données : les entités et clés principales, les liens entre inspections, ordres de travail, défaillances et équipements, et la requête qui répond à la question des planificateurs.",
+          "hints": [
+            "Séparez l’équipement physique de l’endroit où il est installé. Que devient l’historique quand on remplace une vanne ?",
+            "Une défaillance est-elle un enregistrement à part ou seulement un type d’ordre de travail ? Pensez aux ordres qui ne sont pas des pannes, et aux pannes signalées avant tout ordre.",
+            "Écrivez de tête la question des planificateurs en SQL. De quels horodatages et de quelle jointure a-t-elle besoin ?"
+          ],
+          "goodAnswerOutline": [
+            "Clarifie avant de modéliser : ce qui compte comme défaillance, l’échelle de notation des inspections, la profondeur d’historique et le travail hors ligne des équipes. Valide avec les planificateurs la fenêtre de 12 mois et le sens de « jugé en bon état ».",
+            "Sépare asset_location (la position dans le réseau, avec l’identifiant stable de la carte) de asset (l’objet physique : type, matériau, fabricant, date de pose), reliés par une table installation avec installed_at et removed_at. Une vanne remplacée garde son historique et l’emplacement garde la trace de chaque remplacement.",
+            "inspection (asset_id, inspected_at, inspector, condition_rating sur une échelle fixe, form_version) et work_order (équipement ou emplacement, type, statut, opened_at, closed_at). failure est une table à part (asset_id, failed_at, code failure_mode, work_order_id facultatif), car tout ordre n’est pas une panne.",
+            "La requête : pour chaque inspection jugée bonne, chercher une défaillance du même équipement physique dans les 12 mois suivant inspected_at, regrouper par type et matériau, puis diviser les pannes par les inspections. Compter chaque inspection une fois, exclure celles de moins de 12 mois, indexer failure (asset_id, failed_at).",
+            "Qualité et traçabilité : conserver les identifiants d’origine du tableur, de l’outil de tickets et des fiches ; utiliser des tables de codes pour les matériaux et les modes de défaillance plutôt que du texte libre ; noter quand une version de fiche a changé l’échelle.",
+            "Les équipes disposent sur le terrain d’une vue ou d’un modèle de lecture dénormalisé de l’historique, construit à partir de ces tables et mis en cache sur la tablette là où le réseau est faible, tandis que les tables normalisées restent la référence pour l’analyse."
+          ],
+          "pitfalls": [
+            "Tout indexer sur l’emplacement de la carte, si bien qu’une pompe neuve hérite des pannes de celle qu’elle remplace et que les taux sont faux.",
+            "Considérer chaque ordre de travail clos comme une panne, ce qui compte les purges de routine et les remplacements planifiés.",
+            "Stocker la cause de la panne en texte libre, impossible à regrouper ensuite.",
+            "Inclure dans le taux les inspections du mois dernier, qui paraissent meilleures qu’elles ne le sont car leur fenêtre de 12 mois n’est pas close."
+          ],
+          "followUps": [
+            "Les planificateurs veulent maintenant un taux de défaillance par kilomètre de conduite plutôt que par équipement. Qu’est-ce qui change dans le modèle et la requête ?",
+            "Deux prestataires d’inspection utilisent des échelles de notation différentes. Comment comparez-vous leurs résultats ?"
+          ]
+        },
+        "de": {
+          "title": "Datenmodell für Anlagen, Inspektionen, Arbeitsaufträge und Ausfälle eines Wasserversorgers",
+          "prompt": "Sie arbeiten vor Ort bei einem regionalen Wasserversorger (nennen wir ihn Tallow Creek Water). Rund 180.000 Anlagen (Leitungen, Schieber, Pumpen, Hydranten) stehen in einer Tabellenkalkulation, Arbeitsaufträge liegen in einem Ticketsystem, und die Trupps schicken Inspektionsformulare vom Tablet. Anlagen werden manchmal an Ort und Stelle ersetzt: Ein Schieber wird getauscht, aber der Standort auf der Karte behält seine ID. Die Planer wollen wissen, welche Anlagentypen und Werkstoffe innerhalb von 12 Monaten nach einer Inspektion mit der Bewertung „gut“ am häufigsten ausfallen. Die Trupps wollen vor Ort die vollständige Historie einer Anlage sehen. Entwerfen Sie das Datenmodell: die wichtigsten Entitäten und Schlüssel, wie Inspektionen, Arbeitsaufträge und Ausfälle mit Anlagen zusammenhängen und wie die Frage der Planer zur Abfrage wird.",
+          "hints": [
+            "Trennen Sie die physische Anlage vom Ort, an dem sie eingebaut ist. Was passiert mit der Historie, wenn ein Schieber getauscht wird?",
+            "Ist ein Ausfall ein eigener Datensatz oder nur eine Art Arbeitsauftrag? Denken Sie an Aufträge, die keine Ausfälle sind, und an Ausfälle, die gemeldet werden, bevor es einen Auftrag gibt.",
+            "Formulieren Sie die Frage der Planer im Kopf als SQL. Welche Zeitstempel und welchen Join braucht sie?"
+          ],
+          "goodAnswerOutline": [
+            "Klärt vor dem Modellieren: was als Ausfall zählt, welche Bewertungsskala Inspektionen nutzen, wie viele Jahre Historie es gibt und ob die Trupps offline arbeiten. Stimmt das 12-Monats-Fenster und die Bedeutung von „gut bewertet“ mit den Planern ab.",
+            "Trennt asset_location (die Position im Netz, mit der stabilen Karten-ID) von asset (dem physischen Teil: Typ, Werkstoff, Hersteller, Einbaudatum), verbunden über eine Tabelle installation mit installed_at und removed_at. Ein getauschter Schieber behält seine Historie, der Standort jeden Austausch.",
+            "inspection (asset_id, inspected_at, inspector, condition_rating auf fester Skala, form_version) und work_order (Anlage oder Standort, Typ, Status, opened_at, closed_at). failure ist eine eigene Tabelle (asset_id, failed_at, failure_mode-Code, optional work_order_id), denn nicht jeder Auftrag ist ein Ausfall.",
+            "Die Abfrage: Für jede gut bewertete Inspektion einen Ausfall derselben physischen Anlage innerhalb von 12 Monaten nach inspected_at suchen, nach Typ und Werkstoff gruppieren und Ausfälle durch Inspektionen teilen. Jede Inspektion einmal zählen, jüngere als 12 Monate auslassen, failure (asset_id, failed_at) indexieren.",
+            "Datenqualität und Herkunft: die Quell-IDs aus Tabelle, Ticketsystem und Formularen behalten; Codetabellen für Werkstoffe und Ausfallarten statt Freitext; festhalten, wann eine Formularversion die Bewertungsskala geändert hat.",
+            "Die Trupps bekommen eine denormalisierte Historienansicht oder ein Lesemodell, das aus diesen Tabellen gebaut und bei schlechtem Netz auf dem Tablet zwischengespeichert wird. Die normalisierten Tabellen bleiben die Grundlage für Auswertungen."
+          ],
+          "pitfalls": [
+            "Alles am Kartenstandort festmachen, sodass eine neue Pumpe die Ausfälle ihrer Vorgängerin erbt und die Ausfallraten falsch sind.",
+            "Jeden abgeschlossenen Arbeitsauftrag als Ausfall werten und damit routinemäßige Spülungen und geplante Erneuerungen mitzählen.",
+            "Die Ausfallursache als Freitext speichern, nach dem später niemand gruppieren kann.",
+            "Inspektionen vom letzten Monat in die Rate einbeziehen. Sie wirken besser, als sie sind, weil ihr 12-Monats-Fenster noch offen ist."
+          ],
+          "followUps": [
+            "Die Planer wollen jetzt Ausfallraten pro Kilometer Leitung statt pro Anlage. Was ändert sich an Modell und Abfrage?",
+            "Zwei Inspektionsdienstleister nutzen unterschiedliche Bewertungsskalen. Wie vergleichen Sie ihre Ergebnisse?"
+          ]
+        },
+        "ar": {
+          "title": "نموذج بيانات لأصول شركة مياه وعمليات الفحص وأوامر العمل والأعطال",
+          "prompt": "تعمل ميدانيًا لدى شركة مياه إقليمية (لنسمّها Tallow Creek Water). نحو 180,000 أصل (أنابيب وصمامات ومضخات وحنفيات حريق) مدرجة في جدول بيانات، وأوامر العمل في أداة تذاكر، وترسل الفرق نماذج الفحص من أجهزة لوحية. أحيانًا يُستبدل الأصل في مكانه: يُغيَّر صمام لكن موقعه على الخريطة يحتفظ بمعرّفه. يريد المخططون معرفة أنواع الأصول والمواد الأكثر تعطلًا خلال 12 شهرًا من فحص قيّمها بأنها جيدة. وتريد الفرق رؤية السجل الكامل للأصل في الموقع. صمّم نموذج البيانات: الكيانات والمفاتيح الرئيسية، وكيف ترتبط عمليات الفحص وأوامر العمل والأعطال بالأصول، وكيف يتحول سؤال المخططين إلى استعلام.",
+          "hints": [
+            "افصل الأصل المادي عن المكان المركّب فيه. ماذا يحدث للسجل عند تغيير صمام؟",
+            "هل العطل سجل مستقل أم مجرد نوع من أوامر العمل؟ فكّر في أوامر عمل ليست أعطالًا، وفي أعطال يُبلَّغ عنها قبل وجود أي أمر عمل.",
+            "اكتب سؤال المخططين بلغة SQL في ذهنك. ما الطوابع الزمنية وما عملية الربط (join) التي يحتاجها؟"
+          ],
+          "goodAnswerOutline": [
+            "يوضّح قبل النمذجة: ما الذي يُعدّ عطلًا، وما مقياس التقييم في الفحص، وكم سنة من السجل متاحة، وهل تعمل الفرق دون اتصال. ويتفق مع المخططين على نافذة الأشهر الـ12 ومعنى \"قُيّم جيدًا\".",
+            "يفصل asset_location (الموقع في الشبكة بمعرّف الخريطة الثابت) عن asset (القطعة المادية: النوع والمادة والمصنّع وتاريخ التركيب)، ويربطهما بجدول installation فيه installed_at وremoved_at. فيحتفظ الصمام المستبدل بسجله، ويحتفظ الموقع بسجل كل استبدال.",
+            "جدول inspection (asset_id وinspected_at وinspector وcondition_rating من مقياس ثابت وform_version) وجدول work_order (الأصل أو الموقع، النوع، الحالة، opened_at، closed_at). أما failure فجدول مستقل (asset_id وfailed_at ورمز failure_mode وwork_order_id اختياري)، لأن ليس كل أمر عمل عطلًا.",
+            "الاستعلام: لكل فحص قُيّم جيدًا، ابحث عن عطل في الأصل المادي نفسه خلال 12 شهرًا من inspected_at، ثم جمّع حسب النوع والمادة واقسم الأعطال على عدد الفحوص. احسب كل فحص مرة واحدة، واستبعد الفحوص الأحدث من 12 شهرًا، وأنشئ فهرسًا على failure (asset_id, failed_at).",
+            "جودة البيانات وتتبّع مصدرها: احتفظ بمعرّفات المصدر من جدول البيانات وأداة التذاكر والنماذج، واستخدم جداول رموز للمواد وأنماط الأعطال بدل النص الحر، وسجّل متى غيّر إصدار النموذج مقياس التقييم.",
+            "تحصل الفرق في الموقع على عرض أو نموذج قراءة غير مُطبَّع لسجل الأصل، مبني من هذه الجداول ومخزّن مؤقتًا على الجهاز اللوحي حيث التغطية ضعيفة، بينما تبقى الجداول المُطبَّعة المرجع المعتمد للتحليل."
+          ],
+          "pitfalls": [
+            "ربط كل شيء بموقع الخريطة، فترث المضخة الجديدة أعطال المضخة التي حلّت محلها وتصبح معدلات الأعطال خاطئة.",
+            "اعتبار كل أمر عمل مغلق عطلًا، فيُحسب الغسيل الروتيني للأنابيب والاستبدال المخطط له.",
+            "تخزين سبب العطل نصًا حرًا لا يستطيع أحد التجميع حسبه لاحقًا.",
+            "إدخال فحوص الشهر الماضي في المعدل، فتبدو أفضل مما هي عليه لأن نافذة الأشهر الـ12 الخاصة بها لم تنتهِ بعد."
+          ],
+          "followUps": [
+            "يريد المخططون الآن معدل الأعطال لكل كيلومتر من الأنابيب بدل كل أصل. ما الذي يتغير في النموذج والاستعلام؟",
+            "يستخدم مقاولا فحص مقياسي تقييم مختلفين. كيف تقارن نتائجهما؟"
+          ]
+        },
+        "ru": {
+          "title": "Модель данных для объектов, осмотров, нарядов и отказов водоканала",
+          "prompt": "Вы работаете на месте у регионального водоканала (назовём его Tallow Creek Water). Около 180 000 объектов (трубы, задвижки, насосы, гидранты) ведутся в электронной таблице, наряды на работы хранятся в тикет-системе, а бригады отправляют формы осмотра с планшетов. Иногда объект меняют на том же месте: задвижку заменили, а точка на карте сохранила свой ID. Планировщики хотят знать, какие типы объектов и материалы чаще всего отказывают в течение 12 месяцев после осмотра с оценкой «хорошее». Бригадам на месте нужна полная история объекта. Спроектируйте модель данных: основные сущности и ключи, связи осмотров, нарядов и отказов с объектами и то, как вопрос планировщиков превращается в запрос.",
+          "hints": [
+            "Отделите физический объект от места, где он установлен. Что происходит с историей, когда меняют задвижку?",
+            "Отказ: отдельная запись или просто вид наряда? Вспомните наряды, которые не связаны с отказами, и отказы, о которых сообщили раньше, чем появился наряд.",
+            "Напишите вопрос планировщиков на SQL в уме. Какие отметки времени и какое соединение (join) ему нужны?"
+          ],
+          "goodAnswerOutline": [
+            "Уточняет до моделирования: что считается отказом, какая шкала оценки в осмотрах, за сколько лет есть история, работают ли бригады без связи. Согласует с планировщиками окно в 12 месяцев и смысл оценки «хорошее».",
+            "Разделяет asset_location (позиция в сети со стабильным ID на карте) и asset (физическое изделие: тип, материал, производитель, дата монтажа), связывая их таблицей installation с installed_at и removed_at. Заменённая задвижка сохраняет свою историю, а точка хранит запись о каждой замене.",
+            "inspection (asset_id, inspected_at, inspector, condition_rating по фиксированной шкале, form_version) и work_order (объект или точка, тип, статус, opened_at, closed_at). failure выделена в отдельную таблицу (asset_id, failed_at, код failure_mode, необязательный work_order_id), потому что не каждый наряд означает отказ.",
+            "Запрос: для каждого осмотра с оценкой «хорошее» найти отказ того же физического объекта в течение 12 месяцев после inspected_at, сгруппировать по типу и материалу и разделить число отказов на число осмотров. Каждый осмотр считать один раз, осмотры моложе 12 месяцев исключить, проиндексировать failure (asset_id, failed_at).",
+            "Качество и происхождение данных: сохранять исходные ID из таблицы, тикет-системы и форм; использовать справочники материалов и видов отказа вместо свободного текста; фиксировать, когда версия формы изменила шкалу оценки.",
+            "Бригады на месте получают денормализованное представление или модель чтения с историей объекта, построенную из этих таблиц и закэшированную на планшете там, где плохая связь. Нормализованные таблицы остаются основой для анализа."
+          ],
+          "pitfalls": [
+            "Привязать всё к точке на карте, из-за чего новый насос наследует отказы предыдущего и доля отказов искажается.",
+            "Считать каждый закрытый наряд отказом, включая плановые промывки и запланированные замены.",
+            "Хранить причину отказа свободным текстом, по которому потом невозможно группировать.",
+            "Включать в расчёт осмотры прошлого месяца. Они выглядят лучше, чем есть, потому что их 12-месячное окно ещё не закрылось."
+          ],
+          "followUps": [
+            "Теперь планировщики хотят долю отказов на километр трубы, а не на объект. Что меняется в модели и запросе?",
+            "Два подрядчика по осмотрам используют разные шкалы оценки. Как сравнить их результаты?"
+          ]
+        },
+        "zh": {
+          "title": "为供水公司的资产、巡检、工单和故障设计数据模型",
+          "prompt": "你被派驻到一家地区供水公司（称它为 Tallow Creek Water）。约 180,000 项资产（管道、阀门、水泵、消防栓）记录在一张电子表格里，工单在一个工单系统中，巡检班组用平板提交巡检表。资产有时会原地更换：阀门换了，但地图上的位置保留原来的 ID。规划人员想知道：在一次评为“良好”的巡检之后 12 个月内，哪些资产类型和材质故障最多。班组希望在现场看到一项资产的完整历史。请设计数据模型：主要实体和键，巡检、工单和故障如何与资产关联，以及规划人员的问题如何变成一条查询。",
+          "hints": [
+            "把实物资产和它的安装位置分开。更换阀门时，历史会怎样？",
+            "故障是一条独立记录，还是工单的一种类型？想想不属于故障的工单，以及在任何工单出现之前就上报的故障。",
+            "在脑子里把规划人员的问题写成 SQL。它需要哪些时间戳，哪个连接（join）？"
+          ],
+          "goodAnswerOutline": [
+            "建模前先澄清：什么算故障，巡检用什么评分等级，有多少年历史，班组是否离线工作。与规划人员确认 12 个月窗口以及“评为良好”的含义。",
+            "把 asset_location（管网中的位置，带稳定的地图 ID）和 asset（实物：类型、材质、厂商、安装日期）分开，用带 installed_at 和 removed_at 的 installation 表关联。换下的阀门保留自己的历史，位置也保留每次更换的记录。",
+            "inspection（asset_id、inspected_at、inspector、固定等级的 condition_rating、form_version）和 work_order（资产或位置、类型、状态、opened_at、closed_at）。failure 单独成表（asset_id、failed_at、failure_mode 代码、可选的 work_order_id），因为并非每张工单都是故障。",
+            "查询：对每次评为良好的巡检，查找同一实物资产在 inspected_at 之后 12 个月内的故障，按类型和材质分组，用故障数除以巡检数。每次巡检只计一次，跳过不满 12 个月的巡检，并为 failure (asset_id, failed_at) 建索引。",
+            "数据质量与溯源：保留电子表格、工单系统和巡检表的源 ID；材质和故障模式用代码表而不是自由文本；记录哪个表单版本改变了评分等级。",
+            "现场班组使用由这些表生成的反规范化资产历史视图或读模型，在信号差的地方缓存在平板上；规范化的表仍是分析所依据的记录。"
+          ],
+          "pitfalls": [
+            "一切都以地图位置为键，结果新水泵继承了被替换水泵的故障，故障率算错。",
+            "把每张已关闭的工单都当成故障，把例行冲洗和计划内更换也算了进去。",
+            "把故障原因存成自由文本，之后没人能按它分组。",
+            "把上个月的巡检也算进比率。它们的 12 个月窗口还没结束，所以看起来比实际更好。"
+          ],
+          "followUps": [
+            "规划人员现在想要按每公里管道而不是按资产计算故障率。模型和查询要怎么改？",
+            "两家巡检承包商使用不同的评分等级。你如何比较他们的结果？"
+          ]
+        },
+        "ja": {
+          "title": "水道事業者の資産・点検・作業指示・故障のデータモデル",
+          "prompt": "あなたは地域の水道事業者（仮に Tallow Creek Water とします）に常駐しています。約 180,000 件の資産（管路、バルブ、ポンプ、消火栓）はスプレッドシートで管理され、作業指示はチケット管理ツールにあり、作業班はタブレットから点検フォームを送信します。資産はその場で交換されることがあります。バルブを交換しても、地図上の位置は同じ ID のままです。計画担当者は、点検で「良好」と評価されてから 12 か月以内に故障が多い資産種別と材質を知りたいと考えています。作業班は現場で資産の履歴をすべて見たいと考えています。データモデルを設計してください。主なエンティティとキー、点検・作業指示・故障と資産の関係、そして計画担当者の問いをどのようなクエリにするかを説明してください。",
+          "hints": [
+            "物理的な資産と、それが設置されている場所を分けて考えましょう。バルブを交換したとき、履歴はどうなりますか。",
+            "故障は独立したレコードですか、それとも作業指示の一種ですか。故障ではない作業指示や、作業指示より先に報告される故障を考えてみましょう。",
+            "計画担当者の問いを頭の中で SQL にしてみましょう。どのタイムスタンプと、どの結合（join）が必要ですか。"
+          ],
+          "goodAnswerOutline": [
+            "モデリングの前に確認する。何を故障とみなすか、点検の評価尺度、履歴が何年分あるか、作業班がオフラインで作業するか。12 か月の期間と「良好と評価」の意味を計画担当者と合意する。",
+            "asset_location（管網上の位置。地図の安定した ID を持つ）と asset（物理的な機器。種別、材質、メーカー、設置日）を分け、installed_at と removed_at を持つ installation テーブルで結ぶ。交換されたバルブは自分の履歴を保ち、位置にはすべての交換記録が残る。",
+            "inspection（asset_id、inspected_at、inspector、固定尺度の condition_rating、form_version）と work_order（資産または位置、種別、状態、opened_at、closed_at）。failure は独立したテーブル（asset_id、failed_at、failure_mode コード、任意の work_order_id）にする。作業指示がすべて故障とは限らないからだ。",
+            "クエリ：良好と評価された点検ごとに、同じ物理資産で inspected_at から 12 か月以内の故障を探し、種別と材質で集計して故障数を点検数で割る。各点検は一度だけ数え、12 か月未満の点検は除外し、failure (asset_id, failed_at) にインデックスを張る。",
+            "データ品質と来歴：スプレッドシート、チケット管理ツール、フォームのソース ID を保持する。材質と故障モードは自由記述ではなくコード表にする。フォームのどの版で評価尺度が変わったかを記録する。",
+            "作業班には、これらのテーブルから作った非正規化の資産履歴ビューまたは読み取りモデルを提供し、電波の弱い場所ではタブレットにキャッシュする。分析の基準は正規化されたテーブルのままにする。"
+          ],
+          "pitfalls": [
+            "すべてを地図上の位置をキーにしてしまい、新しいポンプが前のポンプの故障を引き継いで故障率が狂う。",
+            "完了した作業指示をすべて故障とみなし、定期的な管洗浄や計画的な更新まで数えてしまう。",
+            "故障原因を自由記述で保存し、後から誰も集計できなくなる。",
+            "先月の点検まで比率に含めてしまう。12 か月の期間がまだ終わっていないため、実際より良く見える。"
+          ],
+          "followUps": [
+            "計画担当者が、資産単位ではなく管路 1 キロメートルあたりの故障率を求めてきました。モデルとクエリの何が変わりますか。",
+            "2 社の点検業者が異なる評価尺度を使っています。結果をどう比較しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-history-of-a-changing-org-structure",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Reporting sales by region as the organisation was on the day of each sale",
+          "prompt": "A building supplies distributor (call it Kestrelby Supply) reorganises its sales regions about twice a year: branches move between regions, regions merge, and a new region was created last spring. Today a branches table holds each branch's current region_id, and the sales report joins sales to branches. Finance has noticed that last year's totals by region change after every reorganisation. They want two reports: sales by region as the organisation was on the date of each sale, and last year's sales restated under today's regions for comparison. Explain how you would model the history and how each report would query it.",
+          "hints": [
+            "What actually changes over time: the region, or the link between a branch and a region?",
+            "Slowly changing dimensions come in types. Which type keeps old values, and which one overwrites them?",
+            "Each sale needs the assignment that was valid on the sale date. How do you make sure exactly one row matches?"
+          ],
+          "goodAnswerOutline": [
+            "Names the bug: the report joins historical facts to current attributes, so each reorganisation rewrites the past. The fix is to keep the branch to region assignment with validity dates (a type 2 slowly changing dimension) instead of overwriting it.",
+            "Model: branch_region_assignment(branch_id, region_id, valid_from, valid_to) with half-open intervals [valid_from, valid_to) and a null or far-future valid_to on the current row. Regions may need their own history too, for renames and merges, with a mapping from old regions to their successors.",
+            "Integrity: no overlapping intervals per branch and no gaps. In PostgreSQL, an exclusion constraint on (branch_id WITH =, daterange(valid_from, valid_to) WITH &&), using the btree_gist extension, rejects overlaps. Gaps are caught by a check in the load or a test.",
+            "\"As it was\" report: join each sale to the assignment where sale_date >= valid_from and (valid_to is null or sale_date < valid_to). In a star schema the alternative is a surrogate key per dimension version, stamped on the fact row at load time, so queries need no date join.",
+            "\"Restated\" report: join sales to the current assignment only (a type 1 view of the same data). One model answers both questions, and each report labels which view it shows.",
+            "Process: reorganisations arrive with an effective date and are sometimes backdated. Decides with finance whether a backdated change may alter closed periods, and considers a recorded_at column (bitemporal) so past report runs can be reproduced."
+          ],
+          "pitfalls": [
+            "Using inclusive end dates, so a sale on the changeover day matches two regions and is counted twice.",
+            "Copying the region name onto each sale at insert time and calling it history. That cannot produce the restated report and breaks when a region is renamed.",
+            "Adding valid_from and valid_to without any constraint, so overlapping rows appear after the first manual fix."
+          ],
+          "followUps": [
+            "Finance finds that a reorganisation was entered with the wrong date three months ago. How do you correct it without losing what earlier reports showed?",
+            "For one quarter, a branch's sales are split between two regions by percentage. How does the model change?"
+          ]
+        },
+        "es": {
+          "title": "Informar las ventas por región según la organización vigente el día de cada venta",
+          "prompt": "Un distribuidor de materiales de construcción (llamémoslo Kestrelby Supply) reorganiza sus regiones comerciales unas dos veces al año: las sucursales cambian de región, las regiones se fusionan y la primavera pasada se creó una nueva. Hoy una tabla branches guarda el region_id actual de cada sucursal, y el informe de ventas une ventas con sucursales. Finanzas ha notado que los totales por región del año pasado cambian tras cada reorganización. Quiere dos informes: las ventas por región tal como era la organización en la fecha de cada venta, y las ventas del año pasado reexpresadas con las regiones actuales para poder comparar. Explica cómo modelarías el historial y cómo consultaría cada informe.",
+          "hints": [
+            "¿Qué cambia realmente con el tiempo: la región o el vínculo entre una sucursal y una región?",
+            "Las dimensiones lentamente cambiantes tienen tipos. ¿Cuál conserva los valores antiguos y cuál los sobrescribe?",
+            "Cada venta necesita la asignación vigente en su fecha. ¿Cómo garantizas que coincida exactamente una fila?"
+          ],
+          "goodAnswerOutline": [
+            "Nombra el fallo: el informe une hechos históricos con atributos actuales, así que cada reorganización reescribe el pasado. La solución es guardar la asignación de sucursal a región con fechas de vigencia (una dimensión lentamente cambiante de tipo 2) en lugar de sobrescribirla.",
+            "Modelo: branch_region_assignment(branch_id, region_id, valid_from, valid_to) con intervalos semiabiertos [valid_from, valid_to) y valid_to nulo o muy futuro en la fila actual. Las regiones también pueden necesitar historial propio, para cambios de nombre y fusiones, con un mapeo de regiones antiguas a sus sucesoras.",
+            "Integridad: sin intervalos solapados por sucursal y sin huecos. En PostgreSQL, una restricción de exclusión sobre (branch_id WITH =, daterange(valid_from, valid_to) WITH &&), con la extensión btree_gist, rechaza los solapamientos. Los huecos se detectan con una comprobación en la carga o con un test.",
+            "Informe \"tal como era\": une cada venta con la asignación donde sale_date >= valid_from y (valid_to is null o sale_date < valid_to). En un esquema en estrella, la alternativa es una clave sustituta por versión de la dimensión, grabada en la fila de hechos al cargarla, para que las consultas no necesiten el join por fechas.",
+            "Informe \"reexpresado\": une las ventas solo con la asignación actual (una vista de tipo 1 de los mismos datos). Un único modelo responde a ambas preguntas y cada informe indica qué vista muestra.",
+            "Proceso: las reorganizaciones llegan con una fecha efectiva y a veces con efecto retroactivo. Decide con finanzas si un cambio retroactivo puede alterar periodos cerrados y valora una columna recorded_at (bitemporal) para poder reproducir informes ya emitidos."
+          ],
+          "pitfalls": [
+            "Usar fechas de fin inclusivas, de modo que una venta del día del cambio coincide con dos regiones y se cuenta dos veces.",
+            "Copiar el nombre de la región en cada venta al insertarla y llamarlo historial. Así no se puede obtener el informe reexpresado y todo se rompe cuando se renombra una región.",
+            "Añadir valid_from y valid_to sin ninguna restricción, de modo que aparecen filas solapadas tras la primera corrección manual."
+          ],
+          "followUps": [
+            "Finanzas descubre que una reorganización se registró con fecha equivocada hace tres meses. ¿Cómo la corriges sin perder lo que mostraban los informes anteriores?",
+            "Durante un trimestre, las ventas de una sucursal se reparten entre dos regiones por porcentaje. ¿Cómo cambia el modelo?"
+          ]
+        },
+        "fr": {
+          "title": "Ventes par région selon l’organisation en vigueur le jour de chaque vente",
+          "prompt": "Un distributeur de matériaux de construction (appelons-le Kestrelby Supply) réorganise ses régions commerciales environ deux fois par an : des agences changent de région, des régions fusionnent, et une nouvelle région a été créée au printemps dernier. Aujourd’hui, une table branches contient le region_id actuel de chaque agence, et le rapport des ventes joint les ventes aux agences. La finance a remarqué que les totaux par région de l’an dernier changent après chaque réorganisation. Elle veut deux rapports : les ventes par région selon l’organisation à la date de chaque vente, et les ventes de l’an dernier retraitées selon les régions actuelles pour comparaison. Expliquez comment vous modéliseriez l’historique et comment chaque rapport l’interrogerait.",
+          "hints": [
+            "Qu’est-ce qui change vraiment au fil du temps : la région, ou le lien entre une agence et une région ?",
+            "Les dimensions à évolution lente ont plusieurs types. Lequel conserve les anciennes valeurs, lequel les écrase ?",
+            "Chaque vente a besoin de l’affectation valide à sa date. Comment garantir qu’une seule ligne corresponde ?"
+          ],
+          "goodAnswerOutline": [
+            "Nomme le bug : le rapport joint des faits historiques à des attributs actuels, donc chaque réorganisation réécrit le passé. La correction consiste à conserver l’affectation agence vers région avec des dates de validité (une dimension à évolution lente de type 2) au lieu de l’écraser.",
+            "Modèle : branch_region_assignment(branch_id, region_id, valid_from, valid_to) avec des intervalles semi-ouverts [valid_from, valid_to) et un valid_to nul ou très lointain sur la ligne courante. Les régions peuvent aussi avoir leur propre historique, pour les renommages et fusions, avec une correspondance des anciennes régions vers leurs successeures.",
+            "Intégrité : ni chevauchement ni trou par agence. Sous PostgreSQL, une contrainte d’exclusion sur (branch_id WITH =, daterange(valid_from, valid_to) WITH &&), avec l’extension btree_gist, rejette les chevauchements. Les trous sont détectés par un contrôle au chargement ou un test.",
+            "Rapport « tel quel » : joindre chaque vente à l’affectation où sale_date >= valid_from et (valid_to is null ou sale_date < valid_to). Dans un schéma en étoile, l’alternative est une clé de substitution par version de dimension, inscrite sur la ligne de fait au chargement, pour que les requêtes se passent de la jointure sur les dates.",
+            "Rapport « retraité » : joindre les ventes à la seule affectation courante (une vue de type 1 des mêmes données). Un seul modèle répond aux deux questions, et chaque rapport indique quelle vue il présente.",
+            "Processus : les réorganisations arrivent avec une date d’effet, parfois rétroactive. Décide avec la finance si un changement rétroactif peut modifier des périodes clôturées, et envisage une colonne recorded_at (bitemporelle) pour reproduire des rapports déjà publiés."
+          ],
+          "pitfalls": [
+            "Utiliser des dates de fin inclusives, si bien qu’une vente le jour du changement correspond à deux régions et compte double.",
+            "Copier le nom de la région sur chaque vente à l’insertion et appeler cela un historique. Le rapport retraité devient impossible, et tout casse quand une région est renommée.",
+            "Ajouter valid_from et valid_to sans aucune contrainte, si bien que des lignes qui se chevauchent apparaissent dès la première correction manuelle."
+          ],
+          "followUps": [
+            "La finance découvre qu’une réorganisation a été saisie avec une mauvaise date il y a trois mois. Comment corriger sans perdre ce que montraient les rapports précédents ?",
+            "Pendant un trimestre, les ventes d’une agence sont réparties entre deux régions selon un pourcentage. Comment le modèle évolue-t-il ?"
+          ]
+        },
+        "de": {
+          "title": "Umsatz nach Region so berichten, wie die Organisation am Tag des Verkaufs aussah",
+          "prompt": "Ein Baustoffhändler (nennen wir ihn Kestrelby Supply) organisiert seine Vertriebsregionen etwa zweimal im Jahr neu: Filialen wechseln die Region, Regionen werden zusammengelegt, und im letzten Frühjahr kam eine neue Region hinzu. Heute speichert eine Tabelle branches die aktuelle region_id jeder Filiale, und der Umsatzbericht verbindet Verkäufe mit Filialen. Dem Controlling ist aufgefallen, dass sich die Vorjahressummen pro Region nach jeder Neuorganisation ändern. Gewünscht sind zwei Berichte: Umsatz nach Region so, wie die Organisation am Verkaufsdatum aussah, und der Vorjahresumsatz umgerechnet auf die heutigen Regionen zum Vergleich. Erklären Sie, wie Sie die Historie modellieren und wie jeder Bericht sie abfragt.",
+          "hints": [
+            "Was ändert sich eigentlich über die Zeit: die Region oder die Zuordnung zwischen Filiale und Region?",
+            "Slowly Changing Dimensions gibt es in mehreren Typen. Welcher behält alte Werte, welcher überschreibt sie?",
+            "Jeder Verkauf braucht die Zuordnung, die am Verkaufsdatum galt. Wie stellen Sie sicher, dass genau eine Zeile passt?"
+          ],
+          "goodAnswerOutline": [
+            "Benennt den Fehler: Der Bericht verbindet historische Fakten mit aktuellen Attributen, also schreibt jede Neuorganisation die Vergangenheit um. Die Lösung: die Zuordnung Filiale zu Region mit Gültigkeitsdaten speichern (eine Slowly Changing Dimension Typ 2), statt sie zu überschreiben.",
+            "Modell: branch_region_assignment(branch_id, region_id, valid_from, valid_to) mit halboffenen Intervallen [valid_from, valid_to) und einem leeren oder weit in der Zukunft liegenden valid_to in der aktuellen Zeile. Auch Regionen brauchen eventuell eine eigene Historie für Umbenennungen und Zusammenlegungen, mit einer Zuordnung alter Regionen zu ihren Nachfolgern.",
+            "Integrität: keine überlappenden Intervalle pro Filiale und keine Lücken. In PostgreSQL lehnt ein Exclusion Constraint auf (branch_id WITH =, daterange(valid_from, valid_to) WITH &&) mit der Erweiterung btree_gist Überlappungen ab. Lücken findet eine Prüfung beim Laden oder ein Test.",
+            "Bericht „wie damals“: jeden Verkauf mit der Zuordnung verbinden, bei der sale_date >= valid_from und (valid_to is null oder sale_date < valid_to) gilt. Im Sternschema ist die Alternative ein Surrogatschlüssel pro Dimensionsversion, der beim Laden in die Faktenzeile geschrieben wird, sodass Abfragen keinen Datums-Join brauchen.",
+            "Bericht „umgerechnet“: Verkäufe nur mit der aktuellen Zuordnung verbinden (eine Typ-1-Sicht auf dieselben Daten). Ein Modell beantwortet beide Fragen, und jeder Bericht kennzeichnet, welche Sicht er zeigt.",
+            "Prozess: Neuorganisationen kommen mit einem Stichtag, manchmal rückwirkend. Klärt mit dem Controlling, ob rückwirkende Änderungen abgeschlossene Perioden verändern dürfen, und erwägt eine Spalte recorded_at (bitemporal), um frühere Berichtsläufe nachvollziehen zu können."
+          ],
+          "pitfalls": [
+            "Inklusive Enddaten verwenden, sodass ein Verkauf am Stichtag zu zwei Regionen passt und doppelt zählt.",
+            "Den Regionsnamen beim Einfügen in jeden Verkauf kopieren und das Historie nennen. Damit ist der umgerechnete Bericht unmöglich, und alles bricht, sobald eine Region umbenannt wird.",
+            "valid_from und valid_to ohne jeden Constraint einführen, sodass nach der ersten manuellen Korrektur überlappende Zeilen entstehen."
+          ],
+          "followUps": [
+            "Das Controlling stellt fest, dass eine Neuorganisation vor drei Monaten mit falschem Datum erfasst wurde. Wie korrigieren Sie das, ohne zu verlieren, was frühere Berichte zeigten?",
+            "Für ein Quartal wird der Umsatz einer Filiale prozentual auf zwei Regionen aufgeteilt. Wie ändert sich das Modell?"
+          ]
+        },
+        "ar": {
+          "title": "تقرير المبيعات حسب المنطقة كما كان الهيكل التنظيمي يوم كل عملية بيع",
+          "prompt": "يعيد موزّع لمواد البناء (لنسمّه Kestrelby Supply) تنظيم مناطق المبيعات نحو مرتين في السنة: تنتقل الفروع بين المناطق، وتندمج مناطق، وأُنشئت منطقة جديدة في الربيع الماضي. حاليًا يخزّن جدول branches قيمة region_id الحالية لكل فرع، ويربط تقرير المبيعات المبيعات بالفروع. لاحظ قسم المالية أن إجماليات العام الماضي حسب المنطقة تتغير بعد كل إعادة تنظيم. ويريد تقريرين: المبيعات حسب المنطقة كما كان التنظيم في تاريخ كل عملية بيع، ومبيعات العام الماضي معاد عرضها وفق مناطق اليوم للمقارنة. اشرح كيف تنمذج السجل التاريخي وكيف يستعلم كل تقرير عنه.",
+          "hints": [
+            "ما الذي يتغير فعلًا مع الوقت: المنطقة، أم الربط بين الفرع والمنطقة؟",
+            "للأبعاد بطيئة التغير (slowly changing dimensions) أنواع. أيها يحتفظ بالقيم القديمة وأيها يستبدلها؟",
+            "كل عملية بيع تحتاج إلى الإسناد الساري في تاريخها. كيف تضمن أن صفًا واحدًا فقط يطابق؟"
+          ],
+          "goodAnswerOutline": [
+            "يسمّي الخلل: التقرير يربط وقائع تاريخية بسمات حالية، فكل إعادة تنظيم تعيد كتابة الماضي. والحل حفظ إسناد الفرع إلى المنطقة مع تواريخ سريان (بُعد بطيء التغير من النوع 2) بدل الكتابة فوقه.",
+            "النموذج: branch_region_assignment(branch_id, region_id, valid_from, valid_to) بفترات نصف مفتوحة [valid_from, valid_to)، مع valid_to فارغ أو بعيد جدًا في الصف الحالي. وقد تحتاج المناطق نفسها إلى سجل خاص بها لتغيير الأسماء والدمج، مع ربط المناطق القديمة بالمناطق التي خلفتها.",
+            "السلامة: لا تداخل في الفترات لكل فرع ولا فجوات. في PostgreSQL يرفض قيد الاستبعاد (exclusion constraint) على (branch_id WITH =, daterange(valid_from, valid_to) WITH &&) مع الامتداد btree_gist أي تداخل. أما الفجوات فيكشفها فحص أثناء التحميل أو اختبار.",
+            "تقرير \"كما كان\": اربط كل عملية بيع بالإسناد الذي يحقق sale_date >= valid_from و(valid_to is null أو sale_date < valid_to). وفي مخطط النجمة البديل مفتاح بديل (surrogate key) لكل إصدار من البُعد يُكتب في صف الحقائق عند تحميله، فلا تحتاج الاستعلامات إلى ربط بالتواريخ.",
+            "تقرير \"معاد العرض\": اربط المبيعات بالإسناد الحالي فقط (عرض من النوع 1 للبيانات نفسها). نموذج واحد يجيب عن السؤالين، وكل تقرير يوضّح أي عرض يقدّمه.",
+            "العملية: تصل إعادة التنظيم بتاريخ نفاذ، وأحيانًا بأثر رجعي. يقرر مع المالية هل يجوز لتغيير رجعي أن يعدّل فترات مغلقة، ويفكّر في عمود recorded_at (ثنائي الزمن) لإعادة إنتاج تقارير سبق إصدارها."
+          ],
+          "pitfalls": [
+            "استخدام تواريخ نهاية شاملة، فتطابق عملية بيع في يوم التغيير منطقتين وتُحسب مرتين.",
+            "نسخ اسم المنطقة إلى كل عملية بيع عند الإدراج وتسمية ذلك سجلًا تاريخيًا. هذا لا ينتج التقرير المعاد عرضه، ويتعطل عند تغيير اسم منطقة.",
+            "إضافة valid_from وvalid_to دون أي قيد، فتظهر صفوف متداخلة بعد أول تصحيح يدوي."
+          ],
+          "followUps": [
+            "اكتشفت المالية أن إعادة تنظيم أُدخلت بتاريخ خاطئ قبل ثلاثة أشهر. كيف تصححها دون أن تفقد ما عرضته التقارير السابقة؟",
+            "لمدة ربع سنة تُقسَّم مبيعات أحد الفروع بين منطقتين بنسب مئوية. كيف يتغير النموذج؟"
+          ]
+        },
+        "ru": {
+          "title": "Продажи по регионам в той структуре, которая действовала в день каждой продажи",
+          "prompt": "Дистрибьютор стройматериалов (назовём его Kestrelby Supply) примерно дважды в год перекраивает регионы продаж: филиалы переходят из региона в регион, регионы сливаются, а прошлой весной появился новый. Сейчас таблица branches хранит текущий region_id каждого филиала, а отчёт о продажах соединяет продажи с филиалами. Финансовый отдел заметил, что итоги прошлого года по регионам меняются после каждой реорганизации. Нужны два отчёта: продажи по регионам в той структуре, что действовала на дату каждой продажи, и продажи прошлого года, пересчитанные на сегодняшние регионы для сравнения. Объясните, как вы смоделируете историю и как каждый отчёт будет её запрашивать.",
+          "hints": [
+            "Что на самом деле меняется со временем: регион или связь между филиалом и регионом?",
+            "Медленно меняющиеся измерения бывают разных типов. Какой тип сохраняет старые значения, а какой их перезаписывает?",
+            "Каждой продаже нужна привязка, действовавшая на её дату. Как гарантировать, что подходит ровно одна строка?"
+          ],
+          "goodAnswerOutline": [
+            "Называет ошибку: отчёт соединяет исторические факты с текущими атрибутами, поэтому каждая реорганизация переписывает прошлое. Решение: хранить привязку филиала к региону с датами действия (медленно меняющееся измерение типа 2), а не перезаписывать её.",
+            "Модель: branch_region_assignment(branch_id, region_id, valid_from, valid_to) с полуоткрытыми интервалами [valid_from, valid_to) и пустым или далёким valid_to у текущей строки. Регионам тоже может понадобиться своя история для переименований и слияний, с сопоставлением старых регионов их преемникам.",
+            "Целостность: у филиала нет пересекающихся интервалов и нет разрывов. В PostgreSQL ограничение-исключение на (branch_id WITH =, daterange(valid_from, valid_to) WITH &&) с расширением btree_gist отклоняет пересечения. Разрывы ловит проверка при загрузке или тест.",
+            "Отчёт «как было»: соединить каждую продажу с привязкой, где sale_date >= valid_from и (valid_to is null или sale_date < valid_to). В схеме «звезда» альтернатива: суррогатный ключ на каждую версию измерения, который записывается в строку фактов при загрузке, и тогда запросам не нужно соединение по датам.",
+            "Отчёт «в текущей структуре»: соединять продажи только с текущей привязкой (представление типа 1 тех же данных). Одна модель отвечает на оба вопроса, и каждый отчёт указывает, какое представление он показывает.",
+            "Процесс: реорганизации приходят с датой вступления в силу, иногда задним числом. Согласует с финансами, может ли такое изменение затрагивать закрытые периоды, и рассматривает столбец recorded_at (битемпоральная модель), чтобы воспроизводить уже выпущенные отчёты."
+          ],
+          "pitfalls": [
+            "Использовать включительные даты окончания, из-за чего продажа в день смены совпадает с двумя регионами и считается дважды.",
+            "Копировать название региона в каждую продажу при вставке и называть это историей. Пересчитанный отчёт так не получить, а при переименовании региона всё ломается.",
+            "Добавить valid_from и valid_to без всяких ограничений, и после первой ручной правки появляются пересекающиеся строки."
+          ],
+          "followUps": [
+            "Финансы обнаружили, что реорганизацию три месяца назад внесли с неверной датой. Как исправить это, не потеряв того, что показывали прежние отчёты?",
+            "В течение квартала продажи одного филиала делятся между двумя регионами в процентах. Как меняется модель?"
+          ]
+        },
+        "zh": {
+          "title": "按每笔销售当天的组织架构统计各区域销售额",
+          "prompt": "一家建材分销商（称它为 Kestrelby Supply）大约每年调整两次销售区域：网点在区域之间调动，区域合并，去年春天还新设了一个区域。目前 branches 表保存每个网点当前的 region_id，销售报表把销售和网点关联起来。财务发现，每次调整之后，去年按区域统计的合计都会变。他们要两份报表：一份按每笔销售发生当天的组织架构统计各区域销售额；另一份把去年的销售按今天的区域重新归类，用于对比。请说明你会如何为历史建模，以及每份报表如何查询。",
+          "hints": [
+            "随时间变化的究竟是什么：区域本身，还是网点与区域之间的关系？",
+            "缓慢变化维（slowly changing dimension）有几种类型。哪种保留旧值，哪种覆盖旧值？",
+            "每笔销售都需要销售日期当天有效的归属关系。怎样保证恰好只有一行匹配？"
+          ],
+          "goodAnswerOutline": [
+            "指出问题所在：报表把历史事实和当前属性关联，所以每次调整都会改写过去。解决办法是用有效日期保存网点到区域的归属（第 2 类缓慢变化维），而不是覆盖它。",
+            "模型：branch_region_assignment(branch_id, region_id, valid_from, valid_to)，使用左闭右开区间 [valid_from, valid_to)，当前行的 valid_to 为空或取一个很远的日期。区域本身可能也需要历史，用来处理改名和合并，并记录旧区域到继任区域的映射。",
+            "完整性：同一网点的区间不重叠、不留空档。在 PostgreSQL 中，借助 btree_gist 扩展，在 (branch_id WITH =, daterange(valid_from, valid_to) WITH &&) 上建排除约束即可拒绝重叠。空档则由加载时的检查或测试发现。",
+            "“当时口径”报表：把每笔销售关联到满足 sale_date >= valid_from 且（valid_to is null 或 sale_date < valid_to）的归属行。在星型模型中，另一种做法是为维度的每个版本分配代理键，加载时写入事实行，查询就不必按日期关联。",
+            "“现行口径”报表：只把销售关联到当前归属（同一份数据的第 1 类视图）。一个模型回答两个问题，每份报表注明自己用的是哪种口径。",
+            "流程：调整带有生效日期，有时还会追溯。与财务商定追溯性变更能否修改已关账期间，并考虑增加 recorded_at 列（双时态），以便重现已经发出的报表。"
+          ],
+          "pitfalls": [
+            "结束日期用闭区间，导致切换当天的销售同时匹配两个区域，被重复计算。",
+            "插入时把区域名称复制到每笔销售上，就称之为历史。这样做不出现行口径报表，区域一改名就出错。",
+            "加了 valid_from 和 valid_to 却没有任何约束，第一次手工修正之后就出现重叠行。"
+          ],
+          "followUps": [
+            "财务发现三个月前的一次调整录入了错误日期。你如何更正，同时不丢失之前报表显示的结果？",
+            "某个季度里，一个网点的销售额要按百分比分摊到两个区域。模型要怎么改？"
+          ]
+        },
+        "ja": {
+          "title": "各販売日時点の組織体制で地域別売上を集計する",
+          "prompt": "建材の卸売会社（仮に Kestrelby Supply とします）は、年に 2 回ほど営業地域を再編します。支店が別の地域に移り、地域が統合され、昨年の春には新しい地域もできました。現在は branches テーブルが各支店の現在の region_id を持ち、売上レポートは売上と支店を結合しています。財務部門は、再編のたびに前年の地域別合計が変わることに気づきました。必要なレポートは 2 つです。各販売日時点の組織体制での地域別売上と、比較用に現在の地域で組み替えた前年売上です。履歴をどうモデル化し、それぞれのレポートがどう問い合わせるかを説明してください。",
+          "hints": [
+            "時間とともに実際に変わるのは何でしょうか。地域そのものですか、それとも支店と地域の関係ですか。",
+            "緩やかに変化するディメンション（slowly changing dimension）にはいくつかの型があります。古い値を残すのはどれで、上書きするのはどれですか。",
+            "各売上には、販売日に有効だった所属が必要です。一致する行がちょうど 1 行になるよう、どう保証しますか。"
+          ],
+          "goodAnswerOutline": [
+            "不具合を特定する。レポートが過去の事実を現在の属性と結合しているため、再編のたびに過去が書き換わる。対策は、支店から地域への所属を上書きせず、有効期間付きで保持すること（タイプ 2 の緩やかに変化するディメンション）。",
+            "モデル：branch_region_assignment(branch_id, region_id, valid_from, valid_to)。区間は半開区間 [valid_from, valid_to) とし、現在の行の valid_to は NULL か遠い将来の日付にする。改名や統合に備えて地域自体にも履歴が必要な場合があり、旧地域から後継地域への対応も記録する。",
+            "整合性：支店ごとに区間の重複も空白もないこと。PostgreSQL では btree_gist 拡張を使い、(branch_id WITH =, daterange(valid_from, valid_to) WITH &&) に排他制約を張れば重複を拒否できる。空白はロード時のチェックかテストで検出する。",
+            "「当時の体制」レポート：各売上を、sale_date >= valid_from かつ（valid_to is null または sale_date < valid_to）を満たす所属行と結合する。スタースキーマなら、ディメンションの版ごとに代理キーを振り、ロード時にファクト行へ書き込む方法もある。そうすれば日付での結合は不要になる。",
+            "「現在の体制」レポート：売上を現在の所属だけと結合する（同じデータのタイプ 1 の見方）。1 つのモデルで両方の問いに答え、各レポートにはどちらの見方かを明記する。",
+            "運用：再編には発効日があり、遡って適用されることもある。遡及変更で締めた期間を変えてよいかを財務と決め、発行済みのレポートを再現できるよう recorded_at 列（バイテンポラル）も検討する。"
+          ],
+          "pitfalls": [
+            "終了日を含む閉区間にしてしまい、切り替え当日の売上が 2 つの地域に一致して二重計上される。",
+            "挿入時に地域名を各売上にコピーして、それを履歴と呼ぶ。これでは現在の体制でのレポートが作れず、地域名が変わると破綻する。",
+            "制約なしで valid_from と valid_to を追加し、最初の手作業の修正で重複した行が生まれる。"
+          ],
+          "followUps": [
+            "財務部門が、3 か月前の再編が誤った日付で登録されていたことに気づきました。以前のレポートが示した内容を失わずに、どう修正しますか。",
+            "ある四半期だけ、1 つの支店の売上を 2 つの地域に割合で配分します。モデルはどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-model-row-level-access-rules",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "backend-engineer",
+        "security-engineer",
+        "full-stack-engineer",
+        "data-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Modelling region, auditor and contractor access rules for a facilities app",
+          "prompt": "You are building an operations app for a facilities maintenance firm (call it Grayfield Facilities). Regional managers may see and edit records only for sites in their own region, and sometimes cover a second region during holidays. Auditors may read every record in every region but must never change anything. External contractors may see only the sites they are currently assigned to, and that access should end when the assignment ends. Explain how you would model these access rules in the database and where you would enforce them: in the application, in the database, or both.",
+          "hints": [
+            "Write each rule as a relationship between a user and a set of sites. Which tables would hold those relationships?",
+            "Holiday cover and contractor assignments both have an end date. Where does that date live?",
+            "List every path into the data: the app, scheduled reports, exports, an analyst with a SQL client. Which of them does an application-only check cover?"
+          ],
+          "goodAnswerOutline": [
+            "Models access as data rather than code branches: users, roles, regions and sites, a user_region_grant table (user_id, region_id, access level, valid_from, valid_to) for managers and holiday cover, and a contractor_site_assignment table (user_id, site_id, valid_from, valid_to). Auditor is a role with read access to all regions.",
+            "Enforces in the application for clear errors and filtered lists, and again in the database so a forgotten WHERE clause cannot leak rows. In PostgreSQL that means row-level security policies on site-scoped tables that check the current user against the grant tables, using a per-request session setting or database role.",
+            "Read-only auditors are enforced by privileges, not only by policy: their database role has SELECT and nothing else, so an application bug cannot let them write. Managers get separate SELECT and UPDATE policies.",
+            "Time limits come from valid_from and valid_to and are checked in the policy, so access ends without anyone remembering to delete a row. Grant changes are audited with who approved them.",
+            "Knows the costs: policies add predicates to every query, so grant tables need indexes such as (user_id, region_id) and policies should stay simple. Table owners skip policies unless FORCE ROW LEVEL SECURITY is set, and superusers or BYPASSRLS roles always skip them.",
+            "Tests that sign in as each persona and try to read and write outside their scope, run on every change."
+          ],
+          "pitfalls": [
+            "Repeating region checks in a dozen controllers, so a new endpoint or export forgets one.",
+            "Connecting the app as the table owner or a superuser and assuming row-level security applies to it.",
+            "Deleting contractor rows by hand when assignments end instead of modelling the end date.",
+            "Giving auditors an administrator account because they need to see everything."
+          ],
+          "followUps": [
+            "A manager's report over 40,000 rows became ten times slower after policies were added. How do you investigate?",
+            "How would you let a contractor see a site's history from before their assignment, but not other contractors' notes?"
+          ]
+        },
+        "es": {
+          "title": "Modelar reglas de acceso por región, para auditores y para contratistas en una app de mantenimiento",
+          "prompt": "Estás creando una app de operaciones para una empresa de mantenimiento de instalaciones (llamémosla Grayfield Facilities). Los responsables regionales solo pueden ver y editar registros de los centros de su región, y a veces cubren una segunda región durante las vacaciones. Los auditores pueden leer todos los registros de todas las regiones, pero nunca deben cambiar nada. Los contratistas externos solo pueden ver los centros que tienen asignados en ese momento, y ese acceso debe terminar cuando termine la asignación. Explica cómo modelarías estas reglas de acceso en la base de datos y dónde las aplicarías: en la aplicación, en la base de datos o en ambas.",
+          "hints": [
+            "Escribe cada regla como una relación entre un usuario y un conjunto de centros. ¿Qué tablas guardarían esas relaciones?",
+            "Las suplencias de vacaciones y las asignaciones de contratistas tienen fecha de fin. ¿Dónde se guarda esa fecha?",
+            "Enumera todas las vías de acceso a los datos: la app, los informes programados, las exportaciones, un analista con un cliente SQL. ¿Cuáles cubre una comprobación solo en la aplicación?"
+          ],
+          "goodAnswerOutline": [
+            "Modela el acceso como datos y no como ramas de código: usuarios, roles, regiones y centros, una tabla user_region_grant (user_id, region_id, nivel de acceso, valid_from, valid_to) para responsables y suplencias, y una tabla contractor_site_assignment (user_id, site_id, valid_from, valid_to). Auditor es un rol con lectura sobre todas las regiones.",
+            "Aplica las reglas en la aplicación, para dar errores claros y listas filtradas, y otra vez en la base de datos, para que un WHERE olvidado no filtre filas. En PostgreSQL eso son políticas de seguridad a nivel de fila en las tablas por centro, que comparan el usuario actual con las tablas de permisos mediante un ajuste de sesión o un rol por petición.",
+            "El acceso de solo lectura de los auditores se impone con privilegios y no solo con políticas: su rol de base de datos tiene SELECT y nada más, así que un fallo de la aplicación no les permite escribir. Los responsables tienen políticas separadas para SELECT y UPDATE.",
+            "Los límites de tiempo salen de valid_from y valid_to y se comprueban en la política, de modo que el acceso termina sin que nadie tenga que acordarse de borrar una fila. Los cambios de permisos se auditan junto con quién los aprobó.",
+            "Conoce los costes: las políticas añaden predicados a cada consulta, así que las tablas de permisos necesitan índices como (user_id, region_id) y las políticas deben ser simples. El propietario de la tabla se salta las políticas salvo con FORCE ROW LEVEL SECURITY, y los superusuarios o roles con BYPASSRLS siempre se las saltan.",
+            "Pruebas que inician sesión con cada perfil e intentan leer y escribir fuera de su ámbito, ejecutadas en cada cambio."
+          ],
+          "pitfalls": [
+            "Repetir comprobaciones de región en una docena de controladores, de modo que un endpoint o una exportación nueva olvida alguna.",
+            "Conectar la app como propietaria de las tablas o como superusuario y suponer que la seguridad a nivel de fila se le aplica.",
+            "Borrar a mano las filas de contratistas al terminar una asignación en lugar de modelar la fecha de fin.",
+            "Dar a los auditores una cuenta de administrador porque necesitan verlo todo."
+          ],
+          "followUps": [
+            "El informe de un responsable sobre 40.000 filas se volvió diez veces más lento tras añadir las políticas. ¿Cómo lo investigas?",
+            "¿Cómo dejarías que un contratista viera el historial de un centro anterior a su asignación, pero no las notas de otros contratistas?"
+          ]
+        },
+        "fr": {
+          "title": "Modéliser les accès par région, des auditeurs et des sous-traitants dans une application de maintenance",
+          "prompt": "Vous développez une application d’exploitation pour une entreprise de maintenance de bâtiments (appelons-la Grayfield Facilities). Les responsables régionaux ne peuvent voir et modifier que les sites de leur région, et couvrent parfois une deuxième région pendant les vacances. Les auditeurs peuvent lire tous les enregistrements de toutes les régions, mais ne doivent jamais rien modifier. Les sous-traitants externes ne voient que les sites auxquels ils sont affectés en ce moment, et cet accès doit cesser à la fin de l’affectation. Expliquez comment vous modéliseriez ces règles d’accès dans la base de données et où vous les appliqueriez : dans l’application, dans la base, ou dans les deux.",
+          "hints": [
+            "Écrivez chaque règle comme une relation entre un utilisateur et un ensemble de sites. Quelles tables contiendraient ces relations ?",
+            "Les remplacements pendant les vacances et les affectations des sous-traitants ont une date de fin. Où est stockée cette date ?",
+            "Listez tous les chemins vers les données : l’application, les rapports planifiés, les exports, un analyste avec un client SQL. Lesquels un contrôle purement applicatif couvre-t-il ?"
+          ],
+          "goodAnswerOutline": [
+            "Modélise l’accès comme des données plutôt que des branches de code : utilisateurs, rôles, régions et sites, une table user_region_grant (user_id, region_id, niveau d’accès, valid_from, valid_to) pour les responsables et les remplacements, et une table contractor_site_assignment (user_id, site_id, valid_from, valid_to). Auditeur est un rôle en lecture sur toutes les régions.",
+            "Applique les règles dans l’application, pour des erreurs claires et des listes filtrées, puis à nouveau dans la base, pour qu’un WHERE oublié ne laisse pas fuiter de lignes. Sous PostgreSQL, ce sont des politiques de sécurité au niveau des lignes sur les tables par site, qui comparent l’utilisateur courant aux tables d’autorisations via un paramètre de session ou un rôle par requête.",
+            "La lecture seule des auditeurs est imposée par les privilèges et pas seulement par les politiques : leur rôle n’a que SELECT, donc un bug applicatif ne peut pas les laisser écrire. Les responsables ont des politiques SELECT et UPDATE distinctes.",
+            "Les limites dans le temps viennent de valid_from et valid_to et sont vérifiées dans la politique, si bien que l’accès prend fin sans qu’on pense à supprimer une ligne. Les changements d’autorisations sont journalisés avec leur approbateur.",
+            "Connaît les coûts : les politiques ajoutent des prédicats à chaque requête, donc les tables d’autorisations ont besoin d’index comme (user_id, region_id) et les politiques doivent rester simples. Le propriétaire de la table ignore les politiques sauf avec FORCE ROW LEVEL SECURITY, et les superutilisateurs ou rôles BYPASSRLS les ignorent toujours.",
+            "Des tests qui se connectent avec chaque profil et tentent de lire et d’écrire hors de leur périmètre, lancés à chaque modification."
+          ],
+          "pitfalls": [
+            "Répéter les contrôles de région dans une douzaine de contrôleurs, si bien qu’un nouvel endpoint ou export en oublie un.",
+            "Connecter l’application en tant que propriétaire des tables ou superutilisateur en supposant que la sécurité au niveau des lignes s’applique.",
+            "Supprimer à la main les lignes des sous-traitants à la fin des affectations au lieu de modéliser la date de fin.",
+            "Donner un compte administrateur aux auditeurs parce qu’ils doivent tout voir."
+          ],
+          "followUps": [
+            "Le rapport d’un responsable sur 40 000 lignes est devenu dix fois plus lent après l’ajout des politiques. Comment enquêtez-vous ?",
+            "Comment laisser un sous-traitant voir l’historique d’un site antérieur à son affectation, sans les notes des autres sous-traitants ?"
+          ]
+        },
+        "de": {
+          "title": "Zugriffsregeln für Regionen, Prüfer und Dienstleister in einer Facility-App modellieren",
+          "prompt": "Sie bauen eine Betriebs-App für einen Facility-Management-Dienstleister (nennen wir ihn Grayfield Facilities). Regionalleiter dürfen nur Datensätze von Standorten ihrer eigenen Region sehen und bearbeiten und vertreten im Urlaub manchmal eine zweite Region. Prüfer dürfen jeden Datensatz in jeder Region lesen, aber niemals etwas ändern. Externe Dienstleister sehen nur die Standorte, denen sie gerade zugewiesen sind, und dieser Zugriff soll mit dem Ende der Zuweisung enden. Erklären Sie, wie Sie diese Zugriffsregeln in der Datenbank modellieren und wo Sie sie durchsetzen: in der Anwendung, in der Datenbank oder in beiden.",
+          "hints": [
+            "Formulieren Sie jede Regel als Beziehung zwischen einem Benutzer und einer Menge von Standorten. Welche Tabellen halten diese Beziehungen?",
+            "Urlaubsvertretungen und Dienstleisterzuweisungen haben ein Enddatum. Wo steht dieses Datum?",
+            "Zählen Sie alle Wege zu den Daten auf: die App, geplante Berichte, Exporte, eine Analystin mit SQL-Client. Welche davon deckt eine reine Anwendungsprüfung ab?"
+          ],
+          "goodAnswerOutline": [
+            "Modelliert Zugriff als Daten statt als Codezweige: Benutzer, Rollen, Regionen und Standorte, eine Tabelle user_region_grant (user_id, region_id, Zugriffsstufe, valid_from, valid_to) für Leiter und Vertretungen und eine Tabelle contractor_site_assignment (user_id, site_id, valid_from, valid_to). Prüfer ist eine Rolle mit Lesezugriff auf alle Regionen.",
+            "Setzt die Regeln in der Anwendung durch, für klare Fehlermeldungen und gefilterte Listen, und zusätzlich in der Datenbank, damit eine vergessene WHERE-Klausel keine Zeilen preisgibt. In PostgreSQL sind das Row-Level-Security-Policies auf standortbezogenen Tabellen, die den aktuellen Benutzer über eine Sitzungseinstellung oder Datenbankrolle pro Anfrage mit den Berechtigungstabellen abgleichen.",
+            "Der Nur-Lese-Zugriff der Prüfer wird über Privilegien erzwungen, nicht nur über Policies: Ihre Datenbankrolle hat nur SELECT, sodass ein Anwendungsfehler sie nicht schreiben lässt. Leiter bekommen getrennte Policies für SELECT und UPDATE.",
+            "Zeitgrenzen kommen aus valid_from und valid_to und werden in der Policy geprüft, sodass der Zugriff endet, ohne dass jemand an das Löschen einer Zeile denken muss. Änderungen an Berechtigungen werden mit dem Genehmiger protokolliert.",
+            "Kennt die Kosten: Policies hängen an jede Abfrage Prädikate an, daher brauchen Berechtigungstabellen Indizes wie (user_id, region_id), und Policies sollten einfach bleiben. Tabelleneigentümer umgehen Policies, außer bei FORCE ROW LEVEL SECURITY, und Superuser oder Rollen mit BYPASSRLS umgehen sie immer.",
+            "Tests, die sich als jede Persona anmelden und versuchen, außerhalb ihres Bereichs zu lesen und zu schreiben, laufen bei jeder Änderung."
+          ],
+          "pitfalls": [
+            "Regionsprüfungen in einem Dutzend Controllern wiederholen, sodass ein neuer Endpunkt oder Export eine vergisst.",
+            "Die App als Tabelleneigentümer oder Superuser verbinden und annehmen, dass Row-Level Security für sie gilt.",
+            "Zeilen von Dienstleistern bei Ende der Zuweisung von Hand löschen, statt das Enddatum zu modellieren.",
+            "Prüfern ein Administratorkonto geben, weil sie ja alles sehen müssen."
+          ],
+          "followUps": [
+            "Der Bericht eines Leiters über 40.000 Zeilen ist nach Einführung der Policies zehnmal langsamer. Wie gehen Sie der Ursache nach?",
+            "Wie würden Sie einem Dienstleister die Historie eines Standorts aus der Zeit vor seiner Zuweisung zeigen, aber nicht die Notizen anderer Dienstleister?"
+          ]
+        },
+        "ar": {
+          "title": "نمذجة قواعد الوصول حسب المنطقة وللمدققين والمقاولين في تطبيق لصيانة المرافق",
+          "prompt": "تبني تطبيق عمليات لشركة صيانة مرافق (لنسمّها Grayfield Facilities). يحق لمديري المناطق رؤية وتعديل سجلات المواقع في منطقتهم فقط، وأحيانًا يغطّي أحدهم منطقة ثانية خلال الإجازات. ويحق للمدققين قراءة كل السجلات في كل المناطق، لكن يجب ألا يغيّروا أي شيء أبدًا. أما المقاولون الخارجيون فيرون فقط المواقع المسندة إليهم حاليًا، ويجب أن ينتهي وصولهم بانتهاء الإسناد. اشرح كيف تنمذج قواعد الوصول هذه في قاعدة البيانات، وأين تفرضها: في التطبيق، أم في قاعدة البيانات، أم في كليهما.",
+          "hints": [
+            "اكتب كل قاعدة على شكل علاقة بين مستخدم ومجموعة من المواقع. ما الجداول التي تحفظ هذه العلاقات؟",
+            "لتغطية الإجازات ولإسناد المقاولين تاريخ انتهاء. أين يُحفظ هذا التاريخ؟",
+            "عدّد كل الطرق إلى البيانات: التطبيق، والتقارير المجدولة، وعمليات التصدير، ومحلل يستخدم عميل SQL. أيّها يغطيه فحص داخل التطبيق وحده؟"
+          ],
+          "goodAnswerOutline": [
+            "ينمذج الوصول بيانات لا تفرعات في الشيفرة: المستخدمون والأدوار والمناطق والمواقع، وجدول user_region_grant (user_id وregion_id ومستوى الوصول وvalid_from وvalid_to) للمديرين وتغطية الإجازات، وجدول contractor_site_assignment (user_id وsite_id وvalid_from وvalid_to). والمدقق دور له قراءة على كل المناطق.",
+            "يفرض القواعد في التطبيق لإظهار أخطاء واضحة وقوائم مصفّاة، ثم مرة أخرى في قاعدة البيانات حتى لا يسرّب شرط WHERE منسي أي صفوف. في PostgreSQL يعني ذلك سياسات أمان على مستوى الصف (row-level security) في الجداول المرتبطة بالمواقع، تقارن المستخدم الحالي بجداول الصلاحيات عبر إعداد جلسة أو دور قاعدة بيانات لكل طلب.",
+            "تُفرض القراءة فقط للمدققين بالامتيازات لا بالسياسات وحدها: دورهم في قاعدة البيانات لا يملك إلا SELECT، فلا يستطيع خطأ في التطبيق أن يمكّنهم من الكتابة. وللمديرين سياسات منفصلة لـ SELECT وUPDATE.",
+            "حدود الزمن تأتي من valid_from وvalid_to وتُفحص داخل السياسة، فينتهي الوصول دون أن يتذكر أحد حذف صف. وتُسجَّل تغييرات الصلاحيات مع اسم من وافق عليها.",
+            "يعرف التكلفة: تضيف السياسات شروطًا إلى كل استعلام، لذا تحتاج جداول الصلاحيات إلى فهارس مثل (user_id, region_id) ويجب أن تبقى السياسات بسيطة. ومالك الجدول يتجاوز السياسات ما لم يُضبط FORCE ROW LEVEL SECURITY، أما المستخدمون الخارقون (superusers) والأدوار ذات BYPASSRLS فيتجاوزونها دائمًا.",
+            "اختبارات تسجّل الدخول بكل صفة وتحاول القراءة والكتابة خارج نطاقها، وتعمل مع كل تغيير."
+          ],
+          "pitfalls": [
+            "تكرار فحوص المنطقة في عشرات وحدات التحكم، فينسى endpoint جديد أو عملية تصدير جديدة أحدها.",
+            "ربط التطبيق بقاعدة البيانات بصفته مالك الجداول أو مستخدمًا خارقًا وافتراض أن الأمان على مستوى الصف ينطبق عليه.",
+            "حذف صفوف المقاولين يدويًا عند انتهاء الإسناد بدل نمذجة تاريخ الانتهاء.",
+            "منح المدققين حساب مسؤول لأنهم يحتاجون إلى رؤية كل شيء."
+          ],
+          "followUps": [
+            "أصبح تقرير أحد المديرين على 40,000 صف أبطأ بعشر مرات بعد إضافة السياسات. كيف تحقق في ذلك؟",
+            "كيف تسمح لمقاول برؤية سجل موقع من قبل إسناده، دون ملاحظات المقاولين الآخرين؟"
+          ]
+        },
+        "ru": {
+          "title": "Моделирование доступа по регионам, для аудиторов и подрядчиков в приложении для эксплуатации зданий",
+          "prompt": "Вы делаете операционное приложение для компании по обслуживанию зданий (назовём её Grayfield Facilities). Региональные менеджеры могут видеть и редактировать записи только по объектам своего региона, а во время отпусков иногда замещают коллегу во втором регионе. Аудиторы могут читать все записи во всех регионах, но ничего не должны менять. Внешние подрядчики видят только объекты, на которые назначены сейчас, и этот доступ должен прекращаться вместе с назначением. Объясните, как вы смоделируете эти правила доступа в базе данных и где будете их применять: в приложении, в базе данных или и там, и там.",
+          "hints": [
+            "Запишите каждое правило как связь между пользователем и набором объектов. В каких таблицах будут храниться эти связи?",
+            "У замещения на время отпуска и у назначения подрядчика есть дата окончания. Где хранится эта дата?",
+            "Перечислите все пути к данным: приложение, плановые отчёты, выгрузки, аналитик с SQL-клиентом. Какие из них покрывает проверка только в приложении?"
+          ],
+          "goodAnswerOutline": [
+            "Моделирует доступ как данные, а не как ветки кода: пользователи, роли, регионы и объекты, таблица user_region_grant (user_id, region_id, уровень доступа, valid_from, valid_to) для менеджеров и замещений и таблица contractor_site_assignment (user_id, site_id, valid_from, valid_to). Аудитор является ролью с правом чтения по всем регионам.",
+            "Применяет правила в приложении, чтобы давать понятные ошибки и отфильтрованные списки, и ещё раз в базе, чтобы забытое условие WHERE не открыло лишние строки. В PostgreSQL это политики безопасности на уровне строк для таблиц объектов, которые сверяют текущего пользователя с таблицами прав через настройку сеанса или роль базы данных на каждый запрос.",
+            "Режим только для чтения у аудиторов обеспечивается привилегиями, а не только политиками: их роль в базе имеет лишь SELECT, и ошибка в приложении не даст им писать. Для менеджеров отдельные политики на SELECT и UPDATE.",
+            "Сроки берутся из valid_from и valid_to и проверяются в политике, поэтому доступ заканчивается без того, чтобы кто-то вспомнил удалить строку. Изменения прав записываются в журнал вместе с тем, кто их одобрил.",
+            "Понимает цену: политики добавляют условия к каждому запросу, поэтому таблицам прав нужны индексы вроде (user_id, region_id), а сами политики должны оставаться простыми. Владелец таблицы обходит политики, если не задан FORCE ROW LEVEL SECURITY, а суперпользователи и роли с BYPASSRLS обходят их всегда.",
+            "Тесты, которые входят под каждой ролью и пытаются читать и писать за пределами своей зоны, запускаются при каждом изменении."
+          ],
+          "pitfalls": [
+            "Повторять проверки региона в десятке контроллеров, так что новый endpoint или выгрузка какую-то забывает.",
+            "Подключать приложение как владельца таблиц или суперпользователя и считать, что безопасность на уровне строк на него действует.",
+            "Удалять строки подрядчиков вручную по окончании назначения вместо того, чтобы моделировать дату окончания.",
+            "Выдавать аудиторам учётную запись администратора, раз им нужно видеть всё."
+          ],
+          "followUps": [
+            "Отчёт менеджера по 40 000 строк стал в десять раз медленнее после добавления политик. Как вы будете разбираться?",
+            "Как дать подрядчику историю объекта за время до его назначения, но без заметок других подрядчиков?"
+          ]
+        },
+        "zh": {
+          "title": "为设施运维应用建模区域经理、审计员和外包商的访问规则",
+          "prompt": "你在为一家设施维护公司（称它为 Grayfield Facilities）开发运营应用。区域经理只能查看和编辑本区域站点的记录，休假期间有时会代管第二个区域。审计员可以读取所有区域的所有记录，但绝不能修改任何内容。外部承包商只能看到自己当前被指派的站点，指派结束时访问权限也应随之结束。请说明你如何在数据库中为这些访问规则建模，以及在哪里执行它们：在应用中、在数据库中，还是两处都有。",
+          "hints": [
+            "把每条规则写成用户与一组站点之间的关系。哪些表来保存这些关系？",
+            "休假代管和承包商指派都有结束日期。这个日期存放在哪里？",
+            "列出访问数据的所有途径：应用、定时报表、导出、使用 SQL 客户端的分析师。只在应用里检查能覆盖其中哪些？"
+          ],
+          "goodAnswerOutline": [
+            "把访问权限建模为数据而不是代码分支：用户、角色、区域和站点；一张 user_region_grant 表（user_id、region_id、访问级别、valid_from、valid_to）用于经理和休假代管；一张 contractor_site_assignment 表（user_id、site_id、valid_from、valid_to）。审计员是对所有区域只读的角色。",
+            "在应用中执行规则，以便给出清晰的错误和过滤后的列表；在数据库中再执行一次，这样漏写的 WHERE 条件也不会泄露数据。在 PostgreSQL 中，这意味着在按站点划分的表上建立行级安全策略，通过会话设置或每个请求的数据库角色，把当前用户与权限表进行比对。",
+            "审计员的只读权限靠权限授予来保证，而不只靠策略：他们的数据库角色只有 SELECT，应用里的 bug 也无法让他们写入。经理的 SELECT 和 UPDATE 使用不同的策略。",
+            "时间限制来自 valid_from 和 valid_to，并在策略中检查，因此访问会自动到期，不需要有人记得删除一行。权限变更连同批准人一起记录审计。",
+            "了解代价：策略会给每条查询加上谓词，因此权限表需要 (user_id, region_id) 之类的索引，策略也要保持简单。表的所有者会绕过策略，除非设置了 FORCE ROW LEVEL SECURITY；超级用户和带 BYPASSRLS 的角色则总是绕过。",
+            "用每种角色身份登录并尝试越权读写的测试，每次变更都运行。"
+          ],
+          "pitfalls": [
+            "在十几个控制器里重复写区域检查，新的接口或导出功能总会漏掉一处。",
+            "让应用以表所有者或超级用户身份连接，还以为行级安全对它生效。",
+            "指派结束时手工删除承包商的数据行，而不是为结束日期建模。",
+            "因为审计员要看到全部数据，就给他们一个管理员账号。"
+          ],
+          "followUps": [
+            "加上策略后，某位经理对 40,000 行数据的报表慢了十倍。你如何排查？",
+            "如何让承包商看到某个站点在其指派之前的历史，但看不到其他承包商的备注？"
+          ]
+        },
+        "ja": {
+          "title": "設備保守アプリで地域・監査人・委託業者のアクセスルールをモデル化する",
+          "prompt": "あなたは設備保守会社（仮に Grayfield Facilities とします）の業務アプリを作っています。地域マネージャーは自分の地域の拠点の記録だけを閲覧・編集でき、休暇中は 2 つ目の地域を代行することがあります。監査人はすべての地域のすべての記録を読めますが、何も変更してはいけません。外部の委託業者は現在割り当てられている拠点だけを見られ、割り当てが終わればアクセスも終わる必要があります。これらのアクセスルールをデータベースでどうモデル化し、どこで強制するか（アプリケーション、データベース、またはその両方）を説明してください。",
+          "hints": [
+            "各ルールを、ユーザーと拠点の集合との関係として書いてみましょう。その関係を保持するのはどのテーブルですか。",
+            "休暇中の代行にも委託業者の割り当てにも終了日があります。その日付はどこに置きますか。",
+            "データへの経路をすべて挙げてみましょう。アプリ、定期レポート、エクスポート、SQL クライアントを使うアナリスト。アプリ側だけのチェックで守れるのはどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "アクセスをコードの分岐ではなくデータとしてモデル化する。ユーザー、ロール、地域、拠点に加え、マネージャーと代行用の user_region_grant（user_id、region_id、アクセスレベル、valid_from、valid_to）と、contractor_site_assignment（user_id、site_id、valid_from、valid_to）を用意する。監査人は全地域を読み取れるロールにする。",
+            "アプリケーションで強制して分かりやすいエラーと絞り込まれた一覧を返し、さらにデータベースでも強制して、WHERE 句の書き忘れで行が漏れないようにする。PostgreSQL なら拠点単位のテーブルに行レベルセキュリティのポリシーを設定し、リクエストごとのセッション設定かデータベースロールで現在のユーザーを権限テーブルと照合する。",
+            "監査人の読み取り専用はポリシーだけでなく権限で強制する。監査人のデータベースロールには SELECT しか与えないので、アプリのバグがあっても書き込めない。マネージャーには SELECT と UPDATE で別のポリシーを用意する。",
+            "期限は valid_from と valid_to から決まり、ポリシーの中で確認する。だから誰かが行の削除を覚えていなくてもアクセスは終わる。権限の変更は承認者とともに監査ログに残す。",
+            "コストを理解している。ポリシーはすべてのクエリに条件を追加するため、権限テーブルには (user_id, region_id) などのインデックスが必要で、ポリシーは単純に保つ。テーブル所有者は FORCE ROW LEVEL SECURITY を設定しない限りポリシーを迂回し、スーパーユーザーと BYPASSRLS を持つロールは常に迂回する。",
+            "各ペルソナでサインインし、範囲外の読み書きを試みるテストを、変更のたびに実行する。"
+          ],
+          "pitfalls": [
+            "地域のチェックを十数個のコントローラーに繰り返し書き、新しいエンドポイントやエクスポートでどれかが漏れる。",
+            "アプリをテーブル所有者やスーパーユーザーとして接続し、行レベルセキュリティが効いていると思い込む。",
+            "終了日をモデル化せず、割り当てが終わるたびに委託業者の行を手作業で削除する。",
+            "すべてを見る必要があるからと、監査人に管理者アカウントを渡す。"
+          ],
+          "followUps": [
+            "ポリシーを追加したら、40,000 行を対象にしたマネージャーのレポートが 10 倍遅くなりました。どう調査しますか。",
+            "委託業者に、割り当て前の拠点の履歴は見せつつ、他の委託業者のメモは見せないようにするにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-keys-when-ids-collide-across-systems",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choosing keys for a unified customer table when source IDs collide",
+          "prompt": "A home insurance broker (call it Lanternhill Insurance) wants one customer table built from three systems: policies, claims and billing. Each system has its own customer IDs. The policy and billing systems both use plain integers starting at 1, so customer 1042 exists in both and they are different people. Some customers appear in all three systems with slightly different names and addresses. Decide what the primary key of the unified customer table should be, and explain how someone can still trace a unified customer back to each source record.",
+          "hints": [
+            "Is any of the source IDs still unique once the three systems are combined?",
+            "If one number is not enough to identify a source record, what pair of values is?",
+            "Deciding that two records are the same person is a separate step from giving a record a key. Where would you store that decision?"
+          ],
+          "goodAnswerOutline": [
+            "No source ID can be the key: the integers collide across systems, and a natural key such as name plus date of birth changes over time and contains typos. A surrogate key generated in the unified store (a bigint identity or a UUID) is the primary key.",
+            "A crosswalk table, for example source_customer_ref(source_system, source_id, customer_id), with a unique constraint on (source_system, source_id) and a foreign key to the unified customer. Every source ID stays traceable and the collision no longer matters.",
+            "Matching is kept apart from keying: rules or a reviewed decision say that records from different systems are the same person, and the crosswalk records the match, the method and the date, so a wrong merge can be undone.",
+            "Stores source IDs as text, because systems may use leading zeros or letters, and keeps loads idempotent by upserting on (source_system, source_id).",
+            "Staff keep searching by the IDs they already know. The internal surrogate key is not shown to them as a business identifier unless they ask for one."
+          ],
+          "pitfalls": [
+            "Making the policy system's ID the master key and adding a million to billing IDs, which breaks when either system grows past the offset.",
+            "Merging records automatically on name and postcode, with no record of the match and no way to split them again.",
+            "Dropping source IDs after the merge, so nobody can reconcile a number shown on the claims team's screen."
+          ],
+          "followUps": [
+            "Two unified customers turn out to be the same person after claims have been linked to both. How do you merge them?",
+            "You learn that the billing system reuses the IDs of deleted customers. What changes?"
+          ]
+        },
+        "es": {
+          "title": "Elegir las claves de una tabla de clientes unificada cuando los ID de origen chocan",
+          "prompt": "Una correduría de seguros de hogar (llamémosla Lanternhill Insurance) quiere una única tabla de clientes construida a partir de tres sistemas: pólizas, siniestros y facturación. Cada sistema tiene sus propios ID de cliente. Los sistemas de pólizas y de facturación usan enteros simples que empiezan en 1, así que el cliente 1042 existe en ambos y son personas distintas. Algunos clientes aparecen en los tres sistemas con nombres y direcciones ligeramente diferentes. Decide cuál debe ser la clave primaria de la tabla unificada y explica cómo se puede rastrear un cliente unificado hasta cada registro de origen.",
+          "hints": [
+            "¿Sigue siendo único alguno de los ID de origen al combinar los tres sistemas?",
+            "Si un número no basta para identificar un registro de origen, ¿qué par de valores sí basta?",
+            "Decidir que dos registros son la misma persona es un paso distinto de dar una clave a un registro. ¿Dónde guardarías esa decisión?"
+          ],
+          "goodAnswerOutline": [
+            "Ningún ID de origen sirve como clave: los enteros chocan entre sistemas, y una clave natural como nombre y fecha de nacimiento cambia con el tiempo y tiene erratas. La clave primaria es una clave sustituta generada en el almacén unificado (un bigint identity o un UUID).",
+            "Una tabla de correspondencias, por ejemplo source_customer_ref(source_system, source_id, customer_id), con restricción única sobre (source_system, source_id) y clave foránea al cliente unificado. Todo ID de origen sigue siendo rastreable y el choque deja de importar.",
+            "La coincidencia se separa de la clave: reglas o una decisión revisada indican que registros de sistemas distintos son la misma persona, y la tabla de correspondencias guarda la coincidencia, el método y la fecha, para poder deshacer una fusión errónea.",
+            "Guarda los ID de origen como texto, porque algunos sistemas usan ceros a la izquierda o letras, y mantiene las cargas idempotentes con un upsert sobre (source_system, source_id).",
+            "El personal sigue buscando por los ID que ya conoce. La clave sustituta interna no se le muestra como identificador de negocio salvo que la pida."
+          ],
+          "pitfalls": [
+            "Usar el ID del sistema de pólizas como clave maestra y sumar un millón a los ID de facturación, lo que falla cuando cualquiera de los dos sistemas supera ese desplazamiento.",
+            "Fusionar registros automáticamente por nombre y código postal, sin registrar la coincidencia ni forma de separarlos después.",
+            "Descartar los ID de origen tras la fusión, de modo que nadie puede cuadrar un número que aparece en la pantalla del equipo de siniestros."
+          ],
+          "followUps": [
+            "Dos clientes unificados resultan ser la misma persona cuando ya hay siniestros vinculados a ambos. ¿Cómo los fusionas?",
+            "Descubres que el sistema de facturación reutiliza los ID de clientes borrados. ¿Qué cambia?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir les clés d’une table clients unifiée quand les identifiants sources se chevauchent",
+          "prompt": "Un courtier en assurance habitation (appelons-le Lanternhill Insurance) veut une seule table clients construite à partir de trois systèmes : contrats, sinistres et facturation. Chaque système a ses propres identifiants clients. Les systèmes de contrats et de facturation utilisent tous deux de simples entiers qui commencent à 1 : le client 1042 existe dans les deux, et ce sont deux personnes différentes. Certains clients figurent dans les trois systèmes avec des noms et adresses légèrement différents. Décidez quelle doit être la clé primaire de la table unifiée, et expliquez comment on peut encore retrouver, pour un client unifié, chaque enregistrement source.",
+          "hints": [
+            "L’un des identifiants sources reste-t-il unique une fois les trois systèmes réunis ?",
+            "Si un seul nombre ne suffit pas à identifier un enregistrement source, quelle paire de valeurs suffit ?",
+            "Décider que deux enregistrements désignent la même personne est une étape distincte de l’attribution d’une clé. Où conserveriez-vous cette décision ?"
+          ],
+          "goodAnswerOutline": [
+            "Aucun identifiant source ne peut servir de clé : les entiers se chevauchent d’un système à l’autre, et une clé naturelle comme nom et date de naissance évolue et contient des fautes. La clé primaire est une clé de substitution générée dans la base unifiée (un bigint identity ou un UUID).",
+            "Une table de correspondance, par exemple source_customer_ref(source_system, source_id, customer_id), avec une contrainte d’unicité sur (source_system, source_id) et une clé étrangère vers le client unifié. Chaque identifiant source reste traçable et le chevauchement ne pose plus de problème.",
+            "Le rapprochement est séparé de la clé : des règles ou une décision relue indiquent que des enregistrements de systèmes différents sont la même personne, et la table de correspondance conserve le rapprochement, la méthode et la date, pour pouvoir défaire une fusion erronée.",
+            "Stocke les identifiants sources en texte, car certains systèmes utilisent des zéros en tête ou des lettres, et garde des chargements idempotents grâce à un upsert sur (source_system, source_id).",
+            "Le personnel continue à chercher avec les identifiants qu’il connaît. La clé de substitution interne ne lui est pas présentée comme identifiant métier, sauf s’il en demande un."
+          ],
+          "pitfalls": [
+            "Prendre l’identifiant du système de contrats comme clé maîtresse et ajouter un million aux identifiants de facturation, ce qui casse dès qu’un des systèmes dépasse ce décalage.",
+            "Fusionner automatiquement sur le nom et le code postal, sans trace du rapprochement ni moyen de séparer à nouveau les enregistrements.",
+            "Abandonner les identifiants sources après la fusion, si bien que personne ne peut rapprocher un numéro affiché sur l’écran de l’équipe sinistres."
+          ],
+          "followUps": [
+            "Deux clients unifiés s’avèrent être la même personne alors que des sinistres sont déjà rattachés à chacun. Comment les fusionnez-vous ?",
+            "Vous apprenez que le système de facturation réutilise les identifiants des clients supprimés. Qu’est-ce qui change ?"
+          ]
+        },
+        "de": {
+          "title": "Schlüssel für eine einheitliche Kundentabelle wählen, wenn Quell-IDs kollidieren",
+          "prompt": "Ein Makler für Hausratversicherungen (nennen wir ihn Lanternhill Insurance) möchte eine einzige Kundentabelle aus drei Systemen aufbauen: Verträge, Schäden und Abrechnung. Jedes System hat eigene Kunden-IDs. Vertrags- und Abrechnungssystem verwenden beide einfache Ganzzahlen ab 1, daher gibt es Kunde 1042 in beiden, und es sind verschiedene Personen. Manche Kunden stehen in allen drei Systemen mit leicht abweichenden Namen und Adressen. Entscheiden Sie, was der Primärschlüssel der einheitlichen Kundentabelle sein soll, und erklären Sie, wie man einen einheitlichen Kunden trotzdem bis zu jedem Quelldatensatz zurückverfolgen kann.",
+          "hints": [
+            "Ist irgendeine der Quell-IDs noch eindeutig, wenn man die drei Systeme zusammenführt?",
+            "Wenn eine Zahl nicht reicht, um einen Quelldatensatz zu identifizieren, welches Wertepaar reicht dann?",
+            "Festzustellen, dass zwei Datensätze dieselbe Person sind, ist ein anderer Schritt als einem Datensatz einen Schlüssel zu geben. Wo speichern Sie diese Feststellung?"
+          ],
+          "goodAnswerOutline": [
+            "Keine Quell-ID taugt als Schlüssel: Die Ganzzahlen kollidieren zwischen Systemen, und ein natürlicher Schlüssel wie Name plus Geburtsdatum ändert sich und enthält Tippfehler. Primärschlüssel ist ein im einheitlichen Bestand erzeugter Surrogatschlüssel (bigint identity oder UUID).",
+            "Eine Zuordnungstabelle, etwa source_customer_ref(source_system, source_id, customer_id), mit Unique Constraint auf (source_system, source_id) und Fremdschlüssel auf den einheitlichen Kunden. Jede Quell-ID bleibt nachvollziehbar, und die Kollision spielt keine Rolle mehr.",
+            "Abgleich und Schlüsselvergabe sind getrennt: Regeln oder eine geprüfte Entscheidung legen fest, dass Datensätze aus verschiedenen Systemen dieselbe Person sind, und die Zuordnungstabelle hält Treffer, Methode und Datum fest, damit eine falsche Zusammenführung rückgängig gemacht werden kann.",
+            "Speichert Quell-IDs als Text, weil manche Systeme führende Nullen oder Buchstaben verwenden, und hält Ladeläufe idempotent per Upsert auf (source_system, source_id).",
+            "Die Mitarbeitenden suchen weiter mit den IDs, die sie kennen. Der interne Surrogatschlüssel wird ihnen nicht als fachliche Kennung angezeigt, es sei denn, sie wünschen eine."
+          ],
+          "pitfalls": [
+            "Die ID des Vertragssystems zum Hauptschlüssel machen und auf Abrechnungs-IDs eine Million aufschlagen. Das bricht, sobald eines der Systeme über diesen Versatz hinauswächst.",
+            "Datensätze automatisch über Name und Postleitzahl zusammenführen, ohne den Treffer festzuhalten und ohne Möglichkeit, sie wieder zu trennen.",
+            "Quell-IDs nach der Zusammenführung verwerfen, sodass niemand eine Nummer vom Bildschirm der Schadenabteilung zuordnen kann."
+          ],
+          "followUps": [
+            "Zwei einheitliche Kunden stellen sich als dieselbe Person heraus, nachdem schon Schäden mit beiden verknüpft sind. Wie führen Sie sie zusammen?",
+            "Sie erfahren, dass das Abrechnungssystem IDs gelöschter Kunden wiederverwendet. Was ändert sich?"
+          ]
+        },
+        "ar": {
+          "title": "اختيار مفاتيح جدول عملاء موحّد عندما تتصادم معرّفات المصادر",
+          "prompt": "يريد وسيط تأمين منازل (لنسمّه Lanternhill Insurance) جدول عملاء واحدًا مبنيًا من ثلاثة أنظمة: الوثائق، والمطالبات، والفوترة. لكل نظام معرّفات عملاء خاصة به. يستخدم نظاما الوثائق والفوترة أعدادًا صحيحة بسيطة تبدأ من 1، لذا يوجد العميل 1042 في كليهما وهما شخصان مختلفان. ويظهر بعض العملاء في الأنظمة الثلاثة بأسماء وعناوين مختلفة قليلًا. حدّد ما يجب أن يكون المفتاح الأساسي لجدول العملاء الموحّد، واشرح كيف يمكن تتبّع العميل الموحّد إلى كل سجل في المصادر.",
+          "hints": [
+            "هل يبقى أي من معرّفات المصادر فريدًا بعد دمج الأنظمة الثلاثة؟",
+            "إن لم يكفِ رقم واحد لتحديد سجل في المصدر، فأي زوج من القيم يكفي؟",
+            "تقرير أن سجلين يخصّان الشخص نفسه خطوة منفصلة عن إعطاء السجل مفتاحًا. أين تحفظ هذا القرار؟"
+          ],
+          "goodAnswerOutline": [
+            "لا يصلح أي معرّف مصدر مفتاحًا: الأعداد تتصادم بين الأنظمة، والمفتاح الطبيعي مثل الاسم مع تاريخ الميلاد يتغير ويحتوي أخطاء كتابية. المفتاح الأساسي مفتاح بديل (surrogate key) يُولَّد في المخزن الموحّد (bigint identity أو UUID).",
+            "جدول مطابقة، مثل source_customer_ref(source_system, source_id, customer_id)، عليه قيد تفرّد على (source_system, source_id) ومفتاح أجنبي إلى العميل الموحّد. فيبقى كل معرّف مصدر قابلًا للتتبّع ولا يعود للتصادم أثر.",
+            "المطابقة منفصلة عن المفتاح: قواعد أو قرار مُراجَع يحدد أن سجلات من أنظمة مختلفة تخص الشخص نفسه، ويحفظ جدول المطابقة التطابق وطريقته وتاريخه، حتى يمكن التراجع عن دمج خاطئ.",
+            "يخزّن معرّفات المصادر نصًا، لأن بعض الأنظمة تستخدم أصفارًا بادئة أو حروفًا، ويُبقي التحميل متساوي الأثر (idempotent) عبر upsert على (source_system, source_id).",
+            "يواصل الموظفون البحث بالمعرّفات التي يعرفونها. ولا يُعرض عليهم المفتاح البديل الداخلي معرّفًا تجاريًا ما لم يطلبوا واحدًا."
+          ],
+          "pitfalls": [
+            "جعل معرّف نظام الوثائق مفتاحًا رئيسيًا وإضافة مليون إلى معرّفات الفوترة، وهذا ينهار عندما يتجاوز أي نظام تلك الإزاحة.",
+            "دمج السجلات تلقائيًا حسب الاسم والرمز البريدي دون تسجيل التطابق ودون طريقة لفصلها مجددًا.",
+            "التخلّص من معرّفات المصادر بعد الدمج، فلا يستطيع أحد مطابقة رقم يظهر على شاشة فريق المطالبات."
+          ],
+          "followUps": [
+            "يتبيّن أن عميلين موحّدين هما الشخص نفسه بعد أن رُبطت مطالبات بكليهما. كيف تدمجهما؟",
+            "تعلم أن نظام الفوترة يعيد استخدام معرّفات العملاء المحذوفين. ما الذي يتغير؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор ключей для единой таблицы клиентов, когда ID из источников совпадают",
+          "prompt": "Страховой брокер по страхованию жилья (назовём его Lanternhill Insurance) хочет одну таблицу клиентов, собранную из трёх систем: полисов, убытков и биллинга. В каждой системе свои ID клиентов. Системы полисов и биллинга используют простые целые числа, начиная с 1, поэтому клиент 1042 есть в обеих, и это разные люди. Некоторые клиенты есть во всех трёх системах с немного разными именами и адресами. Решите, каким должен быть первичный ключ единой таблицы клиентов, и объясните, как по-прежнему проследить единого клиента до каждой исходной записи.",
+          "hints": [
+            "Остаётся ли хоть один ID из источников уникальным после объединения трёх систем?",
+            "Если одного числа мало, чтобы однозначно указать исходную запись, какой пары значений достаточно?",
+            "Решить, что две записи относятся к одному человеку, и дать записи ключ: это разные шаги. Где вы сохраните такое решение?"
+          ],
+          "goodAnswerOutline": [
+            "Ни один ID из источников не годится в ключи: целые числа совпадают между системами, а естественный ключ вроде имени и даты рождения меняется и содержит опечатки. Первичным ключом служит суррогатный ключ, созданный в едином хранилище (bigint identity или UUID).",
+            "Таблица соответствий, например source_customer_ref(source_system, source_id, customer_id), с ограничением уникальности на (source_system, source_id) и внешним ключом на единого клиента. Каждый исходный ID остаётся прослеживаемым, и совпадение номеров больше не мешает.",
+            "Сопоставление отделено от ключей: правила или проверенное решение устанавливают, что записи из разных систем относятся к одному человеку, а таблица соответствий хранит факт совпадения, метод и дату, чтобы ошибочное слияние можно было отменить.",
+            "Хранит исходные ID как текст, потому что в некоторых системах бывают ведущие нули или буквы, и делает загрузку идемпотентной через upsert по (source_system, source_id).",
+            "Сотрудники продолжают искать по знакомым им ID. Внутренний суррогатный ключ не показывается им как бизнес-идентификатор, если только они сами его не попросят."
+          ],
+          "pitfalls": [
+            "Сделать ID системы полисов главным ключом и прибавлять миллион к ID биллинга. Это ломается, как только одна из систем перерастёт смещение.",
+            "Автоматически сливать записи по имени и почтовому индексу без записи о совпадении и без способа снова их разделить.",
+            "Выбросить исходные ID после слияния, так что никто не может сверить номер с экрана отдела урегулирования убытков."
+          ],
+          "followUps": [
+            "Двое единых клиентов оказались одним человеком, когда к обоим уже привязаны убытки. Как их объединить?",
+            "Вы узнали, что биллинг повторно использует ID удалённых клиентов. Что меняется?"
+          ]
+        },
+        "zh": {
+          "title": "源系统 ID 冲突时，如何为统一客户表选择主键",
+          "prompt": "一家家庭保险经纪公司（称它为 Lanternhill Insurance）想把三个系统的数据合成一张客户表：保单、理赔和账务。每个系统都有自己的客户 ID。保单系统和账务系统都用从 1 开始的普通整数，所以客户 1042 在两个系统里都存在，而且是不同的人。有些客户在三个系统里都有，姓名和地址略有不同。请决定统一客户表的主键应该是什么，并说明如何仍能把一个统一客户追溯到每条源记录。",
+          "hints": [
+            "三个系统合并之后，还有哪个源 ID 仍然唯一？",
+            "如果一个数字不足以确定一条源记录，哪一对值才足够？",
+            "判定两条记录是同一个人，和给记录分配主键是两个不同的步骤。你会把这个判定存在哪里？"
+          ],
+          "goodAnswerOutline": [
+            "任何源 ID 都不能做主键：整数在系统之间冲突，而姓名加出生日期这类自然键会变化，还有错别字。主键应是在统一库中生成的代理键（bigint identity 或 UUID）。",
+            "建一张对照表，例如 source_customer_ref(source_system, source_id, customer_id)，在 (source_system, source_id) 上加唯一约束，并用外键指向统一客户。每个源 ID 都可追溯，冲突也就不再是问题。",
+            "匹配与主键分开：由规则或经过复核的决定来判定不同系统的记录属于同一个人，对照表记录匹配结果、方法和日期，错误的合并可以撤销。",
+            "源 ID 用文本存储，因为有些系统会用前导零或字母；按 (source_system, source_id) 做 upsert，使加载保持幂等。",
+            "业务人员继续用他们熟悉的 ID 查询。除非他们提出需要，否则不把内部代理键当作业务编号展示给他们。"
+          ],
+          "pitfalls": [
+            "把保单系统的 ID 当主键，再给账务 ID 加上一百万。只要任一系统的编号超过这个偏移量，方案就失效。",
+            "按姓名和邮编自动合并记录，既不记录匹配结果，也没法再拆开。",
+            "合并后丢掉源 ID，结果没人能核对理赔团队屏幕上显示的编号。"
+          ],
+          "followUps": [
+            "理赔已经分别关联到两个统一客户之后，才发现他们是同一个人。你如何合并？",
+            "你得知账务系统会复用已删除客户的 ID。哪些地方要改？"
+          ]
+        },
+        "ja": {
+          "title": "ソースの ID が衝突するときの統合顧客テーブルのキー選び",
+          "prompt": "住宅保険の代理店（仮に Lanternhill Insurance とします）は、契約、保険金請求、請求書発行の 3 つのシステムから 1 つの顧客テーブルを作りたいと考えています。各システムには独自の顧客 ID があります。契約システムと請求書発行システムはどちらも 1 から始まる単純な整数を使っているため、顧客 1042 は両方に存在し、しかも別人です。一部の顧客は 3 つのシステムすべてに、少しずつ異なる氏名と住所で登録されています。統合顧客テーブルの主キーを何にするかを決め、統合された顧客から各ソースレコードをどうたどれるようにするかを説明してください。",
+          "hints": [
+            "3 つのシステムを合わせたあとも一意のままのソース ID はありますか。",
+            "1 つの番号ではソースレコードを特定できないなら、どの値の組なら特定できますか。",
+            "2 つのレコードが同一人物だと判断することと、レコードにキーを与えることは別の作業です。その判断はどこに保存しますか。"
+          ],
+          "goodAnswerOutline": [
+            "どのソース ID もキーにはできない。整数はシステム間で衝突し、氏名と生年月日のような自然キーは変わるうえに誤記も含む。主キーは統合ストアで生成する代理キー（bigint identity または UUID）にする。",
+            "対応表を作る。たとえば source_customer_ref(source_system, source_id, customer_id) に (source_system, source_id) の一意制約と統合顧客への外部キーを付ける。すべてのソース ID がたどれるようになり、衝突は問題でなくなる。",
+            "名寄せはキーの付与と分ける。ルールまたはレビュー済みの判断で、別システムのレコードが同一人物だと決め、対応表に一致の事実、方法、日付を記録する。誤った統合を元に戻せるようにするためだ。",
+            "ソース ID は文字列で保存する。先頭のゼロや英字を使うシステムがあるからだ。読み込みは (source_system, source_id) での upsert により冪等に保つ。",
+            "担当者は今まで使ってきた ID で検索を続ける。内部の代理キーは、求められない限り業務上の識別子として見せない。"
+          ],
+          "pitfalls": [
+            "契約システムの ID をマスターキーにし、請求書発行の ID に 100 万を足す。どちらかのシステムがそのオフセットを超えた時点で破綻する。",
+            "氏名と郵便番号で自動的に統合し、一致の記録も、あとで分け直す手段も残さない。",
+            "統合後にソース ID を捨ててしまい、保険金請求チームの画面に出る番号を誰も突き合わせられなくなる。"
+          ],
+          "followUps": [
+            "両方の統合顧客に保険金請求がひも付いたあとで、2 人が同一人物だと分かりました。どう統合しますか。",
+            "請求書発行システムが削除済み顧客の ID を再利用していると分かりました。何が変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-events-or-current-state-tables",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "backend-engineer",
+        "data-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Storing shipment status as change events, a current-state table, or both",
+          "prompt": "A freight forwarder (call it Corvane Logistics) tracks shipments through about a dozen statuses, from booked and picked up to customs hold, delivered and sometimes returned. Statuses come from carrier feeds, sometimes late and sometimes out of order. Three groups ask questions. The operations desk wants every shipment that is in customs hold right now. Account managers want the average time from pickup to delivery per lane last quarter. The claims team must show exactly when a shipment's status changed and which feed or person changed it. Decide whether you store status-change events, a current-state table, or both, and justify the choice from these questions.",
+          "hints": [
+            "Match each question to the data it needs: the latest status, the time between two statuses, or the full history.",
+            "What happens to a current-state table when an older message arrives after a newer one?",
+            "If you keep both, which one is the source of truth, and how do they stay consistent?"
+          ],
+          "goodAnswerOutline": [
+            "Maps the questions: the operations list needs only the current status and an index on it; lane durations need the times of specific transitions; claims need an append-only history with source and actor. A current-state table alone cannot answer the last two.",
+            "Stores an append-only shipment_status_event (shipment_id, status, occurred_at from the carrier, received_at, source, source_event_id) with a unique key on the source event, so a replayed feed does not create duplicates.",
+            "Keeps a shipment_current table, updated in the same transaction as the event insert but only when the new event's occurred_at is later than the stored one. A late message lands in the history without overwriting a newer status, and the current table can be rebuilt from the events at any time.",
+            "Computes durations from the events (first pickup and first delivery per shipment) and may materialize them into a per-shipment milestones table for the quarterly report.",
+            "Names the costs: two writes per message, a tie-break rule for equal timestamps, and an agreement with the customer on which time counts, the carrier's event time or the time the message arrived."
+          ],
+          "pitfalls": [
+            "Updating one status column in place and losing the history that the claims team needs.",
+            "Ordering by arrival time instead of event time, so a late customs message moves a delivered shipment back into customs hold.",
+            "Running a window function over the whole event table on every refresh of the operations screen, when a small current-state table with an index would do."
+          ],
+          "followUps": [
+            "A carrier sends a correction that cancels an earlier \"delivered\" event. How do the events and the current state handle it?",
+            "The event table reaches two billion rows. How do you keep the quarterly duration report fast?"
+          ]
+        },
+        "es": {
+          "title": "Guardar el estado de los envíos como eventos de cambio, como tabla de estado actual o ambas cosas",
+          "prompt": "Un transitario (llamémoslo Corvane Logistics) sigue sus envíos a través de una docena de estados, desde reservado y recogido hasta retenido en aduana, entregado y a veces devuelto. Los estados llegan de los feeds de los transportistas, a veces con retraso y a veces desordenados. Tres grupos hacen preguntas. El equipo de operaciones quiere todos los envíos que están retenidos en aduana en este momento. Los gestores de cuenta quieren el tiempo medio entre recogida y entrega por ruta en el último trimestre. El equipo de reclamaciones debe demostrar exactamente cuándo cambió el estado de un envío y qué feed o persona lo cambió. Decide si guardas eventos de cambio de estado, una tabla de estado actual o ambas cosas, y justifica la elección a partir de estas preguntas.",
+          "hints": [
+            "Relaciona cada pregunta con los datos que necesita: el último estado, el tiempo entre dos estados o el historial completo.",
+            "¿Qué le pasa a una tabla de estado actual cuando un mensaje más antiguo llega después de uno más reciente?",
+            "Si guardas ambas, ¿cuál es la fuente de verdad y cómo se mantienen coherentes?"
+          ],
+          "goodAnswerOutline": [
+            "Relaciona las preguntas: la lista de operaciones solo necesita el estado actual y un índice sobre él; las duraciones por ruta necesitan las horas de transiciones concretas; reclamaciones necesita un historial de solo inserción con origen y autor. Una tabla de estado actual por sí sola no responde a las dos últimas.",
+            "Guarda una tabla de solo inserción shipment_status_event (shipment_id, status, occurred_at del transportista, received_at, source, source_event_id) con clave única sobre el evento de origen, para que un feed reenviado no cree duplicados.",
+            "Mantiene una tabla shipment_current que se actualiza en la misma transacción que la inserción del evento, pero solo si el occurred_at del nuevo evento es posterior al guardado. Un mensaje tardío queda en el historial sin pisar un estado más reciente, y la tabla actual se puede reconstruir desde los eventos en cualquier momento.",
+            "Calcula las duraciones a partir de los eventos (primera recogida y primera entrega de cada envío) y puede materializarlas en una tabla de hitos por envío para el informe trimestral.",
+            "Nombra los costes: dos escrituras por mensaje, una regla de desempate para marcas de tiempo iguales y un acuerdo con el cliente sobre qué hora cuenta, la del evento según el transportista o la de llegada del mensaje."
+          ],
+          "pitfalls": [
+            "Actualizar una única columna de estado y perder el historial que necesita el equipo de reclamaciones.",
+            "Ordenar por hora de llegada en lugar de hora del evento, de modo que un mensaje de aduana tardío devuelve un envío ya entregado a retenido en aduana.",
+            "Ejecutar una función de ventana sobre toda la tabla de eventos cada vez que se refresca la pantalla de operaciones, cuando bastaría una pequeña tabla de estado actual con un índice."
+          ],
+          "followUps": [
+            "Un transportista envía una corrección que anula un evento \"entregado\" anterior. ¿Cómo lo gestionan los eventos y el estado actual?",
+            "La tabla de eventos llega a dos mil millones de filas. ¿Cómo mantienes rápido el informe trimestral de duraciones?"
+          ]
+        },
+        "fr": {
+          "title": "Stocker le statut des expéditions en événements, en table d’état courant, ou les deux",
+          "prompt": "Un commissionnaire de transport (appelons-le Corvane Logistics) suit ses expéditions à travers une douzaine de statuts, de réservée et enlevée à bloquée en douane, livrée et parfois retournée. Les statuts arrivent des flux des transporteurs, parfois en retard et parfois dans le désordre. Trois équipes posent des questions. Le service exploitation veut toutes les expéditions actuellement bloquées en douane. Les chargés de compte veulent le délai moyen entre enlèvement et livraison par axe au dernier trimestre. Le service litiges doit montrer précisément quand le statut d’une expédition a changé, et quel flux ou quelle personne l’a changé. Décidez si vous stockez des événements de changement de statut, une table d’état courant ou les deux, et justifiez ce choix à partir de ces questions.",
+          "hints": [
+            "Associez chaque question aux données dont elle a besoin : le dernier statut, le temps entre deux statuts ou l’historique complet.",
+            "Que devient une table d’état courant quand un message plus ancien arrive après un plus récent ?",
+            "Si vous gardez les deux, laquelle fait foi, et comment restent-elles cohérentes ?"
+          ],
+          "goodAnswerOutline": [
+            "Relie les questions aux données : la liste d’exploitation n’a besoin que du statut courant et d’un index ; les délais par axe ont besoin des heures de transitions précises ; les litiges ont besoin d’un historique en ajout seul avec source et auteur. Une table d’état courant seule ne répond pas aux deux dernières.",
+            "Stocke une table en ajout seul shipment_status_event (shipment_id, status, occurred_at fourni par le transporteur, received_at, source, source_event_id) avec une clé unique sur l’événement source, pour qu’un flux rejoué ne crée pas de doublons.",
+            "Tient une table shipment_current mise à jour dans la même transaction que l’insertion de l’événement, mais seulement si l’occurred_at du nouvel événement est postérieur à celui stocké. Un message tardif entre dans l’historique sans écraser un statut plus récent, et la table courante peut être reconstruite à partir des événements à tout moment.",
+            "Calcule les délais à partir des événements (premier enlèvement et première livraison par expédition) et peut les matérialiser dans une table de jalons par expédition pour le rapport trimestriel.",
+            "Cite les coûts : deux écritures par message, une règle de départage pour les horodatages égaux, et un accord avec le client sur l’heure qui compte, celle de l’événement chez le transporteur ou celle de l’arrivée du message."
+          ],
+          "pitfalls": [
+            "Mettre à jour une seule colonne de statut et perdre l’historique dont le service litiges a besoin.",
+            "Trier par heure d’arrivée plutôt que par heure d’événement, si bien qu’un message de douane tardif renvoie une expédition livrée en blocage douanier.",
+            "Lancer une fonction de fenêtrage sur toute la table d’événements à chaque rafraîchissement de l’écran d’exploitation, alors qu’une petite table d’état courant indexée suffirait."
+          ],
+          "followUps": [
+            "Un transporteur envoie une correction qui annule un événement « livrée » antérieur. Comment les événements et l’état courant le gèrent-ils ?",
+            "La table d’événements atteint deux milliards de lignes. Comment garder le rapport trimestriel des délais rapide ?"
+          ]
+        },
+        "de": {
+          "title": "Sendungsstatus als Änderungsereignisse, als Tabelle mit aktuellem Zustand oder beides speichern",
+          "prompt": "Ein Spediteur (nennen wir ihn Corvane Logistics) verfolgt Sendungen über rund ein Dutzend Status, von gebucht und abgeholt über Zollstopp bis zugestellt und manchmal retourniert. Die Status kommen aus Feeds der Frachtführer, manchmal verspätet und manchmal in falscher Reihenfolge. Drei Gruppen stellen Fragen. Die Disposition will alle Sendungen, die gerade im Zollstopp sind. Die Kundenbetreuer wollen die durchschnittliche Zeit von Abholung bis Zustellung pro Relation im letzten Quartal. Das Schadenteam muss genau belegen, wann sich der Status einer Sendung geändert hat und welcher Feed oder welche Person ihn geändert hat. Entscheiden Sie, ob Sie Statusänderungsereignisse, eine Tabelle mit dem aktuellen Zustand oder beides speichern, und begründen Sie die Wahl mit diesen Fragen.",
+          "hints": [
+            "Ordnen Sie jeder Frage die Daten zu, die sie braucht: den letzten Status, die Zeit zwischen zwei Status oder die vollständige Historie.",
+            "Was passiert mit einer Tabelle des aktuellen Zustands, wenn eine ältere Nachricht nach einer neueren eintrifft?",
+            "Wenn Sie beides behalten: Was ist die maßgebliche Quelle, und wie bleiben beide konsistent?"
+          ],
+          "goodAnswerOutline": [
+            "Ordnet die Fragen zu: Die Dispositionsliste braucht nur den aktuellen Status und einen Index darauf; Laufzeiten pro Relation brauchen die Zeitpunkte bestimmter Übergänge; das Schadenteam braucht eine nur anhängende Historie mit Quelle und Akteur. Eine Zustandstabelle allein beantwortet die letzten beiden nicht.",
+            "Speichert eine nur anhängende Tabelle shipment_status_event (shipment_id, status, occurred_at vom Frachtführer, received_at, source, source_event_id) mit eindeutigem Schlüssel auf dem Quellereignis, damit ein erneut gesendeter Feed keine Duplikate erzeugt.",
+            "Führt eine Tabelle shipment_current, die in derselben Transaktion wie das Einfügen des Ereignisses aktualisiert wird, aber nur, wenn occurred_at des neuen Ereignisses später ist als das gespeicherte. Eine verspätete Nachricht landet in der Historie, ohne einen neueren Status zu überschreiben, und die Zustandstabelle lässt sich jederzeit aus den Ereignissen neu aufbauen.",
+            "Berechnet Laufzeiten aus den Ereignissen (erste Abholung und erste Zustellung je Sendung) und materialisiert sie bei Bedarf in einer Meilensteintabelle pro Sendung für den Quartalsbericht.",
+            "Nennt die Kosten: zwei Schreibvorgänge pro Nachricht, eine Regel für gleiche Zeitstempel und eine Absprache mit dem Kunden, welche Zeit zählt, die Ereigniszeit des Frachtführers oder der Eingang der Nachricht."
+          ],
+          "pitfalls": [
+            "Eine einzige Statusspalte überschreiben und damit die Historie verlieren, die das Schadenteam braucht.",
+            "Nach Eingangszeit statt Ereigniszeit sortieren, sodass eine verspätete Zollmeldung eine zugestellte Sendung zurück in den Zollstopp setzt.",
+            "Bei jeder Aktualisierung der Dispositionsansicht eine Fensterfunktion über die ganze Ereignistabelle laufen lassen, obwohl eine kleine indizierte Zustandstabelle reichen würde."
+          ],
+          "followUps": [
+            "Ein Frachtführer schickt eine Korrektur, die ein früheres Ereignis „zugestellt“ storniert. Wie gehen Ereignisse und aktueller Zustand damit um?",
+            "Die Ereignistabelle erreicht zwei Milliarden Zeilen. Wie halten Sie den Quartalsbericht zu Laufzeiten schnell?"
+          ]
+        },
+        "ar": {
+          "title": "تخزين حالة الشحنات كأحداث تغيير أم كجدول للحالة الحالية أم الاثنين معًا",
+          "prompt": "تتتبع شركة شحن (لنسمّها Corvane Logistics) الشحنات عبر نحو اثنتي عشرة حالة، من الحجز والاستلام إلى الاحتجاز الجمركي والتسليم وأحيانًا الإرجاع. تصل الحالات من موجزات بيانات الناقلين، متأخرة أحيانًا وبغير ترتيبها أحيانًا. ثلاث مجموعات تطرح أسئلة. يريد مكتب العمليات كل شحنة محتجزة في الجمارك الآن. ويريد مديرو الحسابات متوسط الوقت من الاستلام إلى التسليم لكل مسار في الربع الماضي. ويجب على فريق المطالبات أن يثبت بدقة متى تغيّرت حالة الشحنة وأي موجز أو شخص غيّرها. قرّر هل تخزّن أحداث تغيّر الحالة، أم جدولًا للحالة الحالية، أم الاثنين، وعلّل اختيارك انطلاقًا من هذه الأسئلة.",
+          "hints": [
+            "اربط كل سؤال بالبيانات التي يحتاجها: آخر حالة، أو الوقت بين حالتين، أو السجل الكامل.",
+            "ماذا يحدث لجدول الحالة الحالية عندما تصل رسالة أقدم بعد رسالة أحدث؟",
+            "إذا احتفظت بالاثنين، فأيهما مصدر الحقيقة، وكيف يبقيان متسقين؟"
+          ],
+          "goodAnswerOutline": [
+            "يربط الأسئلة بالبيانات: قائمة العمليات تحتاج إلى الحالة الحالية وفهرس عليها فقط، ومدد المسارات تحتاج إلى أوقات انتقالات محددة، والمطالبات تحتاج إلى سجل للإضافة فقط فيه المصدر والفاعل. جدول الحالة الحالية وحده لا يجيب عن السؤالين الأخيرين.",
+            "يخزّن جدولًا للإضافة فقط shipment_status_event (shipment_id وstatus وoccurred_at من الناقل وreceived_at وsource وsource_event_id) مع مفتاح فريد على حدث المصدر، حتى لا يُنشئ موجز أُعيد إرساله صفوفًا مكررة.",
+            "يحتفظ بجدول shipment_current يُحدَّث في المعاملة نفسها التي يُدرج فيها الحدث، لكن فقط عندما يكون occurred_at للحدث الجديد أحدث من المخزّن. فتدخل الرسالة المتأخرة السجل دون أن تطغى على حالة أحدث، ويمكن إعادة بناء الجدول الحالي من الأحداث في أي وقت.",
+            "يحسب المدد من الأحداث (أول استلام وأول تسليم لكل شحنة)، وقد يحوّلها إلى جدول مُجسَّد لمحطات كل شحنة من أجل التقرير الفصلي.",
+            "يسمّي التكاليف: كتابتان لكل رسالة، وقاعدة لحسم الطوابع الزمنية المتساوية، واتفاق مع العميل على الوقت المعتمد: وقت الحدث لدى الناقل أم وقت وصول الرسالة."
+          ],
+          "pitfalls": [
+            "تحديث عمود حالة واحد في مكانه وفقدان السجل الذي يحتاجه فريق المطالبات.",
+            "الترتيب حسب وقت الوصول بدل وقت الحدث، فتعيد رسالة جمركية متأخرة شحنة مُسلَّمة إلى الاحتجاز الجمركي.",
+            "تشغيل دالة نافذة (window function) على جدول الأحداث كله مع كل تحديث لشاشة العمليات، بينما يكفي جدول صغير للحالة الحالية مع فهرس."
+          ],
+          "followUps": [
+            "يرسل ناقل تصحيحًا يلغي حدث \"تم التسليم\" سابقًا. كيف تتعامل الأحداث والحالة الحالية مع ذلك؟",
+            "وصل جدول الأحداث إلى ملياري صف. كيف تبقي التقرير الفصلي للمدد سريعًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Хранить статус отправлений как события изменений, как таблицу текущего состояния или и то и другое",
+          "prompt": "Экспедитор (назовём его Corvane Logistics) отслеживает отправления примерно по дюжине статусов: от «забронировано» и «забрано» до «задержано на таможне», «доставлено» и иногда «возвращено». Статусы приходят из фидов перевозчиков, иногда с опозданием и иногда не по порядку. Вопросы задают три группы. Операционному отделу нужны все отправления, которые прямо сейчас задержаны на таможне. Менеджерам по работе с клиентами нужно среднее время от забора до доставки по каждому направлению за прошлый квартал. Отдел претензий должен точно показать, когда изменился статус отправления и какой фид или человек его изменил. Решите, хранить ли события изменения статуса, таблицу текущего состояния или и то и другое, и обоснуйте выбор этими вопросами.",
+          "hints": [
+            "Сопоставьте каждый вопрос с нужными ему данными: последний статус, время между двумя статусами или полная история.",
+            "Что произойдёт с таблицей текущего состояния, если более старое сообщение придёт после более нового?",
+            "Если хранить и то и другое, что считается источником истины и как сохранить согласованность?"
+          ],
+          "goodAnswerOutline": [
+            "Сопоставляет вопросы: операционному списку нужен только текущий статус и индекс по нему; срокам по направлениям нужно время конкретных переходов; претензиям нужна история только на добавление с источником и автором. Одна таблица текущего состояния на последние два вопроса не ответит.",
+            "Хранит таблицу только на добавление shipment_status_event (shipment_id, status, occurred_at от перевозчика, received_at, source, source_event_id) с уникальным ключом по исходному событию, чтобы повторно присланный фид не создавал дубликатов.",
+            "Ведёт таблицу shipment_current, которая обновляется в той же транзакции, что и вставка события, но только если occurred_at нового события позже сохранённого. Опоздавшее сообщение попадает в историю, не затирая более свежий статус, а текущую таблицу можно в любой момент пересобрать из событий.",
+            "Считает сроки по событиям (первый забор и первая доставка для каждого отправления) и при необходимости материализует их в таблицу вех по отправлениям для квартального отчёта.",
+            "Называет издержки: две записи на сообщение, правило для одинаковых отметок времени и договорённость с клиентом о том, какое время считать: время события у перевозчика или время прихода сообщения."
+          ],
+          "pitfalls": [
+            "Обновлять один столбец статуса на месте и терять историю, нужную отделу претензий.",
+            "Сортировать по времени прихода, а не по времени события, из-за чего опоздавшее таможенное сообщение возвращает доставленное отправление в статус задержки на таможне.",
+            "Запускать оконную функцию по всей таблице событий при каждом обновлении экрана операционного отдела, хотя хватило бы маленькой таблицы текущего состояния с индексом."
+          ],
+          "followUps": [
+            "Перевозчик присылает исправление, отменяющее более раннее событие «доставлено». Как это обработают события и текущее состояние?",
+            "Таблица событий выросла до двух миллиардов строк. Как сохранить скорость квартального отчёта по срокам?"
+          ]
+        },
+        "zh": {
+          "title": "货运状态该存成变更事件、当前状态表，还是两者都要",
+          "prompt": "一家货运代理公司（称它为 Corvane Logistics）用十来个状态跟踪货件，从已预订、已提货，到海关扣留、已送达，有时还有退回。状态来自承运商的数据推送，有时延迟，有时乱序。有三组人在提问。运营组想看到此刻所有处于海关扣留的货件。客户经理想知道上季度每条线路从提货到送达的平均时长。理赔组必须准确证明货件状态在什么时候改变，以及是哪个数据源或哪个人改的。请决定存储状态变更事件、当前状态表还是两者都要，并根据这些问题说明理由。",
+          "hints": [
+            "把每个问题和它需要的数据对应起来：最新状态、两个状态之间的时长，还是完整历史。",
+            "如果较旧的消息在较新的消息之后才到，当前状态表会发生什么？",
+            "如果两者都保留，哪一个是事实来源，二者如何保持一致？"
+          ],
+          "goodAnswerOutline": [
+            "把问题对应到数据：运营列表只需要当前状态和其上的索引；线路时长需要特定状态转换的时间；理赔需要一份只追加的历史，带来源和操作者。单靠当前状态表回答不了后两个问题。",
+            "存一张只追加的 shipment_status_event（shipment_id、status、承运商给出的 occurred_at、received_at、source、source_event_id），在源事件上建唯一键，重放的数据推送就不会产生重复。",
+            "维护一张 shipment_current 表，与插入事件在同一事务中更新，但只有新事件的 occurred_at 晚于已存值时才更新。迟到的消息进入历史，不会覆盖更新的状态；当前状态表随时可以从事件重建。",
+            "从事件计算时长（每个货件的首次提货和首次送达），也可以为季度报表把它们物化成一张按货件的里程碑表。",
+            "说明代价：每条消息写两次；时间戳相同时需要裁决规则；还要和客户约定以哪个时间为准，是承运商的事件时间，还是消息到达的时间。"
+          ],
+          "pitfalls": [
+            "原地更新一列状态，丢掉理赔组需要的历史。",
+            "按到达时间而不是事件时间排序，结果一条迟到的海关消息把已送达的货件改回海关扣留。",
+            "运营页面每次刷新都在整张事件表上跑窗口函数，而一张带索引的小型当前状态表就够用了。"
+          ],
+          "followUps": [
+            "承运商发来一条更正，撤销之前的“已送达”事件。事件和当前状态分别怎么处理？",
+            "事件表增长到二十亿行。你如何让季度时长报表保持快速？"
+          ]
+        },
+        "ja": {
+          "title": "貨物のステータスを変更イベントで持つか、現在状態テーブルで持つか、両方か",
+          "prompt": "フォワーダー（仮に Corvane Logistics とします）は、予約済み、集荷済みから税関保留、配達済み、ときには返送まで、十数種類のステータスで貨物を追跡しています。ステータスは運送会社のフィードから届き、遅れることも順序が入れ替わることもあります。質問をするのは 3 つのグループです。オペレーション担当は、いま税関保留になっている貨物をすべて見たいと考えています。アカウントマネージャーは、前四半期の路線ごとの集荷から配達までの平均時間を知りたいと考えています。クレーム担当は、貨物のステータスがいつ変わり、どのフィードまたは誰が変えたのかを正確に示す必要があります。ステータス変更イベント、現在状態テーブル、またはその両方のどれを保存するかを決め、これらの質問をもとに理由を説明してください。",
+          "hints": [
+            "各質問を必要なデータに対応させましょう。最新のステータス、2 つのステータス間の時間、または完全な履歴です。",
+            "古いメッセージが新しいメッセージより後に届いたとき、現在状態テーブルはどうなりますか。",
+            "両方を持つなら、どちらが信頼できる情報源で、どうやって整合性を保ちますか。"
+          ],
+          "goodAnswerOutline": [
+            "質問をデータに対応させる。オペレーションの一覧には現在のステータスとそのインデックスだけが要る。路線ごとの所要時間には特定の遷移の時刻が要る。クレーム対応には、発生源と実行者を含む追記専用の履歴が要る。現在状態テーブルだけでは後の 2 つに答えられない。",
+            "追記専用の shipment_status_event（shipment_id、status、運送会社が付けた occurred_at、received_at、source、source_event_id）を保存し、元イベントに一意キーを張る。フィードが再送されても重複しない。",
+            "shipment_current テーブルを、イベントの挿入と同じトランザクションで更新する。ただし新しいイベントの occurred_at が保存済みの値より新しいときだけ更新する。遅れて届いたメッセージは新しいステータスを上書きせずに履歴に入り、現在状態テーブルはいつでもイベントから再構築できる。",
+            "所要時間はイベントから計算する（貨物ごとの最初の集荷と最初の配達）。四半期レポート用に、貨物ごとのマイルストーンテーブルとして実体化してもよい。",
+            "コストを挙げる。メッセージごとに 2 回の書き込み、同じタイムスタンプの扱いを決めるルール、そしてどの時刻を正とするか（運送会社のイベント時刻か、メッセージの到着時刻か）の顧客との合意。"
+          ],
+          "pitfalls": [
+            "ステータス列を 1 つだけ上書き更新し、クレーム担当が必要とする履歴を失う。",
+            "イベント時刻ではなく到着時刻で並べたため、遅れて届いた税関メッセージが配達済みの貨物を税関保留に戻してしまう。",
+            "オペレーション画面を更新するたびにイベントテーブル全体にウィンドウ関数を実行する。インデックス付きの小さな現在状態テーブルで足りるのに。"
+          ],
+          "followUps": [
+            "運送会社が、以前の「配達済み」イベントを取り消す訂正を送ってきました。イベントと現在状態はそれぞれどう扱いますか。",
+            "イベントテーブルが 20 億行に達しました。四半期の所要時間レポートをどう速く保ちますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

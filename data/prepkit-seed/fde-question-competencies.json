@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-11T09:06:00.000Z",
+  "note": "Prompt 65 Q.7: reviewed competency mapping for the Forward Deployed Engineering question batch. Internal planning data; not rendered.",
+  "rows": [
+    {
+      "id": 1,
+      "name": "Customer discovery and problem scoping"
+    },
+    {
+      "id": 2,
+      "name": "Decomposition of ambiguous problems"
+    },
+    {
+      "id": 3,
+      "name": "Data integration and pipelines"
+    },
+    {
+      "id": 4,
+      "name": "Data modelling"
+    },
+    {
+      "id": 5,
+      "name": "SQL and analytics"
+    },
+    {
+      "id": 6,
+      "name": "API and systems integration"
+    },
+    {
+      "id": 7,
+      "name": "Deployment in constrained environments"
+    },
+    {
+      "id": 8,
+      "name": "LLM and agent application delivery"
+    },
+    {
+      "id": 9,
+      "name": "Prototype to production"
+    },
+    {
+      "id": 10,
+      "name": "Debugging in unfamiliar production"
+    },
+    {
+      "id": 11,
+      "name": "Stakeholder communication"
+    },
+    {
+      "id": 12,
+      "name": "Prioritisation and product feedback"
+    },
+    {
+      "id": 13,
+      "name": "Ownership and on-site conduct"
+    },
+    {
+      "id": 14,
+      "name": "Data handling, security and ethics"
+    }
+  ],
+  "questions": {
+    "fde-adoption-gap-after-demo": [1, 10],
+    "fde-agent-that-can-raise-purchase-orders": [8, 14],
+    "fde-air-gapped-deployment-plan": [7],
+    "fde-app-fails-behind-tls-inspecting-proxy": [7, 10],
+    "fde-assumption-log-in-a-case-interview": [2, 11],
+    "fde-audit-trail-for-decision-support": [4, 14],
+    "fde-auth-flow-for-server-integration": [6, 14],
+    "fde-backfill-without-double-counting": [3, 9],
+    "fde-config-drift-across-customer-sites": [7, 9],
+    "fde-conflicting-stakeholder-requirements": [1, 11],
+    "fde-contract-tests-for-partner-api": [6, 9],
+    "fde-customer-asks-to-bypass-their-policy": [13, 14],
+    "fde-data-quality-gates-before-exec-dashboard": [3, 5],
+    "fde-debug-wrong-answers-retrieval-or-generation": [8, 10],
+    "fde-debugging-with-no-shell-access": [10, 13],
+    "fde-declining-something-that-should-not-be-built": [11, 14],
+    "fde-decompose-bed-capacity-visibility": [2, 4],
+    "fde-decompose-field-technician-scheduling": [2, 6],
+    "fde-decompose-fraud-triage-backlog": [2, 8],
+    "fde-decompose-port-truck-wait-times": [2],
+    "fde-decompose-supplier-risk-warning": [2, 4],
+    "fde-delivering-bad-news-to-a-sponsor": [11],
+    "fde-detect-schema-drift-in-feeds": [3],
+    "fde-disagreeing-with-a-customer-architect": [7, 11],
+    "fde-escalation-across-time-zones": [11, 13],
+    "fde-estimate-sensor-ingestion-volume": [2, 3],
+    "fde-eval-set-from-real-support-tickets": [8],
+    "fde-events-or-current-state-tables": [4],
+    "fde-explain-why-real-time-is-not-feasible": [7, 11],
+    "fde-find-hidden-internet-dependencies": [7],
+    "fde-find-the-bug-in-a-dedupe-function": [9, 10],
+    "fde-first-week-discovery-plan": [1, 13],
+    "fde-generalise-a-customer-connector": [6, 12],
+    "fde-handling-credentials-customers-send": [14],
+    "fde-handover-plan-for-customer-team": [9, 11],
+    "fde-history-of-a-changing-org-structure": [4],
+    "fde-human-review-queue-for-agent-actions": [8, 11],
+    "fde-idempotent-nightly-csv-load": [3, 9],
+    "fde-incremental-sync-cursor-ties": [3, 6],
+    "fde-integrate-legacy-erp-batch-exports": [6, 7],
+    "fde-intermittent-timeouts-at-one-site": [7, 10],
+    "fde-keys-when-ids-collide-across-systems": [3, 4],
+    "fde-late-and-out-of-order-sensor-data": [3, 4],
+    "fde-learning-a-users-workflow-before-building": [1, 13],
+    "fde-least-privilege-access-request": [14],
+    "fde-llm-latency-and-cost-budget": [2, 8],
+    "fde-match-customers-across-two-systems": [3, 4],
+    "fde-memory-growth-in-long-running-sync": [10],
+    "fde-model-row-level-access-rules": [4, 14],
+    "fde-model-water-utility-maintenance": [4],
+    "fde-nightly-job-reports-success-but-rows-missing": [3, 10],
+    "fde-notebook-to-scheduled-pipeline": [3, 9],
+    "fde-observability-the-customer-can-run": [9, 10],
+    "fde-on-prem-upgrade-with-migration-rollback": [7, 9],
+    "fde-one-off-fix-or-product-feature": [12],
+    "fde-only-engineer-when-it-broke": [10, 13],
+    "fde-paginated-api-client-skips-records": [6, 10],
+    "fde-pick-the-first-build-from-five-asks": [2, 12],
+    "fde-plan-your-first-month-on-site": [13],
+    "fde-prepare-for-customer-security-review": [7, 14],
+    "fde-prioritise-a-customer-backlog": [12],
+    "fde-prompt-injection-in-retrieved-documents": [8, 14],
+    "fde-prototype-that-became-production": [9, 12],
+    "fde-rag-over-maintenance-manuals": [3, 8],
+    "fde-reengineer-a-legacy-script-safely": [9, 10],
+    "fde-regulated-data-while-debugging": [10, 14],
+    "fde-release-in-a-monthly-change-window": [7, 9],
+    "fde-remove-demo-shortcuts-before-go-live": [9],
+    "fde-retry-with-backoff-and-retry-after": [6],
+    "fde-role-play-user-says-tool-made-work-worse": [1, 11],
+    "fde-saying-no-to-added-scope": [12, 13],
+    "fde-scoping-a-two-week-pilot": [1, 12],
+    "fde-setting-expectations-on-model-accuracy": [8, 11],
+    "fde-sftp-file-drop-ingestion-design": [3, 6, 7],
+    "fde-shared-rate-limit-budget": [6],
+    "fde-staged-rollout-of-an-llm-feature": [8, 9],
+    "fde-success-metric-for-forecasting-pilot": [1, 5],
+    "fde-supply-chain-ontology-for-what-if": [2, 4],
+    "fde-testing-integration-heavy-code": [6, 9],
+    "fde-two-customers-want-conflicting-features": [12],
+    "fde-vague-complaint-to-problem-statement": [1],
+    "fde-validate-structured-llm-output": [6, 8],
+    "fde-verify-webhook-signatures": [6, 14],
+    "fde-webhooks-or-polling": [6],
+    "fde-weekly-status-for-executive-sponsor": [11],
+    "fde-why-a-customer-facing-engineering-role": [13],
+    "fde-writing-feedback-for-core-engineering": [11, 12],
+    "python-dst-shift-in-daily-totals": [5, 10],
+    "sql-daily-counts-across-time-zones": [5, 10],
+    "sql-fde-explain-dashboard-vs-finance-number": [5, 11],
+    "sql-fde-join-fanout-inflates-revenue": [5],
+    "sql-fde-latest-record-per-order": [3, 5],
+    "sql-fde-monthly-cohort-retention": [5],
+    "sql-fde-rolling-average-with-missing-days": [5],
+    "sql-fde-sensor-reporting-gaps": [5],
+    "sql-not-in-with-null-returns-nothing": [5]
+  }
+}

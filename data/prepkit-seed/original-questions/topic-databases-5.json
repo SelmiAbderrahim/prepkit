@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "batch": "topic-databases-5",
+  "questions": [
+    {
+      "slug": "db-zero-downtime-column-rename",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "devops-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Rename a column on a 400-million-row table without downtime",
+          "prompt": "The accounts table in PostgreSQL has 400 million rows and takes writes all day. Product wants the column full_name renamed to display_name and made NOT NULL; a few old rows are null today. The application runs on 30 instances deployed with a rolling update, so for several minutes old and new code run side by side. Plan the change so there is no downtime and no failed requests.",
+          "hints": [
+            "During a rolling deploy both code versions use the same schema. Which schema works for both?",
+            "Some ALTER TABLE operations are instant and some scan or rewrite the table. Which are which, and what locks do they take?",
+            "Backfilling 400 million rows in one UPDATE causes its own problems. How would you do it instead?"
+          ],
+          "goodAnswerOutline": [
+            "Use expand and contract. Expand: add display_name as a nullable column without a default, which in PostgreSQL is a quick catalog change. Set a short lock_timeout so the ALTER gives up instead of queuing behind a long transaction and blocking every query behind it.",
+            "Deploy code that writes both columns and still reads full_name. Then backfill display_name from full_name in batches of a few thousand rows by primary key range, with pauses, to avoid long locks, replica lag and WAL spikes. Fill the null rows with an agreed placeholder.",
+            "Deploy code that reads display_name and still writes both. Add NOT NULL safely: add CHECK (display_name IS NOT NULL) NOT VALID, run VALIDATE CONSTRAINT, which scans without blocking writes, then SET NOT NULL, which PostgreSQL 12 and later can do without another scan because the valid constraint proves it.",
+            "Contract: deploy code that no longer touches full_name, wait until no old instance is left, then drop the column. Each step is its own deploy and can be rolled back on its own.",
+            "Throughout, watch lock waits, replication lag and error rates, and rehearse on a production-sized copy. A plain RENAME COLUMN is instant, but it breaks whichever code version still uses the old name during the rolling deploy."
+          ],
+          "pitfalls": [
+            "Running RENAME COLUMN in one deploy, which breaks the old instances that still read full_name.",
+            "Backfilling with one giant UPDATE, which holds locks for a long time, bloats the table and makes replicas lag.",
+            "Running ALTER TABLE without lock_timeout, so it waits behind a long query and blocks all other traffic on the table."
+          ],
+          "followUps": [
+            "How would you add an index on display_name to this table without blocking writes?"
+          ]
+        },
+        "es": {
+          "title": "Renombra una columna de una tabla de 400 millones de filas sin parada",
+          "prompt": "La tabla accounts de PostgreSQL tiene 400 millones de filas y recibe escrituras todo el día. Producto quiere renombrar la columna full_name a display_name y hacerla NOT NULL; hoy hay algunas filas antiguas con null. La aplicación corre en 30 instancias que se despliegan de forma escalonada, así que durante varios minutos conviven el código viejo y el nuevo. Planifica el cambio sin parada y sin peticiones fallidas.",
+          "hints": [
+            "Durante un despliegue escalonado, las dos versiones del código usan el mismo esquema. ¿Qué esquema sirve para ambas?",
+            "Algunas operaciones de ALTER TABLE son instantáneas y otras recorren o reescriben la tabla. ¿Cuáles son cuáles y qué bloqueos toman?",
+            "Rellenar 400 millones de filas con un único UPDATE trae sus propios problemas. ¿Cómo lo harías?"
+          ],
+          "goodAnswerOutline": [
+            "Usar expand and contract. Expandir: añadir display_name como columna nullable sin valor por defecto, que en PostgreSQL es un cambio rápido de catálogo. Fijar un lock_timeout corto para que el ALTER desista en lugar de quedarse en cola tras una transacción larga y bloquear todas las consultas detrás.",
+            "Desplegar código que escribe ambas columnas y sigue leyendo full_name. Luego rellenar display_name desde full_name en lotes de unos miles de filas por rango de clave primaria, con pausas, para evitar bloqueos largos, retraso de réplicas y picos de WAL. Las filas nulas se rellenan con un valor acordado.",
+            "Desplegar código que lee display_name y sigue escribiendo ambas. Añadir NOT NULL con seguridad: CHECK (display_name IS NOT NULL) NOT VALID, después VALIDATE CONSTRAINT, que recorre la tabla sin bloquear escrituras, y por último SET NOT NULL, que desde PostgreSQL 12 no vuelve a recorrerla porque la restricción válida ya lo demuestra.",
+            "Contraer: desplegar código que ya no toca full_name, esperar a que no quede ninguna instancia antigua y borrar la columna. Cada paso es un despliegue propio que se puede revertir por separado.",
+            "Durante todo el proceso, vigilar esperas de bloqueo, retraso de réplicas y tasa de errores, y ensayar con una copia de tamaño real. Un RENAME COLUMN simple es instantáneo, pero rompe la versión de código que aún use el nombre antiguo durante el despliegue."
+          ],
+          "pitfalls": [
+            "Hacer RENAME COLUMN en un solo despliegue, lo que rompe las instancias antiguas que aún leen full_name.",
+            "Rellenar con un único UPDATE gigante, que mantiene bloqueos mucho tiempo, infla la tabla y retrasa las réplicas.",
+            "Lanzar ALTER TABLE sin lock_timeout, de modo que espera tras una consulta larga y bloquea el resto del tráfico de la tabla."
+          ],
+          "followUps": [
+            "¿Cómo añadirías un índice sobre display_name en esta tabla sin bloquear escrituras?"
+          ]
+        },
+        "fr": {
+          "title": "Renommer une colonne d’une table de 400 millions de lignes sans interruption",
+          "prompt": "La table accounts de PostgreSQL compte 400 millions de lignes et reçoit des écritures toute la journée. Le produit veut renommer la colonne full_name en display_name et la rendre NOT NULL ; quelques anciennes lignes sont nulles aujourd’hui. L’application tourne sur 30 instances déployées progressivement, donc pendant plusieurs minutes l’ancien et le nouveau code coexistent. Planifiez le changement sans interruption ni requête en échec.",
+          "hints": [
+            "Pendant un déploiement progressif, les deux versions du code utilisent le même schéma. Quel schéma convient aux deux ?",
+            "Certaines opérations ALTER TABLE sont instantanées, d’autres parcourent ou réécrivent la table. Lesquelles, et quels verrous prennent-elles ?",
+            "Remplir 400 millions de lignes avec un seul UPDATE pose ses propres problèmes. Comment procéderiez-vous ?"
+          ],
+          "goodAnswerOutline": [
+            "Appliquer expand and contract. Expansion : ajouter display_name comme colonne nullable sans valeur par défaut, une simple modification rapide du catalogue dans PostgreSQL. Fixer un lock_timeout court pour que l’ALTER abandonne au lieu d’attendre derrière une longue transaction en bloquant toutes les requêtes suivantes.",
+            "Déployer un code qui écrit les deux colonnes et lit encore full_name. Puis remplir display_name depuis full_name par lots de quelques milliers de lignes, par plage de clé primaire et avec des pauses, pour éviter verrous longs, retard des réplicas et pics de WAL. Les lignes nulles reçoivent une valeur convenue.",
+            "Déployer un code qui lit display_name et écrit encore les deux. Ajouter NOT NULL sans risque : CHECK (display_name IS NOT NULL) NOT VALID, puis VALIDATE CONSTRAINT, qui parcourt la table sans bloquer les écritures, enfin SET NOT NULL, que PostgreSQL 12 et suivants appliquent sans nouveau parcours car la contrainte validée le prouve.",
+            "Contraction : déployer un code qui ne touche plus full_name, attendre qu’aucune ancienne instance ne reste, puis supprimer la colonne. Chaque étape est un déploiement distinct, réversible séparément.",
+            "Tout au long, surveiller les attentes de verrou, le retard de réplication et le taux d’erreurs, et répéter sur une copie de taille réelle. Un simple RENAME COLUMN est instantané, mais il casse la version du code qui utilise encore l’ancien nom pendant le déploiement."
+          ],
+          "pitfalls": [
+            "Faire un RENAME COLUMN en un seul déploiement, ce qui casse les anciennes instances qui lisent encore full_name.",
+            "Remplir avec un seul UPDATE géant, qui garde des verrous longtemps, fait gonfler la table et met les réplicas en retard.",
+            "Lancer ALTER TABLE sans lock_timeout, si bien qu’il attend derrière une longue requête et bloque tout le reste du trafic sur la table."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous un index sur display_name à cette table sans bloquer les écritures ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Spalte in einer Tabelle mit 400 Millionen Zeilen ohne Ausfallzeit umbenennen",
+          "prompt": "Die Tabelle accounts in PostgreSQL hat 400 Millionen Zeilen und wird den ganzen Tag beschrieben. Das Produktteam möchte die Spalte full_name in display_name umbenennen und NOT NULL machen; einige alte Zeilen sind derzeit null. Die Anwendung läuft auf 30 Instanzen mit Rolling Updates, sodass mehrere Minuten lang alter und neuer Code parallel laufen. Planen Sie die Änderung ohne Ausfallzeit und ohne fehlgeschlagene Anfragen.",
+          "hints": [
+            "Während eines Rolling Deploys nutzen beide Codeversionen dasselbe Schema. Welches Schema funktioniert für beide?",
+            "Manche ALTER-TABLE-Operationen sind sofort erledigt, andere scannen oder schreiben die Tabelle neu. Welche sind welche, und welche Sperren nehmen sie?",
+            "400 Millionen Zeilen mit einem einzigen UPDATE zu befüllen bringt eigene Probleme. Wie gehen Sie stattdessen vor?"
+          ],
+          "goodAnswerOutline": [
+            "Expand and Contract nutzen. Expand: display_name als nullable Spalte ohne Default hinzufügen, in PostgreSQL eine schnelle Katalogänderung. Ein kurzes lock_timeout setzen, damit das ALTER aufgibt, statt hinter einer langen Transaktion zu warten und alle folgenden Abfragen zu blockieren.",
+            "Code ausrollen, der beide Spalten schreibt und weiter full_name liest. Dann display_name aus full_name in Batches von einigen tausend Zeilen nach Primärschlüsselbereich befüllen, mit Pausen, um lange Sperren, Replica-Lag und WAL-Spitzen zu vermeiden. Null-Zeilen erhalten einen vereinbarten Platzhalter.",
+            "Code ausrollen, der display_name liest und weiter beide schreibt. NOT NULL sicher ergänzen: CHECK (display_name IS NOT NULL) NOT VALID, dann VALIDATE CONSTRAINT, das scannt, ohne Schreibzugriffe zu blockieren, und schließlich SET NOT NULL, das ab PostgreSQL 12 ohne erneuten Scan auskommt, weil der gültige Constraint es belegt.",
+            "Contract: Code ausrollen, der full_name nicht mehr anfasst, warten, bis keine alte Instanz mehr läuft, dann die Spalte löschen. Jeder Schritt ist ein eigenes Deployment und lässt sich einzeln zurückrollen.",
+            "Durchgehend Sperrwartezeiten, Replikationsverzögerung und Fehlerraten beobachten und alles an einer Kopie in Produktionsgröße proben. Ein einfaches RENAME COLUMN geht sofort, bricht aber die Codeversion, die während des Rolling Deploys noch den alten Namen nutzt."
+          ],
+          "pitfalls": [
+            "RENAME COLUMN in einem einzigen Deployment ausführen, wodurch alte Instanzen brechen, die noch full_name lesen.",
+            "Mit einem riesigen UPDATE befüllen, das lange Sperren hält, die Tabelle aufbläht und Replicas zurückfallen lässt.",
+            "ALTER TABLE ohne lock_timeout ausführen, sodass es hinter einer langen Abfrage wartet und allen anderen Verkehr auf der Tabelle blockiert."
+          ],
+          "followUps": [
+            "Wie würden Sie dieser Tabelle einen Index auf display_name hinzufügen, ohne Schreibzugriffe zu blockieren?"
+          ]
+        },
+        "ar": {
+          "title": "أعد تسمية عمود في جدول من 400 مليون صف دون توقف الخدمة",
+          "prompt": "جدول accounts في PostgreSQL فيه 400 مليون صف ويستقبل كتابات طوال اليوم. يريد فريق المنتج إعادة تسمية العمود full_name إلى display_name وجعله NOT NULL، وفي بعض الصفوف القديمة قيم null حاليًا. يعمل التطبيق على 30 نسخة تُنشر بتحديث متدرج، فيعمل الكود القديم والجديد معًا لعدة دقائق. خطط للتغيير دون توقف ودون طلبات فاشلة.",
+          "hints": [
+            "أثناء النشر المتدرج تستخدم نسختا الكود المخطط نفسه. أي مخطط يصلح للنسختين؟",
+            "بعض عمليات ALTER TABLE فورية وبعضها يمسح الجدول أو يعيد كتابته. أيها هذا وأيها ذاك، وما الأقفال التي تأخذها؟",
+            "ملء 400 مليون صف بجملة UPDATE واحدة يسبب مشاكله الخاصة. كيف تفعل ذلك بدلًا منها؟"
+          ],
+          "goodAnswerOutline": [
+            "استخدم نهج expand and contract. التوسيع: أضف display_name عمودًا يقبل null دون قيمة افتراضية، وهو تغيير سريع في الفهرس الوصفي لـ PostgreSQL. اضبط lock_timeout قصيرًا كي يتخلى ALTER بدل أن ينتظر خلف معاملة طويلة ويحجب كل الاستعلامات بعده.",
+            "انشر كودًا يكتب في العمودين ويستمر في قراءة full_name. ثم املأ display_name من full_name على دفعات من بضعة آلاف صف حسب نطاق المفتاح الأساسي مع فترات توقف، لتجنب الأقفال الطويلة وتأخر النسخ وقفزات WAL. وتُملأ الصفوف الفارغة بقيمة بديلة متفق عليها.",
+            "انشر كودًا يقرأ display_name ويستمر في الكتابة في العمودين. أضف NOT NULL بأمان: CHECK (display_name IS NOT NULL) NOT VALID، ثم VALIDATE CONSTRAINT الذي يمسح الجدول دون حجب الكتابات، ثم SET NOT NULL الذي يتم في PostgreSQL 12 وما بعده دون مسح جديد لأن القيد الصالح يثبت الشرط.",
+            "التقليص: انشر كودًا لا يلمس full_name، وانتظر حتى لا تبقى أي نسخة قديمة، ثم احذف العمود. كل خطوة نشر مستقل يمكن التراجع عنه وحده.",
+            "طوال العملية راقب انتظار الأقفال وتأخر النسخ ومعدل الأخطاء، وتدرّب على نسخة بحجم الإنتاج. RENAME COLUMN البسيط فوري، لكنه يكسر نسخة الكود التي ما زالت تستخدم الاسم القديم أثناء النشر المتدرج."
+          ],
+          "pitfalls": [
+            "تنفيذ RENAME COLUMN في نشر واحد، فتتعطل النسخ القديمة التي ما زالت تقرأ full_name.",
+            "الملء بجملة UPDATE ضخمة واحدة تمسك الأقفال طويلًا وتضخم الجدول وتؤخر النسخ.",
+            "تشغيل ALTER TABLE دون lock_timeout، فينتظر خلف استعلام طويل ويحجب كل الحركة الأخرى على الجدول."
+          ],
+          "followUps": [
+            "كيف تضيف فهرسًا على display_name في هذا الجدول دون حجب الكتابات؟"
+          ]
+        },
+        "ru": {
+          "title": "Переименуйте столбец в таблице на 400 миллионов строк без простоя",
+          "prompt": "Таблица accounts в PostgreSQL содержит 400 миллионов строк и весь день принимает записи. Продукт хочет переименовать столбец full_name в display_name и сделать его NOT NULL; сейчас в нескольких старых строках там null. Приложение работает на 30 экземплярах с поэтапным (rolling) деплоем, поэтому несколько минут старый и новый код работают одновременно. Спланируйте изменение без простоя и без неудачных запросов.",
+          "hints": [
+            "Во время поэтапного деплоя обе версии кода работают с одной схемой. Какая схема подходит обеим?",
+            "Одни операции ALTER TABLE мгновенные, другие сканируют или переписывают таблицу. Какие из них какие и какие блокировки они берут?",
+            "Заполнение 400 миллионов строк одним UPDATE создаёт свои проблемы. Как сделать это иначе?"
+          ],
+          "goodAnswerOutline": [
+            "Применить expand and contract. Расширение: добавить display_name как nullable-столбец без значения по умолчанию, в PostgreSQL это быстрое изменение каталога. Задать короткий lock_timeout, чтобы ALTER сдался, а не встал в очередь за долгой транзакцией, блокируя все запросы за собой.",
+            "Выкатить код, который пишет в оба столбца и всё ещё читает full_name. Затем заполнить display_name из full_name пачками по несколько тысяч строк по диапазонам первичного ключа, с паузами, чтобы избежать долгих блокировок, отставания реплик и всплесков WAL. Пустые строки заполнить согласованной заглушкой.",
+            "Выкатить код, который читает display_name и пишет в оба. Безопасно добавить NOT NULL: CHECK (display_name IS NOT NULL) NOT VALID, затем VALIDATE CONSTRAINT, сканирующий таблицу без блокировки записи, и наконец SET NOT NULL, который в PostgreSQL 12 и новее обходится без повторного сканирования благодаря проверенному ограничению.",
+            "Сужение: выкатить код, который больше не трогает full_name, дождаться, пока не останется старых экземпляров, и удалить столбец. Каждый шаг это отдельный деплой, который можно откатить сам по себе.",
+            "На всех этапах следить за ожиданием блокировок, отставанием реплик и долей ошибок и прогнать всё на копии продуктового размера. Простой RENAME COLUMN мгновенный, но ломает ту версию кода, которая во время деплоя ещё использует старое имя."
+          ],
+          "pitfalls": [
+            "Сделать RENAME COLUMN за один деплой и сломать старые экземпляры, которые ещё читают full_name.",
+            "Заполнять одним гигантским UPDATE, который долго держит блокировки, раздувает таблицу и заставляет реплики отставать.",
+            "Запустить ALTER TABLE без lock_timeout, из-за чего он ждёт за долгим запросом и блокирует весь остальной трафик к таблице."
+          ],
+          "followUps": [
+            "Как добавить индекс по display_name в эту таблицу, не блокируя запись?"
+          ]
+        },
+        "zh": {
+          "title": "在不停机的情况下重命名一张 4 亿行大表的列",
+          "prompt": "PostgreSQL 中的 accounts 表有 4 亿行，全天都有写入。产品希望把 full_name 列改名为 display_name，并设为 NOT NULL；目前有少量旧行该列为空。应用运行在 30 个实例上，采用滚动发布，因此会有几分钟新旧代码同时运行。请规划这次变更，做到不停机、没有失败请求。",
+          "hints": [
+            "滚动发布期间，两个版本的代码使用同一个表结构。什么样的表结构对两者都适用？",
+            "有些 ALTER TABLE 操作是瞬间完成的，有些会扫描或重写整张表。分别是哪些？它们会加什么锁？",
+            "用一条 UPDATE 回填 4 亿行会带来新的问题。你会怎么做？"
+          ],
+          "goodAnswerOutline": [
+            "采用 expand and contract（先扩展后收缩）。扩展：添加可为空、无默认值的 display_name 列，在 PostgreSQL 中这只是快速的系统目录变更。设置较短的 lock_timeout，让 ALTER 在拿不到锁时放弃，而不是排在长事务后面，把后续所有查询都堵住。",
+            "发布同时写两列、仍读 full_name 的代码。然后按主键范围分批回填，每批几千行，批次间稍作停顿，把 full_name 复制到 display_name，避免长时间持锁、副本延迟和 WAL 激增。空值行用约定的占位值填充。",
+            "发布读 display_name、仍写两列的代码。安全地加上 NOT NULL：先加 CHECK (display_name IS NOT NULL) NOT VALID，再执行 VALIDATE CONSTRAINT（扫描时不阻塞写入），最后 SET NOT NULL；PostgreSQL 12 及以上版本会利用已验证的约束，无需再次扫描。",
+            "收缩：发布不再访问 full_name 的代码，等所有旧实例都下线后再删除该列。每一步都是独立的发布，可以单独回滚。",
+            "全程监控锁等待、复制延迟和错误率，并在与生产同等规模的副本上演练。直接 RENAME COLUMN 虽然瞬间完成，但会让滚动发布期间仍在使用旧列名的那一版代码出错。"
+          ],
+          "pitfalls": [
+            "在一次发布中直接 RENAME COLUMN，让仍在读取 full_name 的旧实例出错。",
+            "用一条巨大的 UPDATE 回填，长时间持锁、导致表膨胀和副本延迟。",
+            "不设 lock_timeout 就执行 ALTER TABLE，它排在长查询后面等待，并阻塞该表上的所有其他流量。"
+          ],
+          "followUps": [
+            "如何在不阻塞写入的情况下为这张表的 display_name 加索引？"
+          ]
+        },
+        "ja": {
+          "title": "4 億行のテーブルの列名をダウンタイムなしで変更する",
+          "prompt": "PostgreSQL の accounts テーブルは 4 億行あり、一日中書き込みがあります。プロダクトチームは full_name 列を display_name に名前変更し、NOT NULL にしたいと考えていますが、古い行の一部には現在 null が入っています。アプリケーションは 30 インスタンスでローリングアップデートされるため、数分間は新旧のコードが同時に動きます。ダウンタイムも失敗するリクエストも出さない変更計画を立ててください。",
+          "hints": [
+            "ローリングデプロイ中は、両方のバージョンのコードが同じスキーマを使います。どちらでも動くスキーマはどんな形ですか。",
+            "ALTER TABLE の操作には一瞬で終わるものと、テーブルを走査または書き直すものがあります。どれがどちらで、どんなロックを取りますか。",
+            "4 億行を 1 本の UPDATE で埋めると別の問題が起きます。代わりにどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "expand and contract で進めます。拡張：display_name をデフォルト値なしの NULL 許容列として追加します。PostgreSQL ではカタログを変えるだけの速い操作です。短い lock_timeout を設定し、ALTER が長いトランザクションの後ろで待って後続のクエリをすべて止めるくらいなら、あきらめるようにします。",
+            "両方の列に書き込み、まだ full_name を読むコードをデプロイします。次に、主キーの範囲で数千行ずつ、間に休止を挟みながら full_name から display_name へバックフィルし、長いロック、レプリカ遅延、WAL の急増を避けます。null の行は合意した仮の値で埋めます。",
+            "display_name を読み、まだ両方に書くコードをデプロイします。NOT NULL は安全に追加します。CHECK (display_name IS NOT NULL) NOT VALID を加え、書き込みを止めずに走査する VALIDATE CONSTRAINT を実行し、最後に SET NOT NULL します。PostgreSQL 12 以降は、検証済みの制約があれば再走査せずに済みます。",
+            "縮小：full_name に触れないコードをデプロイし、古いインスタンスがなくなったのを確認してから列を削除します。各ステップは独立したデプロイなので、個別にロールバックできます。",
+            "全工程を通じてロック待ち、レプリケーション遅延、エラー率を監視し、本番と同じ規模のコピーでリハーサルします。単純な RENAME COLUMN は一瞬で終わりますが、ローリングデプロイ中に古い名前を使っている側のコードを壊します。"
+          ],
+          "pitfalls": [
+            "1 回のデプロイで RENAME COLUMN を実行し、まだ full_name を読む古いインスタンスを壊す。",
+            "巨大な UPDATE 1 本でバックフィルし、ロックを長く保持し、テーブルを肥大化させ、レプリカを遅らせる。",
+            "lock_timeout なしで ALTER TABLE を実行し、長いクエリの後ろで待つ間、テーブルへの他のアクセスをすべて止めてしまう。"
+          ],
+          "followUps": [
+            "書き込みを止めずに、このテーブルの display_name にインデックスを追加するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "db-oltp-vs-olap-dashboards-slow-checkout",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["data-engineer", "backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Explain why analytics dashboards slow down checkout on the same database",
+          "prompt": "A growing online store runs everything on one PostgreSQL database. The marketing team added dashboards that compute weekly revenue by product category over the last two years. Since then, checkout latency spikes whenever someone opens a dashboard. Explain the difference between OLTP and OLAP workloads, why mixing them here hurts, and what you would set up instead.",
+          "hints": [
+            "Compare how many rows a checkout touches with how many rows a two-year revenue report reads.",
+            "Think about how data is laid out on disk in a row store compared with a column store."
+          ],
+          "goodAnswerOutline": [
+            "OLTP handles many small transactions that read or write a few rows by key, such as placing an order, and needs low latency and strong consistency. OLAP runs fewer, large queries that scan and aggregate millions of rows over a few columns, and cares more about throughput.",
+            "Mixing them hurts because the report's large scans compete for CPU, disk I/O and buffer cache, pushing out the hot pages checkout needs. Long-running reads can also hold back vacuum and tie up connections.",
+            "Row stores such as PostgreSQL keep whole rows together, which suits fetching one order. Column stores keep each column together and compress it well, so summing one column over many rows reads far less data.",
+            "Short term: point dashboards at a read replica, give reporting users a statement_timeout and a connection limit, or pre-aggregate into a summary table refreshed on a schedule. Longer term: copy data with CDC or batch ELT into a warehouse or columnar engine and run the dashboards there."
+          ],
+          "pitfalls": [
+            "Adding indexes on the primary for every dashboard query, which slows writes and does little for large scans.",
+            "Assuming a replica fully isolates analytics, without considering replication lag or query conflicts on the standby."
+          ],
+          "followUps": [
+            "How fresh does the dashboard data need to be, and how does that change your design?"
+          ]
+        },
+        "es": {
+          "title": "Explica por qué los paneles analíticos ralentizan el checkout en la misma base de datos",
+          "prompt": "Una tienda online en crecimiento lo tiene todo en una única base de datos PostgreSQL. El equipo de marketing añadió paneles que calculan los ingresos semanales por categoría de producto de los últimos dos años. Desde entonces, la latencia del checkout se dispara cada vez que alguien abre un panel. Explica la diferencia entre cargas OLTP y OLAP, por qué mezclarlas aquí perjudica y qué montarías en su lugar.",
+          "hints": [
+            "Compara cuántas filas toca un checkout con cuántas lee un informe de ingresos de dos años.",
+            "Piensa en cómo se guardan los datos en disco en un almacén por filas y en uno por columnas."
+          ],
+          "goodAnswerOutline": [
+            "OLTP atiende muchas transacciones pequeñas que leen o escriben pocas filas por clave, como hacer un pedido, y necesita baja latencia y consistencia fuerte. OLAP ejecuta menos consultas, pero grandes, que recorren y agregan millones de filas sobre unas pocas columnas, y le importa más el rendimiento total.",
+            "Mezclarlas perjudica porque los grandes recorridos del informe compiten por CPU, E/S de disco y caché de búfer, y expulsan las páginas calientes que necesita el checkout. Las lecturas largas también pueden frenar el vacuum y ocupar conexiones.",
+            "Los almacenes por filas como PostgreSQL guardan juntas las filas completas, lo que va bien para leer un pedido. Los almacenes por columnas guardan juntas cada columna y la comprimen bien, así que sumar una columna sobre muchas filas lee muchos menos datos.",
+            "A corto plazo: llevar los paneles a una réplica de lectura, dar a los usuarios de informes un statement_timeout y un límite de conexiones, o preagregar en una tabla resumen que se refresca periódicamente. A largo plazo: copiar los datos con CDC o ELT por lotes a un almacén analítico o motor columnar y ejecutar allí los paneles."
+          ],
+          "pitfalls": [
+            "Añadir índices en el primario para cada consulta de panel, lo que ralentiza las escrituras y apenas ayuda con los recorridos grandes.",
+            "Suponer que una réplica aísla por completo la analítica, sin considerar el retraso de replicación ni los conflictos de consultas en el standby."
+          ],
+          "followUps": [
+            "¿Cómo de actualizados tienen que estar los datos del panel y cómo cambia eso tu diseño?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer pourquoi des tableaux de bord analytiques ralentissent le paiement sur la même base",
+          "prompt": "Une boutique en ligne en pleine croissance fait tout tourner sur une seule base PostgreSQL. L’équipe marketing a ajouté des tableaux de bord qui calculent le chiffre d’affaires hebdomadaire par catégorie de produits sur les deux dernières années. Depuis, la latence du paiement grimpe chaque fois que quelqu’un ouvre un tableau de bord. Expliquez la différence entre charges OLTP et OLAP, pourquoi les mélanger ici fait mal, et ce que vous mettriez en place à la place.",
+          "hints": [
+            "Comparez le nombre de lignes touchées par un paiement et le nombre de lignes lues par un rapport de chiffre d’affaires sur deux ans.",
+            "Pensez à la disposition des données sur disque dans un stockage en lignes et dans un stockage en colonnes."
+          ],
+          "goodAnswerOutline": [
+            "L’OLTP traite beaucoup de petites transactions qui lisent ou écrivent quelques lignes par clé, comme passer une commande, et exige faible latence et cohérence forte. L’OLAP exécute moins de requêtes, mais de grande taille, qui parcourent et agrègent des millions de lignes sur quelques colonnes, et vise surtout le débit.",
+            "Les mélanger fait mal car les grands parcours du rapport se disputent CPU, E/S disque et cache avec le paiement, et chassent les pages chaudes dont il a besoin. Les lectures longues peuvent aussi retenir le vacuum et monopoliser des connexions.",
+            "Un stockage en lignes comme PostgreSQL garde les lignes entières ensemble, ce qui convient pour lire une commande. Un stockage en colonnes garde chaque colonne ensemble et la compresse bien : sommer une colonne sur beaucoup de lignes lit alors bien moins de données.",
+            "À court terme : brancher les tableaux de bord sur un réplica en lecture, donner aux utilisateurs de reporting un statement_timeout et une limite de connexions, ou pré-agréger dans une table de synthèse rafraîchie régulièrement. À plus long terme : copier les données par CDC ou ELT par lots vers un entrepôt ou un moteur en colonnes, et y exécuter les tableaux de bord."
+          ],
+          "pitfalls": [
+            "Ajouter sur le primaire un index pour chaque requête de tableau de bord, ce qui ralentit les écritures et aide peu les grands parcours.",
+            "Croire qu’un réplica isole totalement l’analytique, sans penser au retard de réplication ni aux conflits de requêtes sur le standby."
+          ],
+          "followUps": [
+            "À quel point les données du tableau de bord doivent-elles être fraîches, et qu’est-ce que cela change à votre conception ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, warum Analyse-Dashboards den Checkout auf derselben Datenbank bremsen",
+          "prompt": "Ein wachsender Onlineshop betreibt alles auf einer einzigen PostgreSQL-Datenbank. Das Marketing hat Dashboards hinzugefügt, die den wöchentlichen Umsatz pro Produktkategorie über die letzten zwei Jahre berechnen. Seitdem steigt die Checkout-Latenz sprunghaft, sobald jemand ein Dashboard öffnet. Erklären Sie den Unterschied zwischen OLTP- und OLAP-Lasten, warum die Mischung hier schadet und was Sie stattdessen aufbauen würden.",
+          "hints": [
+            "Vergleichen Sie, wie viele Zeilen ein Checkout berührt und wie viele ein Zwei-Jahres-Umsatzbericht liest.",
+            "Überlegen Sie, wie Daten in einem zeilenorientierten und in einem spaltenorientierten Speicher auf der Platte liegen."
+          ],
+          "goodAnswerOutline": [
+            "OLTP verarbeitet viele kleine Transaktionen, die wenige Zeilen per Schlüssel lesen oder schreiben, etwa eine Bestellung aufgeben, und braucht niedrige Latenz und starke Konsistenz. OLAP führt weniger, aber große Abfragen aus, die Millionen Zeilen über wenige Spalten scannen und aggregieren, und achtet eher auf Durchsatz.",
+            "Die Mischung schadet, weil die großen Scans des Berichts um CPU, Platten-I/O und Buffer Cache konkurrieren und die heißen Seiten verdrängen, die der Checkout braucht. Lang laufende Lesezugriffe können außerdem Vacuum aufhalten und Verbindungen binden.",
+            "Zeilenspeicher wie PostgreSQL halten ganze Zeilen zusammen, was zum Abrufen einer Bestellung passt. Spaltenspeicher halten jede Spalte zusammen und komprimieren sie gut, sodass die Summe einer Spalte über viele Zeilen weit weniger Daten liest.",
+            "Kurzfristig: Dashboards auf eine Read Replica lenken, Berichtsnutzern ein statement_timeout und ein Verbindungslimit geben oder in eine regelmäßig aktualisierte Summentabelle voraggregieren. Langfristig: Daten per CDC oder Batch-ELT in ein Warehouse oder eine spaltenorientierte Engine kopieren und die Dashboards dort ausführen."
+          ],
+          "pitfalls": [
+            "Für jede Dashboard-Abfrage einen Index auf dem Primary anlegen, was Schreibzugriffe bremst und bei großen Scans wenig hilft.",
+            "Annehmen, eine Replica isoliere Analysen vollständig, ohne Replikationsverzögerung oder Abfragekonflikte auf dem Standby zu bedenken."
+          ],
+          "followUps": [
+            "Wie aktuell müssen die Dashboard-Daten sein, und wie verändert das Ihren Entwurf?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح لماذا تبطئ لوحات التحليلات عملية الدفع على قاعدة البيانات نفسها",
+          "prompt": "يشغّل متجر إلكتروني متنامٍ كل شيء على قاعدة PostgreSQL واحدة. أضاف فريق التسويق لوحات تحسب الإيرادات الأسبوعية حسب فئة المنتج على مدى العامين الماضيين. ومنذ ذلك الحين يقفز زمن استجابة الدفع كلما فتح أحدهم لوحة. اشرح الفرق بين أحمال OLTP وOLAP، ولماذا يضر خلطهما هنا، وما الذي ستبنيه بدلًا من ذلك.",
+          "hints": [
+            "قارن عدد الصفوف التي تلمسها عملية دفع بعدد الصفوف التي يقرؤها تقرير إيرادات لعامين.",
+            "فكّر في كيفية ترتيب البيانات على القرص في مخزن صفوف مقارنة بمخزن أعمدة."
+          ],
+          "goodAnswerOutline": [
+            "يتعامل OLTP مع معاملات صغيرة كثيرة تقرأ أو تكتب صفوفًا قليلة بالمفتاح، مثل إنشاء طلب، ويحتاج إلى زمن استجابة منخفض واتساق قوي. أما OLAP فيشغّل استعلامات أقل لكنها كبيرة، تمسح ملايين الصفوف وتجمّعها على أعمدة قليلة، ويهتم أكثر بالإنتاجية.",
+            "يضر الخلط لأن عمليات المسح الكبيرة في التقرير تتنافس على المعالج وإدخال القرص وإخراجه وذاكرة buffer cache، فتطرد الصفحات الساخنة التي يحتاجها الدفع. كما قد تؤخر القراءات الطويلة عملية vacuum وتشغل الاتصالات.",
+            "مخازن الصفوف مثل PostgreSQL تحفظ الصفوف كاملة معًا، وهذا يناسب جلب طلب واحد. أما مخازن الأعمدة فتحفظ كل عمود معًا وتضغطه جيدًا، فيقرأ جمع عمود واحد على صفوف كثيرة بيانات أقل بكثير.",
+            "على المدى القصير: وجّه اللوحات إلى نسخة قراءة، وامنح مستخدمي التقارير statement_timeout وحدًا للاتصالات، أو اجمع البيانات مسبقًا في جدول ملخص يُحدَّث دوريًا. وعلى المدى الأطول: انسخ البيانات عبر CDC أو ELT دفعي إلى مستودع بيانات أو محرك عمودي وشغّل اللوحات هناك."
+          ],
+          "pitfalls": [
+            "إضافة فهرس على الخادم الأساسي لكل استعلام لوحة، مما يبطئ الكتابة ولا يفيد كثيرًا مع المسح الكبير.",
+            "افتراض أن نسخة القراءة تعزل التحليلات تمامًا، دون التفكير في تأخر النسخ أو تعارض الاستعلامات على الخادم الاحتياطي."
+          ],
+          "followUps": [
+            "ما مدى حداثة البيانات المطلوبة في اللوحة، وكيف يغيّر ذلك تصميمك؟"
+          ]
+        },
+        "ru": {
+          "title": "Объясните, почему аналитические дашборды замедляют оформление заказа в той же базе",
+          "prompt": "Растущий интернет-магазин держит всё в одной базе PostgreSQL. Отдел маркетинга добавил дашборды, которые считают недельную выручку по категориям товаров за последние два года. С тех пор задержка оформления заказа резко растёт всякий раз, когда кто-то открывает дашборд. Объясните разницу между нагрузками OLTP и OLAP, почему их смешение здесь вредит и что вы построите вместо этого.",
+          "hints": [
+            "Сравните, сколько строк затрагивает оформление заказа и сколько строк читает отчёт о выручке за два года.",
+            "Подумайте, как данные лежат на диске в строковом и в колоночном хранилище."
+          ],
+          "goodAnswerOutline": [
+            "OLTP обслуживает множество мелких транзакций, которые читают или пишут несколько строк по ключу, например оформление заказа, и требует малой задержки и строгой согласованности. OLAP выполняет меньше запросов, но крупных: они сканируют и агрегируют миллионы строк по нескольким столбцам, и важнее пропускная способность.",
+            "Смешение вредит, потому что большие сканы отчёта конкурируют за CPU, дисковый ввод-вывод и буферный кэш и вытесняют горячие страницы, нужные оформлению заказа. Долгие чтения к тому же могут задерживать vacuum и занимать соединения.",
+            "Строковые хранилища вроде PostgreSQL держат строки целиком, что удобно для чтения одного заказа. Колоночные хранилища держат вместе каждый столбец и хорошо его сжимают, поэтому сумма одного столбца по множеству строк читает гораздо меньше данных.",
+            "В краткосрочной перспективе: перевести дашборды на реплику для чтения, дать пользователям отчётов statement_timeout и лимит соединений или предагрегировать данные в сводную таблицу с регулярным обновлением. В долгосрочной: копировать данные через CDC или пакетный ELT в хранилище данных или колоночный движок и строить дашборды там."
+          ],
+          "pitfalls": [
+            "Добавлять на основной сервер индекс под каждый запрос дашборда, что замедляет запись и мало помогает большим сканам.",
+            "Считать, что реплика полностью изолирует аналитику, не учитывая отставание репликации и конфликты запросов на standby."
+          ],
+          "followUps": [
+            "Насколько свежими должны быть данные в дашборде и как это меняет ваш дизайн?"
+          ]
+        },
+        "zh": {
+          "title": "解释为何分析仪表盘会拖慢同一数据库上的结账",
+          "prompt": "一家快速增长的网店把所有业务都跑在一个 PostgreSQL 数据库上。市场团队新增了一些仪表盘，计算过去两年每周各商品类别的收入。从那以后，只要有人打开仪表盘，结账延迟就会飙升。请解释 OLTP 与 OLAP 负载的区别、为什么在这里混用会出问题，以及你会改用什么方案。",
+          "hints": [
+            "比较一次结账涉及的行数和一份两年收入报表要读取的行数。",
+            "想想行存储和列存储在磁盘上分别如何组织数据。"
+          ],
+          "goodAnswerOutline": [
+            "OLTP 处理大量小事务，按键读写少量行，例如下单，要求低延迟和强一致性。OLAP 执行的查询较少但规模大，要扫描并聚合数百万行中的少数几列，更看重吞吐量。",
+            "混用之所以有害，是因为报表的大范围扫描会与结账争抢 CPU、磁盘 I/O 和缓冲区缓存，把结账需要的热点页挤出去。长时间运行的读取还可能拖住 vacuum，并占用连接。",
+            "PostgreSQL 这样的行存储把整行放在一起，适合读取单个订单。列存储把每一列放在一起并能高效压缩，对大量行中的某一列求和时读取的数据要少得多。",
+            "短期：让仪表盘查询只读副本，给报表用户设置 statement_timeout 和连接数上限，或者预先聚合到定期刷新的汇总表。长期：通过 CDC 或批量 ELT 把数据复制到数据仓库或列式引擎，在那里运行仪表盘。"
+          ],
+          "pitfalls": [
+            "在主库上为每个仪表盘查询加索引，拖慢写入，对大范围扫描却帮助不大。",
+            "以为只读副本能完全隔离分析负载，没有考虑复制延迟和备库上的查询冲突。"
+          ],
+          "followUps": ["仪表盘的数据需要多新？这会如何改变你的设计？"]
+        },
+        "ja": {
+          "title": "分析ダッシュボードが同じデータベース上の決済処理を遅くする理由を説明する",
+          "prompt": "成長中のオンラインショップが、すべてを 1 つの PostgreSQL データベースで動かしています。マーケティングチームが、過去 2 年間の商品カテゴリ別の週次売上を計算するダッシュボードを追加しました。それ以来、誰かがダッシュボードを開くたびに決済のレイテンシーが跳ね上がります。OLTP と OLAP のワークロードの違い、ここで混在させると何が問題か、代わりに何を用意するかを説明してください。",
+          "hints": [
+            "決済 1 回が触れる行数と、2 年分の売上レポートが読む行数を比べてみましょう。",
+            "行指向ストアと列指向ストアで、データがディスク上にどう並ぶかを考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "OLTP は注文の作成のように、キーで少数の行を読み書きする小さなトランザクションを大量に処理し、低いレイテンシーと強い整合性が求められます。OLAP は件数は少ないものの大きなクエリで、数百万行を走査して少数の列を集計し、スループットを重視します。",
+            "混在が問題なのは、レポートの大きな走査が CPU、ディスク I/O、バッファキャッシュを奪い合い、決済に必要なホットなページを追い出すからです。長時間の読み取りは vacuum を遅らせ、コネクションも占有します。",
+            "PostgreSQL のような行指向ストアは行全体をまとめて保存するので、注文 1 件の取得に向いています。列指向ストアは列ごとにまとめてよく圧縮するため、多くの行の 1 列を合計するときに読むデータがずっと少なくなります。",
+            "短期的には、ダッシュボードをリードレプリカに向け、レポート用ユーザーに statement_timeout と接続数の上限を設定するか、定期的に更新する集計テーブルにまとめておきます。長期的には、CDC やバッチ ELT でデータウェアハウスや列指向エンジンにデータをコピーし、そこでダッシュボードを動かします。"
+          ],
+          "pitfalls": [
+            "ダッシュボードのクエリごとにプライマリへインデックスを追加し、書き込みを遅くするだけで大きな走査にはほとんど効かない。",
+            "レプリケーション遅延やスタンバイでのクエリ競合を考えずに、レプリカで分析を完全に切り離せると思い込む。"
+          ],
+          "followUps": [
+            "ダッシュボードのデータはどれくらい新しい必要がありますか。それによって設計はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

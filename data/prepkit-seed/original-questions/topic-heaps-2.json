@@ -1,0 +1,838 @@
+{
+  "version": 1,
+  "batch": "topic-heaps-2",
+  "questions": [
+    {
+      "slug": "heaps-binary-heap-vs-balanced-tree",
+      "kind": "concept",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Binary heap or balanced search tree for a task scheduler's priority queue",
+          "prompt": "You need a priority queue for a task scheduler. A colleague suggests a balanced binary search tree such as a red-black tree, since it also gives O(log n) insert and remove-minimum. Explain what a binary heap offers that the tree does not, what the tree offers that the heap does not, and how you would choose.",
+          "hints": [
+            "Think about how a binary heap is stored in memory compared with a tree of linked nodes.",
+            "Which operations beyond insert and remove-minimum does the scheduler need?"
+          ],
+          "goodAnswerOutline": [
+            "A binary heap lives in a plain array: the children of index i are at 2i + 1 and 2i + 2. There are no per-node pointers, and memory access is cache friendly.",
+            "Peeking at the minimum is O(1), insert and pop are O(log n), and building a heap from n items is O(n). Many runtimes ship one: PriorityQueue in Java, heapq in Python, std::priority_queue in C++.",
+            "A heap does not keep a full order. Sorted iteration, finding an arbitrary task, or removing or re-prioritizing a specific task is O(n) unless you keep an index map from task to array position.",
+            "A balanced BST keeps everything sorted: ordered iteration, range queries, both minimum and maximum, and deleting any element by key in O(log n). The cost is more memory per node and more pointer chasing.",
+            "Choose the heap when the scheduler mostly inserts and takes the next task. Choose the tree, or a heap with an index map, when tasks are often cancelled or re-prioritized."
+          ],
+          "pitfalls": [
+            "Saying a heap is sorted. Only the parent-child order is guaranteed.",
+            "Assuming the standard library heap supports decrease-key or removal by value efficiently."
+          ],
+          "followUps": [
+            "How would you add cancel(taskId) to a heap-based scheduler in O(log n)?",
+            "When might a 4-ary heap be faster than a binary heap?"
+          ]
+        },
+        "es": {
+          "title": "Heap binario o árbol de búsqueda equilibrado para la cola de prioridad de un planificador",
+          "prompt": "Necesitas una cola de prioridad para un planificador de tareas. Un compañero propone un árbol binario de búsqueda equilibrado, como un árbol rojo-negro, porque también ofrece inserción y extracción del mínimo en O(log n). Explica qué ofrece un heap binario que el árbol no ofrece, qué ofrece el árbol que el heap no ofrece y cómo elegirías.",
+          "hints": [
+            "Piensa en cómo se guarda un heap binario en memoria comparado con un árbol de nodos enlazados.",
+            "¿Qué operaciones necesita el planificador además de insertar y extraer el mínimo?"
+          ],
+          "goodAnswerOutline": [
+            "Un heap binario vive en un array simple: los hijos del índice i están en 2i + 1 y 2i + 2. No hay punteros por nodo y el acceso a memoria aprovecha la caché.",
+            "Consultar el mínimo es O(1), insertar y extraer son O(log n) y construir un heap con n elementos es O(n). Muchos entornos traen uno: PriorityQueue en Java, heapq en Python, std::priority_queue en C++.",
+            "Un heap no mantiene un orden total. Recorrer en orden, buscar una tarea cualquiera, o eliminar o cambiar la prioridad de una tarea concreta es O(n), salvo que mantengas un mapa de tarea a posición en el array.",
+            "Un BST equilibrado lo mantiene todo ordenado: recorrido en orden, consultas por rango, mínimo y máximo, y borrado de cualquier elemento por clave en O(log n). El coste es más memoria por nodo y más saltos entre punteros.",
+            "Elegir el heap si el planificador sobre todo inserta y toma la siguiente tarea. Elegir el árbol, o un heap con mapa de índices, si las tareas se cancelan o cambian de prioridad a menudo."
+          ],
+          "pitfalls": [
+            "Decir que un heap está ordenado. Solo se garantiza el orden entre padre e hijo.",
+            "Suponer que el heap de la biblioteca estándar permite disminuir una clave o eliminar por valor de forma eficiente."
+          ],
+          "followUps": [
+            "¿Cómo añadirías cancel(taskId) a un planificador basado en heap en O(log n)?",
+            "¿Cuándo podría ser más rápido un heap de 4 hijos que uno binario?"
+          ]
+        },
+        "fr": {
+          "title": "Tas binaire ou arbre de recherche équilibré pour la file de priorité d’un ordonnanceur",
+          "prompt": "Il vous faut une file de priorité pour un ordonnanceur de tâches. Un collègue propose un arbre binaire de recherche équilibré, comme un arbre rouge-noir, puisqu’il offre lui aussi l’insertion et l’extraction du minimum en O(log n). Expliquez ce qu’un tas binaire apporte que l’arbre n’apporte pas, ce que l’arbre apporte que le tas n’apporte pas, et comment vous choisiriez.",
+          "hints": [
+            "Pensez à la façon dont un tas binaire est stocké en mémoire, comparée à un arbre de nœuds chaînés.",
+            "De quelles opérations l’ordonnanceur a-t-il besoin en plus de l’insertion et de l’extraction du minimum ?"
+          ],
+          "goodAnswerOutline": [
+            "Un tas binaire tient dans un simple tableau : les enfants de l’indice i sont en 2i + 1 et 2i + 2. Pas de pointeurs par nœud, et l’accès mémoire profite du cache.",
+            "Lire le minimum coûte O(1), insérer et extraire O(log n), et construire un tas de n éléments O(n). Beaucoup d’environnements en fournissent un : PriorityQueue en Java, heapq en Python, std::priority_queue en C++.",
+            "Un tas ne maintient pas un ordre total. Parcourir dans l’ordre, retrouver une tâche quelconque, ou retirer ou changer la priorité d’une tâche précise coûte O(n), sauf avec une table de la tâche vers sa position.",
+            "Un ABR équilibré garde tout trié : parcours ordonné, requêtes par intervalle, minimum et maximum, et suppression de n’importe quel élément par clé en O(log n). Le prix est plus de mémoire par nœud et plus de suivi de pointeurs.",
+            "Choisir le tas si l’ordonnanceur insère surtout et prend la tâche suivante. Choisir l’arbre, ou un tas avec table d’indices, si les tâches sont souvent annulées ou repriorisées."
+          ],
+          "pitfalls": [
+            "Dire qu’un tas est trié. Seul l’ordre parent-enfant est garanti.",
+            "Supposer que le tas de la bibliothèque standard permet de diminuer une clé ou de retirer par valeur efficacement."
+          ],
+          "followUps": [
+            "Comment ajouter cancel(taskId) à un ordonnanceur à base de tas en O(log n) ?",
+            "Quand un tas 4-aire peut-il être plus rapide qu’un tas binaire ?"
+          ]
+        },
+        "de": {
+          "title": "Binärer Heap oder balancierter Suchbaum für die Prioritätswarteschlange eines Schedulers",
+          "prompt": "Sie brauchen eine Prioritätswarteschlange für einen Task-Scheduler. Ein Kollege schlägt einen balancierten binären Suchbaum wie einen Rot-Schwarz-Baum vor, da dieser ebenfalls Einfügen und Entnehmen des Minimums in O(log n) bietet. Erklären Sie, was ein binärer Heap bietet, das der Baum nicht bietet, was der Baum bietet, das der Heap nicht bietet, und wie Sie sich entscheiden würden.",
+          "hints": [
+            "Überlegen Sie, wie ein binärer Heap im Speicher liegt, verglichen mit einem Baum aus verketteten Knoten.",
+            "Welche Operationen braucht der Scheduler über Einfügen und Entnehmen des Minimums hinaus?"
+          ],
+          "goodAnswerOutline": [
+            "Ein binärer Heap liegt in einem einfachen Array: Die Kinder von Index i stehen bei 2i + 1 und 2i + 2. Es gibt keine Zeiger pro Knoten, und der Speicherzugriff ist cachefreundlich.",
+            "Das Minimum ansehen kostet O(1), Einfügen und Entnehmen O(log n), und ein Heap aus n Elementen entsteht in O(n). Viele Laufzeitumgebungen liefern einen mit: PriorityQueue in Java, heapq in Python, std::priority_queue in C++.",
+            "Ein Heap hält keine vollständige Ordnung. Sortiertes Durchlaufen, das Finden einer beliebigen Aufgabe oder das Entfernen bzw. Umpriorisieren einer bestimmten Aufgabe kostet O(n), außer man führt eine Map von Aufgabe auf Array-Position.",
+            "Ein balancierter BST hält alles sortiert: geordnetes Durchlaufen, Bereichsabfragen, Minimum und Maximum sowie Löschen jedes Elements per Schlüssel in O(log n). Der Preis sind mehr Speicher pro Knoten und mehr Zeigerverfolgung.",
+            "Den Heap wählen, wenn der Scheduler überwiegend einfügt und die nächste Aufgabe holt. Den Baum oder einen Heap mit Index-Map wählen, wenn Aufgaben oft abgebrochen oder umpriorisiert werden."
+          ],
+          "pitfalls": [
+            "Behaupten, ein Heap sei sortiert. Garantiert ist nur die Ordnung zwischen Eltern und Kindern.",
+            "Annehmen, dass der Heap der Standardbibliothek Decrease-Key oder das Entfernen per Wert effizient unterstützt."
+          ],
+          "followUps": [
+            "Wie würden Sie einem Heap-basierten Scheduler cancel(taskId) in O(log n) hinzufügen?",
+            "Wann könnte ein 4-ärer Heap schneller sein als ein binärer?"
+          ]
+        },
+        "ar": {
+          "title": "كومة ثنائية أم شجرة بحث متوازنة لطابور الأولوية في مُجدول المهام",
+          "prompt": "تحتاج إلى طابور أولوية لمُجدول مهام. يقترح زميل شجرة بحث ثنائية متوازنة مثل الشجرة الحمراء والسوداء، لأنها توفر أيضًا الإدراج وسحب الأصغر في O(log n). اشرح ما توفره الكومة الثنائية ولا توفره الشجرة، وما توفره الشجرة ولا توفره الكومة، وكيف ستختار بينهما.",
+          "hints": [
+            "فكّر في طريقة تخزين الكومة الثنائية في الذاكرة مقارنة بشجرة من العُقد المترابطة.",
+            "ما العمليات التي يحتاجها المُجدول غير الإدراج وسحب الأصغر؟"
+          ],
+          "goodAnswerOutline": [
+            "تُخزَّن الكومة الثنائية في مصفوفة عادية: أبناء الفهرس i في 2i + 1 و2i + 2. لا توجد مؤشرات لكل عقدة، والوصول إلى الذاكرة ملائم للذاكرة المؤقتة.",
+            "الاطلاع على الأصغر O(1)، والإدراج والسحب O(log n)، وبناء كومة من n عنصر O(n). كثير من بيئات التشغيل توفر واحدة: PriorityQueue في Java وheapq في Python وstd::priority_queue في C++.",
+            "لا تحفظ الكومة ترتيبًا كاملًا. المرور بالترتيب، أو إيجاد مهمة بعينها، أو حذف مهمة محددة أو تغيير أولويتها كلها O(n) ما لم تحتفظ بخريطة من المهمة إلى موضعها في المصفوفة.",
+            "شجرة البحث المتوازنة تُبقي كل شيء مرتبًا: مرور مرتب، واستعلامات نطاق، والأصغر والأكبر معًا، وحذف أي عنصر بمفتاحه في O(log n). الثمن ذاكرة أكبر لكل عقدة وتتبّع أكثر للمؤشرات.",
+            "تُختار الكومة إذا كان المُجدول يُدرج ويأخذ المهمة التالية في الغالب، وتُختار الشجرة أو كومة مع خريطة فهارس إذا كانت المهام تُلغى أو تتغير أولويتها كثيرًا."
+          ],
+          "pitfalls": [
+            "القول إن الكومة مرتبة؛ المضمون فقط هو الترتيب بين الأب والابن.",
+            "افتراض أن كومة المكتبة القياسية تدعم تخفيض المفتاح أو الحذف بالقيمة بكفاءة."
+          ],
+          "followUps": [
+            "كيف تضيف cancel(taskId) إلى مُجدول قائم على كومة في O(log n)؟",
+            "متى قد تكون كومة رباعية أسرع من الكومة الثنائية؟"
+          ]
+        },
+        "ru": {
+          "title": "Двоичная куча или сбалансированное дерево поиска для очереди приоритетов планировщика",
+          "prompt": "Вам нужна очередь с приоритетом для планировщика задач. Коллега предлагает сбалансированное двоичное дерево поиска, например красно-чёрное, ведь оно тоже даёт вставку и извлечение минимума за O(log n). Объясните, что даёт двоичная куча, чего нет у дерева, что даёт дерево, чего нет у кучи, и как вы бы выбирали.",
+          "hints": [
+            "Подумайте, как двоичная куча хранится в памяти по сравнению с деревом из связанных узлов.",
+            "Какие операции, кроме вставки и извлечения минимума, нужны планировщику?"
+          ],
+          "goodAnswerOutline": [
+            "Двоичная куча лежит в обычном массиве: дети индекса i находятся в 2i + 1 и 2i + 2. Указателей на узел нет, доступ к памяти дружит с кэшем.",
+            "Просмотр минимума стоит O(1), вставка и извлечение O(log n), построение кучи из n элементов O(n). Во многих средах она есть готовой: PriorityQueue в Java, heapq в Python, std::priority_queue в C++.",
+            "Куча не хранит полный порядок. Обход по порядку, поиск произвольной задачи, удаление или смена приоритета конкретной задачи стоят O(n), если не вести отображение задачи в позицию в массиве.",
+            "Сбалансированное BST держит всё отсортированным: упорядоченный обход, запросы по диапазону, минимум и максимум, удаление любого элемента по ключу за O(log n). Цена — больше памяти на узел и больше переходов по указателям.",
+            "Выбрать кучу, если планировщик в основном вставляет и берёт следующую задачу. Выбрать дерево или кучу с индексной таблицей, если задачи часто отменяют или меняют им приоритет."
+          ],
+          "pitfalls": [
+            "Говорить, что куча отсортирована. Гарантирован только порядок между родителем и потомком.",
+            "Считать, что куча из стандартной библиотеки эффективно поддерживает уменьшение ключа или удаление по значению."
+          ],
+          "followUps": [
+            "Как добавить cancel(taskId) в планировщик на куче за O(log n)?",
+            "Когда 4-арная куча может работать быстрее двоичной?"
+          ]
+        },
+        "zh": {
+          "title": "任务调度器的优先队列：二叉堆还是平衡搜索树",
+          "prompt": "你需要为任务调度器实现一个优先队列。一位同事建议使用红黑树这样的平衡二叉搜索树，因为它同样能以 O(log n) 插入和取出最小值。请说明二叉堆有哪些树不具备的优势，树有哪些堆不具备的能力，以及你会如何选择。",
+          "hints": [
+            "想想二叉堆在内存中如何存放，与由链接节点组成的树相比有何不同。",
+            "除了插入和取最小值，调度器还需要哪些操作？"
+          ],
+          "goodAnswerOutline": [
+            "二叉堆存放在一个普通数组中：下标 i 的子节点位于 2i + 1 和 2i + 2。没有每个节点的指针，内存访问对缓存友好。",
+            "查看最小值 O(1)，插入和弹出 O(log n)，用 n 个元素建堆 O(n)。许多运行时自带实现：Java 的 PriorityQueue、Python 的 heapq、C++ 的 std::priority_queue。",
+            "堆不维护全序。按序遍历、查找任意任务、删除或调整某个特定任务的优先级都是 O(n)，除非额外维护从任务到数组位置的索引表。",
+            "平衡 BST 让所有元素保持有序：有序遍历、范围查询、同时取最小和最大值，以及按键在 O(log n) 内删除任意元素。代价是每个节点占用更多内存、更多的指针跳转。",
+            "如果调度器主要是插入和取下一个任务，选堆。如果任务经常被取消或调整优先级，选树，或带索引表的堆。"
+          ],
+          "pitfalls": [
+            "说堆是有序的。堆只保证父子之间的顺序。",
+            "以为标准库的堆能高效支持 decrease-key 或按值删除。"
+          ],
+          "followUps": [
+            "如何为基于堆的调度器加入 O(log n) 的 cancel(taskId)？",
+            "什么情况下四叉堆可能比二叉堆更快？"
+          ]
+        },
+        "ja": {
+          "title": "タスクスケジューラの優先度付きキューに二分ヒープと平衡探索木のどちらを使うか",
+          "prompt": "タスクスケジューラ用の優先度付きキューが必要です。同僚は、赤黒木のような平衡二分探索木も挿入と最小値の取り出しが O(log n) なので、それを使おうと提案しています。二分ヒープにあって木にないもの、木にあってヒープにないもの、そしてどう選ぶかを説明してください。",
+          "hints": [
+            "二分ヒープがメモリ上でどう格納されるかを、連結されたノードの木と比べて考えましょう。",
+            "スケジューラには、挿入と最小値の取り出し以外にどんな操作が必要ですか？"
+          ],
+          "goodAnswerOutline": [
+            "二分ヒープは普通の配列に収まります。インデックス i の子は 2i + 1 と 2i + 2 にあります。ノードごとのポインタはなく、メモリアクセスはキャッシュに優しいです。",
+            "最小値の参照は O(1)、挿入と取り出しは O(log n)、n 個の要素からのヒープ構築は O(n) です。多くのランタイムに用意されています（Java の PriorityQueue、Python の heapq、C++ の std::priority_queue）。",
+            "ヒープは全順序を保持しません。順番どおりの走査、任意のタスクの検索、特定タスクの削除や優先度変更は、タスクから配列位置への索引を別に持たない限り O(n) です。",
+            "平衡 BST はすべてをソート済みに保ちます。順序どおりの走査、範囲検索、最小値と最大値の両方、キーによる任意要素の削除が O(log n) でできます。代わりにノードあたりのメモリが増え、ポインタをたどる回数も増えます。",
+            "主に挿入して次のタスクを取るだけならヒープを選びます。タスクの取り消しや優先度変更が頻繁なら、木か、索引付きのヒープを選びます。"
+          ],
+          "pitfalls": [
+            "ヒープはソートされていると言ってしまう。保証されるのは親子間の順序だけです。",
+            "標準ライブラリのヒープがキーの減少や値による削除を効率よくサポートしていると思い込む。"
+          ],
+          "followUps": [
+            "ヒープベースのスケジューラに O(log n) の cancel(taskId) をどう追加しますか？",
+            "4 分ヒープが二分ヒープより速くなるのはどんなときですか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "heaps-bottom-up-heapify-linear",
+      "kind": "concept",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Why bottom-up heap construction runs in linear time",
+          "prompt": "Building a binary heap from n unsorted items by inserting them one by one costs O(n log n) in the worst case. The standard heapify routine instead calls sift-down on every non-leaf node, from the last one back to the root, and runs in O(n). Explain why the bottom-up version is linear, and why changing the direction of the work makes such a difference.",
+          "hints": [
+            "How many nodes sit at each height of a complete binary tree, and how far can sift-down move a node at that height?",
+            "Most nodes are near the bottom of the tree. What is the worst-case work for a leaf?"
+          ],
+          "goodAnswerOutline": [
+            "In a complete binary tree with n nodes, about n/2 nodes are leaves (height 0), about n/4 have height 1, about n/8 height 2, and so on.",
+            "Sift-down from a node at height h does at most h swaps. The total is bounded by the sum over h of (n / 2^(h+1)) * h, which is n times the sum of h / 2^(h+1). That series converges to 1, so the total is O(n).",
+            "Inserting one by one uses sift-up, whose cost depends on depth from the root. Half the nodes are leaves at depth about log2 n, so in the worst case (for example, inserting in decreasing order into a min-heap) the total is Θ(n log n).",
+            "The difference is which nodes get the long paths: bottom-up gives them to the few nodes near the root, insertion gives them to the many nodes near the bottom.",
+            "Linear heapify does not make sorting linear. Extracting all n items still costs O(n log n), which matches the lower bound for comparison sorting."
+          ],
+          "pitfalls": [
+            "Arguing O(n log n) by multiplying n calls by the O(log n) worst case of each, without noticing that most calls are cheap.",
+            "Running sift-down from the root forward through the array, which does not produce a valid heap."
+          ],
+          "followUps": [
+            "Heapsort uses this construction. Why is heapsort often slower than quicksort in practice despite the same O(n log n) bound?",
+            "How would you merge two binary heaps of sizes n and m, and what does it cost?"
+          ]
+        },
+        "es": {
+          "title": "Por qué la construcción de un heap de abajo arriba es lineal",
+          "prompt": "Construir un heap binario con n elementos desordenados insertándolos uno a uno cuesta O(n log n) en el peor caso. La rutina estándar heapify, en cambio, llama a sift-down sobre cada nodo que no es hoja, desde el último hasta la raíz, y tarda O(n). Explica por qué la versión de abajo arriba es lineal y por qué cambiar la dirección del trabajo marca tanta diferencia.",
+          "hints": [
+            "¿Cuántos nodos hay a cada altura de un árbol binario completo y cuánto puede bajar sift-down un nodo de esa altura?",
+            "La mayoría de los nodos están cerca del fondo del árbol. ¿Cuánto trabajo cuesta como máximo una hoja?"
+          ],
+          "goodAnswerOutline": [
+            "En un árbol binario completo con n nodos, unos n/2 son hojas (altura 0), unos n/4 tienen altura 1, unos n/8 altura 2, y así sucesivamente.",
+            "Sift-down desde un nodo de altura h hace como mucho h intercambios. El total está acotado por la suma sobre h de (n / 2^(h+1)) * h, que es n por la suma de h / 2^(h+1). Esa serie converge a 1, así que el total es O(n).",
+            "Insertar uno a uno usa sift-up, cuyo coste depende de la profundidad desde la raíz. La mitad de los nodos son hojas a profundidad cercana a log2 n, así que en el peor caso (por ejemplo, insertar en orden decreciente en un min-heap) el total es Θ(n log n).",
+            "La diferencia está en qué nodos recorren los caminos largos: de abajo arriba se los lleva el puñado de nodos cercanos a la raíz; insertando, los muchos nodos del fondo.",
+            "Un heapify lineal no hace lineal la ordenación. Extraer los n elementos sigue costando O(n log n), lo que coincide con la cota inferior de la ordenación por comparación."
+          ],
+          "pitfalls": [
+            "Argumentar O(n log n) multiplicando n llamadas por el peor caso O(log n) de cada una, sin ver que la mayoría son baratas.",
+            "Aplicar sift-down desde la raíz hacia adelante por el array, lo que no produce un heap válido."
+          ],
+          "followUps": [
+            "Heapsort usa esta construcción. ¿Por qué suele ser más lento que quicksort en la práctica a pesar de la misma cota O(n log n)?",
+            "¿Cómo fusionarías dos heaps binarios de tamaños n y m, y cuánto cuesta?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi la construction ascendante d’un tas est linéaire",
+          "prompt": "Construire un tas binaire à partir de n éléments non triés en les insérant un par un coûte O(n log n) dans le pire cas. La routine heapify standard appelle plutôt sift-down sur chaque nœud non feuille, du dernier jusqu’à la racine, et s’exécute en O(n). Expliquez pourquoi la version ascendante est linéaire, et pourquoi changer le sens du travail fait une telle différence.",
+          "hints": [
+            "Combien de nœuds se trouvent à chaque hauteur d’un arbre binaire complet, et jusqu’où sift-down peut-il déplacer un nœud de cette hauteur ?",
+            "La plupart des nœuds sont près du bas de l’arbre. Quel est le travail maximal pour une feuille ?"
+          ],
+          "goodAnswerOutline": [
+            "Dans un arbre binaire complet de n nœuds, environ n/2 sont des feuilles (hauteur 0), environ n/4 ont la hauteur 1, environ n/8 la hauteur 2, etc.",
+            "Sift-down depuis un nœud de hauteur h fait au plus h échanges. Le total est borné par la somme sur h de (n / 2^(h+1)) * h, soit n fois la somme de h / 2^(h+1). Cette série converge vers 1, donc le total est O(n).",
+            "L’insertion une à une utilise sift-up, dont le coût dépend de la profondeur depuis la racine. La moitié des nœuds sont des feuilles à une profondeur proche de log2 n : dans le pire cas (par exemple, insérer en ordre décroissant dans un tas min), le total est Θ(n log n).",
+            "La différence tient à qui reçoit les longs chemins : en ascendant, les quelques nœuds proches de la racine ; par insertion, les nombreux nœuds du bas.",
+            "Un heapify linéaire ne rend pas le tri linéaire. Extraire les n éléments coûte toujours O(n log n), ce qui correspond à la borne inférieure du tri par comparaison."
+          ],
+          "pitfalls": [
+            "Conclure à O(n log n) en multipliant n appels par le pire cas O(log n) de chacun, sans voir que la plupart sont bon marché.",
+            "Appliquer sift-down depuis la racine en avançant dans le tableau, ce qui ne donne pas un tas valide."
+          ],
+          "followUps": [
+            "Le tri par tas utilise cette construction. Pourquoi est-il souvent plus lent que le tri rapide en pratique malgré la même borne O(n log n) ?",
+            "Comment fusionner deux tas binaires de tailles n et m, et pour quel coût ?"
+          ]
+        },
+        "de": {
+          "title": "Warum der Bottom-up-Aufbau eines Heaps lineare Zeit braucht",
+          "prompt": "Einen binären Heap aus n unsortierten Elementen durch einzelnes Einfügen aufzubauen, kostet im schlechtesten Fall O(n log n). Die übliche heapify-Routine ruft stattdessen sift-down für jeden inneren Knoten auf, vom letzten bis zur Wurzel, und läuft in O(n). Erklären Sie, warum die Bottom-up-Variante linear ist und warum die Richtung der Arbeit einen so großen Unterschied macht.",
+          "hints": [
+            "Wie viele Knoten liegen auf jeder Höhe eines vollständigen Binärbaums, und wie weit kann sift-down einen Knoten dieser Höhe bewegen?",
+            "Die meisten Knoten liegen nahe am unteren Rand. Wie viel Arbeit kostet ein Blatt höchstens?"
+          ],
+          "goodAnswerOutline": [
+            "In einem vollständigen Binärbaum mit n Knoten sind etwa n/2 Blätter (Höhe 0), etwa n/4 haben Höhe 1, etwa n/8 Höhe 2 und so weiter.",
+            "Sift-down von einem Knoten der Höhe h macht höchstens h Vertauschungen. Die Summe ist beschränkt durch die Summe über h von (n / 2^(h+1)) * h, also n mal die Summe von h / 2^(h+1). Diese Reihe konvergiert gegen 1, die Gesamtarbeit ist also O(n).",
+            "Einzelnes Einfügen nutzt sift-up, dessen Kosten von der Tiefe ab der Wurzel abhängen. Die Hälfte der Knoten sind Blätter in Tiefe etwa log2 n, daher ist der schlechteste Fall (etwa absteigend in einen Min-Heap einfügen) Θ(n log n).",
+            "Der Unterschied liegt darin, wer die langen Wege geht: Bottom-up die wenigen Knoten nahe der Wurzel, beim Einfügen die vielen Knoten unten.",
+            "Lineares heapify macht das Sortieren nicht linear. Alle n Elemente zu entnehmen kostet weiterhin O(n log n), was der unteren Schranke für vergleichsbasiertes Sortieren entspricht."
+          ],
+          "pitfalls": [
+            "O(n log n) begründen, indem man n Aufrufe mit dem schlechtesten Fall O(log n) multipliziert, ohne zu sehen, dass die meisten Aufrufe billig sind.",
+            "sift-down ab der Wurzel vorwärts durch das Array laufen lassen, was keinen gültigen Heap ergibt."
+          ],
+          "followUps": [
+            "Heapsort nutzt diesen Aufbau. Warum ist Heapsort in der Praxis trotz derselben Schranke O(n log n) oft langsamer als Quicksort?",
+            "Wie würden Sie zwei binäre Heaps der Größen n und m zusammenführen, und was kostet das?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يستغرق بناء الكومة من الأسفل إلى الأعلى زمنًا خطيًا",
+          "prompt": "بناء كومة ثنائية من n عنصر غير مرتب بإدراجها واحدًا تلو الآخر يكلف O(n log n) في أسوأ الحالات. أما الإجراء القياسي heapify فيستدعي sift-down لكل عقدة غير ورقية، من الأخيرة رجوعًا إلى الجذر، ويعمل في O(n). اشرح لماذا تكون النسخة من الأسفل إلى الأعلى خطية، ولماذا يُحدث تغيير اتجاه العمل هذا الفرق الكبير.",
+          "hints": [
+            "كم عقدة توجد في كل ارتفاع من شجرة ثنائية كاملة، وإلى أي مدى يمكن أن تُنزل sift-down عقدة في ذلك الارتفاع؟",
+            "معظم العُقد قريبة من قاع الشجرة. ما أقصى عمل تحتاجه الورقة؟"
+          ],
+          "goodAnswerOutline": [
+            "في شجرة ثنائية كاملة من n عقدة، نحو n/2 منها أوراق (ارتفاع 0)، ونحو n/4 ارتفاعها 1، ونحو n/8 ارتفاعها 2، وهكذا.",
+            "sift-down من عقدة ارتفاعها h تُجري h تبديلات على الأكثر. المجموع محدود بمجموع (n / 2^(h+1)) * h على h، أي n مضروبًا في مجموع h / 2^(h+1). هذه المتسلسلة تتقارب إلى 1، فالإجمالي O(n).",
+            "الإدراج واحدًا تلو الآخر يستخدم sift-up، وكلفته تعتمد على العمق من الجذر. نصف العُقد أوراق بعمق يقارب log2 n، لذا يكون أسوأ الحالات (مثل الإدراج بترتيب تنازلي في كومة صغرى) Θ(n log n).",
+            "الفرق في العُقد التي تقطع المسارات الطويلة: في البناء من الأسفل هي العُقد القليلة قرب الجذر، وفي الإدراج هي العُقد الكثيرة في القاع.",
+            "البناء الخطي لا يجعل الفرز خطيًا. سحب العناصر الـ n كلها يبقى O(n log n)، وهذا يطابق الحد الأدنى للفرز بالمقارنة."
+          ],
+          "pitfalls": [
+            "الاستدلال على O(n log n) بضرب n استدعاء في أسوأ حالة O(log n) لكل منها، دون ملاحظة أن معظم الاستدعاءات رخيصة.",
+            "تطبيق sift-down بدءًا من الجذر والتقدم في المصفوفة، وهذا لا ينتج كومة صالحة."
+          ],
+          "followUps": [
+            "يستخدم الفرز بالكومة هذا البناء. لماذا يكون غالبًا أبطأ من الفرز السريع عمليًا رغم الحد نفسه O(n log n)؟",
+            "كيف تدمج كومتين ثنائيتين حجماهما n وm، وكم يكلف ذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему восходящее построение кучи работает за линейное время",
+          "prompt": "Построение двоичной кучи из n неотсортированных элементов поочерёдными вставками стоит O(n log n) в худшем случае. Стандартная процедура heapify вместо этого вызывает sift-down для каждого внутреннего узла, от последнего к корню, и работает за O(n). Объясните, почему восходящий вариант линеен и почему смена направления работы так много меняет.",
+          "hints": [
+            "Сколько узлов находится на каждой высоте полного двоичного дерева и насколько далеко sift-down может опустить узел с этой высоты?",
+            "Большинство узлов находится внизу дерева. Сколько работы в худшем случае нужно для листа?"
+          ],
+          "goodAnswerOutline": [
+            "В полном двоичном дереве из n узлов около n/2 — листья (высота 0), около n/4 имеют высоту 1, около n/8 — высоту 2 и так далее.",
+            "Sift-down от узла высоты h делает не больше h обменов. Сумма ограничена суммой по h от (n / 2^(h+1)) * h, то есть n, умноженным на сумму h / 2^(h+1). Этот ряд сходится к 1, поэтому всего O(n).",
+            "Поочерёдная вставка использует sift-up, стоимость которого зависит от глубины от корня. Половина узлов — листья на глубине около log2 n, поэтому в худшем случае (например, вставка по убыванию в min-кучу) итог Θ(n log n).",
+            "Разница в том, кому достаются длинные пути: при восходящем построении — немногим узлам у корня, при вставках — многочисленным узлам внизу.",
+            "Линейный heapify не делает сортировку линейной. Извлечение всех n элементов по-прежнему стоит O(n log n), что совпадает с нижней границей для сортировки сравнениями."
+          ],
+          "pitfalls": [
+            "Выводить O(n log n), умножая n вызовов на худший случай O(log n) для каждого и не замечая, что большинство вызовов дешёвые.",
+            "Запускать sift-down от корня вперёд по массиву, что не даёт корректной кучи."
+          ],
+          "followUps": [
+            "Пирамидальная сортировка использует это построение. Почему на практике она часто медленнее быстрой сортировки при той же оценке O(n log n)?",
+            "Как слить две двоичные кучи размеров n и m и сколько это стоит?"
+          ]
+        },
+        "zh": {
+          "title": "为什么自底向上建堆是线性时间",
+          "prompt": "把 n 个无序元素逐个插入来构建二叉堆，最坏情况下需要 O(n log n)。标准的 heapify 则从最后一个非叶节点开始，逐个向前直到根节点调用 sift-down，运行时间为 O(n)。请解释为什么自底向上的做法是线性的，以及为什么改变工作的方向会带来这么大的差别。",
+          "hints": [
+            "完全二叉树每个高度上有多少节点？sift-down 能把该高度的节点下移多远？",
+            "大部分节点都在树的底部。一个叶节点最坏需要做多少工作？"
+          ],
+          "goodAnswerOutline": [
+            "在有 n 个节点的完全二叉树中，约 n/2 个是叶节点（高度 0），约 n/4 个高度为 1，约 n/8 个高度为 2，依此类推。",
+            "从高度为 h 的节点做 sift-down 最多交换 h 次。总量上界为对 h 求和 (n / 2^(h+1)) * h，即 n 乘以 h / 2^(h+1) 的和。这个级数收敛到 1，所以总量为 O(n)。",
+            "逐个插入使用 sift-up，代价取决于距根的深度。一半节点是深度约为 log2 n 的叶节点，因此最坏情况下（例如按降序插入最小堆）总量为 Θ(n log n)。",
+            "区别在于由哪些节点走长路径：自底向上时是靠近根的少数节点，逐个插入时是底部的大量节点。",
+            "线性建堆并不能让排序变成线性。取出全部 n 个元素仍需 O(n log n)，这与比较排序的下界一致。"
+          ],
+          "pitfalls": [
+            "用 n 次调用乘以每次最坏 O(log n) 来论证 O(n log n)，没有注意到大部分调用代价很小。",
+            "从根节点开始沿数组向后做 sift-down，这样得不到合法的堆。"
+          ],
+          "followUps": [
+            "堆排序使用这种建堆方式。为什么在实践中它常常比快速排序慢，尽管上界同为 O(n log n)？",
+            "如何合并大小分别为 n 和 m 的两个二叉堆？代价是多少？"
+          ]
+        },
+        "ja": {
+          "title": "ボトムアップのヒープ構築が線形時間になる理由",
+          "prompt": "ソートされていない n 個の要素を 1 つずつ挿入して二分ヒープを作ると、最悪で O(n log n) かかります。一方、標準的な heapify は最後の内部ノードから根に向かって、葉以外の各ノードで sift-down を呼び、O(n) で終わります。ボトムアップ版がなぜ線形なのか、そして作業の向きを変えるだけでなぜこれほど差が出るのかを説明してください。",
+          "hints": [
+            "完全二分木の各高さにノードはいくつあり、その高さのノードを sift-down はどこまで動かせますか？",
+            "ほとんどのノードは木の下の方にあります。葉の最悪の作業量はどれだけですか？"
+          ],
+          "goodAnswerOutline": [
+            "n ノードの完全二分木では、約 n/2 が葉（高さ 0）、約 n/4 が高さ 1、約 n/8 が高さ 2、という具合です。",
+            "高さ h のノードからの sift-down は高々 h 回の交換です。合計は h についての (n / 2^(h+1)) * h の和、つまり n と h / 2^(h+1) の和の積で抑えられます。この級数は 1 に収束するので、合計は O(n) です。",
+            "1 つずつの挿入は sift-up を使い、そのコストは根からの深さで決まります。ノードの半分は深さ約 log2 n の葉なので、最悪の場合（たとえば最小ヒープに降順で挿入）合計は Θ(n log n) です。",
+            "違いは、長い経路をどのノードが担うかです。ボトムアップでは根に近い少数のノード、挿入では下の方にある多数のノードが担います。",
+            "線形の heapify でもソートが線形になるわけではありません。n 個すべてを取り出すには依然 O(n log n) かかり、これは比較ソートの下界と一致します。"
+          ],
+          "pitfalls": [
+            "n 回の呼び出しにそれぞれの最悪 O(log n) を掛けて O(n log n) だと論じ、ほとんどの呼び出しが安いことを見落とす。",
+            "根から配列を前へ進みながら sift-down を行い、正しいヒープにならない。"
+          ],
+          "followUps": [
+            "ヒープソートはこの構築を使います。同じ O(n log n) なのに、実際にはクイックソートより遅いことが多いのはなぜですか？",
+            "サイズ n と m の 2 つの二分ヒープをどうマージし、コストはいくらですか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "heaps-retry-queue-cancel-reschedule",
+      "kind": "coding",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a retry queue with cancel and reschedule for background jobs",
+          "prompt": "A background job system keeps failed jobs in a retry queue. Each entry has a jobId and a notBefore time. Support schedule(jobId, notBefore), cancel(jobId), reschedule(jobId, newNotBefore) and poll(now), which removes and returns every job whose notBefore is at or before now, in time order. There are millions of pending jobs, cancellations are common, and poll runs every second. Design the structure and give the cost of each operation.",
+          "hints": [
+            "A min-heap on notBefore makes poll easy. The hard part is cancel and reschedule for an entry deep inside the heap.",
+            "One option is to stop trying to remove entries early. How can poll tell a stale entry from a live one?",
+            "The other option is to know each job's position in the heap at all times."
+          ],
+          "goodAnswerOutline": [
+            "Lazy deletion: store (notBefore, jobId, version) in a min-heap and keep a map jobId -> current version. Cancel deletes the map entry in O(1); reschedule bumps the version and pushes a new entry in O(log n).",
+            "poll(now) pops while the top's notBefore <= now, skips entries whose version does not match the map, and returns the rest. Each pop is O(log n), and each stale entry is popped at most once, so its cost is paid by the call that created it.",
+            "Stale entries use memory. Count them and rebuild the heap from live entries in O(n) when they pass, for example, half the heap.",
+            "Alternative: an indexed heap that keeps jobId -> array index and updates it on every swap. Cancel and reschedule become O(log n) in place with no stale entries, at the cost of trickier code.",
+            "State the tie rule: equal notBefore values come out by jobId, or in schedule order using a sequence number, so behavior is reproducible.",
+            "For very large queues with coarse times, a hashed timing wheel gives O(1) schedule and cancel. Mention it and compare its granularity with the heap's exact ordering."
+          ],
+          "pitfalls": [
+            "Searching the heap array linearly on cancel, which is O(n) per call with millions of jobs.",
+            "Lazy deletion with no rebuild, so a cancel-heavy workload grows the heap without bound.",
+            "Updating the indexed heap's position map in only some swap paths, which corrupts it silently."
+          ],
+          "followUps": [
+            "The queue must survive a process restart. What would you persist, and how would you rebuild it?",
+            "Two workers poll the same queue. How do you make sure each job runs once?"
+          ]
+        },
+        "es": {
+          "title": "Diseñar una cola de reintentos con cancelación y reprogramación para trabajos en segundo plano",
+          "prompt": "Un sistema de trabajos en segundo plano guarda los trabajos fallidos en una cola de reintentos. Cada entrada tiene un jobId y una hora notBefore. Admite schedule(jobId, notBefore), cancel(jobId), reschedule(jobId, newNotBefore) y poll(now), que elimina y devuelve, en orden temporal, todos los trabajos cuyo notBefore sea igual o anterior a now. Hay millones de trabajos pendientes, las cancelaciones son frecuentes y poll se ejecuta cada segundo. Diseña la estructura e indica el coste de cada operación.",
+          "hints": [
+            "Un min-heap por notBefore facilita poll. Lo difícil es cancelar y reprogramar una entrada que está en lo profundo del heap.",
+            "Una opción es dejar de intentar eliminar entradas antes de tiempo. ¿Cómo distingue poll una entrada obsoleta de una vigente?",
+            "La otra opción es conocer en todo momento la posición de cada trabajo en el heap."
+          ],
+          "goodAnswerOutline": [
+            "Borrado perezoso: guardar (notBefore, jobId, version) en un min-heap y un mapa jobId -> versión actual. Cancel borra la entrada del mapa en O(1); reschedule incrementa la versión y mete una entrada nueva en O(log n).",
+            "poll(now) extrae mientras el notBefore de la cima sea <= now, descarta las entradas cuya versión no coincide con el mapa y devuelve el resto. Cada extracción es O(log n), y cada entrada obsoleta se extrae como mucho una vez, así que su coste lo paga la llamada que la creó.",
+            "Las entradas obsoletas ocupan memoria. Contarlas y reconstruir el heap con las vigentes en O(n) cuando superen, por ejemplo, la mitad del heap.",
+            "Alternativa: un heap indexado que mantiene jobId -> índice del array y lo actualiza en cada intercambio. Cancelar y reprogramar pasan a ser O(log n) en el sitio, sin entradas obsoletas, a cambio de un código más delicado.",
+            "Fijar la regla de empate: con notBefore iguales, salen por jobId o en orden de programación con un número de secuencia, para que el comportamiento sea reproducible.",
+            "Para colas enormes con tiempos poco precisos, una rueda de temporización con hash da schedule y cancel en O(1). Mencionarla y comparar su granularidad con el orden exacto del heap."
+          ],
+          "pitfalls": [
+            "Buscar linealmente en el array del heap al cancelar, lo que cuesta O(n) por llamada con millones de trabajos.",
+            "Borrado perezoso sin reconstrucción, de modo que una carga con muchas cancelaciones hace crecer el heap sin límite.",
+            "Actualizar el mapa de posiciones del heap indexado solo en algunos caminos de intercambio, lo que lo corrompe sin avisar."
+          ],
+          "followUps": [
+            "La cola debe sobrevivir a un reinicio del proceso. ¿Qué persistirías y cómo la reconstruirías?",
+            "Dos workers consultan la misma cola. ¿Cómo garantizas que cada trabajo se ejecute una sola vez?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir une file de nouvelles tentatives avec annulation et replanification",
+          "prompt": "Un système de tâches de fond garde les tâches en échec dans une file de nouvelles tentatives. Chaque entrée a un jobId et une heure notBefore. Prenez en charge schedule(jobId, notBefore), cancel(jobId), reschedule(jobId, newNotBefore) et poll(now), qui retire et renvoie, dans l’ordre chronologique, toutes les tâches dont notBefore est antérieur ou égal à now. Il y a des millions de tâches en attente, les annulations sont fréquentes et poll s’exécute chaque seconde. Concevez la structure et donnez le coût de chaque opération.",
+          "hints": [
+            "Un tas min sur notBefore rend poll facile. La difficulté est d’annuler ou de replanifier une entrée enfouie dans le tas.",
+            "Une option consiste à renoncer à retirer les entrées tout de suite. Comment poll distingue-t-il une entrée périmée d’une entrée valide ?",
+            "L’autre option consiste à connaître à tout moment la position de chaque tâche dans le tas."
+          ],
+          "goodAnswerOutline": [
+            "Suppression paresseuse : stocker (notBefore, jobId, version) dans un tas min et une table jobId -> version courante. Cancel supprime l’entrée de la table en O(1) ; reschedule incrémente la version et insère une nouvelle entrée en O(log n).",
+            "poll(now) extrait tant que le notBefore du sommet est <= now, ignore les entrées dont la version ne correspond pas à la table et renvoie les autres. Chaque extraction coûte O(log n), et chaque entrée périmée n’est extraite qu’une fois : son coût est payé par l’appel qui l’a créée.",
+            "Les entrées périmées occupent de la mémoire. Les compter et reconstruire le tas à partir des entrées valides en O(n) quand elles dépassent, par exemple, la moitié du tas.",
+            "Variante : un tas indexé qui tient jobId -> indice du tableau et le met à jour à chaque échange. Annuler et replanifier se font en O(log n) sur place, sans entrées périmées, au prix d’un code plus délicat.",
+            "Fixer la règle d’égalité : à notBefore égal, sortir par jobId, ou dans l’ordre de planification grâce à un numéro de séquence, pour un comportement reproductible.",
+            "Pour des files énormes aux horaires grossiers, une roue de temporisation hachée offre schedule et cancel en O(1). La mentionner et comparer sa granularité à l’ordre exact du tas."
+          ],
+          "pitfalls": [
+            "Chercher linéairement dans le tableau du tas lors d’une annulation, soit O(n) par appel avec des millions de tâches.",
+            "Suppression paresseuse sans reconstruction, si bien qu’une charge riche en annulations fait croître le tas sans limite.",
+            "Mettre à jour la table de positions du tas indexé dans certains chemins d’échange seulement, ce qui la corrompt sans bruit."
+          ],
+          "followUps": [
+            "La file doit survivre au redémarrage du processus. Que persisteriez-vous et comment la reconstruiriez-vous ?",
+            "Deux workers interrogent la même file. Comment garantir que chaque tâche ne s’exécute qu’une fois ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Retry-Warteschlange mit Abbrechen und Neuplanen für Hintergrundjobs entwerfen",
+          "prompt": "Ein Hintergrundjob-System hält fehlgeschlagene Jobs in einer Retry-Warteschlange. Jeder Eintrag hat eine jobId und eine Zeit notBefore. Unterstützen Sie schedule(jobId, notBefore), cancel(jobId), reschedule(jobId, newNotBefore) und poll(now), das alle Jobs mit notBefore vor oder gleich now in zeitlicher Reihenfolge entfernt und zurückgibt. Es gibt Millionen wartender Jobs, Abbrüche sind häufig, und poll läuft jede Sekunde. Entwerfen Sie die Struktur und nennen Sie die Kosten jeder Operation.",
+          "hints": [
+            "Ein Min-Heap auf notBefore macht poll einfach. Schwierig sind cancel und reschedule für einen Eintrag tief im Heap.",
+            "Eine Möglichkeit: Einträge gar nicht früh entfernen. Wie unterscheidet poll einen veralteten von einem gültigen Eintrag?",
+            "Die andere Möglichkeit: die Position jedes Jobs im Heap jederzeit kennen."
+          ],
+          "goodAnswerOutline": [
+            "Lazy Deletion: (notBefore, jobId, version) in einem Min-Heap speichern und eine Map jobId -> aktuelle Version führen. cancel löscht den Map-Eintrag in O(1); reschedule erhöht die Version und fügt einen neuen Eintrag in O(log n) ein.",
+            "poll(now) entnimmt, solange notBefore der Spitze <= now ist, überspringt Einträge, deren Version nicht zur Map passt, und gibt den Rest zurück. Jede Entnahme kostet O(log n), und jeder veraltete Eintrag wird höchstens einmal entnommen, seine Kosten trägt also der Aufruf, der ihn erzeugt hat.",
+            "Veraltete Einträge belegen Speicher. Sie zählen und den Heap in O(n) aus den gültigen Einträgen neu aufbauen, wenn sie etwa die Hälfte des Heaps überschreiten.",
+            "Alternative: ein indizierter Heap, der jobId -> Array-Index führt und bei jedem Tausch aktualisiert. cancel und reschedule werden O(log n) an Ort und Stelle, ohne veraltete Einträge, dafür mit kniffligerem Code.",
+            "Die Regel für Gleichstände festlegen: Bei gleichem notBefore nach jobId oder per Sequenznummer in Planungsreihenfolge, damit das Verhalten reproduzierbar ist.",
+            "Für sehr große Warteschlangen mit groben Zeiten liefert ein Hashed Timing Wheel schedule und cancel in O(1). Es erwähnen und seine Granularität mit der exakten Ordnung des Heaps vergleichen."
+          ],
+          "pitfalls": [
+            "Beim Abbrechen linear im Heap-Array suchen, was bei Millionen Jobs O(n) pro Aufruf kostet.",
+            "Lazy Deletion ohne Neuaufbau, sodass eine abbruchlastige Last den Heap unbegrenzt wachsen lässt.",
+            "Die Positions-Map des indizierten Heaps nur in manchen Tauschpfaden aktualisieren, was sie unbemerkt beschädigt."
+          ],
+          "followUps": [
+            "Die Warteschlange muss einen Prozessneustart überstehen. Was würden Sie persistieren, und wie bauen Sie sie wieder auf?",
+            "Zwei Worker pollen dieselbe Warteschlange. Wie stellen Sie sicher, dass jeder Job nur einmal läuft?"
+          ]
+        },
+        "ar": {
+          "title": "تصميم طابور إعادة محاولة يدعم الإلغاء وإعادة الجدولة لمهام الخلفية",
+          "prompt": "يحتفظ نظام لمهام الخلفية بالمهام الفاشلة في طابور إعادة المحاولة. لكل عنصر jobId ووقت notBefore. ادعم schedule(jobId, notBefore) وcancel(jobId) وreschedule(jobId, newNotBefore) وpoll(now)، التي تزيل وتعيد بالترتيب الزمني كل مهمة يكون notBefore لها عند now أو قبله. هناك ملايين المهام المعلّقة، والإلغاء شائع، وتعمل poll كل ثانية. صمّم البنية واذكر كلفة كل عملية.",
+          "hints": [
+            "كومة صغرى على notBefore تجعل poll سهلة. الصعوبة في إلغاء عنصر في عمق الكومة أو إعادة جدولته.",
+            "أحد الخيارات هو التوقف عن محاولة الحذف المبكر. كيف تميّز poll العنصر القديم من العنصر الصالح؟",
+            "الخيار الآخر هو معرفة موضع كل مهمة في الكومة في كل لحظة."
+          ],
+          "goodAnswerOutline": [
+            "الحذف الكسول: تخزين (notBefore, jobId, version) في كومة صغرى مع خريطة jobId -> الإصدار الحالي. cancel تحذف عنصر الخريطة في O(1)، وreschedule تزيد الإصدار وتدفع عنصرًا جديدًا في O(log n).",
+            "poll(now) تسحب ما دام notBefore في الرأس <= now، وتتخطى العناصر التي لا يطابق إصدارها الخريطة، وتعيد البقية. كل سحب O(log n)، ولا يُسحب أي عنصر قديم أكثر من مرة، فكلفته يدفعها الاستدعاء الذي أنشأه.",
+            "العناصر القديمة تشغل ذاكرة. تُعد وتُعاد بناء الكومة من العناصر الصالحة في O(n) عندما تتجاوز، مثلًا، نصف الكومة.",
+            "البديل: كومة مفهرسة تحتفظ بـ jobId -> فهرس المصفوفة وتحدّثه مع كل تبديل، فيصبح الإلغاء وإعادة الجدولة O(log n) في المكان دون عناصر قديمة، مقابل كود أدق وأصعب.",
+            "تحديد قاعدة التعادل: عند تساوي notBefore تخرج المهام حسب jobId أو بترتيب الجدولة عبر رقم تسلسلي، ليكون السلوك قابلًا للتكرار.",
+            "للطوابير الضخمة ذات الأوقات التقريبية، تعطي عجلة التوقيت المجزأة (hashed timing wheel) جدولة وإلغاء في O(1). تُذكر وتُقارن دقتها الزمنية بالترتيب الدقيق للكومة."
+          ],
+          "pitfalls": [
+            "البحث الخطي في مصفوفة الكومة عند الإلغاء، وهو O(n) لكل استدعاء مع ملايين المهام.",
+            "الحذف الكسول دون إعادة بناء، فيجعل حِمل كثير الإلغاء الكومة تنمو بلا حد.",
+            "تحديث خريطة المواضع في الكومة المفهرسة في بعض مسارات التبديل فقط، مما يفسدها بصمت."
+          ],
+          "followUps": [
+            "يجب أن يصمد الطابور أمام إعادة تشغيل العملية. ماذا ستحفظ وكيف ستعيد بناءه؟",
+            "عاملان يستطلعان الطابور نفسه. كيف تضمن تشغيل كل مهمة مرة واحدة فقط؟"
+          ]
+        },
+        "ru": {
+          "title": "Очередь повторных попыток с отменой и переносом для фоновых задач",
+          "prompt": "Система фоновых задач хранит упавшие задачи в очереди повторных попыток. У каждой записи есть jobId и время notBefore. Поддержите schedule(jobId, notBefore), cancel(jobId), reschedule(jobId, newNotBefore) и poll(now), который удаляет и возвращает в порядке времени все задачи, у которых notBefore не позже now. Ожидающих задач миллионы, отмены часты, а poll вызывается каждую секунду. Спроектируйте структуру и укажите стоимость каждой операции.",
+          "hints": [
+            "Min-куча по notBefore упрощает poll. Трудность в отмене и переносе записи, лежащей глубоко в куче.",
+            "Один вариант — не пытаться удалять записи сразу. Как poll отличит устаревшую запись от актуальной?",
+            "Другой вариант — всегда знать позицию каждой задачи в куче."
+          ],
+          "goodAnswerOutline": [
+            "Ленивое удаление: хранить (notBefore, jobId, version) в min-куче и словарь jobId -> текущая версия. Cancel удаляет запись из словаря за O(1); reschedule увеличивает версию и кладёт новую запись за O(log n).",
+            "poll(now) извлекает элементы, пока notBefore вершины <= now, пропускает записи, чья версия не совпадает со словарём, и возвращает остальные. Каждое извлечение стоит O(log n), а устаревшая запись извлекается не больше одного раза, так что её стоимость оплачивает создавший её вызов.",
+            "Устаревшие записи занимают память. Считать их и перестраивать кучу из актуальных записей за O(n), когда их становится, скажем, больше половины кучи.",
+            "Альтернатива: индексированная куча, которая хранит jobId -> индекс в массиве и обновляет его при каждом обмене. Отмена и перенос становятся O(log n) на месте, без устаревших записей, ценой более хитрого кода.",
+            "Зафиксировать правило для равенства: при одинаковом notBefore выдавать по jobId или в порядке планирования по порядковому номеру, чтобы поведение было воспроизводимым.",
+            "Для огромных очередей с грубым временем хешированное колесо таймеров даёт schedule и cancel за O(1). Упомянуть его и сравнить его гранулярность с точным порядком кучи."
+          ],
+          "pitfalls": [
+            "Линейно искать в массиве кучи при отмене, что стоит O(n) на вызов при миллионах задач.",
+            "Ленивое удаление без перестройки, из-за чего при частых отменах куча растёт без ограничений.",
+            "Обновлять таблицу позиций индексированной кучи только в части путей обмена, что незаметно её портит."
+          ],
+          "followUps": [
+            "Очередь должна переживать перезапуск процесса. Что вы будете сохранять и как восстанавливать?",
+            "Два воркера опрашивают одну очередь. Как гарантировать, что каждая задача выполнится один раз?"
+          ]
+        },
+        "zh": {
+          "title": "为后台任务设计支持取消与重新调度的重试队列",
+          "prompt": "某后台任务系统把失败的任务放入重试队列。每个条目有 jobId 和 notBefore 时间。需要支持 schedule(jobId, notBefore)、cancel(jobId)、reschedule(jobId, newNotBefore) 和 poll(now)，后者按时间顺序移除并返回所有 notBefore 不晚于 now 的任务。待处理任务有数百万个，取消很常见，poll 每秒运行一次。请设计该结构并给出每个操作的代价。",
+          "hints": [
+            "以 notBefore 为键的最小堆让 poll 很简单。难点在于取消或重新调度位于堆深处的条目。",
+            "一种做法是不急于删除条目。poll 怎样区分过期条目和有效条目？",
+            "另一种做法是随时知道每个任务在堆中的位置。"
+          ],
+          "goodAnswerOutline": [
+            "惰性删除：在最小堆中存 (notBefore, jobId, version)，再维护 jobId -> 当前版本的映射。cancel 以 O(1) 删除映射项；reschedule 递增版本并以 O(log n) 压入新条目。",
+            "poll(now) 在堆顶 notBefore <= now 时持续弹出，跳过版本与映射不符的条目，返回其余条目。每次弹出 O(log n)，每个过期条目最多弹出一次，其代价由创建它的那次调用承担。",
+            "过期条目会占用内存。记录其数量，当超过例如堆大小的一半时，用有效条目以 O(n) 重建堆。",
+            "另一种方案：索引堆，维护 jobId -> 数组下标，并在每次交换时更新。取消和重新调度变为原地 O(log n)，没有过期条目，代价是代码更难写对。",
+            "明确平局规则：notBefore 相同时按 jobId，或用序号按调度顺序输出，保证行为可复现。",
+            "对于时间精度要求不高的超大队列，哈希时间轮能提供 O(1) 的 schedule 和 cancel。可以提到它，并与堆的精确顺序比较其时间粒度。"
+          ],
+          "pitfalls": [
+            "取消时在堆数组中线性查找，数百万任务时每次调用 O(n)。",
+            "惰性删除却从不重建，取消频繁时堆会无限增长。",
+            "只在部分交换路径中更新索引堆的位置映射，导致映射被悄悄破坏。"
+          ],
+          "followUps": [
+            "队列需要在进程重启后保留。你会持久化什么？如何重建？",
+            "两个 worker 轮询同一个队列。如何确保每个任务只执行一次？"
+          ]
+        },
+        "ja": {
+          "title": "取り消しと再スケジュールに対応したバックグラウンドジョブの再試行キューを設計する",
+          "prompt": "あるバックグラウンドジョブのシステムは、失敗したジョブを再試行キューに保持しています。各エントリには jobId と notBefore の時刻があります。schedule(jobId, notBefore)、cancel(jobId)、reschedule(jobId, newNotBefore)、そして notBefore が now 以前のジョブをすべて時刻順に取り除いて返す poll(now) をサポートしてください。待機中のジョブは数百万件あり、取り消しは頻繁で、poll は毎秒実行されます。構造を設計し、各操作のコストを示してください。",
+          "hints": [
+            "notBefore をキーにした最小ヒープなら poll は簡単です。難しいのは、ヒープの奥にあるエントリの取り消しと再スケジュールです。",
+            "1 つの方法は、エントリをすぐに削除しようとしないことです。poll は古くなったエントリと有効なエントリをどう見分けますか？",
+            "もう 1 つの方法は、各ジョブのヒープ内の位置を常に把握しておくことです。"
+          ],
+          "goodAnswerOutline": [
+            "遅延削除です。(notBefore, jobId, version) を最小ヒープに入れ、jobId -> 現在のバージョンのマップを持ちます。cancel はマップのエントリを O(1) で消し、reschedule はバージョンを上げて新しいエントリを O(log n) で入れます。",
+            "poll(now) は先頭の notBefore <= now の間取り出し続け、バージョンがマップと一致しないエントリは読み飛ばし、残りを返します。取り出しは 1 回 O(log n) で、古いエントリはそれぞれ高々 1 回しか取り出されないので、そのコストは作成した呼び出しが負担します。",
+            "古いエントリはメモリを使います。数を数えておき、たとえばヒープの半分を超えたら有効なエントリだけで O(n) で再構築します。",
+            "別案は、jobId -> 配列インデックスを保持し、交換のたびに更新するインデックス付きヒープです。取り消しと再スケジュールがその場で O(log n) になり古いエントリも残りませんが、コードは難しくなります。",
+            "同時刻の扱いを決めます。notBefore が同じなら jobId 順、または連番を使ってスケジュール順に出し、動作を再現可能にします。",
+            "時刻の粒度が粗い巨大なキューなら、ハッシュ化タイミングホイールで schedule と cancel を O(1) にできます。これに触れ、ヒープの厳密な順序と粒度を比較します。"
+          ],
+          "pitfalls": [
+            "取り消し時にヒープ配列を線形探索し、数百万件のジョブで 1 回あたり O(n) かかる。",
+            "再構築なしで遅延削除を使い、取り消しの多い負荷でヒープが際限なく大きくなる。",
+            "インデックス付きヒープの位置マップを一部の交換経路でしか更新せず、気づかないうちに壊してしまう。"
+          ],
+          "followUps": [
+            "キューはプロセスの再起動後も残る必要があります。何を永続化し、どう再構築しますか？",
+            "2 つのワーカーが同じキューをポーリングします。各ジョブが 1 回だけ実行されることをどう保証しますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "heaps-support-tickets-deadline-max",
+      "kind": "coding",
+      "topicId": "heaps",
+      "patternId": "heaps",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Finish the most support tickets before their deadlines",
+          "prompt": "A support engineer starts at time 0 and works on one ticket at a time without interruption. Each ticket has a handling time and a deadline, and a ticket counts only if it is finished at or before its deadline. Tickets that are not chosen go to another team. Choose tickets to maximize the number finished on time, and return that number. There are up to 10^5 tickets.",
+          "hints": [
+            "If you already know which tickets to do, in what order should you do them so each one meets its deadline if that is possible at all?",
+            "Go through the tickets by deadline and keep a running total of time used. What should you do when adding a ticket makes you late?",
+            "When you must drop one ticket, which one frees the most time without lowering the count?"
+          ],
+          "goodAnswerOutline": [
+            "For a fixed set of tickets, deadline order is optimal: if any order meets every deadline, earliest-deadline-first does too. An exchange argument shows this.",
+            "Sort tickets by deadline. Keep a max-heap of handling times for the chosen set and the total time used.",
+            "For each ticket, add it: push its handling time and add it to the total. If the total now exceeds this ticket's deadline, pop the largest handling time and subtract it. The count stays the same or grows by one, and the total is as small as possible for that count.",
+            "The answer is the heap size at the end. Time is O(n log n) for the sort and heap operations; space is O(n).",
+            "Why dropping the longest ticket is safe: among sets of the same size, the one with the smallest total leaves the most room for later tickets, and every kept ticket still meets its deadline because the total only went down."
+          ],
+          "pitfalls": [
+            "Sorting by handling time or picking the shortest ticket first, which fails when a short ticket has a late deadline and a long one is urgent.",
+            "Skipping a ticket that does not fit instead of comparing it with the longest chosen ticket.",
+            "Running dynamic programming over time, which is too slow when deadlines are large."
+          ],
+          "followUps": [
+            "Tickets now have different values, and the goal is the total value finished on time. Does the heap greedy still work?",
+            "How would you also return which tickets to do and in what order?"
+          ]
+        },
+        "es": {
+          "title": "Terminar el mayor número de tickets de soporte antes de su fecha límite",
+          "prompt": "Un ingeniero de soporte empieza en el instante 0 y trabaja en un ticket cada vez, sin interrupciones. Cada ticket tiene un tiempo de atención y una fecha límite, y solo cuenta si se termina en su fecha límite o antes. Los tickets no elegidos pasan a otro equipo. Elige los tickets que maximicen el número terminado a tiempo y devuelve ese número. Hay hasta 10^5 tickets.",
+          "hints": [
+            "Si ya sabes qué tickets vas a hacer, ¿en qué orden debes hacerlos para que cada uno cumpla su fecha límite, si es posible?",
+            "Recorre los tickets por fecha límite y lleva el total de tiempo usado. ¿Qué haces cuando añadir un ticket te hace llegar tarde?",
+            "Cuando tienes que descartar un ticket, ¿cuál libera más tiempo sin bajar el recuento?"
+          ],
+          "goodAnswerOutline": [
+            "Para un conjunto fijo de tickets, el orden por fecha límite es óptimo: si algún orden cumple todos los plazos, el de fecha límite más temprana primero también. Lo demuestra un argumento de intercambio.",
+            "Ordenar los tickets por fecha límite. Mantener un max-heap con los tiempos de atención del conjunto elegido y el tiempo total usado.",
+            "Para cada ticket, añadirlo: meter su tiempo en el heap y sumarlo al total. Si el total supera ahora la fecha límite de este ticket, sacar el mayor tiempo y restarlo. El recuento se mantiene o sube en uno, y el total es el mínimo posible para ese recuento.",
+            "La respuesta es el tamaño final del heap. El tiempo es O(n log n) por la ordenación y las operaciones del heap; el espacio, O(n).",
+            "Por qué descartar el ticket más largo es seguro: entre conjuntos del mismo tamaño, el de menor total deja más margen a los tickets siguientes, y todo ticket conservado sigue cumpliendo su plazo porque el total solo bajó."
+          ],
+          "pitfalls": [
+            "Ordenar por tiempo de atención o elegir primero el ticket más corto, lo que falla cuando un ticket corto tiene un plazo tardío y uno largo es urgente.",
+            "Saltarse un ticket que no cabe en vez de compararlo con el ticket elegido más largo.",
+            "Aplicar programación dinámica sobre el tiempo, demasiado lenta cuando los plazos son grandes."
+          ],
+          "followUps": [
+            "Ahora los tickets tienen valores distintos y el objetivo es el valor total terminado a tiempo. ¿Sigue funcionando el voraz con heap?",
+            "¿Cómo devolverías además qué tickets hacer y en qué orden?"
+          ]
+        },
+        "fr": {
+          "title": "Terminer le plus de tickets de support avant leur échéance",
+          "prompt": "Un ingénieur support commence à l’instant 0 et traite un ticket à la fois, sans interruption. Chaque ticket a une durée de traitement et une échéance, et ne compte que s’il est terminé au plus tard à son échéance. Les tickets non retenus passent à une autre équipe. Choisissez les tickets qui maximisent le nombre terminé à temps et renvoyez ce nombre. Il y a jusqu’à 10^5 tickets.",
+          "hints": [
+            "Si vous savez déjà quels tickets traiter, dans quel ordre les faire pour que chacun respecte son échéance, si c’est possible ?",
+            "Parcourez les tickets par échéance en tenant le total du temps utilisé. Que faire quand l’ajout d’un ticket vous met en retard ?",
+            "Quand il faut abandonner un ticket, lequel libère le plus de temps sans baisser le nombre ?"
+          ],
+          "goodAnswerOutline": [
+            "Pour un ensemble fixé de tickets, l’ordre des échéances est optimal : si un ordre quelconque respecte toutes les échéances, l’ordre échéance la plus proche d’abord aussi. Un argument d’échange le montre.",
+            "Trier les tickets par échéance. Garder un tas max des durées des tickets retenus et le total du temps utilisé.",
+            "Pour chaque ticket, l’ajouter : insérer sa durée et l’ajouter au total. Si le total dépasse alors l’échéance de ce ticket, extraire la plus grande durée et la retirer du total. Le nombre reste stable ou augmente de un, et le total est minimal pour ce nombre.",
+            "La réponse est la taille finale du tas. Le temps est O(n log n) pour le tri et les opérations sur le tas ; l’espace est O(n).",
+            "Pourquoi abandonner le ticket le plus long est sûr : parmi les ensembles de même taille, celui de plus petit total laisse le plus de place aux tickets suivants, et chaque ticket conservé respecte toujours son échéance puisque le total n’a fait que baisser."
+          ],
+          "pitfalls": [
+            "Trier par durée ou prendre d’abord le ticket le plus court, ce qui échoue quand un ticket court a une échéance lointaine et qu’un long est urgent.",
+            "Ignorer un ticket qui ne tient pas au lieu de le comparer au plus long ticket retenu.",
+            "Faire une programmation dynamique sur le temps, trop lente quand les échéances sont grandes."
+          ],
+          "followUps": [
+            "Les tickets ont maintenant des valeurs différentes et l’objectif est la valeur totale terminée à temps. L’algorithme glouton avec tas fonctionne-t-il encore ?",
+            "Comment renvoyer aussi les tickets à traiter et leur ordre ?"
+          ]
+        },
+        "de": {
+          "title": "Möglichst viele Support-Tickets vor ihrer Frist abschließen",
+          "prompt": "Ein Support-Engineer beginnt zum Zeitpunkt 0 und bearbeitet ein Ticket nach dem anderen ohne Unterbrechung. Jedes Ticket hat eine Bearbeitungszeit und eine Frist und zählt nur, wenn es spätestens zur Frist fertig ist. Nicht gewählte Tickets gehen an ein anderes Team. Wählen Sie Tickets so, dass möglichst viele rechtzeitig fertig werden, und geben Sie diese Anzahl zurück. Es gibt bis zu 10^5 Tickets.",
+          "hints": [
+            "Wenn Sie schon wissen, welche Tickets Sie bearbeiten, in welcher Reihenfolge sollten Sie es tun, damit jedes seine Frist hält, sofern das überhaupt möglich ist?",
+            "Gehen Sie die Tickets nach Frist durch und führen Sie die bisher verbrauchte Zeit mit. Was tun Sie, wenn ein Ticket Sie verspätet?",
+            "Wenn Sie ein Ticket streichen müssen, welches gibt am meisten Zeit frei, ohne die Anzahl zu senken?"
+          ],
+          "goodAnswerOutline": [
+            "Für eine feste Ticketmenge ist die Reihenfolge nach Frist optimal: Hält irgendeine Reihenfolge alle Fristen ein, dann auch Earliest-Deadline-First. Ein Austauschargument zeigt das.",
+            "Tickets nach Frist sortieren. Einen Max-Heap mit den Bearbeitungszeiten der gewählten Tickets und die Gesamtzeit führen.",
+            "Jedes Ticket hinzufügen: Bearbeitungszeit in den Heap legen und zur Summe addieren. Überschreitet die Summe nun die Frist dieses Tickets, die größte Bearbeitungszeit entnehmen und abziehen. Die Anzahl bleibt gleich oder steigt um eins, und die Summe ist für diese Anzahl minimal.",
+            "Die Antwort ist die Heap-Größe am Ende. Laufzeit O(n log n) für Sortierung und Heap-Operationen, Speicher O(n).",
+            "Warum das Streichen des längsten Tickets sicher ist: Unter gleich großen Mengen lässt die mit der kleinsten Summe späteren Tickets den meisten Platz, und jedes behaltene Ticket hält seine Frist weiter, weil die Summe nur gesunken ist."
+          ],
+          "pitfalls": [
+            "Nach Bearbeitungszeit sortieren oder das kürzeste Ticket zuerst nehmen, was scheitert, wenn ein kurzes Ticket eine späte Frist hat und ein langes dringend ist.",
+            "Ein Ticket, das nicht passt, einfach überspringen, statt es mit dem längsten gewählten Ticket zu vergleichen.",
+            "Dynamische Programmierung über die Zeit verwenden, die bei großen Fristen zu langsam ist."
+          ],
+          "followUps": [
+            "Tickets haben jetzt unterschiedliche Werte, und das Ziel ist der Gesamtwert rechtzeitig erledigter Tickets. Funktioniert der gierige Heap-Ansatz noch?",
+            "Wie würden Sie zusätzlich zurückgeben, welche Tickets in welcher Reihenfolge zu bearbeiten sind?"
+          ]
+        },
+        "ar": {
+          "title": "إنجاز أكبر عدد من تذاكر الدعم قبل مواعيدها النهائية",
+          "prompt": "يبدأ مهندس دعم عند الزمن 0 ويعمل على تذكرة واحدة في كل مرة دون انقطاع. لكل تذكرة زمن معالجة وموعد نهائي، ولا تُحتسب التذكرة إلا إذا انتهت عند موعدها النهائي أو قبله. التذاكر غير المختارة تُحال إلى فريق آخر. اختر التذاكر بحيث يكون عدد المنجز منها في الوقت أكبر ما يمكن، وأعد هذا العدد. هناك ما يصل إلى 10^5 تذكرة.",
+          "hints": [
+            "إذا كنت تعرف مسبقًا أي التذاكر ستنجز، فبأي ترتيب تنجزها حتى تلتزم كل واحدة بموعدها إن كان ذلك ممكنًا أصلًا؟",
+            "مرّ على التذاكر حسب الموعد النهائي واحتفظ بمجموع الوقت المستخدم. ماذا تفعل عندما تجعلك إضافة تذكرة متأخرًا؟",
+            "عندما يجب أن تتخلى عن تذكرة، فأيها يحرر أكبر قدر من الوقت دون أن ينقص العدد؟"
+          ],
+          "goodAnswerOutline": [
+            "لمجموعة ثابتة من التذاكر يكون ترتيب المواعيد النهائية هو الأمثل: إذا كان أي ترتيب يلتزم بكل المواعيد فإن ترتيب الأقرب موعدًا أولًا يلتزم بها أيضًا، ويثبت ذلك برهان التبديل.",
+            "فرز التذاكر حسب الموعد النهائي، والاحتفاظ بكومة عظمى لأزمنة معالجة التذاكر المختارة وبمجموع الوقت المستخدم.",
+            "لكل تذكرة تُضاف: يُدفع زمن معالجتها إلى الكومة ويُضاف إلى المجموع. إذا تجاوز المجموع الآن موعد هذه التذكرة يُسحب أكبر زمن معالجة ويُطرح. يبقى العدد كما هو أو يزيد بواحد، ويكون المجموع أصغر ما يمكن لهذا العدد.",
+            "الإجابة هي حجم الكومة في النهاية. الزمن O(n log n) للفرز وعمليات الكومة، والمساحة O(n).",
+            "لماذا يكون التخلي عن أطول تذكرة آمنًا: بين المجموعات المتساوية الحجم، صاحبة أصغر مجموع تترك أكبر متسع للتذاكر اللاحقة، وكل تذكرة باقية تظل ملتزمة بموعدها لأن المجموع لم يزد بل نقص."
+          ],
+          "pitfalls": [
+            "الفرز حسب زمن المعالجة أو اختيار الأقصر أولًا، وهو يفشل عندما تكون لتذكرة قصيرة مهلة متأخرة وتكون تذكرة طويلة عاجلة.",
+            "تخطي تذكرة لا تتسع بدل مقارنتها بأطول تذكرة مختارة.",
+            "استخدام البرمجة الديناميكية على الزمن، وهي بطيئة جدًا عندما تكون المواعيد كبيرة."
+          ],
+          "followUps": [
+            "أصبحت للتذاكر قيم مختلفة، والهدف هو مجموع قيم ما يُنجز في الوقت. هل يظل الأسلوب الجشع بالكومة صالحًا؟",
+            "كيف تعيد أيضًا أي التذاكر تُنجز وبأي ترتيب؟"
+          ]
+        },
+        "ru": {
+          "title": "Закрыть как можно больше тикетов поддержки до их дедлайнов",
+          "prompt": "Инженер поддержки начинает в момент 0 и работает над одним тикетом за раз без перерывов. У каждого тикета есть время обработки и дедлайн, и тикет засчитывается, только если закончен не позже дедлайна. Невыбранные тикеты уходят другой команде. Выберите тикеты так, чтобы максимизировать число закрытых вовремя, и верните это число. Тикетов до 10^5.",
+          "hints": [
+            "Если вы уже знаете, какие тикеты делать, в каком порядке их делать, чтобы каждый уложился в дедлайн, если это вообще возможно?",
+            "Идите по тикетам в порядке дедлайнов и ведите сумму затраченного времени. Что делать, если очередной тикет приводит к опозданию?",
+            "Если приходится выбросить тикет, какой освобождает больше всего времени, не уменьшая количество?"
+          ],
+          "goodAnswerOutline": [
+            "Для фиксированного набора тикетов порядок по дедлайнам оптимален: если какой-то порядок укладывается во все дедлайны, то и «сначала ближайший дедлайн» тоже. Это показывает обменный аргумент.",
+            "Отсортировать тикеты по дедлайну. Хранить max-кучу времён обработки выбранных тикетов и суммарное затраченное время.",
+            "Каждый тикет добавлять: класть его время в кучу и прибавлять к сумме. Если сумма теперь больше дедлайна этого тикета, извлечь наибольшее время и вычесть его. Количество остаётся прежним или растёт на один, а сумма минимальна для такого количества.",
+            "Ответ — размер кучи в конце. Время O(n log n) на сортировку и операции с кучей, память O(n).",
+            "Почему выбрасывать самый длинный тикет безопасно: среди наборов одного размера набор с наименьшей суммой оставляет больше всего места следующим тикетам, а каждый оставленный тикет по-прежнему укладывается в дедлайн, ведь сумма только уменьшилась."
+          ],
+          "pitfalls": [
+            "Сортировать по времени обработки или брать сначала самый короткий тикет, что ломается, когда у короткого тикета поздний дедлайн, а длинный срочный.",
+            "Пропускать не помещающийся тикет вместо сравнения с самым длинным из выбранных.",
+            "Решать динамическим программированием по времени, что слишком медленно при больших дедлайнах."
+          ],
+          "followUps": [
+            "Теперь у тикетов разная ценность, а цель — суммарная ценность закрытых вовремя. Работает ли жадный алгоритм с кучей?",
+            "Как дополнительно вернуть, какие тикеты делать и в каком порядке?"
+          ]
+        },
+        "zh": {
+          "title": "在截止时间前完成尽可能多的支持工单",
+          "prompt": "一名支持工程师从时间 0 开始，一次只处理一张工单，且不会中断。每张工单有处理时长和截止时间，只有在截止时间或之前完成才算数。未被选中的工单交给其他团队。请选择工单，使按时完成的数量最大，并返回该数量。工单最多有 10^5 张。",
+          "hints": [
+            "如果已经确定要做哪些工单，按什么顺序做才能让每张都尽可能赶上截止时间？",
+            "按截止时间遍历工单，并维护已用时间的总和。加入某张工单导致超时时该怎么办？",
+            "必须放弃一张工单时，放弃哪一张能在不减少数量的情况下腾出最多时间？"
+          ],
+          "goodAnswerOutline": [
+            "对于固定的一组工单，按截止时间排序是最优的：如果存在某种顺序能满足所有截止时间，那么最早截止优先也能满足。这可以用交换论证说明。",
+            "按截止时间对工单排序。用最大堆保存已选工单的处理时长，并维护已用总时间。",
+            "依次加入每张工单：把它的处理时长压入堆并加到总和上。如果总和此时超过这张工单的截止时间，就弹出最大的处理时长并减去。数量不变或加一，而且对这个数量来说总时间是最小的。",
+            "答案是最终的堆大小。排序和堆操作的时间为 O(n log n)，空间为 O(n)。",
+            "为什么放弃最长的工单是安全的：在数量相同的方案中，总时间最小的方案给后续工单留出的空间最多；而由于总时间只会减少，保留下来的每张工单仍能按时完成。"
+          ],
+          "pitfalls": [
+            "按处理时长排序或总是先选最短的工单，当短工单截止较晚而长工单很紧急时会失败。",
+            "遇到放不下的工单直接跳过，而不是与已选中最长的工单比较。",
+            "按时间做动态规划，截止时间很大时太慢。"
+          ],
+          "followUps": [
+            "现在工单有不同的价值，目标是按时完成的总价值最大。基于堆的贪心还成立吗？",
+            "如何同时返回要做哪些工单以及按什么顺序做？"
+          ]
+        },
+        "ja": {
+          "title": "期限までにできるだけ多くのサポートチケットを完了させる",
+          "prompt": "あるサポートエンジニアは時刻 0 に作業を始め、一度に 1 件のチケットを中断なしで処理します。各チケットには処理時間と期限があり、期限ちょうどかそれより前に終わった場合だけ数えます。選ばれなかったチケットは別のチームに回されます。期限内に終わるチケットの数が最大になるようにチケットを選び、その数を返してください。チケットは最大 10^5 件です。",
+          "hints": [
+            "どのチケットをやるかがすでに決まっているなら、どの順番で処理すれば、可能な限り各チケットが期限に間に合いますか？",
+            "チケットを期限順に見ていき、使った時間の合計を保持します。チケットを加えたせいで遅れるとき、どうしますか？",
+            "1 件を諦めなければならないとき、件数を減らさずに最も多くの時間を空けられるのはどれですか？"
+          ],
+          "goodAnswerOutline": [
+            "チケットの集合が決まっていれば、期限順が最適です。どこかの順序ですべての期限を守れるなら、期限の早い順でも守れます。これは交換による論証で示せます。",
+            "チケットを期限でソートします。選んだチケットの処理時間を入れる最大ヒープと、使った時間の合計を保持します。",
+            "各チケットを加えます。処理時間をヒープに入れて合計に足し、合計がこのチケットの期限を超えたら、最大の処理時間を取り出して合計から引きます。件数は変わらないか 1 増え、合計はその件数で可能な最小になります。",
+            "答えは最後のヒープのサイズです。ソートとヒープ操作で時間は O(n log n)、空間は O(n) です。",
+            "最も長いチケットを諦めてよい理由です。同じ件数の集合の中では合計が最小のものが後のチケットに最も余裕を残し、合計は減るだけなので残したチケットはすべて期限を守り続けます。"
+          ],
+          "pitfalls": [
+            "処理時間でソートしたり短いチケットから選んだりして、短いチケットの期限が遅く長いチケットが急ぎの場合に失敗する。",
+            "収まらないチケットを、選んだ中で最長のチケットと比べずに単に飛ばす。",
+            "時間軸で動的計画法を行い、期限が大きいと遅すぎる。"
+          ],
+          "followUps": [
+            "チケットごとに価値が異なり、期限内に終えた価値の合計を最大にすることが目標になりました。ヒープを使った貪欲法はまだ使えますか？",
+            "どのチケットをどの順番で処理するかも返すにはどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

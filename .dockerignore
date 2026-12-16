@@ -1,0 +1,82 @@
+# Keep the build context small and keep secrets out of images.
+
+# Version control and repository files
+.git
+.gitignore
+.gitattributes
+.github
+*.md
+LICENSE
+Makefile
+
+# Dependencies: the image installs its own
+node_modules
+**/node_modules
+.pnpm-store
+
+# Builds
+.next
+.next-*
+out
+dist
+
+# Environment, keys and certificates
+.env
+.env.*
+**/.env
+**/.env.*
+.envrc
+.direnv
+.aws
+*.pem
+*.key
+*.crt
+*.csr
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Dumps and archives (drizzle/*.sql is needed by the migration image)
+*.db
+*.sqlite
+*.sql
+!drizzle/*.sql
+*.dump
+*.backup
+*.gz
+*.zip
+*.tar
+*.tgz
+
+# Tests and reports
+.vitest
+.playwright
+.lighthouse*
+playwright-report
+test-results
+coverage
+
+# Logs, temporary files, editors
+*.log
+logs
+tmp
+temp
+.cache
+.vscode
+.idea
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Mounted at run time
+.geoip
+
+# Local notes and agent configuration
+.claude
+.mcp.json
+docs/internal
+marketing
+prompt-executor
+prompts

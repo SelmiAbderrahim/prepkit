@@ -1,0 +1,959 @@
+{
+  "$schema": "./catalog-3x-plan.schema.json",
+  "version": 1,
+  "operatorAdjustmentDate": "2026-10-03",
+  "baselineAt": "2026-10-03T14:18:56.254150Z",
+  "productionMutated": false,
+  "qualityPolicy": "Value criteria in the batch README outrank volume. Report shortfalls; never pad them.",
+  "baseline": {
+    "listings": {
+      "byStatus": { "approved": 731, "pending": 314, "rejected": 0 },
+      "reviewedApproved": 687,
+      "historicalApproved": 44,
+      "bySourceApproved": {
+        "data-science-for-beginners": 13,
+        "data-science-interviews": 2,
+        "engineering-playbook": 71,
+        "free-programming-books": 469,
+        "front-end-interview-handbook": 11,
+        "front-end-interview-questions": 5,
+        "javascript-algorithms": 105,
+        "open-source-guides": 8,
+        "reverse-interview": 1,
+        "system-design-primer": 11,
+        "tech-interview-handbook": 35
+      },
+      "byTypeApproved": { "book": 469, "repo": 1, "resource": 258, "tool": 3 },
+      "byDifficultyApproved": { "medium": 731 }
+    },
+    "questions": {
+      "byStatus": { "approved": 103, "pending": 64, "rejected": 0 },
+      "duplicateReferences": 58,
+      "bySourceApproved": {
+        "neetcode-150-blind-75": 56,
+        "tech-interview-handbook": 47
+      },
+      "byDifficultyApproved": { "easy": 18, "medium": 69, "hard": 16 }
+    },
+    "companies": {
+      "approved": 19,
+      "byVerificationStatus": {
+        "verified": 7,
+        "secondhand": 4,
+        "unverified": 8
+      },
+      "byComputedStaleness": { "fresh": 19, "stale": 0 },
+      "policyEvidenceRows": 23,
+      "policyEvidenceByStatus": {
+        "verified_primary": 10,
+        "verified_corroborated": 5,
+        "unverified": 8
+      }
+    },
+    "roadmaps": { "approved": 3, "nodes": 535, "nodeResources": 0 },
+    "directoryPages": {
+      "productionRows": 0,
+      "candidates": 99,
+      "candidateFamilies": {
+        "best": 30,
+        "role": 10,
+        "topic": 30,
+        "company": 19,
+        "language": 10
+      },
+      "approvedGuardPassing": 0
+    },
+    "currentEditorialNotes": 259,
+    "memberRowCounts": {
+      "favorites": 1,
+      "roadmapProgress": 0,
+      "interviewSessions": 0,
+      "authSessions": 1
+    },
+    "approvalFreshness": {
+      "currentApprovalsWithExpiringEvidence": 687,
+      "earliestExpiryAt": "2026-10-31T20:30:58.756Z",
+      "latestCurrentEvidenceCheckedAt": "2026-10-02T08:06:41.740Z",
+      "assumption": "No batch completion date is recorded, so all current approvals require refresh before prompt 20."
+    }
+  },
+  "entityTargets": [
+    {
+      "entity": "public-listings",
+      "before": 731,
+      "floor": 2193,
+      "ceiling": 2500,
+      "gap": 1462,
+      "ownerPrompts": ["01", "02", "04", "20"]
+    },
+    {
+      "entity": "public-question-references",
+      "before": 103,
+      "floor": 309,
+      "gap": 206,
+      "ownerPrompts": ["01", "02", "06", "20"]
+    },
+    {
+      "entity": "companies-with-dated-process-facts",
+      "before": 19,
+      "floor": 57,
+      "gap": 38,
+      "ownerPrompts": ["01", "08", "20"]
+    },
+    {
+      "entity": "approved-roadmaps",
+      "before": 3,
+      "floor": 9,
+      "gap": 6,
+      "ownerPrompts": ["10", "20"]
+    },
+    {
+      "entity": "current-reviewed-editorial-notes",
+      "before": 259,
+      "floor": 777,
+      "gap": 518,
+      "ownerPrompts": ["12", "20"]
+    },
+    {
+      "entity": "programmatic-page-candidates",
+      "before": 99,
+      "floor": 297,
+      "gap": 198,
+      "ownerPrompts": ["14"]
+    },
+    {
+      "entity": "approved-guard-passing-directory-pages",
+      "before": 0,
+      "floor": 60,
+      "gap": 60,
+      "ownerPrompts": ["14", "20"]
+    }
+  ],
+  "facets": {
+    "categories": [
+      {
+        "id": "algorithms",
+        "before": 158,
+        "target": 474,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-guide-repositories"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "behavioral",
+        "before": 36,
+        "target": 108,
+        "candidateSourceFamilies": [
+          "licensed-behavioral-guides",
+          "reviewed-guide-repositories"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "data-engineering",
+        "before": 101,
+        "target": 303,
+        "candidateSourceFamilies": [
+          "licensed-data-curricula",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "data-structures",
+        "before": 28,
+        "target": 84,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-guide-repositories"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "system-design",
+        "before": 132,
+        "target": 396,
+        "candidateSourceFamilies": [
+          "licensed-system-design-repositories",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      }
+    ],
+    "roles": [
+      {
+        "id": "software-engineer",
+        "before": 415,
+        "target": 1245,
+        "candidateSourceFamilies": ["reviewed-guide-repositories"],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "frontend-engineer",
+        "before": 22,
+        "target": 66,
+        "candidateSourceFamilies": [
+          "licensed-frontend-guides",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "backend-engineer",
+        "before": 55,
+        "target": 165,
+        "candidateSourceFamilies": [
+          "reviewed-guide-repositories",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "full-stack-engineer",
+        "before": 2,
+        "target": 50,
+        "candidateSourceFamilies": ["reviewed-guide-repositories"],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "data-engineer",
+        "before": 31,
+        "target": 93,
+        "candidateSourceFamilies": [
+          "licensed-data-curricula",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "mobile-engineer",
+        "before": 0,
+        "target": 75,
+        "candidateSourceFamilies": [
+          "licensed-mobile-guides",
+          "official-platform-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "devops-engineer",
+        "before": 31,
+        "target": 93,
+        "candidateSourceFamilies": [
+          "reviewed-guide-repositories",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "site-reliability-engineer",
+        "before": 39,
+        "target": 117,
+        "candidateSourceFamilies": [
+          "reviewed-guide-repositories",
+          "official-documentation-facts"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "ml-engineer",
+        "before": 59,
+        "target": 177,
+        "candidateSourceFamilies": [
+          "licensed-data-curricula",
+          "reviewed-guide-repositories"
+        ],
+        "ownerPrompt": "04"
+      },
+      {
+        "id": "engineering-manager",
+        "before": 1,
+        "target": 50,
+        "candidateSourceFamilies": [
+          "licensed-behavioral-guides",
+          "reviewed-guide-repositories"
+        ],
+        "ownerPrompt": "04"
+      }
+    ],
+    "topics": [
+      {
+        "id": "arrays",
+        "listingBefore": 2,
+        "questionBefore": 19,
+        "listingTarget": 24,
+        "questionTarget": 57,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "backtracking",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "behavioral",
+        "listingBefore": 36,
+        "questionBefore": 0,
+        "listingTarget": 108,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-behavioral-guides",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "binary-search",
+        "listingBefore": 2,
+        "questionBefore": 9,
+        "listingTarget": 24,
+        "questionTarget": 27,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "bit-manipulation",
+        "listingBefore": 1,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "concurrency",
+        "listingBefore": 15,
+        "questionBefore": 0,
+        "listingTarget": 45,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "reviewed-guide-repositories",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "databases",
+        "listingBefore": 21,
+        "questionBefore": 0,
+        "listingTarget": 63,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-data-curricula",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "dynamic-programming",
+        "listingBefore": 1,
+        "questionBefore": 23,
+        "listingTarget": 24,
+        "questionTarget": 69,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "graphs",
+        "listingBefore": 17,
+        "questionBefore": 24,
+        "listingTarget": 51,
+        "questionTarget": 72,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "greedy",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "heaps",
+        "listingBefore": 3,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "intervals",
+        "listingBefore": 1,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "linked-lists",
+        "listingBefore": 5,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "mathematics",
+        "listingBefore": 3,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "networking",
+        "listingBefore": 18,
+        "questionBefore": 0,
+        "listingTarget": 54,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-system-design-repositories",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "object-oriented-design",
+        "listingBefore": 5,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "reviewed-guide-repositories",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "recursion",
+        "listingBefore": 1,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "sliding-window",
+        "listingBefore": 0,
+        "questionBefore": 5,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "sql",
+        "listingBefore": 10,
+        "questionBefore": 0,
+        "listingTarget": 30,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-data-curricula",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "stacks",
+        "listingBefore": 1,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "strings",
+        "listingBefore": 9,
+        "questionBefore": 0,
+        "listingTarget": 27,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "system-design",
+        "listingBefore": 89,
+        "questionBefore": 0,
+        "listingTarget": 267,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-system-design-repositories",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "trees",
+        "listingBefore": 6,
+        "questionBefore": 20,
+        "listingTarget": 24,
+        "questionTarget": 60,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "two-pointers",
+        "listingBefore": 0,
+        "questionBefore": 3,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "licensed-algorithm-repositories",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "ai-coding",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "ai-mock-interviewer-for-software-engineers",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "ai-assisted-coding",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "code-comprehension-round",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "reviewed-guide-repositories",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "ai-system-design",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "rag",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "llm",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "agentic-systems",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "official-documentation-facts",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06"]
+      },
+      {
+        "id": "company-ai-use-policies",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "dated-company-primary-sources",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06", "08"]
+      },
+      {
+        "id": "practice-without-cheating",
+        "listingBefore": 0,
+        "questionBefore": 0,
+        "listingTarget": 24,
+        "questionTarget": 24,
+        "candidateSourceFamilies": [
+          "dated-company-primary-sources",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["04", "06", "08"]
+      }
+    ],
+    "languages": [
+      {
+        "id": "javascript",
+        "listingBefore": 193,
+        "questionBefore": 0,
+        "listingTarget": 579,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "typescript",
+        "listingBefore": 8,
+        "questionBefore": 0,
+        "listingTarget": 40,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "python",
+        "listingBefore": 83,
+        "questionBefore": 0,
+        "listingTarget": 249,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "java",
+        "listingBefore": 28,
+        "questionBefore": 0,
+        "listingTarget": 84,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "csharp",
+        "listingBefore": 7,
+        "questionBefore": 0,
+        "listingTarget": 40,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "cplusplus",
+        "listingBefore": 22,
+        "questionBefore": 0,
+        "listingTarget": 66,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "reviewed-question-metadata"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "go",
+        "listingBefore": 15,
+        "questionBefore": 0,
+        "listingTarget": 45,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "rust",
+        "listingBefore": 9,
+        "questionBefore": 0,
+        "listingTarget": 40,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "sql",
+        "listingBefore": 10,
+        "questionBefore": 0,
+        "listingTarget": 40,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-data-curricula",
+          "original-question-references"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "kotlin",
+        "listingBefore": 5,
+        "questionBefore": 0,
+        "listingTarget": 40,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "official-platform-documentation-facts"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      },
+      {
+        "id": "swift",
+        "listingBefore": 5,
+        "questionBefore": 0,
+        "listingTarget": 40,
+        "questionTarget": 8,
+        "candidateSourceFamilies": [
+          "licensed-language-lists",
+          "official-platform-documentation-facts"
+        ],
+        "ownerPrompts": ["02", "04", "06"]
+      }
+    ]
+  },
+  "candidateSourceFamilies": [
+    {
+      "id": "licensed-algorithm-repositories",
+      "description": "Repository-owned algorithm and data-structure material with a path-specific embeddable license decision.",
+      "licenseGate": "Prompt 01 must verify the current license and allowed paths.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "licensed-behavioral-guides",
+      "description": "Repository-owned behavioral, collaboration, and management guides with evidence tied to each record.",
+      "licenseGate": "Prompt 01 must verify ownership and exclude linked third-party works.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "licensed-data-curricula",
+      "description": "Permissively licensed data, database, and machine-learning curricula limited to approved source paths.",
+      "licenseGate": "Prompt 01 must record license hashes and field allowlists.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "licensed-frontend-guides",
+      "description": "Repository-owned frontend interview and engineering guides.",
+      "licenseGate": "Prompt 01 must verify source scope and exclude paid or linked bodies.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "licensed-language-lists",
+      "description": "Licensed factual language-list metadata and repository-owned language guides.",
+      "licenseGate": "Linked works remain metadata-only unless separately licensed.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "licensed-mobile-guides",
+      "description": "Mobile interview or curriculum repositories discovered for the zero-baseline mobile role.",
+      "licenseGate": "No candidate counts until prompt 01 verifies rights, usefulness, and distinctness.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "licensed-system-design-repositories",
+      "description": "Repository-owned system-design material under an embeddable license.",
+      "licenseGate": "Prompt 01 must verify current paths, attribution, and modification scope.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "official-documentation-facts",
+      "description": "Factual metadata from official documentation without copying protected instructional bodies.",
+      "licenseGate": "Use only the factual acquisition boundary and record source dates.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "official-platform-documentation-facts",
+      "description": "Factual metadata from official mobile and language platform documentation.",
+      "licenseGate": "Use facts and canonical links only unless a separate license permits embedding.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "reviewed-guide-repositories",
+      "description": "New repository-owned engineering and interview guides admitted by the extended license ledger.",
+      "licenseGate": "Unknown rights fail closed; collection licenses do not cover linked works.",
+      "ownerPrompt": "01"
+    },
+    {
+      "id": "reviewed-question-metadata",
+      "description": "Factual question-reference metadata from rights-cleared repositories, without problem statements or solutions.",
+      "licenseGate": "Retain source, commit, license, outbound URL, and allowed-field evidence.",
+      "ownerPrompt": "06"
+    },
+    {
+      "id": "original-question-references",
+      "description": "PrepKit-authored factual references and classifications grounded in a canonical external source.",
+      "licenseGate": "Do not copy problem bodies or infer company associations.",
+      "ownerPrompt": "06"
+    },
+    {
+      "id": "dated-company-primary-sources",
+      "description": "Official employer interview-process and AI-policy sources with dated round-level evidence.",
+      "licenseGate": "Missing evidence stays unknown and stale warnings remain visible.",
+      "ownerPrompt": "08"
+    }
+  ],
+  "productionWriteAuthorization": {
+    "prepareOnlyPrompts": ["04", "06", "08", "10", "12", "14"],
+    "pairedValidationPrompts": ["05", "07", "09", "11", "13", "15"],
+    "soleProductionWriterPrompt": "20",
+    "prompt61D2Authorized": false,
+    "prompt61RoadmapSeedsAuthorized": false,
+    "decision": "DEFERRED (external)",
+    "requiredHumanStep": "The operator must explicitly authorize prompt 20 to apply decision D2 and the reviewed roadmap seeds in production."
+  },
+  "artifactReconciliation": [
+    {
+      "artifact": "approved.json",
+      "observed": "687 current reviewed listings",
+      "production": "731 public listings",
+      "explanation": "Production also retains 44 historical approvals."
+    },
+    {
+      "artifact": "catalog-inventory.json",
+      "observed": "687 current reviewed, 44 historical approved, 314 pending listings",
+      "production": "Exact match",
+      "explanation": "The inventory is the checked-in production reconciliation."
+    },
+    {
+      "artifact": "coverage.json",
+      "observed": "687 reviewed listings and zero eligible pages",
+      "production": "731 public listings and zero directory-page rows",
+      "explanation": "Coverage excludes historical approvals and does not publish pages."
+    },
+    {
+      "artifact": "launch-pages.json",
+      "observed": "99 candidates and zero eligible",
+      "production": "Zero directory-page rows",
+      "explanation": "Candidates are planning records, not production pages."
+    },
+    {
+      "artifact": "catalog-depth-plan.json",
+      "observed": "580-listing pre-prompt-60 baseline",
+      "production": "731 public listings",
+      "explanation": "The plan records a dated before-state and 151 later publications."
+    },
+    {
+      "artifact": "roadmap-definitions.json",
+      "observed": "6 definitions, 70 nodes, 197 targets",
+      "production": "3 roadmaps, 535 nodes, no node resources",
+      "explanation": "Prompt 61 verified the six definitions only on disposable data."
+    },
+    {
+      "artifact": "question-approvals.json",
+      "observed": "75 D2 entries",
+      "production": "103 approved questions",
+      "explanation": "D2 has no production-write authorization and remains unapplied."
+    }
+  ]
+}

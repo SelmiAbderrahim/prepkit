@@ -1,0 +1,132 @@
+{
+  "prompt": "job-questions",
+  "version": "job-questions@1",
+  "provenance": "synthetic: written by hand for this repository, not captured from a live model",
+  "cases": [
+    {
+      "name": "mixed modes with one bank question",
+      "input": {
+        "brief": {
+          "postKind": "job_post",
+          "technical": true,
+          "title": "Senior Backend Engineer, Payments",
+          "company": null,
+          "seniority": {
+            "level": "senior",
+            "quote": "We are hiring a senior engineer"
+          },
+          "rounds": [
+            {
+              "type": "recruiter_screen",
+              "quote": "a recruiter call"
+            },
+            {
+              "type": "coding",
+              "quote": "a coding round"
+            },
+            {
+              "type": "system_design",
+              "quote": "a system design round"
+            }
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "text": "Design idempotent APIs",
+              "kind": "skill",
+              "importance": "must",
+              "quote": "You will design idempotent APIs in Go and PostgreSQL.",
+              "resumeQuote": "diseñé APIs idempotentes en Go con PostgreSQL"
+            },
+            {
+              "id": "r2",
+              "text": "Own a payment ledger",
+              "kind": "responsibility",
+              "importance": "must",
+              "quote": "own our payment ledger",
+              "resumeQuote": null
+            },
+            {
+              "id": "r3",
+              "text": "Run Kafka at scale",
+              "kind": "experience",
+              "importance": "nice",
+              "quote": "Experience running Kafka at scale is a plus.",
+              "resumeQuote": null
+            }
+          ]
+        },
+        "bank": [
+          {
+            "id": "3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a5b",
+            "title": "Idempotent request handling",
+            "topicId": "system-design",
+            "mode": "system_design"
+          }
+        ],
+        "language": "en",
+        "aiEngineering": false
+      },
+      "output": "{\"questions\": [{\"id\": \"q1\", \"mode\": \"system_design\", \"text\": \"Design an idempotent payment API that survives client retries.\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": \"job_1\"}, {\"id\": \"q2\", \"mode\": \"system_design\", \"text\": \"How would you reconcile the ledger with the payment provider every day?\", \"followUps\": [], \"requirementId\": \"r2\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": \"job_1\"}, {\"id\": \"q3\", \"mode\": \"technical\", \"text\": \"Implement an idempotency key store with expiry.\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q4\", \"mode\": \"technical\", \"text\": \"Idempotent request handling\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": \"3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a5b\", \"dimension\": null}, {\"id\": \"q5\", \"mode\": \"system_design\", \"text\": \"How do you replay Kafka events without double posting?\", \"followUps\": [], \"requirementId\": \"r3\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": \"job_1\"}, {\"id\": \"q6\", \"mode\": \"behavioral\", \"text\": \"Tell me about a production incident in a money-moving system.\", \"followUps\": [], \"requirementId\": \"r2\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q7\", \"mode\": \"behavioral\", \"text\": \"Describe a time you changed an API that other teams used.\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q8\", \"mode\": \"technical\", \"text\": \"Find the bug in a balance update that runs in two transactions.\", \"followUps\": [], \"requirementId\": \"r2\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}], \"dimensions\": [{\"key\": \"job_1\", \"name\": \"Payment correctness\", \"description\": \"Keeps money movements exact under retries and failures.\", \"levels\": [\"Ignores duplicates and partial failure.\", \"Names idempotency without a mechanism.\", \"Uses keys and transactions with small gaps.\", \"Covers keys, ledgers, reconciliation and replays.\"]}]}"
+    },
+    {
+      "name": "text around the JSON",
+      "input": {
+        "brief": {
+          "postKind": "job_post",
+          "technical": true,
+          "title": "Senior Backend Engineer, Payments",
+          "company": null,
+          "seniority": {
+            "level": "senior",
+            "quote": "We are hiring a senior engineer"
+          },
+          "rounds": [
+            {
+              "type": "recruiter_screen",
+              "quote": "a recruiter call"
+            },
+            {
+              "type": "coding",
+              "quote": "a coding round"
+            },
+            {
+              "type": "system_design",
+              "quote": "a system design round"
+            }
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "text": "Design idempotent APIs",
+              "kind": "skill",
+              "importance": "must",
+              "quote": "You will design idempotent APIs in Go and PostgreSQL.",
+              "resumeQuote": "diseñé APIs idempotentes en Go con PostgreSQL"
+            },
+            {
+              "id": "r2",
+              "text": "Own a payment ledger",
+              "kind": "responsibility",
+              "importance": "must",
+              "quote": "own our payment ledger",
+              "resumeQuote": null
+            },
+            {
+              "id": "r3",
+              "text": "Run Kafka at scale",
+              "kind": "experience",
+              "importance": "nice",
+              "quote": "Experience running Kafka at scale is a plus.",
+              "resumeQuote": null
+            }
+          ]
+        },
+        "bank": [],
+        "language": "en",
+        "aiEngineering": false
+      },
+      "output": "Here you go:\n{\"questions\": [{\"id\": \"q1\", \"mode\": \"system_design\", \"text\": \"Design an idempotent payment API that survives client retries.\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": \"job_1\"}, {\"id\": \"q2\", \"mode\": \"system_design\", \"text\": \"How would you reconcile the ledger with the payment provider every day?\", \"followUps\": [], \"requirementId\": \"r2\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": \"job_1\"}, {\"id\": \"q3\", \"mode\": \"technical\", \"text\": \"Implement an idempotency key store with expiry.\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q4\", \"mode\": \"technical\", \"text\": \"Idempotent request handling\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q5\", \"mode\": \"system_design\", \"text\": \"How do you replay Kafka events without double posting?\", \"followUps\": [], \"requirementId\": \"r3\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": \"job_1\"}, {\"id\": \"q6\", \"mode\": \"behavioral\", \"text\": \"Tell me about a production incident in a money-moving system.\", \"followUps\": [], \"requirementId\": \"r2\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q7\", \"mode\": \"behavioral\", \"text\": \"Describe a time you changed an API that other teams used.\", \"followUps\": [], \"requirementId\": \"r1\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}, {\"id\": \"q8\", \"mode\": \"technical\", \"text\": \"Find the bug in a balance update that runs in two transactions.\", \"followUps\": [], \"requirementId\": \"r2\", \"reason\": \"Probes the requirement directly.\", \"bankId\": null, \"dimension\": null}], \"dimensions\": [{\"key\": \"job_1\", \"name\": \"Payment correctness\", \"description\": \"Keeps money movements exact under retries and failures.\", \"levels\": [\"Ignores duplicates and partial failure.\", \"Names idempotency without a mechanism.\", \"Uses keys and transactions with small gaps.\", \"Covers keys, ledgers, reconciliation and replays.\"]}]}\nGood luck."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "batch": "topic-networking-6",
+  "questions": [
+    {
+      "slug": "net-nat-traversal-peer-video-calls",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Explain how NAT breaks direct peer-to-peer calls and how STUN, TURN and ICE get around it",
+          "prompt": "You are building one-to-one video calls in a browser and mobile app using WebRTC. In testing, calls between two home networks usually connect directly, but calls from some corporate offices and mobile carriers fail or never get media flowing. Explain what NAT does to inbound and outbound traffic, why two peers behind NAT cannot simply connect to each other, and how STUN, TURN and ICE solve it. Then estimate what share of calls might need a relay and what that costs.",
+          "hints": [
+            "A home router shares one public IPv4 address among many devices. How does it know where to send a reply packet?",
+            "If both peers learn their public address and port from a server, can they always use them to reach each other?",
+            "When no direct path works, something has to carry the media. Who pays for that bandwidth?"
+          ],
+          "goodAnswerOutline": [
+            "NAT rewrites a private source address and port to a public one and keeps a mapping so replies come back. Unsolicited inbound packets have no mapping and are dropped, so two peers behind NAT cannot open a connection to each other without help.",
+            "STUN: each peer asks a public STUN server what address and port it sees, which gives a server-reflexive candidate. Both peers then send UDP packets to each other's candidates at the same time, so each NAT sees outbound traffic first and opens a mapping. This hole punching works for most home NATs.",
+            "It fails with symmetric NAT, which uses a different public port for each destination, so the address learned from STUN is wrong for the peer. It also fails behind firewalls that block UDP, and is less reliable through carrier-grade NAT.",
+            "TURN relays media through a public server over UDP, TCP or TLS on port 443 when no direct path works. ICE gathers host, server-reflexive and relay candidates, exchanges them through the signaling channel, checks pairs with connectivity checks and picks the best working pair, preferring direct paths.",
+            "Plan for a meaningful share of calls to need TURN, often quoted around 10 to 20% and higher on restrictive networks. Relayed video costs server bandwidth both ways, so deploy TURN near users, issue short-lived credentials so it is not an open relay, and monitor relay usage."
+          ],
+          "pitfalls": [
+            "Assuming that knowing the public address from STUN is always enough to connect.",
+            "Running TURN with static, long-lived credentials that let anyone use it as a free relay.",
+            "Equating NAT with a firewall policy or assuming IPv6 solves every connectivity problem."
+          ],
+          "followUps": [
+            "How would the design change for group calls with eight participants?"
+          ]
+        },
+        "es": {
+          "title": "Explica cómo NAT impide las llamadas directas entre pares y cómo STUN, TURN e ICE lo resuelven",
+          "prompt": "Estás creando videollamadas uno a uno en un navegador y una app móvil con WebRTC. En las pruebas, las llamadas entre dos redes domésticas suelen conectar directamente, pero las que salen de algunas oficinas corporativas y operadoras móviles fallan o nunca llegan a transmitir medios. Explica qué hace NAT con el tráfico entrante y saliente, por qué dos pares detrás de NAT no pueden conectarse sin más y cómo lo resuelven STUN, TURN e ICE. Después estima qué parte de las llamadas podría necesitar un relé y cuánto cuesta.",
+          "hints": [
+            "Un router doméstico comparte una IPv4 pública entre muchos dispositivos. ¿Cómo sabe adónde enviar un paquete de respuesta?",
+            "Si ambos pares conocen su dirección y puerto públicos gracias a un servidor, ¿pueden usarlos siempre para alcanzarse?",
+            "Cuando ningún camino directo funciona, algo tiene que transportar los medios. ¿Quién paga ese ancho de banda?"
+          ],
+          "goodAnswerOutline": [
+            "NAT reescribe la dirección y el puerto privados de origen a unos públicos y guarda un mapeo para que vuelvan las respuestas. Los paquetes entrantes no solicitados no tienen mapeo y se descartan, así que dos pares detrás de NAT no pueden abrirse una conexión sin ayuda.",
+            "STUN: cada par pregunta a un servidor STUN público qué dirección y puerto ve, lo que da un candidato server-reflexive. Luego ambos se envían paquetes UDP a la vez a los candidatos del otro, de modo que cada NAT ve primero tráfico saliente y abre un mapeo. Este hole punching funciona con la mayoría de NAT domésticos.",
+            "Falla con NAT simétrico, que usa un puerto público distinto por destino, así que la dirección aprendida con STUN no sirve para el otro par. También falla tras cortafuegos que bloquean UDP y es menos fiable a través de NAT de operador (CGNAT).",
+            "TURN retransmite los medios por un servidor público sobre UDP, TCP o TLS en el puerto 443 cuando no hay camino directo. ICE reúne candidatos de host, server-reflexive y de relé, los intercambia por el canal de señalización, prueba pares con comprobaciones de conectividad y elige el mejor que funcione, prefiriendo los directos.",
+            "Cuenta con que una parte relevante de las llamadas necesite TURN, a menudo se habla de un 10 a 20 % y más en redes restrictivas. El vídeo retransmitido gasta ancho de banda del servidor en ambos sentidos: despliega TURN cerca de los usuarios, usa credenciales de vida corta para que no sea un relé abierto y vigila su uso."
+          ],
+          "pitfalls": [
+            "Suponer que conocer la dirección pública vía STUN basta siempre para conectar.",
+            "Ejecutar TURN con credenciales fijas y de larga duración que dejan a cualquiera usarlo como relé gratuito.",
+            "Confundir NAT con una política de cortafuegos o suponer que IPv6 resuelve todos los problemas de conectividad."
+          ],
+          "followUps": [
+            "¿Cómo cambiaría el diseño para llamadas de grupo con ocho participantes?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer comment le NAT empêche les appels pair à pair directs et comment STUN, TURN et ICE le contournent",
+          "prompt": "Vous développez des appels vidéo en tête-à-tête dans un navigateur et une application mobile avec WebRTC. En test, les appels entre deux réseaux domestiques se connectent en général directement, mais ceux qui partent de certains bureaux d’entreprise et opérateurs mobiles échouent ou ne transmettent jamais de média. Expliquez ce que fait le NAT au trafic entrant et sortant, pourquoi deux pairs derrière un NAT ne peuvent pas simplement se connecter, et comment STUN, TURN et ICE règlent le problème. Estimez ensuite la part d’appels qui pourrait avoir besoin d’un relais et son coût.",
+          "hints": [
+            "Un routeur domestique partage une seule IPv4 publique entre de nombreux appareils. Comment sait-il où envoyer un paquet de réponse ?",
+            "Si les deux pairs apprennent leur adresse et leur port publics grâce à un serveur, peuvent-ils toujours s’en servir pour se joindre ?",
+            "Quand aucun chemin direct ne marche, il faut bien que quelque chose transporte le média. Qui paie cette bande passante ?"
+          ],
+          "goodAnswerOutline": [
+            "Le NAT réécrit l’adresse et le port source privés en adresse et port publics, et garde une correspondance pour que les réponses reviennent. Les paquets entrants non sollicités n’ont pas de correspondance et sont rejetés : deux pairs derrière un NAT ne peuvent pas s’ouvrir une connexion sans aide.",
+            "STUN : chaque pair demande à un serveur STUN public quelle adresse et quel port il voit, ce qui donne un candidat server-reflexive. Les deux pairs s’envoient alors en même temps des paquets UDP vers les candidats de l’autre ; chaque NAT voit d’abord du trafic sortant et ouvre une correspondance. Ce hole punching marche avec la plupart des NAT domestiques.",
+            "Il échoue avec un NAT symétrique, qui utilise un port public différent par destination : l’adresse apprise par STUN ne vaut rien pour l’autre pair. Il échoue aussi derrière des pare-feu qui bloquent UDP et fonctionne moins bien à travers le NAT d’opérateur (CGNAT).",
+            "TURN relaie le média via un serveur public sur UDP, TCP ou TLS sur le port 443 quand aucun chemin direct ne marche. ICE rassemble les candidats hôte, server-reflexive et relais, les échange par le canal de signalisation, teste les paires par des vérifications de connectivité et retient la meilleure paire qui marche, en préférant les chemins directs.",
+            "Prévoyez qu’une part notable des appels ait besoin de TURN, souvent citée autour de 10 à 20 %, davantage sur les réseaux restrictifs. La vidéo relayée consomme la bande passante du serveur dans les deux sens : déployez TURN près des utilisateurs, émettez des identifiants de courte durée pour éviter un relais ouvert et surveillez son usage."
+          ],
+          "pitfalls": [
+            "Croire que connaître l’adresse publique via STUN suffit toujours pour se connecter.",
+            "Faire tourner TURN avec des identifiants fixes et durables qui permettent à n’importe qui de s’en servir comme relais gratuit.",
+            "Confondre NAT et politique de pare-feu, ou croire qu’IPv6 règle tous les problèmes de connectivité."
+          ],
+          "followUps": [
+            "Comment la conception changerait-elle pour des appels de groupe à huit participants ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, wie NAT direkte Peer-to-Peer-Anrufe verhindert und wie STUN, TURN und ICE das umgehen",
+          "prompt": "Sie bauen Videoanrufe zwischen zwei Personen in Browser und Mobile-App mit WebRTC. Im Test verbinden sich Anrufe zwischen zwei Heimnetzen meist direkt, Anrufe aus manchen Firmenbüros und Mobilfunknetzen scheitern aber oder übertragen nie Medien. Erklären Sie, was NAT mit ein- und ausgehendem Verkehr macht, warum zwei Peers hinter NAT sich nicht einfach verbinden können und wie STUN, TURN und ICE das lösen. Schätzen Sie dann, welcher Anteil der Anrufe ein Relay brauchen könnte und was das kostet.",
+          "hints": [
+            "Ein Heimrouter teilt eine öffentliche IPv4-Adresse auf viele Geräte auf. Woher weiß er, wohin ein Antwortpaket gehen soll?",
+            "Wenn beide Peers ihre öffentliche Adresse und ihren Port von einem Server erfahren, können sie sich damit immer erreichen?",
+            "Wenn kein direkter Weg funktioniert, muss etwas die Medien transportieren. Wer zahlt diese Bandbreite?"
+          ],
+          "goodAnswerOutline": [
+            "NAT schreibt private Quelladresse und Port auf öffentliche um und merkt sich die Zuordnung, damit Antworten zurückkommen. Unaufgeforderte eingehende Pakete haben keine Zuordnung und werden verworfen, daher können zwei Peers hinter NAT ohne Hilfe keine Verbindung zueinander öffnen.",
+            "STUN: Jeder Peer fragt einen öffentlichen STUN-Server, welche Adresse und welchen Port er sieht, und erhält so einen Server-Reflexive-Kandidaten. Dann senden beide gleichzeitig UDP-Pakete an die Kandidaten des anderen, sodass jedes NAT zuerst ausgehenden Verkehr sieht und eine Zuordnung öffnet. Dieses Hole Punching klappt bei den meisten Heim-NATs.",
+            "Es scheitert bei symmetrischem NAT, das pro Ziel einen anderen öffentlichen Port nutzt, sodass die per STUN gelernte Adresse für den anderen Peer falsch ist. Es scheitert auch hinter Firewalls, die UDP blockieren, und ist durch Carrier-Grade-NAT weniger zuverlässig.",
+            "TURN leitet Medien über einen öffentlichen Server per UDP, TCP oder TLS auf Port 443 weiter, wenn kein direkter Weg geht. ICE sammelt Host-, Server-Reflexive- und Relay-Kandidaten, tauscht sie über den Signalisierungskanal aus, prüft Paare per Connectivity Checks und wählt das beste funktionierende Paar, wobei direkte Wege Vorrang haben.",
+            "Planen Sie ein, dass ein spürbarer Anteil der Anrufe TURN braucht, oft genannt werden etwa 10 bis 20 %, in restriktiven Netzen mehr. Weitergeleitetes Video kostet Serverbandbreite in beide Richtungen: TURN nahe an Nutzern betreiben, kurzlebige Zugangsdaten ausgeben, damit es kein offenes Relay ist, und die Nutzung überwachen."
+          ],
+          "pitfalls": [
+            "Annehmen, die per STUN ermittelte öffentliche Adresse reiche immer für eine Verbindung.",
+            "TURN mit festen, langlebigen Zugangsdaten betreiben, sodass jeder es als kostenloses Relay nutzen kann.",
+            "NAT mit einer Firewall-Richtlinie gleichsetzen oder annehmen, IPv6 löse alle Verbindungsprobleme."
+          ],
+          "followUps": [
+            "Wie würde sich der Entwurf für Gruppenanrufe mit acht Teilnehmern ändern?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح كيف يمنع NAT المكالمات المباشرة بين الأجهزة وكيف تتجاوزه STUN وTURN وICE",
+          "prompt": "تبني مكالمات فيديو ثنائية في المتصفح وتطبيق جوال باستخدام WebRTC. في الاختبار تتصل المكالمات بين شبكتين منزليتين مباشرة عادةً، لكن المكالمات من بعض مكاتب الشركات وشبكات مشغلي الجوال تفشل أو لا تنقل الوسائط أبدًا. اشرح ما يفعله NAT بالحركة الواردة والصادرة، ولماذا لا يستطيع طرفان خلف NAT الاتصال ببعضهما ببساطة، وكيف تحل STUN وTURN وICE ذلك. ثم قدّر نسبة المكالمات التي قد تحتاج إلى خادم ترحيل وكلفة ذلك.",
+          "hints": [
+            "يشارك الموجّه المنزلي عنوان IPv4 عامًا واحدًا بين أجهزة كثيرة. كيف يعرف إلى أين يرسل حزمة الرد؟",
+            "إذا عرف الطرفان عنوانيهما ومنفذيهما العامين من خادم، فهل يمكنهما دائمًا استخدامها للوصول إلى بعضهما؟",
+            "حين لا ينجح أي مسار مباشر، لا بد أن ينقل شيء ما الوسائط. من يدفع ثمن عرض النطاق هذا؟"
+          ],
+          "goodAnswerOutline": [
+            "يعيد NAT كتابة عنوان المصدر ومنفذه الخاصين إلى عنوان ومنفذ عامين، ويحفظ ربطًا كي تعود الردود. أما الحزم الواردة غير المطلوبة فلا ربط لها وتُسقط، لذا لا يستطيع طرفان خلف NAT فتح اتصال بينهما دون مساعدة.",
+            "STUN: يسأل كل طرف خادم STUN عامًا عن العنوان والمنفذ اللذين يراهما، فيحصل على مرشح server-reflexive. ثم يرسل الطرفان في الوقت نفسه حزم UDP إلى مرشحي الآخر، فيرى كل NAT حركة صادرة أولًا ويفتح ربطًا. وتنجح هذه الطريقة المسماة hole punching مع معظم أجهزة NAT المنزلية.",
+            "وتفشل مع NAT المتماثل الذي يستخدم منفذًا عامًا مختلفًا لكل وجهة، فيكون العنوان المعروف من STUN خاطئًا بالنسبة للطرف الآخر. وتفشل أيضًا خلف جدران حماية تحجب UDP، وتقل موثوقيتها عبر NAT على مستوى المشغل (CGNAT).",
+            "يرحّل TURN الوسائط عبر خادم عام باستخدام UDP أو TCP أو TLS على المنفذ 443 حين لا يوجد مسار مباشر. ويجمع ICE مرشحي المضيف وserver-reflexive والترحيل، ويتبادلها عبر قناة الإشارة، ويختبر الأزواج بفحوص الاتصال، ثم يختار أفضل زوج يعمل مفضّلًا المسارات المباشرة.",
+            "خطط لأن تحتاج نسبة ملحوظة من المكالمات إلى TURN، ويُذكر كثيرًا أنها بين 10 و20% وأعلى في الشبكات المقيّدة. يستهلك الفيديو المرحَّل عرض نطاق الخادم في الاتجاهين، لذا انشر TURN قرب المستخدمين، واستخدم بيانات اعتماد قصيرة العمر كي لا يصبح ترحيلًا مفتوحًا، وراقب استخدامه."
+          ],
+          "pitfalls": [
+            "افتراض أن معرفة العنوان العام عبر STUN تكفي دائمًا للاتصال.",
+            "تشغيل TURN ببيانات اعتماد ثابتة وطويلة العمر تسمح لأي أحد باستخدامه ترحيلًا مجانيًا.",
+            "الخلط بين NAT وسياسة جدار الحماية، أو افتراض أن IPv6 يحل كل مشكلات الاتصال."
+          ],
+          "followUps": [
+            "كيف يتغير التصميم في مكالمات جماعية من ثمانية مشاركين؟"
+          ]
+        },
+        "ru": {
+          "title": "Объясните, как NAT мешает прямым звонкам между узлами и как STUN, TURN и ICE это обходят",
+          "prompt": "Вы делаете видеозвонки один на один в браузере и мобильном приложении на WebRTC. В тестах звонки между двумя домашними сетями обычно соединяются напрямую, но звонки из некоторых корпоративных офисов и мобильных сетей не проходят или медиа так и не начинает идти. Объясните, что NAT делает с входящим и исходящим трафиком, почему два узла за NAT не могут просто подключиться друг к другу и как это решают STUN, TURN и ICE. Затем оцените, какой доле звонков может понадобиться ретранслятор и сколько это стоит.",
+          "hints": [
+            "Домашний роутер делит один публичный IPv4-адрес между многими устройствами. Как он узнаёт, куда отправить ответный пакет?",
+            "Если оба узла узнали свои публичные адрес и порт от сервера, всегда ли они смогут по ним достучаться друг до друга?",
+            "Когда ни один прямой путь не работает, медиа кто-то должен передавать. Кто платит за этот трафик?"
+          ],
+          "goodAnswerOutline": [
+            "NAT заменяет частные адрес и порт источника на публичные и хранит сопоставление, чтобы ответы вернулись. У незапрошенных входящих пакетов сопоставления нет, и они отбрасываются, поэтому два узла за NAT не могут без помощи открыть соединение друг к другу.",
+            "STUN: каждый узел спрашивает публичный STUN-сервер, какие адрес и порт тот видит, и получает server-reflexive-кандидата. Затем оба одновременно шлют UDP-пакеты на кандидатов друг друга, так что каждый NAT сначала видит исходящий трафик и открывает сопоставление. Такой hole punching работает с большинством домашних NAT.",
+            "Он не работает с симметричным NAT, который выделяет отдельный публичный порт на каждый адрес назначения, поэтому адрес, полученный через STUN, для другого узла неверен. Не работает он и за файрволами, блокирующими UDP, и менее надёжен через операторский NAT (CGNAT).",
+            "TURN ретранслирует медиа через публичный сервер по UDP, TCP или TLS на порту 443, когда прямого пути нет. ICE собирает кандидатов host, server-reflexive и relay, обменивается ими по каналу сигнализации, проверяет пары проверками связности и выбирает лучшую рабочую пару, предпочитая прямые пути.",
+            "Заложите, что заметной доле звонков понадобится TURN, часто называют около 10-20% и больше в закрытых сетях. Ретранслируемое видео расходует трафик сервера в обе стороны, поэтому размещайте TURN ближе к пользователям, выдавайте короткоживущие учётные данные, чтобы он не стал открытым ретранслятором, и следите за его использованием."
+          ],
+          "pitfalls": [
+            "Считать, что знания публичного адреса через STUN всегда хватает для соединения.",
+            "Запускать TURN со статическими долгоживущими учётными данными, позволяя кому угодно пользоваться им как бесплатным ретранслятором.",
+            "Путать NAT с политикой файрвола или считать, что IPv6 решает все проблемы связности."
+          ],
+          "followUps": [
+            "Как изменится дизайн для групповых звонков на восемь участников?"
+          ]
+        },
+        "zh": {
+          "title": "解释 NAT 如何阻碍点对点直连通话，以及 STUN、TURN 和 ICE 如何绕过它",
+          "prompt": "你正在用 WebRTC 为浏览器和移动应用开发一对一视频通话。测试中，两个家庭网络之间的通话通常能直接连通，但来自某些公司办公室和移动运营商网络的通话会失败，或者始终没有音视频数据。请解释 NAT 如何处理入站和出站流量、为什么两个位于 NAT 后面的终端无法直接互连，以及 STUN、TURN 和 ICE 如何解决这个问题。然后估算可能有多大比例的通话需要中继，以及成本如何。",
+          "hints": [
+            "家用路由器让许多设备共享一个公网 IPv4 地址。它怎么知道回复的数据包该发给谁？",
+            "如果双方都从服务器得知了自己的公网地址和端口，它们是否总能用这些信息联系到对方？",
+            "没有任何直连路径可用时，总得有东西来传输音视频。这部分带宽由谁承担？"
+          ],
+          "goodAnswerOutline": [
+            "NAT 把私有的源地址和端口改写为公网地址和端口，并保存映射，让回复能够返回。没有映射的主动入站数据包会被丢弃，所以两个位于 NAT 后的终端在没有帮助的情况下无法互相建立连接。",
+            "STUN：每个终端询问公网上的 STUN 服务器看到的地址和端口，得到一个 server-reflexive 候选地址。然后双方同时向对方的候选地址发送 UDP 包，这样各自的 NAT 都先看到出站流量并建立映射。这种打洞方式对大多数家用 NAT 有效。",
+            "遇到对称型 NAT 就会失败，因为它对每个目的地使用不同的公网端口，从 STUN 得到的地址对另一方无效。在屏蔽 UDP 的防火墙后面同样会失败，经过运营商级 NAT（CGNAT）时也不太可靠。",
+            "没有直连路径时，TURN 通过公网服务器中继音视频，可走 UDP、TCP 或 443 端口上的 TLS。ICE 收集主机、server-reflexive 和中继候选地址，通过信令通道交换，用连通性检查测试候选对，并选出可用的最佳组合，优先选择直连路径。",
+            "要预计有相当一部分通话需要 TURN，常见说法是 10% 到 20%，在限制严格的网络中更高。中继视频会双向消耗服务器带宽，因此要把 TURN 部署在离用户近的地方，发放短期有效的凭据以免成为开放中继，并监控使用量。"
+          ],
+          "pitfalls": [
+            "以为通过 STUN 知道公网地址就一定能连通。",
+            "用固定且长期有效的凭据运行 TURN，让任何人都能把它当作免费中继。",
+            "把 NAT 等同于防火墙策略，或者以为 IPv6 能解决所有连通性问题。"
+          ],
+          "followUps": ["如果是八人的群组通话，设计会有什么变化？"]
+        },
+        "ja": {
+          "title": "NAT がピア同士の直接通話を妨げる理由と、STUN、TURN、ICE による回避方法を説明する",
+          "prompt": "WebRTC を使って、ブラウザーとモバイルアプリで 1 対 1 のビデオ通話を作っています。テストでは家庭のネットワーク同士の通話はたいてい直接つながりますが、一部の企業オフィスや携帯キャリアからの通話は失敗するか、メディアがまったく流れません。NAT が受信と送信のトラフィックに何をするか、NAT の内側にいる 2 つのピアが単純には接続できない理由、STUN、TURN、ICE がそれをどう解決するかを説明してください。そのうえで、中継が必要になる通話の割合とそのコストを見積もってください。",
+          "hints": [
+            "家庭用ルーターは 1 つのパブリック IPv4 アドレスを多くの機器で共有します。返信パケットの送り先をどう判断していますか。",
+            "両方のピアがサーバーから自分のパブリックアドレスとポートを知ったとして、それを使えば必ず相手に届きますか。",
+            "直接の経路がどれも使えないとき、メディアは何かが運ぶ必要があります。その帯域は誰が負担しますか。"
+          ],
+          "goodAnswerOutline": [
+            "NAT はプライベートな送信元アドレスとポートをパブリックなものに書き換え、返信が戻るように対応表を保持します。求めていない受信パケットには対応がないので破棄されます。そのため NAT の内側にいる 2 つのピアは、助けなしには互いに接続を開けません。",
+            "STUN：各ピアが公開 STUN サーバーに、見えているアドレスとポートを尋ね、server-reflexive 候補を得ます。続いて双方が同時に相手の候補へ UDP パケットを送ると、それぞれの NAT がまず送信トラフィックを見て対応を作ります。このホールパンチングは家庭用 NAT の大半で機能します。",
+            "宛先ごとに別のパブリックポートを使う対称型 NAT では失敗します。STUN で得たアドレスが相手にとっては正しくないからです。UDP を遮断するファイアウォールの内側でも失敗し、キャリアグレード NAT（CGNAT）越しでは信頼性が下がります。",
+            "直接の経路がないとき、TURN は公開サーバーを経由して UDP、TCP、または 443 番ポートの TLS でメディアを中継します。ICE はホスト、server-reflexive、中継の各候補を集め、シグナリングチャネルで交換し、接続チェックで候補ペアを試し、直接経路を優先して使える最良のペアを選びます。",
+            "通話のかなりの割合で TURN が必要になると見込んでおきます。よく 10〜20% 程度と言われ、制限の厳しいネットワークではさらに高くなります。中継されたビデオはサーバーの帯域を双方向で使うので、TURN をユーザーの近くに置き、オープンリレーにならないよう短期間だけ有効な認証情報を発行し、使用量を監視します。"
+          ],
+          "pitfalls": [
+            "STUN でパブリックアドレスが分かれば必ず接続できると思い込む。",
+            "固定で長期間有効な認証情報のまま TURN を運用し、誰でも無料の中継として使えるようにしてしまう。",
+            "NAT をファイアウォールのポリシーと同一視したり、IPv6 なら接続の問題がすべて解決すると考えたりする。"
+          ],
+          "followUps": [
+            "参加者 8 人のグループ通話では、設計はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

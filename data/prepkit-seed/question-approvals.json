@@ -1,0 +1,702 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "id": "grind-75-2026-10-02",
+      "decidedBy": "owner",
+      "decidedAt": "2026-10-02",
+      "reference": "Owner decision of 2026-10-02 on the Grind 75 questions",
+      "statement": "Finish and approve all: approve the 75 pinned Grind 75 questions so the grind-75-by-topic roadmap is complete. Repository-level approval and disposable verification only; production needs a separate explicit authorization.",
+      "sourceId": "tech-interview-handbook",
+      "sourceCommit": "e1d28e8886c0b6ff3e50da991ce0e895134ddc59",
+      "sourcePath": "apps/website/contents/_components/QuestionGroups.json",
+      "listMembership": "grind_75",
+      "roadmapSlug": "grind-75-by-topic",
+      "allowedFields": [
+        "title",
+        "topicId",
+        "patternId",
+        "difficulty",
+        "externalUrl"
+      ],
+      "linkEvidence": "leetcode.com answers the HEAD-only link check with HTTP 403 (automated-client challenge; manifest evidence 2026-10-02T07:36Z, re-probed 2026-10-02). Destination liveness is not machine-verified, so these manifest entries stay pending and catalog-import does not publish them; this decision approves them through the audited editorial service instead.",
+      "entries": [
+        {
+          "sourceKey": "grind75:01-matrix",
+          "contentHash": "fdcf435846d84465ae83596088fcf00f227fe115625ca70d9a2a8598f9c2cf26",
+          "title": "01 Matrix",
+          "url": "https://leetcode.com/problems/01-matrix/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:3sum",
+          "contentHash": "e06f1a7594670a52a9199ef9cf2cffdd16ff41db01c7d0cb5237f551b6324f1a",
+          "title": "3Sum",
+          "url": "https://leetcode.com/problems/3sum/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:accounts-merge",
+          "contentHash": "31e93ca3907274d7fb97317ba74e443230ffd716ff99ca4337fef44b15403062",
+          "title": "Accounts Merge",
+          "url": "https://leetcode.com/problems/accounts-merge/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:add-binary",
+          "contentHash": "872b078c668b2d21b0f13f3564301ac7333589b1028872af3dc4339442453d7e",
+          "title": "Add Binary",
+          "url": "https://leetcode.com/problems/add-binary/",
+          "topicId": "bit-manipulation",
+          "patternId": "bit-manipulation",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:balanced-binary-tree",
+          "contentHash": "c8cf640e1862aee872c85963e56ca04d007dc72c7876da5167f7a3fb46122007",
+          "title": "Balanced Binary Tree",
+          "url": "https://leetcode.com/problems/balanced-binary-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:basic-calculator",
+          "contentHash": "57ad72ea447f963788263b73f2f759845d72fccc0ee33feec408db09480e4b96",
+          "title": "Basic Calculator",
+          "url": "https://leetcode.com/problems/basic-calculator/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:best-time-to-buy-and-sell-stock",
+          "contentHash": "46fb9a1ba85bd53ae8a1f357fd3dc438950db6de72dddb9e2b947fc264bd1ca4",
+          "title": "Best Time to Buy and Sell Stock",
+          "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:binary-search",
+          "contentHash": "047288b0e94f87f2ef8185a29383499b3f7c8fdbabfe1bdd2146b3baa42ac582",
+          "title": "Binary Search",
+          "url": "https://leetcode.com/problems/binary-search/",
+          "topicId": "binary-search",
+          "patternId": "binary-search",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:binary-tree-level-order-traversal",
+          "contentHash": "1d6787bb64b997784de36b75923284a0693f34f8f3b72eceb3614a09fe79fcb9",
+          "title": "Binary Tree Level Order Traversal",
+          "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:binary-tree-right-side-view",
+          "contentHash": "db31a64983ef3ecff576ccb2660f70acfafa793529433597791cf9a46c60daf8",
+          "title": "Binary Tree Right Side View",
+          "url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:climbing-stairs",
+          "contentHash": "5dfaadd3c3da61f8b6281c0ca478efe3e3ecace8b0e4df026466510e83c2dd6e",
+          "title": "Climbing Stairs",
+          "url": "https://leetcode.com/problems/climbing-stairs/",
+          "topicId": "dynamic-programming",
+          "patternId": "dynamic-programming",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:clone-graph",
+          "contentHash": "444b508c969e4c8bdce1da82d83bb2257def9fb2623fc4a7e580b1a33fd6e075",
+          "title": "Clone Graph",
+          "url": "https://leetcode.com/problems/clone-graph/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:coin-change",
+          "contentHash": "aa5efe1439c8f8293bb1819c8e63b8ae6c4b81a6b9d77cdbbb5b293e8f82f52f",
+          "title": "Coin Change",
+          "url": "https://leetcode.com/problems/coin-change/",
+          "topicId": "dynamic-programming",
+          "patternId": "dynamic-programming",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:combination-sum",
+          "contentHash": "8ff974a7a8be077f62d53002f78fd1c4e45c6e6623501511d193e6b28414f8e7",
+          "title": "Combination Sum",
+          "url": "https://leetcode.com/problems/combination-sum/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:construct-binary-tree-from-preorder-and-inorder-traversal",
+          "contentHash": "4cd33532905ba976eb7a2273f945085a581a15c4181745aa7817a19181b72009",
+          "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+          "url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:container-with-most-water",
+          "contentHash": "89354991608da58d6d18593596668ecde61c5fbc0a7c3c6eee11499de12cce93",
+          "title": "Container With Most Water",
+          "url": "https://leetcode.com/problems/container-with-most-water/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:contains-duplicate",
+          "contentHash": "25b7b100015fa43f5fce8a969168752c303ea9719c67bdc5174f253846a3b558",
+          "title": "Contains Duplicate",
+          "url": "https://leetcode.com/problems/contains-duplicate/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:course-schedule",
+          "contentHash": "1d97c3180018fa5727323f7bc7f4cd8139f57bc7b007e472a1b38ddb658f747a",
+          "title": "Course Schedule",
+          "url": "https://leetcode.com/problems/course-schedule/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:diameter-of-binary-tree",
+          "contentHash": "c981c8458ce305d187689913d130084591a541ab11af052f357e2414e2d020e6",
+          "title": "Diameter of Binary Tree",
+          "url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:evaluate-reverse-polish-notation",
+          "contentHash": "b5ec218ac08cb3b49b8236f3b0f75d9b0539eea4c9af7a8d47c47b819d81cf8b",
+          "title": "Evaluate Reverse Polish Notation",
+          "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:find-all-anagrams-in-a-string",
+          "contentHash": "817f3fa7cbaacc569cc25f3abe14da0aa22fdd9699077d520a3b70946d34f66c",
+          "title": "Find All Anagrams in a String",
+          "url": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:find-median-from-data-stream",
+          "contentHash": "3cdf00702f32bd1ce065bf19afcd16f3dfb5f49d47486e79891d132bd5d7c2e9",
+          "title": "Find Median from Data Stream",
+          "url": "https://leetcode.com/problems/find-median-from-data-stream/",
+          "topicId": "heaps",
+          "patternId": "heaps",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:first-bad-version",
+          "contentHash": "f9f525d6ee6cb7dc743a27ee740fcc8012bac594cf5607519bcdc10eb28e81fd",
+          "title": "First Bad Version",
+          "url": "https://leetcode.com/problems/first-bad-version/",
+          "topicId": "binary-search",
+          "patternId": "binary-search",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:flood-fill",
+          "contentHash": "681e48e5b8af38afdb22bbf23a4ec002a0aa045d8aea6cbc13fa93e44a5663a1",
+          "title": "Flood Fill",
+          "url": "https://leetcode.com/problems/flood-fill/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:implement-queue-using-stacks",
+          "contentHash": "4e96a0ce3c214570b70ecb3000b0ab3b5d51b9133c44b55f4ea30b219f6ef440",
+          "title": "Implement Queue using Stacks",
+          "url": "https://leetcode.com/problems/implement-queue-using-stacks/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:implement-trie-prefix-tree",
+          "contentHash": "2b35a7959a006fca95c2c66d8b4b53b7d2b76f4fc8379b898c0ef4d392889698",
+          "title": "Implement Trie (Prefix Tree)",
+          "url": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:insert-interval",
+          "contentHash": "961777f670c4cf83ea27e9c73d36d7e253c74655a8355dc14db4d7f09b9727db",
+          "title": "Insert Interval",
+          "url": "https://leetcode.com/problems/insert-interval/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:invert-binary-tree",
+          "contentHash": "7a0cfbcfec78117cb324547a13eace396abf85fc5ea64166a510bb8ec203154d",
+          "title": "Invert Binary Tree",
+          "url": "https://leetcode.com/problems/invert-binary-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:k-closest-points-to-origin",
+          "contentHash": "a58037150f37cad8cb025b2aab200e4aca500ac124daad9f20a5904e58f09c72",
+          "title": "K Closest Points to Origin",
+          "url": "https://leetcode.com/problems/k-closest-points-to-origin/",
+          "topicId": "heaps",
+          "patternId": "heaps",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:kth-smallest-element-in-a-bst",
+          "contentHash": "8ab0da16e8513c99cd37c0dab565f7ecb8e141f5c6f087f5f87668aa17989653",
+          "title": "Kth Smallest Element in a BST",
+          "url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:largest-rectangle-in-histogram",
+          "contentHash": "d8396e1f90a77a08e30bbd06c8fae9fa1270eec1492eeb59f88d367fe3ed8f98",
+          "title": "Largest Rectangle in Histogram",
+          "url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:letter-combinations-of-a-phone-number",
+          "contentHash": "9fc917dd9776b8d6bb721fe90a07144ec747ddb11c2b81e4c5e3c619e565c334",
+          "title": "Letter Combinations of a Phone Number",
+          "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+          "topicId": "recursion",
+          "patternId": "recursion",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:linked-list-cycle",
+          "contentHash": "f606471289882a6a66777a749a600f2ec55080df02f7c72a71a69ffb453a10ee",
+          "title": "Linked List Cycle",
+          "url": "https://leetcode.com/problems/linked-list-cycle/",
+          "topicId": "linked-lists",
+          "patternId": "linked-lists",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:longest-palindrome",
+          "contentHash": "8244f07793f1b8c95dabf1904451127ec033a3e6599c38b6422ed0cd084db838",
+          "title": "Longest Palindrome",
+          "url": "https://leetcode.com/problems/longest-palindrome/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:longest-palindromic-substring",
+          "contentHash": "1dd93e6b8d59bdbe832dc16ae730a1c4fa5ab4688a538d43da14dcd00befe392",
+          "title": "Longest Palindromic Substring",
+          "url": "https://leetcode.com/problems/longest-palindromic-substring/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:longest-substring-without-repeating-characters",
+          "contentHash": "6abef43636764d5ec18ffee67145f71a26ba3789fe8f7dc5e753dc487d961ac9",
+          "title": "Longest Substring Without Repeating Characters",
+          "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:lowest-common-ancestor-of-a-binary-search-tree",
+          "contentHash": "37de162994fa97f13f4011a04f518471fb4e7dccb9208874095063c837446b53",
+          "title": "Lowest Common Ancestor of a Binary Search Tree",
+          "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:lowest-common-ancestor-of-a-binary-tree",
+          "contentHash": "df4b18912e59d7ac78017f7a755d3d0ba914d3b62fd6951d1d5826d4b7915da0",
+          "title": "Lowest Common Ancestor of a Binary Tree",
+          "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:lru-cache",
+          "contentHash": "b90a0257564e2331a986bb563a8c31215fcf9dcf7b5051ee8e9b7f98e6a3893c",
+          "title": "LRU Cache",
+          "url": "https://leetcode.com/problems/lru-cache/",
+          "topicId": "linked-lists",
+          "patternId": "linked-lists",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:majority-element",
+          "contentHash": "17c22e3fa4f22b34769389fc54b072095ddb0b8ff36be523102aeef6f48d0139",
+          "title": "Majority Element",
+          "url": "https://leetcode.com/problems/majority-element/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:maximum-depth-of-binary-tree",
+          "contentHash": "a790b3f9de4c53f5815db024784072257249dd83c61fda87b8f0a0dacd588fe8",
+          "title": "Maximum Depth of Binary Tree",
+          "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:maximum-profit-in-job-scheduling",
+          "contentHash": "2bdd5ab0726d490558ac738efb56baccffdb7496d35a6cb0bbe121ec27ed1ef7",
+          "title": "Maximum Profit in Job Scheduling",
+          "url": "https://leetcode.com/problems/maximum-profit-in-job-scheduling/",
+          "topicId": "binary-search",
+          "patternId": "binary-search",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:maximum-subarray",
+          "contentHash": "8f1fc89a28d9494b132b176ed1dfe32753c5d1e051618c2fd136ad6cbab2fb6a",
+          "title": "Maximum Subarray",
+          "url": "https://leetcode.com/problems/maximum-subarray/",
+          "topicId": "dynamic-programming",
+          "patternId": "dynamic-programming",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:merge-intervals",
+          "contentHash": "3d0df7ba57a7158024708c87f7e31992e39646fe717ffc681f08938d4a80a4ec",
+          "title": "Merge Intervals",
+          "url": "https://leetcode.com/problems/merge-intervals/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:merge-k-sorted-lists",
+          "contentHash": "2db750bbc075532a5b73d70781040e0725d693cc2b1df8250f3ab1c5bd40e9ae",
+          "title": "Merge k Sorted Lists",
+          "url": "https://leetcode.com/problems/merge-k-sorted-lists/",
+          "topicId": "heaps",
+          "patternId": "heaps",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:merge-two-sorted-lists",
+          "contentHash": "17e72c3c5961009b45ad4fafcd6b153fd0c5859a67ac2154992aec6d967fe00c",
+          "title": "Merge Two Sorted Lists",
+          "url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+          "topicId": "linked-lists",
+          "patternId": "linked-lists",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:middle-of-the-linked-list",
+          "contentHash": "18751650e35992247272b35ecea14c0f1b93b817bc9b9c8cd845f5c030103844",
+          "title": "Middle of the Linked List",
+          "url": "https://leetcode.com/problems/middle-of-the-linked-list/",
+          "topicId": "linked-lists",
+          "patternId": "linked-lists",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:min-stack",
+          "contentHash": "444f32f4d9260c46d219cbd967a266eb143da29a678e956f229551c2f2959fc0",
+          "title": "Min Stack",
+          "url": "https://leetcode.com/problems/min-stack/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:minimum-height-trees",
+          "contentHash": "b26a2f2cb8194946ccdcbb5841a89a3f138e0871d813dcbb645e3dd6b01c4a4b",
+          "title": "Minimum Height Trees",
+          "url": "https://leetcode.com/problems/minimum-height-trees/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:minimum-window-substring",
+          "contentHash": "848fd39beb542bd3d79335a4ac893b7675d8e1642bffce1f72689c22dbcdd9c9",
+          "title": "Minimum Window Substring",
+          "url": "https://leetcode.com/problems/minimum-window-substring/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:number-of-islands",
+          "contentHash": "82af51f1f18a200b9ea1cf31d9ae76bcd46fdf2ce3845e19325b982fa471a31f",
+          "title": "Number of Islands",
+          "url": "https://leetcode.com/problems/number-of-islands/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:partition-equal-subset-sum",
+          "contentHash": "e4487d3f20b346983195f37adfc85b00ab10f6ab6e715a0e9ad0322346aef633",
+          "title": "Partition Equal Subset Sum",
+          "url": "https://leetcode.com/problems/partition-equal-subset-sum/",
+          "topicId": "dynamic-programming",
+          "patternId": "dynamic-programming",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:permutations",
+          "contentHash": "86b93ecad9dffdc310752cf80595e187b8e1b483115e4888d7fe44ddf8641375",
+          "title": "Permutations",
+          "url": "https://leetcode.com/problems/permutations/",
+          "topicId": "recursion",
+          "patternId": "recursion",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:product-of-array-except-self",
+          "contentHash": "d932d6c7e8553c53551cf8c9de52c7afc2d0a4324d79b5708ec2a62030d0d39d",
+          "title": "Product of Array Except Self",
+          "url": "https://leetcode.com/problems/product-of-array-except-self/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:ransom-note",
+          "contentHash": "d002fc80268cdd7eb20279b78f6dec2147de8140d04bc1f3269461b1efd84dcd",
+          "title": "Ransom Note",
+          "url": "https://leetcode.com/problems/ransom-note/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:reverse-linked-list",
+          "contentHash": "2af31f75f61e67571bd15430166e0e4a6ab276295190bec25339942b16ab5e88",
+          "title": "Reverse Linked List",
+          "url": "https://leetcode.com/problems/reverse-linked-list/",
+          "topicId": "linked-lists",
+          "patternId": "linked-lists",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:rotting-oranges",
+          "contentHash": "749f79c7f64e6d9b710a7d6fced233d2dd4aa36ebd7f116cbf6e60b8b535c61c",
+          "title": "Rotting Oranges",
+          "url": "https://leetcode.com/problems/rotting-oranges/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:search-in-rotated-sorted-array",
+          "contentHash": "b6407a768ddc4970d7b8ec0ce326cd744f9cbe02daa3b5e77fc9fc2a2491a698",
+          "title": "Search in Rotated Sorted Array",
+          "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+          "topicId": "binary-search",
+          "patternId": "binary-search",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:serialize-and-deserialize-binary-tree",
+          "contentHash": "b5a195436eb4081c58f5411a7fe152b2ed2565ca78a36774c238e3b8eeb95062",
+          "title": "Serialize and Deserialize Binary Tree",
+          "url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:sort-colors",
+          "contentHash": "e673a15f80058306fe1645e12cd8fe0d772d2dcad300140799ebd03d56409ffc",
+          "title": "Sort Colors",
+          "url": "https://leetcode.com/problems/sort-colors/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:spiral-matrix",
+          "contentHash": "4c149b34edf293a9a3f80eea52e544b88ec2519ba3fae706d592666afab3f573",
+          "title": "Spiral Matrix",
+          "url": "https://leetcode.com/problems/spiral-matrix/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:string-to-integer-atoi",
+          "contentHash": "1b753c371263b48498ea33f72c116a4b6089300ba403720b9da7f2949d6a4f2e",
+          "title": "String to Integer (atoi)",
+          "url": "https://leetcode.com/problems/string-to-integer-atoi/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:subsets",
+          "contentHash": "9a1dbb656e6df3584dfccc726c09c6d90f0c6d6eb09789642e703d03a1b1d9b9",
+          "title": "Subsets",
+          "url": "https://leetcode.com/problems/subsets/",
+          "topicId": "recursion",
+          "patternId": "recursion",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:task-scheduler",
+          "contentHash": "668e27dca2636591aabdd1e4b7e321f0027cf510dc653b8a906ac391528099c9",
+          "title": "Task Scheduler",
+          "url": "https://leetcode.com/problems/task-scheduler/",
+          "topicId": "heaps",
+          "patternId": "heaps",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:time-based-key-value-store",
+          "contentHash": "d2290143eca189996616ce804a9b5a08004c324e3320add644c7c6c410e8de88",
+          "title": "Time Based Key-Value Store",
+          "url": "https://leetcode.com/problems/time-based-key-value-store/",
+          "topicId": "binary-search",
+          "patternId": "binary-search",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:trapping-rain-water",
+          "contentHash": "3cbaa91ff5bf7f1252d56659f15bfdaa1992d962baf6794ee6564e4b0fa257be",
+          "title": "Trapping Rain Water",
+          "url": "https://leetcode.com/problems/trapping-rain-water/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:two-sum",
+          "contentHash": "4bdc07d829bc466ad0c2e4c944f8e5a1580a39268c772f382bbf3fe3bf5b221a",
+          "title": "Two Sum",
+          "url": "https://leetcode.com/problems/two-sum/",
+          "topicId": "arrays",
+          "patternId": "arrays",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:unique-paths",
+          "contentHash": "5b303ab45421a7db740f90f2532d6b3c1a48f2ea9c41ab917bee0d08d26184be",
+          "title": "Unique Paths",
+          "url": "https://leetcode.com/problems/unique-paths/",
+          "topicId": "dynamic-programming",
+          "patternId": "dynamic-programming",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:valid-anagram",
+          "contentHash": "f6853f23ac7d219162250543181a34bc6ca1acd17ebd0161a072b83ab7af2b21",
+          "title": "Valid Anagram",
+          "url": "https://leetcode.com/problems/valid-anagram/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:valid-palindrome",
+          "contentHash": "c14f06cbf0672916b3574227add778197882d9147c416c05256fb0801e742dfe",
+          "title": "Valid Palindrome",
+          "url": "https://leetcode.com/problems/valid-palindrome/",
+          "topicId": "strings",
+          "patternId": "strings",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:valid-parentheses",
+          "contentHash": "a0018b970c646f801ead64660b01e1a41ee583e589f80f93847fb9c096ad78ac",
+          "title": "Valid Parentheses",
+          "url": "https://leetcode.com/problems/valid-parentheses/",
+          "topicId": "stacks",
+          "patternId": "stacks",
+          "difficulty": "easy"
+        },
+        {
+          "sourceKey": "grind75:validate-binary-search-tree",
+          "contentHash": "aed9e25b16f15386fcdb82f2a06900a059d86b988c2281523f507081f2e27198",
+          "title": "Validate Binary Search Tree",
+          "url": "https://leetcode.com/problems/validate-binary-search-tree/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:word-break",
+          "contentHash": "103888382e95895f4950c6b2482a1d28721c5ac2d73399529b2a01a3055ff69f",
+          "title": "Word Break",
+          "url": "https://leetcode.com/problems/word-break/",
+          "topicId": "trees",
+          "patternId": "trees",
+          "difficulty": "medium"
+        },
+        {
+          "sourceKey": "grind75:word-ladder",
+          "contentHash": "09b215ad6e2fa52dde798aad9f06f0759ac23f9b9464bca241ac5fb674649b54",
+          "title": "Word Ladder",
+          "url": "https://leetcode.com/problems/word-ladder/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "hard"
+        },
+        {
+          "sourceKey": "grind75:word-search",
+          "contentHash": "21eda3e058b7b1254d3f1bb9463382a902fc0648ca3eb140ae1481e0da531d0c",
+          "title": "Word Search",
+          "url": "https://leetcode.com/problems/word-search/",
+          "topicId": "graphs",
+          "patternId": "graphs",
+          "difficulty": "medium"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "batch": "topic-networking-5",
+  "questions": [
+    {
+      "slug": "net-retry-storm-backoff-jitter-budgets",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "site-reliability-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Stop a retry storm in a three-tier service chain with timeouts, backoff and jitter",
+          "prompt": "A mobile app calls an API gateway, which calls an orders service, which calls a payments service. Each layer has a 30-second timeout and retries failed calls 3 times immediately. When payments slowed down for two minutes, total traffic to it rose about 27 times and the whole system stayed down long after payments recovered. Explain what happened and redesign the timeout and retry policy for every layer.",
+          "hints": [
+            "Multiply the attempts at each layer. How many calls can one user tap create at the bottom?",
+            "If every client retries after exactly the same delay, what does the traffic graph look like?",
+            "The app gave up after a few seconds. What were the lower layers still doing for that request?"
+          ],
+          "goodAnswerOutline": [
+            "Retries multiply across layers: up to 3 attempts at each of three layers gives about 27 calls per user action at payments. Immediate retries hit a service that is already overloaded, so a short slowdown turns into a retry storm and a metastable failure that outlasts the cause.",
+            "Retry at one layer only, usually the one closest to the failure or the client, and pass errors up unchanged elsewhere. Cap attempts at 2 or 3, retry only transient errors such as connection resets, 503 or 429, and honor Retry-After.",
+            "Use exponential backoff with jitter, for example a random delay between 0 and min(cap, base times 2 to the power of attempt). Jitter spreads retries out so clients do not return in synchronized waves.",
+            "Set timeouts from latency percentiles instead of a flat 30 seconds, and propagate a deadline: each hop passes the remaining time budget, and a callee drops work whose deadline has passed. Timeouts must shrink going down the chain, not stay equal.",
+            "Add a retry budget, such as retries limited to 10% of requests per client, and circuit breakers that fail fast once error rates spike. Make retried writes safe with idempotency keys so a payment is not charged twice. Shed load at the edge and watch retry rate as its own metric."
+          ],
+          "pitfalls": [
+            "Adding retries at every layer because each looks harmless on its own.",
+            "Retrying non-idempotent calls such as payments without an idempotency key.",
+            "Giving inner services longer timeouts than their callers, so they keep working on requests nobody is waiting for."
+          ],
+          "followUps": [
+            "How would you test this policy before the next real incident?"
+          ]
+        },
+        "es": {
+          "title": "Detén una tormenta de reintentos en una cadena de tres servicios con timeouts, backoff y jitter",
+          "prompt": "Una app móvil llama a un API gateway, que llama a un servicio de pedidos, que llama a un servicio de pagos. Cada capa tiene un timeout de 30 segundos y reintenta 3 veces de inmediato las llamadas fallidas. Cuando pagos se ralentizó durante dos minutos, el tráfico total hacia él subió unas 27 veces y todo el sistema siguió caído mucho después de que pagos se recuperara. Explica qué pasó y rediseña la política de timeouts y reintentos de cada capa.",
+          "hints": [
+            "Multiplica los intentos de cada capa. ¿Cuántas llamadas puede generar abajo un solo toque del usuario?",
+            "Si todos los clientes reintentan tras exactamente el mismo retraso, ¿cómo se ve la gráfica de tráfico?",
+            "La app se rindió a los pocos segundos. ¿Qué seguían haciendo las capas inferiores con esa petición?"
+          ],
+          "goodAnswerOutline": [
+            "Los reintentos se multiplican entre capas: hasta 3 intentos en cada una de tres capas dan unas 27 llamadas a pagos por acción del usuario. Reintentar de inmediato golpea un servicio ya saturado, así que una ralentización breve se convierte en una tormenta de reintentos y en un fallo metaestable que dura más que la causa.",
+            "Reintentar en una sola capa, normalmente la más cercana al fallo o al cliente, y en las demás devolver el error tal cual. Limitar a 2 o 3 intentos, reintentar solo errores transitorios como conexiones cortadas, 503 o 429, y respetar Retry-After.",
+            "Usar backoff exponencial con jitter, por ejemplo un retraso aleatorio entre 0 y min(tope, base por 2 elevado al número de intento). El jitter reparte los reintentos para que los clientes no vuelvan en oleadas sincronizadas.",
+            "Fijar los timeouts a partir de percentiles de latencia en vez de 30 segundos para todo, y propagar un plazo: cada salto pasa el tiempo restante y el servicio llamado descarta trabajo cuyo plazo ya venció. Los timeouts deben reducirse al bajar por la cadena, no ser iguales.",
+            "Añadir un presupuesto de reintentos, por ejemplo como máximo un 10 % de las peticiones por cliente, y circuit breakers que fallan rápido cuando se disparan los errores. Hacer seguras las escrituras reintentadas con claves de idempotencia para no cobrar dos veces. Descartar carga en el borde y medir la tasa de reintentos como métrica propia."
+          ],
+          "pitfalls": [
+            "Añadir reintentos en todas las capas porque cada uno parece inofensivo por separado.",
+            "Reintentar llamadas no idempotentes, como pagos, sin clave de idempotencia.",
+            "Dar a los servicios internos timeouts más largos que a quienes los llaman, de modo que siguen trabajando en peticiones que ya nadie espera."
+          ],
+          "followUps": [
+            "¿Cómo probarías esta política antes del próximo incidente real?"
+          ]
+        },
+        "fr": {
+          "title": "Arrêter une tempête de relances dans une chaîne de trois services avec timeouts, backoff et jitter",
+          "prompt": "Une application mobile appelle une API gateway, qui appelle un service de commandes, qui appelle un service de paiement. Chaque couche a un timeout de 30 secondes et relance 3 fois immédiatement les appels en échec. Quand le paiement a ralenti pendant deux minutes, le trafic total vers lui a été multiplié par environ 27 et tout le système est resté en panne bien après le rétablissement du paiement. Expliquez ce qui s’est passé et repensez la politique de timeouts et de relances de chaque couche.",
+          "hints": [
+            "Multipliez les tentatives de chaque couche. Combien d’appels un seul geste de l’utilisateur peut-il créer tout en bas ?",
+            "Si tous les clients relancent après exactement le même délai, à quoi ressemble la courbe de trafic ?",
+            "L’application a abandonné au bout de quelques secondes. Que faisaient encore les couches inférieures pour cette requête ?"
+          ],
+          "goodAnswerOutline": [
+            "Les relances se multiplient d’une couche à l’autre : jusqu’à 3 tentatives sur chacune des trois couches donnent environ 27 appels au paiement par action. Relancer tout de suite frappe un service déjà saturé : un court ralentissement devient une tempête de relances et une panne métastable qui dure plus que sa cause.",
+            "Relancer dans une seule couche, en général la plus proche de la panne ou du client, et remonter l’erreur telle quelle ailleurs. Limiter à 2 ou 3 tentatives, ne relancer que les erreurs transitoires comme les connexions coupées, 503 ou 429, et respecter Retry-After.",
+            "Utiliser un backoff exponentiel avec jitter, par exemple un délai aléatoire entre 0 et min(plafond, base fois 2 puissance la tentative). Le jitter étale les relances pour que les clients ne reviennent pas par vagues synchronisées.",
+            "Fixer les timeouts d’après les percentiles de latence plutôt qu’un 30 secondes uniforme, et propager une échéance : chaque saut transmet le temps restant et l’appelé abandonne le travail dont l’échéance est passée. Les timeouts doivent diminuer en descendant la chaîne.",
+            "Ajouter un budget de relances, par exemple 10 % des requêtes par client au plus, et des disjoncteurs qui échouent vite quand les erreurs grimpent. Sécuriser les écritures relancées avec des clés d’idempotence pour ne pas débiter deux fois. Délester en bordure et suivre le taux de relances comme métrique à part."
+          ],
+          "pitfalls": [
+            "Ajouter des relances à chaque couche parce que chacune semble inoffensive isolément.",
+            "Relancer des appels non idempotents, comme un paiement, sans clé d’idempotence.",
+            "Donner aux services internes des timeouts plus longs que ceux de leurs appelants, si bien qu’ils travaillent pour des requêtes que plus personne n’attend."
+          ],
+          "followUps": [
+            "Comment testeriez-vous cette politique avant le prochain incident réel ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Retry-Sturm in einer Kette aus drei Diensten mit Timeouts, Backoff und Jitter stoppen",
+          "prompt": "Eine Mobile-App ruft ein API-Gateway auf, das einen Bestelldienst aufruft, der einen Zahlungsdienst aufruft. Jede Schicht hat ein Timeout von 30 Sekunden und wiederholt fehlgeschlagene Aufrufe sofort 3-mal. Als der Zahlungsdienst zwei Minuten lang langsam war, stieg der Gesamtverkehr zu ihm etwa auf das 27-Fache, und das ganze System blieb noch lange nach seiner Erholung ausgefallen. Erklären Sie, was passiert ist, und entwerfen Sie die Timeout- und Retry-Regeln für jede Schicht neu.",
+          "hints": [
+            "Multiplizieren Sie die Versuche jeder Schicht. Wie viele Aufrufe kann ein einziger Tipp des Nutzers ganz unten erzeugen?",
+            "Wenn alle Clients nach genau derselben Verzögerung wiederholen, wie sieht dann die Verkehrskurve aus?",
+            "Die App gab nach wenigen Sekunden auf. Was taten die unteren Schichten zu dieser Zeit noch für die Anfrage?"
+          ],
+          "goodAnswerOutline": [
+            "Retries multiplizieren sich über die Schichten: bis zu 3 Versuche in jeder von drei Schichten ergeben etwa 27 Aufrufe beim Zahlungsdienst pro Nutzeraktion. Sofortige Retries treffen einen schon überlasteten Dienst, so wird eine kurze Verlangsamung zum Retry-Sturm und zu einem metastabilen Ausfall, der die Ursache überdauert.",
+            "Nur in einer Schicht wiederholen, meist der, die dem Fehler oder dem Client am nächsten ist, und Fehler anderswo unverändert weitergeben. Auf 2 oder 3 Versuche begrenzen, nur vorübergehende Fehler wie Verbindungsabbrüche, 503 oder 429 wiederholen und Retry-After beachten.",
+            "Exponentielles Backoff mit Jitter nutzen, etwa eine zufällige Wartezeit zwischen 0 und min(Obergrenze, Basis mal 2 hoch Versuch). Jitter verteilt die Retries, damit Clients nicht in synchronen Wellen zurückkommen.",
+            "Timeouts aus Latenzperzentilen ableiten statt pauschal 30 Sekunden, und eine Deadline weitergeben: Jeder Hop reicht die verbleibende Zeit weiter, und der Aufgerufene verwirft Arbeit mit abgelaufener Deadline. Timeouts müssen nach unten hin kürzer werden, nicht gleich bleiben.",
+            "Ein Retry-Budget einführen, etwa höchstens 10 % der Anfragen pro Client, und Circuit Breaker, die bei steigenden Fehlerraten schnell abbrechen. Wiederholte Schreibvorgänge mit Idempotency Keys absichern, damit nicht doppelt abgebucht wird. Last am Edge abwerfen und die Retry-Rate als eigene Metrik beobachten."
+          ],
+          "pitfalls": [
+            "In jeder Schicht Retries einbauen, weil jeder für sich harmlos wirkt.",
+            "Nicht idempotente Aufrufe wie Zahlungen ohne Idempotency Key wiederholen.",
+            "Inneren Diensten längere Timeouts geben als ihren Aufrufern, sodass sie an Anfragen arbeiten, auf die niemand mehr wartet."
+          ],
+          "followUps": [
+            "Wie würden Sie diese Regeln vor dem nächsten echten Vorfall testen?"
+          ]
+        },
+        "ar": {
+          "title": "أوقف عاصفة إعادة المحاولات في سلسلة من ثلاث خدمات بالمهل والتراجع والتشويش العشوائي",
+          "prompt": "يستدعي تطبيق جوال بوابة API، وتستدعي البوابة خدمة الطلبات، وتستدعي هذه خدمة المدفوعات. لكل طبقة مهلة 30 ثانية، وتعيد محاولة الاستدعاءات الفاشلة 3 مرات فورًا. عندما تباطأت المدفوعات دقيقتين، ارتفعت الحركة الإجمالية إليها نحو 27 ضعفًا، وبقي النظام كله متعطلًا طويلًا بعد تعافيها. اشرح ما حدث، وأعد تصميم سياسة المهل وإعادة المحاولة لكل طبقة.",
+          "hints": [
+            "اضرب عدد المحاولات في كل طبقة. كم استدعاءً يمكن أن تنتجه نقرة واحدة من المستخدم في الطبقة الأخيرة؟",
+            "إذا أعاد كل العملاء المحاولة بعد التأخير نفسه تمامًا، كيف يبدو منحنى الحركة؟",
+            "تخلى التطبيق بعد ثوانٍ قليلة. ماذا كانت الطبقات السفلى لا تزال تفعل لهذا الطلب؟"
+          ],
+          "goodAnswerOutline": [
+            "تتضاعف إعادة المحاولات عبر الطبقات: حتى 3 محاولات في كل طبقة من ثلاث تعني نحو 27 استدعاءً للمدفوعات لكل إجراء من المستخدم. والمحاولة الفورية تضرب خدمة مثقلة أصلًا، فيتحول تباطؤ قصير إلى عاصفة محاولات وعطل شبه مستقر يدوم بعد زوال السبب.",
+            "أعد المحاولة في طبقة واحدة فقط، عادة الأقرب إلى العطل أو إلى العميل، ومرّر الخطأ كما هو في غيرها. حدّد المحاولات بـ 2 أو 3، ولا تعد إلا الأخطاء العابرة مثل انقطاع الاتصال و503 و429، والتزم بـ Retry-After.",
+            "استخدم تراجعًا أُسيًا مع تشويش عشوائي، مثل تأخير عشوائي بين 0 وmin(الحد الأقصى، الأساس مضروبًا في 2 أُس رقم المحاولة). يوزع التشويش المحاولات كي لا يعود العملاء في موجات متزامنة.",
+            "اضبط المهل بناءً على مئينات زمن الاستجابة لا على 30 ثانية للجميع، ومرّر موعدًا نهائيًا: تنقل كل قفزة الوقت المتبقي، وتتخلى الخدمة المستدعاة عن العمل الذي فات موعده. يجب أن تقصر المهل كلما نزلنا في السلسلة لا أن تتساوى.",
+            "أضف ميزانية لإعادة المحاولة، مثل ألا تتجاوز 10% من طلبات كل عميل، وقواطع دائرة تفشل بسرعة عند ارتفاع الأخطاء. اجعل الكتابات المعادة آمنة بمفاتيح عدم التكرار كي لا يُخصم المبلغ مرتين. خفف الحمل عند الحافة وراقب معدل إعادة المحاولة مقياسًا مستقلًا."
+          ],
+          "pitfalls": [
+            "إضافة إعادة المحاولة في كل طبقة لأن كل واحدة تبدو غير مؤذية وحدها.",
+            "إعادة محاولة استدعاءات غير متساوية الأثر، مثل المدفوعات، دون مفتاح عدم تكرار.",
+            "منح الخدمات الداخلية مهلًا أطول من مستدعيها، فتواصل العمل على طلبات لم يعد أحد ينتظرها."
+          ],
+          "followUps": ["كيف تختبر هذه السياسة قبل الحادث الحقيقي القادم؟"]
+        },
+        "ru": {
+          "title": "Остановите шторм повторов в цепочке из трёх сервисов с помощью тайм-аутов, backoff и jitter",
+          "prompt": "Мобильное приложение вызывает API-шлюз, тот вызывает сервис заказов, а он сервис платежей. На каждом уровне тайм-аут 30 секунд и 3 немедленных повтора при ошибке. Когда платежи две минуты работали медленно, общий трафик к ним вырос примерно в 27 раз, и вся система лежала ещё долго после того, как платежи восстановились. Объясните, что произошло, и заново спроектируйте политику тайм-аутов и повторов для каждого уровня.",
+          "hints": [
+            "Перемножьте попытки на каждом уровне. Сколько вызовов внизу может породить одно нажатие пользователя?",
+            "Если все клиенты повторяют запрос ровно через одну и ту же задержку, как выглядит график трафика?",
+            "Приложение сдалось через несколько секунд. Чем в это время ещё были заняты нижние уровни по этому запросу?"
+          ],
+          "goodAnswerOutline": [
+            "Повторы перемножаются по уровням: до 3 попыток на каждом из трёх уровней дают около 27 вызовов платежей на одно действие пользователя. Немедленные повторы бьют по и так перегруженному сервису, и короткое замедление превращается в шторм повторов и метастабильный отказ, который переживает свою причину.",
+            "Повторять только на одном уровне, обычно ближайшем к сбою или к клиенту, а на остальных передавать ошибку как есть. Ограничить число попыток 2 или 3, повторять только временные ошибки вроде сброса соединения, 503 или 429 и учитывать Retry-After.",
+            "Использовать экспоненциальный backoff с jitter, например случайную задержку от 0 до min(предел, база умножить на 2 в степени номера попытки). Jitter разносит повторы во времени, чтобы клиенты не возвращались синхронными волнами.",
+            "Задавать тайм-ауты по перцентилям задержки, а не единые 30 секунд, и передавать дедлайн: каждый переход передаёт оставшееся время, а вызываемый сервис бросает работу с истёкшим дедлайном. Тайм-ауты должны уменьшаться вниз по цепочке, а не быть равными.",
+            "Ввести бюджет повторов, например не более 10% запросов на клиента, и circuit breaker, которые быстро отказывают при росте ошибок. Защитить повторяемые записи ключами идемпотентности, чтобы не списать деньги дважды. Сбрасывать нагрузку на границе и отслеживать долю повторов отдельной метрикой."
+          ],
+          "pitfalls": [
+            "Добавлять повторы на каждом уровне, потому что по отдельности каждый кажется безобидным.",
+            "Повторять неидемпотентные вызовы, например платежи, без ключа идемпотентности.",
+            "Давать внутренним сервисам тайм-ауты длиннее, чем у вызывающих, из-за чего они продолжают работать над запросами, которых уже никто не ждёт."
+          ],
+          "followUps": [
+            "Как проверить эту политику до следующего настоящего инцидента?"
+          ]
+        },
+        "zh": {
+          "title": "用超时、退避和抖动平息三级服务调用链中的重试风暴",
+          "prompt": "一个移动应用调用 API 网关，网关调用订单服务，订单服务再调用支付服务。每一层的超时都是 30 秒，失败后立即重试 3 次。支付服务变慢了两分钟，打到它的总流量涨到约 27 倍，而且在支付服务恢复后很久，整个系统仍然不可用。请解释发生了什么，并重新设计每一层的超时和重试策略。",
+          "hints": [
+            "把每一层的尝试次数相乘。用户点一下，最底层可能收到多少次调用？",
+            "如果所有客户端都在完全相同的延迟后重试，流量曲线会是什么样？",
+            "应用几秒后就放弃了。对于这个请求，下面几层当时还在做什么？"
+          ],
+          "goodAnswerOutline": [
+            "重试会逐层相乘：三层各最多 3 次尝试，一次用户操作在支付服务上可产生约 27 次调用。立即重试打在本已过载的服务上，短暂的变慢就演变成重试风暴，以及在起因消失后仍持续的亚稳态故障。",
+            "只在一层重试，通常是离故障或客户端最近的那一层，其他层把错误原样向上返回。把尝试次数限制在 2 到 3 次，只重试连接重置、503、429 这类暂时性错误，并遵守 Retry-After。",
+            "使用带抖动的指数退避，例如在 0 到 min(上限, 基数乘以 2 的尝试次数次方) 之间随机取延迟。抖动把重试分散开，避免客户端成批同步地回来。",
+            "根据延迟百分位数设置超时，而不是统一 30 秒，并传递截止时间：每一跳把剩余时间传下去，被调用方丢弃已过截止时间的工作。越往调用链下游，超时应越短，而不是都一样。",
+            "加入重试预算，例如每个客户端的重试不超过请求数的 10%，并使用在错误率飙升时快速失败的熔断器。用幂等键保证重试的写操作安全，避免重复扣款。在边缘做降载，并把重试率作为单独的指标监控。"
+          ],
+          "pitfalls": [
+            "因为单看每一层的重试都无害，就在每一层都加上重试。",
+            "在没有幂等键的情况下重试支付这类非幂等调用。",
+            "给内部服务设置比调用方更长的超时，导致它们还在处理已经没人等待的请求。"
+          ],
+          "followUps": ["在下一次真实事故之前，你会如何测试这套策略？"]
+        },
+        "ja": {
+          "title": "3 段のサービス呼び出しで起きたリトライストームをタイムアウト、バックオフ、ジッターで止める",
+          "prompt": "モバイルアプリが API ゲートウェイを呼び、ゲートウェイが注文サービスを、注文サービスが決済サービスを呼びます。各層のタイムアウトは 30 秒で、失敗した呼び出しはすぐに 3 回リトライします。決済が 2 分間遅くなったとき、決済への総トラフィックは約 27 倍に増え、決済が回復した後も長い間システム全体が止まったままでした。何が起きたかを説明し、各層のタイムアウトとリトライの方針を設計し直してください。",
+          "hints": [
+            "各層の試行回数を掛け合わせてください。ユーザーの 1 回のタップで、最下層への呼び出しは何回になり得ますか。",
+            "すべてのクライアントがまったく同じ待ち時間の後にリトライすると、トラフィックのグラフはどうなりますか。",
+            "アプリは数秒で諦めました。そのリクエストについて、下の層はまだ何をしていましたか。"
+          ],
+          "goodAnswerOutline": [
+            "リトライは層をまたいで掛け算になります。3 つの層がそれぞれ最大 3 回試行すると、ユーザーの 1 操作で決済への呼び出しは約 27 回です。即時リトライはすでに過負荷のサービスをさらに叩くので、短い遅延がリトライストームになり、原因が消えても続くメタステーブルな障害になります。",
+            "リトライは 1 つの層だけで行い、通常は障害かクライアントに最も近い層を選びます。他の層はエラーをそのまま返します。試行は 2〜3 回までにし、接続のリセット、503、429 のような一時的なエラーだけをリトライし、Retry-After に従います。",
+            "ジッター付きの指数バックオフを使います。たとえば 0 から min(上限, 基準値 × 2 の試行回数乗) の間でランダムに待ちます。ジッターでリトライが分散し、クライアントが同期した波となって戻ってくるのを防げます。",
+            "一律 30 秒ではなくレイテンシーのパーセンタイルからタイムアウトを決め、デッドラインを伝播させます。各ホップが残り時間を渡し、呼ばれた側は期限切れの処理を捨てます。タイムアウトは呼び出しの下流ほど短くし、同じ値にはしません。",
+            "クライアントごとにリクエストの 10% までといったリトライ予算を設け、エラー率が急増したらすぐに失敗させるサーキットブレーカーを入れます。リトライされる書き込みは冪等キーで安全にし、二重課金を防ぎます。エッジで負荷を落とし、リトライ率を独立した指標として監視します。"
+          ],
+          "pitfalls": [
+            "単独では無害に見えるからと、すべての層にリトライを入れる。",
+            "決済のような冪等でない呼び出しを、冪等キーなしでリトライする。",
+            "内部サービスに呼び出し元より長いタイムアウトを設定し、誰も待っていないリクエストの処理を続けさせる。"
+          ],
+          "followUps": [
+            "次の本物の障害が起きる前に、この方針をどうテストしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

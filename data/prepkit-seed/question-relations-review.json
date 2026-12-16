@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-10-04",
+  "reviewer": "3x prompt 06 (backend-developer)",
+  "method": "Each question links to (1) the listing targets of the reviewed grind-75-by-topic roadmap node that explicitly targets it, then (2) the listings below for its topic. A listing is admitted only when it is approved, carries the topic tag, and its own title names the topic's data structure or technique. Broad collections whose tags only overlap (for example general algorithm library lists) are excluded. A topic with no qualifying listing records a gap instead of a weaker match.",
+  "roadmapSlug": "grind-75-by-topic",
+  "topicListings": {
+    "arrays": [
+      {
+        "slug": "array-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "strings": [
+      {
+        "slug": "string-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "linked-lists": [
+      {
+        "slug": "linked-list-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "linked-list",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "trees": [
+      {
+        "slug": "tree-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "tree",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "graphs": [
+      {
+        "slug": "graph-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "breadth-first-search-bfs",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "depth-first-search-dfs",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "heaps": [
+      {
+        "slug": "heap-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "heap-data-structure",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "priority-queue",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "recursion": [
+      {
+        "slug": "recursion-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "binary-search": [
+      {
+        "slug": "sorting-and-searching-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      },
+      {
+        "slug": "binary-search",
+        "basis": "Approved listing tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "intervals": [
+      {
+        "slug": "interval-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "dynamic-programming": [
+      {
+        "slug": "dynamic-programming-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "stacks": [
+      {
+        "slug": "stack-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "mathematics": [
+      {
+        "slug": "math-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ],
+    "bit-manipulation": [
+      {
+        "slug": "binary-cheatsheet-for-coding-interviews",
+        "basis": "Tech Interview Handbook cheatsheet tagged with this topic; its title names the same data structure or technique."
+      }
+    ]
+  },
+  "topicGaps": {
+    "backtracking": "No approved listing is tagged backtracking; the recursion cheatsheet is not attached without a reviewed tag.",
+    "sliding-window": "No approved listing is tagged sliding-window.",
+    "two-pointers": "No approved listing is tagged two-pointers.",
+    "greedy": "The only greedy-tagged listing is a general Go library collection, which is not a study resource for this technique."
+  },
+  "languageEvidence": "No cleared question source records a programming language for a reference. The linked LeetCode problems accept many languages, so PrepKit attaches no language to any question and language pages cannot count question references until a source evidences one.",
+  "nextLawfulSources": [
+    {
+      "id": "leetcode-link-verification",
+      "description": "Every cleared and staged question URL is on leetcode.com, which answered both the guarded HEAD and the guarded body-discarding GET with HTTP 403 on 2026-10-05 (176 of 176 URLs). Without a verified status no new reference counts or publishes (OD-3X-03 item 4); this blocks the 22 D2 references, the 42 NeetCode references and the 9 amendment candidates.",
+      "requiredStep": "Record a permitted, non-scraping verification method that leetcode.com answers (an approved factual API row in the ledger, or a dated operator decision on per-URL manual verification), then rerun question-link-recheck and question-references."
+    },
+    {
+      "id": "neetcode-pending-owner-decision",
+      "description": "The 42 pending NeetCode 150 / Blind 75 references pass rights, field and provenance checks but have no owner decision, and leetcode.com refuses both the guarded HEAD and GET checks with HTTP 403.",
+      "requiredStep": "The owner records a decision analogous to D2 in question-approvals.json (and the approval command gains a non-roadmap decision shape), then prompt 20 applies it with the production authorization."
+    },
+    {
+      "id": "tih-algorithm-amendment-candidates",
+      "description": "The OD-3X-03 path amendment (2026-10-05) clears title, URL, topic and list section from the question lists on twelve Tech Interview Handbook algorithm pages. It yields 9 staged candidates not already cleared; these pages give no difficulty or pattern.",
+      "requiredStep": "Verify each candidate link, then find difficulty and pattern evidence in a cleared source (or record an owner decision for importing without them), extend the TIH parser to the amended paths and rerun question-references."
+    },
+    {
+      "id": "original-question-references",
+      "description": "PrepKit-authored references grounded in a canonical external source for behavioral, system-design, SQL, databases, networking, concurrency and object-oriented-design topics, which no cleared repository lists as question metadata.",
+      "requiredStep": "An editorial policy decision on what an original question reference may contain, with legal review, before any record is authored; AGENTS.md forbids inventing questions."
+    },
+    {
+      "id": "awesome-interview-questions",
+      "description": "DopplerHQ/awesome-interview-questions links to many question banks, but prompt 01 classified it UNVERIFIED-BLOCKED (CC0 badge without a standalone license or dedication), and it lists banks, not individual questions.",
+      "requiredStep": "Verify the dedication and scope, then reclassify in the ledger with a dated decision; linked banks still need their own rights."
+    }
+  ]
+}

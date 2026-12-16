@@ -1,0 +1,866 @@
+{
+  "version": 1,
+  "batch": "topic-concurrency",
+  "questions": [
+    {
+      "slug": "concurrency-race-condition-vs-data-race",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Race condition or data race: telling them apart",
+          "prompt": "A teammate says a bug is a data race because two threads update the same counter. Another says it is a race condition. Explain the difference between a race condition and a data race, and give an example of each that does not contain the other.",
+          "hints": [
+            "One term is defined by a memory model. The other describes an outcome that depends on timing.",
+            "Think of a check-then-act sequence where every individual access is protected by a lock.",
+            "Now think of an unsynchronized write that gives the right result almost every time."
+          ],
+          "goodAnswerOutline": [
+            "A data race is two accesses to the same memory location from different threads, at least one a write, with no happens-before ordering between them. In C and C++ it is undefined behavior; Java and Go give it limited semantics, but the result is still wrong and hard to reason about.",
+            "A race condition is a logic bug where correctness depends on the relative timing or interleaving of operations. It can happen even when every access is synchronized.",
+            "Race condition without a data race: check a balance under a lock, release it, then withdraw under the lock again. Two threads can both pass the check and overdraw the account.",
+            "Data race with no visible race condition: an unsynchronized stats counter where lost updates are tolerated. In C and C++ it is still a bug because of undefined behavior, and ThreadSanitizer reports it.",
+            "The fixes differ. A data race needs synchronization or atomics. A race condition needs the check and the action to become one atomic step, such as a single critical section, a compare-and-swap or a conditional UPDATE in the database."
+          ],
+          "pitfalls": [
+            "Treating the two terms as synonyms.",
+            "Assuming that a lock around each individual access fixes a check-then-act bug.",
+            "Calling a data race benign because the tests pass."
+          ],
+          "followUps": [
+            "How would you detect each kind of bug in a running service?",
+            "Can a single-threaded event loop have a race condition?"
+          ]
+        },
+        "es": {
+          "title": "Condición de carrera o carrera de datos: cómo distinguirlas",
+          "prompt": "Una compañera dice que un fallo es una carrera de datos porque dos hilos actualizan el mismo contador. Otro compañero dice que es una condición de carrera. Explica la diferencia entre una condición de carrera y una carrera de datos, y da un ejemplo de cada una que no contenga la otra.",
+          "hints": [
+            "Uno de los términos lo define un modelo de memoria. El otro describe un resultado que depende del orden temporal.",
+            "Piensa en una secuencia de comprobar y luego actuar en la que cada acceso individual está protegido por un lock.",
+            "Ahora piensa en una escritura sin sincronizar que casi siempre produce el resultado correcto."
+          ],
+          "goodAnswerOutline": [
+            "Una carrera de datos son dos accesos a la misma posición de memoria desde hilos distintos, al menos uno de escritura, sin relación happens-before entre ellos. En C y C++ es comportamiento indefinido; Java y Go le dan una semántica limitada, pero el resultado sigue siendo incorrecto y difícil de razonar.",
+            "Una condición de carrera es un error lógico en el que la corrección depende del orden o del entrelazado de las operaciones. Puede darse aunque todos los accesos estén sincronizados.",
+            "Condición de carrera sin carrera de datos: consultar un saldo bajo un lock, soltarlo y luego retirar dinero bajo el lock otra vez. Dos hilos pueden pasar la comprobación y dejar la cuenta en negativo.",
+            "Carrera de datos sin condición de carrera visible: un contador de estadísticas sin sincronizar donde se toleran actualizaciones perdidas. En C y C++ sigue siendo un error por el comportamiento indefinido, y ThreadSanitizer lo detecta.",
+            "Las soluciones son distintas. La carrera de datos necesita sincronización o atómicos. La condición de carrera necesita que comprobar y actuar sean un solo paso atómico, por ejemplo una única sección crítica, un compare-and-swap o un UPDATE condicional en la base de datos."
+          ],
+          "pitfalls": [
+            "Tratar los dos términos como sinónimos.",
+            "Creer que poner un lock alrededor de cada acceso individual arregla un error de comprobar y luego actuar.",
+            "Llamar benigna a una carrera de datos porque los tests pasan."
+          ],
+          "followUps": [
+            "¿Cómo detectarías cada tipo de error en un servicio en producción?",
+            "¿Puede tener una condición de carrera un event loop de un solo hilo?"
+          ]
+        },
+        "fr": {
+          "title": "Condition de course ou course aux données : bien les distinguer",
+          "prompt": "Une collègue affirme qu'un bug est une course aux données (data race) parce que deux threads modifient le même compteur. Un autre collègue parle de condition de course (race condition). Expliquez la différence entre les deux et donnez un exemple de chacune qui ne contient pas l'autre.",
+          "hints": [
+            "L'un des termes est défini par un modèle mémoire ; l'autre décrit un résultat qui dépend du timing.",
+            "Pensez à une séquence vérifier puis agir où chaque accès individuel est protégé par un verrou.",
+            "Pensez maintenant à une écriture non synchronisée qui donne presque toujours le bon résultat."
+          ],
+          "goodAnswerOutline": [
+            "Une course aux données, ce sont deux accès au même emplacement mémoire depuis des threads différents, dont au moins une écriture, sans relation happens-before entre eux. En C et C++, c'est un comportement indéfini ; Java et Go lui donnent une sémantique limitée, mais le résultat reste faux et difficile à raisonner.",
+            "Une condition de course est un bug logique où la correction dépend de l'ordre ou de l'entrelacement des opérations. Elle peut exister même si chaque accès est synchronisé.",
+            "Condition de course sans course aux données : lire un solde sous verrou, le relâcher, puis débiter sous verrou à nouveau. Deux threads peuvent passer la vérification et mettre le compte à découvert.",
+            "Course aux données sans condition de course visible : un compteur de statistiques non synchronisé où l'on tolère des mises à jour perdues. En C et C++, c'est quand même un bug à cause du comportement indéfini, et ThreadSanitizer le signale.",
+            "Les corrections diffèrent. Une course aux données demande de la synchronisation ou des atomiques. Une condition de course demande que vérifier et agir forment une seule étape atomique, par exemple une section critique unique, un compare-and-swap ou un UPDATE conditionnel en base."
+          ],
+          "pitfalls": [
+            "Traiter les deux termes comme des synonymes.",
+            "Croire qu'un verrou autour de chaque accès corrige un bug de type vérifier puis agir.",
+            "Qualifier une course aux données de bénigne parce que les tests passent."
+          ],
+          "followUps": [
+            "Comment détecteriez-vous chaque type de bug dans un service en production ?",
+            "Une boucle d'événements monothread peut-elle avoir une condition de course ?"
+          ]
+        },
+        "de": {
+          "title": "Race Condition oder Data Race: den Unterschied erklären",
+          "prompt": "Eine Kollegin sagt, ein Fehler sei ein Data Race, weil zwei Threads denselben Zähler verändern. Ein anderer Kollege nennt es eine Race Condition. Erklären Sie den Unterschied zwischen Race Condition und Data Race und nennen Sie für beide ein Beispiel, das das jeweils andere nicht enthält.",
+          "hints": [
+            "Ein Begriff wird durch ein Speichermodell definiert, der andere beschreibt ein Ergebnis, das vom Timing abhängt.",
+            "Denken Sie an eine Abfolge aus Prüfen und Handeln, bei der jeder einzelne Zugriff durch einen Lock geschützt ist.",
+            "Denken Sie jetzt an einen unsynchronisierten Schreibzugriff, der fast immer das richtige Ergebnis liefert."
+          ],
+          "goodAnswerOutline": [
+            "Ein Data Race sind zwei Zugriffe auf dieselbe Speicherstelle aus verschiedenen Threads, mindestens einer davon schreibend, ohne Happens-before-Beziehung. In C und C++ ist das undefiniertes Verhalten; Java und Go geben ihm eine begrenzte Semantik, aber das Ergebnis bleibt falsch und schwer nachvollziehbar.",
+            "Eine Race Condition ist ein Logikfehler, bei dem die Korrektheit von der zeitlichen Reihenfolge oder Verschränkung der Operationen abhängt. Sie kann auch auftreten, wenn jeder Zugriff synchronisiert ist.",
+            "Race Condition ohne Data Race: den Kontostand unter einem Lock prüfen, den Lock freigeben und dann unter dem Lock erneut abbuchen. Zwei Threads können beide die Prüfung bestehen und das Konto überziehen.",
+            "Data Race ohne sichtbare Race Condition: ein unsynchronisierter Statistikzähler, bei dem verlorene Updates toleriert werden. In C und C++ bleibt das wegen undefinierten Verhaltens ein Fehler, und ThreadSanitizer meldet ihn.",
+            "Die Lösungen unterscheiden sich. Ein Data Race braucht Synchronisation oder atomare Operationen. Eine Race Condition braucht, dass Prüfen und Handeln ein einziger atomarer Schritt werden, etwa ein gemeinsamer kritischer Abschnitt, ein Compare-and-Swap oder ein bedingtes UPDATE in der Datenbank."
+          ],
+          "pitfalls": [
+            "Beide Begriffe als Synonyme verwenden.",
+            "Annehmen, ein Lock um jeden einzelnen Zugriff behebe einen Prüfen-dann-Handeln-Fehler.",
+            "Ein Data Race als harmlos einstufen, weil die Tests grün sind."
+          ],
+          "followUps": [
+            "Wie würden Sie jede Fehlerart in einem laufenden Dienst erkennen?",
+            "Kann eine Event Loop mit nur einem Thread eine Race Condition haben?"
+          ]
+        },
+        "ar": {
+          "title": "حالة التسابق أم سباق البيانات: كيف تفرّق بينهما",
+          "prompt": "تقول زميلة إن الخلل سباق بيانات (data race) لأن خيطين يعدّلان العدّاد نفسه، ويقول زميل آخر إنه حالة تسابق (race condition). اشرح الفرق بين حالة التسابق وسباق البيانات، وأعطِ مثالًا لكل منهما لا يتضمن الآخر.",
+          "hints": [
+            "أحد المصطلحين يعرّفه نموذج الذاكرة، والآخر يصف نتيجة تعتمد على التوقيت.",
+            "فكّر في تسلسل «تحقّق ثم نفّذ» يكون فيه كل وصول منفرد محميًا بقفل.",
+            "فكّر الآن في كتابة غير متزامنة تعطي النتيجة الصحيحة في أغلب الأحيان."
+          ],
+          "goodAnswerOutline": [
+            "سباق البيانات هو وصولان إلى موقع الذاكرة نفسه من خيطين مختلفين، أحدهما على الأقل كتابة، دون علاقة happens-before بينهما. في C وC++ هذا سلوك غير معرَّف، أما Java وGo فتعطيانه دلالة محدودة، لكن النتيجة تظل خاطئة وصعبة الفهم.",
+            "حالة التسابق خطأ منطقي تعتمد فيه صحة البرنامج على توقيت العمليات أو تداخلها. وقد تحدث حتى لو كان كل وصول متزامنًا.",
+            "حالة تسابق دون سباق بيانات: التحقق من الرصيد تحت قفل، ثم تحريره، ثم السحب تحت القفل مرة أخرى. قد يجتاز خيطان التحقق معًا فيصبح الحساب مكشوفًا.",
+            "سباق بيانات دون حالة تسابق ظاهرة: عدّاد إحصاءات غير متزامن يُقبل فيه فقدان بعض التحديثات. يبقى خطأً في C وC++ بسبب السلوك غير المعرَّف، ويرصده ThreadSanitizer.",
+            "الحلول مختلفة: سباق البيانات يحتاج إلى تزامن أو عمليات ذرية، وحالة التسابق تحتاج إلى أن يصبح التحقق والتنفيذ خطوة ذرية واحدة، مثل قسم حرج واحد أو compare-and-swap أو أمر UPDATE مشروط في قاعدة البيانات."
+          ],
+          "pitfalls": [
+            "معاملة المصطلحين كأنهما مترادفان.",
+            "الظن بأن وضع قفل حول كل وصول منفرد يصلح خطأ «تحقّق ثم نفّذ».",
+            "وصف سباق البيانات بأنه غير ضار لأن الاختبارات تنجح."
+          ],
+          "followUps": [
+            "كيف تكتشف كل نوع من هذه الأخطاء في خدمة تعمل في بيئة الإنتاج؟",
+            "هل يمكن أن تحدث حالة تسابق في حلقة أحداث (event loop) تعمل بخيط واحد؟"
+          ]
+        },
+        "ru": {
+          "title": "Состояние гонки или гонка данных: в чём разница",
+          "prompt": "Коллега считает баг гонкой данных (data race), потому что два потока меняют один и тот же счётчик. Другой коллега называет это состоянием гонки (race condition). Объясните разницу между ними и приведите пример каждого случая, в котором нет другого.",
+          "hints": [
+            "Один термин определяется моделью памяти, другой описывает результат, зависящий от времени выполнения.",
+            "Представьте последовательность «проверить, затем действовать», где каждый отдельный доступ защищён блокировкой.",
+            "Теперь представьте несинхронизированную запись, которая почти всегда даёт правильный результат."
+          ],
+          "goodAnswerOutline": [
+            "Гонка данных: два обращения к одной ячейке памяти из разных потоков, хотя бы одно из них запись, без отношения happens-before между ними. В C и C++ это неопределённое поведение; Java и Go дают ему ограниченную семантику, но результат всё равно неверен и плохо предсказуем.",
+            "Состояние гонки: логическая ошибка, при которой корректность зависит от порядка или чередования операций. Оно возможно, даже если каждый доступ синхронизирован.",
+            "Состояние гонки без гонки данных: проверить баланс под блокировкой, отпустить её, затем снова под блокировкой списать деньги. Два потока могут оба пройти проверку и увести счёт в минус.",
+            "Гонка данных без заметного состояния гонки: несинхронизированный счётчик статистики, где потеря обновлений допустима. В C и C++ это всё равно ошибка из-за неопределённого поведения, и ThreadSanitizer её находит.",
+            "Исправления разные. Гонке данных нужна синхронизация или атомарные операции. Состоянию гонки нужно, чтобы проверка и действие стали одним атомарным шагом: общая критическая секция, compare-and-swap или условный UPDATE в базе данных."
+          ],
+          "pitfalls": [
+            "Считать эти термины синонимами.",
+            "Думать, что блокировка вокруг каждого отдельного доступа исправляет ошибку «проверить, затем действовать».",
+            "Называть гонку данных безобидной, потому что тесты проходят."
+          ],
+          "followUps": [
+            "Как бы вы обнаружили каждый тип ошибки в работающем сервисе?",
+            "Может ли возникнуть состояние гонки в однопоточном цикле событий?"
+          ]
+        },
+        "zh": {
+          "title": "竞态条件与数据竞争：如何区分",
+          "prompt": "一位同事说某个缺陷是数据竞争（data race），因为两个线程会修改同一个计数器；另一位同事说这是竞态条件（race condition）。请解释竞态条件和数据竞争的区别，并为两者各举一个不包含另一者的例子。",
+          "hints": [
+            "其中一个术语由内存模型定义，另一个描述的是结果依赖于执行时序。",
+            "想一想“先检查再执行”的流程，其中每一次单独访问都有锁保护。",
+            "再想一想一次未同步的写入，它在大多数情况下都能得到正确结果。"
+          ],
+          "goodAnswerOutline": [
+            "数据竞争是指不同线程对同一内存位置的两次访问，至少一次是写入，且两者之间没有 happens-before 关系。在 C 和 C++ 中这是未定义行为；Java 和 Go 给出了有限的语义，但结果依然错误且难以推理。",
+            "竞态条件是一种逻辑错误：程序是否正确取决于操作的相对时序或交错方式。即使每次访问都已同步，它仍可能发生。",
+            "有竞态条件但没有数据竞争：在锁内检查余额，释放锁，再在锁内扣款。两个线程可能都通过检查，导致账户透支。",
+            "有数据竞争但没有明显的竞态条件：一个未同步的统计计数器，允许丢失部分更新。在 C 和 C++ 中，由于未定义行为，这仍然是缺陷，ThreadSanitizer 也会报告它。",
+            "修复方式不同。数据竞争需要同步或原子操作；竞态条件需要让检查和执行成为一个原子步骤，例如放进同一个临界区、使用 compare-and-swap，或在数据库中使用带条件的 UPDATE。"
+          ],
+          "pitfalls": [
+            "把这两个术语当作同义词。",
+            "以为给每次单独访问加锁就能修复“先检查再执行”的问题。",
+            "因为测试通过，就认为数据竞争是无害的。"
+          ],
+          "followUps": [
+            "在运行中的服务里，您会如何发现这两类问题？",
+            "单线程的事件循环会出现竞态条件吗？"
+          ]
+        },
+        "ja": {
+          "title": "競合状態とデータ競合の違いを説明する",
+          "prompt": "ある同僚は、2つのスレッドが同じカウンタを書き換えているのでこの不具合はデータ競合（data race）だと言います。別の同僚は競合状態（race condition）だと言います。両者の違いを説明し、それぞれについて、もう一方を含まない例を挙げてください。",
+          "hints": [
+            "一方の用語はメモリモデルで定義され、もう一方はタイミング次第で結果が変わることを指します。",
+            "個々のアクセスはすべてロックで守られている「確認してから実行する」処理を考えてみてください。",
+            "次に、ほとんどの場合は正しい結果になる、同期されていない書き込みを考えてみてください。"
+          ],
+          "goodAnswerOutline": [
+            "データ競合とは、異なるスレッドから同じメモリ位置への2つのアクセスがあり、少なくとも一方が書き込みで、両者の間に happens-before 関係がない状態です。C と C++ では未定義動作です。Java と Go は限定的な意味を与えていますが、結果は誤りで推論も困難です。",
+            "競合状態とは、操作の相対的なタイミングや実行の交互順序によって正しさが変わる論理的なバグです。すべてのアクセスが同期されていても起こり得ます。",
+            "データ競合のない競合状態の例：ロック内で残高を確認し、ロックを解放してから、再びロック内で引き落とす。2つのスレッドが両方とも確認を通過し、口座がマイナスになります。",
+            "目立った競合状態のないデータ競合の例：更新の取りこぼしを許容している、同期なしの統計カウンタ。C と C++ では未定義動作なのでやはりバグであり、ThreadSanitizer も検出します。",
+            "対処法は異なります。データ競合には同期かアトミック操作が必要です。競合状態には、確認と実行を1つのアトミックな手順にする必要があります。たとえば1つのクリティカルセクションにまとめる、compare-and-swap を使う、データベースで条件付き UPDATE を使う、などです。"
+          ],
+          "pitfalls": [
+            "2つの用語を同義語として扱う。",
+            "個々のアクセスをロックで囲めば「確認してから実行」のバグが直ると考える。",
+            "テストが通るからといって、データ競合を無害と判断する。"
+          ],
+          "followUps": [
+            "稼働中のサービスで、それぞれの種類のバグをどのように検出しますか。",
+            "シングルスレッドのイベントループでも競合状態は起こり得ますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-deadlock-conditions-lock-ordering",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Deadlock in account transfers: the four conditions and how to break one",
+          "prompt": "A service occasionally hangs. A thread dump shows thread A holds the lock on account 17 and waits for account 42, while thread B holds 42 and waits for 17. Explain which conditions must all hold for a deadlock, and describe how you would change the transfer code so this cannot happen again.",
+          "hints": [
+            "There are four classic conditions. Which one is easiest to remove in application code?",
+            "Look at the order in which the two account locks are taken.",
+            "What if a thread cannot get the second lock within some time limit?"
+          ],
+          "goodAnswerOutline": [
+            "The four Coffman conditions are mutual exclusion, hold and wait, no preemption and circular wait. Removing any one of them prevents deadlock.",
+            "Break circular wait with a global lock order, for example always lock the account with the lower id first. This is the usual fix for transfers.",
+            "Break hold and wait by taking both locks or neither, for example with tryLock on the second lock, releasing the first on failure and retrying after a random delay.",
+            "A timeout on lock acquisition turns a hang into an error that can be retried, but it needs backoff or it can cause livelock.",
+            "Avoid holding locks while calling unknown code, doing I/O or waiting on another service. Thread dumps and the database's deadlock detector help with diagnosis, but they do not prevent the problem."
+          ],
+          "pitfalls": [
+            "Ordering by a value that is not stable or unique, such as object hash codes that can collide.",
+            "Retrying right after a timeout without random backoff, which can cause livelock.",
+            "Forgetting the case where both ids are equal, such as a transfer to the same account."
+          ],
+          "followUps": [
+            "How does PostgreSQL detect and resolve deadlocks between transactions?",
+            "How would you order locks when the set of resources is only known partway through the operation?"
+          ]
+        },
+        "es": {
+          "title": "Interbloqueo en transferencias: las cuatro condiciones y cómo romper una",
+          "prompt": "Un servicio se queda colgado de vez en cuando. Un volcado de hilos muestra que el hilo A tiene el lock de la cuenta 17 y espera la 42, mientras que el hilo B tiene la 42 y espera la 17. Explica qué condiciones deben cumplirse a la vez para que haya un interbloqueo y cómo cambiarías el código de transferencias para que no vuelva a ocurrir.",
+          "hints": [
+            "Hay cuatro condiciones clásicas. ¿Cuál es la más fácil de eliminar en el código de la aplicación?",
+            "Fíjate en el orden en que se toman los locks de las dos cuentas.",
+            "¿Y si un hilo no consigue el segundo lock dentro de cierto plazo?"
+          ],
+          "goodAnswerOutline": [
+            "Las cuatro condiciones de Coffman son exclusión mutua, retención y espera, no expropiación y espera circular. Basta con eliminar una para evitar el interbloqueo.",
+            "Rompe la espera circular con un orden global de locks, por ejemplo bloquear siempre primero la cuenta con el id menor. Es la solución habitual para transferencias.",
+            "Rompe la retención y espera tomando ambos locks o ninguno, por ejemplo con tryLock en el segundo, soltando el primero si falla y reintentando tras un retardo aleatorio.",
+            "Un timeout al adquirir el lock convierte un cuelgue en un error que se puede reintentar, pero necesita backoff o puede provocar un livelock.",
+            "Evita mantener locks mientras llamas a código desconocido, haces I/O o esperas a otro servicio. Los volcados de hilos y el detector de interbloqueos de la base de datos ayudan a diagnosticar, pero no previenen el problema."
+          ],
+          "pitfalls": [
+            "Ordenar por un valor que no es estable ni único, como códigos hash de objetos que pueden coincidir.",
+            "Reintentar justo después de un timeout sin backoff aleatorio, lo que puede causar un livelock.",
+            "Olvidar el caso en que ambos ids son iguales, como una transferencia a la misma cuenta."
+          ],
+          "followUps": [
+            "¿Cómo detecta y resuelve PostgreSQL los interbloqueos entre transacciones?",
+            "¿Cómo ordenarías los locks si el conjunto de recursos solo se conoce a mitad de la operación?"
+          ]
+        },
+        "fr": {
+          "title": "Interblocage lors des virements : les quatre conditions et comment en casser une",
+          "prompt": "Un service se bloque de temps en temps. Un thread dump montre que le thread A détient le verrou du compte 17 et attend le 42, tandis que le thread B détient le 42 et attend le 17. Expliquez quelles conditions doivent toutes être réunies pour un interblocage, et comment vous modifieriez le code de virement pour que cela ne se reproduise plus.",
+          "hints": [
+            "Il existe quatre conditions classiques. Laquelle est la plus simple à supprimer dans le code applicatif ?",
+            "Regardez l'ordre dans lequel les verrous des deux comptes sont pris.",
+            "Et si un thread n'obtient pas le second verrou dans un certain délai ?"
+          ],
+          "goodAnswerOutline": [
+            "Les quatre conditions de Coffman sont l'exclusion mutuelle, la détention et attente, l'absence de préemption et l'attente circulaire. En supprimer une seule suffit à empêcher l'interblocage.",
+            "Cassez l'attente circulaire avec un ordre global des verrous, par exemple toujours verrouiller d'abord le compte d'identifiant le plus petit. C'est la correction habituelle pour les virements.",
+            "Cassez la détention et attente en prenant les deux verrous ou aucun, par exemple avec tryLock sur le second, en relâchant le premier en cas d'échec puis en réessayant après un délai aléatoire.",
+            "Un délai d'expiration sur l'acquisition transforme un blocage en erreur que l'on peut réessayer, mais il faut un backoff, sinon on risque un livelock.",
+            "Évitez de garder un verrou pendant un appel à du code inconnu, une entrée-sortie ou l'attente d'un autre service. Les thread dumps et le détecteur d'interblocages de la base aident au diagnostic, mais n'empêchent pas le problème."
+          ],
+          "pitfalls": [
+            "Ordonner selon une valeur instable ou non unique, comme des codes de hachage d'objets qui peuvent entrer en collision.",
+            "Réessayer aussitôt après un délai dépassé sans backoff aléatoire, ce qui peut provoquer un livelock.",
+            "Oublier le cas où les deux identifiants sont égaux, par exemple un virement vers le même compte."
+          ],
+          "followUps": [
+            "Comment PostgreSQL détecte-t-il et résout-il les interblocages entre transactions ?",
+            "Comment ordonneriez-vous les verrous si l'ensemble des ressources n'est connu qu'en cours d'opération ?"
+          ]
+        },
+        "de": {
+          "title": "Deadlock bei Überweisungen: die vier Bedingungen und wie man eine aufhebt",
+          "prompt": "Ein Dienst hängt gelegentlich. Ein Thread-Dump zeigt: Thread A hält den Lock für Konto 17 und wartet auf Konto 42, Thread B hält 42 und wartet auf 17. Erklären Sie, welche Bedingungen gleichzeitig erfüllt sein müssen, damit ein Deadlock entsteht, und wie Sie den Überweisungscode ändern würden, damit das nicht wieder passiert.",
+          "hints": [
+            "Es gibt vier klassische Bedingungen. Welche lässt sich im Anwendungscode am leichtesten beseitigen?",
+            "Achten Sie auf die Reihenfolge, in der die Locks der beiden Konten genommen werden.",
+            "Was, wenn ein Thread den zweiten Lock nicht innerhalb einer bestimmten Zeit bekommt?"
+          ],
+          "goodAnswerOutline": [
+            "Die vier Coffman-Bedingungen sind wechselseitiger Ausschluss, Halten und Warten, keine Unterbrechbarkeit (no preemption) und zyklisches Warten. Fällt eine davon weg, ist ein Deadlock ausgeschlossen.",
+            "Zyklisches Warten verhindern Sie mit einer globalen Lock-Reihenfolge, etwa indem Sie immer zuerst das Konto mit der kleineren ID sperren. Das ist die übliche Lösung für Überweisungen.",
+            "Halten und Warten verhindern Sie, indem Sie beide Locks oder keinen nehmen, zum Beispiel mit tryLock auf den zweiten Lock, Freigabe des ersten bei Misserfolg und erneutem Versuch nach einer zufälligen Pause.",
+            "Ein Timeout beim Erwerb macht aus einem Hänger einen Fehler, der wiederholt werden kann. Ohne Backoff droht aber ein Livelock.",
+            "Halten Sie keine Locks, während Sie unbekannten Code aufrufen, I/O ausführen oder auf einen anderen Dienst warten. Thread-Dumps und die Deadlock-Erkennung der Datenbank helfen bei der Diagnose, verhindern das Problem aber nicht."
+          ],
+          "pitfalls": [
+            "Nach einem Wert ordnen, der nicht stabil oder eindeutig ist, etwa Hashcodes von Objekten, die kollidieren können.",
+            "Nach einem Timeout sofort ohne zufälligen Backoff erneut versuchen, was einen Livelock auslösen kann.",
+            "Den Fall gleicher IDs vergessen, also eine Überweisung auf dasselbe Konto."
+          ],
+          "followUps": [
+            "Wie erkennt und löst PostgreSQL Deadlocks zwischen Transaktionen?",
+            "Wie würden Sie Locks ordnen, wenn die Menge der Ressourcen erst während der Operation bekannt wird?"
+          ]
+        },
+        "ar": {
+          "title": "الجمود (Deadlock) في التحويلات: الشروط الأربعة وكيف تكسر أحدها",
+          "prompt": "تتوقف إحدى الخدمات عن الاستجابة أحيانًا. يُظهر تفريغ الخيوط (thread dump) أن الخيط A يحمل قفل الحساب 17 وينتظر الحساب 42، بينما يحمل الخيط B قفل الحساب 42 وينتظر 17. اشرح الشروط التي يجب أن تجتمع كلها ليحدث الجمود، وكيف ستغيّر شيفرة التحويل حتى لا يتكرر ذلك.",
+          "hints": [
+            "هناك أربعة شروط كلاسيكية. أيها أسهل إزالةً في شيفرة التطبيق؟",
+            "انظر إلى الترتيب الذي يُؤخذ به قفلا الحسابين.",
+            "ماذا لو لم يحصل الخيط على القفل الثاني خلال مدة محددة؟"
+          ],
+          "goodAnswerOutline": [
+            "شروط Coffman الأربعة هي الاستبعاد المتبادل، والاحتفاظ مع الانتظار، وعدم الاستباق، والانتظار الدائري. تكفي إزالة شرط واحد لمنع الجمود.",
+            "اكسر الانتظار الدائري بترتيب عام للأقفال، مثل قفل الحساب ذي المعرّف الأصغر أولًا دائمًا. هذا هو الحل المعتاد في التحويلات.",
+            "اكسر الاحتفاظ مع الانتظار بأخذ القفلين معًا أو عدم أخذ أي منهما، مثلًا باستخدام tryLock على القفل الثاني، وتحرير الأول عند الفشل، ثم إعادة المحاولة بعد تأخير عشوائي.",
+            "تحديد مهلة زمنية للحصول على القفل يحوّل التوقف إلى خطأ يمكن إعادة محاولته، لكنه يحتاج إلى تراجع (backoff) وإلا قد يسبب livelock.",
+            "تجنّب الاحتفاظ بالأقفال أثناء استدعاء شيفرة غير معروفة أو تنفيذ عمليات إدخال وإخراج أو انتظار خدمة أخرى. تفريغ الخيوط وكاشف الجمود في قاعدة البيانات يساعدان في التشخيص لكنهما لا يمنعان المشكلة."
+          ],
+          "pitfalls": [
+            "الترتيب حسب قيمة غير ثابتة أو غير فريدة، مثل رموز التجزئة للكائنات التي قد تتكرر.",
+            "إعادة المحاولة فور انتهاء المهلة دون تراجع عشوائي، مما قد يسبب livelock.",
+            "نسيان حالة تساوي المعرّفين، أي التحويل إلى الحساب نفسه."
+          ],
+          "followUps": [
+            "كيف يكتشف PostgreSQL الجمود بين المعاملات ويعالجه؟",
+            "كيف سترتّب الأقفال إذا لم تُعرف مجموعة الموارد إلا في منتصف العملية؟"
+          ]
+        },
+        "ru": {
+          "title": "Взаимная блокировка при переводах: четыре условия и как устранить одно",
+          "prompt": "Сервис время от времени зависает. Дамп потоков показывает, что поток A держит блокировку счёта 17 и ждёт счёт 42, а поток B держит 42 и ждёт 17. Объясните, какие условия должны выполняться одновременно, чтобы возникла взаимная блокировка, и как вы измените код перевода, чтобы это не повторилось.",
+          "hints": [
+            "Классических условий четыре. Какое из них проще всего устранить в коде приложения?",
+            "Посмотрите, в каком порядке берутся блокировки двух счетов.",
+            "Что, если поток не может получить вторую блокировку за отведённое время?"
+          ],
+          "goodAnswerOutline": [
+            "Четыре условия Коффмана: взаимное исключение, удержание и ожидание, отсутствие вытеснения и циклическое ожидание. Достаточно устранить одно, чтобы взаимная блокировка стала невозможной.",
+            "Циклическое ожидание устраняется глобальным порядком блокировок, например всегда сначала блокировать счёт с меньшим id. Это обычное решение для переводов.",
+            "Удержание и ожидание устраняется, если брать обе блокировки или ни одной: например, tryLock на вторую, при неудаче освободить первую и повторить после случайной паузы.",
+            "Тайм-аут на захват превращает зависание в ошибку, которую можно повторить, но без backoff это грозит livelock.",
+            "Не держите блокировки во время вызова неизвестного кода, ввода-вывода или ожидания другого сервиса. Дампы потоков и детектор взаимоблокировок в базе данных помогают в диагностике, но не предотвращают проблему."
+          ],
+          "pitfalls": [
+            "Упорядочивать по нестабильному или неуникальному значению, например по хеш-кодам объектов, которые могут совпасть.",
+            "Повторять попытку сразу после тайм-аута без случайного backoff, что может вызвать livelock.",
+            "Забыть случай одинаковых id, то есть перевод на тот же самый счёт."
+          ],
+          "followUps": [
+            "Как PostgreSQL обнаруживает и разрешает взаимные блокировки между транзакциями?",
+            "Как упорядочить блокировки, если набор ресурсов становится известен только в ходе операции?"
+          ]
+        },
+        "zh": {
+          "title": "转账中的死锁：四个必要条件以及如何打破其中之一",
+          "prompt": "某个服务偶尔会卡住。线程转储显示：线程 A 持有账户 17 的锁并在等待账户 42，线程 B 持有账户 42 的锁并在等待账户 17。请解释发生死锁必须同时满足哪些条件，并说明您会如何修改转账代码，避免再次发生。",
+          "hints": [
+            "经典条件有四个。在应用代码里，哪一个最容易消除？",
+            "注意两个账户的锁是按什么顺序获取的。",
+            "如果线程在一定时间内拿不到第二把锁，会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "四个 Coffman 条件是互斥、持有并等待、不可抢占和循环等待。只要消除其中一个，就不会发生死锁。",
+            "通过全局加锁顺序打破循环等待，例如总是先锁 id 较小的账户。这是转账场景的常见修复方式。",
+            "通过“要么两把锁都拿到，要么一把都不拿”打破持有并等待，例如对第二把锁使用 tryLock，失败时释放第一把锁，随机等待后重试。",
+            "为获取锁设置超时，可以把卡死变成可重试的错误，但需要配合退避（backoff），否则可能产生活锁。",
+            "持有锁时不要调用未知代码、执行 I/O 或等待其他服务。线程转储和数据库的死锁检测有助于诊断，但不能预防问题。"
+          ],
+          "pitfalls": [
+            "按不稳定或不唯一的值排序，例如可能冲突的对象哈希码。",
+            "超时后立即重试而没有随机退避，可能导致活锁。",
+            "忽略两个 id 相同的情况，也就是向同一个账户转账。"
+          ],
+          "followUps": [
+            "PostgreSQL 如何检测并解决事务之间的死锁？",
+            "如果资源集合要到操作中途才知道，您会如何安排加锁顺序？"
+          ]
+        },
+        "ja": {
+          "title": "送金処理のデッドロック：4つの条件と、そのひとつを崩す方法",
+          "prompt": "あるサービスがときどき固まります。スレッドダンプを見ると、スレッド A は口座17のロックを保持したまま口座42を待ち、スレッド B は42を保持したまま17を待っています。デッドロックが起きるために同時に成り立つ必要がある条件を説明し、再発しないよう送金処理のコードをどう変えるかを述べてください。",
+          "hints": [
+            "古典的な条件は4つあります。アプリケーションのコードで最も取り除きやすいのはどれでしょうか。",
+            "2つの口座のロックをどの順序で取得しているかに注目してください。",
+            "一定時間内に2つ目のロックを取得できなかったらどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "Coffman の4条件は、相互排他、保持と待機、横取り不可、循環待ちです。どれか1つを取り除けばデッドロックは起きません。",
+            "循環待ちは、ロックの全体的な取得順序を決めることで防げます。たとえば常に id の小さい口座から先にロックします。送金では一般的な対処法です。",
+            "保持と待機は、両方のロックを取るか、どちらも取らないかにすることで防げます。たとえば2つ目に tryLock を使い、失敗したら1つ目を解放し、ランダムな待ち時間の後に再試行します。",
+            "ロック取得にタイムアウトを設けると、固まる代わりに再試行できるエラーになります。ただしバックオフがないとライブロックの原因になります。",
+            "未知のコードの呼び出し、I/O、他サービスの待機の間はロックを保持しないようにします。スレッドダンプやデータベースのデッドロック検出は診断には役立ちますが、予防にはなりません。"
+          ],
+          "pitfalls": [
+            "衝突し得るオブジェクトのハッシュコードなど、安定しない値や一意でない値で順序を決める。",
+            "タイムアウト直後にランダムなバックオフなしで再試行し、ライブロックを招く。",
+            "2つの id が同じ場合、つまり同じ口座への送金を考慮し忘れる。"
+          ],
+          "followUps": [
+            "PostgreSQL はトランザクション間のデッドロックをどのように検出し、解消しますか。",
+            "操作の途中までリソースの集合がわからない場合、ロックの順序をどう決めますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-livelock-vs-starvation",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Livelock and starvation: busy workers, stalled jobs",
+          "prompt": "Your job workers never hang and CPU usage is high, yet some jobs take hours and a few never finish. Explain livelock and starvation, how each differs from deadlock, and how you would tell which one you are looking at.",
+          "hints": [
+            "In a deadlock, threads are blocked. What are the threads doing here?",
+            "Check whether the whole system makes no progress or only some tasks.",
+            "Think about retry loops that react to each other, and about schedulers or locks that favor some callers."
+          ],
+          "goodAnswerOutline": [
+            "Deadlock: threads are blocked waiting on each other and nothing moves. Livelock: threads keep running and change state in response to each other, but no useful work completes.",
+            "Starvation: the system makes progress overall, but one task is denied a resource again and again, for example by an unfair lock, a strict priority queue or readers that keep a reader-writer lock busy.",
+            "Livelock example: two workers detect a conflict, back off for the same fixed time and retry in lockstep. Randomized exponential backoff breaks the symmetry.",
+            "Starvation fixes include fair locks or FIFO queues, aging that raises the priority of waiting work, limits on reader preference, and per-tenant quotas.",
+            "Diagnosis: track retries and conflicts per job, and wait time per task or tenant. Many retries with few completions points to livelock. A long latency tail for a subset points to starvation."
+          ],
+          "pitfalls": [
+            "Calling every hang a deadlock without checking whether threads are blocked or spinning.",
+            "Making every lock fair by default without accepting the throughput cost.",
+            "Adding retries with fixed delays, which can create the livelock in the first place."
+          ],
+          "followUps": [
+            "What throughput cost does a fair lock carry?",
+            "How would you stop one noisy tenant from starving others in a shared queue?"
+          ]
+        },
+        "es": {
+          "title": "Livelock e inanición: workers ocupados, tareas atascadas",
+          "prompt": "Tus workers de tareas nunca se cuelgan y el uso de CPU es alto, pero algunas tareas tardan horas y unas pocas nunca terminan. Explica qué son el livelock y la inanición (starvation), en qué se diferencian de un interbloqueo y cómo sabrías cuál de los dos estás viendo.",
+          "hints": [
+            "En un interbloqueo los hilos están bloqueados. ¿Qué hacen los hilos en este caso?",
+            "Comprueba si no avanza todo el sistema o solo algunas tareas.",
+            "Piensa en bucles de reintento que reaccionan entre sí y en planificadores o locks que favorecen a ciertos llamantes."
+          ],
+          "goodAnswerOutline": [
+            "Interbloqueo: los hilos están bloqueados esperándose entre sí y nada avanza. Livelock: los hilos siguen ejecutándose y cambian de estado en respuesta a los demás, pero no se completa trabajo útil.",
+            "Inanición: el sistema avanza en conjunto, pero a una tarea concreta se le niega un recurso una y otra vez, por ejemplo por un lock injusto, una cola de prioridad estricta o lectores que mantienen ocupado un lock de lectura y escritura.",
+            "Ejemplo de livelock: dos workers detectan un conflicto, esperan el mismo tiempo fijo y reintentan a la vez. Un backoff exponencial con aleatoriedad rompe la simetría.",
+            "Contra la inanición sirven los locks justos o las colas FIFO, el envejecimiento que sube la prioridad del trabajo en espera, los límites a la preferencia de lectores y las cuotas por cliente.",
+            "Diagnóstico: mide reintentos y conflictos por tarea, y el tiempo de espera por tarea o cliente. Muchos reintentos con pocas finalizaciones apuntan a livelock. Una cola larga de latencia en un subconjunto apunta a inanición."
+          ],
+          "pitfalls": [
+            "Llamar interbloqueo a cualquier cuelgue sin comprobar si los hilos están bloqueados o girando.",
+            "Hacer justos todos los locks por defecto sin aceptar el coste en rendimiento.",
+            "Añadir reintentos con esperas fijas, que pueden ser justo lo que crea el livelock."
+          ],
+          "followUps": [
+            "¿Qué coste de rendimiento tiene un lock justo?",
+            "¿Cómo evitarías que un cliente ruidoso deje sin recursos a los demás en una cola compartida?"
+          ]
+        },
+        "fr": {
+          "title": "Livelock et famine : des workers occupés, des tâches bloquées",
+          "prompt": "Vos workers ne se bloquent jamais et l'utilisation CPU est élevée, pourtant certaines tâches prennent des heures et quelques-unes ne finissent jamais. Expliquez ce que sont le livelock et la famine (starvation), en quoi ils diffèrent d'un interblocage, et comment vous sauriez lequel vous observez.",
+          "hints": [
+            "Dans un interblocage, les threads sont bloqués. Que font les threads ici ?",
+            "Vérifiez si c'est tout le système qui n'avance plus ou seulement certaines tâches.",
+            "Pensez aux boucles de réessai qui réagissent les unes aux autres, et aux ordonnanceurs ou verrous qui favorisent certains appelants."
+          ],
+          "goodAnswerOutline": [
+            "Interblocage : les threads sont bloqués à s'attendre mutuellement et rien n'avance. Livelock : les threads continuent de tourner et changent d'état en réaction aux autres, mais aucun travail utile n'aboutit.",
+            "Famine : le système progresse globalement, mais une tâche donnée se voit refuser une ressource encore et encore, par exemple à cause d'un verrou non équitable, d'une file à priorité stricte ou de lecteurs qui occupent sans cesse un verrou lecteurs-rédacteur.",
+            "Exemple de livelock : deux workers détectent un conflit, attendent la même durée fixe et réessaient au même rythme. Un backoff exponentiel aléatoire casse la symétrie.",
+            "Contre la famine : verrous équitables ou files FIFO, vieillissement qui augmente la priorité du travail en attente, limites à la préférence des lecteurs et quotas par client.",
+            "Diagnostic : mesurez les réessais et conflits par tâche, et le temps d'attente par tâche ou par client. Beaucoup de réessais pour peu de tâches terminées évoque un livelock ; une longue traîne de latence pour un sous-ensemble évoque une famine."
+          ],
+          "pitfalls": [
+            "Qualifier tout blocage d'interblocage sans vérifier si les threads sont bloqués ou tournent en boucle.",
+            "Rendre tous les verrous équitables par défaut sans accepter le coût en débit.",
+            "Ajouter des réessais à délai fixe, ce qui peut justement créer le livelock."
+          ],
+          "followUps": [
+            "Quel est le coût en débit d'un verrou équitable ?",
+            "Comment empêcheriez-vous un client bruyant d'affamer les autres dans une file partagée ?"
+          ]
+        },
+        "de": {
+          "title": "Livelock und Starvation: Worker beschäftigt, Jobs blockiert",
+          "prompt": "Ihre Job-Worker hängen nie und die CPU-Auslastung ist hoch, trotzdem dauern manche Jobs Stunden und einige werden nie fertig. Erklären Sie Livelock und Starvation (Aushungern), wie sich beide von einem Deadlock unterscheiden und wie Sie herausfinden, welches Problem vorliegt.",
+          "hints": [
+            "Bei einem Deadlock sind die Threads blockiert. Was tun die Threads hier?",
+            "Prüfen Sie, ob das ganze System stillsteht oder nur einzelne Aufgaben.",
+            "Denken Sie an Retry-Schleifen, die aufeinander reagieren, und an Scheduler oder Locks, die bestimmte Aufrufer bevorzugen."
+          ],
+          "goodAnswerOutline": [
+            "Deadlock: Threads sind blockiert, warten aufeinander, und nichts bewegt sich. Livelock: Threads laufen weiter und ändern ihren Zustand als Reaktion aufeinander, aber keine nützliche Arbeit wird fertig.",
+            "Starvation: Das System kommt insgesamt voran, aber eine bestimmte Aufgabe bekommt eine Ressource immer wieder nicht, etwa wegen eines unfairen Locks, einer strikten Prioritätswarteschlange oder Lesern, die einen Reader-Writer-Lock dauerhaft belegen.",
+            "Livelock-Beispiel: Zwei Worker erkennen einen Konflikt, warten dieselbe feste Zeit und versuchen es im Gleichtakt erneut. Exponentieller Backoff mit Zufallsanteil bricht die Symmetrie.",
+            "Gegen Starvation helfen faire Locks oder FIFO-Warteschlangen, Aging, das die Priorität wartender Arbeit anhebt, Grenzen für die Bevorzugung von Lesern und Kontingente pro Mandant.",
+            "Diagnose: Messen Sie Retries und Konflikte pro Job sowie die Wartezeit pro Aufgabe oder Mandant. Viele Retries bei wenigen Abschlüssen sprechen für Livelock, ein langer Latenz-Tail bei einer Teilmenge für Starvation."
+          ],
+          "pitfalls": [
+            "Jeden Hänger Deadlock nennen, ohne zu prüfen, ob die Threads blockiert sind oder rotieren.",
+            "Alle Locks standardmäßig fair machen, ohne die Durchsatzkosten in Kauf zu nehmen.",
+            "Retries mit festen Wartezeiten einbauen, die den Livelock erst erzeugen können."
+          ],
+          "followUps": [
+            "Welche Durchsatzkosten hat ein fairer Lock?",
+            "Wie verhindern Sie, dass ein lauter Mandant in einer gemeinsamen Warteschlange andere aushungert?"
+          ]
+        },
+        "ar": {
+          "title": "Livelock والتجويع: عمّال مشغولون ومهام عالقة",
+          "prompt": "عمّال المهام لديك لا يتوقفون أبدًا واستخدام المعالج مرتفع، ومع ذلك تستغرق بعض المهام ساعات وبعضها لا ينتهي أبدًا. اشرح ما هو livelock وما هو التجويع (starvation)، وكيف يختلف كل منهما عن الجمود، وكيف ستعرف أيهما تواجه.",
+          "hints": [
+            "في الجمود تكون الخيوط محجوبة. ماذا تفعل الخيوط هنا؟",
+            "تحقّق هل النظام كله لا يتقدم أم بعض المهام فقط.",
+            "فكّر في حلقات إعادة المحاولة التي يتفاعل بعضها مع بعض، وفي المجدولات أو الأقفال التي تفضّل بعض المستدعين."
+          ],
+          "goodAnswerOutline": [
+            "الجمود: الخيوط محجوبة ينتظر بعضها بعضًا ولا شيء يتحرك. Livelock: الخيوط تواصل العمل وتغيّر حالتها استجابةً لبعضها، لكن لا يكتمل أي عمل مفيد.",
+            "التجويع: النظام يتقدم إجمالًا، لكن مهمة بعينها تُحرم من مورد مرة بعد مرة، مثلًا بسبب قفل غير عادل، أو طابور أولويات صارم، أو قرّاء يُبقون قفل القراءة والكتابة مشغولًا باستمرار.",
+            "مثال على livelock: عاملان يكتشفان تعارضًا، فينتظر كل منهما المدة الثابتة نفسها ثم يعيدان المحاولة في اللحظة نفسها. التراجع الأسي العشوائي يكسر هذا التماثل.",
+            "علاج التجويع: أقفال عادلة أو طوابير FIFO، ورفع أولوية العمل المنتظر مع مرور الوقت (aging)، وحدود لتفضيل القرّاء، وحصص لكل عميل.",
+            "التشخيص: قِس إعادة المحاولات والتعارضات لكل مهمة، وزمن الانتظار لكل مهمة أو عميل. كثرة إعادة المحاولات مع قلة المهام المكتملة تشير إلى livelock، وذيل طويل في زمن الاستجابة لمجموعة فرعية يشير إلى التجويع."
+          ],
+          "pitfalls": [
+            "تسمية كل توقف جمودًا دون التحقق مما إذا كانت الخيوط محجوبة أم تدور في حلقة.",
+            "جعل كل الأقفال عادلة افتراضيًا دون قبول كلفة ذلك على الإنتاجية.",
+            "إضافة إعادة محاولات بتأخير ثابت، وهذا قد يكون سبب livelock نفسه."
+          ],
+          "followUps": [
+            "ما كلفة القفل العادل على الإنتاجية؟",
+            "كيف تمنع عميلًا كثير الطلبات من تجويع الآخرين في طابور مشترك؟"
+          ]
+        },
+        "ru": {
+          "title": "Livelock и голодание: потоки заняты, задачи стоят",
+          "prompt": "Ваши обработчики задач никогда не зависают, загрузка CPU высокая, но некоторые задачи выполняются часами, а несколько не завершаются вовсе. Объясните, что такое livelock и голодание (starvation), чем они отличаются от взаимной блокировки и как понять, с чем именно вы столкнулись.",
+          "hints": [
+            "При взаимной блокировке потоки заблокированы. Что делают потоки здесь?",
+            "Проверьте, стоит ли вся система или только отдельные задачи.",
+            "Подумайте о циклах повторов, которые реагируют друг на друга, и о планировщиках или блокировках, которые отдают предпочтение одним вызывающим."
+          ],
+          "goodAnswerOutline": [
+            "Взаимная блокировка: потоки заблокированы, ждут друг друга, и ничего не движется. Livelock: потоки продолжают работать и меняют состояние в ответ друг на друга, но полезная работа не завершается.",
+            "Голодание: система в целом продвигается, но конкретная задача раз за разом не получает ресурс, например из-за несправедливой блокировки, строгой очереди с приоритетами или читателей, которые постоянно занимают блокировку чтения-записи.",
+            "Пример livelock: два обработчика обнаруживают конфликт, ждут одно и то же фиксированное время и повторяют попытку синхронно. Экспоненциальный backoff со случайной составляющей нарушает эту симметрию.",
+            "Против голодания помогают справедливые блокировки или очереди FIFO, старение (aging), повышающее приоритет ожидающей работы, ограничение приоритета читателей и квоты на клиента.",
+            "Диагностика: считайте повторы и конфликты на задачу, время ожидания на задачу или клиента. Много повторов при малом числе завершений указывает на livelock, длинный хвост задержек у части задач указывает на голодание."
+          ],
+          "pitfalls": [
+            "Называть любое зависание взаимной блокировкой, не проверив, заблокированы потоки или крутятся в цикле.",
+            "Делать все блокировки справедливыми по умолчанию, не учитывая потерю пропускной способности.",
+            "Добавлять повторы с фиксированной задержкой, которые сами могут создать livelock."
+          ],
+          "followUps": [
+            "Во что обходится справедливая блокировка с точки зрения пропускной способности?",
+            "Как не дать одному шумному клиенту оставить без ресурсов остальных в общей очереди?"
+          ]
+        },
+        "zh": {
+          "title": "活锁与饥饿：线程很忙，任务却卡住",
+          "prompt": "您的任务工作线程从不卡死，CPU 使用率也很高，但有些任务要跑几个小时，少数任务永远完成不了。请解释什么是活锁（livelock）和饥饿（starvation），它们和死锁有何不同，以及您如何判断眼前是哪一种。",
+          "hints": [
+            "死锁时线程处于阻塞状态。这里的线程在做什么？",
+            "看看是整个系统都没有进展，还是只有部分任务没有进展。",
+            "想一想彼此相互响应的重试循环，以及偏袒某些调用方的调度器或锁。"
+          ],
+          "goodAnswerOutline": [
+            "死锁：线程互相等待而阻塞，什么都不动。活锁：线程一直在运行，并根据彼此的动作改变状态，但没有完成任何有用的工作。",
+            "饥饿：系统整体在推进，但某个任务一再拿不到资源，例如因为锁不公平、严格的优先级队列，或读者持续占用读写锁。",
+            "活锁示例：两个工作线程检测到冲突后，都等待相同的固定时间，再同步重试。带随机性的指数退避可以打破这种对称。",
+            "缓解饥饿的方法：公平锁或 FIFO 队列、随等待时间提高优先级（aging）、限制读者优先，以及按租户设置配额。",
+            "诊断：统计每个任务的重试和冲突次数，以及每个任务或租户的等待时间。重试很多而完成很少，说明可能是活锁；部分任务延迟长尾严重，说明可能是饥饿。"
+          ],
+          "pitfalls": [
+            "不检查线程是阻塞还是在空转，就把所有卡住都叫作死锁。",
+            "默认把所有锁都设为公平锁，却不考虑吞吐量的代价。",
+            "加入固定间隔的重试，而这本身就可能造成活锁。"
+          ],
+          "followUps": [
+            "公平锁会在吞吐量上付出什么代价？",
+            "在共享队列中，您如何防止一个高负载租户让其他租户饥饿？"
+          ]
+        },
+        "ja": {
+          "title": "ライブロックとスタベーション：忙しいのに進まないジョブ",
+          "prompt": "ジョブのワーカーは固まることがなく、CPU 使用率も高いのに、一部のジョブは何時間もかかり、いくつかは終わりません。ライブロックとスタベーション（飢餓状態）とは何か、それぞれデッドロックとどう違うか、目の前の現象がどちらなのかをどう見分けるかを説明してください。",
+          "hints": [
+            "デッドロックではスレッドはブロックされています。この場合、スレッドは何をしているでしょうか。",
+            "システム全体が進んでいないのか、一部のタスクだけなのかを確認してください。",
+            "互いに反応し合うリトライのループや、特定の呼び出し元を優遇するスケジューラやロックを考えてみてください。"
+          ],
+          "goodAnswerOutline": [
+            "デッドロックでは、スレッドが互いを待ってブロックされ、何も動きません。ライブロックでは、スレッドは動き続け、互いに反応して状態を変えますが、有用な処理は完了しません。",
+            "スタベーションでは、システム全体は進んでいるのに、特定のタスクだけが何度もリソースを得られません。不公平なロック、厳密な優先度キュー、読み書きロックを読み手が占有し続ける場合などが原因です。",
+            "ライブロックの例：2つのワーカーが競合を検出し、同じ固定時間だけ待って同時に再試行する。ランダム性のある指数バックオフで対称性を崩せます。",
+            "スタベーションへの対策には、公平なロックや FIFO キュー、待ち時間に応じて優先度を上げるエージング、読み手優先の制限、テナントごとのクォータがあります。",
+            "診断：ジョブごとのリトライ数と競合数、タスクやテナントごとの待ち時間を計測します。リトライが多く完了が少なければライブロック、一部のタスクだけレイテンシのテールが長ければスタベーションが疑われます。"
+          ],
+          "pitfalls": [
+            "スレッドがブロックしているのか空回りしているのかを確かめず、固まる現象をすべてデッドロックと呼ぶ。",
+            "スループットの低下を考えずに、すべてのロックを既定で公平にする。",
+            "固定間隔のリトライを追加し、それ自体がライブロックを生む。"
+          ],
+          "followUps": [
+            "公平なロックはスループットにどんなコストがありますか。",
+            "共有キューで、負荷の高い1テナントが他のテナントを飢えさせないようにするにはどうしますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-lock-free-cas-aba-problem",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Locks vs lock-free stacks: CAS and the ABA problem",
+          "prompt": "You are reviewing a lock-free stack that pushes and pops by running compare-and-swap on the head pointer. Explain how compare-and-swap works, what lock-free guarantees compared with a mutex, and how this stack can break because of the ABA problem. When would you still pick a lock?",
+          "hints": [
+            "CAS writes only if the value still equals what you read. What if it changed and then changed back?",
+            "Picture a node being popped, freed or reused, and pushed again while another thread is paused.",
+            "Lock-free is a progress guarantee for the system as a whole, not for each thread."
+          ],
+          "goodAnswerOutline": [
+            "CAS atomically compares a memory word with an expected value and writes the new value only if they match, reporting success or failure. Lock-free code retries in a loop when CAS fails.",
+            "Lock-free means some thread always makes progress even if others are suspended. Wait-free means every thread finishes in a bounded number of steps. A mutex gives neither: if the holder is descheduled, everyone waits.",
+            "ABA: thread 1 reads head A whose next is B, then pauses. Other threads pop A and B and push A back. Thread 1's CAS succeeds because head is A again, and it sets head to B, a node no longer in the stack.",
+            "Fixes: a version tag next to the pointer updated with a double-width CAS, hazard pointers or epoch-based reclamation, or a garbage collector, which keeps a node from being reused while any thread still references it, provided push always allocates a new node.",
+            "Pick a lock when contention is low, the critical section touches more than one word, or simplicity matters more than tail latency. Uncontended mutexes are cheap, and CAS retry loops can do worse under heavy contention."
+          ],
+          "pitfalls": [
+            "Claiming lock-free is faster in every case.",
+            "Ignoring memory reclamation in languages without a garbage collector.",
+            "Assuming an atomic read followed by an atomic write is the same as a single CAS."
+          ],
+          "followUps": [
+            "How would you measure whether the lock-free version is actually better for your workload?",
+            "What memory ordering does the CAS in this stack need in C++ or Rust?"
+          ]
+        },
+        "es": {
+          "title": "Locks frente a pilas lock-free: CAS y el problema ABA",
+          "prompt": "Estás revisando una pila lock-free que hace push y pop ejecutando compare-and-swap sobre el puntero a la cabeza. Explica cómo funciona compare-and-swap, qué garantiza lock-free frente a un mutex y cómo puede fallar esta pila por el problema ABA. ¿Cuándo seguirías eligiendo un lock?",
+          "hints": [
+            "CAS solo escribe si el valor sigue siendo el que leíste. ¿Y si cambió y luego volvió a su valor?",
+            "Imagina un nodo que se saca, se libera o se reutiliza y se vuelve a meter mientras otro hilo está en pausa.",
+            "Lock-free es una garantía de progreso para el sistema en conjunto, no para cada hilo."
+          ],
+          "goodAnswerOutline": [
+            "CAS compara de forma atómica una palabra de memoria con un valor esperado y escribe el nuevo valor solo si coinciden, indicando éxito o fallo. El código lock-free reintenta en bucle cuando CAS falla.",
+            "Lock-free significa que algún hilo siempre avanza aunque otros estén suspendidos. Wait-free significa que cada hilo termina en un número acotado de pasos. Un mutex no da ninguna de las dos: si el dueño pierde la CPU, todos esperan.",
+            "ABA: el hilo 1 lee la cabeza A, cuyo siguiente es B, y se pausa. Otros hilos sacan A y B y vuelven a meter A. El CAS del hilo 1 tiene éxito porque la cabeza vuelve a ser A, y pone como cabeza B, un nodo que ya no está en la pila.",
+            "Soluciones: una etiqueta de versión junto al puntero actualizada con un CAS de doble ancho, hazard pointers o recuperación por épocas, o un recolector de basura, que impide reutilizar un nodo mientras algún hilo lo referencie, siempre que push cree un nodo nuevo.",
+            "Elige un lock cuando la contención es baja, la sección crítica toca más de una palabra o la sencillez importa más que la latencia de cola. Un mutex sin contención es barato, y los bucles de CAS pueden rendir peor con mucha contención."
+          ],
+          "pitfalls": [
+            "Decir que lock-free siempre es más rápido.",
+            "Ignorar la recuperación de memoria en lenguajes sin recolector de basura.",
+            "Suponer que una lectura atómica seguida de una escritura atómica equivale a un único CAS."
+          ],
+          "followUps": [
+            "¿Cómo medirías si la versión lock-free es realmente mejor con tu carga?",
+            "¿Qué orden de memoria necesita el CAS de esta pila en C++ o Rust?"
+          ]
+        },
+        "fr": {
+          "title": "Verrous ou piles lock-free : le CAS et le problème ABA",
+          "prompt": "Vous relisez une pile lock-free qui empile et dépile en exécutant un compare-and-swap sur le pointeur de tête. Expliquez le fonctionnement du compare-and-swap, ce que garantit le lock-free par rapport à un mutex, et comment cette pile peut casser à cause du problème ABA. Quand choisiriez-vous quand même un verrou ?",
+          "hints": [
+            "Le CAS n'écrit que si la valeur est toujours celle que vous avez lue. Et si elle a changé puis repris sa valeur ?",
+            "Imaginez un nœud dépilé, libéré ou réutilisé, puis rempilé pendant qu'un autre thread est en pause.",
+            "Le lock-free est une garantie de progression pour le système dans son ensemble, pas pour chaque thread."
+          ],
+          "goodAnswerOutline": [
+            "Le CAS compare atomiquement un mot mémoire à une valeur attendue et n'écrit la nouvelle valeur que s'ils sont égaux, en signalant succès ou échec. Le code lock-free réessaie en boucle quand le CAS échoue.",
+            "Lock-free signifie qu'au moins un thread progresse toujours, même si d'autres sont suspendus. Wait-free signifie que chaque thread termine en un nombre borné d'étapes. Un mutex n'offre ni l'un ni l'autre : si son détenteur perd le processeur, tout le monde attend.",
+            "ABA : le thread 1 lit la tête A, dont le suivant est B, puis se met en pause. D'autres threads dépilent A et B, puis rempilent A. Le CAS du thread 1 réussit car la tête vaut de nouveau A, et place B en tête alors que B n'est plus dans la pile.",
+            "Solutions : une étiquette de version à côté du pointeur, mise à jour par un CAS double largeur, des hazard pointers ou une récupération par époques, ou un ramasse-miettes, qui empêche la réutilisation d'un nœud encore référencé, à condition que push alloue toujours un nouveau nœud.",
+            "Choisissez un verrou quand la contention est faible, que la section critique touche plus d'un mot, ou que la simplicité compte plus que la latence de queue. Un mutex non contesté coûte peu, et les boucles de CAS peuvent être moins bonnes sous forte contention."
+          ],
+          "pitfalls": [
+            "Affirmer que le lock-free est plus rapide dans tous les cas.",
+            "Ignorer la récupération mémoire dans les langages sans ramasse-miettes.",
+            "Croire qu'une lecture atomique suivie d'une écriture atomique équivaut à un seul CAS."
+          ],
+          "followUps": [
+            "Comment mesureriez-vous si la version lock-free est vraiment meilleure pour votre charge ?",
+            "Quel ordre mémoire le CAS de cette pile exige-t-il en C++ ou en Rust ?"
+          ]
+        },
+        "de": {
+          "title": "Locks oder Lock-free-Stacks: CAS und das ABA-Problem",
+          "prompt": "Sie prüfen einen Lock-free-Stack, der push und pop per Compare-and-Swap auf dem Head-Zeiger ausführt. Erklären Sie, wie Compare-and-Swap funktioniert, was Lock-free im Vergleich zu einem Mutex garantiert und wie dieser Stack am ABA-Problem scheitern kann. Wann würden Sie trotzdem einen Lock wählen?",
+          "hints": [
+            "CAS schreibt nur, wenn der Wert noch dem gelesenen entspricht. Was, wenn er sich geändert hat und dann zurückgeändert wurde?",
+            "Stellen Sie sich einen Knoten vor, der entfernt, freigegeben oder wiederverwendet und erneut eingefügt wird, während ein anderer Thread pausiert.",
+            "Lock-free ist eine Fortschrittsgarantie für das System als Ganzes, nicht für jeden Thread."
+          ],
+          "goodAnswerOutline": [
+            "CAS vergleicht atomar ein Speicherwort mit einem erwarteten Wert und schreibt den neuen Wert nur bei Gleichheit; das Ergebnis meldet Erfolg oder Misserfolg. Lock-free-Code wiederholt den Versuch in einer Schleife, wenn CAS fehlschlägt.",
+            "Lock-free heißt: Irgendein Thread macht immer Fortschritt, auch wenn andere angehalten sind. Wait-free heißt: Jeder Thread ist nach einer begrenzten Zahl von Schritten fertig. Ein Mutex bietet keins von beiden. Wird der Halter verdrängt, warten alle.",
+            "ABA: Thread 1 liest Head A mit Nachfolger B und pausiert. Andere Threads entfernen A und B und legen A wieder auf. Das CAS von Thread 1 gelingt, weil Head wieder A ist, und setzt Head auf B, einen Knoten, der nicht mehr im Stack liegt.",
+            "Abhilfe: ein Versionszähler neben dem Zeiger, aktualisiert per CAS doppelter Breite, Hazard Pointers oder epochenbasierte Speicherfreigabe, oder ein Garbage Collector, der die Wiederverwendung eines noch referenzierten Knotens verhindert, sofern push immer einen neuen Knoten anlegt.",
+            "Wählen Sie einen Lock, wenn die Konkurrenz gering ist, der kritische Abschnitt mehr als ein Wort berührt oder Einfachheit wichtiger ist als die Tail-Latenz. Ein unbestrittener Mutex ist billig, und CAS-Schleifen können unter hoher Konkurrenz schlechter abschneiden."
+          ],
+          "pitfalls": [
+            "Behaupten, Lock-free sei in jedem Fall schneller.",
+            "Die Speicherfreigabe in Sprachen ohne Garbage Collector ignorieren.",
+            "Annehmen, ein atomares Lesen gefolgt von einem atomaren Schreiben sei dasselbe wie ein einzelnes CAS."
+          ],
+          "followUps": [
+            "Wie würden Sie messen, ob die Lock-free-Version für Ihre Last wirklich besser ist?",
+            "Welche Speicherordnung braucht das CAS dieses Stacks in C++ oder Rust?"
+          ]
+        },
+        "ar": {
+          "title": "الأقفال أم المكدسات الخالية من الأقفال: CAS ومشكلة ABA",
+          "prompt": "تراجع مكدسًا خاليًا من الأقفال (lock-free) ينفّذ الإضافة والإزالة عبر compare-and-swap على مؤشر الرأس. اشرح كيف تعمل compare-and-swap، وما الذي يضمنه نمط lock-free مقارنةً بالـ mutex، وكيف يمكن أن ينكسر هذا المكدس بسبب مشكلة ABA. ومتى ستختار القفل رغم ذلك؟",
+          "hints": [
+            "لا تكتب CAS إلا إذا بقيت القيمة كما قرأتها. ماذا لو تغيّرت ثم عادت إلى قيمتها؟",
+            "تخيّل عقدة تُزال أو تُحرَّر أو يُعاد استخدامها، ثم تُضاف مجددًا بينما خيط آخر متوقف مؤقتًا.",
+            "نمط lock-free ضمان لتقدّم النظام ككل، لا لتقدّم كل خيط."
+          ],
+          "goodAnswerOutline": [
+            "تقارن CAS ذريًا كلمة في الذاكرة بقيمة متوقعة، ولا تكتب القيمة الجديدة إلا عند التطابق، ثم تُبلغ بالنجاح أو الفشل. تعيد الشيفرة الخالية من الأقفال المحاولة في حلقة عندما تفشل CAS.",
+            "يعني lock-free أن خيطًا ما يتقدم دائمًا حتى لو توقفت خيوط أخرى، ويعني wait-free أن كل خيط ينتهي خلال عدد محدود من الخطوات. الـ mutex لا يضمن أيًا منهما: إذا أُوقف حامل القفل، ينتظر الجميع.",
+            "ABA: يقرأ الخيط 1 الرأس A وتاليه B ثم يتوقف. تزيل خيوط أخرى A وB ثم تعيد إضافة A. تنجح CAS في الخيط 1 لأن الرأس عاد A، فتجعل B رأسًا مع أنه لم يعد في المكدس.",
+            "الحلول: وسم إصدار بجانب المؤشر يُحدَّث بعملية CAS مزدوجة العرض، أو hazard pointers أو الاسترداد القائم على الحقب (epochs)، أو جامع نفايات يمنع إعادة استخدام عقدة ما زال خيط يشير إليها، بشرط أن تنشئ عملية push عقدة جديدة دائمًا.",
+            "اختر القفل عندما يكون التنافس منخفضًا، أو عندما يمس القسم الحرج أكثر من كلمة واحدة، أو عندما تهم البساطة أكثر من زمن الاستجابة في الذيل. الـ mutex غير المتنازع عليه رخيص، وحلقات CAS قد تكون أسوأ تحت تنافس شديد."
+          ],
+          "pitfalls": [
+            "القول إن lock-free أسرع في كل الحالات.",
+            "تجاهل استرداد الذاكرة في اللغات التي لا تملك جامع نفايات.",
+            "افتراض أن قراءة ذرية تتبعها كتابة ذرية تساوي عملية CAS واحدة."
+          ],
+          "followUps": [
+            "كيف ستقيس ما إذا كانت النسخة الخالية من الأقفال أفضل فعلًا مع حمل العمل لديك؟",
+            "ما ترتيب الذاكرة الذي تحتاجه CAS في هذا المكدس بلغة C++ أو Rust؟"
+          ]
+        },
+        "ru": {
+          "title": "Блокировки или lock-free стек: CAS и проблема ABA",
+          "prompt": "Вы проверяете lock-free стек, который выполняет push и pop через compare-and-swap над указателем на вершину. Объясните, как работает compare-and-swap, что гарантирует lock-free по сравнению с мьютексом и как этот стек может сломаться из-за проблемы ABA. Когда вы всё же выбрали бы блокировку?",
+          "hints": [
+            "CAS записывает, только если значение всё ещё равно прочитанному. А если оно изменилось и вернулось обратно?",
+            "Представьте узел, который сняли, освободили или переиспользовали и снова положили, пока другой поток стоял на паузе.",
+            "Lock-free гарантирует прогресс системы в целом, а не каждого потока."
+          ],
+          "goodAnswerOutline": [
+            "CAS атомарно сравнивает слово памяти с ожидаемым значением и записывает новое, только если они совпадают, сообщая об успехе или неудаче. Lock-free код при неудаче повторяет попытку в цикле.",
+            "Lock-free означает, что какой-то поток всегда продвигается, даже если другие приостановлены. Wait-free означает, что каждый поток завершает операцию за ограниченное число шагов. Мьютекс не даёт ни того, ни другого: если владельца вытеснили, ждут все.",
+            "ABA: поток 1 читает вершину A со следующим B и засыпает. Другие потоки снимают A и B и снова кладут A. CAS потока 1 проходит, потому что вершина снова A, и делает вершиной B, которого в стеке уже нет.",
+            "Решения: метка версии рядом с указателем, обновляемая CAS двойной ширины, hazard pointers или освобождение по эпохам, либо сборщик мусора, который не даёт переиспользовать узел, пока на него есть ссылка, при условии что push всегда создаёт новый узел.",
+            "Выбирайте блокировку, когда конкуренция низкая, критическая секция затрагивает больше одного слова или простота важнее хвостовых задержек. Мьютекс без конкуренции дёшев, а циклы CAS при сильной конкуренции могут работать хуже."
+          ],
+          "pitfalls": [
+            "Утверждать, что lock-free всегда быстрее.",
+            "Игнорировать освобождение памяти в языках без сборщика мусора.",
+            "Считать, что атомарное чтение и затем атомарная запись равносильны одному CAS."
+          ],
+          "followUps": [
+            "Как бы вы измерили, действительно ли lock-free версия лучше на вашей нагрузке?",
+            "Какой порядок памяти нужен CAS в этом стеке на C++ или Rust?"
+          ]
+        },
+        "zh": {
+          "title": "锁与无锁栈：CAS 与 ABA 问题",
+          "prompt": "您正在评审一个无锁（lock-free）栈，它通过对栈顶指针执行 compare-and-swap 来实现入栈和出栈。请解释 compare-and-swap 的工作方式、与互斥锁相比无锁能保证什么，以及这个栈为什么会因 ABA 问题而出错。什么情况下您仍会选择使用锁？",
+          "hints": [
+            "CAS 只在值仍等于之前读到的值时才写入。如果它被改过又改回来了呢？",
+            "想象一个节点被弹出、释放或复用，又在另一个线程暂停期间被重新压入。",
+            "无锁是针对整个系统的进展保证，而不是针对每个线程。"
+          ],
+          "goodAnswerOutline": [
+            "CAS 以原子方式比较内存中的一个字和期望值，只有相等时才写入新值，并返回成功或失败。无锁代码在 CAS 失败时循环重试。",
+            "无锁表示即使其他线程被挂起，也总有某个线程在推进；无等待（wait-free）表示每个线程都能在有限步内完成。互斥锁两者都不保证：持锁线程一旦被调度出去，所有线程都要等。",
+            "ABA：线程 1 读到栈顶 A，其后继为 B，然后暂停。其他线程弹出 A 和 B，又把 A 压回。线程 1 的 CAS 因栈顶仍是 A 而成功，把栈顶设为已不在栈中的 B。",
+            "解决办法：在指针旁加版本号并用双字宽 CAS 更新，使用 hazard pointers 或基于纪元（epoch）的回收，或依赖垃圾回收器：只要还有线程引用某节点，它就不会被复用，前提是每次 push 都分配新节点。",
+            "在竞争较低、临界区涉及不止一个字，或简洁性比尾延迟更重要时，选择锁。无竞争的互斥锁开销很低，而高竞争下 CAS 重试循环可能表现更差。"
+          ],
+          "pitfalls": [
+            "认为无锁在任何情况下都更快。",
+            "在没有垃圾回收的语言中忽略内存回收问题。",
+            "以为一次原子读加一次原子写就等同于一次 CAS。"
+          ],
+          "followUps": [
+            "您会如何衡量无锁版本在您的负载下是否真的更好？",
+            "在 C++ 或 Rust 中，这个栈的 CAS 需要什么内存序？"
+          ]
+        },
+        "ja": {
+          "title": "ロックかロックフリーのスタックか：CAS と ABA 問題",
+          "prompt": "先頭ポインタに対する compare-and-swap で push と pop を行うロックフリーのスタックをレビューしています。compare-and-swap の仕組み、ミューテックスと比べてロックフリーが何を保証するか、そしてこのスタックが ABA 問題でどう壊れ得るかを説明してください。それでもロックを選ぶのはどんな場合ですか。",
+          "hints": [
+            "CAS は、値が読んだときのままの場合にだけ書き込みます。値が変わってから元に戻っていたらどうなるでしょうか。",
+            "別のスレッドが一時停止している間に、ノードが pop され、解放または再利用され、再び push される場面を想像してください。",
+            "ロックフリーはシステム全体としての進行保証であり、各スレッドの保証ではありません。"
+          ],
+          "goodAnswerOutline": [
+            "CAS は、メモリ上の1語を期待値とアトミックに比較し、一致した場合にだけ新しい値を書き込み、成功か失敗かを返します。ロックフリーのコードは CAS が失敗するとループで再試行します。",
+            "ロックフリーとは、他のスレッドが停止していても、どれかのスレッドは必ず進むことです。ウェイトフリーとは、すべてのスレッドが有限のステップで完了することです。ミューテックスはどちらも保証せず、保持者がスケジュールから外れると全員が待ちます。",
+            "ABA：スレッド1が先頭 A（次は B）を読み、停止します。他のスレッドが A と B を pop し、A を再び push します。先頭が再び A なのでスレッド1の CAS は成功し、すでにスタックにない B を先頭にしてしまいます。",
+            "対策として、ポインタの横にバージョンタグを置き倍幅の CAS で更新する方法、ハザードポインタやエポックベースの回収、ガベージコレクタがあります。GC は参照の残るノードの再利用を防ぎますが、push が常に新しいノードを確保することが前提です。",
+            "競合が少ない場合、クリティカルセクションが1語より多くを扱う場合、テールレイテンシより単純さが重要な場合はロックを選びます。競合のないミューテックスは安価で、競合が激しいと CAS の再試行ループのほうが遅くなることもあります。"
+          ],
+          "pitfalls": [
+            "ロックフリーは常に速いと言い切る。",
+            "ガベージコレクタのない言語でメモリ回収を考慮しない。",
+            "アトミックな読み込みの後にアトミックな書き込みをすれば、1回の CAS と同じだと考える。"
+          ],
+          "followUps": [
+            "あなたのワークロードでロックフリー版が本当に優れているかを、どう測定しますか。",
+            "C++ や Rust では、このスタックの CAS にどのメモリオーダーが必要ですか。"
+          ]
+        }
+      }
+    }
+  ]
+}

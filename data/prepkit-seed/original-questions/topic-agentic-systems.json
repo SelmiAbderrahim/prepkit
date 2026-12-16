@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "batch": "topic-agentic-systems",
+  "questions": [
+    {
+      "slug": "fde-agent-that-can-raise-purchase-orders",
+      "kind": "concept",
+      "topicId": "agentic-systems",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "security-engineer",
+        "backend-engineer",
+        "ml-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Permissions, approvals and audit for an agent that raises purchase orders",
+          "prompt": "A facilities management company (call it Wrenfield Facilities) wants an agent that reads maintenance requests, finds parts in the approved catalogue, and drafts and submits purchase orders through the company's procurement API. That API can create, amend, submit and cancel purchase orders, add new suppliers and change delivery addresses. Today 70 buyers raise about 1,500 orders a month, most under USD 500. Decide which tools the agent gets, which steps need human approval, what limits apply, and what the audit trail records.",
+          "hints": [
+            "Go through the API operations one by one. Which ones does this use case actually need?",
+            "Which actions are easy to undo, and which move money or change who gets paid?",
+            "An agent can loop, or be steered by text inside a maintenance request. What limits still hold if its reasoning goes wrong?"
+          ],
+          "goodAnswerOutline": [
+            "Least privilege: expose narrow tools such as search_catalogue, create_draft_po and submit_po (only for drafts the agent created), behind a service you own rather than the raw API. Adding suppliers and changing delivery addresses stay out of reach, because both are common fraud routes.",
+            "Approval: at first a buyer approves every submission. Later, auto-submission may cover approved catalogue items from existing suppliers under a low threshold; anything else (new item, over threshold, odd quantity) goes to a buyer, and amounts above existing approval limits to a manager.",
+            "Hard limits enforced by the server, not the prompt: a per-order cap, daily and monthly caps per site, a maximum quantity per line, a rate limit on submissions, idempotency keys so a retry cannot create a duplicate order, and a check that the delivery address belongs to the requesting site.",
+            "Identity: the agent acts for a named requester through a scoped service identity, so every order shows who asked, what the agent did and who approved it. Its credentials cover only these operations and are rotated.",
+            "Audit trail: an append-only record per order with the source request, the agent's tool calls with arguments and results, the model and prompt version, the approver and timestamps, so finance can reconstruct why each order exists.",
+            "Safety net: alerts on anomalies such as spend spikes or repeated cancellations, a kill switch that stops submissions while keeping drafts, and a regular review of a sample of auto-submitted orders. Thresholds widen only on evidence from those reviews."
+          ],
+          "pitfalls": [
+            "Handing the agent a full-scope procurement API key because it is quicker to integrate.",
+            "Writing limits only as prompt instructions, which a crafted maintenance request can talk the model past.",
+            "No idempotency, so a timeout followed by a retry creates two identical orders.",
+            "Logging only the final order, not the request and tool calls that led to it."
+          ],
+          "followUps": [
+            "Buyers say approving every draft is slower than doing the work themselves. How do you decide what to automate next?",
+            "A supplier's change of bank details arrives by email and ends up inside a maintenance request. Trace what your design does with it."
+          ]
+        },
+        "es": {
+          "title": "Permisos, aprobaciones y auditoría para un agente que emite órdenes de compra",
+          "prompt": "Una empresa de gestión de instalaciones (llamémosla Wrenfield Facilities) quiere un agente que lea las solicitudes de mantenimiento, busque piezas en el catálogo aprobado y redacte y envíe órdenes de compra a través de la API de compras de la empresa. Esa API permite crear, modificar, enviar y cancelar órdenes de compra, dar de alta proveedores nuevos y cambiar direcciones de entrega. Hoy, 70 compradores emiten unas 1500 órdenes al mes, la mayoría por menos de 500 USD. Decide qué herramientas recibe el agente, qué pasos necesitan aprobación humana, qué límites se aplican y qué registra la pista de auditoría.",
+          "hints": [
+            "Repasa las operaciones de la API una por una. ¿Cuáles necesita realmente este caso de uso?",
+            "¿Qué acciones son fáciles de deshacer y cuáles mueven dinero o cambian a quién se paga?",
+            "Un agente puede entrar en bucle o dejarse dirigir por el texto de una solicitud de mantenimiento. ¿Qué límites se mantienen aunque su razonamiento falle?"
+          ],
+          "goodAnswerOutline": [
+            "Mínimo privilegio: exponer herramientas acotadas como search_catalogue, create_draft_po y submit_po (solo para borradores que creó el agente), detrás de un servicio propio en lugar de la API en bruto. Dar de alta proveedores y cambiar direcciones de entrega quedan fuera de su alcance, porque ambas son vías habituales de fraude.",
+            "Aprobación: al principio, un comprador aprueba cada envío. Más adelante, el envío automático puede cubrir artículos del catálogo aprobado de proveedores existentes por debajo de un umbral bajo; todo lo demás (artículo nuevo, por encima del umbral, cantidad inusual) va a un comprador, y los importes por encima de los límites de aprobación ya vigentes, a un responsable.",
+            "Límites estrictos aplicados por el servidor, no por el prompt: un tope por orden, topes diarios y mensuales por centro, una cantidad máxima por línea, un límite de tasa de envíos, claves de idempotencia para que un reintento no cree una orden duplicada y una comprobación de que la dirección de entrega pertenece al centro solicitante.",
+            "Identidad: el agente actúa en nombre de un solicitante concreto mediante una identidad de servicio acotada, de modo que cada orden muestra quién la pidió, qué hizo el agente y quién la aprobó. Sus credenciales cubren solo estas operaciones y se rotan.",
+            "Pista de auditoría: un registro de solo anexado por orden con la solicitud de origen, las llamadas a herramientas del agente con sus argumentos y resultados, la versión del modelo y del prompt, el aprobador y las marcas de tiempo, para que finanzas pueda reconstruir por qué existe cada orden.",
+            "Red de seguridad: alertas ante anomalías como picos de gasto o cancelaciones repetidas, un interruptor de emergencia que detiene los envíos y conserva los borradores, y una revisión periódica de una muestra de órdenes enviadas automáticamente. Los umbrales solo se amplían con la evidencia de esas revisiones."
+          ],
+          "pitfalls": [
+            "Dar al agente una clave de la API de compras con alcance completo porque es más rápido de integrar.",
+            "Escribir los límites solo como instrucciones del prompt, que una solicitud de mantenimiento bien elaborada puede saltarse convenciendo al modelo.",
+            "No usar idempotencia, de modo que un timeout seguido de un reintento crea dos órdenes idénticas.",
+            "Registrar solo la orden final, no la solicitud ni las llamadas a herramientas que llevaron a ella."
+          ],
+          "followUps": [
+            "Los compradores dicen que aprobar cada borrador es más lento que hacer el trabajo ellos mismos. ¿Cómo decides qué automatizar a continuación?",
+            "Un cambio de datos bancarios de un proveedor llega por correo y acaba dentro de una solicitud de mantenimiento. Sigue lo que hace tu diseño con él."
+          ]
+        },
+        "fr": {
+          "title": "Droits, validations et traçabilité pour un agent qui émet des bons de commande",
+          "prompt": "Une société de services aux bâtiments (appelons-la Wrenfield Facilities) veut un agent qui lit les demandes de maintenance, trouve les pièces dans le catalogue approuvé, puis rédige et soumet des bons de commande via l'API d'achats de l'entreprise. Cette API permet de créer, modifier, soumettre et annuler des bons de commande, d'ajouter de nouveaux fournisseurs et de changer les adresses de livraison. Aujourd'hui, 70 acheteurs émettent environ 1 500 commandes par mois, la plupart sous 500 USD. Décidez quels outils l'agent reçoit, quelles étapes exigent une validation humaine, quelles limites s'appliquent et ce que la piste d'audit enregistre.",
+          "hints": [
+            "Passez en revue les opérations de l'API une par une. Lesquelles ce cas d'usage exige-t-il vraiment ?",
+            "Quelles actions sont faciles à annuler, et lesquelles déplacent de l'argent ou changent qui est payé ?",
+            "Un agent peut tourner en boucle, ou être orienté par du texte glissé dans une demande de maintenance. Quelles limites tiennent encore si son raisonnement déraille ?"
+          ],
+          "goodAnswerOutline": [
+            "Moindre privilège : exposer des outils étroits comme search_catalogue, create_draft_po et submit_po (uniquement pour les brouillons créés par l'agent), derrière un service que vous maîtrisez plutôt que l'API brute. L'ajout de fournisseurs et le changement d'adresse de livraison restent hors de portée, car ce sont deux voies de fraude courantes.",
+            "Validation : au début, un acheteur valide chaque soumission. Plus tard, la soumission automatique peut couvrir les articles du catalogue approuvé chez des fournisseurs existants sous un seuil bas ; tout le reste (nouvel article, montant au-dessus du seuil, quantité inhabituelle) va à un acheteur, et les montants au-delà des plafonds d'approbation existants à un responsable.",
+            "Limites strictes appliquées par le serveur, pas par le prompt : plafond par commande, plafonds journalier et mensuel par site, quantité maximale par ligne, limite de débit sur les soumissions, clés d'idempotence pour qu'une relance ne crée pas de doublon, et vérification que l'adresse de livraison appartient au site demandeur.",
+            "Identité : l'agent agit pour un demandeur nommé via une identité de service à portée limitée, si bien que chaque commande montre qui l'a demandée, ce que l'agent a fait et qui l'a validée. Ses identifiants ne couvrent que ces opérations et font l'objet d'une rotation.",
+            "Piste d'audit : un enregistrement en ajout seul par commande, avec la demande d'origine, les appels d'outils de l'agent avec arguments et résultats, la version du modèle et du prompt, le validateur et les horodatages, pour que la finance puisse reconstituer la raison d'être de chaque commande.",
+            "Filet de sécurité : alertes sur les anomalies comme un pic de dépenses ou des annulations répétées, un coupe-circuit qui arrête les soumissions tout en conservant les brouillons, et une revue régulière d'un échantillon de commandes soumises automatiquement. Les seuils ne s'élargissent qu'au vu de ces revues."
+          ],
+          "pitfalls": [
+            "Confier à l'agent une clé d'API d'achats à portée complète parce que l'intégration va plus vite.",
+            "N'écrire les limites que sous forme d'instructions dans le prompt, qu'une demande de maintenance habilement rédigée peut faire contourner au modèle.",
+            "Aucune idempotence, si bien qu'un délai dépassé suivi d'une relance crée deux commandes identiques.",
+            "Ne journaliser que la commande finale, sans la demande ni les appels d'outils qui y ont mené."
+          ],
+          "followUps": [
+            "Les acheteurs trouvent que valider chaque brouillon prend plus de temps que de faire le travail eux-mêmes. Comment décidez-vous quoi automatiser ensuite ?",
+            "Un changement de coordonnées bancaires d'un fournisseur arrive par e-mail et se retrouve dans une demande de maintenance. Retracez ce que votre conception en fait."
+          ]
+        },
+        "de": {
+          "title": "Rechte, Freigaben und Audit für einen Agenten, der Bestellungen auslöst",
+          "prompt": "Ein Facility-Management-Unternehmen (nennen wir es Wrenfield Facilities) möchte einen Agenten, der Wartungsanfragen liest, Teile im freigegebenen Katalog findet und über die Beschaffungs-API des Unternehmens Bestellungen entwirft und absendet. Diese API kann Bestellungen anlegen, ändern, absenden und stornieren, neue Lieferanten anlegen und Lieferadressen ändern. Heute lösen 70 Einkäufer rund 1.500 Bestellungen im Monat aus, die meisten unter USD 500. Entscheiden Sie, welche Tools der Agent bekommt, welche Schritte eine menschliche Freigabe brauchen, welche Limits gelten und was der Audit-Trail festhält.",
+          "hints": [
+            "Gehen Sie die API-Operationen einzeln durch. Welche braucht dieser Anwendungsfall wirklich?",
+            "Welche Aktionen lassen sich leicht rückgängig machen, und welche bewegen Geld oder ändern, wer bezahlt wird?",
+            "Ein Agent kann in Schleifen geraten oder durch Text in einer Wartungsanfrage gelenkt werden. Welche Limits gelten auch dann noch, wenn seine Schlussfolgerungen danebenliegen?"
+          ],
+          "goodAnswerOutline": [
+            "Minimale Rechte: schmale Tools wie search_catalogue, create_draft_po und submit_po (nur für vom Agenten erstellte Entwürfe) hinter einem eigenen Service statt der rohen API. Lieferanten anlegen und Lieferadressen ändern bleiben außer Reichweite, weil beides typische Betrugswege sind.",
+            "Freigabe: Anfangs gibt ein Einkäufer jede Bestellung frei. Später kann die automatische Übermittlung Katalogartikel bestehender Lieferanten unter einer niedrigen Schwelle abdecken; alles andere (neuer Artikel, über der Schwelle, ungewöhnliche Menge) geht an einen Einkäufer, und Beträge über den bestehenden Freigabegrenzen gehen an eine Führungskraft.",
+            "Harte Limits, die der Server durchsetzt, nicht der Prompt: eine Obergrenze pro Bestellung, Tages- und Monatsgrenzen pro Standort, eine Höchstmenge pro Position, ein Rate Limit für Übermittlungen, Idempotenzschlüssel, damit ein erneuter Versuch keine doppelte Bestellung erzeugt, und eine Prüfung, dass die Lieferadresse zum anfragenden Standort gehört.",
+            "Identität: Der Agent handelt für eine namentlich bekannte anfragende Person über eine eingeschränkte Dienstidentität, sodass jede Bestellung zeigt, wer gefragt hat, was der Agent getan hat und wer freigegeben hat. Seine Zugangsdaten decken nur diese Operationen ab und werden rotiert.",
+            "Audit-Trail: ein nur anfügbarer Datensatz pro Bestellung mit der ursprünglichen Anfrage, den Tool-Aufrufen des Agenten samt Argumenten und Ergebnissen, Modell- und Prompt-Version, Freigebendem und Zeitstempeln, damit die Finanzabteilung nachvollziehen kann, warum jede Bestellung existiert.",
+            "Sicherheitsnetz: Warnungen bei Auffälligkeiten wie Ausgabenspitzen oder wiederholten Stornierungen, ein Notschalter, der Übermittlungen stoppt und Entwürfe behält, und eine regelmäßige Prüfung einer Stichprobe automatisch übermittelter Bestellungen. Schwellen steigen nur, wenn diese Prüfungen es belegen."
+          ],
+          "pitfalls": [
+            "Dem Agenten einen Beschaffungs-API-Schlüssel mit vollen Rechten geben, weil die Integration so schneller geht.",
+            "Limits nur als Prompt-Anweisungen formulieren, an denen eine präparierte Wartungsanfrage das Modell vorbeireden kann.",
+            "Keine Idempotenz, sodass ein Timeout mit anschließendem erneutem Versuch zwei identische Bestellungen erzeugt.",
+            "Nur die fertige Bestellung protokollieren, nicht die Anfrage und die Tool-Aufrufe, die dazu geführt haben."
+          ],
+          "followUps": [
+            "Einkäufer sagen, jeden Entwurf freizugeben sei langsamer, als die Arbeit selbst zu machen. Wie entscheiden Sie, was als Nächstes automatisiert wird?",
+            "Die geänderte Bankverbindung eines Lieferanten kommt per E-Mail und landet in einer Wartungsanfrage. Verfolgen Sie, was Ihr Design damit macht."
+          ]
+        },
+        "ar": {
+          "title": "الصلاحيات والموافقات والتدقيق لوكيل ينشئ أوامر الشراء",
+          "prompt": "تريد شركة لإدارة المرافق (لنسمّها Wrenfield Facilities) وكيلًا (agent) يقرأ طلبات الصيانة، ويجد القطع في الكتالوج المعتمد، ويصوغ أوامر الشراء ويقدّمها عبر واجهة API للمشتريات في الشركة. تستطيع هذه الواجهة إنشاء أوامر الشراء وتعديلها وتقديمها وإلغاءها، وإضافة موردين جدد، وتغيير عناوين التسليم. اليوم ينشئ 70 مشتريًا نحو 1,500 أمر شهريًا، أغلبها أقل من USD 500. قرّر الأدوات التي يحصل عليها الوكيل، والخطوات التي تحتاج إلى موافقة بشرية، والحدود المطبّقة، وما يسجّله سجل التدقيق.",
+          "hints": [
+            "مرّ على عمليات الواجهة واحدة تلو الأخرى. أيها تحتاجه حالة الاستخدام هذه فعلًا؟",
+            "أي الأفعال يسهل التراجع عنها، وأيها ينقل المال أو يغيّر الجهة التي تتلقى الدفع؟",
+            "قد يدخل الوكيل في حلقة، أو يوجّهه نص داخل طلب صيانة. ما الحدود التي تظل قائمة إذا أخطأ تفكيره؟"
+          ],
+          "goodAnswerOutline": [
+            "أقل صلاحية لازمة: أتِح أدوات ضيقة مثل search_catalogue وcreate_draft_po وsubmit_po (للمسودات التي أنشأها الوكيل فقط)، خلف خدمة تملكها بدل الواجهة الخام. أما إضافة الموردين وتغيير عناوين التسليم فتبقى بعيدة عن متناوله، لأنهما من أشهر طرق الاحتيال.",
+            "الموافقة: في البداية يوافق مشترٍ على كل تقديم. لاحقًا قد يشمل التقديم التلقائي أصناف الكتالوج المعتمد من موردين حاليين تحت حد منخفض؛ وكل ما عدا ذلك (صنف جديد، أو تجاوز للحد، أو كمية غير معتادة) يذهب إلى مشترٍ، والمبالغ التي تتجاوز حدود الموافقة القائمة تذهب إلى مدير.",
+            "حدود صارمة يفرضها الخادم لا المطالبة: سقف لكل أمر، وسقوف يومية وشهرية لكل موقع، وحد أقصى للكمية في كل بند، وحد لمعدل التقديم، ومفاتيح عدم تكرار (idempotency keys) حتى لا تُنشئ إعادة المحاولة أمرًا مكررًا، وفحص أن عنوان التسليم يتبع الموقع الطالب.",
+            "الهوية: يعمل الوكيل نيابة عن طالب مسمّى عبر هوية خدمة محدودة النطاق، فيُظهر كل أمر من طلبه وما فعله الوكيل ومن وافق عليه. ولا تغطي بيانات اعتماده إلا هذه العمليات، وتُدوَّر دوريًا.",
+            "سجل التدقيق: سجل لا يقبل إلا الإضافة لكل أمر، يضم الطلب الأصلي، واستدعاءات أدوات الوكيل بوسائطها ونتائجها، وإصدار النموذج والمطالبة، والموافق، والطوابع الزمنية، حتى يستطيع فريق المالية إعادة بناء سبب وجود كل أمر.",
+            "شبكة أمان: تنبيهات على الحالات الشاذة مثل قفزات الإنفاق أو تكرار الإلغاءات، ومفتاح إيقاف يوقف التقديم مع الإبقاء على المسودات، ومراجعة منتظمة لعيّنة من الأوامر المقدّمة تلقائيًا. ولا تتسع الحدود إلا بأدلة من هذه المراجعات."
+          ],
+          "pitfalls": [
+            "تسليم الوكيل مفتاح API للمشتريات بكامل الصلاحيات لأن التكامل أسرع بهذه الطريقة.",
+            "كتابة الحدود كتعليمات في المطالبة فقط، وهو ما يمكن لطلب صيانة مصاغ بمكر أن يقنع النموذج بتجاوزه.",
+            "غياب عدم التكرار (idempotency)، فتؤدي مهلة منتهية تليها إعادة محاولة إلى أمرين متطابقين.",
+            "تسجيل الأمر النهائي وحده، دون الطلب واستدعاءات الأدوات التي أدت إليه."
+          ],
+          "followUps": [
+            "يقول المشترون إن الموافقة على كل مسودة أبطأ من أن ينجزوا العمل بأنفسهم. كيف تقرر ما تؤتمته بعد ذلك؟",
+            "يصل تغيير في البيانات المصرفية لأحد الموردين عبر البريد الإلكتروني وينتهي داخل طلب صيانة. تتبّع ما يفعله تصميمك به."
+          ]
+        },
+        "ru": {
+          "title": "Права, согласования и аудит для агента, который оформляет заказы на закупку",
+          "prompt": "Компания по эксплуатации зданий (назовём её Wrenfield Facilities) хочет агента, который читает заявки на обслуживание, находит детали в утверждённом каталоге, готовит и отправляет заказы на закупку через API закупочной системы компании. Этот API умеет создавать, изменять, отправлять и отменять заказы, добавлять новых поставщиков и менять адреса доставки. Сейчас 70 закупщиков оформляют около 1500 заказов в месяц, большинство дешевле USD 500. Решите, какие инструменты получает агент, какие шаги требуют согласования человеком, какие действуют лимиты и что записывается в журнал аудита.",
+          "hints": [
+            "Пройдитесь по операциям API по одной. Какие из них действительно нужны для этого сценария?",
+            "Какие действия легко отменить, а какие двигают деньги или меняют получателя платежа?",
+            "Агент может зациклиться или поддаться тексту внутри заявки на обслуживание. Какие ограничения продолжают действовать, если его рассуждения пошли не туда?"
+          ],
+          "goodAnswerOutline": [
+            "Минимальные привилегии: дать узкие инструменты вроде search_catalogue, create_draft_po и submit_po (только для черновиков, созданных самим агентом) через ваш собственный сервис, а не голый API. Добавление поставщиков и смена адреса доставки недоступны, потому что это типичные пути мошенничества.",
+            "Согласование: сначала закупщик утверждает каждую отправку. Позже автоотправку можно разрешить для позиций из утверждённого каталога от существующих поставщиков ниже небольшого порога; всё остальное (новая позиция, превышение порога, необычное количество) идёт закупщику, а суммы выше действующих лимитов согласования идут руководителю.",
+            "Жёсткие лимиты на сервере, а не в промпте: потолок на заказ, дневной и месячный потолок на объект, максимальное количество в строке, ограничение частоты отправок, ключи идемпотентности, чтобы повтор не создал дубль заказа, и проверка, что адрес доставки принадлежит объекту, от которого пришла заявка.",
+            "Идентичность: агент действует от имени конкретного заявителя через сервисную учётную запись с ограниченными правами, поэтому по каждому заказу видно, кто попросил, что сделал агент и кто утвердил. Его учётные данные покрывают только эти операции и регулярно ротируются.",
+            "Журнал аудита: запись только на добавление по каждому заказу с исходной заявкой, вызовами инструментов агента с аргументами и результатами, версиями модели и промпта, согласующим и временными метками, чтобы финансы могли восстановить, откуда взялся каждый заказ.",
+            "Страховка: оповещения об аномалиях вроде всплеска расходов или повторных отмен, аварийный выключатель, который останавливает отправку, но сохраняет черновики, и регулярный разбор выборки автоматически отправленных заказов. Пороги расширяются только на основании этих разборов."
+          ],
+          "pitfalls": [
+            "Выдать агенту ключ закупочного API с полными правами, потому что так быстрее интегрировать.",
+            "Записать лимиты только инструкциями в промпте, которые специально составленная заявка может уговорить модель обойти.",
+            "Отсутствие идемпотентности, из-за которого тайм-аут и повтор создают два одинаковых заказа.",
+            "Записывать в лог только итоговый заказ, без заявки и вызовов инструментов, которые к нему привели."
+          ],
+          "followUps": [
+            "Закупщики говорят, что утверждать каждый черновик дольше, чем сделать работу самим. Как вы решите, что автоматизировать дальше?",
+            "Письмо поставщика о смене банковских реквизитов оказывается внутри заявки на обслуживание. Проследите, что с ним сделает ваша архитектура."
+          ]
+        },
+        "zh": {
+          "title": "能创建采购订单的智能体：权限、审批与审计",
+          "prompt": "一家设施管理公司（这里称为 Wrenfield Facilities）想要一个智能体：读取维修请求，在核准目录中查找零件，并通过公司的采购 API 起草和提交采购订单。这个 API 可以创建、修改、提交和取消采购订单，还能添加新供应商、更改收货地址。目前 70 名采购员每月下约 1,500 张订单，大多数低于 500 USD。请决定智能体能使用哪些工具、哪些步骤需要人工审批、适用哪些限额，以及审计记录要包含什么。",
+          "hints": [
+            "把 API 操作逐一过一遍。这个场景实际需要哪些？",
+            "哪些操作容易撤销？哪些会动用资金或改变收款方？",
+            "智能体可能陷入循环，也可能被维修请求里的文字操纵。即使它的推理出了错，哪些限制仍然有效？"
+          ],
+          "goodAnswerOutline": [
+            "最小权限：只开放窄范围的工具，例如 search_catalogue、create_draft_po 和 submit_po（仅限智能体自己创建的草稿），并通过你自己掌控的服务封装，而不是直接暴露原始 API。添加供应商和更改收货地址不在其权限范围内，因为两者都是常见的欺诈途径。",
+            "审批：初期由采购员审批每一次提交。之后，可以允许对低于较低阈值、来自现有供应商的核准目录物品自动提交；其他情况（新物品、超过阈值、数量异常）交给采购员，超过公司现有审批限额的金额交给经理。",
+            "由服务端而不是提示词强制执行的硬性限额：单笔订单上限、每个站点的每日和每月上限、每行最大数量、提交频率限制、幂等键（确保重试不会生成重复订单），以及检查收货地址是否属于发起请求的站点。",
+            "身份：智能体通过限定范围的服务身份，代表一位具名的请求人行事，因此每张订单都能看出是谁提出的、智能体做了什么、谁批准的。它的凭据只覆盖这些操作，并定期轮换。",
+            "审计记录：每张订单一条只追加的记录，包括来源请求、智能体的工具调用及其参数和结果、模型和提示词版本、审批人以及时间戳，让财务能还原每张订单的来龙去脉。",
+            "安全网：对支出激增、反复取消等异常发出告警；紧急关闭开关可停止提交但保留草稿；定期抽查一部分自动提交的订单。只有抽查结果提供了依据，才放宽阈值。"
+          ],
+          "pitfalls": [
+            "图集成省事，直接把全权限的采购 API 密钥交给智能体。",
+            "限额只写在提示词里，一份精心构造的维修请求就能说服模型越过限制。",
+            "没有幂等机制，一次超时加一次重试就生成两张一模一样的订单。",
+            "只记录最终订单，不记录导致它的请求和工具调用。"
+          ],
+          "followUps": [
+            "采购员说，逐张审批草稿比自己动手还慢。你如何决定下一步自动化什么？",
+            "一家供应商通过邮件发来银行账户变更，这封邮件最终出现在一份维修请求里。说说你的设计会如何处理它。"
+          ]
+        },
+        "ja": {
+          "title": "発注書を起票するエージェントの権限、承認、監査証跡",
+          "prompt": "ある施設管理会社（仮に Wrenfield Facilities とします）は、保守依頼を読み、承認済みカタログから部品を探し、会社の調達 API を通じて発注書を下書きして提出するエージェントを求めています。この API では発注書の作成、修正、提出、取消ができ、新しい仕入先の追加や納品先住所の変更もできます。現在は70人の購買担当者が月に約1,500件を発注しており、その大半は USD 500 未満です。エージェントにどのツールを与えるか、どの段階に人の承認が必要か、どんな制限をかけるか、監査証跡に何を記録するかを決めてください。",
+          "hints": [
+            "API の操作を一つずつ確認してください。このユースケースで本当に必要なのはどれですか。",
+            "簡単に取り消せる操作はどれで、お金を動かしたり支払先を変えたりする操作はどれですか。",
+            "エージェントはループに陥ったり、保守依頼の中のテキストに誘導されたりします。推論がおかしくなっても有効な制限は何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "最小権限：生の API ではなく自社で管理するサービスの背後に、search_catalogue、create_draft_po、submit_po（エージェント自身が作った下書きに限る）といった範囲の狭いツールを用意します。仕入先の追加と納品先住所の変更はどちらもよくある不正の経路なので、手の届かないところに置きます。",
+            "承認：最初は、すべての提出を購買担当者が承認します。その後、既存の仕入先からの承認済みカタログ品で、低い閾値を下回るものに限って自動提出を認めることもあります。それ以外（新しい品目、閾値超え、不自然な数量）は購買担当者に回し、既存の承認権限を超える金額はマネージャーに回します。",
+            "制限はプロンプトではなくサーバー側で強制します。発注1件あたりの上限、拠点ごとの日次と月次の上限、明細行ごとの最大数量、提出のレート制限、リトライで重複発注が起きないようにする冪等キー、納品先住所が依頼元の拠点のものかの確認です。",
+            "ID：エージェントは、名前のある依頼者のために、範囲を限定したサービス ID を通じて動きます。これにより、どの発注書でも、誰が依頼し、エージェントが何をし、誰が承認したかがわかります。認証情報はこれらの操作だけに限定し、ローテーションします。",
+            "監査証跡：発注書ごとに追記専用の記録を残します。元の依頼、引数と結果を含むエージェントのツール呼び出し、モデルとプロンプトのバージョン、承認者、タイムスタンプです。財務部門は、各発注書がなぜ存在するのかを再構成できます。",
+            "セーフティネット：支出の急増や取消の繰り返しといった異常へのアラート、下書きは残したまま提出だけを止めるキルスイッチ、自動提出された発注書のサンプルの定期レビューです。閾値はそのレビューで得た根拠がある場合にだけ広げます。"
+          ],
+          "pitfalls": [
+            "連携が早く済むからと、すべての権限を持つ調達 API のキーをエージェントに渡すこと。",
+            "制限をプロンプトの指示としてだけ書き、細工された保守依頼でモデルがそれを越えるよう誘導されてしまうこと。",
+            "冪等性がなく、タイムアウト後のリトライで同じ発注書が2件できること。",
+            "最終的な発注書だけを記録し、そこに至った依頼やツール呼び出しを記録しないこと。"
+          ],
+          "followUps": [
+            "購買担当者からは、下書きを毎回承認するほうが自分で作業するより遅いという声が出ています。次に何を自動化するかをどう決めますか。",
+            "ある仕入先から振込先口座の変更連絡がメールで届き、それが保守依頼の中に入り込みました。あなたの設計がそれをどう扱うかをたどってください。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "fde-human-review-queue-for-agent-actions",
+      "kind": "system_design",
+      "topicId": "agentic-systems",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "backend-engineer",
+        "ml-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "A human review queue for a delivery agent's low-confidence actions",
+          "prompt": "A parcel delivery company (call it Harrowmere Logistics) runs an agent that handles delivery-exception emails: it reschedules deliveries, updates delivery instructions and issues goodwill credits of up to USD 25. It handles about 6,000 emails a day. Actions the agent is unsure about, or that fall outside its rules, must go to a human review queue staffed by 15 reviewers across two shifts. Design that queue: how items are routed, what a reviewer sees, the service levels, and how review outcomes feed back into the system.",
+          "hints": [
+            "Start with what sends an item to review: the agent's own confidence only, or rules you control as well?",
+            "A reviewer should be able to decide in a minute or two. What do they need on one screen?",
+            "Some reviews are urgent because a van leaves early the next morning. How does the queue know?",
+            "Every decision is a labelled example. Where does it go?"
+          ],
+          "goodAnswerOutline": [
+            "Routing triggers: rules (credit above a threshold, address change to a new postcode, repeat claimant, complaint keywords) plus a low-confidence signal calibrated on past outcomes. Self-reported confidence alone is unreliable; measure how often reviewers would change auto-approved actions.",
+            "Queue mechanics: an item holds a proposed action in a pending state that runs only after approval. Priority by deadline (the next delivery attempt), then age; routing by skill (credits versus addresses); a lease so two reviewers never act on one item; approval runs the action idempotently.",
+            "Reviewer view: the original email, customer and shipment history, the proposed action with the agent's reasons and the policy rule it relied on, the evidence it retrieved, and approve, edit or reject in one click, with a reason code required on edit or reject.",
+            "Service levels: for example 90% of items decided within 2 hours while staffed, and items due before the next delivery run within 30 minutes. If 10% of 6,000 emails route to review, 600 items across 15 reviewers is 40 each a day, feasible at one or two minutes an item. Alerts fire on queue age or size.",
+            "Feedback: reason codes and edits become labelled data for evaluation, prompt and rule changes, and threshold calibration. Review top rejection reasons weekly; widen auto-approval only where reviewers agreed with the agent at a high rate over a meaningful sample, and sample some auto-approved actions into review.",
+            "Failure modes: overflow at peak (fall back to tighter auto-approval or delay non-urgent items), rubber-stamping (track decision time and spot-check agreement), stale items whose delivery already happened (expire them), and agent outages, where emails return to the normal human inbox."
+          ],
+          "pitfalls": [
+            "Routing only on the model's self-reported confidence, which is often poorly calibrated.",
+            "Running the action first and reviewing it afterwards.",
+            "Showing reviewers the proposed action without the evidence, so they either rubber-stamp it or redo the whole investigation.",
+            "Recording approve or reject clicks without reasons, so nothing can be learned from them."
+          ],
+          "followUps": [
+            "During a snowstorm volume triples and 30% of items go to review. What do you change for that week?",
+            "Reviewers agree with the agent 98% of the time on credits under USD 10. Do you stop reviewing them? What evidence would you need?"
+          ]
+        },
+        "es": {
+          "title": "Una cola de revisión humana para las acciones dudosas de un agente de entregas",
+          "prompt": "Una empresa de paquetería (llamémosla Harrowmere Logistics) usa un agente que gestiona los correos de incidencias de entrega: reprograma entregas, actualiza instrucciones de entrega y concede créditos de cortesía de hasta 25 USD. Gestiona unos 6000 correos al día. Las acciones de las que el agente no está seguro, o que quedan fuera de sus reglas, deben ir a una cola de revisión humana atendida por 15 revisores en dos turnos. Diseña esa cola: cómo se enrutan los elementos, qué ve un revisor, los niveles de servicio y cómo los resultados de la revisión retroalimentan el sistema.",
+          "hints": [
+            "Empieza por lo que manda un elemento a revisión: ¿solo la confianza del propio agente o también reglas que controlas tú?",
+            "Un revisor debería poder decidir en uno o dos minutos. ¿Qué necesita ver en una sola pantalla?",
+            "Algunas revisiones son urgentes porque una furgoneta sale a primera hora de la mañana siguiente. ¿Cómo lo sabe la cola?",
+            "Cada decisión es un ejemplo etiquetado. ¿Adónde va?"
+          ],
+          "goodAnswerOutline": [
+            "Disparadores de enrutamiento: reglas (crédito por encima de un umbral, cambio de dirección a un código postal nuevo, reclamante reincidente, palabras clave de queja) más una señal de baja confianza calibrada con resultados pasados. La confianza que el agente declara no basta por sí sola; hay que medir con qué frecuencia los revisores cambiarían acciones aprobadas automáticamente.",
+            "Mecánica de la cola: cada elemento guarda una acción propuesta en estado pendiente que solo se ejecuta tras la aprobación. Prioridad por plazo (el siguiente intento de entrega) y después por antigüedad; asignación por especialidad (créditos frente a direcciones); un bloqueo temporal para que dos revisores nunca actúen sobre el mismo elemento; la aprobación ejecuta la acción de forma idempotente.",
+            "Vista del revisor: el correo original, el historial del cliente y del envío, la acción propuesta con los motivos del agente y la regla de política en la que se basó, la evidencia que recuperó, y aprobar, editar o rechazar con un clic, con un código de motivo obligatorio al editar o rechazar.",
+            "Niveles de servicio: por ejemplo, el 90 % de los elementos decididos en 2 horas dentro del horario con personal, y los que vencen antes del siguiente reparto, en 30 minutos. Si el 10 % de 6000 correos va a revisión, 600 elementos entre 15 revisores son 40 por persona y día, viable a uno o dos minutos por elemento. Saltan alertas por antigüedad o tamaño de la cola.",
+            "Retroalimentación: los códigos de motivo y las ediciones son datos etiquetados para la evaluación, los cambios de prompt y reglas y la calibración de umbrales. Revisar cada semana los principales motivos de rechazo; ampliar la aprobación automática solo donde los revisores coincidieron mucho con el agente en una muestra significativa, y mandar a revisión parte de lo aprobado automáticamente.",
+            "Modos de fallo: desbordamiento en los picos (volver a una aprobación automática más estricta o retrasar lo no urgente), aprobaciones por inercia (medir el tiempo de decisión y comprobar el acuerdo con muestras), elementos caducados cuya entrega ya ocurrió (hacerlos expirar) y caídas del agente, en las que los correos vuelven a la bandeja habitual del equipo humano."
+          ],
+          "pitfalls": [
+            "Enrutar solo según la confianza que declara el modelo, que a menudo está mal calibrada.",
+            "Ejecutar primero la acción y revisarla después.",
+            "Mostrar a los revisores la acción propuesta sin la evidencia, de modo que o la aprueban por inercia o rehacen toda la investigación.",
+            "Registrar clics de aprobar o rechazar sin motivos, de modo que no se puede aprender nada de ellos."
+          ],
+          "followUps": [
+            "Durante una nevada el volumen se triplica y el 30 % de los elementos va a revisión. ¿Qué cambias esa semana?",
+            "Los revisores coinciden con el agente el 98 % de las veces en créditos de menos de 10 USD. ¿Dejas de revisarlos? ¿Qué evidencia necesitarías?"
+          ]
+        },
+        "fr": {
+          "title": "Une file de revue humaine pour les actions incertaines d'un agent de livraison",
+          "prompt": "Une société de livraison de colis (appelons-la Harrowmere Logistics) exploite un agent qui traite les e-mails d'incidents de livraison : il replanifie les livraisons, met à jour les instructions de livraison et accorde des gestes commerciaux jusqu'à 25 USD. Il traite environ 6 000 e-mails par jour. Les actions dont l'agent n'est pas sûr, ou qui sortent de ses règles, doivent passer par une file de revue humaine tenue par 15 relecteurs répartis sur deux équipes. Concevez cette file : comment les éléments y sont aiguillés, ce que voit un relecteur, les niveaux de service, et comment les décisions de revue améliorent le système.",
+          "hints": [
+            "Commencez par ce qui envoie un élément en revue : la seule confiance de l'agent, ou aussi des règles que vous maîtrisez ?",
+            "Un relecteur doit pouvoir décider en une ou deux minutes. De quoi a-t-il besoin sur un seul écran ?",
+            "Certaines revues sont urgentes parce qu'une camionnette part tôt le lendemain matin. Comment la file le sait-elle ?",
+            "Chaque décision est un exemple annoté. Où va-t-elle ?"
+          ],
+          "goodAnswerOutline": [
+            "Déclencheurs : des règles (geste commercial au-dessus d'un seuil, changement d'adresse vers un nouveau code postal, réclamant récurrent, mots-clés de plainte) plus un signal de faible confiance étalonné sur les résultats passés. La confiance déclarée par le modèle seule n'est pas fiable : mesurez combien d'actions approuvées automatiquement les relecteurs auraient modifiées.",
+            "Fonctionnement : chaque élément porte une action proposée en attente, exécutée seulement après validation. Priorité à l'échéance (prochaine tentative de livraison), puis à l'ancienneté ; affectation par compétence (gestes commerciaux ou adresses) ; un bail empêche deux relecteurs d'agir sur le même élément ; la validation exécute l'action de façon idempotente.",
+            "Vue du relecteur : l'e-mail d'origine, l'historique du client et de l'envoi, l'action proposée avec les raisons de l'agent et la règle sur laquelle il s'appuie, les éléments qu'il a retrouvés, et valider, modifier ou rejeter en un clic, avec un code motif obligatoire pour modifier ou rejeter.",
+            "Niveaux de service : par exemple 90 % des éléments tranchés en 2 heures pendant les heures ouvrées, et ceux dus avant la prochaine tournée en 30 minutes. Si 10 % des 6 000 e-mails partent en revue, 600 éléments pour 15 relecteurs font 40 chacun par jour, faisable à une ou deux minutes l'élément. Des alertes se déclenchent sur l'âge ou la taille de la file.",
+            "Retours : codes motifs et modifications donnent des données annotées pour l'évaluation, les changements de prompt et de règles, l'étalonnage des seuils. Revue hebdomadaire des motifs de rejet fréquents ; élargir l'approbation automatique seulement là où les relecteurs ont souvent donné raison à l'agent sur un échantillon significatif, et relire aussi une part des actions validées automatiquement.",
+            "Modes de défaillance : débordement en pic (resserrer l'approbation automatique ou différer le non urgent), validation machinale (suivre le temps de décision et vérifier l'accord par sondage), éléments périmés dont la livraison a déjà eu lieu (les faire expirer), et pannes de l'agent, où les e-mails retournent dans la boîte de réception humaine habituelle."
+          ],
+          "pitfalls": [
+            "N'aiguiller que selon la confiance déclarée par le modèle, souvent mal étalonnée.",
+            "Exécuter l'action d'abord et la faire relire ensuite.",
+            "Montrer aux relecteurs l'action proposée sans les éléments qui la justifient, si bien qu'ils valident machinalement ou refont toute l'enquête.",
+            "Enregistrer les clics de validation ou de rejet sans motif, si bien qu'on n'en tire aucun enseignement."
+          ],
+          "followUps": [
+            "Pendant une tempête de neige, le volume triple et 30 % des éléments partent en revue. Que changez-vous pour cette semaine ?",
+            "Les relecteurs donnent raison à l'agent dans 98 % des cas pour les gestes commerciaux de moins de 10 USD. Arrêtez-vous de les relire ? De quels éléments auriez-vous besoin ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Prüf-Queue für unsichere Aktionen eines Zustell-Agenten",
+          "prompt": "Ein Paketdienst (nennen wir ihn Harrowmere Logistics) betreibt einen Agenten, der E-Mails zu Zustellproblemen bearbeitet: Er verschiebt Zustellungen, aktualisiert Zustellhinweise und vergibt Kulanzgutschriften bis USD 25. Er bearbeitet rund 6.000 E-Mails am Tag. Aktionen, bei denen der Agent unsicher ist oder die außerhalb seiner Regeln liegen, müssen in eine menschliche Prüf-Queue, die mit 15 Prüfenden in zwei Schichten besetzt ist. Entwerfen Sie diese Queue: wie Einträge geroutet werden, was Prüfende sehen, die Service-Level und wie Prüfergebnisse in das System zurückfließen.",
+          "hints": [
+            "Beginnen Sie damit, was einen Eintrag in die Prüfung schickt: nur die eigene Sicherheit des Agenten oder auch Regeln, die Sie steuern?",
+            "Prüfende sollten in ein bis zwei Minuten entscheiden können. Was brauchen sie dafür auf einem Bildschirm?",
+            "Manche Prüfungen sind dringend, weil am nächsten Morgen früh ein Lieferwagen losfährt. Woher weiß die Queue das?",
+            "Jede Entscheidung ist ein gelabeltes Beispiel. Wohin geht es?"
+          ],
+          "goodAnswerOutline": [
+            "Routing-Auslöser: Regeln (Gutschrift über einer Schwelle, Adressänderung auf eine neue Postleitzahl, wiederholte Reklamationen, Beschwerde-Stichwörter) plus ein Signal für geringe Sicherheit, kalibriert an früheren Ergebnissen. Selbst gemeldete Sicherheit allein ist unzuverlässig; messen Sie, wie oft Prüfende automatisch freigegebene Aktionen ändern würden.",
+            "Queue-Mechanik: Ein Eintrag hält eine vorgeschlagene Aktion in einem Wartezustand, die erst nach Freigabe läuft. Priorität nach Frist (nächster Zustellversuch), dann nach Alter; Zuteilung nach Fachgebiet (Gutschriften oder Adressen); ein Lease, damit nie zwei Prüfende am selben Eintrag arbeiten; die Freigabe führt die Aktion idempotent aus.",
+            "Ansicht für Prüfende: die ursprüngliche E-Mail, Kunden- und Sendungshistorie, die vorgeschlagene Aktion mit den Gründen des Agenten und der Richtlinienregel, auf die er sich stützt, die abgerufenen Belege sowie Freigeben, Bearbeiten oder Ablehnen mit einem Klick, wobei Bearbeiten und Ablehnen einen Begründungscode verlangen.",
+            "Service-Level: zum Beispiel 90 % der Einträge innerhalb von 2 Stunden während der besetzten Zeiten entschieden, und Einträge, die vor der nächsten Zustelltour fällig sind, innerhalb von 30 Minuten. Gehen 10 % von 6.000 E-Mails in die Prüfung, sind 600 Einträge auf 15 Prüfende 40 pro Person und Tag, machbar bei ein bis zwei Minuten pro Eintrag. Alarme lösen bei Alter oder Größe der Queue aus.",
+            "Feedback: Begründungscodes und Änderungen werden zu gelabelten Daten für Evaluation, Prompt- und Regeländerungen und Kalibrierung der Schwellen. Die häufigsten Ablehnungsgründe wöchentlich prüfen; die automatische Freigabe nur ausweiten, wo Prüfende dem Agenten in einer aussagekräftigen Stichprobe meist zustimmten, und einen Teil automatisch freigegebener Aktionen ebenfalls prüfen.",
+            "Fehlerfälle: Überlauf zu Spitzenzeiten (strengere automatische Freigabe oder nicht dringende Einträge verschieben), Abnicken ohne Prüfung (Entscheidungszeit messen und Übereinstimmung stichprobenartig kontrollieren), veraltete Einträge, deren Zustellung schon erfolgt ist (verfallen lassen), und Ausfälle des Agenten, bei denen E-Mails in das normale Postfach der Mitarbeitenden zurückgehen."
+          ],
+          "pitfalls": [
+            "Nur nach der selbst gemeldeten Sicherheit des Modells routen, die oft schlecht kalibriert ist.",
+            "Die Aktion zuerst ausführen und erst danach prüfen.",
+            "Prüfenden die vorgeschlagene Aktion ohne die Belege zeigen. Dann nicken sie sie entweder ab oder wiederholen die ganze Recherche.",
+            "Freigabe- und Ablehnungsklicks ohne Gründe erfassen, sodass sich daraus nichts lernen lässt."
+          ],
+          "followUps": [
+            "Während eines Schneesturms verdreifacht sich das Volumen, und 30 % der Einträge gehen in die Prüfung. Was ändern Sie für diese Woche?",
+            "Bei Gutschriften unter USD 10 stimmen Prüfende dem Agenten in 98 % der Fälle zu. Stellen Sie die Prüfung dafür ein? Welche Belege bräuchten Sie?"
+          ]
+        },
+        "ar": {
+          "title": "طابور مراجعة بشرية لأفعال وكيل التوصيل منخفضة الثقة",
+          "prompt": "تشغّل شركة لتوصيل الطرود (لنسمّها Harrowmere Logistics) وكيلًا يعالج رسائل البريد الإلكتروني الخاصة بمشكلات التوصيل: يعيد جدولة التسليمات، ويحدّث تعليمات التسليم، ويمنح أرصدة تعويض ودّية تصل إلى USD 25. يعالج نحو 6,000 رسالة يوميًا. الأفعال التي لا يكون الوكيل واثقًا منها، أو التي تقع خارج قواعده، يجب أن تذهب إلى طابور مراجعة بشرية يعمل فيه 15 مراجعًا على ورديتين. صمّم هذا الطابور: كيف تُوجَّه العناصر، وما الذي يراه المراجع، ومستويات الخدمة، وكيف تعود نتائج المراجعة لتحسين النظام.",
+          "hints": [
+            "ابدأ بما يرسل عنصرًا إلى المراجعة: ثقة الوكيل بنفسه وحدها، أم قواعد تتحكم فيها أنت أيضًا؟",
+            "ينبغي أن يقرر المراجع خلال دقيقة أو دقيقتين. ما الذي يحتاج إليه على شاشة واحدة؟",
+            "بعض المراجعات عاجلة لأن الشاحنة تغادر في الصباح الباكر. كيف يعرف الطابور ذلك؟",
+            "كل قرار مثال مصنَّف. إلى أين يذهب؟"
+          ],
+          "goodAnswerOutline": [
+            "محفّزات التوجيه: قواعد (رصيد تعويض فوق حد معيّن، أو تغيير العنوان إلى رمز بريدي جديد، أو مطالب متكرر، أو كلمات تدل على شكوى) إضافة إلى إشارة ثقة منخفضة معايَرة على نتائج سابقة. الثقة التي يعلنها النموذج بنفسه وحدها غير موثوقة؛ قِس كم مرة كان المراجعون سيغيّرون أفعالًا وافق عليها النظام تلقائيًا.",
+            "آلية الطابور: يحمل كل عنصر فعلًا مقترحًا في حالة انتظار لا يُنفَّذ إلا بعد الموافقة. الأولوية حسب الموعد النهائي (محاولة التسليم التالية) ثم العمر؛ والتوزيع حسب المهارة (أرصدة التعويض مقابل العناوين)؛ وحجز مؤقت (lease) يمنع مراجعَين من العمل على العنصر نفسه؛ وتنفّذ الموافقة الفعل بشكل لا يتكرر أثره (idempotent).",
+            "شاشة المراجع: الرسالة الأصلية، وسجل العميل والشحنة، والفعل المقترح مع أسباب الوكيل والقاعدة التي استند إليها، والأدلة التي استرجعها، وأزرار موافقة أو تعديل أو رفض بنقرة واحدة، مع رمز سبب إلزامي عند التعديل أو الرفض.",
+            "مستويات الخدمة: مثلًا البتّ في 90% من العناصر خلال ساعتين في ساعات العمل، والعناصر المستحقة قبل جولة التوصيل التالية خلال 30 دقيقة. إذا ذهب 10% من 6,000 رسالة إلى المراجعة، فهذه 600 عنصر على 15 مراجعًا، أي 40 لكل منهم يوميًا، وهو ممكن بدقيقة أو دقيقتين للعنصر. وتنطلق التنبيهات عند تجاوز عمر الطابور أو حجمه للهدف.",
+            "التغذية الراجعة: تصبح رموز الأسباب والتعديلات بيانات مصنّفة للتقييم ولتغيير المطالبات والقواعد ولمعايرة الحدود. راجع أهم أسباب الرفض أسبوعيًا؛ ولا توسّع الموافقة التلقائية إلا في الفئات التي اتفق فيها المراجعون مع الوكيل بمعدل مرتفع على عيّنة ذات دلالة، واسحب أيضًا عيّنة من الأفعال الموافق عليها تلقائيًا إلى المراجعة.",
+            "أنماط الإخفاق: الفيض في أوقات الذروة (العودة إلى موافقة تلقائية أضيق أو تأجيل العناصر غير العاجلة)، والموافقة الآلية دون تدقيق (تتبّع زمن القرار وافحص الاتفاق بعينات عشوائية)، والعناصر التي فات أوانها لأن التسليم حدث فعلًا (تُلغى صلاحيتها)، وتعطل الوكيل، حيث تعود الرسائل إلى صندوق الوارد البشري المعتاد."
+          ],
+          "pitfalls": [
+            "التوجيه بناءً على الثقة التي يعلنها النموذج بنفسه فقط، وهي غالبًا سيئة المعايرة.",
+            "تنفيذ الفعل أولًا ثم مراجعته بعد ذلك.",
+            "عرض الفعل المقترح على المراجعين دون الأدلة، فإما أن يوافقوا دون تدقيق أو يعيدوا التحقيق كله.",
+            "تسجيل نقرات الموافقة أو الرفض دون أسباب، فلا يمكن تعلّم أي شيء منها."
+          ],
+          "followUps": [
+            "خلال عاصفة ثلجية تضاعف الحجم ثلاث مرات وذهب 30% من العناصر إلى المراجعة. ما الذي تغيّره في ذلك الأسبوع؟",
+            "يتفق المراجعون مع الوكيل في 98% من الحالات بشأن أرصدة التعويض التي تقل عن USD 10. هل توقف مراجعتها؟ ما الأدلة التي تحتاج إليها؟"
+          ]
+        },
+        "ru": {
+          "title": "Очередь ручной проверки для неуверенных действий агента службы доставки",
+          "prompt": "Служба доставки посылок (назовём её Harrowmere Logistics) использует агента, который обрабатывает письма о проблемах с доставкой: переносит доставки, обновляет инструкции для курьера и начисляет компенсационные кредиты до USD 25. Он обрабатывает около 6000 писем в день. Действия, в которых агент не уверен или которые выходят за его правила, должны попадать в очередь ручной проверки, где работают 15 проверяющих в две смены. Спроектируйте эту очередь: как распределяются элементы, что видит проверяющий, какие уровни сервиса действуют и как результаты проверки возвращаются в систему.",
+          "hints": [
+            "Начните с того, что отправляет элемент на проверку: только собственная уверенность агента или ещё и правила, которые контролируете вы?",
+            "Проверяющий должен принимать решение за минуту-две. Что ему нужно видеть на одном экране?",
+            "Некоторые проверки срочные, потому что фургон уезжает рано утром. Как очередь об этом узнаёт?",
+            "Каждое решение это размеченный пример. Куда он попадает?"
+          ],
+          "goodAnswerOutline": [
+            "Триггеры маршрутизации: правила (кредит выше порога, смена адреса на новый почтовый индекс, повторный заявитель, ключевые слова жалобы) плюс сигнал низкой уверенности, откалиброванный на прошлых исходах. Уверенность, которую сообщает сама модель, ненадёжна; измеряйте, как часто проверяющие изменили бы автоматически одобренные действия.",
+            "Механика очереди: элемент содержит предложенное действие в ожидающем состоянии, и оно выполняется только после одобрения. Приоритет по сроку (следующая попытка доставки), затем по возрасту; распределение по навыкам (кредиты или адреса); аренда элемента, чтобы двое проверяющих не работали с одним; одобрение запускает действие идемпотентно.",
+            "Экран проверяющего: исходное письмо, история клиента и отправления, предложенное действие с обоснованием агента и правилом, на которое он опирался, найденные им данные, а также одобрение, правка или отклонение в один клик с обязательным кодом причины при правке или отклонении.",
+            "Уровни сервиса: например, 90% элементов решаются в течение 2 часов в рабочее время, а элементы со сроком до следующего рейса доставки в течение 30 минут. Если на проверку уходит 10% из 6000 писем, 600 элементов на 15 проверяющих дают по 40 в день, что реально при одной-двух минутах на элемент. Оповещения срабатывают по возрасту или размеру очереди.",
+            "Обратная связь: коды причин и правки становятся размеченными данными для оценки, изменения промптов и правил и калибровки порогов. Еженедельно разбирать главные причины отклонений; расширять автоодобрение только там, где проверяющие соглашались с агентом в большинстве случаев на достаточной выборке, и отправлять на проверку часть автоматически одобренных действий.",
+            "Сбои: переполнение в пик (ужесточить автоодобрение или отложить несрочное), формальное одобрение без проверки (следить за временем решения и выборочно сверять согласие), устаревшие элементы, по которым доставка уже состоялась (снимать по сроку), и отказ агента, когда письма возвращаются в обычный ящик для сотрудников."
+          ],
+          "pitfalls": [
+            "Маршрутизировать только по уверенности, которую сообщает сама модель, а она часто плохо откалибрована.",
+            "Сначала выполнять действие, а проверять потом.",
+            "Показывать проверяющим предложенное действие без подтверждающих данных, так что они либо одобряют не глядя, либо заново проводят всё расследование.",
+            "Записывать клики «одобрить» и «отклонить» без причин, из-за чего на них ничему нельзя научиться."
+          ],
+          "followUps": [
+            "Во время снегопада объём утраивается, и на проверку уходит 30% элементов. Что вы измените на эту неделю?",
+            "Проверяющие соглашаются с агентом в 98% случаев по кредитам до USD 10. Отменить для них проверку? Какие данные вам для этого нужны?"
+          ]
+        },
+        "zh": {
+          "title": "为配送智能体的低置信度操作设计人工复核队列",
+          "prompt": "一家包裹配送公司（这里称为 Harrowmere Logistics）运行着一个智能体，处理配送异常邮件：重新安排配送、更新配送说明，并发放最高 25 USD 的补偿额度。它每天处理约 6,000 封邮件。智能体没有把握的操作，或超出其规则的操作，必须进入人工复核队列，由 15 名复核员分两班处理。请设计这个队列：条目如何分派，复核员看到什么，服务水平目标，以及复核结果如何反馈到系统中。",
+          "hints": [
+            "先想清楚什么会把一个条目送进复核：只看智能体自己的置信度，还是也包括你能掌控的规则？",
+            "复核员应该能在一两分钟内作出决定。他们需要在一个屏幕上看到什么？",
+            "有些复核很紧急，因为货车第二天一早就要出发。队列怎么知道？",
+            "每一个决定都是一条带标签的样本。它该去哪里？"
+          ],
+          "goodAnswerOutline": [
+            "触发复核的条件：规则（补偿额度超过阈值、地址改到新的邮编、重复索赔者、投诉关键词），加上根据历史结果校准过的低置信度信号。只靠模型自报的置信度并不可靠，因此要测量复核员会修改多少已被自动批准的操作。",
+            "队列机制：每个条目持有一个处于待定状态的拟议操作，批准后才执行。优先级先看截止时间（下一次配送尝试），再看等待时长；按技能分派（补偿与地址问题分开）；用租约防止两名复核员处理同一条目；批准后以幂等方式执行操作。",
+            "复核界面：原始邮件、客户与包裹历史、拟议操作以及智能体给出的理由和所依据的政策规则、它检索到的证据，并提供一键批准、修改或驳回，修改或驳回时必须填写原因代码。",
+            "服务水平：例如在有人值班的时段内，90% 的条目在 2 小时内完成决定，需在下一轮配送前处理的条目在 30 分钟内完成。如果 6,000 封邮件中有 10% 进入复核，600 个条目分给 15 名复核员，每人每天 40 个，按每个一两分钟计算是可行的。队列等待时长或长度超标时发出告警。",
+            "反馈：原因代码和修改内容成为带标签的数据，用于评估、修改提示词和规则，以及校准阈值。每周复盘主要的驳回原因；只有在足够大的样本中复核员与智能体高度一致的类别，才放宽自动批准，同时也抽取一部分自动批准的操作送入复核。",
+            "失败模式：高峰期队列溢出（退回到更严格的自动批准，或推迟非紧急条目）；复核员走过场（跟踪决策耗时并抽查一致性）；配送已经完成的过期条目（让其失效）；以及智能体宕机，此时邮件回到常规的人工收件箱。"
+          ],
+          "pitfalls": [
+            "只按模型自报的置信度分派，而这种置信度往往校准得很差。",
+            "先执行操作，事后再复核。",
+            "只给复核员看拟议操作而不给证据，结果他们要么走过场，要么把整个调查从头再做一遍。",
+            "只记录批准或驳回的点击而不记录原因，结果什么也学不到。"
+          ],
+          "followUps": [
+            "一场暴风雪期间，邮件量变成三倍，30% 的条目进入复核。那一周你会改什么？",
+            "对于低于 10 USD 的补偿，复核员 98% 的情况下都同意智能体的决定。你会取消对它们的复核吗？需要什么证据？"
+          ]
+        },
+        "ja": {
+          "title": "配送エージェントの確信度が低い操作を扱う人手のレビューキュー",
+          "prompt": "ある宅配会社（仮に Harrowmere Logistics とします）は、配送例外に関するメールを処理するエージェントを運用しています。エージェントは配達日を変更し、配達指示を更新し、最大 USD 25 のお詫びのクレジットを発行します。1日に約6,000通のメールを処理します。エージェントが確信を持てない操作や、ルールの範囲外の操作は、2交代制で15人のレビュアーが担当する人手のレビューキューに回す必要があります。このキューを設計してください。項目の振り分け方、レビュアーに見せる内容、サービスレベル、そしてレビュー結果をシステムにどうフィードバックするかを含めてください。",
+          "hints": [
+            "まず、何が項目をレビューに回すのかを考えてください。エージェント自身の確信度だけですか、それとも自分で管理するルールもですか。",
+            "レビュアーは1、2分で判断できるべきです。1画面に何が必要ですか。",
+            "翌朝早くに車両が出発するため、急ぎのレビューもあります。キューはそれをどう知りますか。",
+            "判断の一つひとつがラベル付きの事例になります。それはどこへ行きますか。"
+          ],
+          "goodAnswerOutline": [
+            "振り分けのトリガー：ルール（閾値を超えるクレジット、新しい郵便番号への住所変更、繰り返し申し立てる人、苦情のキーワード）に加え、過去の結果で調整した低確信度のシグナルを使います。自己申告の確信度だけでは当てにならないので、自動承認された操作をレビュアーが変更したであろう頻度を測ります。",
+            "キューの仕組み：各項目は提案された操作を保留状態で持ち、承認されるまで実行しません。優先度は期限（次の配達試行）、次に経過時間で決めます。スキル別に振り分け（クレジットと住所の問題）、リースで2人のレビュアーが同じ項目を扱わないようにし、承認時には操作を冪等に実行します。",
+            "レビュアーの画面：元のメール、顧客と配送の履歴、エージェントの理由と根拠にした方針ルール付きの提案操作、エージェントが検索した証拠、そしてワンクリックの承認・編集・却下です。編集や却下には理由コードを必須にします。",
+            "サービスレベル：たとえば稼働時間中は項目の90%を2時間以内に判断し、次の配達便より前が期限の項目は30分以内に判断します。6,000通の10%がレビューに回るなら、600件を15人で分けて1人1日40件で、1件1、2分なら対応できます。キューの経過時間や件数が目標を外れたらアラートを出します。",
+            "フィードバック：理由コードと編集内容は、評価、プロンプトとルールの変更、閾値の調整に使うラベル付きデータになります。却下理由の上位を毎週見直し、十分なサンプルでレビュアーがエージェントと高い割合で一致したカテゴリに限って自動承認を広げます。自動承認された操作の一部もサンプルとしてレビューに回します。",
+            "障害時の動き：ピーク時のあふれ（自動承認の基準を厳しくするか、急ぎでない項目を後回しにする）、形だけの承認（判断にかかる時間を追い、抜き取りで一致率を確認する）、すでに配達が済んだ古い項目（期限切れにする）、そしてエージェントの停止です。停止時はメールを通常の人手の受信箱に戻します。"
+          ],
+          "pitfalls": [
+            "モデルが自己申告する確信度だけで振り分けること。この値はたいてい十分に調整されていません。",
+            "先に操作を実行し、後からレビューすること。",
+            "証拠を見せずに提案操作だけをレビュアーに示し、形だけ承認するか調査を一からやり直すかのどちらかにさせてしまうこと。",
+            "承認や却下のクリックを理由なしで記録し、そこから何も学べないこと。"
+          ],
+          "followUps": [
+            "吹雪で件数が3倍になり、項目の30%がレビューに回るようになりました。その週は何を変えますか。",
+            "USD 10 未満のクレジットについて、レビュアーは98%の割合でエージェントと一致しています。そのレビューをやめますか。どんな根拠が必要ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

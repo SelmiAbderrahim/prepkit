@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "batch": "topic-security-3",
+  "questions": [
+    {
+      "slug": "security-ssrf-link-preview-defenses",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "security-engineer",
+        "site-reliability-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Defending a link preview feature against server-side request forgery",
+          "prompt": "Your service fetches any URL a user pastes so it can show a link preview with a title and an image. The service runs on cloud virtual machines inside a private network. Explain how this feature could be turned against you, and design the defenses.",
+          "hints": [
+            "List what the server can reach that the user cannot.",
+            "Checking the hostname once is not enough. Think about redirects and about what DNS might return the second time.",
+            "Consider controls outside the application code as well."
+          ],
+          "goodAnswerOutline": [
+            "SSRF makes the server send requests on the attacker's behalf. It can reach internal services, admin endpoints and the cloud instance metadata service at 169.254.169.254, which can hand out temporary credentials.",
+            "Allow only http and https. Resolve the hostname and reject private, loopback, link-local and unique-local ranges for both IPv4 and IPv6, including IPv4-mapped IPv6 addresses and unusual numeric IP encodings.",
+            "Defeat DNS rebinding by connecting to the exact IP address you checked instead of resolving again. Disable redirects, or check every hop the same way.",
+            "Harden the metadata service: require token-based access such as IMDSv2 with a response hop limit of 1, so a forwarded GET request cannot read credentials.",
+            "Run the fetcher as an isolated service behind an egress proxy or firewall that allows only public destinations, with timeouts, response size limits and no internal credentials. Return only the parsed preview, never the raw response or detailed errors."
+          ],
+          "pitfalls": [
+            "Using a regex blocklist on the URL string, which misses alternate IP formats, redirects and DNS tricks.",
+            "Checking the hostname and then letting the HTTP client resolve it again.",
+            "Returning the raw response body or error text, which turns blind SSRF into a data leak."
+          ],
+          "followUps": [
+            "How would your design change if users may point the feature at their own internal hosts, as with webhooks?",
+            "Which logs and alerts would show that someone is probing internal addresses?"
+          ]
+        },
+        "es": {
+          "title": "Proteger una función de vista previa de enlaces frente a server-side request forgery",
+          "prompt": "Tu servicio descarga cualquier URL que pegue un usuario para mostrar una vista previa con título e imagen. El servicio corre en máquinas virtuales en la nube dentro de una red privada. Explica cómo podría volverse esta función en tu contra y diseña las defensas.",
+          "hints": [
+            "Enumera lo que el servidor puede alcanzar y el usuario no.",
+            "Comprobar el nombre de host una vez no basta. Piensa en las redirecciones y en lo que podría devolver el DNS la segunda vez.",
+            "Considera también controles fuera del código de la aplicación."
+          ],
+          "goodAnswerOutline": [
+            "El SSRF hace que el servidor envíe peticiones en nombre del atacante. Puede llegar a servicios internos, endpoints de administración y al servicio de metadatos de la instancia en 169.254.169.254, que puede entregar credenciales temporales.",
+            "Permite solo http y https. Resuelve el nombre de host y rechaza los rangos privados, de loopback, link-local y unique-local de IPv4 e IPv6, incluidas las direcciones IPv6 que mapean IPv4 y las codificaciones numéricas raras de IP.",
+            "Frena el DNS rebinding conectando a la IP exacta que comprobaste en lugar de resolver otra vez. Desactiva las redirecciones o comprueba cada salto del mismo modo.",
+            "Endurece el servicio de metadatos: exige acceso con token, como IMDSv2 con un límite de saltos de respuesta de 1, para que una petición GET reenviada no pueda leer credenciales.",
+            "Ejecuta el descargador como servicio aislado detrás de un proxy de salida o un firewall que solo permita destinos públicos, con tiempos de espera, límites de tamaño de respuesta y sin credenciales internas. Devuelve solo la vista previa ya procesada, nunca la respuesta cruda ni errores detallados."
+          ],
+          "pitfalls": [
+            "Usar una lista negra con expresiones regulares sobre la URL, que no detecta formatos alternativos de IP, redirecciones ni trucos de DNS.",
+            "Comprobar el nombre de host y luego dejar que el cliente HTTP lo resuelva de nuevo.",
+            "Devolver el cuerpo crudo de la respuesta o el texto del error, lo que convierte un SSRF ciego en una fuga de datos."
+          ],
+          "followUps": [
+            "¿Cómo cambiaría tu diseño si los usuarios pudieran apuntar la función a sus propios hosts internos, como pasa con los webhooks?",
+            "¿Qué registros y alertas mostrarían que alguien está sondeando direcciones internas?"
+          ]
+        },
+        "fr": {
+          "title": "Protéger une fonction d'aperçu de liens contre la server-side request forgery",
+          "prompt": "Votre service télécharge n'importe quelle URL collée par un utilisateur pour afficher un aperçu avec un titre et une image. Le service tourne sur des machines virtuelles cloud dans un réseau privé. Expliquez comment cette fonction pourrait être retournée contre vous, puis concevez les défenses.",
+          "hints": [
+            "Listez ce que le serveur peut atteindre et que l'utilisateur ne peut pas atteindre.",
+            "Vérifier le nom d'hôte une seule fois ne suffit pas. Pensez aux redirections et à ce que le DNS pourrait renvoyer la seconde fois.",
+            "Envisagez aussi des contrôles en dehors du code de l'application."
+          ],
+          "goodAnswerOutline": [
+            "Le SSRF pousse le serveur à envoyer des requêtes pour le compte de l'attaquant. Il peut atteindre des services internes, des points d'administration et le service de métadonnées de l'instance à 169.254.169.254, qui peut fournir des identifiants temporaires.",
+            "N'autorisez que http et https. Résolvez le nom d'hôte et rejetez les plages privées, de bouclage, link-local et unique-local en IPv4 comme en IPv6, y compris les adresses IPv6 mappées sur IPv4 et les encodages numériques inhabituels d'adresses IP.",
+            "Contrez le DNS rebinding en vous connectant à l'adresse IP exacte que vous avez vérifiée au lieu de résoudre à nouveau. Désactivez les redirections ou vérifiez chaque saut de la même façon.",
+            "Renforcez le service de métadonnées : exigez un accès par jeton, comme IMDSv2 avec une limite de sauts de réponse à 1, pour qu'une requête GET relayée ne puisse pas lire d'identifiants.",
+            "Faites tourner le téléchargeur comme un service isolé derrière un proxy de sortie ou un pare-feu qui n'autorise que des destinations publiques, avec délais d'expiration, limites de taille de réponse et aucun identifiant interne. Ne renvoyez que l'aperçu analysé, jamais la réponse brute ni des erreurs détaillées."
+          ],
+          "pitfalls": [
+            "Utiliser une liste de blocage par expression régulière sur l'URL, qui rate les formats d'IP alternatifs, les redirections et les astuces DNS.",
+            "Vérifier le nom d'hôte puis laisser le client HTTP le résoudre à nouveau.",
+            "Renvoyer le corps brut de la réponse ou le texte de l'erreur, ce qui transforme un SSRF aveugle en fuite de données."
+          ],
+          "followUps": [
+            "Comment votre conception changerait-elle si les utilisateurs pouvaient viser leurs propres hôtes internes, comme avec des webhooks ?",
+            "Quels journaux et quelles alertes montreraient que quelqu'un sonde des adresses internes ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Linkvorschau-Funktion gegen Server-Side Request Forgery absichern",
+          "prompt": "Ihr Dienst ruft jede URL ab, die ein Nutzer einfügt, um eine Linkvorschau mit Titel und Bild anzuzeigen. Der Dienst läuft auf Cloud-VMs in einem privaten Netzwerk. Erklären Sie, wie sich diese Funktion gegen Sie wenden ließe, und entwerfen Sie die Schutzmaßnahmen.",
+          "hints": [
+            "Zählen Sie auf, was der Server erreichen kann, der Nutzer aber nicht.",
+            "Den Hostnamen einmal zu prüfen reicht nicht. Denken Sie an Weiterleitungen und daran, was DNS beim zweiten Mal liefern könnte.",
+            "Ziehen Sie auch Kontrollen außerhalb des Anwendungscodes in Betracht."
+          ],
+          "goodAnswerOutline": [
+            "Bei SSRF sendet der Server Anfragen im Auftrag des Angreifers. Er erreicht interne Dienste, Admin-Endpunkte und den Metadatendienst der Cloud-Instanz unter 169.254.169.254, der temporäre Zugangsdaten herausgeben kann.",
+            "Erlauben Sie nur http und https. Lösen Sie den Hostnamen auf und lehnen Sie private, Loopback-, Link-Local- und Unique-Local-Bereiche für IPv4 und IPv6 ab, auch IPv4-gemappte IPv6-Adressen und ungewöhnliche numerische IP-Schreibweisen.",
+            "Verhindern Sie DNS-Rebinding, indem Sie sich mit genau der geprüften IP-Adresse verbinden, statt erneut aufzulösen. Deaktivieren Sie Weiterleitungen oder prüfen Sie jeden Sprung auf dieselbe Weise.",
+            "Härten Sie den Metadatendienst: Verlangen Sie tokenbasierten Zugriff wie IMDSv2 mit einem Hop-Limit von 1 für Antworten, damit eine weitergereichte GET-Anfrage keine Zugangsdaten lesen kann.",
+            "Betreiben Sie den Abrufdienst isoliert hinter einem Egress-Proxy oder einer Firewall, die nur öffentliche Ziele erlaubt, mit Timeouts, Größenlimits für Antworten und ohne interne Zugangsdaten. Geben Sie nur die ausgewertete Vorschau zurück, nie die rohe Antwort oder detaillierte Fehler."
+          ],
+          "pitfalls": [
+            "Eine Regex-Blocklist auf den URL-String anwenden, die alternative IP-Formate, Weiterleitungen und DNS-Tricks übersieht.",
+            "Den Hostnamen prüfen und ihn dann vom HTTP-Client erneut auflösen lassen.",
+            "Den rohen Antworttext oder Fehlermeldungen zurückgeben, wodurch aus blindem SSRF ein Datenleck wird."
+          ],
+          "followUps": [
+            "Wie würde sich Ihr Entwurf ändern, wenn Nutzer die Funktion auf ihre eigenen internen Hosts richten dürfen, wie bei Webhooks?",
+            "Welche Logs und Alarme würden zeigen, dass jemand interne Adressen abtastet?"
+          ]
+        },
+        "ar": {
+          "title": "حماية ميزة معاينة الروابط من تزوير الطلبات من جهة الخادم (SSRF)",
+          "prompt": "تجلب خدمتك أي عنوان URL يلصقه المستخدم كي تعرض معاينة للرابط بعنوان وصورة. تعمل الخدمة على أجهزة افتراضية سحابية داخل شبكة خاصة. اشرح كيف يمكن أن تُستخدم هذه الميزة ضدك، وصمّم وسائل الحماية.",
+          "hints": [
+            "اذكر ما يستطيع الخادم الوصول إليه ولا يستطيع المستخدم الوصول إليه.",
+            "فحص اسم المضيف مرة واحدة لا يكفي. فكّر في عمليات إعادة التوجيه وفي ما قد يعيده DNS في المرة الثانية.",
+            "فكّر أيضًا في ضوابط تقع خارج شيفرة التطبيق."
+          ],
+          "goodAnswerOutline": [
+            "يجعل SSRF الخادم يرسل طلبات نيابة عن المهاجم، فيصل إلى خدمات داخلية ونقاط إدارة وخدمة بيانات المثيل السحابي على 169.254.169.254 التي قد تمنح بيانات اعتماد مؤقتة.",
+            "اسمح بـ http وhttps فقط. حلّ اسم المضيف وارفض النطاقات الخاصة وعناوين loopback وlink-local وunique-local في IPv4 وIPv6، بما فيها عناوين IPv6 المرتبطة بـ IPv4 وصيغ كتابة عناوين IP الرقمية غير المألوفة.",
+            "أحبط إعادة ربط DNS (DNS rebinding) بالاتصال بعنوان IP نفسه الذي فحصته بدل حلّ الاسم من جديد. عطّل إعادة التوجيه أو افحص كل قفزة بالطريقة نفسها.",
+            "قوِّ خدمة البيانات الوصفية: اشترط الوصول القائم على الرموز مثل IMDSv2 مع حدّ قفزات للاستجابة قيمته 1، حتى لا يستطيع طلب GET مُمرَّر قراءة بيانات الاعتماد.",
+            "شغّل أداة الجلب كخدمة معزولة خلف وكيل خروج أو جدار حماية لا يسمح إلا بالوجهات العامة، مع مهلات زمنية وحدود لحجم الاستجابة ودون أي بيانات اعتماد داخلية. أعِد المعاينة المحلَّلة فقط، ولا تُعِد الاستجابة الخام أو تفاصيل الأخطاء."
+          ],
+          "pitfalls": [
+            "استخدام قائمة حظر بتعبيرات نمطية على نص العنوان، وهي تفوّت صيغ IP البديلة وإعادة التوجيه وحيل DNS.",
+            "فحص اسم المضيف ثم ترك عميل HTTP يحلّه من جديد.",
+            "إعادة جسم الاستجابة الخام أو نص الخطأ، مما يحوّل SSRF الأعمى إلى تسريب بيانات."
+          ],
+          "followUps": [
+            "كيف سيتغير تصميمك إذا كان مسموحًا للمستخدمين بتوجيه الميزة إلى مضيفاتهم الداخلية، كما في webhooks؟",
+            "أي سجلات وتنبيهات ستكشف أن أحدًا يستطلع العناوين الداخلية؟"
+          ]
+        },
+        "ru": {
+          "title": "Защита функции превью ссылок от server-side request forgery",
+          "prompt": "Ваш сервис загружает любой URL, который вставил пользователь, чтобы показать превью ссылки с заголовком и картинкой. Сервис работает на облачных виртуальных машинах в частной сети. Объясните, как эту функцию можно обратить против вас, и спроектируйте защиту.",
+          "hints": [
+            "Перечислите, до чего может дотянуться сервер, но не пользователь.",
+            "Одной проверки имени хоста недостаточно. Подумайте о редиректах и о том, что DNS может вернуть во второй раз.",
+            "Рассмотрите и меры за пределами кода приложения."
+          ],
+          "goodAnswerOutline": [
+            "SSRF заставляет сервер отправлять запросы от имени злоумышленника. Так можно добраться до внутренних сервисов, админских эндпоинтов и сервиса метаданных облачного экземпляра по адресу 169.254.169.254, который выдаёт временные учётные данные.",
+            "Разрешайте только http и https. Разрешайте имя хоста и отклоняйте частные, loopback, link-local и unique-local диапазоны для IPv4 и IPv6, включая IPv6-адреса с отображением IPv4 и необычные числовые записи IP.",
+            "Против DNS rebinding подключайтесь именно к тому IP-адресу, который проверили, а не разрешайте имя заново. Отключите редиректы или проверяйте каждый переход так же.",
+            "Укрепите сервис метаданных: требуйте доступ по токену, например IMDSv2 с лимитом переходов ответа 1, чтобы пересланный GET-запрос не мог прочитать учётные данные.",
+            "Запускайте загрузчик как изолированный сервис за прокси исходящего трафика или файрволом, который пропускает только публичные адреса, с тайм-аутами, лимитами размера ответа и без внутренних учётных данных. Возвращайте только разобранное превью, но не сырой ответ и не подробные ошибки."
+          ],
+          "pitfalls": [
+            "Использовать чёрный список на регулярных выражениях по строке URL, который пропускает альтернативные форматы IP, редиректы и трюки с DNS.",
+            "Проверить имя хоста, а затем позволить HTTP-клиенту разрешить его заново.",
+            "Возвращать сырое тело ответа или текст ошибки, превращая слепой SSRF в утечку данных."
+          ],
+          "followUps": [
+            "Как изменится дизайн, если пользователям можно направлять функцию на собственные внутренние хосты, как в случае с вебхуками?",
+            "Какие логи и алерты покажут, что кто-то прощупывает внутренние адреса?"
+          ]
+        },
+        "zh": {
+          "title": "防御链接预览功能中的服务器端请求伪造（SSRF）",
+          "prompt": "您的服务会抓取用户粘贴的任意 URL，以显示带标题和图片的链接预览。该服务运行在私有网络中的云虚拟机上。请说明这个功能可能如何被用来攻击您，并设计防御方案。",
+          "hints": [
+            "列出服务器能访问而用户无法访问的东西。",
+            "只检查一次主机名是不够的。想想重定向，以及 DNS 第二次可能返回什么。",
+            "也考虑应用代码之外的控制措施。"
+          ],
+          "goodAnswerOutline": [
+            "SSRF 让服务器代表攻击者发出请求，从而访问内部服务、管理端点，以及位于 169.254.169.254 的云实例元数据服务，后者可能发放临时凭据。",
+            "只允许 http 和 https。解析主机名，拒绝 IPv4 和 IPv6 的私有、回环、链路本地和唯一本地地址段，包括 IPv4 映射的 IPv6 地址以及各种不常见的数字 IP 写法。",
+            "为防御 DNS 重绑定，应直接连接已检查过的那个 IP 地址，而不是重新解析。禁用重定向，或者对每一跳都做同样的检查。",
+            "加固元数据服务：要求基于令牌的访问，例如把 IMDSv2 的响应跳数限制设为 1，使被转发的 GET 请求无法读取凭据。",
+            "把抓取器作为隔离服务运行在出站代理或防火墙之后，只允许访问公网目标，并设置超时、响应大小上限，且不持有任何内部凭据。只返回解析后的预览，绝不返回原始响应或详细错误。"
+          ],
+          "pitfalls": [
+            "对 URL 字符串使用正则黑名单，结果漏掉其他 IP 写法、重定向和 DNS 技巧。",
+            "检查了主机名，却又让 HTTP 客户端重新解析一次。",
+            "返回原始响应体或错误文本，把盲 SSRF 变成数据泄露。"
+          ],
+          "followUps": [
+            "如果允许用户把该功能指向自己的内部主机（例如 webhook），您的设计会如何变化？",
+            "哪些日志和告警能表明有人在探测内部地址？"
+          ]
+        },
+        "ja": {
+          "title": "リンクプレビュー機能をサーバーサイドリクエストフォージェリから守る",
+          "prompt": "あなたのサービスは、ユーザーが貼り付けた任意の URL を取得し、タイトルと画像付きのリンクプレビューを表示します。サービスはプライベートネットワーク内のクラウド仮想マシンで動いています。この機能がどのように悪用されうるかを説明し、防御策を設計してください。",
+          "hints": [
+            "サーバーからは到達できて、ユーザーからは到達できないものを挙げてみましょう。",
+            "ホスト名を一度確認するだけでは足りません。リダイレクトや、二度目に DNS が返すかもしれないものを考えましょう。",
+            "アプリケーションのコード以外での対策も検討しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "SSRF はサーバーに攻撃者の代わりにリクエストを送らせます。内部サービス、管理用エンドポイント、そして一時的な認証情報を返しうる 169.254.169.254 のクラウドインスタンスのメタデータサービスに到達できます。",
+            "http と https だけを許可します。ホスト名を解決し、IPv4 と IPv6 のプライベート、ループバック、リンクローカル、ユニークローカルの範囲を拒否します。IPv4 射影 IPv6 アドレスや珍しい数値表記の IP も対象です。",
+            "DNS リバインディングを防ぐため、名前を再解決せず、確認したその IP アドレスに接続します。リダイレクトは無効にするか、各ホップを同じ方法で確認します。",
+            "メタデータサービスを強化します。IMDSv2 のようなトークン方式のアクセスを必須にし、レスポンスのホップ制限を 1 にして、転送された GET リクエストでは認証情報を読めないようにします。",
+            "取得処理は、公開された宛先だけを許可する送信プロキシやファイアウォールの背後で、隔離されたサービスとして動かします。タイムアウトとレスポンスサイズの上限を設け、内部の認証情報は持たせません。返すのは解析済みのプレビューだけで、生のレスポンスや詳細なエラーは返しません。"
+          ],
+          "pitfalls": [
+            "URL 文字列に正規表現のブロックリストを使い、別表記の IP、リダイレクト、DNS の小細工を見逃す。",
+            "ホスト名を確認した後、HTTP クライアントにもう一度名前解決させてしまう。",
+            "生のレスポンス本文やエラー文を返し、ブラインド SSRF をデータ漏えいに変えてしまう。"
+          ],
+          "followUps": [
+            "Webhook のように、ユーザーが自分の内部ホストを指定できる場合、設計はどう変わりますか。",
+            "誰かが内部アドレスを探っていることは、どのログやアラートで分かりますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-least-privilege-reporting-job-access",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "devops-engineer",
+        "site-reliability-engineer",
+        "backend-engineer",
+        "data-engineer",
+        "security-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Applying least privilege to a nightly reporting job",
+          "prompt": "A nightly reporting job connects to the production database as the admin user and runs under a cloud role that allows every action on every resource. Nothing has gone wrong yet. Explain why this is a problem and how you would reduce its access without breaking the job.",
+          "hints": [
+            "Picture what an attacker could do if this job or its credentials were compromised.",
+            "How would you find out what the job really needs instead of guessing?"
+          ],
+          "goodAnswerOutline": [
+            "Least privilege limits the blast radius. A leaked credential or a bug in the job should only be able to do what the job needs, which here is mostly reading a few tables and writing a report.",
+            "Find the real needs from audit logs, access analysis tools and the job's code, then grant specific actions on specific resources. Deny by default and add permissions as needed.",
+            "Create a dedicated database role with read-only access to the required tables (or point the job at a read replica), and give the job its own cloud identity with a scoped policy instead of shared admin credentials.",
+            "Handle rare higher-level needs with time-bound, approved elevation, and keep audited break-glass accounts for emergencies instead of standing admin rights.",
+            "Review permissions on a schedule and alert on unused or newly granted privileges, because access tends to grow over time."
+          ],
+          "pitfalls": [
+            "Removing permissions in production without testing first and breaking the job in the middle of the night.",
+            "Granting broad wildcard permissions to save time and promising to narrow them later."
+          ],
+          "followUps": [
+            "How would you design a break-glass process that is fast but still accountable?",
+            "How does least privilege apply to engineers' own access, not just to services?"
+          ]
+        },
+        "es": {
+          "title": "Aplicar el mínimo privilegio a un job de informes nocturno",
+          "prompt": "Un job de informes nocturno se conecta a la base de datos de producción como usuario administrador y se ejecuta con un rol de nube que permite cualquier acción sobre cualquier recurso. Todavía no ha pasado nada. Explica por qué esto es un problema y cómo reducirías su acceso sin romper el job.",
+          "hints": [
+            "Imagina lo que podría hacer un atacante si este job o sus credenciales quedaran comprometidos.",
+            "¿Cómo averiguarías lo que el job necesita de verdad en lugar de adivinarlo?"
+          ],
+          "goodAnswerOutline": [
+            "El mínimo privilegio limita el radio de impacto. Una credencial filtrada o un fallo en el job solo debería poder hacer lo que el job necesita, que aquí es sobre todo leer unas cuantas tablas y escribir un informe.",
+            "Averigua las necesidades reales con los registros de auditoría, herramientas de análisis de acceso y el código del job, y concede acciones concretas sobre recursos concretos. Deniega por defecto y añade permisos cuando hagan falta.",
+            "Crea un rol de base de datos dedicado con acceso de solo lectura a las tablas necesarias (o apunta el job a una réplica de lectura), y dale al job su propia identidad en la nube con una política acotada en lugar de credenciales de administrador compartidas.",
+            "Cubre las necesidades puntuales de nivel superior con elevaciones aprobadas y limitadas en el tiempo, y mantén cuentas de emergencia (break-glass) auditadas en lugar de derechos de administrador permanentes.",
+            "Revisa los permisos de forma periódica y alerta sobre privilegios sin usar o recién concedidos, porque el acceso tiende a crecer con el tiempo."
+          ],
+          "pitfalls": [
+            "Quitar permisos en producción sin probar antes y romper el job en plena madrugada.",
+            "Conceder permisos amplios con comodines para ahorrar tiempo y prometer restringirlos más adelante."
+          ],
+          "followUps": [
+            "¿Cómo diseñarías un proceso de break-glass que sea rápido pero deje rastro de responsabilidad?",
+            "¿Cómo se aplica el mínimo privilegio al acceso de los propios ingenieros, no solo al de los servicios?"
+          ]
+        },
+        "fr": {
+          "title": "Appliquer le moindre privilège à une tâche de reporting nocturne",
+          "prompt": "Une tâche de reporting nocturne se connecte à la base de production avec le compte administrateur et s'exécute sous un rôle cloud qui autorise toutes les actions sur toutes les ressources. Rien de grave n'est encore arrivé. Expliquez pourquoi c'est un problème et comment vous réduiriez ses accès sans casser la tâche.",
+          "hints": [
+            "Imaginez ce qu'un attaquant pourrait faire si cette tâche ou ses identifiants étaient compromis.",
+            "Comment découvririez-vous ce dont la tâche a réellement besoin, sans deviner ?"
+          ],
+          "goodAnswerOutline": [
+            "Le moindre privilège limite le rayon d'impact. Un identifiant divulgué ou un bug dans la tâche ne doit pouvoir faire que ce dont la tâche a besoin, ici surtout lire quelques tables et écrire un rapport.",
+            "Déterminez les besoins réels à partir des journaux d'audit, des outils d'analyse des accès et du code de la tâche, puis accordez des actions précises sur des ressources précises. Refusez par défaut et ajoutez des droits au besoin.",
+            "Créez un rôle de base dédié en lecture seule sur les tables nécessaires (ou faites pointer la tâche vers un réplica en lecture), et donnez à la tâche sa propre identité cloud avec une politique restreinte au lieu d'identifiants administrateur partagés.",
+            "Traitez les rares besoins de niveau supérieur par une élévation approuvée et limitée dans le temps, et gardez des comptes d'urgence (break-glass) audités plutôt que des droits administrateur permanents.",
+            "Revoyez les droits à intervalles réguliers et alertez sur les privilèges inutilisés ou nouvellement accordés, car les accès ont tendance à s'accumuler."
+          ],
+          "pitfalls": [
+            "Retirer des droits en production sans test préalable et casser la tâche en pleine nuit.",
+            "Accorder de larges droits avec des jokers pour gagner du temps en promettant de les restreindre plus tard."
+          ],
+          "followUps": [
+            "Comment concevriez-vous une procédure break-glass rapide mais traçable ?",
+            "Comment le moindre privilège s'applique-t-il aux accès des ingénieurs eux-mêmes, et pas seulement aux services ?"
+          ]
+        },
+        "de": {
+          "title": "Least Privilege für einen nächtlichen Reporting-Job umsetzen",
+          "prompt": "Ein nächtlicher Reporting-Job verbindet sich als Admin-Benutzer mit der Produktionsdatenbank und läuft unter einer Cloud-Rolle, die jede Aktion auf jeder Ressource erlaubt. Bisher ist nichts passiert. Erklären Sie, warum das ein Problem ist und wie Sie die Rechte reduzieren würden, ohne den Job zu beschädigen.",
+          "hints": [
+            "Stellen Sie sich vor, was ein Angreifer tun könnte, wenn dieser Job oder seine Zugangsdaten kompromittiert wären.",
+            "Wie würden Sie herausfinden, was der Job wirklich braucht, statt zu raten?"
+          ],
+          "goodAnswerOutline": [
+            "Least Privilege begrenzt den Schadensradius. Ein abgeflossenes Credential oder ein Fehler im Job sollte nur das tun können, was der Job braucht, hier also vor allem einige Tabellen lesen und einen Bericht schreiben.",
+            "Ermitteln Sie den tatsächlichen Bedarf aus Audit-Logs, Werkzeugen zur Zugriffsanalyse und dem Code des Jobs, und vergeben Sie dann konkrete Aktionen auf konkrete Ressourcen. Standardmäßig verweigern und Rechte bei Bedarf ergänzen.",
+            "Legen Sie eine eigene Datenbankrolle mit Lesezugriff auf die benötigten Tabellen an (oder lassen Sie den Job gegen ein Lesereplikat laufen), und geben Sie dem Job eine eigene Cloud-Identität mit eng gefasster Richtlinie statt geteilter Admin-Zugangsdaten.",
+            "Decken Sie seltenen höheren Bedarf über zeitlich begrenzte, genehmigte Rechteerhöhung ab, und halten Sie auditierte Break-Glass-Konten für Notfälle bereit statt dauerhafter Admin-Rechte.",
+            "Überprüfen Sie Berechtigungen regelmäßig und alarmieren Sie bei ungenutzten oder neu vergebenen Rechten, denn Zugriffe wachsen mit der Zeit."
+          ],
+          "pitfalls": [
+            "Rechte in Produktion ohne vorherigen Test entziehen und den Job mitten in der Nacht lahmlegen.",
+            "Aus Zeitgründen breite Wildcard-Rechte vergeben und versprechen, sie später einzuschränken."
+          ],
+          "followUps": [
+            "Wie würden Sie einen Break-Glass-Prozess gestalten, der schnell, aber trotzdem nachvollziehbar ist?",
+            "Wie gilt Least Privilege für den Zugriff der Entwickler selbst und nicht nur für Dienste?"
+          ]
+        },
+        "ar": {
+          "title": "تطبيق مبدأ أقل الصلاحيات على مهمة تقارير ليلية",
+          "prompt": "تتصل مهمة تقارير ليلية بقاعدة بيانات الإنتاج بصفة المستخدم المسؤول (admin)، وتعمل بدور سحابي يسمح بكل إجراء على كل مورد. لم يحدث أي خلل حتى الآن. اشرح لماذا يُعد هذا مشكلة، وكيف ستقلّص صلاحياتها دون أن تتعطل المهمة.",
+          "hints": [
+            "تخيّل ما يستطيع مهاجم فعله لو اختُرقت هذه المهمة أو بيانات اعتمادها.",
+            "كيف ستعرف ما تحتاجه المهمة فعلًا بدل التخمين؟"
+          ],
+          "goodAnswerOutline": [
+            "يحدّ مبدأ أقل الصلاحيات من نطاق الضرر. يجب ألا تستطيع بيانات اعتماد مسرّبة أو علّة في المهمة إلا ما تحتاجه المهمة، وهو هنا في الغالب قراءة بضعة جداول وكتابة تقرير.",
+            "استخرج الاحتياجات الفعلية من سجلات التدقيق وأدوات تحليل الوصول وشيفرة المهمة، ثم امنح إجراءات محددة على موارد محددة. اجعل الرفض هو الأصل وأضف الصلاحيات عند الحاجة.",
+            "أنشئ دورًا مخصصًا في قاعدة البيانات للقراءة فقط على الجداول المطلوبة (أو وجّه المهمة إلى نسخة قراءة متماثلة)، وامنح المهمة هوية سحابية خاصة بها بسياسة محدودة بدل بيانات اعتماد مسؤول مشتركة.",
+            "عالج الاحتياجات النادرة لصلاحيات أعلى برفع صلاحيات مؤقت يحتاج إلى موافقة، واحتفظ بحسابات طوارئ (break-glass) خاضعة للتدقيق بدل صلاحيات مسؤول دائمة.",
+            "راجع الصلاحيات دوريًا وأطلق تنبيهات عند وجود صلاحيات غير مستخدمة أو ممنوحة حديثًا، لأن الصلاحيات تميل إلى التراكم مع الوقت."
+          ],
+          "pitfalls": [
+            "سحب الصلاحيات في بيئة الإنتاج دون اختبار مسبق وتعطيل المهمة في منتصف الليل.",
+            "منح صلاحيات واسعة بأحرف البدل لتوفير الوقت والوعد بتضييقها لاحقًا."
+          ],
+          "followUps": [
+            "كيف تصمّم إجراء break-glass سريعًا يبقى في الوقت نفسه خاضعًا للمساءلة؟",
+            "كيف ينطبق مبدأ أقل الصلاحيات على وصول المهندسين أنفسهم، لا على الخدمات فقط؟"
+          ]
+        },
+        "ru": {
+          "title": "Принцип наименьших привилегий для ночной задачи отчётности",
+          "prompt": "Ночная задача отчётности подключается к продакшен-базе под администратором и работает под облачной ролью, которая разрешает любые действия над любыми ресурсами. Пока ничего не случилось. Объясните, почему это проблема и как вы сократили бы её доступ, не сломав задачу.",
+          "hints": [
+            "Представьте, что мог бы сделать злоумышленник, если бы эта задача или её учётные данные были скомпрометированы.",
+            "Как узнать, что задаче нужно на самом деле, а не гадать?"
+          ],
+          "goodAnswerOutline": [
+            "Наименьшие привилегии ограничивают радиус поражения. Утёкшие учётные данные или ошибка в задаче должны позволять только то, что нужно задаче, а здесь это в основном чтение нескольких таблиц и запись отчёта.",
+            "Определите реальные потребности по журналам аудита, инструментам анализа доступа и коду задачи, затем выдайте конкретные действия над конкретными ресурсами. По умолчанию запрещайте и добавляйте права по необходимости.",
+            "Создайте отдельную роль в базе с доступом только на чтение к нужным таблицам (или направьте задачу на реплику для чтения) и дайте задаче собственную облачную идентичность с узкой политикой вместо общих админских учётных данных.",
+            "Редкие потребности в повышенных правах закрывайте временным одобренным повышением, а для аварий держите аудируемые учётные записи break-glass вместо постоянных прав администратора.",
+            "Регулярно пересматривайте права и настройте алерты на неиспользуемые или только что выданные привилегии, потому что доступы со временем разрастаются."
+          ],
+          "pitfalls": [
+            "Отобрать права в продакшене без предварительной проверки и сломать задачу посреди ночи.",
+            "Выдать широкие права с подстановочными знаками ради экономии времени и пообещать сузить их потом."
+          ],
+          "followUps": [
+            "Как спроектировать процедуру break-glass, чтобы она была быстрой, но оставляла понятный след ответственности?",
+            "Как принцип наименьших привилегий применяется к доступу самих инженеров, а не только сервисов?"
+          ]
+        },
+        "zh": {
+          "title": "为夜间报表任务落实最小权限原则",
+          "prompt": "一个夜间报表任务以管理员用户连接生产数据库，并以一个允许对所有资源执行任何操作的云角色运行。目前还没出过问题。请解释这为什么是个问题，以及您会如何在不破坏任务的前提下缩减它的权限。",
+          "hints": [
+            "设想如果这个任务或它的凭据被攻破，攻击者能做什么。",
+            "怎样才能弄清任务真正需要什么，而不是靠猜？"
+          ],
+          "goodAnswerOutline": [
+            "最小权限可以限制影响范围。泄露的凭据或任务中的缺陷只应能做任务需要的事，这里主要是读取几张表并写出一份报表。",
+            "通过审计日志、访问分析工具和任务代码找出真实需求，然后对具体资源授予具体操作。默认拒绝，按需添加权限。",
+            "创建专用的数据库角色，只对所需表授予只读权限（或让任务连接只读副本）；为任务分配独立的云身份和范围受限的策略，而不是共用管理员凭据。",
+            "偶尔需要更高权限时，通过经审批、有时限的临时提权处理；为紧急情况保留受审计的应急（break-glass）账户，而不是长期保留管理员权限。",
+            "定期复查权限，并对未使用或新授予的权限发出告警，因为权限往往会随时间不断累积。"
+          ],
+          "pitfalls": [
+            "未经测试就在生产环境中收回权限，结果半夜把任务弄挂。",
+            "为了省事授予宽泛的通配符权限，并承诺以后再收紧。"
+          ],
+          "followUps": [
+            "您会如何设计一个既快速又可追责的 break-glass 流程？",
+            "最小权限原则如何应用到工程师自己的访问权限上，而不只是服务？"
+          ]
+        },
+        "ja": {
+          "title": "夜間レポートジョブに最小権限の原則を適用する",
+          "prompt": "夜間のレポートジョブが管理者ユーザーとして本番データベースに接続し、すべてのリソースに対するすべての操作を許可するクラウドロールで動いています。まだ問題は起きていません。なぜこれが問題なのか、ジョブを壊さずにどう権限を絞るかを説明してください。",
+          "hints": [
+            "このジョブやその認証情報が侵害されたら、攻撃者に何ができるかを想像してみましょう。",
+            "推測ではなく、ジョブが本当に必要としているものをどう確かめますか。"
+          ],
+          "goodAnswerOutline": [
+            "最小権限は被害の範囲を限定します。漏れた認証情報やジョブのバグでできることは、ジョブに必要な範囲、つまりここでは主にいくつかのテーブルの読み取りとレポートの書き出しに限られるべきです。",
+            "監査ログ、アクセス分析ツール、ジョブのコードから実際に必要なものを洗い出し、特定のリソースに対する特定の操作だけを許可します。既定は拒否とし、必要に応じて権限を追加します。",
+            "必要なテーブルだけを読み取れる専用のデータベースロールを作り（またはジョブをリードレプリカに向け）、共有の管理者認証情報ではなく、範囲を絞ったポリシーを持つジョブ専用のクラウド ID を与えます。",
+            "まれに必要になる上位の権限は、承認付きで期限のある一時的な昇格で対応し、常設の管理者権限の代わりに監査される緊急用（break-glass）アカウントを用意します。",
+            "権限は定期的に見直し、使われていない権限や新たに付与された権限にはアラートを出します。権限は時間とともに増えていきがちだからです。"
+          ],
+          "pitfalls": [
+            "事前のテストなしに本番で権限を外し、深夜にジョブを止めてしまう。",
+            "時間節約のためにワイルドカードで広い権限を与え、後で絞ると約束する。"
+          ],
+          "followUps": [
+            "素早く使えて、しかも責任の所在が追える break-glass の手順をどう設計しますか。",
+            "サービスだけでなく、エンジニア自身のアクセスにも最小権限をどう適用しますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "security-dependency-supply-chain-controls",
+      "kind": "concept",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "security-engineer",
+        "devops-engineer",
+        "software-engineer",
+        "backend-engineer",
+        "frontend-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Reducing supply chain risk from open-source dependencies and CI",
+          "prompt": "Your product pulls in hundreds of open-source packages through a package manager and builds them in CI. Describe the main ways an attacker could get malicious code into your build through this path, and the controls you would use to prevent it, detect it and respond to it.",
+          "hints": [
+            "Think about the name you type, the version you get, and the code that runs at install time.",
+            "What could change between yesterday's build and today's without anyone editing your code?",
+            "Treat your CI workflow files as dependencies too."
+          ],
+          "goodAnswerOutline": [
+            "Attack paths include typosquatted names, dependency confusion where a public package shadows an internal name, hijacked maintainer accounts publishing malicious versions, install scripts that run on developer and CI machines, and third-party CI actions referenced by a mutable tag.",
+            "Commit lockfiles with integrity hashes and install in frozen mode in CI, so builds use exactly the reviewed versions. Use scoped names or a private registry for internal packages so the public registry cannot satisfy them.",
+            "Reduce what runs at install time. Some package managers can now skip dependency install scripts unless you allowlist them, or wait a minimum age before using a new release. Pin CI actions to full commit SHAs.",
+            "Detect problems with vulnerability and malware scanning (for example against OSV data), reviewed automated update pull requests, and an SBOM in CycloneDX or SPDX format so you can find every affected build quickly.",
+            "Check provenance where it exists, such as Sigstore signatures and registry provenance attestations, and build your own artifacts toward SLSA levels with isolated CI and least-privilege tokens.",
+            "Have a response plan: find affected versions from the SBOM, revoke any secrets the malicious code could have read, rebuild from clean caches and tell users if shipped artifacts were affected."
+          ],
+          "pitfalls": [
+            "Assuming a known-vulnerability scanner will catch a newly published malicious package.",
+            "Letting CI resolve fresh versions on every build because the lockfile is ignored or not committed.",
+            "Giving CI jobs that build external pull requests access to publishing tokens or production secrets."
+          ],
+          "followUps": [
+            "How would you decide whether to add a small new dependency or write the code yourself?",
+            "What does an SLSA provenance attestation tell you, and what does it not tell you?"
+          ]
+        },
+        "es": {
+          "title": "Reducir el riesgo de cadena de suministro en dependencias de código abierto y CI",
+          "prompt": "Tu producto incorpora cientos de paquetes de código abierto mediante un gestor de paquetes y los compila en CI. Describe las principales vías por las que un atacante podría meter código malicioso en tu build por este camino y los controles que usarías para prevenirlo, detectarlo y responder.",
+          "hints": [
+            "Piensa en el nombre que escribes, la versión que recibes y el código que se ejecuta durante la instalación.",
+            "¿Qué podría cambiar entre el build de ayer y el de hoy sin que nadie toque tu código?",
+            "Trata también tus archivos de workflow de CI como dependencias."
+          ],
+          "goodAnswerOutline": [
+            "Las vías de ataque incluyen nombres con typosquatting, confusión de dependencias en la que un paquete público suplanta un nombre interno, cuentas de mantenedores secuestradas que publican versiones maliciosas, scripts de instalación que corren en máquinas de desarrollo y de CI, y acciones de CI de terceros referenciadas por una etiqueta mutable.",
+            "Sube los lockfiles con hashes de integridad e instala en modo congelado en CI para que los builds usen exactamente las versiones revisadas. Usa nombres con ámbito o un registro privado para los paquetes internos, de modo que el registro público no pueda satisfacerlos.",
+            "Reduce lo que se ejecuta al instalar. Algunos gestores de paquetes ya pueden omitir los scripts de instalación de dependencias salvo que los autorices, o esperar una antigüedad mínima antes de usar una versión nueva. Fija las acciones de CI a SHA de commit completos.",
+            "Detecta problemas con escaneo de vulnerabilidades y malware (por ejemplo contra los datos de OSV), pull requests automáticas de actualización que alguien revisa y un SBOM en formato CycloneDX o SPDX para localizar rápido cada build afectado.",
+            "Verifica la procedencia cuando exista, como firmas de Sigstore y atestaciones de procedencia del registro, y construye tus propios artefactos hacia los niveles de SLSA con CI aislado y tokens de mínimo privilegio.",
+            "Ten un plan de respuesta: localiza las versiones afectadas con el SBOM, revoca los secretos que el código malicioso pudo leer, recompila desde cachés limpias y avisa a los usuarios si se distribuyeron artefactos afectados."
+          ],
+          "pitfalls": [
+            "Suponer que un escáner de vulnerabilidades conocidas detectará un paquete malicioso recién publicado.",
+            "Dejar que CI resuelva versiones nuevas en cada build porque el lockfile se ignora o no está en el repositorio.",
+            "Dar a los jobs de CI que compilan pull requests externas acceso a tokens de publicación o a secretos de producción."
+          ],
+          "followUps": [
+            "¿Cómo decidirías entre añadir una dependencia pequeña nueva o escribir el código tú mismo?",
+            "¿Qué te dice una atestación de procedencia SLSA y qué no te dice?"
+          ]
+        },
+        "fr": {
+          "title": "Réduire le risque de chaîne d'approvisionnement lié aux dépendances open source et à la CI",
+          "prompt": "Votre produit intègre des centaines de paquets open source via un gestionnaire de paquets et les compile en CI. Décrivez les principales façons dont un attaquant pourrait introduire du code malveillant dans votre build par ce chemin, et les contrôles que vous utiliseriez pour le prévenir, le détecter et y répondre.",
+          "hints": [
+            "Pensez au nom que vous tapez, à la version que vous recevez et au code qui s'exécute à l'installation.",
+            "Qu'est-ce qui pourrait changer entre le build d'hier et celui d'aujourd'hui sans que personne ne modifie votre code ?",
+            "Traitez aussi vos fichiers de workflow CI comme des dépendances."
+          ],
+          "goodAnswerOutline": [
+            "Les vecteurs d'attaque comprennent les noms typosquattés, la confusion de dépendances où un paquet public masque un nom interne, des comptes de mainteneurs détournés qui publient des versions malveillantes, des scripts d'installation exécutés sur les postes de développement et en CI, et des actions CI tierces référencées par une étiquette modifiable.",
+            "Commitez les lockfiles avec leurs hachages d'intégrité et installez en mode figé en CI, pour que les builds utilisent exactement les versions relues. Utilisez des noms à portée ou un registre privé pour les paquets internes afin que le registre public ne puisse pas les fournir.",
+            "Réduisez ce qui s'exécute à l'installation. Certains gestionnaires de paquets peuvent désormais ignorer les scripts d'installation des dépendances sauf autorisation explicite, ou attendre un âge minimal avant d'utiliser une nouvelle version. Épinglez les actions CI sur des SHA de commit complets.",
+            "Détectez les problèmes avec une analyse des vulnérabilités et des logiciels malveillants (par exemple via les données OSV), des pull requests de mise à jour automatiques relues par quelqu'un, et un SBOM au format CycloneDX ou SPDX pour retrouver vite chaque build concerné.",
+            "Vérifiez la provenance quand elle existe, comme les signatures Sigstore et les attestations de provenance des registres, et faites progresser vos propres artefacts vers les niveaux SLSA avec une CI isolée et des jetons au moindre privilège.",
+            "Prévoyez la réponse : retrouvez les versions touchées grâce au SBOM, révoquez les secrets que le code malveillant a pu lire, recompilez depuis des caches propres et prévenez les utilisateurs si des artefacts livrés sont concernés."
+          ],
+          "pitfalls": [
+            "Supposer qu'un scanner de vulnérabilités connues repérera un paquet malveillant tout juste publié.",
+            "Laisser la CI résoudre de nouvelles versions à chaque build parce que le lockfile est ignoré ou absent du dépôt.",
+            "Donner aux jobs CI qui compilent des pull requests externes l'accès aux jetons de publication ou aux secrets de production."
+          ],
+          "followUps": [
+            "Comment décideriez-vous entre ajouter une petite dépendance et écrire le code vous-même ?",
+            "Que vous apprend une attestation de provenance SLSA, et que ne vous apprend-elle pas ?"
+          ]
+        },
+        "de": {
+          "title": "Lieferkettenrisiken durch Open-Source-Abhängigkeiten und CI verringern",
+          "prompt": "Ihr Produkt bindet über einen Paketmanager Hunderte Open-Source-Pakete ein und baut sie in der CI. Beschreiben Sie, auf welchen Hauptwegen ein Angreifer über diesen Pfad Schadcode in Ihren Build bringen könnte, und welche Kontrollen Sie zur Vorbeugung, Erkennung und Reaktion einsetzen würden.",
+          "hints": [
+            "Denken Sie an den Namen, den Sie eintippen, die Version, die Sie bekommen, und den Code, der bei der Installation läuft.",
+            "Was könnte sich zwischen dem gestrigen und dem heutigen Build ändern, ohne dass jemand Ihren Code anfasst?",
+            "Behandeln Sie auch Ihre CI-Workflow-Dateien als Abhängigkeiten."
+          ],
+          "goodAnswerOutline": [
+            "Angriffswege sind unter anderem Typosquatting-Namen, Dependency Confusion, bei der ein öffentliches Paket einen internen Namen überdeckt, gekaperte Maintainer-Konten, die bösartige Versionen veröffentlichen, Install-Skripte, die auf Entwickler- und CI-Rechnern laufen, und CI-Actions von Dritten, die über ein veränderliches Tag eingebunden sind.",
+            "Committen Sie Lockfiles mit Integritäts-Hashes und installieren Sie in der CI im Frozen-Modus, damit Builds genau die geprüften Versionen nutzen. Verwenden Sie für interne Pakete Scopes oder eine private Registry, damit die öffentliche Registry sie nicht bedienen kann.",
+            "Reduzieren Sie, was bei der Installation läuft. Manche Paketmanager können Install-Skripte von Abhängigkeiten inzwischen standardmäßig überspringen, sofern sie nicht freigegeben sind, oder ein Mindestalter abwarten, bevor sie ein neues Release nutzen. Pinnen Sie CI-Actions auf vollständige Commit-SHAs.",
+            "Erkennen Sie Probleme mit Schwachstellen- und Malware-Scans (etwa gegen OSV-Daten), automatischen Update-Pull-Requests, die jemand prüft, und einer SBOM im Format CycloneDX oder SPDX, um betroffene Builds schnell zu finden.",
+            "Prüfen Sie die Herkunft, wo verfügbar, etwa Sigstore-Signaturen und Provenance-Attestierungen der Registry, und bauen Sie eigene Artefakte mit isolierter CI und Token nach dem Least-Privilege-Prinzip in Richtung der SLSA-Stufen.",
+            "Halten Sie einen Reaktionsplan bereit: betroffene Versionen über die SBOM finden, alle Secrets widerrufen, die der Schadcode lesen konnte, aus sauberen Caches neu bauen und Nutzer informieren, falls ausgelieferte Artefakte betroffen sind."
+          ],
+          "pitfalls": [
+            "Annehmen, ein Scanner für bekannte Schwachstellen erkenne ein frisch veröffentlichtes bösartiges Paket.",
+            "Die CI bei jedem Build neue Versionen auflösen lassen, weil das Lockfile ignoriert wird oder nicht committet ist.",
+            "CI-Jobs, die externe Pull Requests bauen, Zugriff auf Veröffentlichungstoken oder Produktions-Secrets geben."
+          ],
+          "followUps": [
+            "Wie würden Sie entscheiden, ob Sie eine kleine neue Abhängigkeit hinzufügen oder den Code selbst schreiben?",
+            "Was sagt Ihnen eine SLSA-Provenance-Attestierung, und was sagt sie Ihnen nicht?"
+          ]
+        },
+        "ar": {
+          "title": "تقليل مخاطر سلسلة التوريد في الاعتماديات مفتوحة المصدر وفي CI",
+          "prompt": "يعتمد منتجك على مئات الحزم مفتوحة المصدر عبر مدير حزم، ويبنيها في CI. صِف الطرق الرئيسية التي قد يُدخل بها مهاجم شيفرة خبيثة إلى عملية البناء عبر هذا المسار، والضوابط التي ستستخدمها لمنع ذلك واكتشافه والاستجابة له.",
+          "hints": [
+            "فكّر في الاسم الذي تكتبه، والإصدار الذي تحصل عليه، والشيفرة التي تعمل وقت التثبيت.",
+            "ما الذي قد يتغير بين بناء الأمس وبناء اليوم دون أن يعدّل أحد شيفرتك؟",
+            "تعامل مع ملفات سير عمل CI على أنها اعتماديات أيضًا."
+          ],
+          "goodAnswerOutline": [
+            "تشمل مسارات الهجوم الأسماء المنتحلة بأخطاء الكتابة (typosquatting)، وارتباك الاعتماديات حيث تحجب حزمة عامة اسمًا داخليًا، وحسابات مشرفين مخترقة تنشر إصدارات خبيثة، وسكربتات تثبيت تعمل على أجهزة المطورين وCI، وإجراءات CI من أطراف أخرى يُشار إليها بوسم قابل للتغيير.",
+            "أضف ملفات القفل مع تجزئات السلامة إلى المستودع، وثبّت الحزم في CI بوضع مجمَّد حتى تستخدم عمليات البناء الإصدارات المراجَعة نفسها بالضبط. استخدم أسماء ذات نطاق أو سجلًا خاصًا للحزم الداخلية كي لا يستطيع السجل العام تلبيتها.",
+            "قلّل ما يعمل وقت التثبيت. أصبح بعض مديري الحزم قادرين على تخطي سكربتات تثبيت الاعتماديات ما لم تضفها إلى قائمة سماح، أو على انتظار عمر أدنى قبل استخدام إصدار جديد. ثبّت إجراءات CI على قيم SHA كاملة للالتزامات.",
+            "اكتشف المشكلات بفحص الثغرات والبرمجيات الخبيثة (مثلًا بالاستناد إلى بيانات OSV)، وطلبات سحب تلقائية للتحديث يراجعها شخص ما، وقائمة SBOM بصيغة CycloneDX أو SPDX لتجد بسرعة كل بناء متأثر.",
+            "تحقّق من المصدر حيثما توفر، مثل توقيعات Sigstore وشهادات المصدر في السجل، وابنِ مخرجاتك الخاصة باتجاه مستويات SLSA باستخدام CI معزول ورموز بأقل الصلاحيات.",
+            "جهّز خطة استجابة: حدّد الإصدارات المتأثرة من SBOM، وألغِ أي أسرار ربما قرأتها الشيفرة الخبيثة، وأعد البناء من ذاكرات مؤقتة نظيفة، وأبلغ المستخدمين إذا كانت المخرجات المنشورة متأثرة."
+          ],
+          "pitfalls": [
+            "افتراض أن ماسح الثغرات المعروفة سيكتشف حزمة خبيثة نُشرت للتو.",
+            "ترك CI يحلّ إصدارات جديدة في كل بناء لأن ملف القفل مُتجاهَل أو غير موجود في المستودع.",
+            "منح مهام CI التي تبني طلبات سحب خارجية وصولًا إلى رموز النشر أو أسرار الإنتاج."
+          ],
+          "followUps": [
+            "كيف تقرر بين إضافة اعتمادية صغيرة جديدة وكتابة الشيفرة بنفسك؟",
+            "ما الذي تخبرك به شهادة مصدر SLSA، وما الذي لا تخبرك به؟"
+          ]
+        },
+        "ru": {
+          "title": "Снижение рисков цепочки поставок от open-source зависимостей и CI",
+          "prompt": "Ваш продукт подтягивает сотни open-source пакетов через пакетный менеджер и собирает их в CI. Опишите основные способы, которыми злоумышленник может по этому пути занести вредоносный код в вашу сборку, и меры, которые вы применили бы для предотвращения, обнаружения и реагирования.",
+          "hints": [
+            "Подумайте об имени, которое вы набираете, о версии, которую получаете, и о коде, который запускается при установке.",
+            "Что может измениться между вчерашней и сегодняшней сборкой, если никто не трогал ваш код?",
+            "Считайте файлы workflow в CI тоже зависимостями."
+          ],
+          "goodAnswerOutline": [
+            "Пути атаки: имена с опечатками (typosquatting), dependency confusion, когда публичный пакет перекрывает внутреннее имя, захваченные аккаунты мейнтейнеров с вредоносными версиями, установочные скрипты, которые выполняются на машинах разработчиков и в CI, и сторонние CI actions, подключённые по изменяемому тегу.",
+            "Коммитьте lockfile с хешами целостности и устанавливайте в CI в замороженном режиме, чтобы сборки брали ровно проверенные версии. Для внутренних пакетов используйте scope или приватный реестр, чтобы публичный реестр не мог их подменить.",
+            "Сократите то, что выполняется при установке. Некоторые пакетные менеджеры теперь умеют пропускать установочные скрипты зависимостей, если их нет в списке разрешённых, или выжидать минимальный возраст новой версии перед использованием. Закрепляйте CI actions на полных SHA коммитов.",
+            "Обнаруживайте проблемы сканированием уязвимостей и вредоносного кода (например, по данным OSV), автоматическими pull request с обновлениями, которые кто-то проверяет, и SBOM в формате CycloneDX или SPDX, чтобы быстро найти каждую затронутую сборку.",
+            "Проверяйте происхождение, где оно доступно: подписи Sigstore и аттестации происхождения в реестре. Свои артефакты собирайте с прицелом на уровни SLSA, в изолированном CI и с токенами минимальных привилегий.",
+            "Имейте план реагирования: найти затронутые версии по SBOM, отозвать все секреты, которые мог прочитать вредоносный код, пересобрать из чистых кэшей и предупредить пользователей, если затронуты выпущенные артефакты."
+          ],
+          "pitfalls": [
+            "Полагать, что сканер известных уязвимостей поймает только что опубликованный вредоносный пакет.",
+            "Позволять CI при каждой сборке подтягивать свежие версии, потому что lockfile игнорируется или не закоммичен.",
+            "Давать задачам CI, которые собирают внешние pull request, доступ к токенам публикации или продакшен-секретам."
+          ],
+          "followUps": [
+            "Как вы решаете, добавить новую небольшую зависимость или написать код самому?",
+            "Что говорит аттестация происхождения SLSA и чего она не говорит?"
+          ]
+        },
+        "zh": {
+          "title": "降低开源依赖与 CI 带来的软件供应链风险",
+          "prompt": "您的产品通过包管理器引入了数百个开源包，并在 CI 中构建。请描述攻击者经由这条路径把恶意代码带进构建的主要方式，以及您会用哪些控制措施来预防、发现和应对。",
+          "hints": [
+            "想想您输入的包名、实际拿到的版本，以及安装时会运行的代码。",
+            "在没有人修改您代码的情况下，昨天和今天的构建之间可能有什么变化？",
+            "把 CI 工作流文件也当作依赖来看待。"
+          ],
+          "goodAnswerOutline": [
+            "攻击途径包括：拼写仿冒（typosquatting）的包名；依赖混淆，即公共包冒用内部包名；维护者账号被劫持后发布恶意版本；在开发机和 CI 上运行的安装脚本；以及通过可变标签引用的第三方 CI action。",
+            "提交带完整性哈希的锁文件，并在 CI 中以冻结模式安装，确保构建使用的正是审查过的版本。内部包使用作用域名称或私有仓库，使公共仓库无法满足这些依赖。",
+            "减少安装时运行的内容。如今一些包管理器可以默认跳过依赖的安装脚本（除非加入允许列表），或者在使用新版本前等待一段最短发布时间。把 CI action 固定到完整的提交 SHA。",
+            "通过漏洞和恶意软件扫描（例如基于 OSV 数据）、经人工审查的自动更新拉取请求，以及 CycloneDX 或 SPDX 格式的 SBOM 来发现问题，以便快速找到所有受影响的构建。",
+            "在可用时校验来源证明，例如 Sigstore 签名和仓库提供的来源证明；自己的制品则按 SLSA 等级的要求构建，使用隔离的 CI 和最小权限令牌。",
+            "准备好应对预案：根据 SBOM 找出受影响的版本，吊销恶意代码可能读到的所有机密，从干净的缓存重新构建，如果已发布的制品受影响则通知用户。"
+          ],
+          "pitfalls": [
+            "以为已知漏洞扫描器能发现刚发布的恶意包。",
+            "因为锁文件被忽略或未提交，CI 每次构建都解析出新版本。",
+            "让构建外部拉取请求的 CI 任务能访问发布令牌或生产环境机密。"
+          ],
+          "followUps": [
+            "您如何决定是新增一个小依赖还是自己写这段代码？",
+            "SLSA 来源证明能告诉您什么，又不能告诉您什么？"
+          ]
+        },
+        "ja": {
+          "title": "オープンソースの依存関係と CI に潜むサプライチェーンリスクを減らす",
+          "prompt": "あなたのプロダクトはパッケージマネージャーで数百のオープンソースパッケージを取り込み、CI でビルドしています。この経路を通じて攻撃者が悪意のあるコードをビルドに入れ込む主な方法と、それを防ぎ、検知し、対応するための対策を説明してください。",
+          "hints": [
+            "入力するパッケージ名、実際に取得されるバージョン、インストール時に実行されるコードについて考えましょう。",
+            "誰もコードを編集していないのに、昨日と今日のビルドの間で何が変わりうるでしょうか。",
+            "CI のワークフローファイルも依存関係として扱いましょう。"
+          ],
+          "goodAnswerOutline": [
+            "攻撃経路には、タイポスクワッティングされた名前、公開パッケージが内部の名前を乗っ取る依存関係の混乱（dependency confusion）、乗っ取られたメンテナーアカウントによる悪意あるバージョンの公開、開発者マシンや CI で実行されるインストールスクリプト、変更可能なタグで参照されるサードパーティの CI アクションがあります。",
+            "整合性ハッシュ付きのロックファイルをコミットし、CI では固定（frozen）モードでインストールして、レビュー済みのバージョンだけでビルドします。内部パッケージにはスコープ付きの名前かプライベートレジストリを使い、公開レジストリから解決されないようにします。",
+            "インストール時に実行されるものを減らします。最近は、許可リストにない依存関係のインストールスクリプトを実行しない、あるいは新しいリリースを使う前に一定期間待つ、といった設定ができるパッケージマネージャーもあります。CI アクションはコミット SHA の完全な値で固定します。",
+            "脆弱性とマルウェアのスキャン（たとえば OSV のデータとの照合）、人がレビューする自動更新のプルリクエスト、CycloneDX または SPDX 形式の SBOM によって問題を検知し、影響を受けるビルドをすぐに特定できるようにします。",
+            "Sigstore の署名やレジストリの来歴証明など、利用できる場合は来歴を検証します。自分たちの成果物は、隔離された CI と最小権限のトークンを使い、SLSA のレベルを目標にビルドします。",
+            "対応計画を用意します。SBOM から影響を受けるバージョンを特定し、悪意あるコードが読めた可能性のあるシークレットを失効させ、クリーンなキャッシュから再ビルドし、配布済みの成果物が影響を受けていればユーザーに知らせます。"
+          ],
+          "pitfalls": [
+            "既知の脆弱性スキャナーが、公開されたばかりの悪意あるパッケージも見つけてくれると思い込む。",
+            "ロックファイルが無視されている、またはコミットされていないため、CI がビルドのたびに新しいバージョンを解決してしまう。",
+            "外部からのプルリクエストをビルドする CI ジョブに、公開用トークンや本番のシークレットへのアクセスを与える。"
+          ],
+          "followUps": [
+            "小さな依存関係を新たに追加するか、自分でコードを書くかをどう判断しますか。",
+            "SLSA の来歴証明から何が分かり、何が分からないでしょうか。"
+          ]
+        }
+      }
+    }
+  ]
+}

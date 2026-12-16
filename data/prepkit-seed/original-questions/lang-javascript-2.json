@@ -1,0 +1,1040 @@
+{
+  "version": 1,
+  "batch": "lang-javascript-2",
+  "questions": [
+    {
+      "slug": "javascript-lost-this-event-listener",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": ["frontend-engineer", "full-stack-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "javascript",
+        "code": "class Counter {\n  count = 0;\n\n  increment() {\n    this.count += 1;\n  }\n}\n\nconst counter = new Counter();\nconst button = document.querySelector(\"#add\");\nbutton.addEventListener(\"click\", counter.increment);"
+      },
+      "copies": {
+        "en": {
+          "title": "A class method passed as a listener never updates its object",
+          "prompt": "Clicking the button never changes `counter.count`, and nothing appears in the console. Explain what `this` refers to inside `increment` when it runs, why there is no error, and give two ways to fix it.",
+          "hints": [
+            "`this` depends on how a function is called, not where it was written.",
+            "When the DOM calls a regular function listener, what does it pass as `this`?"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` passes the bare function. Class methods are not bound to their instance, so the link to `counter` is lost.",
+            "The DOM calls a non-arrow listener with `this` set to the element it is attached to, so the code quietly sets `button.count` to `NaN` (`undefined + 1`) instead of throwing.",
+            "Called with no receiver at all, the method would get `this === undefined`, because class bodies are strict mode, and `this.count` would throw a `TypeError`.",
+            "Fix it with a wrapper (`() => counter.increment()`), with `counter.increment.bind(counter)`, or by declaring `increment = () => { ... }` as a class field. The field version creates one function per instance and can't be reached with `super.increment()`."
+          ],
+          "pitfalls": [
+            "Assuming class methods are bound automatically, as in some other languages.",
+            "Passing `counter.increment.bind(counter)` to `addEventListener` and a new `bind` result to `removeEventListener`. They never match, so the listener is never removed.",
+            "Turning every method into an arrow field out of habit."
+          ],
+          "followUps": [
+            "How does `this` behave in an arrow function defined inside a method?",
+            "How would you remove this listener later without keeping a reference to the bound function?"
+          ]
+        },
+        "es": {
+          "title": "Un método de clase usado como listener nunca actualiza su objeto",
+          "prompt": "Al hacer clic en el botón, `counter.count` no cambia y en la consola no aparece nada. Explica a qué apunta `this` dentro de `increment` cuando se ejecuta, por qué no hay error y da dos formas de arreglarlo.",
+          "hints": [
+            "`this` depende de cómo se llama una función, no de dónde se escribió.",
+            "Cuando el DOM llama a un listener que es una función normal, ¿qué pasa como `this`?"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` entrega la función suelta. Los métodos de clase no están ligados a su instancia, así que se pierde la relación con `counter`.",
+            "El DOM llama a un listener que no es flecha con `this` apuntando al elemento al que está asociado, así que el código pone `button.count` a `NaN` (`undefined + 1`) en silencio en lugar de lanzar un error.",
+            "Si se llamara sin receptor, el método recibiría `this === undefined`, porque el cuerpo de una clase está en modo estricto, y `this.count` lanzaría un `TypeError`.",
+            "Arréglalo con un envoltorio (`() => counter.increment()`), con `counter.increment.bind(counter)` o declarando `increment = () => { ... }` como campo de clase. Esta última opción crea una función por instancia y no se puede usar con `super.increment()`."
+          ],
+          "pitfalls": [
+            "Suponer que los métodos de clase se ligan solos, como en otros lenguajes.",
+            "Pasar `counter.increment.bind(counter)` a `addEventListener` y otro resultado de `bind` a `removeEventListener`. Nunca coinciden, así que el listener no se elimina.",
+            "Convertir por costumbre todos los métodos en campos con función flecha."
+          ],
+          "followUps": [
+            "¿Cómo se comporta `this` en una función flecha definida dentro de un método?",
+            "¿Cómo quitarías este listener más tarde sin guardar una referencia a la función ligada?"
+          ]
+        },
+        "fr": {
+          "title": "Une méthode de classe passée en listener ne met jamais son objet à jour",
+          "prompt": "Cliquer sur le bouton ne change jamais `counter.count`, et rien n'apparaît dans la console. Expliquez à quoi `this` fait référence dans `increment` quand la méthode s'exécute, pourquoi il n'y a pas d'erreur, et donnez deux façons de corriger le problème.",
+          "hints": [
+            "`this` dépend de la manière dont la fonction est appelée, pas de l'endroit où elle est écrite.",
+            "Quand le DOM appelle un listener qui est une fonction classique, que passe-t-il comme `this` ?"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` transmet la fonction seule. Les méthodes de classe ne sont pas liées à leur instance, le lien avec `counter` est donc perdu.",
+            "Le DOM appelle un listener non fléché avec `this` égal à l'élément auquel il est attaché : le code met discrètement `button.count` à `NaN` (`undefined + 1`) au lieu de lever une erreur.",
+            "Appelée sans receveur, la méthode recevrait `this === undefined`, car le corps d'une classe est en mode strict, et `this.count` lèverait une `TypeError`.",
+            "Corrigez avec une fonction englobante (`() => counter.increment()`), avec `counter.increment.bind(counter)` ou en déclarant `increment = () => { ... }` comme champ de classe. Cette dernière crée une fonction par instance et n'est pas accessible via `super.increment()`."
+          ],
+          "pitfalls": [
+            "Supposer que les méthodes de classe sont liées automatiquement, comme dans d'autres langages.",
+            "Passer `counter.increment.bind(counter)` à `addEventListener` et un nouveau résultat de `bind` à `removeEventListener`. Ils ne correspondent jamais et le listener n'est jamais retiré.",
+            "Transformer par habitude toutes les méthodes en champs fléchés."
+          ],
+          "followUps": [
+            "Comment `this` se comporte-t-il dans une fonction fléchée définie à l'intérieur d'une méthode ?",
+            "Comment retireriez-vous ce listener plus tard sans garder de référence à la fonction liée ?"
+          ]
+        },
+        "de": {
+          "title": "Eine als Listener übergebene Klassenmethode aktualisiert ihr Objekt nie",
+          "prompt": "Ein Klick auf den Button ändert `counter.count` nie, und in der Konsole erscheint nichts. Erklären Sie, worauf `this` in `increment` beim Aufruf verweist, warum kein Fehler auftritt, und nennen Sie zwei Lösungen.",
+          "hints": [
+            "`this` hängt davon ab, wie eine Funktion aufgerufen wird, nicht davon, wo sie steht.",
+            "Was übergibt das DOM als `this`, wenn es einen Listener aufruft, der eine normale Funktion ist?"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` übergibt die nackte Funktion. Klassenmethoden sind nicht an ihre Instanz gebunden, die Verbindung zu `counter` geht verloren.",
+            "Das DOM ruft einen Listener, der keine Arrow-Funktion ist, mit `this` gleich dem Element auf, an dem er hängt. Der Code setzt also still `button.count` auf `NaN` (`undefined + 1`), statt zu werfen.",
+            "Ohne jeden Empfänger aufgerufen, bekäme die Methode `this === undefined`, weil Klassenrümpfe im Strict Mode laufen, und `this.count` würde einen `TypeError` werfen.",
+            "Lösungen: ein Wrapper (`() => counter.increment()`), `counter.increment.bind(counter)` oder `increment = () => { ... }` als Klassenfeld. Die Feldvariante erzeugt eine Funktion pro Instanz und ist über `super.increment()` nicht erreichbar."
+          ],
+          "pitfalls": [
+            "Annehmen, Klassenmethoden würden wie in manchen anderen Sprachen automatisch gebunden.",
+            "`counter.increment.bind(counter)` an `addEventListener` und ein neues `bind`-Ergebnis an `removeEventListener` übergeben. Die beiden passen nie zusammen, der Listener wird nie entfernt.",
+            "Aus Gewohnheit jede Methode in ein Arrow-Feld umwandeln."
+          ],
+          "followUps": [
+            "Wie verhält sich `this` in einer Arrow-Funktion, die innerhalb einer Methode definiert ist?",
+            "Wie würden Sie diesen Listener später entfernen, ohne eine Referenz auf die gebundene Funktion zu behalten?"
+          ]
+        },
+        "ar": {
+          "title": "دالة صنف مُمرَّرة كمستمع أحداث لا تحدّث كائنها أبدًا",
+          "prompt": "النقر على الزر لا يغيّر `counter.count` أبدًا، ولا يظهر شيء في وحدة التحكم. اشرح إلى ماذا يشير `this` داخل `increment` عند تشغيلها، ولماذا لا يظهر خطأ، واذكر طريقتين للإصلاح.",
+          "hints": [
+            "تتحدد قيمة `this` بطريقة استدعاء الدالة، لا بمكان كتابتها.",
+            "عندما يستدعي DOM مستمعًا هو دالة عادية، ماذا يمرر بوصفه `this`؟"
+          ],
+          "goodAnswerOutline": [
+            "التعبير `counter.increment` يمرر الدالة وحدها. دوال الصنف ليست مربوطة بنسختها، فتضيع الصلة بـ `counter`.",
+            "يستدعي DOM المستمع غير السهمي مع `this` مساويًا للعنصر المرتبط به، فيضبط الكود `button.count` على `NaN` (`undefined + 1`) بصمت بدل أن يرمي خطأ.",
+            "لو استُدعيت الدالة دون مستقبِل إطلاقًا لكانت `this === undefined`، لأن جسم الصنف يعمل في الوضع الصارم، ولرمى `this.count` خطأ `TypeError`.",
+            "الإصلاح بدالة مغلِّفة (`() => counter.increment()`) أو بـ `counter.increment.bind(counter)` أو بتعريف `increment = () => { ... }` كحقل في الصنف. الخيار الأخير ينشئ دالة لكل نسخة ولا يمكن الوصول إليه عبر `super.increment()`."
+          ],
+          "pitfalls": [
+            "افتراض أن دوال الصنف تُربط تلقائيًا كما في بعض اللغات الأخرى.",
+            "تمرير `counter.increment.bind(counter)` إلى `addEventListener` ثم نتيجة `bind` جديدة إلى `removeEventListener`. لا تتطابقان أبدًا، فلا يُزال المستمع.",
+            "تحويل كل الدوال إلى حقول سهمية بحكم العادة."
+          ],
+          "followUps": [
+            "كيف يتصرف `this` في دالة سهمية معرَّفة داخل دالة صنف؟",
+            "كيف تزيل هذا المستمع لاحقًا دون الاحتفاظ بمرجع إلى الدالة المربوطة؟"
+          ]
+        },
+        "ru": {
+          "title": "Метод класса, переданный как обработчик, не обновляет свой объект",
+          "prompt": "Клик по кнопке не меняет `counter.count`, а в консоли ничего нет. Объясните, на что указывает `this` внутри `increment` при вызове, почему нет ошибки, и предложите два способа исправить код.",
+          "hints": [
+            "`this` зависит от того, как функция вызвана, а не от того, где она написана.",
+            "Что DOM передаёт как `this`, когда вызывает обработчик-обычную функцию?"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` передаёт саму функцию. Методы класса не привязаны к экземпляру, поэтому связь с `counter` теряется.",
+            "DOM вызывает обработчик, если это не стрелочная функция, с `this`, равным элементу, на котором он висит. Код молча записывает в `button.count` значение `NaN` (`undefined + 1`) вместо ошибки.",
+            "При вызове вообще без получателя метод получил бы `this === undefined`, потому что тело класса работает в строгом режиме, и `this.count` бросил бы `TypeError`.",
+            "Исправления: обёртка (`() => counter.increment()`), `counter.increment.bind(counter)` или поле класса `increment = () => { ... }`. Вариант с полем создаёт функцию на каждый экземпляр и недоступен через `super.increment()`."
+          ],
+          "pitfalls": [
+            "Считать, что методы класса привязываются автоматически, как в некоторых других языках.",
+            "Передать `counter.increment.bind(counter)` в `addEventListener`, а в `removeEventListener` новый результат `bind`. Они не совпадают, и обработчик не снимается.",
+            "По привычке превращать все методы в стрелочные поля."
+          ],
+          "followUps": [
+            "Как ведёт себя `this` в стрелочной функции, объявленной внутри метода?",
+            "Как снять этот обработчик позже, не храня ссылку на привязанную функцию?"
+          ]
+        },
+        "zh": {
+          "title": "作为事件监听器传入的类方法始终无法更新所属对象",
+          "prompt": "点击按钮后 `counter.count` 始终不变，控制台也没有任何输出。请说明 `increment` 运行时其中的 `this` 指向什么、为什么没有报错，并给出两种修复方法。",
+          "hints": [
+            "`this` 取决于函数如何被调用，而不是写在哪里。",
+            "DOM 调用一个普通函数形式的监听器时，会把什么作为 `this` 传入？"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` 传出去的只是函数本身。类方法并不绑定到实例，所以与 `counter` 的联系丢失了。",
+            "DOM 调用非箭头函数的监听器时，`this` 是监听器所在的元素，所以代码悄悄地把 `button.count` 设成了 `NaN`（`undefined + 1`），而不是抛错。",
+            "如果完全没有接收者地调用，方法里的 `this` 会是 `undefined`，因为类体运行在严格模式下，`this.count` 会抛出 `TypeError`。",
+            "修复方式：用包装函数（`() => counter.increment()`）、`counter.increment.bind(counter)`，或者把 `increment = () => { ... }` 声明为类字段。字段写法会为每个实例创建一个函数，并且无法通过 `super.increment()` 访问。"
+          ],
+          "pitfalls": [
+            "以为类方法会像某些其他语言那样自动绑定。",
+            "给 `addEventListener` 传 `counter.increment.bind(counter)`，又给 `removeEventListener` 传一个新的 `bind` 结果。两者永远不相等，监听器无法移除。",
+            "出于习惯把所有方法都改成箭头函数字段。"
+          ],
+          "followUps": [
+            "在方法内部定义的箭头函数中，`this` 如何表现？",
+            "如何在不保存绑定函数引用的情况下，之后移除这个监听器？"
+          ]
+        },
+        "ja": {
+          "title": "リスナーとして渡したクラスメソッドが自分のオブジェクトを更新しない",
+          "prompt": "ボタンをクリックしても `counter.count` は変わらず、コンソールにも何も出ません。`increment` 実行時の `this` が何を指すか、なぜエラーにならないのかを説明し、修正方法を 2 つ挙げてください。",
+          "hints": [
+            "`this` は関数がどこに書かれたかではなく、どう呼ばれたかで決まります。",
+            "DOM は通常の関数のリスナーを呼ぶとき、`this` として何を渡すでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "`counter.increment` は関数そのものだけを渡します。クラスのメソッドはインスタンスに束縛されていないので、`counter` とのつながりが失われます。",
+            "DOM はアロー関数でないリスナーを、`this` を登録先の要素にして呼びます。そのためコードは例外を投げず、`button.count` に `NaN`（`undefined + 1`）を黙って設定します。",
+            "レシーバーなしで呼ばれた場合は、クラス本体が strict モードなので `this === undefined` となり、`this.count` は `TypeError` を投げます。",
+            "修正方法は、ラッパー（`() => counter.increment()`）、`counter.increment.bind(counter)`、またはクラスフィールド `increment = () => { ... }` です。フィールド版はインスタンスごとに関数を作り、`super.increment()` からは呼べません。"
+          ],
+          "pitfalls": [
+            "他の言語のようにクラスメソッドが自動で束縛されると思い込む。",
+            "`addEventListener` に `counter.increment.bind(counter)` を渡し、`removeEventListener` には新しい `bind` の結果を渡す。両者は一致しないため、リスナーが外れません。",
+            "習慣ですべてのメソッドをアロー関数のフィールドにしてしまう。"
+          ],
+          "followUps": [
+            "メソッドの中で定義したアロー関数では、`this` はどう振る舞いますか。",
+            "束縛した関数への参照を持たずに、後でこのリスナーを外すにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-spa-memory-leak-hunt",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": ["frontend-engineer", "full-stack-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "javascript",
+        "code": "const cache = new Map();\n\nexport function mountChart(container, rows) {\n  const chart = { container, rows, points: rows.map(toPoint) };\n  cache.set(container, chart);\n\n  window.addEventListener(\"resize\", () => {\n    redraw(chart);\n  });\n\n  // called when the reports page unmounts\n  return () => container.remove();\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Find why a single-page app grows by megabytes on every visit",
+          "prompt": "In a single-page app, memory grows by several megabytes each time a user opens the reports page and leaves it. `mountChart` runs on each visit, and the function it returns runs when the page unmounts. Find the leaks, explain why the garbage collector can't reclaim the memory, and describe how you would confirm the fix.",
+          "hints": [
+            "After unmount, which long-lived objects can still reach `chart`?",
+            "Two things outlive the page here: one is a global object, the other is module state.",
+            "What happens to a `WeakMap` entry when nothing else references its key?"
+          ],
+          "goodAnswerOutline": [
+            "The collector frees only what is unreachable from roots. `window` is a root, and the resize listener's closure captures `chart`, which holds `rows`, `points` and the removed `container`.",
+            "The module-level `cache` Map lives as long as the module and keeps strong references to the container and the chart, even after `container.remove()`.",
+            "Remove the listener on unmount: keep a reference for `removeEventListener`, or pass `{ signal }` from an `AbortController` and call `abort()`. Delete the cache entry too, or key the cache with a `WeakMap`.",
+            "Confirm with DevTools heap snapshots taken before and after several visits. Filter for detached DOM nodes and follow the retainer path to the listener or the Map. `WeakRef` and `FinalizationRegistry` are not a cleanup mechanism, since collection timing isn't guaranteed."
+          ],
+          "pitfalls": [
+            "Thinking `container.remove()` frees memory while JavaScript still references the node.",
+            "Switching the Map to a `WeakMap` but leaving the window listener, which still keeps everything alive.",
+            "Judging from one snapshot or a task manager number instead of comparing snapshots after a forced collection."
+          ],
+          "followUps": [
+            "How would cleanup change if the chart used a `ResizeObserver` on the container?",
+            "How would you catch a regression like this automatically before release?"
+          ]
+        },
+        "es": {
+          "title": "Averigua por qué una SPA crece varios megabytes en cada visita",
+          "prompt": "En una aplicación de una sola página, la memoria crece varios megabytes cada vez que un usuario abre la página de informes y sale de ella. `mountChart` se ejecuta en cada visita y la función que devuelve se ejecuta al desmontar la página. Encuentra las fugas, explica por qué el recolector de basura no puede liberar esa memoria y describe cómo confirmarías el arreglo.",
+          "hints": [
+            "Tras desmontar, ¿qué objetos de larga vida pueden seguir llegando a `chart`?",
+            "Aquí hay dos cosas que sobreviven a la página: un objeto global y el estado del módulo.",
+            "¿Qué le pasa a una entrada de un `WeakMap` cuando nada más referencia su clave?"
+          ],
+          "goodAnswerOutline": [
+            "El recolector solo libera lo que no es alcanzable desde las raíces. `window` es una raíz, y el closure del listener de `resize` captura `chart`, que retiene `rows`, `points` y el `container` ya retirado.",
+            "El Map `cache` a nivel de módulo vive tanto como el módulo y mantiene referencias fuertes al contenedor y al gráfico, incluso después de `container.remove()`.",
+            "Quita el listener al desmontar: guarda una referencia para `removeEventListener` o pasa `{ signal }` de un `AbortController` y llama a `abort()`. Borra también la entrada de la caché o usa un `WeakMap` con el elemento como clave.",
+            "Confírmalo con snapshots del heap en DevTools antes y después de varias visitas. Filtra los nodos DOM separados y sigue la ruta de retención hasta el listener o el Map. `WeakRef` y `FinalizationRegistry` no sirven para limpiar, porque el momento de la recolección no está garantizado."
+          ],
+          "pitfalls": [
+            "Creer que `container.remove()` libera memoria mientras JavaScript sigue referenciando el nodo.",
+            "Cambiar el Map por un `WeakMap` pero dejar el listener de `window`, que sigue manteniéndolo todo vivo.",
+            "Juzgar por un único snapshot o por el administrador de tareas en lugar de comparar snapshots tras forzar la recolección."
+          ],
+          "followUps": [
+            "¿Cómo cambiaría la limpieza si el gráfico usara un `ResizeObserver` sobre el contenedor?",
+            "¿Cómo detectarías automáticamente una regresión así antes de publicar?"
+          ]
+        },
+        "fr": {
+          "title": "Trouver pourquoi une SPA grossit de plusieurs mégaoctets à chaque visite",
+          "prompt": "Dans une application monopage, la mémoire augmente de plusieurs mégaoctets chaque fois qu'un utilisateur ouvre la page des rapports puis la quitte. `mountChart` s'exécute à chaque visite et la fonction qu'elle renvoie s'exécute au démontage. Trouvez les fuites, expliquez pourquoi le ramasse-miettes ne peut pas récupérer la mémoire et décrivez comment vous vérifieriez la correction.",
+          "hints": [
+            "Après le démontage, quels objets à longue durée de vie peuvent encore atteindre `chart` ?",
+            "Deux choses survivent à la page : un objet global et l'état du module.",
+            "Que devient une entrée de `WeakMap` quand plus rien ne référence sa clé ?"
+          ],
+          "goodAnswerOutline": [
+            "Le ramasse-miettes ne libère que ce qui est inaccessible depuis les racines. `window` en est une, et la closure du listener `resize` capture `chart`, qui retient `rows`, `points` et le `container` retiré.",
+            "La Map `cache` au niveau du module vit aussi longtemps que le module et garde des références fortes vers le conteneur et le graphique, même après `container.remove()`.",
+            "Retirez le listener au démontage : gardez une référence pour `removeEventListener` ou passez `{ signal }` d'un `AbortController` puis appelez `abort()`. Supprimez aussi l'entrée du cache, ou utilisez une `WeakMap` indexée par l'élément.",
+            "Vérifiez avec des instantanés du tas dans DevTools avant et après plusieurs visites. Filtrez les nœuds DOM détachés et suivez le chemin de rétention jusqu'au listener ou à la Map. `WeakRef` et `FinalizationRegistry` ne servent pas au nettoyage, car le moment de la collecte n'est pas garanti."
+          ],
+          "pitfalls": [
+            "Croire que `container.remove()` libère la mémoire alors que JavaScript référence encore le nœud.",
+            "Remplacer la Map par une `WeakMap` en laissant le listener sur `window`, qui garde tout en vie.",
+            "Se fier à un seul instantané ou au gestionnaire des tâches au lieu de comparer des instantanés après une collecte forcée."
+          ],
+          "followUps": [
+            "Comment le nettoyage changerait-il avec un `ResizeObserver` sur le conteneur ?",
+            "Comment détecteriez-vous automatiquement ce type de régression avant une mise en production ?"
+          ]
+        },
+        "de": {
+          "title": "Herausfinden, warum eine SPA bei jedem Besuch um Megabytes wächst",
+          "prompt": "In einer Single-Page-App wächst der Speicher jedes Mal um mehrere Megabyte, wenn jemand die Berichtsseite öffnet und wieder verlässt. `mountChart` läuft bei jedem Besuch, die zurückgegebene Funktion beim Unmount der Seite. Finden Sie die Lecks, erklären Sie, warum der Garbage Collector den Speicher nicht freigeben kann, und beschreiben Sie, wie Sie die Korrektur nachweisen.",
+          "hints": [
+            "Welche langlebigen Objekte erreichen `chart` nach dem Unmount noch?",
+            "Zwei Dinge überleben hier die Seite: ein globales Objekt und der Modulzustand.",
+            "Was passiert mit einem `WeakMap`-Eintrag, wenn sonst nichts mehr auf seinen Schlüssel verweist?"
+          ],
+          "goodAnswerOutline": [
+            "Der Collector gibt nur frei, was von keiner Wurzel aus erreichbar ist. `window` ist eine Wurzel, und die Closure des Resize-Listeners hält `chart`, das wiederum `rows`, `points` und den entfernten `container` hält.",
+            "Die Map `cache` auf Modulebene lebt so lange wie das Modul und hält starke Referenzen auf Container und Chart, auch nach `container.remove()`.",
+            "Entfernen Sie den Listener beim Unmount: Referenz für `removeEventListener` behalten oder `{ signal }` eines `AbortController` übergeben und `abort()` aufrufen. Löschen Sie auch den Cache-Eintrag oder nutzen Sie eine `WeakMap` mit dem Element als Schlüssel.",
+            "Prüfen Sie mit Heap-Snapshots in den DevTools vor und nach mehreren Besuchen. Filtern Sie nach detached DOM-Knoten und folgen Sie dem Retainer-Pfad bis zum Listener oder zur Map. `WeakRef` und `FinalizationRegistry` sind kein Aufräummechanismus, der Zeitpunkt der Collection ist nicht garantiert."
+          ],
+          "pitfalls": [
+            "Glauben, `container.remove()` gebe Speicher frei, obwohl JavaScript den Knoten noch referenziert.",
+            "Die Map durch eine `WeakMap` ersetzen, den Listener auf `window` aber lassen. Er hält weiterhin alles am Leben.",
+            "Nach einem einzelnen Snapshot oder einer Zahl im Task-Manager urteilen, statt Snapshots nach erzwungener Collection zu vergleichen."
+          ],
+          "followUps": [
+            "Wie ändert sich das Aufräumen, wenn das Chart einen `ResizeObserver` auf dem Container nutzt?",
+            "Wie würden Sie eine solche Regression vor dem Release automatisch erkennen?"
+          ]
+        },
+        "ar": {
+          "title": "اكتشف لماذا يكبر تطبيق الصفحة الواحدة بعدة ميغابايتات في كل زيارة",
+          "prompt": "في تطبيق صفحة واحدة تزداد الذاكرة عدة ميغابايتات في كل مرة يفتح فيها المستخدم صفحة التقارير ثم يغادرها. تعمل `mountChart` في كل زيارة، وتعمل الدالة التي تُرجعها عند إزالة الصفحة. حدّد مواضع التسرب، واشرح لماذا لا يستطيع جامع القمامة استرداد الذاكرة، وصِف كيف تتأكد من نجاح الإصلاح.",
+          "hints": [
+            "بعد الإزالة، ما الكائنات طويلة العمر التي ما زالت تصل إلى `chart`؟",
+            "هناك شيئان يعيشان أطول من الصفحة: كائن عام وحالة الوحدة (module).",
+            "ماذا يحدث لمُدخل في `WeakMap` عندما لا يشير شيء آخر إلى مفتاحه؟"
+          ],
+          "goodAnswerOutline": [
+            "لا يحرر جامع القمامة إلا ما لا يمكن الوصول إليه من الجذور. `window` جذر، وإغلاق (closure) مستمع `resize` يحتفظ بـ `chart`، الذي يحتفظ بدوره بـ `rows` و`points` و`container` المُزال.",
+            "خريطة `cache` على مستوى الوحدة تعيش ما دامت الوحدة موجودة، وتحتفظ بمراجع قوية إلى الحاوية والرسم البياني حتى بعد `container.remove()`.",
+            "أزل المستمع عند الإزالة: احتفظ بمرجع لاستخدامه مع `removeEventListener`، أو مرّر `{ signal }` من `AbortController` واستدعِ `abort()`. احذف أيضًا مُدخل الذاكرة المؤقتة، أو استخدم `WeakMap` مفتاحه العنصر.",
+            "تحقق بلقطات للذاكرة (heap snapshots) في DevTools قبل عدة زيارات وبعدها. صفِّ عقد DOM المنفصلة وتتبّع مسار الاحتفاظ حتى المستمع أو الخريطة. لا تصلح `WeakRef` و`FinalizationRegistry` كآلية تنظيف لأن توقيت الجمع غير مضمون."
+          ],
+          "pitfalls": [
+            "الظن أن `container.remove()` يحرر الذاكرة بينما ما زال JavaScript يشير إلى العقدة.",
+            "استبدال الخريطة بـ `WeakMap` مع ترك مستمع `window`، الذي يُبقي كل شيء حيًّا.",
+            "الحكم من لقطة واحدة أو من رقم في مدير المهام بدل مقارنة اللقطات بعد فرض الجمع."
+          ],
+          "followUps": [
+            "كيف يتغير التنظيف لو استخدم الرسم البياني `ResizeObserver` على الحاوية؟",
+            "كيف تكتشف تراجعًا كهذا تلقائيًا قبل الإصدار؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему одностраничное приложение растёт на мегабайты при каждом визите",
+          "prompt": "В одностраничном приложении память растёт на несколько мегабайт каждый раз, когда пользователь открывает страницу отчётов и уходит с неё. `mountChart` вызывается при каждом визите, а возвращённая функция выполняется при размонтировании страницы. Найдите утечки, объясните, почему сборщик мусора не может освободить память, и опишите, как вы подтвердите исправление.",
+          "hints": [
+            "Какие долгоживущие объекты после размонтирования всё ещё достигают `chart`?",
+            "Здесь страницу переживают две вещи: глобальный объект и состояние модуля.",
+            "Что происходит с записью `WeakMap`, когда на её ключ больше ничего не ссылается?"
+          ],
+          "goodAnswerOutline": [
+            "Сборщик освобождает только то, что недостижимо от корней. `window` является корнем, а замыкание обработчика `resize` захватывает `chart`, который держит `rows`, `points` и удалённый `container`.",
+            "Map `cache` на уровне модуля живёт столько же, сколько модуль, и держит сильные ссылки на контейнер и график даже после `container.remove()`.",
+            "Снимайте обработчик при размонтировании: сохраните ссылку для `removeEventListener` или передайте `{ signal }` от `AbortController` и вызовите `abort()`. Удаляйте и запись кэша либо используйте `WeakMap` с элементом в качестве ключа.",
+            "Проверьте снимками кучи в DevTools до и после нескольких визитов. Отфильтруйте отсоединённые DOM-узлы и пройдите по цепочке удерживающих ссылок до обработчика или Map. `WeakRef` и `FinalizationRegistry` не годятся для очистки: момент сборки не гарантирован."
+          ],
+          "pitfalls": [
+            "Считать, что `container.remove()` освобождает память, пока JavaScript ещё ссылается на узел.",
+            "Заменить Map на `WeakMap`, но оставить обработчик на `window`, который по-прежнему всё удерживает.",
+            "Судить по одному снимку или цифре в диспетчере задач вместо сравнения снимков после принудительной сборки."
+          ],
+          "followUps": [
+            "Как изменится очистка, если график использует `ResizeObserver` на контейнере?",
+            "Как автоматически поймать такую регрессию до релиза?"
+          ]
+        },
+        "zh": {
+          "title": "找出单页应用每次访问都增长数 MB 内存的原因",
+          "prompt": "在一个单页应用中，用户每次打开报表页再离开，内存都会增长几 MB。每次访问都会运行 `mountChart`，页面卸载时会调用它返回的函数。请找出泄漏点，解释垃圾回收器为什么无法回收这些内存，并说明你会如何确认修复有效。",
+          "hints": [
+            "卸载之后，哪些长期存活的对象仍能访问到 `chart`？",
+            "这里有两样东西比页面活得更久：一个全局对象，以及模块状态。",
+            "当没有其他引用指向某个键时，`WeakMap` 中对应的条目会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "垃圾回收器只回收从根不可达的对象。`window` 是根，`resize` 监听器的闭包捕获了 `chart`，而 `chart` 持有 `rows`、`points` 和已移除的 `container`。",
+            "模块级的 `cache` Map 与模块同生命周期，即使执行了 `container.remove()`，它仍强引用着容器和图表。",
+            "卸载时移除监听器：保留引用以便调用 `removeEventListener`，或传入 `AbortController` 的 `{ signal }` 并调用 `abort()`。同时删除缓存条目，或者改用以元素为键的 `WeakMap`。",
+            "用 DevTools 在多次访问前后拍摄堆快照进行对比，筛选已分离（detached）的 DOM 节点，沿保留路径找到监听器或 Map。`WeakRef` 和 `FinalizationRegistry` 不能当作清理机制，因为回收时机没有保证。"
+          ],
+          "pitfalls": [
+            "以为 `container.remove()` 会释放内存，而 JavaScript 仍引用着该节点。",
+            "把 Map 换成 `WeakMap`，却保留了 `window` 上的监听器，它仍让一切保持存活。",
+            "只看一次快照或任务管理器里的数字，而不是在强制回收后对比多次快照。"
+          ],
+          "followUps": [
+            "如果图表改用容器上的 `ResizeObserver`，清理逻辑会有什么变化？",
+            "如何在发布前自动发现这类回归？"
+          ]
+        },
+        "ja": {
+          "title": "SPA が訪問のたびに数 MB ずつ増える原因を突き止める",
+          "prompt": "あるシングルページアプリでは、ユーザーがレポートページを開いて離れるたびにメモリが数 MB 増えます。`mountChart` は訪問のたびに実行され、返された関数はページのアンマウント時に実行されます。リークを見つけ、ガベージコレクタがメモリを回収できない理由を説明し、修正をどう確認するかを述べてください。",
+          "hints": [
+            "アンマウント後も `chart` にたどり着ける長寿命のオブジェクトはどれでしょうか。",
+            "ここでページより長く生きるものが 2 つあります。グローバルオブジェクトとモジュールの状態です。",
+            "キーを他から参照されなくなった `WeakMap` のエントリはどうなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "コレクタはルートから到達できないものだけを解放します。`window` はルートで、`resize` リスナーのクロージャが `chart` を捕捉し、`chart` は `rows`、`points`、取り外された `container` を保持しています。",
+            "モジュールレベルの `cache` Map はモジュールと同じだけ生き続け、`container.remove()` の後もコンテナとチャートへの強い参照を持ち続けます。",
+            "アンマウント時にリスナーを外します。`removeEventListener` 用に参照を保持するか、`AbortController` の `{ signal }` を渡して `abort()` を呼びます。キャッシュのエントリも削除するか、要素をキーにした `WeakMap` を使います。",
+            "DevTools のヒープスナップショットを何度かの訪問の前後で取って比較します。切り離された（detached）DOM ノードで絞り込み、保持経路をたどってリスナーや Map を特定します。回収のタイミングは保証されないので、`WeakRef` や `FinalizationRegistry` は後始末の仕組みになりません。"
+          ],
+          "pitfalls": [
+            "JavaScript がまだノードを参照しているのに、`container.remove()` でメモリが解放されると考える。",
+            "Map を `WeakMap` に変えても `window` のリスナーを残し、結局すべてが生き続ける。",
+            "強制 GC 後のスナップショットを比較せず、1 枚のスナップショットやタスクマネージャーの数値で判断する。"
+          ],
+          "followUps": [
+            "チャートがコンテナに `ResizeObserver` を使う場合、後始末はどう変わりますか。",
+            "このような退行をリリース前に自動で検出するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-equality-coercion-rules",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "backend-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "javascript",
+        "code": "console.log(0 == \"\");\nconsole.log(null == undefined);\nconsole.log(null == 0);\nconsole.log(NaN === NaN);\nconsole.log([NaN].includes(NaN), [NaN].indexOf(NaN));\nconsole.log(Object.is(0, -0), 0 === -0);"
+      },
+      "copies": {
+        "en": {
+          "title": "Explain six JavaScript equality results line by line",
+          "prompt": "Before running it, say what each line prints and explain the rule behind each result. Which comparison would you use by default in a codebase, and when, if ever, is loose equality acceptable?",
+          "hints": [
+            "`==` converts operands before comparing; `===` does not.",
+            "`includes`, `indexOf` and `Object.is` each use a different equality algorithm."
+          ],
+          "goodAnswerOutline": [
+            "`==` follows the loose equality algorithm: `\"\"` converts to `0`, so `0 == \"\"` is `true`. `null` and `undefined` are loosely equal to each other and to nothing else, so `null == 0` is `false`.",
+            "`NaN` is not equal to itself under `==` or `===`, so `NaN === NaN` is `false`.",
+            "`includes` uses SameValueZero, which treats `NaN` as equal to `NaN`, so it returns `true`; `indexOf` uses strict equality and returns `-1`. `Object.is` uses SameValue: `Object.is(0, -0)` is `false` while `0 === -0` is `true`.",
+            "Default to `===`. A deliberate exception many teams allow is `x == null` to test for `null` or `undefined` in one check, and ESLint's `eqeqeq` rule can be configured to permit exactly that."
+          ],
+          "pitfalls": [
+            "Checking for `NaN` with `=== NaN` instead of `Number.isNaN`.",
+            "Using the global `isNaN`, which coerces first, so `isNaN(\"abc\")` is `true`.",
+            "Reciting a memorized table without being able to walk through the conversion steps."
+          ],
+          "followUps": [
+            "What does `[] == ![]` evaluate to, and why?",
+            "Which equality does `Map` use to compare keys?"
+          ]
+        },
+        "es": {
+          "title": "Explica línea a línea seis resultados de igualdad en JavaScript",
+          "prompt": "Antes de ejecutarlo, di qué imprime cada línea y explica la regla detrás de cada resultado. ¿Qué comparación usarías por defecto en un proyecto y cuándo, si acaso, es aceptable la igualdad débil?",
+          "hints": [
+            "`==` convierte los operandos antes de comparar; `===` no.",
+            "`includes`, `indexOf` y `Object.is` usan cada uno un algoritmo de igualdad distinto."
+          ],
+          "goodAnswerOutline": [
+            "`==` sigue el algoritmo de igualdad débil: `\"\"` se convierte en `0`, así que `0 == \"\"` es `true`. `null` y `undefined` son débilmente iguales entre sí y a nada más, por eso `null == 0` es `false`.",
+            "`NaN` no es igual a sí mismo ni con `==` ni con `===`, así que `NaN === NaN` es `false`.",
+            "`includes` usa SameValueZero, que considera `NaN` igual a `NaN`, y devuelve `true`; `indexOf` usa igualdad estricta y devuelve `-1`. `Object.is` usa SameValue: `Object.is(0, -0)` es `false` mientras que `0 === -0` es `true`.",
+            "Usa `===` por defecto. Una excepción deliberada que muchos equipos permiten es `x == null` para comprobar `null` o `undefined` de una vez, y la regla `eqeqeq` de ESLint puede configurarse para permitir justo eso."
+          ],
+          "pitfalls": [
+            "Comprobar `NaN` con `=== NaN` en vez de `Number.isNaN`.",
+            "Usar el `isNaN` global, que convierte antes, de modo que `isNaN(\"abc\")` es `true`.",
+            "Recitar una tabla memorizada sin poder explicar los pasos de conversión."
+          ],
+          "followUps": [
+            "¿Qué devuelve `[] == ![]` y por qué?",
+            "¿Qué igualdad usa `Map` para comparar claves?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer ligne par ligne six résultats d'égalité en JavaScript",
+          "prompt": "Avant de l'exécuter, dites ce qu'affiche chaque ligne et expliquez la règle derrière chaque résultat. Quelle comparaison utiliseriez-vous par défaut dans une base de code, et quand l'égalité faible est-elle acceptable, si elle l'est ?",
+          "hints": [
+            "`==` convertit les opérandes avant de comparer, `===` non.",
+            "`includes`, `indexOf` et `Object.is` utilisent chacun un algorithme d'égalité différent."
+          ],
+          "goodAnswerOutline": [
+            "`==` suit l'algorithme d'égalité faible : `\"\"` devient `0`, donc `0 == \"\"` vaut `true`. `null` et `undefined` sont faiblement égaux entre eux et à rien d'autre, donc `null == 0` vaut `false`.",
+            "`NaN` n'est égal à lui-même ni avec `==` ni avec `===` : `NaN === NaN` vaut `false`.",
+            "`includes` utilise SameValueZero, qui considère `NaN` égal à `NaN`, et renvoie `true` ; `indexOf` utilise l'égalité stricte et renvoie `-1`. `Object.is` utilise SameValue : `Object.is(0, -0)` vaut `false` alors que `0 === -0` vaut `true`.",
+            "Utilisez `===` par défaut. Une exception volontaire que beaucoup d'équipes admettent est `x == null` pour tester `null` ou `undefined` d'un coup ; la règle `eqeqeq` d'ESLint peut être configurée pour autoriser exactement ce cas."
+          ],
+          "pitfalls": [
+            "Tester `NaN` avec `=== NaN` au lieu de `Number.isNaN`.",
+            "Utiliser le `isNaN` global, qui convertit d'abord : `isNaN(\"abc\")` vaut `true`.",
+            "Réciter un tableau appris par cœur sans savoir dérouler les étapes de conversion."
+          ],
+          "followUps": [
+            "Que vaut `[] == ![]`, et pourquoi ?",
+            "Quelle égalité `Map` utilise-t-elle pour comparer les clés ?"
+          ]
+        },
+        "de": {
+          "title": "Sechs Gleichheitsergebnisse in JavaScript Zeile für Zeile erklären",
+          "prompt": "Sagen Sie vor dem Ausführen, was jede Zeile ausgibt, und erklären Sie die Regel hinter jedem Ergebnis. Welchen Vergleich würden Sie in einer Codebasis standardmäßig verwenden, und wann ist lose Gleichheit überhaupt vertretbar?",
+          "hints": [
+            "`==` wandelt die Operanden vor dem Vergleich um, `===` nicht.",
+            "`includes`, `indexOf` und `Object.is` verwenden jeweils einen anderen Gleichheitsalgorithmus."
+          ],
+          "goodAnswerOutline": [
+            "`==` folgt dem Algorithmus der losen Gleichheit: `\"\"` wird zu `0`, also ist `0 == \"\"` gleich `true`. `null` und `undefined` sind lose gleich zueinander und zu nichts anderem, daher ist `null == 0` gleich `false`.",
+            "`NaN` ist weder mit `==` noch mit `===` gleich sich selbst, `NaN === NaN` ist `false`.",
+            "`includes` nutzt SameValueZero, das `NaN` als gleich `NaN` behandelt, und liefert `true`; `indexOf` nutzt strikte Gleichheit und liefert `-1`. `Object.is` nutzt SameValue: `Object.is(0, -0)` ist `false`, `0 === -0` dagegen `true`.",
+            "Standard ist `===`. Eine bewusste Ausnahme, die viele Teams erlauben, ist `x == null`, um `null` oder `undefined` in einem Schritt zu prüfen. Die ESLint-Regel `eqeqeq` lässt sich so konfigurieren, dass sie genau das erlaubt."
+          ],
+          "pitfalls": [
+            "`NaN` mit `=== NaN` statt mit `Number.isNaN` prüfen.",
+            "Das globale `isNaN` verwenden, das vorher umwandelt: `isNaN(\"abc\")` ist `true`.",
+            "Eine auswendig gelernte Tabelle aufsagen, ohne die Umwandlungsschritte erklären zu können."
+          ],
+          "followUps": [
+            "Was ergibt `[] == ![]`, und warum?",
+            "Welche Gleichheit verwendet `Map` beim Vergleich von Schlüsseln?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح ستّ نتائج مساواة في JavaScript سطرًا سطرًا",
+          "prompt": "قبل التشغيل، قل ما يطبعه كل سطر واشرح القاعدة وراء كل نتيجة. أي مقارنة تعتمدها افتراضيًا في قاعدة كود، ومتى تكون المساواة المرنة مقبولة إن كانت مقبولة أصلًا؟",
+          "hints": [
+            "يحوّل `==` المعاملات قبل المقارنة، أما `===` فلا.",
+            "كلٌّ من `includes` و`indexOf` و`Object.is` يستخدم خوارزمية مساواة مختلفة."
+          ],
+          "goodAnswerOutline": [
+            "يتبع `==` خوارزمية المساواة المرنة: تتحول `\"\"` إلى `0`، لذا `0 == \"\"` قيمته `true`. و`null` و`undefined` متساويتان بمرونة فيما بينهما فقط، لذا `null == 0` قيمته `false`.",
+            "القيمة `NaN` لا تساوي نفسها لا مع `==` ولا مع `===`، فتكون `NaN === NaN` قيمتها `false`.",
+            "تستخدم `includes` خوارزمية SameValueZero التي تعدّ `NaN` مساوية لـ `NaN` فتُرجع `true`، بينما تستخدم `indexOf` المساواة الصارمة فتُرجع `-1`. أما `Object.is` فتستخدم SameValue: `Object.is(0, -0)` قيمتها `false` بينما `0 === -0` قيمتها `true`.",
+            "اعتمد `===` افتراضيًا. الاستثناء المقصود الذي تسمح به فرق كثيرة هو `x == null` لفحص `null` أو `undefined` دفعة واحدة، ويمكن ضبط قاعدة `eqeqeq` في ESLint للسماح بهذه الحالة وحدها."
+          ],
+          "pitfalls": [
+            "فحص `NaN` بـ `=== NaN` بدل `Number.isNaN`.",
+            "استخدام `isNaN` العامة التي تحوّل القيمة أولًا، فتكون `isNaN(\"abc\")` قيمتها `true`.",
+            "سرد جدول محفوظ دون القدرة على شرح خطوات التحويل."
+          ],
+          "followUps": [
+            "ما نتيجة `[] == ![]` ولماذا؟",
+            "أي نوع من المساواة تستخدمه `Map` لمقارنة المفاتيح؟"
+          ]
+        },
+        "ru": {
+          "title": "Объясните построчно шесть результатов сравнения в JavaScript",
+          "prompt": "Не запуская код, скажите, что выведет каждая строка, и объясните правило за каждым результатом. Какое сравнение вы бы использовали по умолчанию в кодовой базе и когда, если вообще, допустимо нестрогое равенство?",
+          "hints": [
+            "`==` приводит операнды перед сравнением, `===` нет.",
+            "`includes`, `indexOf` и `Object.is` используют разные алгоритмы равенства."
+          ],
+          "goodAnswerOutline": [
+            "`==` следует алгоритму нестрогого равенства: `\"\"` приводится к `0`, поэтому `0 == \"\"` даёт `true`. `null` и `undefined` нестрого равны друг другу и ничему больше, поэтому `null == 0` даёт `false`.",
+            "`NaN` не равен самому себе ни при `==`, ни при `===`, так что `NaN === NaN` даёт `false`.",
+            "`includes` использует SameValueZero, где `NaN` равен `NaN`, и возвращает `true`; `indexOf` использует строгое равенство и возвращает `-1`. `Object.is` использует SameValue: `Object.is(0, -0)` даёт `false`, а `0 === -0` даёт `true`.",
+            "По умолчанию используйте `===`. Осознанное исключение, которое допускают многие команды, это `x == null` для проверки на `null` или `undefined` разом; правило ESLint `eqeqeq` можно настроить так, чтобы оно разрешало ровно этот случай."
+          ],
+          "pitfalls": [
+            "Проверять `NaN` через `=== NaN` вместо `Number.isNaN`.",
+            "Использовать глобальный `isNaN`, который сначала приводит значение: `isNaN(\"abc\")` даёт `true`.",
+            "Пересказывать заученную таблицу, не умея пройти шаги приведения."
+          ],
+          "followUps": [
+            "Чему равно `[] == ![]` и почему?",
+            "Какое равенство использует `Map` для сравнения ключей?"
+          ]
+        },
+        "zh": {
+          "title": "逐行解释六个 JavaScript 相等比较的结果",
+          "prompt": "先不要运行，说出每一行的输出，并解释每个结果背后的规则。在一个代码库里你默认使用哪种比较？什么情况下（如果有的话）可以接受宽松相等？",
+          "hints": [
+            "`==` 在比较前会转换操作数，`===` 不会。",
+            "`includes`、`indexOf` 和 `Object.is` 各自使用不同的相等算法。"
+          ],
+          "goodAnswerOutline": [
+            "`==` 遵循宽松相等算法：`\"\"` 被转换为 `0`，所以 `0 == \"\"` 为 `true`。`null` 和 `undefined` 只与彼此宽松相等，所以 `null == 0` 为 `false`。",
+            "无论用 `==` 还是 `===`，`NaN` 都不等于自身，所以 `NaN === NaN` 为 `false`。",
+            "`includes` 使用 SameValueZero，把 `NaN` 视为等于 `NaN`，返回 `true`；`indexOf` 使用严格相等，返回 `-1`。`Object.is` 使用 SameValue：`Object.is(0, -0)` 为 `false`，而 `0 === -0` 为 `true`。",
+            "默认使用 `===`。很多团队允许的一个有意例外是用 `x == null` 一次性判断 `null` 或 `undefined`，ESLint 的 `eqeqeq` 规则可以配置为只放行这种写法。"
+          ],
+          "pitfalls": [
+            "用 `=== NaN` 而不是 `Number.isNaN` 来判断 `NaN`。",
+            "使用全局 `isNaN`，它会先做类型转换，所以 `isNaN(\"abc\")` 为 `true`。",
+            "只会背诵对照表，却讲不清转换步骤。"
+          ],
+          "followUps": [
+            "`[] == ![]` 的结果是什么？为什么？",
+            "`Map` 比较键时使用哪种相等？"
+          ]
+        },
+        "ja": {
+          "title": "JavaScript の等価比較の結果 6 つを 1 行ずつ説明する",
+          "prompt": "実行する前に各行の出力を答え、それぞれの結果の背後にある規則を説明してください。コードベースで標準的に使う比較はどれですか。また、緩い等価が許容されるのはどんな場合でしょうか。",
+          "hints": [
+            "`==` は比較前にオペランドを変換しますが、`===` は変換しません。",
+            "`includes`、`indexOf`、`Object.is` はそれぞれ異なる等価アルゴリズムを使います。"
+          ],
+          "goodAnswerOutline": [
+            "`==` は緩い等価のアルゴリズムに従います。`\"\"` は `0` に変換されるので `0 == \"\"` は `true` です。`null` と `undefined` は互いにだけ緩く等しいので、`null == 0` は `false` です。",
+            "`NaN` は `==` でも `===` でも自分自身と等しくないので、`NaN === NaN` は `false` です。",
+            "`includes` は `NaN` を `NaN` と等しいとみなす SameValueZero を使うので `true` を返し、`indexOf` は厳密等価を使うので `-1` を返します。`Object.is` は SameValue を使い、`Object.is(0, -0)` は `false`、`0 === -0` は `true` です。",
+            "標準は `===` にします。多くのチームが意図的に認める例外は、`null` か `undefined` を一度に判定する `x == null` で、ESLint の `eqeqeq` ルールはこのケースだけを許可するよう設定できます。"
+          ],
+          "pitfalls": [
+            "`Number.isNaN` ではなく `=== NaN` で `NaN` を判定する。",
+            "先に型変換するグローバルの `isNaN` を使い、`isNaN(\"abc\")` が `true` になる。",
+            "暗記した表を言うだけで、変換の手順を説明できない。"
+          ],
+          "followUps": [
+            "`[] == ![]` はどう評価されますか。その理由は？",
+            "`Map` はキーの比較にどの等価を使いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-esm-commonjs-migration",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Moving a Node.js app from CommonJS to ES modules",
+          "prompt": "A team switches a Node.js app to ES modules by adding `\"type\": \"module\"` to `package.json`. Three things break: `require is not defined`, `__dirname is not defined`, and a named import from a CommonJS library fails. Explain the differences between the two module systems behind each error and how you would fix them in current Node.js.",
+          "hints": [
+            "When are ES module imports resolved compared with a `require` call?",
+            "Which CommonJS variables are injected by a wrapper function that ES modules don't have?",
+            "How can Node.js know the export names of a CommonJS file without running it?"
+          ],
+          "goodAnswerOutline": [
+            "ES modules are linked before any code runs and support top-level `await`; `require` is an ordinary synchronous call at runtime. In an ES module, `require`, `module`, `__dirname` and `__filename` don't exist.",
+            "Replace them with `import.meta.dirname` and `import.meta.filename` (Node.js 20.11+), and with `createRequire(import.meta.url)` where you still need `require`. Relative imports need the full file extension, such as `./util.js`.",
+            "Importing CommonJS from ESM gives `module.exports` as the default export. Named imports work only when Node.js can detect the names by static analysis, so dynamically assigned exports fail; import the default and destructure.",
+            "The other direction: `require()` of an ES module works without a flag since Node.js 22.12 and 20.19, as long as its graph has no top-level `await`. Packages that ship both formats through `exports` conditions risk loading two copies of module state."
+          ],
+          "pitfalls": [
+            "Assuming bundler behavior, such as extensionless imports, matches Node.js at runtime.",
+            "Destructuring a `require` result and expecting it to update. ESM exports are live bindings; destructured CommonJS values are copies taken at that moment.",
+            "Publishing two builds without testing that singletons and `instanceof` checks behave the same from both entry points."
+          ],
+          "followUps": [
+            "How does TypeScript's `module: \"nodenext\"` setting model these rules?",
+            "When would you still publish a CommonJS-only package?"
+          ]
+        },
+        "es": {
+          "title": "Migrar una app de Node.js de CommonJS a módulos ES",
+          "prompt": "Un equipo pasa una app de Node.js a módulos ES añadiendo `\"type\": \"module\"` en `package.json`. Se rompen tres cosas: `require is not defined`, `__dirname is not defined` y falla una importación con nombre desde una librería CommonJS. Explica qué diferencias entre los dos sistemas de módulos causan cada error y cómo los arreglarías en el Node.js actual.",
+          "hints": [
+            "¿Cuándo se resuelven las importaciones de un módulo ES en comparación con una llamada a `require`?",
+            "¿Qué variables de CommonJS inyecta una función envoltorio que los módulos ES no tienen?",
+            "¿Cómo puede Node.js conocer los nombres exportados de un archivo CommonJS sin ejecutarlo?"
+          ],
+          "goodAnswerOutline": [
+            "Los módulos ES se enlazan antes de ejecutar código y admiten `await` de nivel superior; `require` es una llamada síncrona normal en tiempo de ejecución. En un módulo ES no existen `require`, `module`, `__dirname` ni `__filename`.",
+            "Sustitúyelos por `import.meta.dirname` e `import.meta.filename` (Node.js 20.11+) y por `createRequire(import.meta.url)` donde aún necesites `require`. Las importaciones relativas necesitan la extensión completa, como `./util.js`.",
+            "Importar CommonJS desde ESM entrega `module.exports` como exportación por defecto. Las importaciones con nombre solo funcionan si Node.js detecta los nombres por análisis estático, así que las exportaciones asignadas dinámicamente fallan; importa el valor por defecto y desestructura.",
+            "En la dirección contraria, `require()` de un módulo ES funciona sin flag desde Node.js 22.12 y 20.19, siempre que su grafo no use `await` de nivel superior. Los paquetes que publican ambos formatos mediante condiciones de `exports` corren el riesgo de cargar dos copias del estado del módulo."
+          ],
+          "pitfalls": [
+            "Suponer que el comportamiento del bundler, como las importaciones sin extensión, coincide con Node.js en tiempo de ejecución.",
+            "Desestructurar el resultado de `require` y esperar que se actualice. Las exportaciones ESM son enlaces vivos; los valores CommonJS desestructurados son copias de ese momento.",
+            "Publicar dos builds sin comprobar que los singletons y los `instanceof` se comportan igual desde ambos puntos de entrada."
+          ],
+          "followUps": [
+            "¿Cómo modela estas reglas la opción `module: \"nodenext\"` de TypeScript?",
+            "¿Cuándo publicarías todavía un paquete solo CommonJS?"
+          ]
+        },
+        "fr": {
+          "title": "Faire passer une application Node.js de CommonJS aux modules ES",
+          "prompt": "Une équipe passe une application Node.js aux modules ES en ajoutant `\"type\": \"module\"` dans `package.json`. Trois choses cassent : `require is not defined`, `__dirname is not defined`, et un import nommé depuis une bibliothèque CommonJS échoue. Expliquez quelles différences entre les deux systèmes de modules causent chaque erreur et comment les corriger avec Node.js aujourd'hui.",
+          "hints": [
+            "Quand les imports d'un module ES sont-ils résolus, comparé à un appel à `require` ?",
+            "Quelles variables CommonJS sont injectées par une fonction englobante que les modules ES n'ont pas ?",
+            "Comment Node.js peut-il connaître les noms exportés d'un fichier CommonJS sans l'exécuter ?"
+          ],
+          "goodAnswerOutline": [
+            "Les modules ES sont liés avant toute exécution et acceptent le `await` de premier niveau ; `require` est un simple appel synchrone à l'exécution. Dans un module ES, `require`, `module`, `__dirname` et `__filename` n'existent pas.",
+            "Remplacez-les par `import.meta.dirname` et `import.meta.filename` (Node.js 20.11+), et par `createRequire(import.meta.url)` là où `require` reste nécessaire. Les imports relatifs exigent l'extension complète, par exemple `./util.js`.",
+            "Importer du CommonJS depuis un module ES donne `module.exports` comme export par défaut. Les imports nommés ne marchent que si Node.js détecte les noms par analyse statique ; les exports affectés dynamiquement échouent, il faut importer le défaut puis déstructurer.",
+            "Dans l'autre sens, `require()` d'un module ES fonctionne sans option depuis Node.js 22.12 et 20.19, tant que son graphe n'utilise pas de `await` de premier niveau. Un paquet qui publie les deux formats via les conditions de `exports` risque de charger deux copies de l'état du module."
+          ],
+          "pitfalls": [
+            "Supposer que le comportement du bundler, comme les imports sans extension, correspond à Node.js à l'exécution.",
+            "Déstructurer le résultat de `require` et s'attendre à ce qu'il se mette à jour. Les exports ESM sont des liaisons vivantes ; les valeurs CommonJS déstructurées sont des copies prises à cet instant.",
+            "Publier deux builds sans vérifier que les singletons et les tests `instanceof` se comportent de la même façon depuis les deux points d'entrée."
+          ],
+          "followUps": [
+            "Comment l'option `module: \"nodenext\"` de TypeScript reflète-t-elle ces règles ?",
+            "Dans quel cas publieriez-vous encore un paquet uniquement CommonJS ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Node.js-App von CommonJS auf ES-Module umstellen",
+          "prompt": "Ein Team stellt eine Node.js-App auf ES-Module um, indem es `\"type\": \"module\"` in `package.json` einträgt. Drei Dinge brechen: `require is not defined`, `__dirname is not defined`, und ein benannter Import aus einer CommonJS-Bibliothek schlägt fehl. Erklären Sie, welche Unterschiede der beiden Modulsysteme hinter jedem Fehler stecken und wie Sie sie mit aktuellem Node.js beheben.",
+          "hints": [
+            "Wann werden Importe eines ES-Moduls aufgelöst, verglichen mit einem `require`-Aufruf?",
+            "Welche CommonJS-Variablen stammen aus einer Wrapper-Funktion, die ES-Module nicht haben?",
+            "Wie kann Node.js die Exportnamen einer CommonJS-Datei kennen, ohne sie auszuführen?"
+          ],
+          "goodAnswerOutline": [
+            "ES-Module werden verknüpft, bevor Code läuft, und unterstützen Top-Level-`await`; `require` ist ein gewöhnlicher synchroner Aufruf zur Laufzeit. In einem ES-Modul gibt es `require`, `module`, `__dirname` und `__filename` nicht.",
+            "Ersetzen Sie sie durch `import.meta.dirname` und `import.meta.filename` (Node.js 20.11+) sowie `createRequire(import.meta.url)`, wo `require` noch nötig ist. Relative Importe brauchen die vollständige Dateiendung, etwa `./util.js`.",
+            "Wer CommonJS aus ESM importiert, bekommt `module.exports` als Default-Export. Benannte Importe funktionieren nur, wenn Node.js die Namen per statischer Analyse erkennt; dynamisch zugewiesene Exporte scheitern. Dann den Default importieren und destrukturieren.",
+            "Umgekehrt funktioniert `require()` eines ES-Moduls seit Node.js 22.12 und 20.19 ohne Flag, solange sein Modulgraph kein Top-Level-`await` nutzt. Pakete, die über `exports`-Bedingungen beide Formate ausliefern, riskieren zwei Kopien des Modulzustands."
+          ],
+          "pitfalls": [
+            "Annehmen, das Verhalten des Bundlers, etwa Importe ohne Endung, entspreche Node.js zur Laufzeit.",
+            "Ein `require`-Ergebnis destrukturieren und erwarten, dass es sich aktualisiert. ESM-Exporte sind Live-Bindings; destrukturierte CommonJS-Werte sind Kopien vom jeweiligen Zeitpunkt.",
+            "Zwei Builds veröffentlichen, ohne zu testen, dass Singletons und `instanceof`-Prüfungen über beide Einstiegspunkte gleich funktionieren."
+          ],
+          "followUps": [
+            "Wie bildet die TypeScript-Option `module: \"nodenext\"` diese Regeln ab?",
+            "Wann würden Sie heute noch ein reines CommonJS-Paket veröffentlichen?"
+          ]
+        },
+        "ar": {
+          "title": "نقل تطبيق Node.js من CommonJS إلى وحدات ES",
+          "prompt": "ينقل فريق تطبيق Node.js إلى وحدات ES بإضافة `\"type\": \"module\"` إلى `package.json`. تتعطل ثلاثة أشياء: الخطأ `require is not defined`، والخطأ `__dirname is not defined`، وفشل استيراد مُسمّى من مكتبة CommonJS. اشرح الفروق بين نظامي الوحدات التي تسبب كل خطأ، وكيف تصلحها في Node.js الحالي.",
+          "hints": [
+            "متى تُحَل استيرادات وحدة ES مقارنةً باستدعاء `require`؟",
+            "ما متغيرات CommonJS التي تحقنها دالة مغلِّفة لا وجود لها في وحدات ES؟",
+            "كيف يعرف Node.js أسماء التصديرات في ملف CommonJS دون تشغيله؟"
+          ],
+          "goodAnswerOutline": [
+            "تُربط وحدات ES قبل تشغيل أي كود وتدعم `await` في المستوى الأعلى، أما `require` فاستدعاء متزامن عادي وقت التشغيل. في وحدة ES لا وجود لـ `require` ولا `module` ولا `__dirname` ولا `__filename`.",
+            "استبدلها بـ `import.meta.dirname` و`import.meta.filename` (Node.js 20.11 فأحدث)، وبـ `createRequire(import.meta.url)` حيث ما زلت تحتاج `require`. تحتاج الاستيرادات النسبية إلى امتداد الملف كاملًا مثل `./util.js`.",
+            "استيراد CommonJS من ESM يعطيك `module.exports` كتصدير افتراضي. الاستيرادات المسماة تعمل فقط إذا اكتشف Node.js الأسماء بالتحليل الساكن، لذا تفشل التصديرات المُسندة ديناميكيًا؛ استورد الافتراضي ثم فكّكه.",
+            "في الاتجاه المعاكس يعمل `require()` لوحدة ES دون علَم منذ Node.js 22.12 و20.19، ما دام مخطط الوحدات خاليًا من `await` في المستوى الأعلى. الحزم التي تنشر الصيغتين عبر شروط `exports` تخاطر بتحميل نسختين من حالة الوحدة."
+          ],
+          "pitfalls": [
+            "افتراض أن سلوك أداة التجميع، كالاستيراد دون امتداد، يطابق Node.js وقت التشغيل.",
+            "تفكيك نتيجة `require` وتوقع أن تتحدث. تصديرات ESM روابط حية، أما قيم CommonJS المفككة فنُسخ مأخوذة في تلك اللحظة.",
+            "نشر بنائين دون اختبار أن الكائنات الأحادية (singletons) وفحوص `instanceof` تعمل بالطريقة نفسها من نقطتي الدخول."
+          ],
+          "followUps": [
+            "كيف يعكس إعداد TypeScript `module: \"nodenext\"` هذه القواعد؟",
+            "متى قد تنشر حزمة بصيغة CommonJS فقط حتى اليوم؟"
+          ]
+        },
+        "ru": {
+          "title": "Перевод приложения Node.js с CommonJS на ES-модули",
+          "prompt": "Команда переводит приложение Node.js на ES-модули, добавив `\"type\": \"module\"` в `package.json`. Ломаются три вещи: `require is not defined`, `__dirname is not defined` и именованный импорт из CommonJS-библиотеки. Объясните, какие различия двух модульных систем стоят за каждой ошибкой и как исправить их в актуальном Node.js.",
+          "hints": [
+            "Когда разрешаются импорты ES-модуля по сравнению с вызовом `require`?",
+            "Какие переменные CommonJS подставляет функция-обёртка, которой нет у ES-модулей?",
+            "Как Node.js может узнать имена экспортов CommonJS-файла, не выполняя его?"
+          ],
+          "goodAnswerOutline": [
+            "ES-модули связываются до выполнения кода и поддерживают `await` верхнего уровня, а `require` представляет собой обычный синхронный вызов во время выполнения. В ES-модуле нет `require`, `module`, `__dirname` и `__filename`.",
+            "Замените их на `import.meta.dirname` и `import.meta.filename` (Node.js 20.11+), а там, где `require` всё ещё нужен, используйте `createRequire(import.meta.url)`. Относительным импортам нужно полное расширение, например `./util.js`.",
+            "При импорте CommonJS из ESM `module.exports` становится экспортом по умолчанию. Именованные импорты работают, только если Node.js распознал имена статическим анализом, поэтому динамически присвоенные экспорты не находятся; импортируйте default и деструктурируйте.",
+            "В обратную сторону `require()` ES-модуля работает без флага начиная с Node.js 22.12 и 20.19, если в графе модулей нет `await` верхнего уровня. Пакеты, отдающие оба формата через условия `exports`, рискуют загрузить две копии состояния модуля."
+          ],
+          "pitfalls": [
+            "Считать, что поведение бандлера, например импорты без расширения, совпадает с Node.js во время выполнения.",
+            "Деструктурировать результат `require` и ждать, что значения обновятся. Экспорты ESM являются живыми привязками, а деструктурированные значения CommonJS остаются копиями на тот момент.",
+            "Публиковать две сборки, не проверив, что синглтоны и проверки `instanceof` одинаково работают через обе точки входа."
+          ],
+          "followUps": [
+            "Как настройка TypeScript `module: \"nodenext\"` отражает эти правила?",
+            "В каких случаях вы бы всё ещё опубликовали пакет только в CommonJS?"
+          ]
+        },
+        "zh": {
+          "title": "将 Node.js 应用从 CommonJS 迁移到 ES 模块",
+          "prompt": "一个团队在 `package.json` 中加入 `\"type\": \"module\"`，把 Node.js 应用切换为 ES 模块。结果出现三个问题：`require is not defined`、`__dirname is not defined`，以及从一个 CommonJS 库做具名导入失败。请解释两种模块系统的哪些差异导致了这些错误，以及在当前的 Node.js 中如何修复。",
+          "hints": [
+            "与 `require` 调用相比，ES 模块的导入是在什么时候解析的？",
+            "哪些 CommonJS 变量是由包装函数注入的，而 ES 模块中没有？",
+            "Node.js 如何在不执行 CommonJS 文件的情况下得知它导出了哪些名字？"
+          ],
+          "goodAnswerOutline": [
+            "ES 模块在任何代码运行之前完成链接，并支持顶层 `await`；`require` 则是运行时的普通同步调用。ES 模块中不存在 `require`、`module`、`__dirname` 和 `__filename`。",
+            "改用 `import.meta.dirname` 和 `import.meta.filename`（Node.js 20.11+），仍需要 `require` 的地方用 `createRequire(import.meta.url)`。相对路径导入必须写完整扩展名，例如 `./util.js`。",
+            "从 ESM 导入 CommonJS 时，`module.exports` 是默认导出。只有当 Node.js 能通过静态分析识别出名字时具名导入才有效，动态赋值的导出会失败；此时导入默认值再解构。",
+            "反过来，从 Node.js 22.12 和 20.19 起，无需任何标志即可 `require()` 一个 ES 模块，前提是其模块图中没有顶层 `await`。通过 `exports` 条件同时发布两种格式的包，有加载两份模块状态的风险。"
+          ],
+          "pitfalls": [
+            "以为打包工具的行为（例如省略扩展名的导入）在 Node.js 运行时同样成立。",
+            "解构 `require` 的结果后还期望它会更新。ESM 导出是实时绑定，而解构出的 CommonJS 值只是当时的拷贝。",
+            "发布两套构建，却不测试单例和 `instanceof` 检查在两个入口下是否表现一致。"
+          ],
+          "followUps": [
+            "TypeScript 的 `module: \"nodenext\"` 设置是如何体现这些规则的？",
+            "什么情况下你仍会发布只支持 CommonJS 的包？"
+          ]
+        },
+        "ja": {
+          "title": "Node.js アプリを CommonJS から ES モジュールに移行する",
+          "prompt": "あるチームが `package.json` に `\"type\": \"module\"` を追加して、Node.js アプリを ES モジュールに切り替えました。すると `require is not defined`、`__dirname is not defined` が出て、CommonJS ライブラリからの名前付きインポートも失敗します。それぞれのエラーの原因となる 2 つのモジュールシステムの違いと、現在の Node.js での直し方を説明してください。",
+          "hints": [
+            "ES モジュールのインポートは、`require` の呼び出しと比べていつ解決されますか。",
+            "ES モジュールにはない、ラッパー関数が注入する CommonJS の変数はどれですか。",
+            "Node.js は CommonJS ファイルを実行せずに、どうやってエクスポート名を知るのでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "ES モジュールはコードの実行前にリンクされ、トップレベル `await` を使えます。`require` は実行時の普通の同期呼び出しです。ES モジュールには `require`、`module`、`__dirname`、`__filename` がありません。",
+            "`import.meta.dirname` と `import.meta.filename`（Node.js 20.11 以降）に置き換え、まだ `require` が必要な箇所では `createRequire(import.meta.url)` を使います。相対インポートには `./util.js` のように拡張子まで書く必要があります。",
+            "ESM から CommonJS をインポートすると、`module.exports` がデフォルトエクスポートになります。名前付きインポートは Node.js が静的解析で名前を検出できた場合だけ動くので、動的に代入したエクスポートは失敗します。デフォルトをインポートして分割代入しましょう。",
+            "逆方向では、Node.js 22.12 と 20.19 以降、トップレベル `await` を含まないモジュールグラフであればフラグなしで ES モジュールを `require()` できます。`exports` の条件で両形式を配布するパッケージは、モジュールの状態が 2 つ読み込まれる危険があります。"
+          ],
+          "pitfalls": [
+            "拡張子なしのインポートなど、バンドラーの挙動が Node.js の実行時と同じだと思い込む。",
+            "`require` の結果を分割代入し、値が更新されると期待する。ESM のエクスポートはライブバインディングですが、分割代入した CommonJS の値はその時点のコピーです。",
+            "シングルトンや `instanceof` の判定が両方のエントリーポイントで同じように動くか確かめずに、2 種類のビルドを公開する。"
+          ],
+          "followUps": [
+            "TypeScript の `module: \"nodenext\"` 設定は、これらの規則をどう反映していますか。",
+            "今でも CommonJS だけのパッケージを公開するのはどんな場合ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "javascript-debounce-fake-timer-tests",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "javascript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "javascript",
+        "code": "export function debounce(fn, waitMs) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), waitMs);\n  };\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Unit-test a debounce helper with fake timers",
+          "prompt": "You need unit tests for this `debounce` helper. Real timers would make the suite slow and flaky. Describe the tests you would write with fake timers in Vitest or Jest, what each one proves, and what the tests would reveal about this implementation.",
+          "hints": [
+            "Fake timers let you move the clock forward by an exact number of milliseconds.",
+            "Test the boundary: what should have happened at `waitMs - 1` and at `waitMs`?",
+            "Look at how the wrapper is written. What happens to `this`, and can a pending call be stopped?"
+          ],
+          "goodAnswerOutline": [
+            "Install fake timers in each test (`vi.useFakeTimers()` or `jest.useFakeTimers()`) and restore real ones in `afterEach`, so the fake clock doesn't leak into other tests.",
+            "Boundary test: call once, advance `waitMs - 1` and assert the spy wasn't called; advance 1 more and assert exactly one call.",
+            "Debounce test: call three times 100 ms apart with `waitMs` of 300, advance past the wait and assert one call with the last arguments.",
+            "The tests expose two gaps: the arrow wrapper drops the caller's `this`, and there is no `cancel`, so a component can't stop a pending call when it unmounts. If promises are involved, use the async helpers such as `advanceTimersByTimeAsync`, which also run pending microtasks."
+          ],
+          "pitfalls": [
+            "Calling `runAllTimers` in every test, which hides whether the timing was right.",
+            "Asserting implementation details, such as how many times `clearTimeout` ran.",
+            "Forgetting to restore real timers, which breaks unrelated tests later in the run."
+          ],
+          "followUps": [
+            "How would you add `leading` and `trailing` options and test them?",
+            "How would you test a search box that uses this helper, rather than the helper itself?"
+          ]
+        },
+        "es": {
+          "title": "Prueba unitaria de un helper debounce con temporizadores falsos",
+          "prompt": "Necesitas pruebas unitarias para este helper `debounce`. Con temporizadores reales la suite sería lenta e inestable. Describe las pruebas que escribirías con temporizadores falsos en Vitest o Jest, qué demuestra cada una y qué revelarían sobre esta implementación.",
+          "hints": [
+            "Los temporizadores falsos permiten avanzar el reloj un número exacto de milisegundos.",
+            "Prueba el límite: ¿qué debería haber pasado en `waitMs - 1` y en `waitMs`?",
+            "Fíjate en cómo está escrito el envoltorio. ¿Qué le pasa a `this` y se puede detener una llamada pendiente?"
+          ],
+          "goodAnswerOutline": [
+            "Instala temporizadores falsos en cada prueba (`vi.useFakeTimers()` o `jest.useFakeTimers()`) y restaura los reales en `afterEach`, para que el reloj falso no afecte a otras pruebas.",
+            "Prueba de límite: llama una vez, avanza `waitMs - 1` y comprueba que el spy no se llamó; avanza 1 más y comprueba exactamente una llamada.",
+            "Prueba del debounce: llama tres veces con 100 ms de separación y `waitMs` de 300, avanza más allá de la espera y comprueba una sola llamada con los últimos argumentos.",
+            "Las pruebas destapan dos huecos: el envoltorio flecha pierde el `this` de quien llama y no hay `cancel`, así que un componente no puede detener una llamada pendiente al desmontarse. Si hay promesas, usa los helpers asíncronos como `advanceTimersByTimeAsync`, que también ejecutan las microtareas pendientes."
+          ],
+          "pitfalls": [
+            "Llamar a `runAllTimers` en todas las pruebas, lo que oculta si los tiempos eran correctos.",
+            "Comprobar detalles de implementación, como cuántas veces se ejecutó `clearTimeout`.",
+            "Olvidar restaurar los temporizadores reales, lo que rompe más tarde pruebas que no tienen nada que ver."
+          ],
+          "followUps": [
+            "¿Cómo añadirías las opciones `leading` y `trailing` y cómo las probarías?",
+            "¿Cómo probarías un buscador que usa este helper, en lugar del helper en sí?"
+          ]
+        },
+        "fr": {
+          "title": "Tester un helper debounce avec des timers simulés",
+          "prompt": "Vous devez écrire des tests unitaires pour ce helper `debounce`. Avec de vrais timers, la suite serait lente et instable. Décrivez les tests que vous écririez avec des timers simulés dans Vitest ou Jest, ce que chacun prouve et ce qu'ils révéleraient sur cette implémentation.",
+          "hints": [
+            "Les timers simulés permettent d'avancer l'horloge d'un nombre exact de millisecondes.",
+            "Testez la limite : que devait-il se passer à `waitMs - 1` et à `waitMs` ?",
+            "Regardez comment la fonction englobante est écrite. Que devient `this`, et peut-on arrêter un appel en attente ?"
+          ],
+          "goodAnswerOutline": [
+            "Activez les timers simulés dans chaque test (`vi.useFakeTimers()` ou `jest.useFakeTimers()`) et restaurez les vrais dans `afterEach`, pour que l'horloge simulée ne déborde pas sur d'autres tests.",
+            "Test de limite : un appel, avancer de `waitMs - 1` et vérifier que le spy n'a pas été appelé ; avancer de 1 et vérifier exactement un appel.",
+            "Test du debounce : trois appels espacés de 100 ms avec `waitMs` à 300, avancer au-delà du délai et vérifier un seul appel avec les derniers arguments.",
+            "Les tests révèlent deux manques : la fonction fléchée perd le `this` de l'appelant, et il n'y a pas de `cancel`, donc un composant ne peut pas arrêter un appel en attente au démontage. S'il y a des promesses, utilisez les helpers async comme `advanceTimersByTimeAsync`, qui exécutent aussi les microtâches en attente."
+          ],
+          "pitfalls": [
+            "Appeler `runAllTimers` dans chaque test, ce qui masque si le timing était correct.",
+            "Vérifier des détails d'implémentation, comme le nombre d'appels à `clearTimeout`.",
+            "Oublier de restaurer les vrais timers, ce qui casse plus tard des tests sans rapport."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous les options `leading` et `trailing`, et comment les testeriez-vous ?",
+            "Comment testeriez-vous un champ de recherche qui utilise ce helper, plutôt que le helper lui-même ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Debounce-Helper mit Fake-Timern testen",
+          "prompt": "Sie brauchen Unit-Tests für diesen `debounce`-Helper. Mit echten Timern wäre die Suite langsam und unzuverlässig. Beschreiben Sie die Tests, die Sie mit Fake-Timern in Vitest oder Jest schreiben würden, was jeder davon beweist und was die Tests über diese Implementierung zeigen würden.",
+          "hints": [
+            "Mit Fake-Timern lässt sich die Uhr um eine exakte Anzahl Millisekunden vorstellen.",
+            "Testen Sie die Grenze: Was sollte bei `waitMs - 1` und bei `waitMs` passiert sein?",
+            "Sehen Sie sich an, wie der Wrapper geschrieben ist. Was passiert mit `this`, und lässt sich ein ausstehender Aufruf stoppen?"
+          ],
+          "goodAnswerOutline": [
+            "Aktivieren Sie in jedem Test Fake-Timer (`vi.useFakeTimers()` oder `jest.useFakeTimers()`) und stellen Sie in `afterEach` die echten wieder her, damit die falsche Uhr nicht in andere Tests hineinwirkt.",
+            "Grenztest: einmal aufrufen, `waitMs - 1` vorstellen und prüfen, dass der Spy nicht aufgerufen wurde; 1 weiter vorstellen und genau einen Aufruf prüfen.",
+            "Debounce-Test: dreimal im Abstand von 100 ms aufrufen bei `waitMs` von 300, über die Wartezeit hinaus vorstellen und genau einen Aufruf mit den letzten Argumenten prüfen.",
+            "Die Tests zeigen zwei Lücken: Der Arrow-Wrapper verliert das `this` des Aufrufers, und es gibt kein `cancel`, sodass eine Komponente beim Unmount einen ausstehenden Aufruf nicht stoppen kann. Sind Promises beteiligt, nutzen Sie die async-Helfer wie `advanceTimersByTimeAsync`, die auch ausstehende Microtasks ausführen."
+          ],
+          "pitfalls": [
+            "In jedem Test `runAllTimers` aufrufen. Dann bleibt verborgen, ob das Timing stimmt.",
+            "Implementierungsdetails prüfen, etwa wie oft `clearTimeout` lief.",
+            "Vergessen, echte Timer wiederherzustellen. Das bricht später unabhängige Tests."
+          ],
+          "followUps": [
+            "Wie würden Sie die Optionen `leading` und `trailing` ergänzen und testen?",
+            "Wie würden Sie ein Suchfeld testen, das diesen Helper nutzt, statt den Helper selbst?"
+          ]
+        },
+        "ar": {
+          "title": "اختبار وحدة لدالة debounce باستخدام مؤقتات وهمية",
+          "prompt": "تحتاج إلى اختبارات وحدة لدالة `debounce` هذه. المؤقتات الحقيقية ستجعل مجموعة الاختبارات بطيئة وغير مستقرة. صِف الاختبارات التي تكتبها بمؤقتات وهمية في Vitest أو Jest، وما يثبته كل منها، وما ستكشفه الاختبارات عن هذا التنفيذ.",
+          "hints": [
+            "تتيح المؤقتات الوهمية تقديم الساعة بعدد محدد بدقة من الميلي ثانية.",
+            "اختبر الحد: ما الذي يجب أن يكون قد حدث عند `waitMs - 1` وعند `waitMs`؟",
+            "انظر إلى طريقة كتابة الدالة المغلِّفة. ماذا يحدث لـ `this`، وهل يمكن إيقاف استدعاء معلّق؟"
+          ],
+          "goodAnswerOutline": [
+            "فعّل المؤقتات الوهمية في كل اختبار (`vi.useFakeTimers()` أو `jest.useFakeTimers()`) وأعد الحقيقية في `afterEach`، كي لا تتسرب الساعة الوهمية إلى اختبارات أخرى.",
+            "اختبار الحد: استدعِ مرة واحدة، وقدّم الساعة `waitMs - 1` وتأكد أن الجاسوس (spy) لم يُستدعَ، ثم قدّمها 1 أخرى وتأكد من استدعاء واحد بالضبط.",
+            "اختبار التأخير نفسه: استدعِ ثلاث مرات بفاصل 100 ms مع `waitMs` يساوي 300، وقدّم الساعة إلى ما بعد الانتظار، وتأكد من استدعاء واحد بآخر المعاملات.",
+            "تكشف الاختبارات ثغرتين: الدالة السهمية المغلِّفة تُضيّع `this` الخاص بالمستدعي، ولا توجد دالة `cancel`، فلا يستطيع المكوّن إيقاف استدعاء معلّق عند إزالته. إذا كانت هناك وعود فاستخدم الدوال غير المتزامنة مثل `advanceTimersByTimeAsync` التي تشغّل المهام الدقيقة المعلقة أيضًا."
+          ],
+          "pitfalls": [
+            "استدعاء `runAllTimers` في كل اختبار، مما يخفي ما إذا كان التوقيت صحيحًا.",
+            "التحقق من تفاصيل التنفيذ، مثل عدد مرات تشغيل `clearTimeout`.",
+            "نسيان إعادة المؤقتات الحقيقية، مما يكسر لاحقًا اختبارات لا علاقة لها."
+          ],
+          "followUps": [
+            "كيف تضيف الخيارين `leading` و`trailing` وتختبرهما؟",
+            "كيف تختبر مربع بحث يستخدم هذه الدالة، بدل اختبار الدالة نفسها؟"
+          ]
+        },
+        "ru": {
+          "title": "Юнит-тесты для debounce с поддельными таймерами",
+          "prompt": "Нужны юнит-тесты для этого хелпера `debounce`. С настоящими таймерами набор тестов будет медленным и нестабильным. Опишите тесты, которые вы бы написали с поддельными таймерами в Vitest или Jest, что доказывает каждый из них и что они покажут об этой реализации.",
+          "hints": [
+            "Поддельные таймеры позволяют сдвинуть часы на точное число миллисекунд.",
+            "Проверьте границу: что должно было произойти на `waitMs - 1` и на `waitMs`?",
+            "Посмотрите, как написана обёртка. Что происходит с `this` и можно ли остановить отложенный вызов?"
+          ],
+          "goodAnswerOutline": [
+            "Включайте поддельные таймеры в каждом тесте (`vi.useFakeTimers()` или `jest.useFakeTimers()`) и возвращайте настоящие в `afterEach`, чтобы фальшивые часы не влияли на другие тесты.",
+            "Граничный тест: один вызов, сдвиг на `waitMs - 1`, проверка, что spy не вызван; сдвиг ещё на 1 и проверка ровно одного вызова.",
+            "Тест самого debounce: три вызова с интервалом 100 мс при `waitMs` 300, сдвиг за пределы ожидания и проверка одного вызова с последними аргументами.",
+            "Тесты вскрывают два пробела: стрелочная обёртка теряет `this` вызывающего кода, и нет `cancel`, поэтому компонент не может остановить отложенный вызов при размонтировании. Если участвуют промисы, используйте асинхронные хелперы вроде `advanceTimersByTimeAsync`, которые также выполняют ожидающие микрозадачи."
+          ],
+          "pitfalls": [
+            "Вызывать `runAllTimers` в каждом тесте: так не видно, правильны ли задержки.",
+            "Проверять детали реализации, например сколько раз вызвался `clearTimeout`.",
+            "Забыть вернуть настоящие таймеры, из-за чего позже ломаются несвязанные тесты."
+          ],
+          "followUps": [
+            "Как добавить опции `leading` и `trailing` и как их протестировать?",
+            "Как протестировать поле поиска, которое использует этот хелпер, а не сам хелпер?"
+          ]
+        },
+        "zh": {
+          "title": "用假定时器为 debounce 工具函数编写单元测试",
+          "prompt": "你需要为这个 `debounce` 工具函数写单元测试。使用真实定时器会让测试又慢又不稳定。请描述你会在 Vitest 或 Jest 中用假定时器写哪些测试、每个测试证明了什么，以及这些测试会暴露这个实现的哪些问题。",
+          "hints": [
+            "假定时器可以把时钟精确地向前推进指定的毫秒数。",
+            "测试边界：在 `waitMs - 1` 和 `waitMs` 时分别应该发生什么？",
+            "看看包装函数是怎么写的。`this` 会怎样？能否取消一个待执行的调用？"
+          ],
+          "goodAnswerOutline": [
+            "在每个测试中启用假定时器（`vi.useFakeTimers()` 或 `jest.useFakeTimers()`），并在 `afterEach` 中恢复真实定时器，避免假时钟影响其他测试。",
+            "边界测试：调用一次，推进 `waitMs - 1`，断言 spy 未被调用；再推进 1，断言恰好调用一次。",
+            "防抖测试：在 `waitMs` 为 300 时每隔 100 ms 调用三次，推进超过等待时间，断言只调用一次且参数是最后一次的。",
+            "测试会暴露两个缺口：箭头函数包装丢掉了调用者的 `this`；没有 `cancel`，组件卸载时无法取消待执行的调用。涉及 Promise 时，使用 `advanceTimersByTimeAsync` 等异步辅助方法，它们也会执行挂起的微任务。"
+          ],
+          "pitfalls": [
+            "每个测试都调用 `runAllTimers`，掩盖了时间是否正确。",
+            "断言实现细节，比如 `clearTimeout` 被调用了多少次。",
+            "忘记恢复真实定时器，导致后面无关的测试失败。"
+          ],
+          "followUps": [
+            "如何增加 `leading` 和 `trailing` 选项并测试它们？",
+            "如何测试使用这个工具函数的搜索框，而不是测试工具函数本身？"
+          ]
+        },
+        "ja": {
+          "title": "フェイクタイマーで debounce ヘルパーを単体テストする",
+          "prompt": "この `debounce` ヘルパーの単体テストが必要です。実際のタイマーではテストが遅く不安定になります。Vitest または Jest のフェイクタイマーで書くテスト、それぞれが何を証明するか、そしてこの実装について何が明らかになるかを説明してください。",
+          "hints": [
+            "フェイクタイマーを使うと、時計を正確なミリ秒数だけ進められます。",
+            "境界をテストしましょう。`waitMs - 1` と `waitMs` の時点で何が起きているべきですか。",
+            "ラッパーの書き方を見てください。`this` はどうなりますか。保留中の呼び出しを止められますか。"
+          ],
+          "goodAnswerOutline": [
+            "各テストでフェイクタイマーを有効にし（`vi.useFakeTimers()` または `jest.useFakeTimers()`）、`afterEach` で実際のタイマーに戻して、偽の時計が他のテストに影響しないようにします。",
+            "境界のテスト: 1 回呼び、`waitMs - 1` 進めて spy が呼ばれていないことを確認し、さらに 1 進めてちょうど 1 回呼ばれたことを確認します。",
+            "debounce のテスト: `waitMs` を 300 にして 100 ms 間隔で 3 回呼び、待ち時間を過ぎるまで進め、最後の引数で 1 回だけ呼ばれたことを確認します。",
+            "テストで 2 つの不足が見えます。アロー関数のラッパーが呼び出し元の `this` を捨てていることと、`cancel` がないため、コンポーネントがアンマウント時に保留中の呼び出しを止められないことです。Promise が絡む場合は、保留中のマイクロタスクも実行する `advanceTimersByTimeAsync` などの非同期版を使います。"
+          ],
+          "pitfalls": [
+            "すべてのテストで `runAllTimers` を呼び、タイミングが正しいかどうかが分からなくなる。",
+            "`clearTimeout` が何回呼ばれたかなど、実装の詳細を検証する。",
+            "実際のタイマーに戻し忘れ、後で無関係なテストが壊れる。"
+          ],
+          "followUps": [
+            "`leading` と `trailing` のオプションを追加するなら、どう実装してどうテストしますか。",
+            "ヘルパー自体ではなく、このヘルパーを使う検索ボックスはどうテストしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

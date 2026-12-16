@@ -1,0 +1,1026 @@
+{
+  "version": 1,
+  "batch": "lang-sql-2",
+  "questions": [
+    {
+      "slug": "sql-composite-index-column-order",
+      "kind": "language",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "data-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "-- PostgreSQL; events has about 500 million rows\nSELECT id, type, payload\nFROM events\nWHERE tenant_id = $1\n  AND created_at >= now() - interval '7 days'\n  AND type = 'login'\nORDER BY created_at DESC\nLIMIT 50;"
+      },
+      "copies": {
+        "en": {
+          "title": "Choosing the column order of a composite SQL index for equality and range filters",
+          "prompt": "This query runs on every dashboard load and is slow. A colleague proposes an index on (created_at, tenant_id, type). Explain how a B-tree composite index is searched, why that column order is a poor fit, and which index you would create instead. Use PostgreSQL as the reference.",
+          "hints": [
+            "A B-tree index is sorted by the first column, then by the second within equal first values, and so on. Which filters can narrow a contiguous range of it?",
+            "What happens to the columns after a range condition in the index?"
+          ],
+          "goodAnswerOutline": [
+            "A composite B-tree index is sorted by its columns in order. The engine can seek to a contiguous slice only while the leading columns are compared with equality; after the first range condition, later columns can only be checked entry by entry.",
+            "With created_at first, the range covers seven days of every tenant, and tenant_id and type are filtered inside that large slice.",
+            "Put equality columns first and the range or sort column last: (tenant_id, type, created_at). The engine seeks straight to one tenant and type, reads created_at in order, and can stop after 50 rows with no separate sort.",
+            "Adding INCLUDE (payload) would allow an index-only scan, but only if payload is small and the table is vacuumed often enough for the visibility map to help. Otherwise keep the index narrow.",
+            "PostgreSQL 18 added B-tree skip scan, which can use an index when a leading column with few distinct values is not filtered. It helps in some cases, but it does not replace a column order that matches the query."
+          ],
+          "pitfalls": [
+            "Ordering index columns by how selective each column is on its own, without looking at which filters use equality and which use ranges.",
+            "Adding one index per query shape until writes slow down and the indexes no longer fit in memory."
+          ],
+          "followUps": [
+            "Would you also want a separate index on tenant_id alone? Why or why not?",
+            "When would partitioning by month or a BRIN index on created_at be a better fit?"
+          ]
+        },
+        "es": {
+          "title": "Elegir el orden de columnas de un índice compuesto SQL para filtros de igualdad y de rango",
+          "prompt": "Esta consulta se ejecuta cada vez que se carga un panel y es lenta. Un compañero propone un índice sobre (created_at, tenant_id, type). Explica cómo se recorre un índice B-tree compuesto, por qué ese orden de columnas encaja mal y qué índice crearías en su lugar. Toma PostgreSQL como referencia.",
+          "hints": [
+            "Un índice B-tree está ordenado por la primera columna, después por la segunda dentro de valores iguales de la primera, y así sucesivamente. ¿Qué filtros pueden acotar un tramo contiguo?",
+            "¿Qué pasa con las columnas que van después de una condición de rango en el índice?"
+          ],
+          "goodAnswerOutline": [
+            "Un índice B-tree compuesto está ordenado por sus columnas en orden. El motor puede saltar a un tramo contiguo solo mientras las columnas iniciales se comparan por igualdad; tras la primera condición de rango, las columnas siguientes solo se comprueban entrada a entrada.",
+            "Con created_at primero, el rango abarca siete días de todos los tenants, y tenant_id y type se filtran dentro de ese tramo enorme.",
+            "Pon primero las columnas de igualdad y al final la de rango u ordenación: (tenant_id, type, created_at). El motor salta directamente a un tenant y un tipo, lee created_at en orden y puede parar tras 50 filas sin ordenar aparte.",
+            "Añadir INCLUDE (payload) permitiría un index-only scan, pero solo si payload es pequeño y la tabla se limpia con VACUUM lo bastante a menudo para que sirva el visibility map. Si no, mantén el índice estrecho.",
+            "PostgreSQL 18 añadió el skip scan en B-tree, que puede usar un índice aunque no se filtre una columna inicial con pocos valores distintos. Ayuda en algunos casos, pero no sustituye a un orden de columnas que encaje con la consulta."
+          ],
+          "pitfalls": [
+            "Ordenar las columnas del índice por la selectividad de cada una por separado, sin mirar qué filtros usan igualdad y cuáles rango.",
+            "Añadir un índice por cada forma de consulta hasta que las escrituras se vuelven lentas y los índices ya no caben en memoria."
+          ],
+          "followUps": [
+            "¿Querrías además un índice solo sobre tenant_id? ¿Por qué?",
+            "¿Cuándo encajaría mejor particionar por mes o usar un índice BRIN sobre created_at?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir l'ordre des colonnes d'un index SQL composite pour des filtres d'égalité et de plage",
+          "prompt": "Cette requête s'exécute à chaque chargement du tableau de bord et elle est lente. Un collègue propose un index sur (created_at, tenant_id, type). Expliquez comment un index B-tree composite est parcouru, pourquoi cet ordre de colonnes convient mal et quel index vous créeriez à la place. Prenez PostgreSQL comme référence.",
+          "hints": [
+            "Un index B-tree est trié par la première colonne, puis par la deuxième à première valeur égale, et ainsi de suite. Quels filtres peuvent cibler une tranche contiguë ?",
+            "Que deviennent les colonnes situées après une condition de plage dans l'index ?"
+          ],
+          "goodAnswerOutline": [
+            "Un index B-tree composite est trié selon ses colonnes, dans l'ordre. Le moteur peut se positionner sur une tranche contiguë tant que les premières colonnes sont comparées par égalité ; après la première condition de plage, les colonnes suivantes ne sont vérifiées qu'entrée par entrée.",
+            "Avec created_at en tête, la plage couvre sept jours de tous les tenants, et tenant_id et type sont filtrés à l'intérieur de cette grande tranche.",
+            "Mettez d'abord les colonnes d'égalité, puis la colonne de plage ou de tri : (tenant_id, type, created_at). Le moteur va directement au bon tenant et au bon type, lit created_at dans l'ordre et peut s'arrêter après 50 lignes sans tri séparé.",
+            "Ajouter INCLUDE (payload) permettrait un index-only scan, mais seulement si payload est petit et si la table passe assez souvent au VACUUM pour que la visibility map serve. Sinon, gardez l'index étroit.",
+            "PostgreSQL 18 a ajouté le skip scan B-tree, qui peut utiliser un index quand une première colonne à peu de valeurs distinctes n'est pas filtrée. Cela aide parfois, mais ne remplace pas un ordre de colonnes adapté à la requête."
+          ],
+          "pitfalls": [
+            "Ordonner les colonnes de l'index selon la sélectivité de chacune prise isolément, sans regarder quels filtres sont des égalités et lesquels sont des plages.",
+            "Ajouter un index par forme de requête jusqu'à ce que les écritures ralentissent et que les index ne tiennent plus en mémoire."
+          ],
+          "followUps": [
+            "Voudriez-vous aussi un index sur tenant_id seul ? Pourquoi ?",
+            "Quand un partitionnement par mois ou un index BRIN sur created_at conviendrait-il mieux ?"
+          ]
+        },
+        "de": {
+          "title": "Die Spaltenreihenfolge eines zusammengesetzten SQL-Index für Gleichheits- und Bereichsfilter wählen",
+          "prompt": "Diese Abfrage läuft bei jedem Laden des Dashboards und ist langsam. Ein Kollege schlägt einen Index auf (created_at, tenant_id, type) vor. Erklären Sie, wie ein zusammengesetzter B-Tree-Index durchsucht wird, warum diese Spaltenreihenfolge schlecht passt und welchen Index Sie stattdessen anlegen würden. Nehmen Sie PostgreSQL als Referenz.",
+          "hints": [
+            "Ein B-Tree-Index ist nach der ersten Spalte sortiert, bei gleichem Wert dann nach der zweiten und so weiter. Welche Filter können einen zusammenhängenden Abschnitt eingrenzen?",
+            "Was passiert mit den Spalten, die im Index hinter einer Bereichsbedingung stehen?"
+          ],
+          "goodAnswerOutline": [
+            "Ein zusammengesetzter B-Tree-Index ist nach seinen Spalten in Reihenfolge sortiert. Die Engine kann nur so lange auf einen zusammenhängenden Abschnitt springen, wie die vorderen Spalten mit Gleichheit verglichen werden; nach der ersten Bereichsbedingung werden spätere Spalten nur noch Eintrag für Eintrag geprüft.",
+            "Steht created_at vorn, umfasst der Bereich sieben Tage aller Tenants, und tenant_id und type werden innerhalb dieses großen Abschnitts gefiltert.",
+            "Gleichheitsspalten nach vorn, Bereichs- oder Sortierspalte nach hinten: (tenant_id, type, created_at). Die Engine springt direkt zu einem Tenant und Typ, liest created_at sortiert und kann nach 50 Zeilen ohne eigenen Sortierschritt aufhören.",
+            "INCLUDE (payload) würde einen Index-Only-Scan erlauben, aber nur, wenn payload klein ist und die Tabelle oft genug per VACUUM bereinigt wird, damit die Visibility Map hilft. Sonst den Index schmal halten.",
+            "PostgreSQL 18 hat den B-Tree-Skip-Scan eingeführt, der einen Index nutzen kann, wenn eine vordere Spalte mit wenigen verschiedenen Werten nicht gefiltert wird. Das hilft manchmal, ersetzt aber keine Spaltenreihenfolge, die zur Abfrage passt."
+          ],
+          "pitfalls": [
+            "Indexspalten nach der Selektivität jeder einzelnen Spalte ordnen, ohne darauf zu achten, welche Filter Gleichheit und welche Bereiche nutzen.",
+            "Für jede Abfrageform einen eigenen Index anlegen, bis Schreibzugriffe langsam werden und die Indizes nicht mehr in den Speicher passen."
+          ],
+          "followUps": [
+            "Würden Sie zusätzlich einen Index nur auf tenant_id wollen? Warum oder warum nicht?",
+            "Wann wären Partitionierung nach Monat oder ein BRIN-Index auf created_at die bessere Wahl?"
+          ]
+        },
+        "ar": {
+          "title": "اختيار ترتيب أعمدة فهرس SQL مركّب لمرشحات المساواة والنطاق",
+          "prompt": "يُشغَّل هذا الاستعلام عند كل تحميل للوحة المعلومات وهو بطيء. يقترح زميل فهرسًا على (created_at, tenant_id, type). اشرح كيف يُبحث في فهرس B-tree مركّب، ولماذا لا يناسب هذا الترتيب، وأي فهرس ستنشئ بدلًا منه. اعتمد PostgreSQL مرجعًا.",
+          "hints": [
+            "فهرس B-tree مرتب حسب العمود الأول، ثم حسب الثاني عند تساوي الأول، وهكذا. أي المرشحات يمكنها تضييق شريحة متصلة منه؟",
+            "ماذا يحدث للأعمدة التي تأتي بعد شرط نطاق في الفهرس؟"
+          ],
+          "goodAnswerOutline": [
+            "فهرس B-tree المركّب مرتب حسب أعمدته بالترتيب. يستطيع المحرك القفز إلى شريحة متصلة فقط ما دامت الأعمدة الأولى تُقارن بالمساواة؛ وبعد أول شرط نطاق لا تُفحص الأعمدة اللاحقة إلا مُدخلًا مُدخلًا.",
+            "عندما يكون created_at أولًا يغطي النطاق سبعة أيام لكل المستأجرين، ويُرشَّح tenant_id و type داخل تلك الشريحة الكبيرة.",
+            "ضع أعمدة المساواة أولًا وعمود النطاق أو الترتيب أخيرًا: (tenant_id, type, created_at). يقفز المحرك مباشرة إلى مستأجر ونوع محددين، ويقرأ created_at مرتبًا، ويمكنه التوقف بعد 50 صفًا دون فرز منفصل.",
+            "إضافة INCLUDE (payload) تسمح بمسح من الفهرس فقط (index-only scan)، لكن فقط إذا كان payload صغيرًا وكان الجدول يُنظَّف بـ VACUUM بما يكفي لتفيد خريطة الرؤية (visibility map). وإلا فأبقِ الفهرس ضيقًا.",
+            "أضاف PostgreSQL 18 ميزة skip scan في B-tree، التي يمكنها استخدام الفهرس حتى إن لم يُرشَّح عمود أول قليل القيم المختلفة. تساعد في بعض الحالات، لكنها لا تغني عن ترتيب أعمدة يناسب الاستعلام."
+          ],
+          "pitfalls": [
+            "ترتيب أعمدة الفهرس حسب انتقائية كل عمود منفردًا، دون النظر إلى أي المرشحات مساواة وأيها نطاق.",
+            "إضافة فهرس لكل شكل استعلام حتى تبطؤ عمليات الكتابة ولا تعود الفهارس تتسع في الذاكرة."
+          ],
+          "followUps": [
+            "هل تريد أيضًا فهرسًا على tenant_id وحده؟ لماذا؟",
+            "متى يكون التقسيم الشهري أو فهرس BRIN على created_at خيارًا أفضل؟"
+          ]
+        },
+        "ru": {
+          "title": "Выбор порядка столбцов составного индекса SQL для фильтров по равенству и диапазону",
+          "prompt": "Этот запрос выполняется при каждой загрузке дашборда и работает медленно. Коллега предлагает индекс по (created_at, tenant_id, type). Объясните, как выполняется поиск по составному B-tree индексу, почему такой порядок столбцов плохо подходит и какой индекс вы бы создали вместо него. Ориентируйтесь на PostgreSQL.",
+          "hints": [
+            "B-tree индекс отсортирован по первому столбцу, затем по второму при равных значениях первого и так далее. Какие фильтры могут сузить непрерывный участок индекса?",
+            "Что происходит со столбцами, стоящими в индексе после условия по диапазону?"
+          ],
+          "goodAnswerOutline": [
+            "Составной B-tree индекс отсортирован по своим столбцам по порядку. СУБД может перейти к непрерывному участку, только пока ведущие столбцы сравниваются на равенство; после первого условия по диапазону последующие столбцы проверяются лишь запись за записью.",
+            "Если created_at стоит первым, диапазон охватывает семь дней всех арендаторов, а tenant_id и type фильтруются внутри этого большого участка.",
+            "Ставьте столбцы равенства первыми, а столбец диапазона или сортировки последним: (tenant_id, type, created_at). СУБД сразу переходит к нужному арендатору и типу, читает created_at по порядку и может остановиться после 50 строк без отдельной сортировки.",
+            "INCLUDE (payload) позволил бы index-only scan, но только если payload небольшой, а таблица достаточно часто обрабатывается VACUUM, чтобы помогала visibility map. Иначе держите индекс узким.",
+            "В PostgreSQL 18 появился skip scan для B-tree: индекс можно использовать, даже если ведущий столбец с малым числом различных значений не фильтруется. Иногда это помогает, но не заменяет порядок столбцов, подходящий под запрос."
+          ],
+          "pitfalls": [
+            "Упорядочивать столбцы индекса по селективности каждого столбца отдельно, не глядя, какие фильтры используют равенство, а какие диапазон.",
+            "Добавлять по индексу на каждую форму запроса, пока запись не замедлится, а индексы не перестанут помещаться в память."
+          ],
+          "followUps": [
+            "Нужен ли дополнительно индекс только по tenant_id? Почему?",
+            "Когда лучше подойдёт секционирование по месяцам или BRIN индекс по created_at?"
+          ]
+        },
+        "zh": {
+          "title": "为等值和范围过滤选择 SQL 复合索引的列顺序",
+          "prompt": "这条查询在每次加载仪表盘时都会执行，而且很慢。一位同事建议在 (created_at, tenant_id, type) 上建索引。请解释复合 B-tree 索引是如何查找的、为什么这个列顺序不合适，以及你会改建什么索引。以 PostgreSQL 为参照。",
+          "hints": [
+            "B-tree 索引先按第一列排序，第一列相同时再按第二列排序，依此类推。哪些过滤条件能把范围收窄到一段连续区间？",
+            "索引中位于范围条件之后的列会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "复合 B-tree 索引按各列依次排序。只有当前导列都用等值比较时，引擎才能直接定位到一段连续区间；遇到第一个范围条件后，后面的列只能逐条检查。",
+            "如果 created_at 在最前面，范围会覆盖所有租户七天的数据，tenant_id 和 type 只能在这一大段里过滤。",
+            "把等值列放前面，范围列或排序列放最后：(tenant_id, type, created_at)。引擎直接定位到某个租户和类型，按顺序读取 created_at，读满 50 行就能停止，不需要额外排序。",
+            "加上 INCLUDE (payload) 可以实现 index-only scan，但前提是 payload 很小，并且表的 VACUUM 足够频繁，让 visibility map 发挥作用。否则索引应保持精简。",
+            "PostgreSQL 18 加入了 B-tree skip scan，当不同值很少的前导列没有被过滤时，也能使用该索引。它在某些情况下有帮助，但不能替代与查询匹配的列顺序。"
+          ],
+          "pitfalls": [
+            "只按每一列单独的选择性给索引列排序，而不看哪些过滤是等值、哪些是范围。",
+            "每种查询形态都加一个索引，直到写入变慢、索引再也放不进内存。"
+          ],
+          "followUps": [
+            "你还需要单独在 tenant_id 上建索引吗？为什么？",
+            "什么情况下按月分区或在 created_at 上建 BRIN 索引会更合适？"
+          ]
+        },
+        "ja": {
+          "title": "等価条件と範囲条件に合わせて SQL の複合インデックスの列順を決める",
+          "prompt": "このクエリはダッシュボードを開くたびに実行され、遅くなっています。同僚は (created_at, tenant_id, type) のインデックスを提案しています。複合 B-tree インデックスがどう検索されるか、なぜその列順が合わないのか、代わりにどのインデックスを作るかを説明してください。PostgreSQL を基準にしてください。",
+          "hints": [
+            "B-tree インデックスは第 1 列で並び、第 1 列が同じなら第 2 列で並び、以降も同様です。どの条件なら連続した範囲に絞り込めますか。",
+            "インデックス内で範囲条件より後ろにある列はどうなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "複合 B-tree インデックスは列の順に並んでいます。エンジンが連続した区間に直接移動できるのは、先頭側の列が等価条件で比較されている間だけです。最初の範囲条件より後ろの列は、エントリーを 1 件ずつ確認するしかありません。",
+            "created_at が先頭だと、範囲は全テナントの 7 日分になり、tenant_id と type はその大きな区間の中で絞り込まれます。",
+            "等価条件の列を先に、範囲やソートに使う列を最後に置きます。(tenant_id, type, created_at) です。エンジンは該当するテナントと種別に直接移動し、created_at を順に読み、別途ソートせずに 50 行で止められます。",
+            "INCLUDE (payload) を加えると index-only scan が可能になりますが、payload が小さく、visibility map が役立つ程度に VACUUM が頻繁に行われている場合に限ります。そうでなければインデックスは細く保ちます。",
+            "PostgreSQL 18 では B-tree の skip scan が追加され、異なる値の少ない先頭列が絞り込まれていなくてもインデックスを使える場合があります。役立つこともありますが、クエリに合った列順の代わりにはなりません。"
+          ],
+          "pitfalls": [
+            "どの条件が等価でどの条件が範囲かを見ずに、各列単独の選択性だけでインデックスの列を並べる。",
+            "クエリの形ごとにインデックスを追加し続け、書き込みが遅くなりインデックスがメモリーに収まらなくなる。"
+          ],
+          "followUps": [
+            "tenant_id だけのインデックスも別に欲しいですか。理由も説明してください。",
+            "月ごとのパーティショニングや created_at への BRIN インデックスが向いているのはどんな場合ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-postgres-planner-skips-index",
+      "kind": "language",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": [
+        "backend-engineer",
+        "data-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "sql",
+        "code": "-- PostgreSQL; users has a B-tree index on (email)\nEXPLAIN ANALYZE\nSELECT id FROM users WHERE lower(email) = 'ana@example.com';\n-- Seq Scan on users ... rows=1\n\nEXPLAIN ANALYZE\nSELECT id FROM users WHERE email LIKE '%@example.com';\n-- Seq Scan on users ... rows=48210"
+      },
+      "copies": {
+        "en": {
+          "title": "Diagnosing why the PostgreSQL planner chooses a sequential scan despite an index",
+          "prompt": "The users table has an index on email, yet both queries use a sequential scan. A teammate suggests SET enable_seqscan = off in production. Explain why the planner ignores the index in each case, list other common reasons an index goes unused, and describe how you would diagnose and fix this properly.",
+          "hints": [
+            "Does the index store email or lower(email)?",
+            "Can a B-tree help when the pattern starts with a wildcard?",
+            "What does the planner need to know to estimate how many rows a filter returns?"
+          ],
+          "goodAnswerOutline": [
+            "First query: the index is on email, but the filter applies lower() to it. Create an expression index on lower(email), or store emails in a case-insensitive type such as citext.",
+            "Second query: a leading wildcard has no fixed prefix to seek to, so a B-tree cannot help. A pg_trgm GIN index can, or store the domain in its own column. Even a prefix LIKE needs the C collation or text_pattern_ops to use a B-tree.",
+            "Other reasons: the filter matches a large share of the table, so a sequential scan really is cheaper; statistics are stale (run ANALYZE); the column is cast or wrapped in a function; or the parameter type does not match the column type.",
+            "Diagnose with EXPLAIN (ANALYZE, BUFFERS) and compare estimated with actual rows. Large gaps point to statistics. pg_stat_statements shows which queries matter most.",
+            "Cost settings matter too. The default random_page_cost of 4.0 assumes slow random reads; on SSDs many teams lower it toward 1.1, which makes index scans look cheaper. enable_seqscan = off is a debugging tool, not a fix."
+          ],
+          "pitfalls": [
+            "Forcing an index scan globally, which makes queries that should scan the table much slower.",
+            "Adding indexes without checking EXPLAIN output, and paying for them on every write."
+          ],
+          "followUps": [
+            "When would a partial index, for example WHERE deleted_at IS NULL, be the right fix?",
+            "How can generic plans for prepared statements cause a different plan than the one you see in psql?"
+          ]
+        },
+        "es": {
+          "title": "Diagnosticar por qué el planificador de PostgreSQL elige un escaneo secuencial pese a existir un índice",
+          "prompt": "La tabla users tiene un índice sobre email, pero ambas consultas usan un escaneo secuencial. Un compañero propone SET enable_seqscan = off en producción. Explica por qué el planificador ignora el índice en cada caso, enumera otras razones habituales por las que un índice no se usa y describe cómo lo diagnosticarías y corregirías bien.",
+          "hints": [
+            "¿El índice guarda email o lower(email)?",
+            "¿Puede ayudar un B-tree cuando el patrón empieza con un comodín?",
+            "¿Qué necesita saber el planificador para estimar cuántas filas devuelve un filtro?"
+          ],
+          "goodAnswerOutline": [
+            "Primera consulta: el índice es sobre email, pero el filtro le aplica lower(). Crea un índice de expresión sobre lower(email) o guarda los correos en un tipo que no distinga mayúsculas, como citext.",
+            "Segunda consulta: un comodín inicial no deja un prefijo fijo al que saltar, así que un B-tree no sirve. Sí sirve un índice GIN con pg_trgm, o guardar el dominio en su propia columna. Incluso un LIKE por prefijo necesita la intercalación C o text_pattern_ops para usar un B-tree.",
+            "Otras razones: el filtro coincide con gran parte de la tabla, así que el escaneo secuencial sí es más barato; las estadísticas están desfasadas (ejecuta ANALYZE); la columna se convierte o se envuelve en una función; o el tipo del parámetro no coincide con el de la columna.",
+            "Diagnostica con EXPLAIN (ANALYZE, BUFFERS) y compara filas estimadas con reales. Las grandes diferencias apuntan a las estadísticas. pg_stat_statements muestra qué consultas importan más.",
+            "Los parámetros de coste también influyen. El random_page_cost por defecto, 4.0, supone lecturas aleatorias lentas; con SSD muchos equipos lo bajan hacia 1.1, lo que abarata los escaneos por índice. enable_seqscan = off es una herramienta de depuración, no una solución."
+          ],
+          "pitfalls": [
+            "Forzar el uso de índices de forma global, lo que ralentiza mucho las consultas que deberían recorrer la tabla.",
+            "Añadir índices sin revisar la salida de EXPLAIN y pagarlos en cada escritura."
+          ],
+          "followUps": [
+            "¿Cuándo sería un índice parcial, por ejemplo WHERE deleted_at IS NULL, la solución adecuada?",
+            "¿Cómo pueden los planes genéricos de las sentencias preparadas producir un plan distinto del que ves en psql?"
+          ]
+        },
+        "fr": {
+          "title": "Comprendre pourquoi le planificateur PostgreSQL choisit un parcours séquentiel malgré un index",
+          "prompt": "La table users a un index sur email, et pourtant les deux requêtes font un parcours séquentiel. Un collègue propose SET enable_seqscan = off en production. Expliquez pourquoi le planificateur ignore l'index dans chaque cas, citez d'autres raisons courantes pour lesquelles un index n'est pas utilisé, et décrivez comment vous diagnostiqueriez et corrigeriez le problème correctement.",
+          "hints": [
+            "L'index stocke-t-il email ou lower(email) ?",
+            "Un B-tree peut-il aider quand le motif commence par un joker ?",
+            "De quoi le planificateur a-t-il besoin pour estimer combien de lignes un filtre renvoie ?"
+          ],
+          "goodAnswerOutline": [
+            "Première requête : l'index porte sur email, mais le filtre lui applique lower(). Créez un index d'expression sur lower(email), ou stockez les adresses dans un type insensible à la casse comme citext.",
+            "Deuxième requête : un joker en tête ne laisse aucun préfixe fixe où se positionner, donc un B-tree ne sert à rien. Un index GIN pg_trgm peut aider, ou stocker le domaine dans sa propre colonne. Même un LIKE par préfixe exige la collation C ou text_pattern_ops pour utiliser un B-tree.",
+            "Autres raisons : le filtre correspond à une grande partie de la table, donc le parcours séquentiel est vraiment moins cher ; les statistiques sont périmées (lancez ANALYZE) ; la colonne est convertie ou passée à une fonction ; ou le type du paramètre ne correspond pas à celui de la colonne.",
+            "Diagnostiquez avec EXPLAIN (ANALYZE, BUFFERS) et comparez lignes estimées et lignes réelles. De gros écarts désignent les statistiques. pg_stat_statements montre quelles requêtes comptent le plus.",
+            "Les paramètres de coût comptent aussi. Le random_page_cost par défaut, 4.0, suppose des lectures aléatoires lentes ; sur SSD, beaucoup d'équipes le baissent vers 1.1, ce qui rend les parcours d'index moins chers. enable_seqscan = off sert au débogage, pas à corriger."
+          ],
+          "pitfalls": [
+            "Forcer les parcours d'index globalement, ce qui ralentit fortement les requêtes qui devraient parcourir la table.",
+            "Ajouter des index sans lire la sortie d'EXPLAIN, puis les payer à chaque écriture."
+          ],
+          "followUps": [
+            "Quand un index partiel, par exemple WHERE deleted_at IS NULL, serait-il la bonne correction ?",
+            "Comment les plans génériques des requêtes préparées peuvent-ils donner un autre plan que celui vu dans psql ?"
+          ]
+        },
+        "de": {
+          "title": "Ermitteln, warum der PostgreSQL-Planer trotz Index einen sequenziellen Scan wählt",
+          "prompt": "Die Tabelle users hat einen Index auf email, trotzdem nutzen beide Abfragen einen sequenziellen Scan. Ein Teamkollege schlägt SET enable_seqscan = off in Produktion vor. Erklären Sie, warum der Planer den Index jeweils ignoriert, nennen Sie weitere häufige Gründe, warum ein Index ungenutzt bleibt, und beschreiben Sie, wie Sie das sauber diagnostizieren und beheben würden.",
+          "hints": [
+            "Speichert der Index email oder lower(email)?",
+            "Kann ein B-Tree helfen, wenn das Muster mit einem Platzhalter beginnt?",
+            "Was muss der Planer wissen, um abzuschätzen, wie viele Zeilen ein Filter liefert?"
+          ],
+          "goodAnswerOutline": [
+            "Erste Abfrage: Der Index liegt auf email, der Filter wendet aber lower() darauf an. Einen Ausdrucksindex auf lower(email) anlegen oder E-Mails in einem Typ ohne Groß-/Kleinschreibung wie citext speichern.",
+            "Zweite Abfrage: Ein führender Platzhalter bietet kein festes Präfix zum Springen, ein B-Tree hilft also nicht. Ein GIN-Index mit pg_trgm hilft, oder die Domain in einer eigenen Spalte speichern. Selbst ein Präfix-LIKE braucht die C-Kollation oder text_pattern_ops für einen B-Tree.",
+            "Weitere Gründe: Der Filter trifft einen großen Teil der Tabelle, sodass ein sequenzieller Scan wirklich billiger ist; die Statistiken sind veraltet (ANALYZE ausführen); die Spalte wird gecastet oder in eine Funktion gepackt; oder der Parametertyp passt nicht zum Spaltentyp.",
+            "Mit EXPLAIN (ANALYZE, BUFFERS) diagnostizieren und geschätzte mit tatsächlichen Zeilen vergleichen. Große Abweichungen deuten auf Statistiken. pg_stat_statements zeigt, welche Abfragen am meisten zählen.",
+            "Auch Kostenparameter zählen. Der Standardwert random_page_cost = 4.0 setzt langsame Zufallszugriffe voraus; auf SSDs senken ihn viele Teams Richtung 1.1, was Index-Scans günstiger erscheinen lässt. enable_seqscan = off ist ein Debugging-Werkzeug, keine Lösung."
+          ],
+          "pitfalls": [
+            "Index-Scans global erzwingen, wodurch Abfragen, die die Tabelle durchlaufen sollten, viel langsamer werden.",
+            "Indizes hinzufügen, ohne die EXPLAIN-Ausgabe zu prüfen, und sie dann bei jedem Schreibzugriff bezahlen."
+          ],
+          "followUps": [
+            "Wann wäre ein partieller Index, etwa WHERE deleted_at IS NULL, die richtige Lösung?",
+            "Wie können generische Pläne für Prepared Statements zu einem anderen Plan führen als dem, den Sie in psql sehen?"
+          ]
+        },
+        "ar": {
+          "title": "تشخيص سبب اختيار مخطط PostgreSQL للمسح التسلسلي رغم وجود فهرس",
+          "prompt": "جدول users عليه فهرس على email، ومع ذلك يستخدم الاستعلامان مسحًا تسلسليًا. يقترح زميل تنفيذ SET enable_seqscan = off في بيئة الإنتاج. اشرح لماذا يتجاهل المخطط الفهرس في كل حالة، واذكر أسبابًا شائعة أخرى لعدم استخدام الفهرس، وصف كيف ستشخّص المشكلة وتصلحها بطريقة سليمة.",
+          "hints": [
+            "هل يخزّن الفهرس email أم lower(email)؟",
+            "هل يفيد B-tree عندما يبدأ النمط بحرف بدل (wildcard)؟",
+            "ماذا يحتاج المخطط أن يعرف ليقدّر عدد الصفوف التي يعيدها المرشح؟"
+          ],
+          "goodAnswerOutline": [
+            "الاستعلام الأول: الفهرس على email، لكن المرشح يطبّق عليه lower(). أنشئ فهرس تعبير على lower(email)، أو خزّن البريد في نوع لا يميّز حالة الأحرف مثل citext.",
+            "الاستعلام الثاني: حرف البدل في البداية لا يترك بادئة ثابتة يُقفز إليها، فلا يفيد B-tree. يفيد فهرس GIN مع pg_trgm، أو تخزين النطاق في عمود مستقل. وحتى LIKE ببادئة يحتاج إلى ترتيب C أو text_pattern_ops لاستخدام B-tree.",
+            "أسباب أخرى: المرشح يطابق نسبة كبيرة من الجدول فيكون المسح التسلسلي أرخص فعلًا؛ أو الإحصاءات قديمة (شغّل ANALYZE)؛ أو العمود محوَّل أو داخل دالة؛ أو نوع المعامل لا يطابق نوع العمود.",
+            "شخّص باستخدام EXPLAIN (ANALYZE, BUFFERS) وقارن الصفوف المقدّرة بالفعلية. الفجوات الكبيرة تشير إلى الإحصاءات. ويُظهر pg_stat_statements أي الاستعلامات أهم.",
+            "إعدادات الكلفة مهمة أيضًا. القيمة الافتراضية لـ random_page_cost هي 4.0 وتفترض قراءات عشوائية بطيئة؛ ومع أقراص SSD تخفضها فرق كثيرة نحو 1.1، فتبدو عمليات المسح بالفهرس أرخص. أما enable_seqscan = off فأداة تصحيح لا حلّ."
+          ],
+          "pitfalls": [
+            "فرض المسح بالفهرس على مستوى النظام كله، فتصبح الاستعلامات التي يجب أن تمسح الجدول أبطأ بكثير.",
+            "إضافة فهارس دون فحص مخرجات EXPLAIN، ثم دفع كلفتها مع كل عملية كتابة."
+          ],
+          "followUps": [
+            "متى يكون الفهرس الجزئي، مثل WHERE deleted_at IS NULL، هو الإصلاح المناسب؟",
+            "كيف يمكن للخطط العامة (generic plans) للعبارات المُعدّة مسبقًا أن تنتج خطة مختلفة عما تراه في psql؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему планировщик PostgreSQL выбирает последовательное сканирование, хотя индекс есть",
+          "prompt": "В таблице users есть индекс по email, но оба запроса используют последовательное сканирование. Коллега предлагает выполнить SET enable_seqscan = off в продакшене. Объясните, почему планировщик игнорирует индекс в каждом случае, перечислите другие частые причины, по которым индекс не используется, и опишите, как правильно диагностировать и исправить проблему.",
+          "hints": [
+            "Что хранится в индексе: email или lower(email)?",
+            "Может ли B-tree помочь, если шаблон начинается с подстановочного символа?",
+            "Что нужно знать планировщику, чтобы оценить, сколько строк вернёт фильтр?"
+          ],
+          "goodAnswerOutline": [
+            "Первый запрос: индекс построен по email, а фильтр применяет к нему lower(). Создайте индекс по выражению lower(email) или храните адреса в регистронезависимом типе, например citext.",
+            "Второй запрос: ведущий подстановочный символ не оставляет фиксированного префикса для перехода, поэтому B-tree не поможет. Поможет GIN индекс с pg_trgm или хранение домена в отдельном столбце. Даже LIKE по префиксу требует сортировки C или text_pattern_ops, чтобы использовать B-tree.",
+            "Другие причины: фильтр отбирает большую долю таблицы, и последовательное сканирование действительно дешевле; статистика устарела (выполните ANALYZE); столбец приводится к другому типу или обёрнут в функцию; тип параметра не совпадает с типом столбца.",
+            "Диагностируйте через EXPLAIN (ANALYZE, BUFFERS) и сравнивайте оценку строк с фактом. Большие расхождения указывают на статистику. pg_stat_statements показывает, какие запросы важнее всего.",
+            "Важны и параметры стоимости. random_page_cost по умолчанию равен 4.0 и рассчитан на медленное случайное чтение; на SSD многие команды снижают его примерно до 1.1, и индексные сканирования выглядят дешевле. enable_seqscan = off годится для отладки, а не как исправление."
+          ],
+          "pitfalls": [
+            "Глобально навязывать индексное сканирование, из-за чего запросы, которым стоит читать таблицу целиком, сильно замедляются.",
+            "Добавлять индексы, не проверив вывод EXPLAIN, и платить за них при каждой записи."
+          ],
+          "followUps": [
+            "Когда правильным решением будет частичный индекс, например WHERE deleted_at IS NULL?",
+            "Как обобщённые планы подготовленных операторов могут дать другой план, чем тот, что вы видите в psql?"
+          ]
+        },
+        "zh": {
+          "title": "诊断 PostgreSQL 查询规划器为何有索引仍选择顺序扫描",
+          "prompt": "users 表在 email 上有索引，但这两条查询都用了顺序扫描。一位同事建议在生产环境执行 SET enable_seqscan = off。请解释每种情况下规划器为什么忽略索引，列出索引未被使用的其他常见原因，并说明你会如何正确地诊断和修复。",
+          "hints": [
+            "索引中存的是 email 还是 lower(email)？",
+            "当模式以通配符开头时，B-tree 还能帮上忙吗？",
+            "规划器需要知道什么，才能估算一个过滤条件会返回多少行？"
+          ],
+          "goodAnswerOutline": [
+            "第一条查询：索引建在 email 上，但过滤条件对它调用了 lower()。可以在 lower(email) 上建表达式索引，或者用 citext 这类不区分大小写的类型存储邮箱。",
+            "第二条查询：开头的通配符没有固定前缀可供定位，所以 B-tree 用不上。可以用 pg_trgm 的 GIN 索引，或把域名单独存成一列。即使是前缀 LIKE，也需要 C 排序规则或 text_pattern_ops 才能使用 B-tree。",
+            "其他原因：过滤条件匹配了表中很大一部分数据，顺序扫描确实更便宜；统计信息过期（执行 ANALYZE）；列被类型转换或包在函数里；参数类型与列类型不一致。",
+            "用 EXPLAIN (ANALYZE, BUFFERS) 诊断，对比估算行数和实际行数。差距很大通常说明统计信息有问题。pg_stat_statements 能显示哪些查询最重要。",
+            "代价参数也有影响。random_page_cost 默认是 4.0，假设随机读很慢；在 SSD 上许多团队会把它调低到 1.1 左右，让索引扫描显得更便宜。enable_seqscan = off 只是调试手段，不是修复方法。"
+          ],
+          "pitfalls": [
+            "全局强制使用索引扫描，导致本该扫全表的查询变得慢得多。",
+            "不看 EXPLAIN 输出就添加索引，然后在每次写入时为它们付出代价。"
+          ],
+          "followUps": [
+            "什么时候部分索引（例如 WHERE deleted_at IS NULL）才是正确的修复？",
+            "预处理语句的通用计划，为什么可能和你在 psql 里看到的计划不同？"
+          ]
+        },
+        "ja": {
+          "title": "インデックスがあるのに PostgreSQL のプランナーがシーケンシャルスキャンを選ぶ理由を診断する",
+          "prompt": "users テーブルには email のインデックスがありますが、どちらのクエリもシーケンシャルスキャンを使っています。同僚は本番環境で SET enable_seqscan = off を実行しようと提案しています。それぞれのケースでプランナーがインデックスを無視する理由を説明し、インデックスが使われない他のよくある原因を挙げ、正しい診断と修正の方法を述べてください。",
+          "hints": [
+            "インデックスが保持しているのは email ですか、それとも lower(email) ですか。",
+            "パターンがワイルドカードで始まるとき、B-tree は役に立ちますか。",
+            "条件が返す行数を見積もるために、プランナーは何を知る必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "1 つ目のクエリ: インデックスは email に対するものですが、条件では lower() を適用しています。lower(email) の式インデックスを作るか、citext のような大文字小文字を区別しない型でメールアドレスを保存します。",
+            "2 つ目のクエリ: 先頭がワイルドカードだと移動先となる固定の接頭辞がないため、B-tree は使えません。pg_trgm の GIN インデックスを使うか、ドメインを別の列に保存します。前方一致の LIKE でも、B-tree を使うには C 照合順序か text_pattern_ops が必要です。",
+            "他の原因: 条件がテーブルの大部分に一致し、シーケンシャルスキャンのほうが本当に安い。統計情報が古い（ANALYZE を実行する）。列が型変換されたり関数で包まれたりしている。パラメーターの型が列の型と一致しない。",
+            "EXPLAIN (ANALYZE, BUFFERS) で診断し、推定行数と実際の行数を比べます。大きくずれていれば統計情報が疑わしいです。どのクエリが重要かは pg_stat_statements でわかります。",
+            "コスト設定も影響します。random_page_cost のデフォルト 4.0 は遅いランダム読み込みを前提にしており、SSD では 1.1 前後まで下げるチームが多く、インデックススキャンが安く見積もられます。enable_seqscan = off はデバッグ用であって修正ではありません。"
+          ],
+          "pitfalls": [
+            "インデックススキャンを全体で強制し、テーブル全体を読むべきクエリを大幅に遅くする。",
+            "EXPLAIN の出力を確認せずにインデックスを追加し、書き込みのたびにそのコストを払う。"
+          ],
+          "followUps": [
+            "WHERE deleted_at IS NULL のような部分インデックスが正しい修正になるのはどんな場合ですか。",
+            "プリペアドステートメントの汎用プランが、psql で見たものと違うプランになるのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-lost-update-isolation-levels",
+      "kind": "language",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "full-stack-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "sql",
+        "code": "-- Run by two requests at the same time (PostgreSQL, READ COMMITTED)\nBEGIN;\nSELECT balance FROM accounts WHERE id = 7;   -- both read 100\n-- application computes new_balance = balance - 30\nUPDATE accounts SET balance = 70 WHERE id = 7;\nCOMMIT;\n-- final balance: 70, expected: 40"
+      },
+      "copies": {
+        "en": {
+          "title": "Preventing a lost update in SQL read-modify-write code across isolation levels",
+          "prompt": "Two requests withdraw 30 from the same account at the same time, and the final balance is 70 instead of 40. Explain the anomaly, why PostgreSQL's default isolation level allows it, and compare at least three fixes. Mention how the behavior differs in MySQL with InnoDB.",
+          "hints": [
+            "Each transaction writes a value it computed from an earlier read. What happens to the other transaction's write?",
+            "Can the database do the arithmetic itself instead of the application?",
+            "What does REPEATABLE READ do in PostgreSQL when a row you read was changed by a transaction that committed after your snapshot was taken?"
+          ],
+          "goodAnswerOutline": [
+            "This is a lost update: both transactions read 100, both write 70, and the second write overwrites the first. READ COMMITTED, PostgreSQL's default, takes a new snapshot per statement and does not detect this.",
+            "Atomic update: UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30. The second update waits for the row lock, then re-reads the committed value. Check the affected row count to detect an insufficient balance.",
+            "Pessimistic locking: SELECT ... FOR UPDATE makes the second transaction wait until the first commits. It is simple, but holding locks during slow application work hurts throughput and can deadlock.",
+            "Optimistic locking: add a version column and update WHERE id = 7 AND version = :read_version. Zero affected rows means someone else won, so reload and retry.",
+            "Stronger isolation: in PostgreSQL, REPEATABLE READ or SERIALIZABLE aborts the second writer with a serialization failure, so the application must retry. MySQL InnoDB's REPEATABLE READ does not; its UPDATE reads the latest committed row and the lost update still happens."
+          ],
+          "pitfalls": [
+            "Raising the isolation level without adding retry logic, so users see random errors under load.",
+            "Assuming REPEATABLE READ means the same thing in every database."
+          ],
+          "followUps": [
+            "How would you transfer money between two accounts without deadlocks?",
+            "What retry policy would you use for serialization failures, and how would you keep retries idempotent?"
+          ]
+        },
+        "es": {
+          "title": "Evitar una actualización perdida en código SQL de leer-modificar-escribir según el nivel de aislamiento",
+          "prompt": "Dos peticiones retiran 30 de la misma cuenta a la vez y el saldo final es 70 en lugar de 40. Explica la anomalía, por qué el nivel de aislamiento por defecto de PostgreSQL la permite y compara al menos tres soluciones. Indica en qué cambia el comportamiento en MySQL con InnoDB.",
+          "hints": [
+            "Cada transacción escribe un valor calculado a partir de una lectura anterior. ¿Qué pasa con la escritura de la otra transacción?",
+            "¿Puede hacer la base de datos la cuenta en lugar de la aplicación?",
+            "¿Qué hace REPEATABLE READ en PostgreSQL cuando una fila que leíste la cambió una transacción que confirmó después de tomarse tu snapshot?"
+          ],
+          "goodAnswerOutline": [
+            "Es una actualización perdida: las dos transacciones leen 100, las dos escriben 70 y la segunda escritura pisa la primera. READ COMMITTED, el nivel por defecto de PostgreSQL, toma un snapshot nuevo por sentencia y no lo detecta.",
+            "Actualización atómica: UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30. La segunda espera al bloqueo de fila y luego relee el valor confirmado. Comprueba las filas afectadas para detectar saldo insuficiente.",
+            "Bloqueo pesimista: SELECT ... FOR UPDATE hace que la segunda transacción espere a que confirme la primera. Es sencillo, pero mantener bloqueos durante trabajo lento de la aplicación reduce el rendimiento y puede provocar interbloqueos.",
+            "Bloqueo optimista: añade una columna version y actualiza con WHERE id = 7 AND version = :read_version. Cero filas afectadas significa que otro ganó, así que recarga y reintenta.",
+            "Aislamiento más fuerte: en PostgreSQL, REPEATABLE READ o SERIALIZABLE abortan al segundo escritor con un fallo de serialización y la aplicación debe reintentar. REPEATABLE READ de MySQL InnoDB no lo hace: su UPDATE lee la última fila confirmada y la actualización se pierde igual."
+          ],
+          "pitfalls": [
+            "Subir el nivel de aislamiento sin añadir reintentos, con lo que los usuarios ven errores aleatorios bajo carga.",
+            "Suponer que REPEATABLE READ significa lo mismo en todas las bases de datos."
+          ],
+          "followUps": [
+            "¿Cómo transferirías dinero entre dos cuentas sin interbloqueos?",
+            "¿Qué política de reintentos usarías ante fallos de serialización y cómo mantendrías idempotentes los reintentos?"
+          ]
+        },
+        "fr": {
+          "title": "Éviter une mise à jour perdue dans du code SQL lecture-modification-écriture selon le niveau d'isolation",
+          "prompt": "Deux requêtes retirent 30 du même compte au même moment, et le solde final est de 70 au lieu de 40. Expliquez l'anomalie, pourquoi le niveau d'isolation par défaut de PostgreSQL la permet, et comparez au moins trois corrections. Indiquez en quoi le comportement diffère avec MySQL et InnoDB.",
+          "hints": [
+            "Chaque transaction écrit une valeur calculée à partir d'une lecture antérieure. Que devient l'écriture de l'autre transaction ?",
+            "La base de données peut-elle faire le calcul elle-même au lieu de l'application ?",
+            "Que fait REPEATABLE READ dans PostgreSQL quand une ligne lue a été modifiée par une transaction validée après la prise de votre snapshot ?"
+          ],
+          "goodAnswerOutline": [
+            "C'est une mise à jour perdue : les deux transactions lisent 100, écrivent 70, et la seconde écriture écrase la première. READ COMMITTED, le niveau par défaut de PostgreSQL, prend un nouveau snapshot à chaque instruction et ne le détecte pas.",
+            "Mise à jour atomique : UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30. La seconde attend le verrou de ligne, puis relit la valeur validée. Vérifiez le nombre de lignes modifiées pour détecter un solde insuffisant.",
+            "Verrouillage pessimiste : SELECT ... FOR UPDATE fait attendre la seconde transaction jusqu'à la validation de la première. C'est simple, mais garder des verrous pendant un traitement applicatif lent réduit le débit et peut causer des interblocages.",
+            "Verrouillage optimiste : ajoutez une colonne version et mettez à jour avec WHERE id = 7 AND version = :read_version. Zéro ligne modifiée signifie qu'un autre a gagné : rechargez et réessayez.",
+            "Isolation plus forte : dans PostgreSQL, REPEATABLE READ ou SERIALIZABLE annule le second écrivain par un échec de sérialisation, et l'application doit réessayer. REPEATABLE READ d'InnoDB (MySQL) ne le fait pas : son UPDATE lit la dernière ligne validée et la mise à jour est quand même perdue."
+          ],
+          "pitfalls": [
+            "Relever le niveau d'isolation sans ajouter de logique de nouvelle tentative, si bien que les utilisateurs voient des erreurs aléatoires sous charge.",
+            "Supposer que REPEATABLE READ signifie la même chose dans toutes les bases de données."
+          ],
+          "followUps": [
+            "Comment transféreriez-vous de l'argent entre deux comptes sans interblocage ?",
+            "Quelle politique de nouvelle tentative utiliseriez-vous pour les échecs de sérialisation, et comment garderiez-vous ces tentatives idempotentes ?"
+          ]
+        },
+        "de": {
+          "title": "Lost Updates in SQL-Read-Modify-Write-Code je nach Isolationsstufe verhindern",
+          "prompt": "Zwei Requests buchen gleichzeitig 30 vom selben Konto ab, und der Endsaldo ist 70 statt 40. Erklären Sie die Anomalie, warum die Standard-Isolationsstufe von PostgreSQL sie zulässt, und vergleichen Sie mindestens drei Lösungen. Nennen Sie, wie sich das Verhalten in MySQL mit InnoDB unterscheidet.",
+          "hints": [
+            "Jede Transaktion schreibt einen Wert, den sie aus einem früheren Lesen berechnet hat. Was passiert mit dem Schreibzugriff der anderen Transaktion?",
+            "Kann die Datenbank die Rechnung selbst übernehmen statt der Anwendung?",
+            "Was macht REPEATABLE READ in PostgreSQL, wenn eine gelesene Zeile von einer Transaktion geändert wurde, die nach Ihrem Snapshot committet hat?"
+          ],
+          "goodAnswerOutline": [
+            "Das ist ein Lost Update: Beide Transaktionen lesen 100, beide schreiben 70, und der zweite Schreibzugriff überschreibt den ersten. READ COMMITTED, der PostgreSQL-Standard, nimmt pro Anweisung einen neuen Snapshot und erkennt das nicht.",
+            "Atomares Update: UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30. Das zweite Update wartet auf die Zeilensperre und liest dann den committeten Wert neu. Über die Zahl betroffener Zeilen unzureichendes Guthaben erkennen.",
+            "Pessimistisches Sperren: SELECT ... FOR UPDATE lässt die zweite Transaktion warten, bis die erste committet. Das ist einfach, aber Sperren während langsamer Anwendungslogik zu halten senkt den Durchsatz und kann Deadlocks verursachen.",
+            "Optimistisches Sperren: eine version-Spalte ergänzen und mit WHERE id = 7 AND version = :read_version aktualisieren. Null betroffene Zeilen bedeuten, dass jemand anderes schneller war: neu laden und wiederholen.",
+            "Stärkere Isolation: In PostgreSQL bricht REPEATABLE READ oder SERIALIZABLE den zweiten Schreiber mit einem Serialisierungsfehler ab, die Anwendung muss wiederholen. REPEATABLE READ in MySQL InnoDB tut das nicht: Das UPDATE liest die neueste committete Zeile, das Update geht trotzdem verloren."
+          ],
+          "pitfalls": [
+            "Die Isolationsstufe anheben, ohne Wiederholungslogik einzubauen, sodass Nutzer unter Last zufällige Fehler sehen.",
+            "Annehmen, REPEATABLE READ bedeute in jeder Datenbank dasselbe."
+          ],
+          "followUps": [
+            "Wie würden Sie Geld zwischen zwei Konten ohne Deadlocks überweisen?",
+            "Welche Wiederholungsstrategie würden Sie bei Serialisierungsfehlern nutzen, und wie halten Sie die Wiederholungen idempotent?"
+          ]
+        },
+        "ar": {
+          "title": "منع التحديث المفقود في شيفرة SQL من نوع قراءة ثم تعديل ثم كتابة عبر مستويات العزل",
+          "prompt": "طلبان يسحبان 30 من الحساب نفسه في الوقت نفسه، فيصبح الرصيد النهائي 70 بدلًا من 40. اشرح هذا الخلل، ولماذا يسمح به مستوى العزل الافتراضي في PostgreSQL، وقارن ثلاثة حلول على الأقل. واذكر كيف يختلف السلوك في MySQL مع InnoDB.",
+          "hints": [
+            "كل معاملة تكتب قيمة حسبتها من قراءة سابقة. ماذا يحدث لكتابة المعاملة الأخرى؟",
+            "هل تستطيع قاعدة البيانات إجراء الحساب بنفسها بدلًا من التطبيق؟",
+            "ماذا يفعل REPEATABLE READ في PostgreSQL عندما تُعدَّل صف قرأته معاملة أُكّدت بعد أخذ اللقطة (snapshot) الخاصة بك؟"
+          ],
+          "goodAnswerOutline": [
+            "هذا تحديث مفقود (lost update): تقرأ المعاملتان 100 وتكتبان 70، فتمحو الكتابة الثانية الأولى. ومستوى READ COMMITTED الافتراضي في PostgreSQL يأخذ لقطة جديدة لكل عبارة ولا يكتشف ذلك.",
+            "تحديث ذري: UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30. ينتظر التحديث الثاني قفل الصف ثم يعيد قراءة القيمة المؤكدة. افحص عدد الصفوف المتأثرة لاكتشاف عدم كفاية الرصيد.",
+            "القفل المتشائم: SELECT ... FOR UPDATE يجعل المعاملة الثانية تنتظر حتى تؤكَّد الأولى. هذا بسيط، لكن الإبقاء على الأقفال أثناء عمل بطيء في التطبيق يقلل الإنتاجية وقد يسبب جمودًا (deadlock).",
+            "القفل المتفائل: أضف عمود version وحدّث بشرط WHERE id = 7 AND version = :read_version. إذا كان عدد الصفوف المتأثرة صفرًا فقد سبقك غيرك، فأعد التحميل وكرّر المحاولة.",
+            "عزل أقوى: في PostgreSQL يُلغي REPEATABLE READ أو SERIALIZABLE الكاتب الثاني بخطأ تسلسل، ويجب أن يعيد التطبيق المحاولة. أما REPEATABLE READ في MySQL InnoDB فلا يفعل ذلك؛ إذ يقرأ UPDATE آخر صف مؤكَّد ويحدث التحديث المفقود رغم ذلك."
+          ],
+          "pitfalls": [
+            "رفع مستوى العزل دون إضافة منطق لإعادة المحاولة، فيرى المستخدمون أخطاء عشوائية تحت الضغط.",
+            "افتراض أن REPEATABLE READ يعني الشيء نفسه في كل قواعد البيانات."
+          ],
+          "followUps": [
+            "كيف تحوّل مالًا بين حسابين دون حدوث جمود؟",
+            "ما سياسة إعادة المحاولة التي ستستخدمها مع أخطاء التسلسل، وكيف تُبقي المحاولات المتكررة متساوية الأثر (idempotent)؟"
+          ]
+        },
+        "ru": {
+          "title": "Как избежать потерянного обновления в SQL-коде «прочитать, изменить, записать» на разных уровнях изоляции",
+          "prompt": "Два запроса одновременно списывают 30 с одного счёта, и итоговый баланс равен 70 вместо 40. Объясните аномалию, почему уровень изоляции PostgreSQL по умолчанию её допускает, и сравните хотя бы три способа исправления. Укажите, чем отличается поведение в MySQL с InnoDB.",
+          "hints": [
+            "Каждая транзакция записывает значение, вычисленное из более раннего чтения. Что происходит с записью другой транзакции?",
+            "Может ли база данных выполнить вычисление сама, а не приложение?",
+            "Что делает REPEATABLE READ в PostgreSQL, если прочитанную строку изменила транзакция, зафиксированная после взятия вашего снимка?"
+          ],
+          "goodAnswerOutline": [
+            "Это потерянное обновление: обе транзакции читают 100, обе пишут 70, и вторая запись затирает первую. READ COMMITTED, уровень PostgreSQL по умолчанию, берёт новый снимок на каждый оператор и этого не обнаруживает.",
+            "Атомарное обновление: UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30. Второе обновление ждёт блокировку строки, затем перечитывает зафиксированное значение. По числу затронутых строк определяйте нехватку средств.",
+            "Пессимистическая блокировка: SELECT ... FOR UPDATE заставляет вторую транзакцию ждать фиксации первой. Это просто, но удержание блокировок во время медленной работы приложения снижает пропускную способность и может привести к взаимоблокировкам.",
+            "Оптимистическая блокировка: добавьте столбец version и обновляйте с условием WHERE id = 7 AND version = :read_version. Ноль затронутых строк означает, что кто-то успел раньше: перечитайте и повторите.",
+            "Более строгая изоляция: в PostgreSQL REPEATABLE READ или SERIALIZABLE прерывает второго писателя ошибкой сериализации, и приложение должно повторить. REPEATABLE READ в MySQL InnoDB так не делает: его UPDATE читает последнюю зафиксированную строку, и обновление всё равно теряется."
+          ],
+          "pitfalls": [
+            "Повысить уровень изоляции, не добавив логику повторов, из-за чего пользователи под нагрузкой видят случайные ошибки.",
+            "Считать, что REPEATABLE READ означает одно и то же во всех базах данных."
+          ],
+          "followUps": [
+            "Как перевести деньги между двумя счетами без взаимоблокировок?",
+            "Какую политику повторов вы бы использовали при ошибках сериализации и как сохранить идемпотентность повторов?"
+          ]
+        },
+        "zh": {
+          "title": "在不同隔离级别下防止 SQL「读取-修改-写回」代码中的丢失更新",
+          "prompt": "两个请求同时从同一账户扣款 30，最终余额是 70 而不是 40。请解释这个异常、为什么 PostgreSQL 的默认隔离级别会允许它发生，并比较至少三种修复方式。同时说明 MySQL InnoDB 中的行为有何不同。",
+          "hints": [
+            "每个事务写入的值都是根据之前的读取计算出来的。另一个事务的写入结果去哪了？",
+            "能不能让数据库自己做这个计算，而不是由应用来算？",
+            "在 PostgreSQL 的 REPEATABLE READ 下，如果你读过的行被一个在你的快照之后提交的事务修改了，会发生什么？"
+          ],
+          "goodAnswerOutline": [
+            "这是丢失更新：两个事务都读到 100，都写入 70，第二次写入覆盖了第一次。PostgreSQL 默认的 READ COMMITTED 每条语句都取新快照，无法发现这个问题。",
+            "原子更新：UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30。第二个更新会等待行锁，然后重新读取已提交的值。通过受影响行数判断余额是否不足。",
+            "悲观锁：SELECT ... FOR UPDATE 让第二个事务等到第一个提交为止。做法简单，但在应用执行慢操作期间持有锁会降低吞吐量，还可能导致死锁。",
+            "乐观锁：增加 version 列，用 WHERE id = 7 AND version = :read_version 更新。受影响行数为 0 说明别人抢先了，需要重新读取并重试。",
+            "更强的隔离级别：在 PostgreSQL 中，REPEATABLE READ 或 SERIALIZABLE 会以序列化失败中止第二个写入者，应用必须重试。MySQL InnoDB 的 REPEATABLE READ 不会这样，它的 UPDATE 读取最新已提交的行，更新照样丢失。"
+          ],
+          "pitfalls": [
+            "提高隔离级别却不加重试逻辑，导致用户在高负载下看到随机报错。",
+            "以为 REPEATABLE READ 在所有数据库中含义都一样。"
+          ],
+          "followUps": [
+            "如何在两个账户之间转账而不发生死锁？",
+            "遇到序列化失败时你会采用什么重试策略？如何保证重试是幂等的？"
+          ]
+        },
+        "ja": {
+          "title": "分離レベルごとに SQL の読み取り・変更・書き込みコードで更新の消失を防ぐ",
+          "prompt": "2 つのリクエストが同じ口座から同時に 30 を引き出し、最終残高が 40 ではなく 70 になりました。この異常の内容、PostgreSQL のデフォルトの分離レベルでそれが起きる理由を説明し、少なくとも 3 つの修正方法を比較してください。MySQL の InnoDB では動作がどう違うかにも触れてください。",
+          "hints": [
+            "各トランザクションは、以前に読んだ値から計算した値を書き込みます。もう一方のトランザクションの書き込みはどうなりますか。",
+            "アプリケーションではなく、データベース自身に計算させることはできますか。",
+            "PostgreSQL の REPEATABLE READ では、読んだ行が自分のスナップショット取得後にコミットされたトランザクションで変更されていたら、何が起きますか。"
+          ],
+          "goodAnswerOutline": [
+            "これは更新の消失（lost update）です。両方のトランザクションが 100 を読み、両方が 70 を書き、2 つ目の書き込みが 1 つ目を上書きします。PostgreSQL のデフォルトである READ COMMITTED は文ごとに新しいスナップショットを取り、これを検出しません。",
+            "アトミックな更新: UPDATE accounts SET balance = balance - 30 WHERE id = 7 AND balance >= 30 とします。2 つ目の更新は行ロックを待ち、その後コミット済みの値を読み直します。残高不足は影響を受けた行数で検出します。",
+            "悲観的ロック: SELECT ... FOR UPDATE を使うと、2 つ目のトランザクションは 1 つ目のコミットまで待ちます。単純ですが、アプリケーションの遅い処理の間ロックを持ち続けるとスループットが落ち、デッドロックの原因にもなります。",
+            "楽観的ロック: version 列を追加し、WHERE id = 7 AND version = :read_version で更新します。影響行数が 0 なら他の処理が先に更新したので、読み直して再試行します。",
+            "より強い分離レベル: PostgreSQL では REPEATABLE READ や SERIALIZABLE が 2 つ目の書き込みをシリアライズ失敗で中断するので、アプリケーションは再試行が必要です。MySQL InnoDB の REPEATABLE READ はそうならず、UPDATE は最新のコミット済み行を読むため、更新はやはり失われます。"
+          ],
+          "pitfalls": [
+            "再試行のロジックを足さずに分離レベルだけ上げ、負荷がかかるとユーザーにランダムなエラーが見える。",
+            "REPEATABLE READ はどのデータベースでも同じ意味だと思い込む。"
+          ],
+          "followUps": [
+            "デッドロックを起こさずに 2 つの口座間で送金するにはどうしますか。",
+            "シリアライズ失敗に対してどんな再試行ポリシーを使い、再試行の冪等性をどう保ちますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-recursive-cte-reporting-chain",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": "graphs",
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "data-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "sql",
+        "code": "-- PostgreSQL\nWITH RECURSIVE chain AS (\n    SELECT id, manager_id, name, 0 AS depth\n    FROM employees\n    WHERE id = 42\n  UNION ALL\n    SELECT e.id, e.manager_id, e.name, c.depth + 1\n    FROM employees e\n    JOIN chain c ON e.id = c.manager_id\n)\nSELECT * FROM chain ORDER BY depth;"
+      },
+      "copies": {
+        "en": {
+          "title": "Walking a management chain with a recursive SQL CTE and protecting it from cycles",
+          "prompt": "The query returns employee 42 and every manager above them. After a bad data import, two employees became each other's manager and the query never finishes. Explain how a recursive CTE is evaluated, how to protect the query from cycles, how you would list everyone below a manager instead, and what differs between PostgreSQL, SQL Server and MySQL.",
+          "hints": [
+            "What does the recursive part read on each iteration, and when does evaluation stop?",
+            "What would you need to remember about the rows already visited to notice a repeat?"
+          ],
+          "goodAnswerOutline": [
+            "The anchor member runs once. The recursive member then runs repeatedly, each time reading only the rows produced by the previous iteration, and evaluation stops when an iteration produces no rows. UNION ALL keeps duplicates; UNION removes them.",
+            "With a cycle, every iteration produces a row, so evaluation never stops. Add a path column (for example an array of visited ids), stop when the next id is already in it, and add a depth limit as a second guard.",
+            "PostgreSQL 14 and later also support a standard CYCLE clause that tracks the path and marks the repeated row for you.",
+            "To list everyone below a manager, reverse the join: start from the manager and join e.manager_id = c.id. An index on manager_id keeps each step fast.",
+            "SQL Server writes plain WITH without RECURSIVE and stops after 100 levels by default (OPTION (MAXRECURSION n) changes it). MySQL 8.0 supports WITH RECURSIVE and stops at cte_max_recursion_depth, 1000 by default."
+          ],
+          "pitfalls": [
+            "Relying on the engine's recursion limit as the only cycle protection, which turns bad data into a runtime error.",
+            "Using UNION instead of UNION ALL and expecting it to stop cycles when rows include a changing depth column."
+          ],
+          "followUps": [
+            "How would you prevent cycles from being written in the first place?",
+            "When would you store the hierarchy as a materialized path or closure table instead?"
+          ]
+        },
+        "es": {
+          "title": "Recorrer una cadena de mando con una CTE recursiva de SQL y protegerla frente a ciclos",
+          "prompt": "La consulta devuelve al empleado 42 y a todos los responsables por encima. Tras una importación de datos defectuosa, dos empleados quedaron como responsable el uno del otro y la consulta no termina nunca. Explica cómo se evalúa una CTE recursiva, cómo proteger la consulta de ciclos, cómo listarías a todos los que están por debajo de un responsable y qué cambia entre PostgreSQL, SQL Server y MySQL.",
+          "hints": [
+            "¿Qué lee la parte recursiva en cada iteración y cuándo se detiene la evaluación?",
+            "¿Qué tendrías que recordar de las filas ya visitadas para detectar una repetición?"
+          ],
+          "goodAnswerOutline": [
+            "El miembro ancla se ejecuta una vez. Después el miembro recursivo se ejecuta repetidamente, leyendo cada vez solo las filas producidas por la iteración anterior, y la evaluación se detiene cuando una iteración no produce filas. UNION ALL conserva duplicados; UNION los elimina.",
+            "Con un ciclo, cada iteración produce una fila y la evaluación no termina. Añade una columna de ruta (por ejemplo un array de ids visitados), detente cuando el siguiente id ya esté en ella y añade un límite de profundidad como segunda protección.",
+            "PostgreSQL 14 y posteriores admiten además la cláusula estándar CYCLE, que lleva la ruta y marca la fila repetida por ti.",
+            "Para listar a todos los que están por debajo de un responsable, invierte el join: empieza por el responsable y une con e.manager_id = c.id. Un índice sobre manager_id hace rápido cada paso.",
+            "SQL Server usa WITH sin RECURSIVE y por defecto se detiene a los 100 niveles (OPTION (MAXRECURSION n) lo cambia). MySQL 8.0 admite WITH RECURSIVE y se detiene en cte_max_recursion_depth, 1000 por defecto."
+          ],
+          "pitfalls": [
+            "Confiar en el límite de recursión del motor como única protección contra ciclos, lo que convierte datos erróneos en un error en tiempo de ejecución.",
+            "Usar UNION en vez de UNION ALL y esperar que corte los ciclos cuando las filas incluyen una columna depth que cambia."
+          ],
+          "followUps": [
+            "¿Cómo impedirías que se lleguen a escribir ciclos?",
+            "¿Cuándo guardarías la jerarquía como ruta materializada o como tabla de cierre?"
+          ]
+        },
+        "fr": {
+          "title": "Remonter une chaîne hiérarchique avec une CTE SQL récursive et la protéger contre les cycles",
+          "prompt": "La requête renvoie l'employé 42 et tous ses supérieurs. Après un import de données défectueux, deux employés sont devenus le responsable l'un de l'autre et la requête ne se termine plus. Expliquez comment une CTE récursive est évaluée, comment protéger la requête contre les cycles, comment lister tous les subordonnés d'un responsable, et ce qui diffère entre PostgreSQL, SQL Server et MySQL.",
+          "hints": [
+            "Que lit la partie récursive à chaque itération, et quand l'évaluation s'arrête-t-elle ?",
+            "Que faudrait-il retenir des lignes déjà visitées pour repérer une répétition ?"
+          ],
+          "goodAnswerOutline": [
+            "Le membre d'ancrage s'exécute une fois. Le membre récursif s'exécute ensuite plusieurs fois, en ne lisant que les lignes produites par l'itération précédente, et l'évaluation s'arrête quand une itération ne produit aucune ligne. UNION ALL garde les doublons ; UNION les supprime.",
+            "Avec un cycle, chaque itération produit une ligne et l'évaluation ne s'arrête jamais. Ajoutez une colonne de chemin (par exemple un tableau des id visités), arrêtez-vous quand l'id suivant y figure déjà, et ajoutez une limite de profondeur en seconde protection.",
+            "PostgreSQL 14 et versions ultérieures prennent aussi en charge la clause standard CYCLE, qui suit le chemin et marque la ligne répétée à votre place.",
+            "Pour lister tous les subordonnés d'un responsable, inversez la jointure : partez du responsable et joignez sur e.manager_id = c.id. Un index sur manager_id rend chaque étape rapide.",
+            "SQL Server écrit WITH sans RECURSIVE et s'arrête par défaut après 100 niveaux (OPTION (MAXRECURSION n) le modifie). MySQL 8.0 accepte WITH RECURSIVE et s'arrête à cte_max_recursion_depth, 1000 par défaut."
+          ],
+          "pitfalls": [
+            "Compter sur la limite de récursion du moteur comme seule protection contre les cycles, ce qui transforme des données erronées en erreur d'exécution.",
+            "Utiliser UNION au lieu d'UNION ALL en espérant qu'il coupe les cycles alors que les lignes contiennent une colonne depth qui change."
+          ],
+          "followUps": [
+            "Comment empêcheriez-vous l'écriture de cycles dès le départ ?",
+            "Quand stockeriez-vous plutôt la hiérarchie sous forme de chemin matérialisé ou de table de fermeture ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Vorgesetztenkette mit einer rekursiven SQL-CTE durchlaufen und gegen Zyklen absichern",
+          "prompt": "Die Abfrage liefert Mitarbeiter 42 und alle Vorgesetzten darüber. Nach einem fehlerhaften Datenimport sind zwei Mitarbeiter gegenseitig Vorgesetzte, und die Abfrage endet nie. Erklären Sie, wie eine rekursive CTE ausgewertet wird, wie Sie die Abfrage gegen Zyklen schützen, wie Sie stattdessen alle Unterstellten eines Vorgesetzten auflisten und was sich zwischen PostgreSQL, SQL Server und MySQL unterscheidet.",
+          "hints": [
+            "Was liest der rekursive Teil in jeder Iteration, und wann endet die Auswertung?",
+            "Was müssten Sie sich über bereits besuchte Zeilen merken, um eine Wiederholung zu erkennen?"
+          ],
+          "goodAnswerOutline": [
+            "Der Ankerteil läuft einmal. Danach läuft der rekursive Teil wiederholt und liest jeweils nur die Zeilen der vorherigen Iteration. Die Auswertung endet, wenn eine Iteration keine Zeilen liefert. UNION ALL behält Duplikate, UNION entfernt sie.",
+            "Bei einem Zyklus liefert jede Iteration eine Zeile, die Auswertung endet also nie. Eine Pfadspalte ergänzen (etwa ein Array besuchter ids), abbrechen, wenn die nächste id schon darin steht, und als zweite Absicherung ein Tiefenlimit setzen.",
+            "PostgreSQL ab Version 14 unterstützt außerdem die Standardklausel CYCLE, die den Pfad mitführt und die wiederholte Zeile selbst markiert.",
+            "Um alle Unterstellten eines Vorgesetzten aufzulisten, den Join umdrehen: beim Vorgesetzten beginnen und über e.manager_id = c.id joinen. Ein Index auf manager_id hält jeden Schritt schnell.",
+            "SQL Server schreibt WITH ohne RECURSIVE und bricht standardmäßig nach 100 Ebenen ab (OPTION (MAXRECURSION n) ändert das). MySQL 8.0 unterstützt WITH RECURSIVE und stoppt bei cte_max_recursion_depth, standardmäßig 1000."
+          ],
+          "pitfalls": [
+            "Sich auf das Rekursionslimit der Engine als einzigen Zyklenschutz verlassen, wodurch fehlerhafte Daten zum Laufzeitfehler werden.",
+            "UNION statt UNION ALL verwenden und erwarten, dass es Zyklen stoppt, obwohl die Zeilen eine sich ändernde depth-Spalte enthalten."
+          ],
+          "followUps": [
+            "Wie würden Sie verhindern, dass Zyklen überhaupt geschrieben werden?",
+            "Wann würden Sie die Hierarchie stattdessen als Materialized Path oder Closure Table speichern?"
+          ]
+        },
+        "ar": {
+          "title": "تتبّع سلسلة المديرين باستخدام CTE تكراري في SQL وحمايته من الدورات",
+          "prompt": "يعيد الاستعلام الموظف 42 وكل المديرين فوقه. بعد استيراد بيانات خاطئ صار موظفان كلٌّ منهما مدير الآخر، ولم يعد الاستعلام ينتهي. اشرح كيف يُقيَّم CTE التكراري، وكيف تحمي الاستعلام من الدورات، وكيف تعرض بدلًا من ذلك كل من هم تحت مدير معيّن، وما الفروق بين PostgreSQL و SQL Server و MySQL.",
+          "hints": [
+            "ماذا يقرأ الجزء التكراري في كل دورة تنفيذ، ومتى يتوقف التقييم؟",
+            "ماذا تحتاج أن تتذكر عن الصفوف التي زرتها لتلاحظ التكرار؟"
+          ],
+          "goodAnswerOutline": [
+            "يُنفَّذ جزء الارتكاز (anchor) مرة واحدة. ثم يُنفَّذ الجزء التكراري مرارًا، ويقرأ في كل مرة الصفوف التي أنتجتها الدورة السابقة فقط، ويتوقف التقييم عندما لا تنتج دورة أي صف. يحتفظ UNION ALL بالمكررات بينما يزيلها UNION.",
+            "مع وجود دورة تنتج كل دورة تنفيذ صفًا، فلا يتوقف التقييم أبدًا. أضف عمود مسار (مثل مصفوفة من المعرّفات التي زرتها)، وتوقف عندما يكون المعرّف التالي فيها مسبقًا، وأضف حدًا للعمق كحماية ثانية.",
+            "يدعم PostgreSQL 14 وما بعده أيضًا عبارة CYCLE القياسية، التي تتتبع المسار وتعلّم الصف المكرر نيابة عنك.",
+            "لعرض كل من هم تحت مدير، اعكس شرط الربط: ابدأ من المدير واربط على e.manager_id = c.id. فهرس على manager_id يُبقي كل خطوة سريعة.",
+            "يكتب SQL Server عبارة WITH دون RECURSIVE ويتوقف افتراضيًا بعد 100 مستوى (يغيّر ذلك OPTION (MAXRECURSION n)). ويدعم MySQL 8.0 عبارة WITH RECURSIVE ويتوقف عند cte_max_recursion_depth وقيمته الافتراضية 1000."
+          ],
+          "pitfalls": [
+            "الاعتماد على حد التكرار في المحرك كحماية وحيدة من الدورات، فتتحول البيانات الخاطئة إلى خطأ وقت التشغيل.",
+            "استخدام UNION بدل UNION ALL وتوقّع أنه سيوقف الدورات بينما تحتوي الصفوف على عمود depth متغير."
+          ],
+          "followUps": [
+            "كيف تمنع كتابة الدورات من الأساس؟",
+            "متى تخزّن الهرمية بدلًا من ذلك كمسار مُجسَّد (materialized path) أو جدول إغلاق (closure table)؟"
+          ]
+        },
+        "ru": {
+          "title": "Обход цепочки руководителей рекурсивным CTE в SQL и защита от циклов",
+          "prompt": "Запрос возвращает сотрудника 42 и всех руководителей над ним. После неудачного импорта данных два сотрудника стали руководителями друг друга, и запрос больше не завершается. Объясните, как вычисляется рекурсивный CTE, как защитить запрос от циклов, как вместо этого вывести всех подчинённых руководителя и чем отличаются PostgreSQL, SQL Server и MySQL.",
+          "hints": [
+            "Что читает рекурсивная часть на каждой итерации и когда вычисление останавливается?",
+            "Что нужно запоминать о уже посещённых строках, чтобы заметить повтор?"
+          ],
+          "goodAnswerOutline": [
+            "Якорная часть выполняется один раз. Затем рекурсивная часть выполняется повторно, каждый раз читая только строки, полученные на предыдущей итерации, и вычисление останавливается, когда итерация не даёт строк. UNION ALL сохраняет дубликаты, UNION их удаляет.",
+            "При цикле каждая итерация даёт строку, и вычисление не заканчивается. Добавьте столбец пути (например, массив посещённых id), останавливайтесь, если следующий id уже в нём, и добавьте ограничение глубины как вторую защиту.",
+            "PostgreSQL 14 и новее также поддерживает стандартное предложение CYCLE, которое отслеживает путь и само помечает повторную строку.",
+            "Чтобы вывести всех подчинённых руководителя, разверните соединение: начните с руководителя и соединяйте по e.manager_id = c.id. Индекс по manager_id делает каждый шаг быстрым.",
+            "SQL Server пишет WITH без RECURSIVE и по умолчанию останавливается после 100 уровней (OPTION (MAXRECURSION n) это меняет). MySQL 8.0 поддерживает WITH RECURSIVE и останавливается на cte_max_recursion_depth, по умолчанию 1000."
+          ],
+          "pitfalls": [
+            "Полагаться на ограничение рекурсии СУБД как на единственную защиту от циклов, превращая плохие данные в ошибку выполнения.",
+            "Использовать UNION вместо UNION ALL и ждать, что он остановит циклы, хотя в строках есть меняющийся столбец depth."
+          ],
+          "followUps": [
+            "Как не допустить записи циклов изначально?",
+            "Когда лучше хранить иерархию как материализованный путь или таблицу замыканий?"
+          ]
+        },
+        "zh": {
+          "title": "用递归 CTE 在 SQL 中遍历汇报链并防止循环",
+          "prompt": "这条查询返回员工 42 以及他之上的所有经理。一次错误的数据导入之后，两名员工互为对方的经理，查询再也不会结束。请解释递归 CTE 是如何求值的、如何防止查询陷入循环、如果改为列出某位经理下属的所有人该怎么写，以及 PostgreSQL、SQL Server 和 MySQL 之间有哪些差异。",
+          "hints": [
+            "递归部分每一轮读取的是什么？求值在什么时候停止？",
+            "要发现重复，你需要记住已访问行的哪些信息？"
+          ],
+          "goodAnswerOutline": [
+            "锚点部分只执行一次。之后递归部分反复执行，每次只读取上一轮产生的行；当某一轮不再产生任何行时求值停止。UNION ALL 保留重复行，UNION 会去重。",
+            "存在循环时每一轮都会产生新行，所以求值永远不会停止。可以增加一个路径列（例如已访问 id 的数组），当下一个 id 已在路径中时停止，再加上深度上限作为第二道保护。",
+            "PostgreSQL 14 及以上版本还支持标准的 CYCLE 子句，它会自动记录路径并标记重复的行。",
+            "要列出某位经理下属的所有人，就把连接反过来：从这位经理开始，按 e.manager_id = c.id 连接。在 manager_id 上建索引能让每一步都很快。",
+            "SQL Server 直接写 WITH，不需要 RECURSIVE，默认在 100 层后停止（可用 OPTION (MAXRECURSION n) 修改）。MySQL 8.0 支持 WITH RECURSIVE，在 cte_max_recursion_depth 处停止，默认值为 1000。"
+          ],
+          "pitfalls": [
+            "只依赖引擎的递归上限来防止循环，结果把脏数据变成了运行时错误。",
+            "用 UNION 代替 UNION ALL，指望它能阻止循环，但行中包含不断变化的 depth 列。"
+          ],
+          "followUps": [
+            "如何从源头上防止写入循环数据？",
+            "什么情况下你会改用物化路径或闭包表来存储层级结构？"
+          ]
+        },
+        "ja": {
+          "title": "SQL の再帰 CTE で上司のチェーンをたどり、循環から守る",
+          "prompt": "このクエリは従業員 42 と、その上にいるすべての上司を返します。不正なデータ取り込みの後、2 人の従業員が互いの上司になり、クエリが終わらなくなりました。再帰 CTE がどう評価されるか、クエリを循環からどう守るか、逆にある上司の配下全員を一覧にするにはどうするか、そして PostgreSQL、SQL Server、MySQL で何が違うかを説明してください。",
+          "hints": [
+            "再帰部分は各反復で何を読み、評価はいつ止まりますか。",
+            "繰り返しに気づくには、訪問済みの行について何を覚えておく必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "アンカー部分は 1 回だけ実行されます。その後、再帰部分が繰り返し実行され、毎回直前の反復で生成された行だけを読みます。ある反復で行が 1 つも生成されなければ評価は止まります。UNION ALL は重複を残し、UNION は取り除きます。",
+            "循環があると毎回の反復で行が生成されるため、評価は終わりません。パス列（訪問済み id の配列など）を追加し、次の id がすでに含まれていたら止め、2 つ目の安全策として深さの上限も加えます。",
+            "PostgreSQL 14 以降では、パスを追跡して繰り返された行に印を付けてくれる標準の CYCLE 句も使えます。",
+            "上司の配下全員を一覧にするには、結合を逆にします。上司から始めて e.manager_id = c.id で結合します。manager_id にインデックスがあれば各ステップが速くなります。",
+            "SQL Server は RECURSIVE を付けずに WITH と書き、デフォルトでは 100 階層で停止します（OPTION (MAXRECURSION n) で変更可能）。MySQL 8.0 は WITH RECURSIVE をサポートし、cte_max_recursion_depth（デフォルト 1000）で停止します。"
+          ],
+          "pitfalls": [
+            "エンジンの再帰上限だけを循環対策にして、不正なデータを実行時エラーに変えてしまう。",
+            "行に変化する depth 列が含まれているのに、UNION ALL の代わりに UNION を使えば循環が止まると期待する。"
+          ],
+          "followUps": [
+            "そもそも循環が書き込まれないようにするにはどうしますか。",
+            "代わりに階層を経路列挙（materialized path）や閉包テーブル（closure table）で保存するのはどんな場合ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-upsert-across-dialects",
+      "kind": "language",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": "sql",
+      "roleIds": ["backend-engineer", "data-engineer", "full-stack-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "-- PostgreSQL; unique constraint on (page_id, day)\nINSERT INTO page_views (page_id, day, views)\nVALUES ($1, $2, 1)\nON CONFLICT (page_id, day)\nDO UPDATE SET views = page_views.views + EXCLUDED.views;"
+      },
+      "copies": {
+        "en": {
+          "title": "Writing a concurrency-safe upsert in PostgreSQL, MySQL and SQL Server",
+          "prompt": "A service counts page views per page per day and receives many concurrent increments. Explain how the PostgreSQL statement works and why it is safe under concurrency, then write the equivalent in MySQL and describe the options in SQL Server. Point out the traps in each dialect.",
+          "hints": [
+            "What does ON CONFLICT need in order to detect a conflict?",
+            "Why is SELECT followed by INSERT or UPDATE in application code not safe?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL: ON CONFLICT needs a unique index or constraint matching the conflict target. EXCLUDED refers to the row that was proposed for insertion. The insert-or-update is atomic, so concurrent increments are not lost.",
+            "A single ON CONFLICT DO UPDATE statement cannot change the same row twice. Two input rows with the same key in one batch raise an error, so aggregate the batch first.",
+            "MySQL: INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views. The row alias works since 8.0.19; the older VALUES(views) form is deprecated since 8.0.20. The clause fires on a conflict with any unique key, which is ambiguous when a table has several.",
+            "SQL Server has no ON CONFLICT. MERGE is the usual tool, but it needs WITH (HOLDLOCK) or SERIALIZABLE to avoid races between concurrent sessions. Many teams instead use UPDATE, then INSERT when no row was updated, inside a transaction with the same lock hints.",
+            "PostgreSQL 15 and later also support MERGE, but its docs note that concurrent inserts can still fail with a unique violation, and they point to INSERT ... ON CONFLICT for this use case."
+          ],
+          "pitfalls": [
+            "Checking for the row with SELECT and then inserting, which lets two sessions both insert or both update the old value.",
+            "Forgetting the unique constraint, so the upsert never sees a conflict and silently inserts duplicates."
+          ],
+          "followUps": [
+            "How would you turn millions of increments per minute into fewer writes?",
+            "How would you return whether each row was inserted or updated?"
+          ]
+        },
+        "es": {
+          "title": "Escribir un upsert seguro ante concurrencia en PostgreSQL, MySQL y SQL Server",
+          "prompt": "Un servicio cuenta visitas por página y día y recibe muchos incrementos concurrentes. Explica cómo funciona la sentencia de PostgreSQL y por qué es segura ante concurrencia; después escribe el equivalente en MySQL y describe las opciones en SQL Server. Señala las trampas de cada dialecto.",
+          "hints": [
+            "¿Qué necesita ON CONFLICT para detectar un conflicto?",
+            "¿Por qué no es seguro hacer un SELECT seguido de INSERT o UPDATE desde la aplicación?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL: ON CONFLICT necesita un índice o restricción única que coincida con el destino del conflicto. EXCLUDED se refiere a la fila que se propuso insertar. Insertar o actualizar es atómico, así que no se pierden incrementos concurrentes.",
+            "Una sola sentencia ON CONFLICT DO UPDATE no puede modificar la misma fila dos veces. Dos filas de entrada con la misma clave en un lote provocan un error, así que agrega antes el lote.",
+            "MySQL: INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views. El alias de fila funciona desde 8.0.19; la forma antigua VALUES(views) está obsoleta desde 8.0.20. La cláusula salta ante conflicto con cualquier clave única, lo que es ambiguo si la tabla tiene varias.",
+            "SQL Server no tiene ON CONFLICT. MERGE es la herramienta habitual, pero necesita WITH (HOLDLOCK) o SERIALIZABLE para evitar carreras entre sesiones concurrentes. Muchos equipos usan en su lugar UPDATE y luego INSERT si no se actualizó ninguna fila, dentro de una transacción con las mismas pistas de bloqueo.",
+            "PostgreSQL 15 y posteriores admiten también MERGE, pero su documentación advierte que las inserciones concurrentes aún pueden fallar por violación de unicidad y remite a INSERT ... ON CONFLICT para este caso."
+          ],
+          "pitfalls": [
+            "Comprobar la fila con SELECT y después insertar, lo que permite que dos sesiones inserten las dos o actualicen las dos el valor antiguo.",
+            "Olvidar la restricción única, con lo que el upsert nunca ve un conflicto e inserta duplicados sin avisar."
+          ],
+          "followUps": [
+            "¿Cómo convertirías millones de incrementos por minuto en menos escrituras?",
+            "¿Cómo devolverías si cada fila se insertó o se actualizó?"
+          ]
+        },
+        "fr": {
+          "title": "Écrire un upsert sûr en concurrence avec PostgreSQL, MySQL et SQL Server",
+          "prompt": "Un service compte les vues par page et par jour et reçoit beaucoup d'incréments concurrents. Expliquez comment fonctionne l'instruction PostgreSQL et pourquoi elle est sûre en concurrence, puis écrivez l'équivalent MySQL et décrivez les options sous SQL Server. Signalez les pièges de chaque dialecte.",
+          "hints": [
+            "De quoi ON CONFLICT a-t-il besoin pour détecter un conflit ?",
+            "Pourquoi un SELECT suivi d'un INSERT ou d'un UPDATE côté application n'est-il pas sûr ?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL : ON CONFLICT exige un index ou une contrainte unique correspondant à la cible du conflit. EXCLUDED désigne la ligne proposée à l'insertion. L'insertion ou mise à jour est atomique, donc les incréments concurrents ne sont pas perdus.",
+            "Une seule instruction ON CONFLICT DO UPDATE ne peut pas modifier deux fois la même ligne. Deux lignes d'entrée ayant la même clé dans un lot provoquent une erreur : agrégez d'abord le lot.",
+            "MySQL : INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views. L'alias de ligne marche depuis 8.0.19 ; l'ancienne forme VALUES(views) est dépréciée depuis 8.0.20. La clause se déclenche sur un conflit avec n'importe quelle clé unique, ce qui est ambigu s'il y en a plusieurs.",
+            "SQL Server n'a pas ON CONFLICT. MERGE est l'outil habituel, mais il faut WITH (HOLDLOCK) ou SERIALIZABLE pour éviter les courses entre sessions concurrentes. Beaucoup d'équipes font plutôt un UPDATE, puis un INSERT si aucune ligne n'a changé, dans une transaction avec les mêmes indications de verrou.",
+            "PostgreSQL 15 et versions ultérieures prennent aussi en charge MERGE, mais sa documentation indique que des insertions concurrentes peuvent encore échouer sur une violation d'unicité et renvoie à INSERT ... ON CONFLICT pour ce cas."
+          ],
+          "pitfalls": [
+            "Vérifier la ligne avec SELECT puis insérer, ce qui permet à deux sessions d'insérer toutes les deux ou de mettre à jour toutes les deux l'ancienne valeur.",
+            "Oublier la contrainte unique : l'upsert ne voit jamais de conflit et insère des doublons sans prévenir."
+          ],
+          "followUps": [
+            "Comment transformeriez-vous des millions d'incréments par minute en moins d'écritures ?",
+            "Comment renverriez-vous, pour chaque ligne, si elle a été insérée ou mise à jour ?"
+          ]
+        },
+        "de": {
+          "title": "Einen nebenläufigkeitssicheren Upsert in PostgreSQL, MySQL und SQL Server schreiben",
+          "prompt": "Ein Dienst zählt Seitenaufrufe pro Seite und Tag und erhält viele gleichzeitige Inkremente. Erklären Sie, wie die PostgreSQL-Anweisung funktioniert und warum sie bei Nebenläufigkeit sicher ist. Schreiben Sie dann das Gegenstück in MySQL und beschreiben Sie die Möglichkeiten in SQL Server. Nennen Sie die Fallen in jedem Dialekt.",
+          "hints": [
+            "Was braucht ON CONFLICT, um einen Konflikt zu erkennen?",
+            "Warum ist ein SELECT mit anschließendem INSERT oder UPDATE im Anwendungscode nicht sicher?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL: ON CONFLICT braucht einen eindeutigen Index oder Constraint, der zum Konfliktziel passt. EXCLUDED bezeichnet die zum Einfügen vorgeschlagene Zeile. Einfügen oder Aktualisieren ist atomar, daher gehen gleichzeitige Inkremente nicht verloren.",
+            "Eine einzelne ON-CONFLICT-DO-UPDATE-Anweisung kann dieselbe Zeile nicht zweimal ändern. Zwei Eingabezeilen mit gleichem Schlüssel in einem Batch lösen einen Fehler aus, also den Batch vorher aggregieren.",
+            "MySQL: INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views. Der Zeilenalias geht seit 8.0.19; die ältere Form VALUES(views) ist seit 8.0.20 veraltet. Die Klausel greift bei Konflikten mit jedem eindeutigen Schlüssel, was bei mehreren davon mehrdeutig ist.",
+            "SQL Server hat kein ON CONFLICT. MERGE ist das übliche Werkzeug, braucht aber WITH (HOLDLOCK) oder SERIALIZABLE, um Races zwischen Sitzungen zu vermeiden. Viele Teams nutzen stattdessen UPDATE und danach INSERT, falls keine Zeile aktualisiert wurde, in einer Transaktion mit denselben Sperrhinweisen.",
+            "PostgreSQL ab Version 15 unterstützt ebenfalls MERGE, aber die Dokumentation weist darauf hin, dass gleichzeitige Einfügungen trotzdem an einer Eindeutigkeitsverletzung scheitern können, und verweist für diesen Fall auf INSERT ... ON CONFLICT."
+          ],
+          "pitfalls": [
+            "Die Zeile per SELECT prüfen und dann einfügen. So können zwei Sitzungen beide einfügen oder beide den alten Wert aktualisieren.",
+            "Den Unique-Constraint vergessen, sodass der Upsert nie einen Konflikt sieht und stillschweigend Duplikate einfügt."
+          ],
+          "followUps": [
+            "Wie würden Sie Millionen Inkremente pro Minute in weniger Schreibzugriffe verwandeln?",
+            "Wie würden Sie für jede Zeile zurückgeben, ob sie eingefügt oder aktualisiert wurde?"
+          ]
+        },
+        "ar": {
+          "title": "كتابة عملية upsert آمنة مع التزامن في PostgreSQL و MySQL و SQL Server",
+          "prompt": "خدمة تعدّ مشاهدات كل صفحة في كل يوم وتستقبل زيادات متزامنة كثيرة. اشرح كيف تعمل عبارة PostgreSQL ولماذا هي آمنة مع التزامن، ثم اكتب ما يعادلها في MySQL وصف الخيارات المتاحة في SQL Server. وبيّن الفخاخ في كل لهجة.",
+          "hints": [
+            "ماذا تحتاج ON CONFLICT لتكتشف التعارض؟",
+            "لماذا لا يكون تنفيذ SELECT ثم INSERT أو UPDATE من شيفرة التطبيق آمنًا؟"
+          ],
+          "goodAnswerOutline": [
+            "في PostgreSQL تحتاج ON CONFLICT إلى فهرس أو قيد فريد يطابق هدف التعارض. ويشير EXCLUDED إلى الصف الذي اقتُرح إدراجه. الإدراج أو التحديث عملية ذرية، فلا تضيع الزيادات المتزامنة.",
+            "لا تستطيع عبارة ON CONFLICT DO UPDATE واحدة تعديل الصف نفسه مرتين. صفّا إدخال بالمفتاح نفسه في دفعة واحدة يسببان خطأً، لذا اجمع الدفعة أولًا.",
+            "في MySQL: INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views. يعمل الاسم المستعار للصف منذ 8.0.19، والصيغة القديمة VALUES(views) مهملة منذ 8.0.20. وتُفعَّل العبارة عند التعارض مع أي مفتاح فريد، وهذا غامض عندما يكون في الجدول أكثر من مفتاح.",
+            "لا يحتوي SQL Server على ON CONFLICT. الأداة المعتادة هي MERGE، لكنها تحتاج إلى WITH (HOLDLOCK) أو SERIALIZABLE لتجنب السباقات بين الجلسات المتزامنة. وتستخدم فرق كثيرة بدلًا منها UPDATE ثم INSERT إذا لم يُحدَّث أي صف، داخل معاملة بتلميحات القفل نفسها.",
+            "يدعم PostgreSQL 15 وما بعده أيضًا MERGE، لكن وثائقه تنبّه إلى أن الإدراجات المتزامنة قد تفشل مع ذلك بانتهاك قيد التفرد، وتحيل إلى INSERT ... ON CONFLICT لهذه الحالة."
+          ],
+          "pitfalls": [
+            "التحقق من وجود الصف بـ SELECT ثم الإدراج، مما يسمح لجلستين بأن تُدرجا معًا أو تحدّثا القيمة القديمة معًا.",
+            "نسيان القيد الفريد، فلا يرى الـ upsert أي تعارض ويُدرج صفوفًا مكررة بصمت."
+          ],
+          "followUps": [
+            "كيف تحوّل ملايين الزيادات في الدقيقة إلى عدد أقل من عمليات الكتابة؟",
+            "كيف تعيد لكل صف ما إذا كان قد أُدرج أم حُدّث؟"
+          ]
+        },
+        "ru": {
+          "title": "Безопасный при конкуренции upsert в PostgreSQL, MySQL и SQL Server",
+          "prompt": "Сервис считает просмотры по каждой странице за день и получает много одновременных инкрементов. Объясните, как работает оператор PostgreSQL и почему он безопасен при конкурентном доступе, затем напишите аналог для MySQL и опишите варианты в SQL Server. Укажите подводные камни каждого диалекта.",
+          "hints": [
+            "Что нужно ON CONFLICT, чтобы обнаружить конфликт?",
+            "Почему SELECT с последующим INSERT или UPDATE в коде приложения небезопасен?"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL: ON CONFLICT требует уникального индекса или ограничения, совпадающего с целью конфликта. EXCLUDED обозначает строку, предложенную для вставки. Вставка или обновление выполняется атомарно, поэтому конкурентные инкременты не теряются.",
+            "Один оператор ON CONFLICT DO UPDATE не может изменить одну и ту же строку дважды. Две входные строки с одинаковым ключом в одном пакете вызовут ошибку, поэтому сначала агрегируйте пакет.",
+            "MySQL: INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views. Псевдоним строки работает с 8.0.19; старая форма VALUES(views) устарела с 8.0.20. Предложение срабатывает при конфликте с любым уникальным ключом, что неоднозначно, если их несколько.",
+            "В SQL Server нет ON CONFLICT. Обычный инструмент MERGE, но ему нужен WITH (HOLDLOCK) или SERIALIZABLE, чтобы избежать гонок между сессиями. Многие команды вместо этого делают UPDATE, а затем INSERT, если ни одна строка не обновилась, в транзакции с теми же подсказками блокировки.",
+            "PostgreSQL 15 и новее тоже поддерживает MERGE, но документация отмечает, что конкурентные вставки всё равно могут завершиться нарушением уникальности, и для такого случая рекомендует INSERT ... ON CONFLICT."
+          ],
+          "pitfalls": [
+            "Проверять наличие строки через SELECT и потом вставлять, из-за чего две сессии могут обе вставить строку или обе обновить старое значение.",
+            "Забыть уникальное ограничение: upsert никогда не увидит конфликта и молча вставит дубликаты."
+          ],
+          "followUps": [
+            "Как превратить миллионы инкрементов в минуту в меньшее число записей?",
+            "Как вернуть для каждой строки, была ли она вставлена или обновлена?"
+          ]
+        },
+        "zh": {
+          "title": "在 PostgreSQL、MySQL 和 SQL Server 中编写并发安全的 upsert",
+          "prompt": "某服务按页面和日期统计浏览量，会收到大量并发的计数增量。请解释这条 PostgreSQL 语句如何工作、为什么在并发下是安全的，然后写出 MySQL 的等价写法，并说明 SQL Server 中有哪些选择。指出每种方言中的陷阱。",
+          "hints": [
+            "ON CONFLICT 需要什么才能检测到冲突？",
+            "为什么在应用代码里先 SELECT 再 INSERT 或 UPDATE 是不安全的？"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL：ON CONFLICT 需要与冲突目标相匹配的唯一索引或唯一约束。EXCLUDED 指本次准备插入的那一行。插入或更新是原子的，所以并发的增量不会丢失。",
+            "一条 ON CONFLICT DO UPDATE 语句不能把同一行修改两次。同一批数据中如果有两行键相同会报错，因此要先对这批数据做聚合。",
+            "MySQL：INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views。行别名从 8.0.19 起可用；旧的 VALUES(views) 写法自 8.0.20 起已弃用。该子句在与任意唯一键冲突时都会触发，表中有多个唯一键时语义不明确。",
+            "SQL Server 没有 ON CONFLICT。常用的是 MERGE，但需要加 WITH (HOLDLOCK) 或使用 SERIALIZABLE，才能避免并发会话之间的竞争。很多团队改用 UPDATE，若没有行被更新再 INSERT，并放在带相同锁提示的事务里。",
+            "PostgreSQL 15 及以上版本也支持 MERGE，但官方文档指出并发插入仍可能因唯一约束冲突而失败，并建议这种场景使用 INSERT ... ON CONFLICT。"
+          ],
+          "pitfalls": [
+            "先用 SELECT 检查行是否存在再插入，导致两个会话都插入，或者都基于旧值更新。",
+            "忘了建唯一约束，upsert 永远检测不到冲突，悄无声息地插入重复数据。"
+          ],
+          "followUps": [
+            "如何把每分钟数百万次增量合并成更少的写入？",
+            "如何为每一行返回它是被插入还是被更新的？"
+          ]
+        },
+        "ja": {
+          "title": "PostgreSQL・MySQL・SQL Server で同時実行に強い upsert を書く",
+          "prompt": "あるサービスはページごと・日ごとの閲覧数を数えており、同時に大量のインクリメントを受け取ります。PostgreSQL の文がどう動き、なぜ同時実行でも安全なのかを説明し、MySQL での同等の書き方を示し、SQL Server での選択肢を説明してください。各方言の落とし穴も指摘してください。",
+          "hints": [
+            "ON CONFLICT が競合を検出するには何が必要ですか。",
+            "アプリケーションのコードで SELECT してから INSERT や UPDATE をするのが安全でないのはなぜですか。"
+          ],
+          "goodAnswerOutline": [
+            "PostgreSQL: ON CONFLICT には競合対象に合う一意インデックスか一意制約が必要です。EXCLUDED は挿入しようとした行を指します。挿入か更新かの処理はアトミックなので、同時のインクリメントは失われません。",
+            "1 つの ON CONFLICT DO UPDATE 文で同じ行を 2 回変更することはできません。1 回のバッチに同じキーの入力行が 2 つあるとエラーになるので、先にバッチを集約します。",
+            "MySQL: INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE views = views + new.views と書きます。行エイリアスは 8.0.19 から使え、古い VALUES(views) の形は 8.0.20 で非推奨になりました。この句はどの一意キーとの競合でも発動するので、一意キーが複数あるテーブルでは曖昧になります。",
+            "SQL Server には ON CONFLICT がありません。よく使われるのは MERGE ですが、同時セッション間の競合を避けるには WITH (HOLDLOCK) か SERIALIZABLE が必要です。代わりに、同じロックヒントを付けたトランザクション内で UPDATE し、更新された行がなければ INSERT するチームも多いです。",
+            "PostgreSQL 15 以降は MERGE もサポートしていますが、ドキュメントには同時の挿入が一意制約違反で失敗しうると書かれており、この用途には INSERT ... ON CONFLICT が案内されています。"
+          ],
+          "pitfalls": [
+            "SELECT で行の有無を確かめてから挿入し、2 つのセッションが両方とも挿入したり、両方とも古い値で更新したりする。",
+            "一意制約を付け忘れ、upsert が競合を検出できずに重複行を黙って挿入する。"
+          ],
+          "followUps": [
+            "1 分あたり数百万件のインクリメントを、より少ない書き込みにまとめるにはどうしますか。",
+            "各行が挿入されたのか更新されたのかを返すにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

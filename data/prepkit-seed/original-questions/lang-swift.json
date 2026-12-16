@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "batch": "lang-swift",
+  "questions": [
+    {
+      "slug": "swift-arc-closure-retain-cycle",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "swift",
+        "code": "final class ProfileViewModel {\n    var onUpdate: (() -> Void)?\n    private(set) var name = \"\"\n\n    init() {\n        onUpdate = {\n            print(\"Updated to \\(self.name)\")\n        }\n    }\n\n    deinit { print(\"ProfileViewModel freed\") }\n}\n\nvar vm: ProfileViewModel? = ProfileViewModel()\nvm = nil\n// Does \"ProfileViewModel freed\" print?"
+      },
+      "copies": {
+        "en": {
+          "title": "A view model whose deinit never runs",
+          "prompt": "Read the snippet. After vm is set to nil, does the deinit message print? Explain what ARC is doing here, how you would fix it, and how you would find this kind of leak in a real app.",
+          "hints": [
+            "Count the strong references to the view model after vm becomes nil. Where could one still come from?",
+            "The closure is stored in a property of the same object it mentions.",
+            "Capture lists let a closure change how it holds the values it uses."
+          ],
+          "goodAnswerOutline": [
+            "Nothing prints. The object holds the closure through onUpdate, and the closure captures self strongly, so each keeps the other alive. ARC only frees an object when its strong count reaches zero, and it does not collect cycles.",
+            "Fix it with a capture list: [weak self] makes self optional inside the closure, usually followed by guard let self else { return }. [unowned self] avoids the optional but crashes if the closure runs after the object is gone.",
+            "Use unowned only when the closure provably cannot outlive the object. weak is the safer default for callbacks stored by other objects or by the object itself.",
+            "Non-escaping closures, such as the one passed to map, cannot create this cycle because they do not outlive the call. A cycle needs an escaping closure stored somewhere reachable from self.",
+            "Find leaks with the Xcode Memory Graph Debugger, which shows retain cycles between live objects, or with the Leaks instrument in Instruments. A deinit log or a test that checks a weak reference becomes nil also helps."
+          ],
+          "pitfalls": [
+            "Adding [weak self] to every closure out of habit, including non-escaping ones, which adds noise and hides which closures really matter.",
+            "Choosing unowned to avoid unwrapping without checking the lifetimes. The result is a crash instead of a leak.",
+            "Saying Swift has a garbage collector that will eventually clean this up."
+          ],
+          "followUps": [
+            "The closure is passed to a Timer that repeats every second. Does [weak self] fully solve the problem?",
+            "How would you write a unit test that fails if this view model leaks?"
+          ]
+        },
+        "es": {
+          "title": "Un view model cuyo deinit nunca se ejecuta",
+          "prompt": "Lee el fragmento. Después de asignar nil a vm, ¿se imprime el mensaje de deinit? Explica qué hace ARC aquí, cómo lo arreglarías y cómo encontrarías este tipo de fuga en una app real.",
+          "hints": [
+            "Cuenta las referencias fuertes al view model después de que vm pase a nil. ¿De dónde podría venir todavía alguna?",
+            "La closure se guarda en una propiedad del mismo objeto al que hace referencia.",
+            "Las listas de captura permiten que una closure cambie cómo retiene los valores que usa."
+          ],
+          "goodAnswerOutline": [
+            "No se imprime nada. El objeto retiene la closure mediante onUpdate y la closure captura self de forma fuerte, así que cada uno mantiene vivo al otro. ARC solo libera un objeto cuando su contador fuerte llega a cero y no recoge ciclos.",
+            "Se arregla con una lista de captura: [weak self] convierte self en opcional dentro de la closure, normalmente seguido de guard let self else { return }. [unowned self] evita el opcional, pero provoca un fallo si la closure se ejecuta cuando el objeto ya no existe.",
+            "Usa unowned solo cuando sea demostrable que la closure no puede sobrevivir al objeto. weak es la opción más segura para callbacks que guardan otros objetos o el propio objeto.",
+            "Las closures que no escapan, como la que se pasa a map, no pueden crear este ciclo porque no duran más que la llamada. Un ciclo necesita una closure de escape guardada en algún sitio alcanzable desde self.",
+            "Las fugas se encuentran con el Memory Graph Debugger de Xcode, que muestra ciclos de retención entre objetos vivos, o con el instrumento Leaks de Instruments. También ayuda un log en deinit o un test que compruebe que una referencia weak pasa a nil."
+          ],
+          "pitfalls": [
+            "Poner [weak self] en todas las closures por costumbre, incluidas las que no escapan. Añade ruido y oculta cuáles importan de verdad.",
+            "Elegir unowned para no tener que desenvolver sin revisar los ciclos de vida. El resultado es un fallo en lugar de una fuga.",
+            "Decir que Swift tiene un recolector de basura que acabará limpiando esto."
+          ],
+          "followUps": [
+            "La closure se pasa a un Timer que se repite cada segundo. ¿Resuelve [weak self] el problema por completo?",
+            "¿Cómo escribirías un test unitario que falle si este view model tiene una fuga?"
+          ]
+        },
+        "fr": {
+          "title": "Un view model dont le deinit ne s'exécute jamais",
+          "prompt": "Lisez l'extrait. Une fois vm passé à nil, le message de deinit s'affiche-t-il ? Expliquez ce que fait ARC ici, comment vous corrigeriez le problème et comment vous trouveriez ce genre de fuite dans une vraie app.",
+          "hints": [
+            "Comptez les références fortes vers le view model une fois vm à nil. D'où pourrait encore venir l'une d'elles ?",
+            "La closure est stockée dans une propriété de l'objet même qu'elle référence.",
+            "Les listes de capture permettent à une closure de changer la façon dont elle retient les valeurs qu'elle utilise."
+          ],
+          "goodAnswerOutline": [
+            "Rien ne s'affiche. L'objet retient la closure via onUpdate et la closure capture self de façon forte : chacun garde l'autre en vie. ARC ne libère un objet que lorsque son compteur fort tombe à zéro, et il ne collecte pas les cycles.",
+            "La correction passe par une liste de capture : [weak self] rend self optionnel dans la closure, en général suivi de guard let self else { return }. [unowned self] évite l'optionnel mais plante si la closure s'exécute après la disparition de l'objet.",
+            "N'utilisez unowned que si la closure ne peut pas, de façon démontrable, survivre à l'objet. weak est le choix le plus sûr pour des callbacks stockés par d'autres objets ou par l'objet lui-même.",
+            "Les closures non échappantes, comme celle passée à map, ne peuvent pas créer ce cycle car elles ne survivent pas à l'appel. Un cycle demande une closure échappante stockée quelque part d'accessible depuis self.",
+            "On trouve les fuites avec le Memory Graph Debugger de Xcode, qui montre les cycles de rétention entre objets vivants, ou avec l'instrument Leaks d'Instruments. Un log dans deinit ou un test vérifiant qu'une référence weak devient nil aide aussi."
+          ],
+          "pitfalls": [
+            "Mettre [weak self] partout par habitude, y compris dans des closures non échappantes. Cela ajoute du bruit et masque celles qui comptent vraiment.",
+            "Choisir unowned pour éviter de déballer l'optionnel sans vérifier les durées de vie. On obtient un plantage au lieu d'une fuite.",
+            "Affirmer que Swift a un ramasse-miettes qui finira par nettoyer tout ça."
+          ],
+          "followUps": [
+            "La closure est passée à un Timer qui se répète chaque seconde. [weak self] règle-t-il entièrement le problème ?",
+            "Comment écririez-vous un test unitaire qui échoue si ce view model fuit ?"
+          ]
+        },
+        "de": {
+          "title": "Ein View Model, dessen deinit nie läuft",
+          "prompt": "Lesen Sie das Snippet. Wird die deinit-Meldung ausgegeben, nachdem vm auf nil gesetzt wurde? Erklären Sie, was ARC hier tut, wie Sie das beheben würden und wie Sie ein solches Leck in einer echten App finden.",
+          "hints": [
+            "Zählen Sie die starken Referenzen auf das View Model, nachdem vm nil ist. Woher könnte noch eine kommen?",
+            "Die Closure liegt in einer Property genau des Objekts, das sie verwendet.",
+            "Mit Capture Lists kann eine Closure festlegen, wie sie die verwendeten Werte hält."
+          ],
+          "goodAnswerOutline": [
+            "Es wird nichts ausgegeben. Das Objekt hält die Closure über onUpdate, und die Closure fängt self stark ein, also halten sich beide gegenseitig am Leben. ARC gibt ein Objekt erst frei, wenn sein starker Zähler null erreicht, und räumt keine Zyklen auf.",
+            "Die Lösung ist eine Capture List: [weak self] macht self in der Closure optional, meist gefolgt von guard let self else { return }. [unowned self] spart das Optional, stürzt aber ab, wenn die Closure läuft, nachdem das Objekt weg ist.",
+            "unowned eignet sich nur, wenn die Closure das Objekt nachweislich nicht überleben kann. Für Callbacks, die andere Objekte oder das Objekt selbst speichern, ist weak die sicherere Wahl.",
+            "Nicht entkommende Closures, etwa die an map übergebene, können diesen Zyklus nicht bilden, weil sie den Aufruf nicht überleben. Ein Zyklus braucht eine escaping Closure, die irgendwo gespeichert ist, das von self aus erreichbar ist.",
+            "Lecks finden Sie mit dem Memory Graph Debugger von Xcode, der Retain Cycles zwischen lebenden Objekten zeigt, oder mit dem Leaks-Instrument in Instruments. Ein Log in deinit oder ein Test, der prüft, dass eine weak-Referenz nil wird, hilft ebenfalls."
+          ],
+          "pitfalls": [
+            "Aus Gewohnheit überall [weak self] zu schreiben, auch in nicht entkommenden Closures. Das erzeugt Rauschen und verdeckt die Stellen, die wirklich zählen.",
+            "unowned zu wählen, um das Entpacken zu sparen, ohne die Lebensdauern zu prüfen. Dann gibt es einen Absturz statt eines Lecks.",
+            "Zu behaupten, Swift habe einen Garbage Collector, der das irgendwann aufräumt."
+          ],
+          "followUps": [
+            "Die Closure wird an einen Timer übergeben, der jede Sekunde feuert. Löst [weak self] das Problem vollständig?",
+            "Wie würden Sie einen Unit-Test schreiben, der fehlschlägt, wenn dieses View Model leckt?"
+          ]
+        },
+        "ar": {
+          "title": "نموذج عرض لا تُنفَّذ دالة deinit فيه أبدًا",
+          "prompt": "اقرأ المقتطف. بعد إسناد nil إلى vm، هل تُطبع رسالة deinit؟ اشرح ما يفعله ARC هنا، وكيف تصلح المشكلة، وكيف تعثر على هذا النوع من تسرب الذاكرة في تطبيق حقيقي.",
+          "hints": [
+            "احسب المراجع القوية إلى نموذج العرض بعد أن يصبح vm مساويًا لـ nil. من أين قد يأتي مرجع متبقٍّ؟",
+            "الـ closure مخزّنة في خاصية للكائن نفسه الذي تشير إليه.",
+            "تسمح قوائم الالتقاط (capture lists) للـ closure بتغيير طريقة احتفاظها بالقيم التي تستخدمها."
+          ],
+          "goodAnswerOutline": [
+            "لا يُطبع شيء. يحتفظ الكائن بالـ closure عبر onUpdate، والـ closure تلتقط self التقاطًا قويًا، فيُبقي كلٌّ منهما الآخر حيًا. لا يحرر ARC الكائن إلا حين يصل عدد مراجعه القوية إلى صفر، ولا يجمع الدورات.",
+            "الحل قائمة التقاط: [weak self] يجعل self اختياريًا داخل الـ closure، ويليه عادةً guard let self else { return }. أما [unowned self] فيتجنب القيمة الاختيارية لكنه يسبب انهيارًا إذا نُفذت الـ closure بعد زوال الكائن.",
+            "استخدم unowned فقط حين يكون مؤكدًا أن الـ closure لا يمكن أن تعيش أطول من الكائن. ويبقى weak الخيار الأكثر أمانًا لدوال الاستدعاء التي تخزنها كائنات أخرى أو الكائن نفسه.",
+            "الـ closures غير الهاربة، مثل التي تُمرَّر إلى map، لا تُنشئ هذه الدورة لأنها لا تعيش بعد انتهاء الاستدعاء. تحتاج الدورة إلى closure هاربة مخزّنة في مكان يمكن الوصول إليه من self.",
+            "اكتشف التسربات عبر Memory Graph Debugger في Xcode، الذي يعرض دورات الاحتفاظ بين الكائنات الحية، أو عبر أداة Leaks في Instruments. يساعد أيضًا سجلّ داخل deinit أو اختبار يتحقق من أن مرجعًا من نوع weak أصبح nil."
+          ],
+          "pitfalls": [
+            "إضافة [weak self] إلى كل closure بحكم العادة، حتى غير الهاربة منها. هذا يضيف ضجيجًا ويخفي الحالات المهمة فعلًا.",
+            "اختيار unowned لتجنّب فك القيمة الاختيارية دون التحقق من أعمار الكائنات. النتيجة انهيار بدلًا من تسرب.",
+            "القول إن في Swift جامع بيانات مهملة سينظف هذا في النهاية."
+          ],
+          "followUps": [
+            "تُمرَّر الـ closure إلى Timer يتكرر كل ثانية. هل يحل [weak self] المشكلة بالكامل؟",
+            "كيف تكتب اختبار وحدة يفشل إذا تسرب نموذج العرض هذا؟"
+          ]
+        },
+        "ru": {
+          "title": "View model, у которого никогда не вызывается deinit",
+          "prompt": "Прочитайте фрагмент. Выведется ли сообщение из deinit после того, как vm станет nil? Объясните, что здесь делает ARC, как это исправить и как найти такую утечку в реальном приложении.",
+          "hints": [
+            "Посчитайте сильные ссылки на view model после того, как vm стал nil. Откуда ещё может взяться ссылка?",
+            "Замыкание хранится в свойстве того самого объекта, к которому оно обращается.",
+            "Списки захвата позволяют замыканию изменить способ, которым оно удерживает используемые значения."
+          ],
+          "goodAnswerOutline": [
+            "Ничего не выведется. Объект держит замыкание через onUpdate, а замыкание сильно захватывает self, и они удерживают друг друга. ARC освобождает объект, только когда счётчик сильных ссылок падает до нуля, и циклы не собирает.",
+            "Исправление: список захвата. [weak self] делает self опциональным внутри замыкания, обычно дальше идёт guard let self else { return }. [unowned self] обходится без опционала, но приводит к падению, если замыкание выполнится после уничтожения объекта.",
+            "unowned подходит, только если доказано, что замыкание не переживёт объект. Для колбэков, которые хранят другие объекты или сам объект, безопаснее weak.",
+            "Неубегающие замыкания, например переданное в map, такой цикл создать не могут: они не живут дольше вызова. Для цикла нужно убегающее замыкание, сохранённое там, куда можно добраться от self.",
+            "Утечки ищут через Memory Graph Debugger в Xcode, который показывает циклы удержания между живыми объектами, или инструментом Leaks в Instruments. Помогает и лог в deinit, и тест, проверяющий, что weak-ссылка стала nil."
+          ],
+          "pitfalls": [
+            "По привычке писать [weak self] во всех замыканиях, включая неубегающие. Это шум, за которым теряются действительно важные места.",
+            "Выбрать unowned, чтобы не разворачивать опционал, не проверив время жизни объектов. В итоге вместо утечки получается падение.",
+            "Утверждать, что в Swift есть сборщик мусора, который со временем всё уберёт."
+          ],
+          "followUps": [
+            "Замыкание передаётся в Timer, который срабатывает каждую секунду. Решает ли [weak self] проблему полностью?",
+            "Как написать юнит-тест, который упадёт, если этот view model утекает?"
+          ]
+        },
+        "zh": {
+          "title": "一个 deinit 永远不会执行的视图模型",
+          "prompt": "阅读代码片段。把 vm 设为 nil 之后，deinit 中的消息会打印吗？请解释 ARC 在这里做了什么、你会如何修复，以及在真实应用中如何找到这类内存泄漏。",
+          "hints": [
+            "数一数 vm 变成 nil 之后，指向视图模型的强引用还剩几个。可能还有哪里在引用它？",
+            "这个闭包存放在它所引用的同一个对象的属性里。",
+            "捕获列表可以改变闭包持有其所用值的方式。"
+          ],
+          "goodAnswerOutline": [
+            "什么都不会打印。对象通过 onUpdate 持有闭包，闭包又强捕获了 self，两者互相保持存活。ARC 只在强引用计数归零时释放对象，不会回收循环引用。",
+            "用捕获列表修复：[weak self] 让 self 在闭包内变成可选值，通常接着写 guard let self else { return }。[unowned self] 不需要解包，但如果闭包在对象释放后执行就会崩溃。",
+            "只有能确定闭包不会比对象活得更久时才用 unowned。对于被其他对象或对象自身保存的回调，weak 是更安全的默认选择。",
+            "非逃逸闭包（例如传给 map 的闭包）不会形成这种循环，因为它们不会活过这次调用。循环引用需要一个被保存在从 self 可达位置的逃逸闭包。",
+            "可以用 Xcode 的 Memory Graph Debugger 查找泄漏，它会显示存活对象之间的循环引用；也可以用 Instruments 中的 Leaks 工具。在 deinit 中打日志，或写一个检查 weak 引用是否变为 nil 的测试，也很有帮助。"
+          ],
+          "pitfalls": [
+            "出于习惯在所有闭包里都加 [weak self]，包括非逃逸闭包。这只会增加噪音，反而掩盖了真正重要的地方。",
+            "为了省去解包而选用 unowned，却没有核实生命周期。结果是泄漏变成了崩溃。",
+            "声称 Swift 有垃圾回收器，迟早会把它清理掉。"
+          ],
+          "followUps": [
+            "如果这个闭包被传给一个每秒重复触发的 Timer，[weak self] 能完全解决问题吗？",
+            "你会如何写一个单元测试，在这个视图模型泄漏时让测试失败？"
+          ]
+        },
+        "ja": {
+          "title": "deinit が一度も呼ばれないビューモデル",
+          "prompt": "スニペットを読んでください。vm に nil を代入した後、deinit のメッセージは出力されますか。ここで ARC が何をしているか、どう修正するか、実際のアプリでこの種のリークをどう見つけるかを説明してください。",
+          "hints": [
+            "vm が nil になった後、ビューモデルへの強参照がいくつ残っているか数えてください。どこから参照が残っている可能性がありますか。",
+            "クロージャは、そのクロージャが参照しているのと同じオブジェクトのプロパティに保存されています。",
+            "キャプチャリストを使うと、クロージャが使う値をどう保持するかを変えられます。"
+          ],
+          "goodAnswerOutline": [
+            "何も出力されません。オブジェクトは onUpdate を通じてクロージャを保持し、クロージャは self を強くキャプチャしているため、互いを生かし続けます。ARC は強参照カウントがゼロになったときだけ解放し、循環参照は回収しません。",
+            "キャプチャリストで修正します。[weak self] ではクロージャ内の self がオプショナルになり、通常は guard let self else { return } を続けます。[unowned self] はアンラップ不要ですが、オブジェクトの解放後にクロージャが実行されるとクラッシュします。",
+            "unowned は、クロージャがオブジェクトより長く生きないと確実に言える場合に限って使います。他のオブジェクトやオブジェクト自身が保存するコールバックには weak のほうが安全です。",
+            "map に渡すクロージャのような非エスケープクロージャは呼び出しより長く生きないため、この循環は作りません。循環には、self から到達できる場所に保存されたエスケープクロージャが必要です。",
+            "リークは Xcode の Memory Graph Debugger で探せます。生きているオブジェクト間の循環参照を表示してくれます。Instruments の Leaks でも見つけられます。deinit でのログ出力や、weak 参照が nil になることを確認するテストも役立ちます。"
+          ],
+          "pitfalls": [
+            "習慣で非エスケープクロージャも含めてすべてに [weak self] を付けること。ノイズが増え、本当に重要な箇所が見えにくくなります。",
+            "ライフタイムを確認せずに、アンラップを避けたいだけで unowned を選ぶこと。リークがクラッシュに変わるだけです。",
+            "Swift にはいずれ片付けてくれるガベージコレクタがあると答えること。"
+          ],
+          "followUps": [
+            "このクロージャを 1 秒ごとに繰り返す Timer に渡す場合、[weak self] だけで問題は完全に解決しますか。",
+            "このビューモデルがリークしたら失敗するユニットテストをどう書きますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-value-vs-reference-semantics",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "swift",
+        "code": "struct Point { var x: Int }\nfinal class Box {\n    var x: Int\n    init(x: Int) { self.x = x }\n}\n\nvar a = Point(x: 1)\nvar b = a\nb.x = 2\n\nlet c = Box(x: 1)\nlet d = c\nd.x = 2\n\nprint(a.x, b.x, c.x, d.x) // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "Predicting struct and class behavior after assignment",
+          "prompt": "What does the print statement output? Explain the difference between value and reference semantics that it shows, why d.x = 2 compiles even though d is a let constant, and why copying a large Array is usually cheap in Swift.",
+          "hints": [
+            "Ask what b = a copies for a struct, and what d = c copies for a class.",
+            "For a class, let fixes the reference. Does it fix the object it points to?",
+            "Look up how the standard library collections delay copying."
+          ],
+          "goodAnswerOutline": [
+            "It prints 1 2 2 2. Assigning a struct copies its value, so b changes independently of a. Assigning a class instance copies the reference, so c and d point to the same object.",
+            "let on a class constant only stops you from pointing it at another object. Its var properties can still change. let on a struct makes the whole value immutable.",
+            "Array, Dictionary, Set and String use copy-on-write. A copy shares storage until one side is mutated, and only then is the buffer duplicated.",
+            "A custom type can get the same behavior by wrapping a class instance and calling isKnownUniquelyReferenced before mutating, copying the storage only when it is shared.",
+            "Value types make local reasoning and thread safety easier. Classes fit when identity or shared mutable state is the point, for example a cache or a connection."
+          ],
+          "pitfalls": [
+            "Assuming let makes a class instance immutable.",
+            "Claiming every struct assignment copies the whole buffer of a large array right away.",
+            "Putting a mutable class inside a struct and expecting the struct to behave like a value."
+          ],
+          "followUps": [
+            "A struct holds a property of class type. What happens to that property when you copy the struct?",
+            "How would you implement copy-on-write for your own struct that wraps a large buffer?"
+          ]
+        },
+        "es": {
+          "title": "Predecir el comportamiento de structs y clases tras una asignación",
+          "prompt": "¿Qué imprime la sentencia print? Explica la diferencia entre semántica de valor y de referencia que muestra, por qué d.x = 2 compila aunque d sea una constante let, y por qué copiar un Array grande suele ser barato en Swift.",
+          "hints": [
+            "Pregúntate qué copia b = a en un struct y qué copia d = c en una clase.",
+            "En una clase, let fija la referencia. ¿Fija también el objeto al que apunta?",
+            "Investiga cómo las colecciones de la biblioteca estándar retrasan la copia."
+          ],
+          "goodAnswerOutline": [
+            "Imprime 1 2 2 2. Asignar un struct copia su valor, así que b cambia sin afectar a a. Asignar una instancia de clase copia la referencia, así que c y d apuntan al mismo objeto.",
+            "let en una constante de clase solo impide apuntarla a otro objeto. Sus propiedades var pueden seguir cambiando. En un struct, let hace inmutable todo el valor.",
+            "Array, Dictionary, Set y String usan copy-on-write. Una copia comparte el almacenamiento hasta que uno de los lados se modifica, y solo entonces se duplica el buffer.",
+            "Un tipo propio puede imitarlo envolviendo una instancia de clase y llamando a isKnownUniquelyReferenced antes de mutar, para copiar el almacenamiento solo cuando está compartido.",
+            "Los tipos de valor facilitan razonar localmente y la seguridad entre hilos. Las clases encajan cuando lo que importa es la identidad o el estado mutable compartido, por ejemplo una caché o una conexión."
+          ],
+          "pitfalls": [
+            "Suponer que let hace inmutable una instancia de clase.",
+            "Afirmar que cada asignación de un struct copia al instante todo el buffer de un array grande.",
+            "Meter una clase mutable dentro de un struct y esperar que el struct se comporte como un valor."
+          ],
+          "followUps": [
+            "Un struct tiene una propiedad de tipo clase. ¿Qué le pasa a esa propiedad al copiar el struct?",
+            "¿Cómo implementarías copy-on-write en un struct propio que envuelve un buffer grande?"
+          ]
+        },
+        "fr": {
+          "title": "Prédire le comportement d'un struct et d'une classe après affectation",
+          "prompt": "Qu'affiche l'instruction print ? Expliquez la différence entre sémantique de valeur et sémantique de référence qu'elle illustre, pourquoi d.x = 2 compile alors que d est une constante let, et pourquoi copier un grand Array coûte en général peu en Swift.",
+          "hints": [
+            "Demandez-vous ce que copie b = a pour un struct, et ce que copie d = c pour une classe.",
+            "Pour une classe, let fige la référence. Fige-t-il aussi l'objet pointé ?",
+            "Regardez comment les collections de la bibliothèque standard retardent la copie."
+          ],
+          "goodAnswerOutline": [
+            "Le code affiche 1 2 2 2. Affecter un struct copie sa valeur, donc b change sans toucher à a. Affecter une instance de classe copie la référence, donc c et d désignent le même objet.",
+            "let sur une constante de classe empêche seulement de la faire pointer vers un autre objet. Ses propriétés var restent modifiables. Sur un struct, let rend toute la valeur immuable.",
+            "Array, Dictionary, Set et String utilisent le copy-on-write. Une copie partage le stockage jusqu'à ce que l'un des deux côtés soit modifié, et c'est seulement là que le buffer est dupliqué.",
+            "Un type personnalisé peut obtenir le même comportement en enveloppant une instance de classe et en appelant isKnownUniquelyReferenced avant toute mutation, pour ne copier le stockage que s'il est partagé.",
+            "Les types valeur facilitent le raisonnement local et la sûreté entre threads. Les classes conviennent quand l'identité ou l'état mutable partagé est l'objectif, par exemple un cache ou une connexion."
+          ],
+          "pitfalls": [
+            "Supposer que let rend une instance de classe immuable.",
+            "Affirmer que chaque affectation de struct copie immédiatement tout le buffer d'un grand tableau.",
+            "Mettre une classe mutable dans un struct et s'attendre à ce que le struct se comporte comme une valeur."
+          ],
+          "followUps": [
+            "Un struct contient une propriété de type classe. Que devient cette propriété quand on copie le struct ?",
+            "Comment implémenteriez-vous le copy-on-write pour votre propre struct qui enveloppe un gros buffer ?"
+          ]
+        },
+        "de": {
+          "title": "Verhalten von Struct und Klasse nach einer Zuweisung vorhersagen",
+          "prompt": "Was gibt die print-Anweisung aus? Erklären Sie den Unterschied zwischen Wert- und Referenzsemantik, den sie zeigt, warum d.x = 2 kompiliert, obwohl d eine let-Konstante ist, und warum das Kopieren eines großen Arrays in Swift meist billig ist.",
+          "hints": [
+            "Fragen Sie sich, was b = a bei einem Struct kopiert und was d = c bei einer Klasse kopiert.",
+            "Bei einer Klasse fixiert let die Referenz. Fixiert es auch das Objekt, auf das sie zeigt?",
+            "Schauen Sie nach, wie die Collections der Standardbibliothek das Kopieren hinauszögern."
+          ],
+          "goodAnswerOutline": [
+            "Ausgegeben wird 1 2 2 2. Die Zuweisung eines Structs kopiert den Wert, daher ändert sich b unabhängig von a. Die Zuweisung einer Klasseninstanz kopiert die Referenz, daher zeigen c und d auf dasselbe Objekt.",
+            "let auf einer Klassenkonstante verhindert nur, dass sie auf ein anderes Objekt zeigt. Ihre var-Properties bleiben änderbar. Bei einem Struct macht let den ganzen Wert unveränderlich.",
+            "Array, Dictionary, Set und String nutzen Copy-on-Write. Eine Kopie teilt sich den Speicher, bis eine Seite verändert wird, und erst dann wird der Puffer dupliziert.",
+            "Ein eigener Typ erreicht dasselbe, indem er eine Klasseninstanz kapselt und vor jeder Änderung isKnownUniquelyReferenced aufruft. Kopiert wird nur, wenn der Speicher geteilt ist.",
+            "Werttypen erleichtern lokales Nachdenken und Thread-Sicherheit. Klassen passen, wenn Identität oder geteilter veränderlicher Zustand gewollt ist, etwa bei einem Cache oder einer Verbindung."
+          ],
+          "pitfalls": [
+            "Anzunehmen, dass let eine Klasseninstanz unveränderlich macht.",
+            "Zu behaupten, jede Struct-Zuweisung kopiere sofort den gesamten Puffer eines großen Arrays.",
+            "Eine veränderliche Klasse in ein Struct zu packen und zu erwarten, dass sich das Struct wie ein Wert verhält."
+          ],
+          "followUps": [
+            "Ein Struct hat eine Property vom Klassentyp. Was passiert mit dieser Property, wenn Sie das Struct kopieren?",
+            "Wie würden Sie Copy-on-Write für ein eigenes Struct umsetzen, das einen großen Puffer kapselt?"
+          ]
+        },
+        "ar": {
+          "title": "توقّع سلوك struct وclass بعد الإسناد",
+          "prompt": "ماذا تطبع جملة print؟ اشرح الفرق بين دلالات القيمة ودلالات المرجع الذي تُظهره، ولماذا يُترجَم d.x = 2 مع أن d ثابت معرَّف بـ let، ولماذا يكون نسخ Array كبيرة رخيصًا عادةً في Swift.",
+          "hints": [
+            "اسأل نفسك: ماذا ينسخ b = a في حالة struct، وماذا ينسخ d = c في حالة class؟",
+            "في الأصناف، يثبّت let المرجع. فهل يثبّت أيضًا الكائن الذي يشير إليه؟",
+            "ابحث عن الطريقة التي تؤجّل بها مجموعات المكتبة القياسية عملية النسخ."
+          ],
+          "goodAnswerOutline": [
+            "يطبع 1 2 2 2. إسناد struct ينسخ قيمته، فيتغير b دون أن يتأثر a. أما إسناد كائن من صنف فينسخ المرجع، لذا يشير c وd إلى الكائن نفسه.",
+            "let على ثابت من نوع صنف يمنع فقط توجيهه إلى كائن آخر، وتبقى خصائصه المعرّفة بـ var قابلة للتغيير. أما let على struct فيجعل القيمة كلها غير قابلة للتعديل.",
+            "تستخدم Array وDictionary وSet وString آلية النسخ عند الكتابة (copy-on-write). تتشارك النسخة التخزين حتى يُعدَّل أحد الطرفين، وعندها فقط يُكرَّر المخزن.",
+            "يمكن لنوع مخصص أن يحقق السلوك نفسه بتغليف كائن من صنف واستدعاء isKnownUniquelyReferenced قبل التعديل، فلا يُنسخ التخزين إلا إذا كان مشتركًا.",
+            "تسهّل أنواع القيمة التفكير المحلي في الكود والأمان بين الخيوط. وتناسب الأصناف الحالات التي تكون فيها الهوية أو الحالة المشتركة القابلة للتعديل هي المقصودة، مثل ذاكرة مؤقتة أو اتصال."
+          ],
+          "pitfalls": [
+            "افتراض أن let يجعل كائن الصنف غير قابل للتعديل.",
+            "الادعاء بأن كل إسناد لـ struct ينسخ فورًا المخزن الكامل لمصفوفة كبيرة.",
+            "وضع صنف قابل للتعديل داخل struct وتوقّع أن يتصرف الـ struct كقيمة."
+          ],
+          "followUps": [
+            "يحتوي struct على خاصية من نوع صنف. ماذا يحدث لهذه الخاصية عند نسخ الـ struct؟",
+            "كيف تطبّق النسخ عند الكتابة على struct خاص بك يغلّف مخزنًا كبيرًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Предсказать поведение struct и class после присваивания",
+          "prompt": "Что выведет print? Объясните разницу между семантикой значений и ссылок, которую показывает пример, почему d.x = 2 компилируется, хотя d объявлена через let, и почему копирование большого Array в Swift обычно обходится дёшево.",
+          "hints": [
+            "Подумайте, что копирует b = a для структуры и что копирует d = c для класса.",
+            "Для класса let фиксирует ссылку. Фиксирует ли он сам объект, на который она указывает?",
+            "Посмотрите, как коллекции стандартной библиотеки откладывают копирование."
+          ],
+          "goodAnswerOutline": [
+            "Будет выведено 1 2 2 2. Присваивание структуры копирует значение, поэтому b меняется независимо от a. Присваивание экземпляра класса копирует ссылку, поэтому c и d указывают на один и тот же объект.",
+            "let у константы классового типа лишь запрещает перенаправить её на другой объект. Свойства var при этом можно менять. Для структуры let делает неизменяемым всё значение.",
+            "Array, Dictionary, Set и String используют copy-on-write. Копия разделяет хранилище, пока одна из сторон не изменится, и только тогда буфер дублируется.",
+            "Свой тип может вести себя так же, если обернуть экземпляр класса и перед изменением вызывать isKnownUniquelyReferenced, копируя хранилище только тогда, когда оно общее.",
+            "Типы-значения упрощают локальные рассуждения о коде и потокобезопасность. Классы уместны, когда нужна идентичность или общее изменяемое состояние, например кеш или соединение."
+          ],
+          "pitfalls": [
+            "Считать, что let делает экземпляр класса неизменяемым.",
+            "Утверждать, что каждое присваивание структуры сразу копирует весь буфер большого массива.",
+            "Положить изменяемый класс внутрь структуры и ждать, что структура будет вести себя как значение."
+          ],
+          "followUps": [
+            "У структуры есть свойство классового типа. Что происходит с этим свойством при копировании структуры?",
+            "Как бы вы реализовали copy-on-write для своей структуры, которая оборачивает большой буфер?"
+          ]
+        },
+        "zh": {
+          "title": "预测赋值后结构体与类的行为",
+          "prompt": "print 语句会输出什么？请解释这段代码体现的值语义与引用语义的区别、为什么 d 是 let 常量但 d.x = 2 依然能编译，以及为什么在 Swift 中复制一个很大的 Array 通常开销很小。",
+          "hints": [
+            "想一想：对结构体来说 b = a 复制了什么，对类来说 d = c 又复制了什么？",
+            "对类而言，let 固定的是引用。它也会固定引用所指向的对象吗？",
+            "查一查标准库集合是如何推迟复制的。"
+          ],
+          "goodAnswerOutline": [
+            "输出 1 2 2 2。给结构体赋值会复制它的值，所以修改 b 不影响 a。给类实例赋值复制的是引用，所以 c 和 d 指向同一个对象。",
+            "类类型的 let 常量只是不能再指向别的对象，它的 var 属性仍然可以修改。而结构体上的 let 会让整个值不可变。",
+            "Array、Dictionary、Set 和 String 采用写时复制（copy-on-write）。副本在任何一方被修改前共享存储，只有修改时才会真正复制缓冲区。",
+            "自定义类型也能做到这一点：把存储包装在一个类实例里，在修改前调用 isKnownUniquelyReferenced，只有存储被共享时才复制。",
+            "值类型让局部推理和线程安全更容易。当身份或共享的可变状态正是目的时（比如缓存或连接），类更合适。"
+          ],
+          "pitfalls": [
+            "以为 let 能让类实例变得不可变。",
+            "声称每次给结构体赋值都会立即复制大数组的整个缓冲区。",
+            "把一个可变的类放进结构体里，却期望这个结构体表现得像值一样。"
+          ],
+          "followUps": [
+            "某个结构体有一个类类型的属性。复制这个结构体时，这个属性会怎样？",
+            "对于一个包装大缓冲区的自定义结构体，你会如何实现写时复制？"
+          ]
+        },
+        "ja": {
+          "title": "代入後の構造体とクラスの挙動を予測する",
+          "prompt": "print 文は何を出力しますか。この例が示す値セマンティクスと参照セマンティクスの違い、d が let 定数なのに d.x = 2 がコンパイルできる理由、そして Swift で大きな Array をコピーしても通常は安価な理由を説明してください。",
+          "hints": [
+            "構造体の b = a は何をコピーし、クラスの d = c は何をコピーするか考えてください。",
+            "クラスの場合、let が固定するのは参照です。参照先のオブジェクトまで固定されますか。",
+            "標準ライブラリのコレクションがコピーをどう遅らせているか調べてください。"
+          ],
+          "goodAnswerOutline": [
+            "出力は 1 2 2 2 です。構造体の代入は値をコピーするので、b を変えても a は変わりません。クラスのインスタンスの代入は参照をコピーするので、c と d は同じオブジェクトを指します。",
+            "クラス型の let 定数は、別のオブジェクトを指せなくなるだけです。var プロパティは変更できます。構造体に対する let は値全体を不変にします。",
+            "Array、Dictionary、Set、String はコピーオンライト（copy-on-write）を使います。どちらかが変更されるまでコピーはストレージを共有し、変更時に初めてバッファが複製されます。",
+            "独自の型でも、クラスのインスタンスでストレージを包み、変更前に isKnownUniquelyReferenced を呼べば同じ挙動にできます。共有されている場合だけコピーします。",
+            "値型はローカルな推論やスレッド安全性を楽にします。クラスは、キャッシュや接続のように同一性や共有された可変状態そのものが目的の場合に向いています。"
+          ],
+          "pitfalls": [
+            "let にすればクラスのインスタンスが不変になると思い込むこと。",
+            "構造体を代入するたびに大きな配列のバッファ全体がすぐコピーされると答えること。",
+            "可変なクラスを構造体の中に入れ、その構造体が値のように振る舞うと期待すること。"
+          ],
+          "followUps": [
+            "構造体がクラス型のプロパティを持っている場合、構造体をコピーするとそのプロパティはどうなりますか。",
+            "大きなバッファを包む独自の構造体に、コピーオンライトをどう実装しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "swift-actor-reentrancy-await",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "swift",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "swift",
+        "code": "actor ImageCache {\n    private var images: [URL: UIImage] = [:]\n\n    func image(for url: URL) async throws -> UIImage {\n        if let cached = images[url] { return cached }\n        let image = try await download(url) // suspension point\n        images[url] = image\n        return image\n    }\n}\n\n// Ten cells ask for the same URL at almost the same time."
+      },
+      "copies": {
+        "en": {
+          "title": "Duplicate downloads in an actor-based image cache",
+          "prompt": "This cache is an actor, so a teammate expects each URL to be downloaded once. Logs show ten downloads when ten cells request the same image at once. Explain why the actor allows this, and change the design so concurrent callers share one download.",
+          "hints": [
+            "What can the actor do while image(for:) is suspended at the await?",
+            "Is the check at the top of the method still true when the method resumes?",
+            "What could you store in the dictionary before the download finishes?"
+          ],
+          "goodAnswerOutline": [
+            "Actors are reentrant. While one call is suspended at await download(url), the actor is free to run other calls, so all ten pass the cache check before any of them stores a result.",
+            "An actor serializes access to its state between suspension points. It is not a lock held across an await, and any assumption made before an await must be rechecked after it.",
+            "Store the in-flight work: keep a dictionary of Task<UIImage, Error> keyed by URL. The first caller creates the task and stores it before awaiting, and later callers await the same task.",
+            "When the task finishes, store the image (or keep the finished task) and remove failed tasks so a later call can retry.",
+            "Think about cancellation: if one caller is cancelled, the shared task should keep running for the others, because awaiting task.value does not cancel the unstructured task."
+          ],
+          "pitfalls": [
+            "Saying actors prevent this race because they run one call at a time from start to finish.",
+            "Trying to fix it with a lock or semaphore held across the await, which can block the cooperative thread pool or deadlock.",
+            "Caching failed tasks forever, so one network error poisons the URL."
+          ],
+          "followUps": [
+            "How would you bound the cache's memory use, and where would eviction run?",
+            "Every caller for a URL has been cancelled. Should the shared download stop, and how would you implement that?"
+          ]
+        },
+        "es": {
+          "title": "Descargas duplicadas en una caché de imágenes basada en un actor",
+          "prompt": "Esta caché es un actor, así que un compañero espera que cada URL se descargue una sola vez. Los logs muestran diez descargas cuando diez celdas piden la misma imagen a la vez. Explica por qué el actor lo permite y cambia el diseño para que las llamadas concurrentes compartan una sola descarga.",
+          "hints": [
+            "¿Qué puede hacer el actor mientras image(for:) está suspendido en el await?",
+            "¿Sigue siendo cierta la comprobación del principio del método cuando este se reanuda?",
+            "¿Qué podrías guardar en el diccionario antes de que termine la descarga?"
+          ],
+          "goodAnswerOutline": [
+            "Los actores son reentrantes. Mientras una llamada está suspendida en await download(url), el actor puede ejecutar otras, así que las diez pasan la comprobación de la caché antes de que ninguna guarde un resultado.",
+            "Un actor serializa el acceso a su estado entre puntos de suspensión. No es un lock que se mantenga durante un await, y cualquier suposición hecha antes de un await hay que volver a comprobarla después.",
+            "Guarda el trabajo en curso: un diccionario de Task<UIImage, Error> indexado por URL. La primera llamada crea la tarea y la guarda antes de esperar, y las siguientes esperan esa misma tarea.",
+            "Cuando la tarea termina, guarda la imagen (o conserva la tarea terminada) y elimina las tareas fallidas para que una llamada posterior pueda reintentar.",
+            "Piensa en la cancelación: si se cancela un llamador, la tarea compartida debe seguir para los demás. Esperar task.value no cancela la tarea no estructurada."
+          ],
+          "pitfalls": [
+            "Decir que los actores evitan esta carrera porque ejecutan cada llamada de principio a fin, una tras otra.",
+            "Intentar arreglarlo con un lock o un semáforo mantenido durante el await, lo que puede bloquear el pool cooperativo de hilos o provocar un interbloqueo.",
+            "Guardar para siempre las tareas fallidas, de modo que un solo error de red deja inservible esa URL."
+          ],
+          "followUps": [
+            "¿Cómo limitarías la memoria que usa la caché y dónde se ejecutaría el desalojo?",
+            "Todos los llamadores de una URL se han cancelado. ¿Debería detenerse la descarga compartida y cómo lo implementarías?"
+          ]
+        },
+        "fr": {
+          "title": "Téléchargements en double dans un cache d'images basé sur un actor",
+          "prompt": "Ce cache est un actor, donc un collègue s'attend à ce que chaque URL ne soit téléchargée qu'une fois. Les logs montrent dix téléchargements quand dix cellules demandent la même image en même temps. Expliquez pourquoi l'actor le permet, puis modifiez la conception pour que les appels concurrents partagent un seul téléchargement.",
+          "hints": [
+            "Que peut faire l'actor pendant que image(for:) est suspendue sur le await ?",
+            "La vérification en haut de la méthode est-elle encore vraie quand la méthode reprend ?",
+            "Que pourriez-vous stocker dans le dictionnaire avant la fin du téléchargement ?"
+          ],
+          "goodAnswerOutline": [
+            "Les actors sont réentrants. Pendant qu'un appel est suspendu sur await download(url), l'actor peut exécuter d'autres appels : les dix passent la vérification du cache avant qu'aucun n'enregistre de résultat.",
+            "Un actor sérialise l'accès à son état entre deux points de suspension. Ce n'est pas un verrou conservé pendant un await, et toute hypothèse faite avant un await doit être revérifiée après.",
+            "Stockez le travail en cours : un dictionnaire de Task<UIImage, Error> indexé par URL. Le premier appelant crée la tâche et la stocke avant d'attendre, les suivants attendent la même tâche.",
+            "Quand la tâche se termine, enregistrez l'image (ou gardez la tâche terminée) et retirez les tâches en échec pour qu'un appel ultérieur puisse réessayer.",
+            "Pensez à l'annulation : si un appelant est annulé, la tâche partagée doit continuer pour les autres. Attendre task.value n'annule pas la tâche non structurée."
+          ],
+          "pitfalls": [
+            "Dire que les actors empêchent cette course parce qu'ils exécutent chaque appel du début à la fin, l'un après l'autre.",
+            "Vouloir corriger avec un verrou ou un sémaphore conservé pendant le await, ce qui peut bloquer le pool de threads coopératif ou provoquer un interblocage.",
+            "Garder les tâches en échec pour toujours, si bien qu'une seule erreur réseau rend l'URL inutilisable."
+          ],
+          "followUps": [
+            "Comment limiteriez-vous la mémoire du cache, et où s'exécuterait l'éviction ?",
+            "Tous les appelants d'une URL ont été annulés. Le téléchargement partagé doit-il s'arrêter, et comment l'implémenteriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Doppelte Downloads in einem Bild-Cache auf Actor-Basis",
+          "prompt": "Dieser Cache ist ein Actor, deshalb erwartet ein Kollege, dass jede URL nur einmal geladen wird. Die Logs zeigen zehn Downloads, wenn zehn Zellen gleichzeitig dasselbe Bild anfordern. Erklären Sie, warum der Actor das zulässt, und ändern Sie das Design so, dass gleichzeitige Aufrufer sich einen Download teilen.",
+          "hints": [
+            "Was kann der Actor tun, während image(for:) am await pausiert?",
+            "Gilt die Prüfung am Anfang der Methode noch, wenn die Methode weiterläuft?",
+            "Was könnten Sie im Dictionary ablegen, bevor der Download fertig ist?"
+          ],
+          "goodAnswerOutline": [
+            "Actors sind reentrant. Solange ein Aufruf bei await download(url) pausiert, darf der Actor andere Aufrufe ausführen. Alle zehn passieren die Cache-Prüfung, bevor einer ein Ergebnis speichert.",
+            "Ein Actor serialisiert den Zugriff auf seinen Zustand zwischen Suspension Points. Er ist kein Lock, das über ein await gehalten wird, und jede Annahme vor einem await muss danach neu geprüft werden.",
+            "Speichern Sie die laufende Arbeit: ein Dictionary von Task<UIImage, Error> mit der URL als Schlüssel. Der erste Aufrufer erzeugt den Task und legt ihn vor dem Warten ab, spätere Aufrufer warten auf denselben Task.",
+            "Ist der Task fertig, speichern Sie das Bild (oder behalten den fertigen Task) und entfernen fehlgeschlagene Tasks, damit ein späterer Aufruf es erneut versuchen kann.",
+            "Denken Sie an Abbruch: Wird ein Aufrufer abgebrochen, sollte der geteilte Task für die anderen weiterlaufen. Das Warten auf task.value bricht den unstrukturierten Task nicht ab."
+          ],
+          "pitfalls": [
+            "Zu sagen, Actors verhinderten dieses Race, weil sie jeden Aufruf von Anfang bis Ende nacheinander ausführen.",
+            "Es mit einem Lock oder Semaphor zu lösen, das über das await gehalten wird. Das kann den kooperativen Thread-Pool blockieren oder einen Deadlock auslösen.",
+            "Fehlgeschlagene Tasks für immer zu cachen, sodass ein einziger Netzwerkfehler die URL dauerhaft unbrauchbar macht."
+          ],
+          "followUps": [
+            "Wie würden Sie den Speicherverbrauch des Caches begrenzen, und wo liefe die Verdrängung?",
+            "Alle Aufrufer einer URL wurden abgebrochen. Sollte der geteilte Download stoppen, und wie würden Sie das umsetzen?"
+          ]
+        },
+        "ar": {
+          "title": "تنزيلات مكررة في ذاكرة مؤقتة للصور مبنية على actor",
+          "prompt": "هذه الذاكرة المؤقتة من نوع actor، لذا يتوقع زميلك أن يُنزَّل كل URL مرة واحدة. لكن السجلات تُظهر عشرة تنزيلات عندما تطلب عشر خلايا الصورة نفسها في الوقت نفسه. اشرح لماذا يسمح الـ actor بذلك، وعدّل التصميم بحيث يتشارك المستدعون المتزامنون تنزيلًا واحدًا.",
+          "hints": [
+            "ماذا يستطيع الـ actor أن يفعل بينما تكون image(for:) معلّقة عند await؟",
+            "هل يبقى الفحص في بداية الدالة صحيحًا عندما تستأنف الدالة عملها؟",
+            "ما الذي يمكنك تخزينه في القاموس قبل انتهاء التنزيل؟"
+          ],
+          "goodAnswerOutline": [
+            "الـ actors قابلة لإعادة الدخول (reentrant). بينما يكون استدعاء معلّقًا عند await download(url)، يستطيع الـ actor تنفيذ استدعاءات أخرى، فتجتاز الاستدعاءات العشرة فحص الذاكرة المؤقتة قبل أن يخزّن أيٌّ منها نتيجة.",
+            "ينظّم الـ actor الوصول إلى حالته بالتتابع بين نقاط التعليق فقط. إنه ليس قفلًا محتفَظًا به عبر await، وأي افتراض قبل await يجب التحقق منه مجددًا بعده.",
+            "خزّن العمل الجاري: قاموس من Task<UIImage, Error> مفتاحه URL. ينشئ المستدعي الأول المهمة ويخزنها قبل الانتظار، وينتظر المستدعون اللاحقون المهمة نفسها.",
+            "عند انتهاء المهمة، خزّن الصورة (أو أبقِ المهمة المنتهية)، واحذف المهام الفاشلة كي يتمكن استدعاء لاحق من إعادة المحاولة.",
+            "فكّر في الإلغاء: إذا أُلغي أحد المستدعين يجب أن تستمر المهمة المشتركة للباقين، فانتظار task.value لا يلغي المهمة غير المهيكلة."
+          ],
+          "pitfalls": [
+            "القول إن الـ actors تمنع هذا السباق لأنها تنفذ كل استدعاء من بدايته إلى نهايته واحدًا تلو الآخر.",
+            "محاولة الإصلاح بقفل أو semaphore محتفَظ به عبر await، ما قد يحجب مجموعة الخيوط التعاونية أو يسبب جمودًا (deadlock).",
+            "تخزين المهام الفاشلة إلى الأبد، فيُفسد خطأ شبكة واحد ذلك الـ URL نهائيًا."
+          ],
+          "followUps": [
+            "كيف تحدّ من استهلاك الذاكرة المؤقتة للذاكرة، وأين يُنفَّذ الإخراج منها؟",
+            "أُلغي كل المستدعين لـ URL معيّن. هل يجب أن يتوقف التنزيل المشترك، وكيف تطبّق ذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Повторные загрузки в кеше изображений на основе actor",
+          "prompt": "Этот кеш является actor, поэтому коллега ожидает, что каждый URL загрузится один раз. По логам видно десять загрузок, когда десять ячеек одновременно запрашивают одно изображение. Объясните, почему actor это допускает, и измените дизайн так, чтобы одновременные вызовы делили одну загрузку.",
+          "hints": [
+            "Что может делать actor, пока image(for:) приостановлен на await?",
+            "Остаётся ли верной проверка в начале метода, когда метод возобновляется?",
+            "Что можно положить в словарь ещё до завершения загрузки?"
+          ],
+          "goodAnswerOutline": [
+            "Actor реентерабелен. Пока один вызов приостановлен на await download(url), actor может выполнять другие, поэтому все десять проходят проверку кеша раньше, чем кто-то сохранит результат.",
+            "Actor упорядочивает доступ к своему состоянию между точками приостановки. Это не блокировка, удерживаемая через await, и любое допущение, сделанное до await, нужно перепроверить после него.",
+            "Храните выполняющуюся работу: словарь Task<UIImage, Error> с ключом URL. Первый вызов создаёт задачу и сохраняет её до ожидания, последующие ждут ту же задачу.",
+            "Когда задача завершится, сохраните изображение (или оставьте завершённую задачу), а неудачные задачи удаляйте, чтобы следующий вызов мог повторить попытку.",
+            "Продумайте отмену: если один вызывающий отменён, общая задача должна продолжаться для остальных. Ожидание task.value не отменяет неструктурированную задачу."
+          ],
+          "pitfalls": [
+            "Говорить, что actor предотвращает эту гонку, потому что выполняет каждый вызов от начала до конца по очереди.",
+            "Чинить это блокировкой или семафором, удерживаемыми через await. Это может заблокировать кооперативный пул потоков или привести к взаимоблокировке.",
+            "Кешировать неудачные задачи навсегда, так что одна сетевая ошибка навсегда портит этот URL."
+          ],
+          "followUps": [
+            "Как ограничить объём памяти кеша и где будет выполняться вытеснение?",
+            "Все вызывающие для одного URL отменены. Должна ли остановиться общая загрузка и как это реализовать?"
+          ]
+        },
+        "zh": {
+          "title": "基于 actor 的图片缓存出现重复下载",
+          "prompt": "这个缓存是一个 actor，所以同事认为每个 URL 只会下载一次。但日志显示，当十个单元格同时请求同一张图片时，发生了十次下载。请解释 actor 为什么允许这种情况，并修改设计，让并发调用者共享同一次下载。",
+          "hints": [
+            "当 image(for:) 在 await 处挂起时，actor 可以做什么？",
+            "方法恢复执行时，开头的那次检查还成立吗？",
+            "在下载完成之前，你可以往字典里存什么？"
+          ],
+          "goodAnswerOutline": [
+            "actor 是可重入的。一个调用在 await download(url) 处挂起时，actor 可以执行其他调用，所以十个调用都在任何一个写入结果之前通过了缓存检查。",
+            "actor 只是在挂起点之间串行化对自身状态的访问。它不是一把跨 await 持有的锁，在 await 之前做的任何假设，在 await 之后都要重新检查。",
+            "保存进行中的工作：用 URL 作键，维护一个 Task<UIImage, Error> 字典。第一个调用者创建任务并在等待前存入字典，后续调用者等待同一个任务。",
+            "任务完成后保存图片（或保留已完成的任务），并移除失败的任务，让之后的调用可以重试。",
+            "考虑取消：某个调用者被取消时，共享任务应当继续为其他调用者运行。等待 task.value 不会取消这个非结构化任务。"
+          ],
+          "pitfalls": [
+            "声称 actor 能避免这种竞态，因为它会把每个调用从头到尾依次执行完。",
+            "试图用跨 await 持有的锁或信号量来修复，这可能阻塞协作线程池甚至造成死锁。",
+            "把失败的任务永久缓存，导致一次网络错误就让这个 URL 永远不可用。"
+          ],
+          "followUps": [
+            "你会如何限制缓存的内存占用？淘汰逻辑在哪里运行？",
+            "某个 URL 的所有调用者都已取消。共享下载是否应该停止？你会怎样实现？"
+          ]
+        },
+        "ja": {
+          "title": "actor ベースの画像キャッシュで起きる重複ダウンロード",
+          "prompt": "このキャッシュは actor なので、同僚は URL ごとに 1 回しかダウンロードされないと考えています。しかし 10 個のセルが同じ画像を同時に要求すると、ログには 10 回のダウンロードが記録されます。actor がなぜこれを許すのかを説明し、同時に呼び出した側が 1 回のダウンロードを共有するよう設計を変えてください。",
+          "hints": [
+            "image(for:) が await で中断している間、actor は何ができますか。",
+            "メソッドが再開したとき、冒頭のチェックはまだ正しいままですか。",
+            "ダウンロードが終わる前に、辞書に何を入れておけるでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "actor は再入可能（reentrant）です。ある呼び出しが await download(url) で中断している間、actor は他の呼び出しを実行できます。そのため 10 件すべてが、どれかが結果を保存する前にキャッシュチェックを通過します。",
+            "actor が直列化するのは、中断ポイントの間の状態アクセスだけです。await をまたいで保持されるロックではないため、await の前に置いた前提は await の後で確認し直す必要があります。",
+            "進行中の処理を保存します。URL をキーにした Task<UIImage, Error> の辞書を持ち、最初の呼び出しがタスクを作って await する前に保存し、後続の呼び出しは同じタスクを待ちます。",
+            "タスクが終わったら画像を保存し（または完了済みのタスクを残し）、失敗したタスクは削除して後の呼び出しで再試行できるようにします。",
+            "キャンセルも考えます。ある呼び出し元がキャンセルされても、共有タスクは他の呼び出し元のために続けるべきです。task.value を待っていても、その非構造化タスクはキャンセルされません。"
+          ],
+          "pitfalls": [
+            "actor は各呼び出しを最初から最後まで順番に実行するので、この競合は起きないと答えること。",
+            "await をまたいで保持するロックやセマフォで直そうとすること。協調スレッドプールをブロックしたり、デッドロックを起こしたりします。",
+            "失敗したタスクを永久にキャッシュし、1 回のネットワークエラーでその URL が使えなくなること。"
+          ],
+          "followUps": [
+            "キャッシュのメモリ使用量をどう制限しますか。削除処理はどこで実行しますか。",
+            "ある URL の呼び出し元がすべてキャンセルされました。共有ダウンロードは止めるべきですか。どう実装しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "batch": "topic-system-design-3",
+  "questions": [
+    {
+      "slug": "ride-hailing-dispatch-matching-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design driver dispatch and matching for a ride-hailing service",
+          "prompt": "A ride-hailing service operates in 40 cities. At peak, 300,000 active drivers send a GPS location every 4 seconds and riders create about 2,000 trip requests per second across all cities. When a rider requests a trip, the system should offer it to a suitable nearby driver within 2 seconds, and no driver may be assigned two trips at once. Design the location tracking and dispatch system, including what happens when a driver ignores an offer or loses connection.",
+          "hints": [
+            "Location updates far outnumber trip requests. Which store suits 75,000 writes per second of data that is only useful for a few seconds?",
+            "Close on a map is not the same as close by driving time. How do you find candidates quickly before ranking them?",
+            "Two dispatchers might pick the same driver at the same moment. Where do you make the assignment atomic?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 300,000 drivers every 4 seconds is 75,000 location writes per second, plus 2,000 match requests per second. Offers go out within 2 seconds, each driver has at most one active trip, and cities are mostly independent, which gives a natural partition.",
+            "API: drivers stream locations and receive offers over a persistent connection; riders call POST /rides and get status updates. Internal calls include findCandidates(location, radius), offer(driver, ride, expiry) and accept or decline from the driver app.",
+            "Data model: each driver's current location and state (available, offered, on trip) lives in memory, indexed by a geospatial cell such as geohash or H3 for fast neighbor lookups. Rides and assignments go to a durable database; location history goes to a log for analytics, not the hot index.",
+            "Core design: a dispatch service partitioned by city looks up cells around the pickup point, ranks candidates by estimated arrival time from a routing service instead of straight-line distance, and offers the trip to the best driver with a 10 to 15 second timeout before moving to the next.",
+            "Consistency: assignment is a compare-and-set on driver state, from available to offered to on trip, so two dispatchers cannot win the same driver. Collecting requests for a second or two and matching them as a batch can improve overall pickup times at a small latency cost.",
+            "Failure modes: a driver whose location stops updating drops out of the candidate set after a short TTL. If an offer times out or the app disconnects, the driver returns to available and the trip goes to the next candidate. If a city's dispatcher fails, a standby takes over and rebuilds state from incoming location updates."
+          ],
+          "pitfalls": [
+            "Writing every GPS ping to the primary relational database and computing distances to all drivers on each request.",
+            "Ranking by straight-line distance, which picks a driver across a river or on the wrong side of a highway.",
+            "Assigning a driver with a read-then-write check, so two riders can be matched to the same car."
+          ],
+          "followUps": [
+            "How would you add surge pricing that reacts to supply and demand in each area every minute?",
+            "How would you support shared rides where one driver carries two riders heading the same way?"
+          ]
+        },
+        "es": {
+          "title": "Diseña la asignación de conductores para un servicio de viajes compartidos",
+          "prompt": "Un servicio de transporte con conductor opera en 40 ciudades. En el pico, 300.000 conductores activos envían su posición GPS cada 4 segundos y los pasajeros crean unas 2.000 solicitudes de viaje por segundo en total. Cuando alguien pide un viaje, el sistema debe ofrecerlo a un conductor cercano adecuado en menos de 2 segundos, y ningún conductor puede tener dos viajes asignados a la vez. Diseña el seguimiento de ubicación y el sistema de asignación, incluido qué pasa cuando un conductor ignora una oferta o pierde la conexión.",
+          "hints": [
+            "Las actualizaciones de ubicación superan con mucho a las solicitudes. ¿Qué almacén encaja con 75.000 escrituras por segundo de datos que solo sirven unos segundos?",
+            "Cerca en el mapa no es lo mismo que cerca en tiempo de conducción. ¿Cómo encuentras candidatos rápido antes de ordenarlos?",
+            "Dos procesos de asignación podrían elegir al mismo conductor a la vez. ¿Dónde haces atómica la asignación?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 300.000 conductores cada 4 segundos son 75.000 escrituras de ubicación por segundo, más 2.000 emparejamientos por segundo. Ofertas en menos de 2 segundos, como máximo un viaje activo por conductor, y ciudades casi independientes, lo que da una partición natural.",
+            "API: los conductores envían su ubicación y reciben ofertas por una conexión persistente; los pasajeros llaman a POST /rides y reciben el estado. Llamadas internas: findCandidates(location, radius), offer(driver, ride, expiry) y aceptar o rechazar desde la app del conductor.",
+            "Modelo de datos: la ubicación y el estado actuales de cada conductor (disponible, con oferta, en viaje) viven en memoria, indexados por celda geoespacial como geohash o H3. Viajes y asignaciones van a una base de datos duradera; el historial de ubicaciones va a un log para análisis, no al índice caliente.",
+            "Diseño central: un servicio de asignación particionado por ciudad consulta las celdas alrededor del punto de recogida, ordena candidatos por tiempo estimado de llegada según un servicio de rutas, no por distancia en línea recta, y ofrece el viaje al mejor con un plazo de 10 a 15 segundos antes de pasar al siguiente.",
+            "Consistencia: la asignación es un compare-and-set sobre el estado del conductor, de disponible a con oferta y a en viaje, así que dos procesos no pueden quedarse con el mismo. Reunir solicitudes durante uno o dos segundos y emparejarlas en lote puede mejorar los tiempos de recogida a cambio de algo de latencia.",
+            "Fallos: un conductor cuya ubicación deja de actualizarse sale de los candidatos tras un TTL corto. Si la oferta caduca o la app se desconecta, vuelve a disponible y el viaje pasa al siguiente candidato. Si cae el asignador de una ciudad, uno en espera toma la partición y reconstruye el estado con las ubicaciones que van llegando."
+          ],
+          "pitfalls": [
+            "Escribir cada ping GPS en la base de datos relacional principal y calcular la distancia a todos los conductores en cada solicitud.",
+            "Ordenar por distancia en línea recta, lo que elige a un conductor al otro lado del río o de la autopista.",
+            "Asignar con una lectura seguida de una escritura, de modo que dos pasajeros pueden acabar con el mismo coche."
+          ],
+          "followUps": [
+            "¿Cómo añadirías una tarifa dinámica que reaccione cada minuto a la oferta y la demanda de cada zona?",
+            "¿Cómo darías soporte a viajes compartidos en los que un conductor lleva a dos pasajeros en la misma dirección?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir l’attribution des chauffeurs pour un service de VTC",
+          "prompt": "Un service de VTC fonctionne dans 40 villes. Au pic, 300 000 chauffeurs actifs envoient leur position GPS toutes les 4 secondes et les passagers créent environ 2 000 demandes de course par seconde au total. Quand un passager demande une course, le système doit la proposer à un chauffeur proche adapté en moins de 2 secondes, et aucun chauffeur ne peut avoir deux courses en même temps. Concevez le suivi des positions et le système d’attribution, y compris ce qui se passe quand un chauffeur ignore une offre ou perd la connexion.",
+          "hints": [
+            "Les mises à jour de position dépassent de loin les demandes de course. Quel stockage convient à 75 000 écritures par seconde de données utiles pendant quelques secondes seulement ?",
+            "Proche sur la carte ne veut pas dire proche en temps de trajet. Comment trouver vite des candidats avant de les classer ?",
+            "Deux processus d’attribution peuvent choisir le même chauffeur au même instant. Où rendez-vous l’attribution atomique ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 300 000 chauffeurs toutes les 4 secondes font 75 000 écritures de position par seconde, plus 2 000 demandes d’appariement par seconde. Offres en moins de 2 secondes, une course active au plus par chauffeur, et des villes presque indépendantes, d’où un partitionnement naturel.",
+            "API : les chauffeurs envoient leur position et reçoivent les offres sur une connexion persistante ; les passagers appellent POST /rides et suivent le statut. Appels internes : findCandidates(location, radius), offer(driver, ride, expiry), puis acceptation ou refus depuis l’application chauffeur.",
+            "Modèle de données : position et état courants de chaque chauffeur (disponible, sollicité, en course) en mémoire, indexés par cellule géospatiale comme geohash ou H3. Courses et attributions vont dans une base durable ; l’historique des positions part dans un journal pour l’analyse, pas dans l’index chaud.",
+            "Conception centrale : un service d’attribution partitionné par ville consulte les cellules autour du point de prise en charge, classe les candidats selon le temps d’arrivée estimé par un service d’itinéraires plutôt qu’à vol d’oiseau, et propose la course au meilleur avec un délai de 10 à 15 secondes avant de passer au suivant.",
+            "Cohérence : l’attribution est un compare-and-set sur l’état du chauffeur, de disponible à sollicité puis en course, donc deux processus ne peuvent pas obtenir le même. Regrouper les demandes pendant une ou deux secondes et les apparier en lot peut améliorer les temps de prise en charge, au prix d’un peu de latence.",
+            "Pannes : un chauffeur dont la position ne se met plus à jour sort des candidats après un TTL court. Si l’offre expire ou si l’application se déconnecte, il redevient disponible et la course passe au candidat suivant. Si l’attributeur d’une ville tombe, un remplaçant reprend la partition et reconstruit l’état à partir des positions entrantes."
+          ],
+          "pitfalls": [
+            "Écrire chaque ping GPS dans la base relationnelle principale et calculer à chaque demande la distance à tous les chauffeurs.",
+            "Classer à vol d’oiseau, ce qui choisit un chauffeur de l’autre côté d’un fleuve ou d’une autoroute.",
+            "Attribuer avec une lecture puis une écriture séparées, si bien que deux passagers peuvent obtenir la même voiture."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous une tarification dynamique qui réagit chaque minute à l’offre et à la demande par zone ?",
+            "Comment géreriez-vous des courses partagées où un chauffeur transporte deux passagers allant dans la même direction ?"
+          ]
+        },
+        "de": {
+          "title": "Fahrerzuteilung und Matching für einen Fahrdienst entwerfen",
+          "prompt": "Ein Fahrdienst ist in 40 Städten aktiv. In der Spitze senden 300.000 aktive Fahrer alle 4 Sekunden ihre GPS-Position, und Fahrgäste erzeugen insgesamt etwa 2.000 Fahrtanfragen pro Sekunde. Fordert jemand eine Fahrt an, soll das System sie innerhalb von 2 Sekunden einem passenden Fahrer in der Nähe anbieten, und kein Fahrer darf zwei Fahrten gleichzeitig zugeteilt bekommen. Entwerfen Sie Standortverfolgung und Zuteilung, einschließlich dessen, was passiert, wenn ein Fahrer ein Angebot ignoriert oder die Verbindung verliert.",
+          "hints": [
+            "Standort-Updates sind weit zahlreicher als Fahrtanfragen. Welcher Speicher passt zu 75.000 Schreibvorgängen pro Sekunde für Daten, die nur wenige Sekunden nützlich sind?",
+            "Nah auf der Karte heißt nicht nah in Fahrzeit. Wie finden Sie schnell Kandidaten, bevor Sie sie bewerten?",
+            "Zwei Zuteilungsprozesse könnten im selben Moment denselben Fahrer wählen. Wo machen Sie die Zuteilung atomar?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 300.000 Fahrer alle 4 Sekunden ergeben 75.000 Standort-Schreibvorgänge pro Sekunde, dazu 2.000 Matching-Anfragen pro Sekunde. Angebote binnen 2 Sekunden, höchstens eine aktive Fahrt pro Fahrer, und Städte sind weitgehend unabhängig, was eine natürliche Partition ergibt.",
+            "API: Fahrer streamen Standorte und erhalten Angebote über eine dauerhafte Verbindung; Fahrgäste rufen POST /rides auf und bekommen Statusupdates. Intern gibt es findCandidates(location, radius), offer(driver, ride, expiry) und Annahme oder Ablehnung aus der Fahrer-App.",
+            "Datenmodell: aktueller Standort und Zustand jedes Fahrers (verfügbar, angefragt, in Fahrt) liegen im Speicher, indexiert nach Geozelle wie Geohash oder H3. Fahrten und Zuteilungen kommen in eine dauerhafte Datenbank; die Standorthistorie geht in ein Log für Analysen, nicht in den heißen Index.",
+            "Kernentwurf: Ein nach Stadt partitionierter Zuteilungsdienst fragt die Zellen um den Abholort ab, bewertet Kandidaten nach geschätzter Ankunftszeit aus einem Routing-Dienst statt nach Luftlinie und bietet die Fahrt dem besten Fahrer mit 10 bis 15 Sekunden Frist an, danach dem nächsten.",
+            "Konsistenz: Die Zuteilung ist ein Compare-and-Set auf dem Fahrerzustand, von verfügbar über angefragt zu in Fahrt, sodass zwei Prozesse nicht denselben Fahrer bekommen. Anfragen ein bis zwei Sekunden sammeln und gebündelt zuordnen kann die Abholzeiten insgesamt verbessern, kostet aber etwas Latenz.",
+            "Fehlerfälle: Ein Fahrer ohne Standort-Updates fällt nach kurzer TTL aus der Kandidatenmenge. Läuft ein Angebot ab oder trennt sich die App, wird er wieder verfügbar und die Fahrt geht an den nächsten Kandidaten. Fällt der Zuteiler einer Stadt aus, übernimmt ein Standby die Partition und baut den Zustand aus eingehenden Standorten neu auf."
+          ],
+          "pitfalls": [
+            "Jeden GPS-Ping in die relationale Hauptdatenbank schreiben und bei jeder Anfrage die Distanz zu allen Fahrern berechnen.",
+            "Nach Luftlinie bewerten und damit einen Fahrer auf der anderen Seite eines Flusses oder einer Autobahn wählen.",
+            "Mit Lesen und anschließendem Schreiben zuteilen, sodass zwei Fahrgäste dasselbe Auto bekommen können."
+          ],
+          "followUps": [
+            "Wie würden Sie dynamische Preise ergänzen, die jede Minute auf Angebot und Nachfrage pro Gebiet reagieren?",
+            "Wie würden Sie geteilte Fahrten unterstützen, bei denen ein Fahrer zwei Fahrgäste in dieselbe Richtung mitnimmt?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم نظام توزيع الرحلات ومطابقة السائقين لخدمة نقل بالطلب",
+          "prompt": "تعمل خدمة نقل بالطلب في 40 مدينة. في الذروة يرسل 300,000 سائق نشط موقعهم عبر GPS كل 4 ثوانٍ، وينشئ الركاب نحو 2,000 طلب رحلة في الثانية في كل المدن. عندما يطلب راكب رحلة، يجب أن يعرضها النظام على سائق قريب مناسب خلال ثانيتين، ولا يجوز أن تُسند إلى سائق رحلتان في الوقت نفسه. صمّم تتبع المواقع ونظام التوزيع، بما في ذلك ما يحدث عندما يتجاهل السائق العرض أو يفقد الاتصال.",
+          "hints": [
+            "تحديثات المواقع أكثر بكثير من طلبات الرحلات. أي مخزن يناسب 75,000 كتابة في الثانية لبيانات لا تفيد إلا لبضع ثوانٍ؟",
+            "القرب على الخريطة ليس هو القرب بزمن القيادة. كيف تجد المرشحين بسرعة قبل ترتيبهم؟",
+            "قد يختار موزّعان السائق نفسه في اللحظة نفسها. أين تجعل الإسناد عملية ذرية؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 300,000 سائق كل 4 ثوانٍ تعني 75,000 كتابة موقع في الثانية، إضافة إلى 2,000 طلب مطابقة في الثانية. تُرسل العروض خلال ثانيتين، ولكل سائق رحلة نشطة واحدة على الأكثر، والمدن مستقلة في الغالب، وهذا تقسيم طبيعي.",
+            "الواجهة: يبث السائقون مواقعهم ويتلقون العروض عبر اتصال دائم، ويستدعي الركاب POST /rides ويتلقون تحديثات الحالة. ومن الاستدعاءات الداخلية findCandidates(location, radius) وoffer(driver, ride, expiry) والقبول أو الرفض من تطبيق السائق.",
+            "نموذج البيانات: الموقع والحالة الحاليان لكل سائق (متاح، معروض عليه، في رحلة) في الذاكرة، مفهرسَين بخلية جغرافية مثل geohash أو H3 لإيجاد الجيران بسرعة. الرحلات والإسنادات في قاعدة بيانات دائمة، وتاريخ المواقع في سجل للتحليلات لا في الفهرس الساخن.",
+            "التصميم الأساسي: خدمة توزيع مقسمة حسب المدينة تبحث في الخلايا حول نقطة الالتقاء، وترتب المرشحين حسب زمن الوصول المقدّر من خدمة توجيه بدل المسافة المستقيمة، وتعرض الرحلة على الأفضل بمهلة 10 إلى 15 ثانية قبل الانتقال إلى التالي.",
+            "الاتساق: الإسناد عملية compare-and-set على حالة السائق، من متاح إلى معروض عليه إلى في رحلة، فلا يفوز موزّعان بالسائق نفسه. وجمع الطلبات ثانية أو ثانيتين ومطابقتها دفعة واحدة قد يحسّن أزمنة الالتقاء عمومًا مقابل تأخير بسيط.",
+            "أنماط الفشل: السائق الذي يتوقف تحديث موقعه يخرج من المرشحين بعد TTL قصير. إذا انتهت مهلة العرض أو انقطع التطبيق، يعود السائق متاحًا وتنتقل الرحلة إلى المرشح التالي. وإذا تعطل موزّع مدينة، يتولى بديل احتياطي القسم ويعيد بناء الحالة من تحديثات المواقع الواردة."
+          ],
+          "pitfalls": [
+            "كتابة كل إشارة GPS في قاعدة البيانات العلائقية الرئيسية وحساب المسافة إلى جميع السائقين مع كل طلب.",
+            "الترتيب حسب المسافة المستقيمة، فيُختار سائق على الضفة الأخرى من النهر أو الجانب الخطأ من الطريق السريع.",
+            "إسناد السائق بقراءة ثم كتابة منفصلة، فقد يُطابَق راكبان مع السيارة نفسها."
+          ],
+          "followUps": [
+            "كيف تضيف تسعيرًا ديناميكيًا يتفاعل كل دقيقة مع العرض والطلب في كل منطقة؟",
+            "كيف تدعم الرحلات المشتركة التي يقل فيها سائق واحد راكبين متجهين في الاتجاه نفسه؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте распределение заказов между водителями в сервисе такси",
+          "prompt": "Сервис заказа поездок работает в 40 городах. В пике 300 000 активных водителей присылают GPS-координаты каждые 4 секунды, а пассажиры создают около 2 000 заказов в секунду по всем городам. Когда пассажир заказывает поездку, система должна предложить её подходящему водителю поблизости за 2 секунды, и ни один водитель не может получить две поездки одновременно. Спроектируйте отслеживание местоположения и систему распределения заказов, включая случаи, когда водитель игнорирует предложение или теряет связь.",
+          "hints": [
+            "Обновлений координат намного больше, чем заказов. Какое хранилище подходит для 75 000 записей в секунду данных, которые полезны лишь несколько секунд?",
+            "Близко на карте и близко по времени в пути не одно и то же. Как быстро найти кандидатов до ранжирования?",
+            "Два диспетчера могут выбрать одного водителя в один и тот же момент. Где вы делаете назначение атомарным?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 300 000 водителей раз в 4 секунды дают 75 000 записей координат в секунду плюс 2 000 запросов на подбор в секунду. Предложение уходит за 2 секунды, у водителя не больше одной активной поездки, а города почти независимы, что даёт естественное разбиение.",
+            "API: водители передают координаты и получают предложения по постоянному соединению; пассажиры вызывают POST /rides и получают обновления статуса. Внутренние вызовы: findCandidates(location, radius), offer(driver, ride, expiry), а также принятие или отказ из приложения водителя.",
+            "Модель данных: текущие координаты и состояние водителя (свободен, получил предложение, в поездке) хранятся в памяти с индексом по геоячейке вроде geohash или H3. Поездки и назначения пишутся в надёжную базу, история координат уходит в лог для аналитики, а не в горячий индекс.",
+            "Основная схема: сервис распределения, разбитый по городам, смотрит ячейки вокруг точки посадки, ранжирует кандидатов по оценке времени подачи от сервиса маршрутов, а не по прямой, и предлагает поездку лучшему с тайм-аутом от 10 до 15 секунд, затем следующему.",
+            "Согласованность: назначение делается через compare-and-set по состоянию водителя (свободен, предложение, в поездке), поэтому два диспетчера не получат одного водителя. Если копить заказы секунду-две и подбирать пачкой, общее время подачи может сократиться ценой небольшой задержки.",
+            "Отказы: водитель, чьи координаты перестали приходить, выпадает из кандидатов после короткого TTL. Если предложение истекло или приложение отключилось, водитель снова свободен, а поездка уходит следующему кандидату. При падении диспетчера города резервный узел забирает раздел и восстанавливает состояние по новым координатам."
+          ],
+          "pitfalls": [
+            "Писать каждый GPS-пинг в основную реляционную базу и на каждый заказ считать расстояние до всех водителей.",
+            "Ранжировать по прямой и выбирать водителя на другом берегу реки или по другую сторону шоссе.",
+            "Назначать водителя через чтение и отдельную запись, из-за чего двум пассажирам может достаться одна машина."
+          ],
+          "followUps": [
+            "Как добавить повышающий коэффициент, который каждую минуту реагирует на спрос и предложение в районе?",
+            "Как поддержать совместные поездки, когда один водитель везёт двух пассажиров в одну сторону?"
+          ]
+        },
+        "zh": {
+          "title": "为网约车服务设计司机派单与匹配系统",
+          "prompt": "一个网约车服务覆盖 40 个城市。高峰时 30 万名在线司机每 4 秒上报一次 GPS 位置，所有城市合计每秒约 2,000 个叫车请求。乘客叫车后，系统要在 2 秒内把订单派给附近合适的司机，且同一司机不能同时被分配两个订单。请设计位置追踪和派单系统，包括司机忽略派单或断开连接时会怎样。",
+          "hints": [
+            "位置更新远多于叫车请求。每秒 7.5 万次写入、只在几秒内有用的数据，适合放在什么存储里？",
+            "地图上的近不等于行车时间上的近。在排序之前，如何快速找出候选司机？",
+            "两个派单进程可能在同一时刻选中同一个司机。在哪里保证分配是原子的？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：30 万司机每 4 秒上报一次，即每秒 7.5 万次位置写入，另有每秒 2,000 次匹配请求。2 秒内发出派单，每位司机最多一个进行中的订单；城市之间基本独立，天然适合分区。",
+            "API：司机通过长连接上报位置并接收派单；乘客调用 POST /rides 并接收状态更新。内部调用包括 findCandidates(location, radius)、offer(driver, ride, expiry)，以及司机端的接单或拒单。",
+            "数据模型：每位司机的当前位置和状态（空闲、已派单、行程中）放在内存里，按 geohash 或 H3 这类地理网格建索引，便于查找邻近司机。订单和分配写入持久数据库；位置历史写入日志供分析使用，不进入热索引。",
+            "核心设计：按城市分区的派单服务查询上车点周围的网格，用路径规划服务估算的到达时间而不是直线距离给候选人排序，把订单派给最合适的司机，设置 10 到 15 秒超时，超时后再派给下一位。",
+            "一致性：分配是对司机状态的 compare-and-set（空闲到已派单再到行程中），因此两个派单进程不可能抢到同一位司机。把一两秒内的请求攒成一批统一匹配，可以改善整体接驾时间，代价是少量延迟。",
+            "故障模式：位置停止更新的司机在短 TTL 后移出候选集合。派单超时或应用断线时，司机恢复空闲，订单转给下一位候选。某城市的派单节点故障时，备用节点接管该分区，并根据陆续到达的位置更新重建状态。"
+          ],
+          "pitfalls": [
+            "把每次 GPS 上报都写入主关系数据库，每个请求都计算到所有司机的距离。",
+            "按直线距离排序，结果选中了河对岸或高速公路另一侧的司机。",
+            "先读后写地分配司机，导致两位乘客匹配到同一辆车。"
+          ],
+          "followUps": [
+            "如何加入动态调价，每分钟根据各区域的供需变化调整？",
+            "如何支持拼车，让一位司机同时搭载两位同方向的乘客？"
+          ]
+        },
+        "ja": {
+          "title": "配車サービスのドライバー割り当てとマッチングを設計する",
+          "prompt": "ある配車サービスが 40 都市で運営されています。ピーク時には稼働中のドライバー 30 万人が 4 秒ごとに GPS の位置を送り、全都市合計で毎秒約 2,000 件の配車リクエストが発生します。乗客が配車を依頼したら、2 秒以内に近くの適切なドライバーに依頼を提示し、1 人のドライバーに 2 件の乗車を同時に割り当ててはいけません。位置の追跡と配車の仕組みを設計し、ドライバーが依頼を無視した場合や接続が切れた場合の動きも説明してください。",
+          "hints": [
+            "位置更新は配車リクエストよりはるかに多いです。数秒しか価値のないデータを毎秒 75,000 件書き込むのに向いたストアは何ですか。",
+            "地図上の近さと運転時間での近さは同じではありません。ランク付けの前に、候補をどう素早く見つけますか。",
+            "2 つの配車プロセスが同じ瞬間に同じドライバーを選ぶかもしれません。割り当てをどこでアトミックにしますか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：30 万人が 4 秒ごとに送ると毎秒 75,000 件の位置書き込み、それに加えて毎秒 2,000 件のマッチング要求です。提示は 2 秒以内、ドライバー 1 人あたりの進行中の乗車は最大 1 件、都市同士はほぼ独立しているので自然な分割単位になります。",
+            "API：ドライバーは常時接続で位置を送り、依頼を受け取ります。乗客は POST /rides を呼び、状態の更新を受け取ります。内部呼び出しは findCandidates(location, radius)、offer(driver, ride, expiry)、ドライバーアプリからの承諾・拒否などです。",
+            "データモデル：各ドライバーの現在位置と状態（空車、提示中、乗車中）はメモリに置き、geohash や H3 などの地理セルでインデックスして近傍を素早く引けるようにします。乗車と割り当ては永続 DB へ、位置の履歴は分析用のログへ送り、ホットなインデックスには入れません。",
+            "中心の設計：都市ごとに分割した配車サービスが乗車地点周辺のセルを調べ、直線距離ではなくルーティングサービスの到着予想時間で候補を並べ、最適なドライバーに 10〜15 秒の期限付きで提示し、期限切れなら次の候補に回します。",
+            "整合性：割り当てはドライバー状態に対する compare-and-set（空車 → 提示中 → 乗車中）なので、2 つのプロセスが同じドライバーを取ることはありません。1〜2 秒分のリクエストをまとめてバッチでマッチングすると、わずかな遅延と引き換えに全体の迎車時間を改善できます。",
+            "障害時の動き：位置が更新されなくなったドライバーは短い TTL の後に候補から外れます。提示が期限切れになったりアプリが切断したりしたら、ドライバーは空車に戻り、乗車は次の候補に回ります。ある都市の配車サービスが落ちたら、待機系がその分割を引き継ぎ、届く位置更新から状態を作り直します。"
+          ],
+          "pitfalls": [
+            "GPS の送信をすべてメインのリレーショナル DB に書き、リクエストのたびに全ドライバーとの距離を計算する。",
+            "直線距離で並べてしまい、川の向こう岸や高速道路の反対側にいるドライバーを選ぶ。",
+            "読んでから書く方式でドライバーを割り当て、2 人の乗客に同じ車がマッチしてしまう。"
+          ],
+          "followUps": [
+            "エリアごとの需要と供給に毎分反応する変動料金をどう追加しますか。",
+            "同じ方向に向かう 2 人の乗客を 1 人のドライバーが乗せる相乗りをどう実現しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "multi-device-file-sync-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "software-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a file sync service for desktop and mobile clients",
+          "prompt": "Design a service that keeps a user's folder in sync across their laptop, desktop and phone. A user can have up to 500,000 files and 2 TB of data, from small text notes to 20 GB video projects. Edits made offline must sync later, and sometimes the same file changes on two devices before either has synced. Explain how a client detects and uploads changes, how other devices learn about them, how you avoid uploading data the service already has, and what happens on a conflict.",
+          "hints": [
+            "Uploading a whole 20 GB file after a one-byte change is wasteful. How could you split files so that only the changed parts move?",
+            "Separate a file's metadata (name, path, version) from its contents. Which of the two needs strong consistency?",
+            "A device that was offline for a week needs to catch up. What does it ask the server for?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: many files per user, very large single files, offline edits, several devices per user, resumable transfers on poor networks, and storage costs that make deduplication worth it. Most changes are small edits to existing files.",
+            "Chunking: clients split files into chunks, ideally with content-defined boundaries from a rolling hash so an insert does not shift every later chunk, and hash each chunk. The client asks which hashes the server lacks and uploads only those, in parallel and resumably, to object storage.",
+            "Metadata model: a file entry holds id, path, size, the ordered list of chunk hashes, a version number and the device that wrote it. Every change appends to a per-user journal with an increasing cursor. Metadata lives in a strongly consistent database sharded by user id.",
+            "Sync protocol: a device commits a new version by sending the chunk list and the version its edit was based on. Other devices keep a long-poll or push channel, learn that the cursor moved, fetch journal entries since their last cursor and download missing chunks. A device back after a week does the same from an older cursor.",
+            "Conflicts: if the base version is no longer current, the server rejects the commit and the client keeps both, saving its copy as a clearly named conflict file. Automatic merging is only safe for formats the service understands, so most products do not try.",
+            "Failures and trade-offs: chunk uploads are idempotent because they are keyed by hash, and a commit only references chunks that exist. Garbage collection removes unreferenced chunks after a grace period. Deduplicating across users saves space but can reveal whether a file exists elsewhere, so many designs dedupe within one account only."
+          ],
+          "pitfalls": [
+            "Detecting changes by modification time alone, even though device clocks differ and some tools preserve old timestamps.",
+            "Using only fixed-size chunks, so inserting a few bytes near the start of a large file changes every chunk after it.",
+            "Resolving conflicts by keeping the newest timestamp, which silently loses one device's edits."
+          ],
+          "followUps": [
+            "How would you support shared folders where several people edit the same files?",
+            "How would you let a user restore a file to how it was 30 days ago?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un servicio de sincronización de archivos para escritorio y móvil",
+          "prompt": "Diseña un servicio que mantenga sincronizada la carpeta de un usuario entre su portátil, su ordenador de sobremesa y su teléfono. Un usuario puede tener hasta 500.000 archivos y 2 TB de datos, desde notas de texto hasta proyectos de vídeo de 20 GB. Los cambios hechos sin conexión deben sincronizarse después, y a veces el mismo archivo cambia en dos dispositivos antes de que ninguno sincronice. Explica cómo el cliente detecta y sube cambios, cómo se enteran los demás dispositivos, cómo evitas subir datos que el servicio ya tiene y qué pasa ante un conflicto.",
+          "hints": [
+            "Subir un archivo entero de 20 GB por un cambio de un byte es un desperdicio. ¿Cómo dividirías los archivos para mover solo lo que cambió?",
+            "Separa los metadatos del archivo (nombre, ruta, versión) de su contenido. ¿Cuál de los dos necesita consistencia fuerte?",
+            "Un dispositivo que estuvo una semana sin conexión tiene que ponerse al día. ¿Qué le pide al servidor?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: muchos archivos por usuario, archivos individuales enormes, edición sin conexión, varios dispositivos por persona, transferencias reanudables en redes malas y costes de almacenamiento que justifican deduplicar. La mayoría de cambios son pequeñas ediciones de archivos existentes.",
+            "Troceado: el cliente divide los archivos en bloques, idealmente con límites definidos por el contenido mediante un hash rodante para que una inserción no desplace todos los bloques siguientes, y calcula el hash de cada uno. Pregunta qué hashes faltan en el servidor y sube solo esos, en paralelo y de forma reanudable.",
+            "Modelo de metadatos: cada archivo tiene id, ruta, tamaño, la lista ordenada de hashes de bloques, un número de versión y el dispositivo que lo escribió. Cada cambio se añade a un diario por usuario con un cursor creciente. Los metadatos viven en una base de datos con consistencia fuerte, particionada por id de usuario.",
+            "Protocolo: un dispositivo confirma una versión enviando la lista de bloques y la versión sobre la que editó. Los demás mantienen un canal de long polling o push, se enteran de que el cursor avanzó, piden las entradas del diario desde su último cursor y descargan los bloques que les faltan. Uno que vuelve tras una semana hace lo mismo desde un cursor antiguo.",
+            "Conflictos: si la versión base ya no es la actual, el servidor rechaza la confirmación y el cliente conserva ambas, guardando su copia como archivo de conflicto con un nombre claro. Fusionar automáticamente solo es seguro en formatos que el servicio entiende, así que la mayoría de productos no lo intenta.",
+            "Fallos y compromisos: subir bloques es idempotente porque se identifican por hash, y una confirmación solo referencia bloques existentes. Una recolección de basura borra bloques huérfanos tras un periodo de gracia. Deduplicar entre usuarios ahorra espacio pero puede revelar si un archivo existe en otra cuenta, por eso muchos diseños deduplican solo dentro de la misma cuenta."
+          ],
+          "pitfalls": [
+            "Detectar cambios solo por la fecha de modificación, aunque los relojes difieren entre dispositivos y algunas herramientas conservan fechas antiguas.",
+            "Usar solo bloques de tamaño fijo, de modo que insertar unos bytes al principio de un archivo grande cambia todos los bloques posteriores.",
+            "Resolver conflictos quedándose con la marca de tiempo más reciente, lo que pierde sin aviso los cambios de un dispositivo."
+          ],
+          "followUps": [
+            "¿Cómo darías soporte a carpetas compartidas que editan varias personas?",
+            "¿Cómo permitirías restaurar un archivo tal como estaba hace 30 días?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un service de synchronisation de fichiers pour ordinateurs et mobiles",
+          "prompt": "Concevez un service qui garde le dossier d’un utilisateur synchronisé entre son portable, son ordinateur fixe et son téléphone. Un utilisateur peut avoir jusqu’à 500 000 fichiers et 2 To de données, de petites notes texte jusqu’à des projets vidéo de 20 Go. Les modifications faites hors ligne doivent se synchroniser plus tard, et il arrive qu’un même fichier change sur deux appareils avant qu’aucun n’ait synchronisé. Expliquez comment le client détecte et envoie les changements, comment les autres appareils l’apprennent, comment éviter d’envoyer des données que le service possède déjà, et ce qui se passe en cas de conflit.",
+          "hints": [
+            "Renvoyer un fichier entier de 20 Go pour un octet modifié est du gaspillage. Comment découper les fichiers pour ne transférer que ce qui a changé ?",
+            "Séparez les métadonnées d’un fichier (nom, chemin, version) de son contenu. Lequel des deux exige une cohérence forte ?",
+            "Un appareil resté hors ligne une semaine doit rattraper son retard. Que demande-t-il au serveur ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : beaucoup de fichiers par utilisateur, des fichiers individuels énormes, des modifications hors ligne, plusieurs appareils par personne, des transferts reprenables sur réseau médiocre et des coûts de stockage qui justifient la déduplication. La plupart des changements sont de petites modifications.",
+            "Découpage : le client coupe les fichiers en blocs, de préférence avec des frontières définies par le contenu via un hachage glissant pour qu’une insertion ne décale pas tous les blocs suivants, et hache chaque bloc. Il demande au serveur quels hachages manquent et n’envoie que ceux-là, en parallèle et de façon reprenable.",
+            "Modèle de métadonnées : une entrée de fichier contient id, chemin, taille, la liste ordonnée des hachages de blocs, un numéro de version et l’appareil auteur. Chaque changement s’ajoute à un journal par utilisateur avec un curseur croissant. Les métadonnées vivent dans une base fortement cohérente, partitionnée par id d’utilisateur.",
+            "Protocole : un appareil valide une nouvelle version en envoyant la liste des blocs et la version sur laquelle il a travaillé. Les autres gardent un canal de long polling ou push, apprennent que le curseur a avancé, lisent le journal depuis leur dernier curseur et téléchargent les blocs manquants. Un appareil absent une semaine fait de même depuis un curseur plus ancien.",
+            "Conflits : si la version de base n’est plus la version courante, le serveur refuse la validation et le client garde les deux, en enregistrant sa copie comme fichier de conflit au nom explicite. La fusion automatique n’est sûre que pour les formats que le service comprend, donc la plupart des produits ne l’essaient pas.",
+            "Pannes et compromis : l’envoi de blocs est idempotent puisqu’ils sont identifiés par hachage, et une validation ne référence que des blocs existants. Un ramasse-miettes supprime les blocs orphelins après un délai de grâce. Dédupliquer entre utilisateurs économise de l’espace mais peut révéler qu’un fichier existe ailleurs, d’où une déduplication souvent limitée à un compte."
+          ],
+          "pitfalls": [
+            "Détecter les changements uniquement par la date de modification, alors que les horloges diffèrent et que certains outils conservent d’anciennes dates.",
+            "N’utiliser que des blocs de taille fixe, si bien qu’insérer quelques octets au début d’un gros fichier modifie tous les blocs suivants.",
+            "Résoudre les conflits en gardant l’horodatage le plus récent, ce qui perd sans prévenir les modifications d’un appareil."
+          ],
+          "followUps": [
+            "Comment géreriez-vous des dossiers partagés modifiés par plusieurs personnes ?",
+            "Comment permettriez-vous de restaurer un fichier tel qu’il était il y a 30 jours ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Dateisynchronisationsdienst für Desktop- und Mobilgeräte entwerfen",
+          "prompt": "Entwerfen Sie einen Dienst, der den Ordner eines Nutzers zwischen Laptop, Desktop-Rechner und Smartphone synchron hält. Ein Nutzer kann bis zu 500.000 Dateien und 2 TB Daten haben, von kleinen Textnotizen bis zu Videoprojekten mit 20 GB. Offline gemachte Änderungen müssen später synchronisiert werden, und manchmal ändert sich dieselbe Datei auf zwei Geräten, bevor eines davon synchronisiert hat. Erklären Sie, wie ein Client Änderungen erkennt und hochlädt, wie andere Geräte davon erfahren, wie Sie das Hochladen bereits vorhandener Daten vermeiden und was bei einem Konflikt passiert.",
+          "hints": [
+            "Eine ganze 20-GB-Datei wegen eines geänderten Bytes hochzuladen ist Verschwendung. Wie teilen Sie Dateien auf, damit nur geänderte Teile übertragen werden?",
+            "Trennen Sie Metadaten einer Datei (Name, Pfad, Version) von ihrem Inhalt. Was davon braucht starke Konsistenz?",
+            "Ein Gerät, das eine Woche offline war, muss aufholen. Was fragt es beim Server an?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: viele Dateien pro Nutzer, sehr große Einzeldateien, Offline-Änderungen, mehrere Geräte pro Person, fortsetzbare Übertragungen in schlechten Netzen und Speicherkosten, die Deduplizierung lohnend machen. Die meisten Änderungen sind kleine Edits an bestehenden Dateien.",
+            "Chunking: Clients teilen Dateien in Chunks, am besten mit inhaltsabhängigen Grenzen per Rolling Hash, damit ein Einfügen nicht alle folgenden Chunks verschiebt, und hashen jeden Chunk. Der Client fragt, welche Hashes dem Server fehlen, und lädt nur diese parallel und fortsetzbar in den Object Storage.",
+            "Metadatenmodell: Ein Dateieintrag hat ID, Pfad, Größe, die geordnete Liste der Chunk-Hashes, eine Versionsnummer und das schreibende Gerät. Jede Änderung wird an ein Journal pro Nutzer mit steigendem Cursor angehängt. Metadaten liegen in einer stark konsistenten Datenbank, nach Nutzer-ID geshardet.",
+            "Sync-Protokoll: Ein Gerät committet eine Version mit der Chunk-Liste und der Version, auf der seine Änderung beruht. Andere Geräte halten einen Long-Poll- oder Push-Kanal, erfahren vom neuen Cursor, holen die Journaleinträge seit ihrem letzten Cursor und laden fehlende Chunks. Ein Gerät nach einer Woche Pause macht dasselbe ab einem älteren Cursor.",
+            "Konflikte: Ist die Basisversion nicht mehr aktuell, lehnt der Server den Commit ab, und der Client behält beide Fassungen, indem er seine Kopie als klar benannte Konfliktdatei speichert. Automatisches Zusammenführen ist nur bei Formaten sicher, die der Dienst versteht, daher versuchen es die meisten Produkte nicht.",
+            "Fehler und Abwägungen: Chunk-Uploads sind idempotent, weil sie über den Hash adressiert werden, und ein Commit verweist nur auf vorhandene Chunks. Garbage Collection entfernt nicht referenzierte Chunks nach einer Schonfrist. Deduplizierung über Nutzer hinweg spart Platz, kann aber verraten, ob eine Datei anderswo existiert; viele Entwürfe deduplizieren daher nur pro Konto."
+          ],
+          "pitfalls": [
+            "Änderungen nur am Änderungszeitstempel erkennen, obwohl Geräteuhren abweichen und manche Werkzeuge alte Zeitstempel beibehalten.",
+            "Nur Chunks fester Größe verwenden, sodass ein paar eingefügte Bytes am Anfang einer großen Datei alle folgenden Chunks ändern.",
+            "Konflikte durch den neuesten Zeitstempel lösen und damit stillschweigend die Änderungen eines Geräts verlieren."
+          ],
+          "followUps": [
+            "Wie würden Sie geteilte Ordner unterstützen, in denen mehrere Personen dieselben Dateien bearbeiten?",
+            "Wie würden Sie es ermöglichen, eine Datei im Zustand von vor 30 Tagen wiederherzustellen?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم خدمة مزامنة ملفات لأجهزة الحاسوب والجوال",
+          "prompt": "صمّم خدمة تبقي مجلد المستخدم متزامنًا بين حاسوبه المحمول وحاسوبه المكتبي وهاتفه. قد يملك المستخدم حتى 500,000 ملف و2 TB من البيانات، من ملاحظات نصية صغيرة إلى مشاريع فيديو بحجم 20 GB. يجب أن تُزامَن التعديلات التي جرت دون اتصال لاحقًا، وأحيانًا يتغير الملف نفسه على جهازين قبل أن يزامن أي منهما. اشرح كيف يكتشف العميل التغييرات ويرفعها، وكيف تعلم الأجهزة الأخرى بها، وكيف تتجنب رفع بيانات تملكها الخدمة أصلًا، وماذا يحدث عند التعارض.",
+          "hints": [
+            "رفع ملف كامل بحجم 20 GB بسبب تغيير بايت واحد هدر. كيف تقسم الملفات بحيث لا ينتقل إلا الجزء المتغير؟",
+            "افصل البيانات الوصفية للملف (الاسم، المسار، الإصدار) عن محتواه. أيهما يحتاج إلى اتساق قوي؟",
+            "جهاز ظل دون اتصال أسبوعًا يحتاج إلى اللحاق. ماذا يطلب من الخادم؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: ملفات كثيرة لكل مستخدم، وملفات فردية ضخمة، وتعديلات دون اتصال، وعدة أجهزة لكل شخص، ونقل قابل للاستئناف على شبكات ضعيفة، وتكاليف تخزين تجعل إزالة التكرار مجدية. معظم التغييرات تعديلات صغيرة على ملفات موجودة.",
+            "التقسيم: يقسم العميل الملفات إلى أجزاء، ويُفضَّل أن تكون حدودها معرّفة بالمحتوى عبر تجزئة متدحرجة حتى لا يزيح الإدراج كل الأجزاء التالية، ثم يحسب تجزئة كل جزء. يسأل الخادم عن التجزئات الناقصة ويرفعها وحدها بالتوازي وبشكل قابل للاستئناف.",
+            "نموذج البيانات الوصفية: يحمل سجل الملف المعرّف والمسار والحجم وقائمة مرتبة بتجزئات الأجزاء ورقم إصدار والجهاز الذي كتبه. يُضاف كل تغيير إلى سجل يوميات لكل مستخدم بمؤشر متزايد. وتعيش البيانات الوصفية في قاعدة بيانات قوية الاتساق مقسمة حسب معرّف المستخدم.",
+            "بروتوكول المزامنة: يعتمد الجهاز إصدارًا جديدًا بإرسال قائمة الأجزاء والإصدار الذي بنى عليه تعديله. تبقي الأجهزة الأخرى قناة long-poll أو دفع، فتعرف أن المؤشر تقدم، وتجلب مدخلات اليوميات منذ آخر مؤشر لديها، وتنزّل الأجزاء الناقصة. والجهاز العائد بعد أسبوع يفعل الشيء نفسه من مؤشر أقدم.",
+            "التعارضات: إذا لم يعد الإصدار الأساسي هو الحالي، يرفض الخادم الاعتماد، ويحتفظ العميل بالنسختين بحفظ نسخته كملف تعارض باسم واضح. الدمج التلقائي آمن فقط للصيغ التي تفهمها الخدمة، ولذلك لا تحاوله معظم المنتجات.",
+            "الفشل والمفاضلات: رفع الأجزاء متساوي الأثر لأنها معرّفة بالتجزئة، ولا يشير الاعتماد إلا إلى أجزاء موجودة. يحذف جمع المهملات الأجزاء غير المشار إليها بعد مهلة سماح. إزالة التكرار بين المستخدمين توفر المساحة لكنها قد تكشف وجود ملف في حساب آخر، لذا تكتفي تصاميم كثيرة بإزالته داخل الحساب الواحد."
+          ],
+          "pitfalls": [
+            "اكتشاف التغييرات بوقت التعديل وحده، مع أن ساعات الأجهزة تختلف وبعض الأدوات تحتفظ بالطوابع الزمنية القديمة.",
+            "استخدام أجزاء ثابتة الحجم فقط، فيؤدي إدراج بضعة بايتات قرب بداية ملف كبير إلى تغيير كل الأجزاء بعدها.",
+            "حل التعارضات بالإبقاء على أحدث طابع زمني، مما يضيع تعديلات أحد الجهازين دون تنبيه."
+          ],
+          "followUps": [
+            "كيف تدعم المجلدات المشتركة التي يعدّل فيها عدة أشخاص الملفات نفسها؟",
+            "كيف تتيح للمستخدم استعادة ملف كما كان قبل 30 يومًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте сервис синхронизации файлов для компьютеров и телефонов",
+          "prompt": "Спроектируйте сервис, который синхронизирует папку пользователя между ноутбуком, настольным компьютером и телефоном. У пользователя может быть до 500 000 файлов и 2 ТБ данных, от коротких текстовых заметок до видеопроектов по 20 ГБ. Правки, сделанные офлайн, должны синхронизироваться позже, а иногда один и тот же файл меняется на двух устройствах до того, как любое из них успело синхронизироваться. Объясните, как клиент обнаруживает и загружает изменения, как о них узнают другие устройства, как не загружать данные, которые у сервиса уже есть, и что происходит при конфликте.",
+          "hints": [
+            "Загружать целиком файл на 20 ГБ из-за одного изменённого байта расточительно. Как разбить файлы, чтобы передавались только изменённые части?",
+            "Отделите метаданные файла (имя, путь, версия) от содержимого. Чему из этого нужна строгая согласованность?",
+            "Устройство неделю было офлайн и должно догнать остальных. Что оно запрашивает у сервера?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: много файлов на пользователя, очень большие отдельные файлы, офлайн-правки, несколько устройств, докачка при плохой сети и стоимость хранения, ради которой стоит дедуплицировать. Большинство изменений небольшие правки существующих файлов.",
+            "Разбиение: клиент режет файлы на блоки, лучше с границами по содержимому через скользящий хеш, чтобы вставка не сдвигала все последующие блоки, и хеширует каждый блок. Он спрашивает сервер, каких хешей не хватает, и загружает только их параллельно и с докачкой.",
+            "Модель метаданных: запись файла хранит id, путь, размер, упорядоченный список хешей блоков, номер версии и устройство-автора. Каждое изменение добавляется в журнал пользователя с растущим курсором. Метаданные лежат в строго согласованной базе, шардированной по id пользователя.",
+            "Протокол: устройство фиксирует новую версию, отправляя список блоков и версию, от которой шла правка. Остальные держат канал long polling или push, узнают о сдвиге курсора, читают журнал со своего последнего курсора и скачивают недостающие блоки. Устройство, вернувшееся через неделю, делает то же от старого курсора.",
+            "Конфликты: если базовая версия уже не текущая, сервер отклоняет фиксацию, а клиент сохраняет обе версии, записывая свою копию как конфликтный файл с понятным именем. Автоматическое слияние безопасно только для форматов, которые сервис понимает, поэтому большинство продуктов его не делает.",
+            "Отказы и компромиссы: загрузка блоков идемпотентна, раз они адресуются хешем, а фиксация ссылается только на существующие блоки. Сборка мусора удаляет блоки без ссылок после льготного периода. Дедупликация между пользователями экономит место, но может выдать, что файл есть у кого-то ещё, поэтому часто дедуплицируют только внутри аккаунта."
+          ],
+          "pitfalls": [
+            "Обнаруживать изменения только по времени модификации, хотя часы устройств расходятся, а некоторые инструменты сохраняют старые метки.",
+            "Использовать только блоки фиксированного размера, из-за чего вставка нескольких байт в начало большого файла меняет все последующие блоки.",
+            "Решать конфликты по самой свежей метке времени и молча терять правки одного из устройств."
+          ],
+          "followUps": [
+            "Как поддержать общие папки, в которых несколько человек правят одни и те же файлы?",
+            "Как дать пользователю восстановить файл в том виде, каким он был 30 дней назад?"
+          ]
+        },
+        "zh": {
+          "title": "为桌面端和移动端设计文件同步服务",
+          "prompt": "请设计一个服务，让用户的文件夹在笔记本、台式机和手机之间保持同步。一个用户最多可能有 500,000 个文件、2 TB 数据，从小的文本笔记到 20 GB 的视频项目都有。离线时做的修改之后要能同步，而且有时同一个文件在两台设备上都改了，两边都还没来得及同步。请说明客户端如何检测并上传变更、其他设备如何得知变更、如何避免上传服务端已有的数据，以及发生冲突时怎么办。",
+          "hints": [
+            "改了一个字节就重传整个 20 GB 文件太浪费了。怎样切分文件，才能只传输改动的部分？",
+            "把文件的元数据（名称、路径、版本）和内容分开。两者中哪一个需要强一致性？",
+            "一台设备离线了一周，需要追上进度。它向服务器请求什么？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：每个用户文件很多，单个文件可能很大，需要支持离线修改、多设备、网络差时可续传，存储成本也让去重变得值得。大多数变更是对已有文件的小改动。",
+            "分块：客户端把文件切成块，最好用滚动哈希按内容确定边界，这样插入数据不会让后面所有块都错位，然后计算每块的哈希。客户端询问服务端缺哪些哈希，只把这些块并行、可续传地上传到对象存储。",
+            "元数据模型：文件条目包含 id、路径、大小、按顺序排列的块哈希列表、版本号和写入它的设备。每次变更都追加到该用户的日志中，日志游标单调递增。元数据存放在按用户 id 分片的强一致数据库里。",
+            "同步协议：设备提交新版本时，发送块列表和本次修改所基于的版本。其他设备保持长轮询或推送通道，得知游标前进后，拉取自上次游标以来的日志条目，再下载缺失的块。离线一周的设备也一样，只是从更早的游标开始。",
+            "冲突：如果基础版本已不是最新，服务端拒绝提交，客户端保留两份，把自己的副本另存为命名清楚的冲突文件。只有服务理解的格式才能安全地自动合并，所以大多数产品不会尝试。",
+            "故障与取舍：块以哈希寻址，上传天然幂等；提交只会引用已存在的块。垃圾回收在宽限期后删除无人引用的块。跨用户去重能节省空间，但可能泄露某个文件是否存在于别人的账户中，因此很多设计只在同一账户内去重。"
+          ],
+          "pitfalls": [
+            "只靠修改时间检测变更，忽略了设备时钟不一致，以及有些工具会保留旧的时间戳。",
+            "只用固定大小的块，导致在大文件开头插入几个字节就让之后的所有块都变了。",
+            "冲突时保留时间戳最新的版本，悄悄丢掉另一台设备的修改。"
+          ],
+          "followUps": [
+            "如何支持多人编辑同一批文件的共享文件夹？",
+            "如何让用户把文件恢复到 30 天前的样子？"
+          ]
+        },
+        "ja": {
+          "title": "デスクトップとモバイル向けのファイル同期サービスを設計する",
+          "prompt": "ユーザーのフォルダーをノートパソコン、デスクトップ、スマートフォンの間で同期し続けるサービスを設計してください。1 人あたり最大 50 万ファイル、2 TB のデータがあり、小さなテキストメモから 20 GB の動画プロジェクトまで含まれます。オフラインで行った編集は後で同期する必要があり、同じファイルがどちらも同期する前に 2 台の端末で変更されることもあります。クライアントが変更を検出してアップロードする方法、他の端末が変更を知る方法、サービスがすでに持っているデータを再送しない方法、そして競合時の動きを説明してください。",
+          "hints": [
+            "1 バイトの変更で 20 GB のファイル全体を送り直すのは無駄です。変わった部分だけを送るには、ファイルをどう分割しますか。",
+            "ファイルのメタデータ（名前、パス、バージョン）と中身を分けて考えましょう。強い整合性が必要なのはどちらですか。",
+            "1 週間オフラインだった端末が追いつく必要があります。サーバーに何を問い合わせますか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：ユーザーあたりのファイル数が多く、単体で巨大なファイルもあり、オフライン編集、複数端末、回線の悪い環境での再開可能な転送が必要です。ストレージ費用から重複排除にも価値があります。変更の大半は既存ファイルへの小さな編集です。",
+            "チャンク分割：クライアントはファイルをチャンクに分けます。ローリングハッシュで内容に基づく境界を決めると、挿入があっても後続のチャンクがすべてずれることはありません。各チャンクのハッシュを計算し、サーバーにないハッシュだけを並列かつ再開可能な形でアップロードします。",
+            "メタデータモデル：ファイルのエントリーは id、パス、サイズ、チャンクハッシュの順序付きリスト、バージョン番号、書き込んだ端末を持ちます。変更はすべて、単調増加するカーソル付きのユーザーごとのジャーナルに追記します。メタデータはユーザー id でシャードした強整合なデータベースに置きます。",
+            "同期プロトコル：端末はチャンクのリストと、編集の元にしたバージョンを送って新しいバージョンをコミットします。他の端末はロングポーリングかプッシュの経路でカーソルが進んだことを知り、前回のカーソル以降のジャーナルを取得して足りないチャンクをダウンロードします。1 週間ぶりの端末も、古いカーソルから同じことをします。",
+            "競合：元にしたバージョンがもう最新でなければ、サーバーはコミットを拒否し、クライアントは自分の版を分かりやすい名前の競合ファイルとして保存して両方を残します。自動マージが安全なのはサービスが理解できる形式だけなので、多くの製品は試みません。",
+            "障害とトレードオフ：チャンクはハッシュで識別するのでアップロードは冪等で、コミットは存在するチャンクしか参照しません。参照されないチャンクは猶予期間の後にガベージコレクションで消します。ユーザーをまたいだ重複排除は容量を節約しますが、他人のアカウントにファイルがあるかどうかを漏らしかねないため、アカウント内に限る設計が多くあります。"
+          ],
+          "pitfalls": [
+            "更新日時だけで変更を検出する。端末ごとに時計はずれますし、古いタイムスタンプを保つツールもあります。",
+            "固定長のチャンクだけを使い、大きなファイルの先頭に数バイト挿入しただけで後続のチャンクがすべて変わる。",
+            "最新のタイムスタンプを残す方法で競合を解決し、片方の端末の編集を黙って失う。"
+          ],
+          "followUps": [
+            "複数人が同じファイルを編集する共有フォルダーをどうサポートしますか。",
+            "30 日前の状態にファイルを戻せるようにするにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

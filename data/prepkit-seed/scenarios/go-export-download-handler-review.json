@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "go-export-download-handler-review",
+    "mode": "review",
+    "language": "go",
+    "difficulty": "hard",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review an export download handler and its tests",
+        "brief": "Members download their finished data exports, stored on disk as Dir/<memberID>/<file>. You asked an AI assistant for an http.Handler and its tests in Go. MemberID(ctx) in session.go returns the signed-in member’s ID, or an empty string when the request has no session; WithMember(ctx, id) sets it in tests. The handler takes the file name from ?file= and must only ever serve a file from the signed-in member’s own directory. It answers 401 without a session and 404 for anything it will not serve, without revealing server details. The tests are meant to prove that one member cannot read another member’s export. Review the code and the tests."
+      },
+      "es": {
+        "title": "Revisa un handler de descarga de exportaciones y sus pruebas",
+        "brief": "Los miembros descargan sus exportaciones de datos terminadas, guardadas en disco como Dir/<memberID>/<file>. Le pediste a un asistente de IA un http.Handler en Go y sus pruebas. MemberID(ctx), en session.go, devuelve el ID del miembro con sesión iniciada, o una cadena vacía si la petición no tiene sesión; WithMember(ctx, id) lo fija en las pruebas. El handler toma el nombre del archivo de ?file= y solo debe servir archivos del directorio del propio miembro con sesión. Responde 401 sin sesión y 404 para todo lo que no vaya a servir, sin revelar detalles del servidor. Las pruebas deben demostrar que un miembro no puede leer la exportación de otro. Revisa el código y las pruebas."
+      },
+      "fr": {
+        "title": "Relire un handler de téléchargement d’exports et ses tests",
+        "brief": "Les membres téléchargent leurs exports de données terminés, stockés sur disque sous Dir/<memberID>/<file>. Vous avez demandé à un assistant IA un http.Handler en Go et ses tests. MemberID(ctx), dans session.go, renvoie l’identifiant du membre connecté, ou une chaîne vide si la requête n’a pas de session ; WithMember(ctx, id) le définit dans les tests. Le handler lit le nom du fichier dans ?file= et ne doit servir que des fichiers du répertoire du membre connecté. Il répond 401 sans session et 404 pour tout ce qu’il ne servira pas, sans révéler de détails sur le serveur. Les tests doivent prouver qu’un membre ne peut pas lire l’export d’un autre. Relisez le code et les tests."
+      },
+      "de": {
+        "title": "Download-Handler für Exporte und seine Tests prüfen",
+        "brief": "Mitglieder laden ihre fertigen Datenexporte herunter, die auf der Festplatte als Dir/<memberID>/<file> liegen. Sie haben einen KI-Assistenten um einen http.Handler in Go samt Tests gebeten. MemberID(ctx) aus session.go liefert die ID des angemeldeten Mitglieds oder eine leere Zeichenkette, wenn die Anfrage keine Sitzung hat; WithMember(ctx, id) setzt sie in Tests. Der Handler liest den Dateinamen aus ?file= und darf ausschließlich Dateien aus dem eigenen Verzeichnis des angemeldeten Mitglieds ausliefern. Ohne Sitzung antwortet er mit 401, für alles, was er nicht ausliefert, mit 404, ohne Serverdetails preiszugeben. Die Tests sollen beweisen, dass ein Mitglied den Export eines anderen nicht lesen kann. Prüfen Sie Code und Tests."
+      },
+      "ar": {
+        "title": "راجِع معالج تنزيل الملفات المصدَّرة واختباراته",
+        "brief": "ينزّل الأعضاء ملفات بياناتهم المصدَّرة الجاهزة، المخزّنة على القرص بالمسار Dir/<memberID>/<file>. طلبتَ من مساعد ذكاء اصطناعي كتابة http.Handler بلغة Go مع اختباراته. تُرجع MemberID(ctx) في session.go معرّف العضو المسجّل الدخول، أو نصًا فارغًا إذا لم يكن للطلب جلسة؛ وتضبطه WithMember(ctx, id) في الاختبارات. يأخذ المعالج اسم الملف من ?file= ويجب ألا يقدّم إلا ملفًا من مجلد العضو المسجّل نفسه. ويردّ بـ 401 عند غياب الجلسة، وبـ 404 لكل ما لن يقدّمه، دون كشف تفاصيل الخادم. والغرض من الاختبارات إثبات أن العضو لا يستطيع قراءة ملف عضو آخر. راجِع الشيفرة والاختبارات."
+      },
+      "ru": {
+        "title": "Проверьте обработчик скачивания выгрузок и его тесты",
+        "brief": "Участники скачивают готовые выгрузки своих данных, которые лежат на диске как Dir/<memberID>/<file>. Вы попросили ИИ-ассистента написать на Go http.Handler и тесты к нему. MemberID(ctx) из session.go возвращает ID вошедшего участника или пустую строку, если у запроса нет сессии; WithMember(ctx, id) задаёт его в тестах. Обработчик берёт имя файла из ?file= и должен отдавать только файлы из собственной папки вошедшего участника. Без сессии он отвечает 401, а на всё, что не отдаёт, 404, не раскрывая деталей сервера. Тесты должны доказать, что участник не может прочитать выгрузку другого участника. Проверьте код и тесты."
+      },
+      "zh": {
+        "title": "审查导出文件下载处理器及其测试",
+        "brief": "会员会下载已生成的数据导出文件，文件在磁盘上存为 Dir/<memberID>/<file>。您让 AI 助手用 Go 编写一个 http.Handler 及其测试。session.go 中的 MemberID(ctx) 返回已登录会员的 ID，请求没有会话时返回空字符串；测试中用 WithMember(ctx, id) 设置它。处理器从 ?file= 读取文件名，只能提供已登录会员自己目录下的文件。没有会话时返回 401，凡是不提供的内容一律返回 404，且不得暴露服务器细节。这些测试的目的是证明一个会员无法读取另一个会员的导出文件。请审查代码和测试。"
+      },
+      "ja": {
+        "title": "エクスポートのダウンロードハンドラーとテストをレビューする",
+        "brief": "メンバーは、完成したデータエクスポートをダウンロードします。ファイルはディスク上に Dir/<memberID>/<file> として保存されています。AI アシスタントに、Go の http.Handler とそのテストを依頼しました。session.go の MemberID(ctx) はログイン中のメンバーの ID を返し、セッションのないリクエストでは空文字列を返します。テストでは WithMember(ctx, id) で設定します。ハンドラーは ?file= からファイル名を受け取り、ログイン中のメンバー自身のディレクトリにあるファイルだけを返さなければなりません。セッションがなければ 401、返さないものにはすべて 404 で応答し、サーバーの詳細を漏らしてはいけません。テストの目的は、あるメンバーが別のメンバーのエクスポートを読めないことの証明です。コードとテストをレビューしてください。"
+      }
+    },
+    "code": "package exports\n\nimport (\n\t\"net/http\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"time\"\n)\n\n// Handler serves finished export files stored as Dir/<memberID>/<file>.\n// MemberID and WithMember live in session.go.\ntype Handler struct {\n\tDir string\n}\n\nfunc (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n\tmember := MemberID(r.Context())\n\tname := r.URL.Query().Get(\"file\")\n\tif name == \"\" {\n\t\thttp.Error(w, \"missing file parameter\", http.StatusBadRequest)\n\t\treturn\n\t}\n\n\tpath := filepath.Join(h.Dir, member, name)\n\tf, err := os.Open(path)\n\tif err != nil {\n\t\thttp.Error(w, err.Error(), http.StatusNotFound)\n\t\treturn\n\t}\n\tdefer f.Close()\n\n\tw.Header().Set(\"Content-Type\", \"text/csv\")\n\thttp.ServeContent(w, r, filepath.Base(path), time.Time{}, f)\n}\n\n// ---- exports_test.go ----\n\npackage exports\n\nimport (\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"testing\"\n)\n\nfunc serve(t *testing.T, dir, member, query string) *httptest.ResponseRecorder {\n\tt.Helper()\n\treq := httptest.NewRequest(http.MethodGet, \"/exports?\"+query, nil)\n\treq = req.WithContext(WithMember(req.Context(), member))\n\trec := httptest.NewRecorder()\n\tHandler{Dir: dir}.ServeHTTP(rec, req)\n\treturn rec\n}\n\nfunc TestServesOwnExport(t *testing.T) {\n\tdir := t.TempDir()\n\tos.MkdirAll(filepath.Join(dir, \"alice\"), 0o700)\n\tos.WriteFile(filepath.Join(dir, \"alice\", \"may.csv\"), []byte(\"id,total\\n1,40\\n\"), 0o600)\n\n\trec := serve(t, dir, \"alice\", \"file=may.csv\")\n\n\tif rec.Code != http.StatusOK || rec.Body.String() != \"id,total\\n1,40\\n\" {\n\t\tt.Fatalf(\"got %d %q\", rec.Code, rec.Body.String())\n\t}\n}\n\nfunc TestRejectsOtherMembersExport(t *testing.T) {\n\tdir := t.TempDir()\n\tos.MkdirAll(filepath.Join(dir, \"alice\"), 0o700)\n\n\trec := serve(t, dir, \"alice\", \"file=../bob/may.csv\")\n\n\tif rec.Code == http.StatusOK {\n\t\tt.Fatalf(\"served another member's export: %d\", rec.Code)\n\t}\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [17, 17],
+        "type": "security",
+        "severity": "high",
+        "why": {
+          "en": "The handler never checks for an empty member ID. filepath.Join drops empty elements, so an anonymous request for ?file=bob/may.csv resolves to Dir/bob/may.csv and serves Bob’s export to anyone who can guess a member ID and a file name. No traversal sequence is needed.",
+          "es": "El handler nunca comprueba si el ID del miembro está vacío. filepath.Join descarta los elementos vacíos, así que una petición anónima con ?file=bob/may.csv apunta a Dir/bob/may.csv y entrega la exportación de Bob a cualquiera que adivine un ID de miembro y un nombre de archivo. No hace falta ninguna secuencia de recorrido de rutas.",
+          "fr": "Le handler ne vérifie jamais si l’identifiant du membre est vide. filepath.Join ignore les éléments vides : une requête anonyme avec ?file=bob/may.csv aboutit à Dir/bob/may.csv et sert l’export de Bob à quiconque devine un identifiant de membre et un nom de fichier. Aucune séquence de remontée de répertoire n’est nécessaire.",
+          "de": "Der Handler prüft nie auf eine leere Mitglieds-ID. filepath.Join lässt leere Elemente weg, daher landet eine anonyme Anfrage mit ?file=bob/may.csv bei Dir/bob/may.csv und liefert Bobs Export an jeden, der eine Mitglieds-ID und einen Dateinamen errät. Dafür braucht es nicht einmal ../-Sequenzen.",
+          "ar": "لا يتحقق المعالج أبدًا من أن معرّف العضو فارغ. تتجاهل filepath.Join العناصر الفارغة، فيصل طلب مجهول الهوية بـ ?file=bob/may.csv إلى Dir/bob/may.csv ويقدّم ملف Bob لأي شخص يخمّن معرّف عضو واسم ملف. ولا حاجة حتى إلى تسلسلات اجتياز المسار.",
+          "ru": "Обработчик не проверяет, что ID участника пуст. filepath.Join отбрасывает пустые элементы, поэтому анонимный запрос с ?file=bob/may.csv превращается в Dir/bob/may.csv и отдаёт выгрузку Боба любому, кто угадает ID участника и имя файла. Последовательности ../ для этого даже не нужны.",
+          "zh": "处理器从不检查会员 ID 是否为空。filepath.Join 会忽略空元素，于是一个匿名请求 ?file=bob/may.csv 会解析为 Dir/bob/may.csv，把 Bob 的导出文件交给任何猜得出会员 ID 和文件名的人，甚至不需要路径穿越序列。",
+          "ja": "ハンドラーはメンバー ID が空かどうかを確認していません。filepath.Join は空の要素を無視するため、匿名リクエストの ?file=bob/may.csv は Dir/bob/may.csv になり、メンバー ID とファイル名を推測できる人なら誰にでも Bob のエクスポートを渡してしまいます。パストラバーサルの記号すら要りません。"
+        },
+        "fixes": {
+          "en": [
+            "Right after MemberID, return 401 when member is empty.",
+            "Wrap the handler in middleware that rejects requests without a session, and keep an explicit empty-ID check here as a second guard."
+          ],
+          "es": [
+            "Justo después de MemberID, responde 401 si member está vacío.",
+            "Envuelve el handler en un middleware que rechace las peticiones sin sesión y mantén aquí una comprobación explícita del ID vacío como segunda barrera."
+          ],
+          "fr": [
+            "Juste après MemberID, répondre 401 si member est vide.",
+            "Envelopper le handler dans un middleware qui refuse les requêtes sans session, et garder ici une vérification explicite de l’identifiant vide en seconde barrière."
+          ],
+          "de": [
+            "Direkt nach MemberID mit 401 antworten, wenn member leer ist.",
+            "Den Handler in eine Middleware einbetten, die Anfragen ohne Sitzung ablehnt, und hier zusätzlich eine ausdrückliche Prüfung auf leere IDs behalten."
+          ],
+          "ar": [
+            "مباشرة بعد MemberID، أرجِع 401 إذا كانت قيمة member فارغة.",
+            "غلّف المعالج بوسيط (middleware) يرفض الطلبات التي لا جلسة لها، واحتفظ هنا بفحص صريح للمعرّف الفارغ كحاجز ثانٍ."
+          ],
+          "ru": [
+            "Сразу после MemberID отвечать 401, если member пуст.",
+            "Обернуть обработчик в middleware, отклоняющий запросы без сессии, и оставить здесь явную проверку пустого ID как второй рубеж."
+          ],
+          "zh": [
+            "在 MemberID 之后立即检查：member 为空时返回 401。",
+            "用拒绝无会话请求的中间件包裹处理器，同时在这里保留对空 ID 的显式检查，作为第二道防线。"
+          ],
+          "ja": [
+            "MemberID の直後で、member が空なら 401 を返す。",
+            "セッションのないリクエストを拒否するミドルウェアでハンドラーを包み、ここでも空 ID の明示的なチェックを二重の守りとして残す。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [24, 24],
+        "type": "security",
+        "severity": "high",
+        "why": {
+          "en": "name comes from the query string and Join cleans .. segments, so ?file=../bob/may.csv becomes Dir/bob/may.csv. Any signed-in member can read any other member’s export, a cross-account data leak.",
+          "es": "name viene de la query string y Join resuelve los segmentos .., así que ?file=../bob/may.csv se convierte en Dir/bob/may.csv. Cualquier miembro con sesión puede leer la exportación de cualquier otro, una fuga de datos entre cuentas.",
+          "fr": "name vient de la query string et Join résout les segments .. : ?file=../bob/may.csv devient Dir/bob/may.csv. N’importe quel membre connecté peut lire l’export de n’importe quel autre membre, une fuite de données entre comptes.",
+          "de": "name kommt aus dem Query-String, und Join löst ..-Segmente auf, aus ?file=../bob/may.csv wird also Dir/bob/may.csv. Jedes angemeldete Mitglied kann den Export jedes anderen lesen, ein kontoübergreifendes Datenleck.",
+          "ar": "يأتي name من سلسلة الاستعلام، وتحلّ Join مقاطع ..، فيصبح ?file=../bob/may.csv هو Dir/bob/may.csv. يستطيع أي عضو مسجّل الدخول قراءة ملف أي عضو آخر، وهذا تسريب بيانات بين الحسابات.",
+          "ru": "name приходит из строки запроса, а Join сворачивает сегменты .., так что ?file=../bob/may.csv превращается в Dir/bob/may.csv. Любой вошедший участник может прочитать выгрузку любого другого, а это утечка данных между аккаунтами.",
+          "zh": "name 来自查询字符串，而 Join 会把 .. 段规整掉，于是 ?file=../bob/may.csv 变成 Dir/bob/may.csv。任何已登录会员都能读取其他会员的导出文件，这是跨账户的数据泄露。",
+          "ja": "name はクエリ文字列から来ており、Join は .. を解決するため、?file=../bob/may.csv は Dir/bob/may.csv になります。ログイン中のメンバーなら誰でも他のメンバーのエクスポートを読めてしまい、アカウントをまたいだデータ漏えいになります。"
+        },
+        "fixes": {
+          "en": [
+            "Reject the name unless filepath.IsLocal(name) is true and name equals filepath.Base(name), then join it.",
+            "Open files through os.OpenRoot(filepath.Join(h.Dir, member)) and root.Open(name) (Go 1.24 and later), which refuses paths and symlinks that escape the directory."
+          ],
+          "es": [
+            "Rechaza el nombre salvo que filepath.IsLocal(name) sea true y name sea igual a filepath.Base(name); solo entonces únelo a la ruta.",
+            "Abre los archivos con os.OpenRoot(filepath.Join(h.Dir, member)) y root.Open(name) (Go 1.24 o posterior), que rechaza rutas y enlaces simbólicos que salgan del directorio."
+          ],
+          "fr": [
+            "Refuser le nom sauf si filepath.IsLocal(name) est vrai et que name vaut filepath.Base(name), puis seulement l’ajouter au chemin.",
+            "Ouvrir les fichiers via os.OpenRoot(filepath.Join(h.Dir, member)) et root.Open(name) (Go 1.24 ou plus récent), qui refuse les chemins et liens symboliques sortant du répertoire."
+          ],
+          "de": [
+            "Den Namen ablehnen, außer filepath.IsLocal(name) ist wahr und name entspricht filepath.Base(name); erst dann zusammensetzen.",
+            "Dateien über os.OpenRoot(filepath.Join(h.Dir, member)) und root.Open(name) öffnen (ab Go 1.24), das Pfade und symbolische Links ablehnt, die das Verzeichnis verlassen."
+          ],
+          "ar": [
+            "ارفض الاسم ما لم تكن filepath.IsLocal(name) صحيحة وكان name مساويًا لـ filepath.Base(name)، وبعدها فقط اضمّه إلى المسار.",
+            "افتح الملفات عبر os.OpenRoot(filepath.Join(h.Dir, member)) ثم root.Open(name) (في Go 1.24 وما بعده)، فهي ترفض المسارات والروابط الرمزية التي تخرج من المجلد."
+          ],
+          "ru": [
+            "Отклонять имя, если filepath.IsLocal(name) не истинно или name не равно filepath.Base(name), и только потом соединять путь.",
+            "Открывать файлы через os.OpenRoot(filepath.Join(h.Dir, member)) и root.Open(name) (Go 1.24 и новее): они не пропускают пути и символические ссылки за пределы папки."
+          ],
+          "zh": [
+            "除非 filepath.IsLocal(name) 为 true 且 name 等于 filepath.Base(name)，否则拒绝该文件名，然后再拼接路径。",
+            "通过 os.OpenRoot(filepath.Join(h.Dir, member)) 和 root.Open(name) 打开文件（Go 1.24 及以上），它会拒绝逃出该目录的路径和符号链接。"
+          ],
+          "ja": [
+            "filepath.IsLocal(name) が true で、かつ name が filepath.Base(name) と等しい場合を除いて名前を拒否し、そのうえでパスを結合する。",
+            "os.OpenRoot(filepath.Join(h.Dir, member)) と root.Open(name)（Go 1.24 以降）でファイルを開く。ディレクトリの外に出るパスやシンボリックリンクは拒否される。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [27, 27],
+        "type": "security",
+        "severity": "medium",
+        "why": {
+          "en": "err.Error() includes the absolute path, for example open /srv/exports/alice/june.csv: no such file or directory, and it reads differently for missing files and permission errors. That reveals the storage layout and which files exist, which the brief rules out.",
+          "es": "err.Error() incluye la ruta absoluta, por ejemplo open /srv/exports/alice/june.csv: no such file or directory, y el texto cambia entre archivos inexistentes y errores de permisos. Eso revela la estructura de almacenamiento y qué archivos existen, algo que el enunciado prohíbe.",
+          "fr": "err.Error() contient le chemin absolu, par exemple open /srv/exports/alice/june.csv: no such file or directory, et le texte diffère entre fichier absent et erreur de permission. Cela révèle l’organisation du stockage et les fichiers existants, ce que l’énoncé exclut.",
+          "de": "err.Error() enthält den absoluten Pfad, etwa open /srv/exports/alice/june.csv: no such file or directory, und lautet bei fehlenden Dateien anders als bei Rechtefehlern. So werden die Ablagestruktur und vorhandene Dateien sichtbar, was die Aufgabe ausschließt.",
+          "ar": "تحتوي err.Error() على المسار المطلق، مثل open /srv/exports/alice/june.csv: no such file or directory، ويختلف نصها بين الملف غير الموجود وخطأ الصلاحيات. هذا يكشف بنية التخزين والملفات الموجودة، وهو ما يمنعه الوصف.",
+          "ru": "err.Error() содержит абсолютный путь, например open /srv/exports/alice/june.csv: no such file or directory, и текст различается для отсутствующих файлов и ошибок прав доступа. Это раскрывает структуру хранилища и то, какие файлы существуют, что задание запрещает.",
+          "zh": "err.Error() 包含绝对路径，例如 open /srv/exports/alice/june.csv: no such file or directory，而且文件不存在和权限错误时的文字不同。这会暴露存储结构以及哪些文件存在，而题目明确不允许。",
+          "ja": "err.Error() には、たとえば open /srv/exports/alice/june.csv: no such file or directory のように絶対パスが含まれ、ファイルがない場合と権限エラーの場合で文言も変わります。ストレージの構成やどのファイルが存在するかが分かってしまい、仕様に反します。"
+        },
+        "fixes": {
+          "en": [
+            "Log err on the server and reply with http.Error(w, \"not found\", http.StatusNotFound).",
+            "Log the error and call http.NotFound(w, r)."
+          ],
+          "es": [
+            "Registra err en el servidor y responde con http.Error(w, \"not found\", http.StatusNotFound).",
+            "Registra el error y llama a http.NotFound(w, r)."
+          ],
+          "fr": [
+            "Journaliser err côté serveur et répondre avec http.Error(w, \"not found\", http.StatusNotFound).",
+            "Journaliser l’erreur et appeler http.NotFound(w, r)."
+          ],
+          "de": [
+            "err serverseitig protokollieren und mit http.Error(w, \"not found\", http.StatusNotFound) antworten.",
+            "Den Fehler protokollieren und http.NotFound(w, r) aufrufen."
+          ],
+          "ar": [
+            "سجّل err على الخادم وردّ بـ http.Error(w, \"not found\", http.StatusNotFound).",
+            "سجّل الخطأ واستدعِ http.NotFound(w, r)."
+          ],
+          "ru": [
+            "Логировать err на сервере и отвечать http.Error(w, \"not found\", http.StatusNotFound).",
+            "Залогировать ошибку и вызвать http.NotFound(w, r)."
+          ],
+          "zh": [
+            "在服务器端记录 err，响应 http.Error(w, \"not found\", http.StatusNotFound)。",
+            "记录错误后调用 http.NotFound(w, r)。"
+          ],
+          "ja": [
+            "err はサーバー側でログに記録し、http.Error(w, \"not found\", http.StatusNotFound) で応答する。",
+            "エラーをログに記録してから http.NotFound(w, r) を呼ぶ。"
+          ]
+        }
+      },
+      {
+        "id": "d4",
+        "lines": [69, 76],
+        "type": "untestable_test",
+        "severity": "high",
+        "why": {
+          "en": "The test asks for ../bob/may.csv but never creates Bob’s file, so the handler returns 404 whether or not it is vulnerable. It passes against the code above, which does serve other members’ files, and gives false confidence about the one property it exists to prove.",
+          "es": "La prueba pide ../bob/may.csv pero nunca crea el archivo de Bob, así que el handler devuelve 404 sea vulnerable o no. Pasa con el código de arriba, que sí sirve archivos de otros miembros, y da una falsa confianza justo sobre la propiedad que debía demostrar.",
+          "fr": "Le test demande ../bob/may.csv mais ne crée jamais le fichier de Bob : le handler renvoie 404, vulnérable ou non. Il passe avec le code ci-dessus, qui sert pourtant les fichiers des autres membres, et donne une fausse assurance sur la seule propriété qu’il devait prouver.",
+          "de": "Der Test fragt ../bob/may.csv an, legt Bobs Datei aber nie an. Der Handler antwortet also mit 404, ob er verwundbar ist oder nicht. Der Test besteht mit dem Code oben, der fremde Exporte tatsächlich ausliefert, und erzeugt falsche Sicherheit genau für die Eigenschaft, die er beweisen soll.",
+          "ar": "يطلب الاختبار ../bob/may.csv لكنه لا ينشئ ملف Bob أبدًا، فيُرجع المعالج 404 سواء كان معرّضًا للثغرة أم لا. وهو ينجح مع الشيفرة أعلاه التي تقدّم فعلًا ملفات الأعضاء الآخرين، فيمنح ثقة زائفة في الخاصية الوحيدة التي وُجد لإثباتها.",
+          "ru": "Тест запрашивает ../bob/may.csv, но так и не создаёт файл Боба, поэтому обработчик отвечает 404 независимо от того, уязвим он или нет. Тест проходит на коде выше, который на самом деле отдаёт чужие выгрузки, и создаёт ложную уверенность ровно в том свойстве, ради которого написан.",
+          "zh": "测试请求 ../bob/may.csv，却从未创建 Bob 的文件，所以无论处理器有没有漏洞都会返回 404。它在上面那段确实会泄露他人文件的代码上也能通过，恰恰在它要证明的那一点上给人虚假的信心。",
+          "ja": "テストは ../bob/may.csv を要求しますが、Bob のファイルを作っていないため、脆弱かどうかに関係なくハンドラーは 404 を返します。実際に他のメンバーのファイルを返してしまう上記のコードでも合格し、証明すべき唯一の性質について誤った安心感を与えます。"
+        },
+        "fixes": {
+          "en": [
+            "Create Dir/bob/may.csv with known content, request ../bob/may.csv as alice, and assert both a 404 and that the body does not contain Bob’s content.",
+            "Add table cases for an anonymous request for bob/may.csv and for absolute or encoded paths, each with a real target file on disk."
+          ],
+          "es": [
+            "Crea Dir/bob/may.csv con un contenido conocido, pide ../bob/may.csv como alice y comprueba tanto el 404 como que el cuerpo no contenga los datos de Bob.",
+            "Añade casos de tabla para una petición anónima de bob/may.csv y para rutas absolutas o codificadas, cada uno con un archivo de destino real en disco."
+          ],
+          "fr": [
+            "Créer Dir/bob/may.csv avec un contenu connu, demander ../bob/may.csv en tant qu’alice, et vérifier à la fois le 404 et l’absence du contenu de Bob dans la réponse.",
+            "Ajouter des cas de table pour une requête anonyme sur bob/may.csv et pour des chemins absolus ou encodés, chacun avec un vrai fichier cible sur le disque."
+          ],
+          "de": [
+            "Dir/bob/may.csv mit bekanntem Inhalt anlegen, ../bob/may.csv als alice anfragen und sowohl 404 prüfen als auch, dass der Body Bobs Inhalt nicht enthält.",
+            "Tabellenfälle für eine anonyme Anfrage nach bob/may.csv sowie für absolute oder kodierte Pfade ergänzen, jeweils mit echter Zieldatei auf der Festplatte."
+          ],
+          "ar": [
+            "أنشئ Dir/bob/may.csv بمحتوى معروف، واطلب ../bob/may.csv بصفتك alice، وتحقق من 404 ومن أن الاستجابة لا تحتوي على بيانات Bob.",
+            "أضف حالات جدولية لطلب مجهول الهوية لـ bob/may.csv، ولمسارات مطلقة أو مرمَّزة، مع ملف هدف حقيقي على القرص في كل حالة."
+          ],
+          "ru": [
+            "Создать Dir/bob/may.csv с известным содержимым, запросить ../bob/may.csv от имени alice и проверить и код 404, и то, что в теле ответа нет данных Боба.",
+            "Добавить табличные случаи для анонимного запроса bob/may.csv и для абсолютных или закодированных путей, в каждом с реальным целевым файлом на диске."
+          ],
+          "zh": [
+            "创建内容已知的 Dir/bob/may.csv，以 alice 身份请求 ../bob/may.csv，同时断言返回 404 且响应体中不含 Bob 的内容。",
+            "增加表驱动用例：匿名请求 bob/may.csv、绝对路径和编码后的路径，每个用例在磁盘上都要有真实的目标文件。"
+          ],
+          "ja": [
+            "内容が分かっている Dir/bob/may.csv を作成し、alice として ../bob/may.csv を要求して、404 であることと本文に Bob の内容が含まれないことの両方を確認する。",
+            "匿名での bob/may.csv の要求、絶対パスやエンコードされたパスのテーブルケースを追加し、どのケースでもディスク上に実在する対象ファイルを用意する。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A test that creates a file for a second member and requests it as alice with ../bob/may.csv; it must fail on the shipped handler, which serves the file.",
+        "An anonymous request (WithMember with an empty ID) for bob/may.csv that expects 401.",
+        "A check that 404 bodies contain no paths or operating system error text.",
+        "A mutation check on the tests: remove the guard from the fixed handler and confirm the traversal test turns red.",
+        "Cases for absolute names, an encoded ../ in the query, and a symlink inside the member directory that points outside it."
+      ],
+      "es": [
+        "Una prueba que cree un archivo para un segundo miembro y lo pida como alice con ../bob/may.csv; debe fallar con el handler entregado, que sirve el archivo.",
+        "Una petición anónima (WithMember con un ID vacío) de bob/may.csv que espere 401.",
+        "Una comprobación de que las respuestas 404 no contienen rutas ni textos de error del sistema operativo.",
+        "Una prueba de mutación sobre las pruebas: quita la protección del handler corregido y confirma que la prueba de recorrido de rutas se pone en rojo.",
+        "Casos con nombres absolutos, un ../ codificado en la query y un enlace simbólico dentro del directorio del miembro que apunte fuera de él."
+      ],
+      "fr": [
+        "Un test qui crée un fichier pour un second membre et le demande en tant qu’alice avec ../bob/may.csv ; il doit échouer avec le handler livré, qui sert le fichier.",
+        "Une requête anonyme (WithMember avec un identifiant vide) sur bob/may.csv qui attend 401.",
+        "Une vérification que les réponses 404 ne contiennent ni chemin ni message d’erreur du système d’exploitation.",
+        "Un test de mutation des tests : retirer la protection du handler corrigé et confirmer que le test de remontée de répertoire passe au rouge.",
+        "Des cas avec des noms absolus, un ../ encodé dans la query et un lien symbolique dans le répertoire du membre qui pointe à l’extérieur."
+      ],
+      "de": [
+        "Ein Test, der eine Datei für ein zweites Mitglied anlegt und sie als alice mit ../bob/may.csv anfragt; er muss mit dem gelieferten Handler fehlschlagen, der die Datei ausliefert.",
+        "Eine anonyme Anfrage (WithMember mit leerer ID) nach bob/may.csv, die 401 erwartet.",
+        "Eine Prüfung, dass 404-Antworten keine Pfade und keine Fehlertexte des Betriebssystems enthalten.",
+        "Ein Mutationstest für die Tests: die Schutzprüfung aus dem korrigierten Handler entfernen und bestätigen, dass der Traversal-Test rot wird.",
+        "Fälle für absolute Namen, ein kodiertes ../ in der Query und einen symbolischen Link im Mitgliedsverzeichnis, der nach außen zeigt."
+      ],
+      "ar": [
+        "اختبار ينشئ ملفًا لعضو ثانٍ ويطلبه بصفة alice عبر ../bob/may.csv؛ يجب أن يفشل مع المعالج المسلَّم الذي يقدّم الملف فعلًا.",
+        "طلب مجهول الهوية (WithMember بمعرّف فارغ) لـ bob/may.csv يتوقع 401.",
+        "فحص يتأكد من أن ردود 404 لا تحتوي على مسارات ولا على نصوص أخطاء نظام التشغيل.",
+        "اختبار تحوير للاختبارات نفسها: احذف الحماية من المعالج المصحَّح وتأكد من أن اختبار اجتياز المسار يفشل.",
+        "حالات لأسماء مطلقة، ولـ ../ مرمَّز في سلسلة الاستعلام، ولرابط رمزي داخل مجلد العضو يشير إلى خارجه."
+      ],
+      "ru": [
+        "Тест, который создаёт файл второго участника и запрашивает его от имени alice через ../bob/may.csv; на присланном обработчике, который отдаёт файл, он должен падать.",
+        "Анонимный запрос (WithMember с пустым ID) к bob/may.csv с ожиданием 401.",
+        "Проверка, что в ответах 404 нет путей и текстов ошибок операционной системы.",
+        "Мутационная проверка тестов: убрать защиту из исправленного обработчика и убедиться, что тест на обход путей краснеет.",
+        "Случаи с абсолютными именами, закодированным ../ в строке запроса и символической ссылкой внутри папки участника, ведущей наружу."
+      ],
+      "zh": [
+        "为第二个会员创建文件，再以 alice 身份通过 ../bob/may.csv 请求它；在会泄露该文件的现有处理器上，这个测试必须失败。",
+        "匿名请求（WithMember 传入空 ID）bob/may.csv，期望 401。",
+        "检查 404 响应体中不含路径或操作系统错误文字。",
+        "对测试做变异检查：去掉修复后处理器中的防护，确认路径穿越测试会变红。",
+        "覆盖绝对路径名、查询中编码后的 ../，以及会员目录中指向目录外的符号链接。"
+      ],
+      "ja": [
+        "2人目のメンバーのファイルを作成し、alice として ../bob/may.csv で要求するテスト。ファイルを返してしまう現在のハンドラーでは失敗しなければなりません。",
+        "空の ID を WithMember に渡した匿名リクエストで bob/may.csv を要求し、401 を期待するテスト。",
+        "404 の本文にパスや OS のエラーメッセージが含まれないことの確認。",
+        "テスト自体のミューテーション確認：修正後のハンドラーからガードを外し、パストラバーサルのテストが失敗することを確かめる。",
+        "絶対パス名、クエリ内でエンコードされた ../、メンバーのディレクトリ内から外を指すシンボリックリンクのケース。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

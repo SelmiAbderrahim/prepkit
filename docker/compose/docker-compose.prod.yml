@@ -1,0 +1,235 @@
+# PrepKit production — web + postgres + redis, fully isolated.
+#
+# Why a separate file: docker-compose.yml hard-codes names (`app-web`,
+# `app_postgres_data`, the external `app-network`) that the retired QuickStub
+# stack and unrelated projects on a shared Docker host already use. Reusing
+# them would mount a legacy database volume and alias `web` onto someone else's
+# containers. Everything here lives under the `prepkit` project name, owns its
+# network and volumes, and publishes no database port.
+#
+# TLS terminates on the host nginx (/etc/nginx/sites-available/prepkit.dev),
+# which proxies to 127.0.0.1:${WEB_PORT}. That is exactly one trusted proxy hop.
+#
+#   docker compose -f docker/compose/docker-compose.prod.yml --env-file .env build web
+#   docker compose -f docker/compose/docker-compose.prod.yml --env-file .env up -d postgres redis
+#   docker compose -f docker/compose/docker-compose.prod.yml --env-file .env --profile tools run --rm migrate
+#   docker compose -f docker/compose/docker-compose.prod.yml --env-file .env up -d web
+
+name: prepkit
+
+services:
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: migrator
+    image: prepkit-migrate:latest
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-app}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [prepkit-network]
+
+  support-maintenance:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: support-worker
+    image: prepkit-support-worker:latest
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-app}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL must be set in .env}
+      APP_URL: ${APP_URL:-${NEXT_PUBLIC_APP_URL}}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SUPPORT_FROM_EMAIL: ${SUPPORT_FROM_EMAIL:-PrepKit Support <support@prepkit.dev>}
+      SUPPORT_INBOX_EMAIL: ${SUPPORT_INBOX_EMAIL:-support@prepkit.dev}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      SUPPORT_INBOUND_ENABLED: ${SUPPORT_INBOUND_ENABLED:-false}
+    networks: [prepkit-network]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      # `pnpm build` needs a migrated database to collect page data. Build on
+      # the host network against a throwaway Postgres, never the production one:
+      #   docker run -d --name prepkit-build-pg -p 127.0.0.1:55433:5432 --tmpfs /var/lib/postgresql/data \
+      #     -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=build -e POSTGRES_DB=build postgres:16-alpine
+      #   docker run --rm --network host -e DATABASE_URL=$PREPKIT_BUILD_DATABASE_URL prepkit-migrate:latest
+      #   PREPKIT_BUILD_DATABASE_URL=postgres://build@127.0.0.1:55433/build docker compose ... build web
+      network: host
+      args:
+        # Inlined into the bundle at build time (canonical URLs, sitemap, OG).
+        # E2E_ENABLED is deliberately not passed: the test seed route must not
+        # be compiled into a production image.
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL must be set in .env}
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+        # Only read by `build`. Empty elsewhere; an empty value fails the build.
+        DATABASE_URL: ${PREPKIT_BUILD_DATABASE_URL:-}
+    image: prepkit-web:latest
+    container_name: prepkit-web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3100}:3000"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-app}
+      REDIS_URL: redis://redis:6379
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${NEXT_PUBLIC_APP_URL}}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY must be set in .env}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+      NODE_ENV: production
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      RESEND_FROM_NAME: ${RESEND_FROM_NAME:-}
+      SUPPORT_FROM_EMAIL: ${SUPPORT_FROM_EMAIL:-PrepKit Support <support@prepkit.dev>}
+      SUPPORT_INBOX_EMAIL: ${SUPPORT_INBOX_EMAIL:-support@prepkit.dev}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      SUPPORT_INBOUND_ENABLED: ${SUPPORT_INBOUND_ENABLED:-false}
+      APP_URL: ${APP_URL:-${NEXT_PUBLIC_APP_URL}}
+      # The real public deploy: boot refuses sandbox billing and missing
+      # PrepKit Polar values (assertProductionEnv in src/lib/env.ts).
+      # `preview` (set in .env) runs the public host on sandbox billing with
+      # unconfirmed operator facts until live values exist.
+      PREPKIT_DEPLOY_TARGET: ${PREPKIT_DEPLOY_TARGET:-production}
+      POLAR_ACCESS_TOKEN: ${POLAR_ACCESS_TOKEN:-}
+      POLAR_SERVER: ${POLAR_SERVER:-}
+      POLAR_ORGANIZATION_ID: ${POLAR_ORGANIZATION_ID:-}
+      POLAR_PREPKIT_WEBHOOK_SECRET: ${POLAR_PREPKIT_WEBHOOK_SECRET:-}
+      POLAR_PRODUCT_PRO_MONTHLY: ${POLAR_PRODUCT_PRO_MONTHLY:-}
+      POLAR_PRODUCT_LIFETIME: ${POLAR_PRODUCT_LIFETIME:-}
+      # Verified operator facts only; public pages leave a missing value out.
+      PREPKIT_LEGAL_ENTITY: ${PREPKIT_LEGAL_ENTITY:-}
+      PREPKIT_LEGAL_FORM: ${PREPKIT_LEGAL_FORM:-}
+      PREPKIT_LEGAL_REGISTRATION: ${PREPKIT_LEGAL_REGISTRATION:-}
+      PREPKIT_LEGAL_COUNTRY: ${PREPKIT_LEGAL_COUNTRY:-}
+      PREPKIT_LEGAL_SHARE_CAPITAL: ${PREPKIT_LEGAL_SHARE_CAPITAL:-}
+      PREPKIT_LEGAL_SHARE_CAPITAL_CURRENCY: ${PREPKIT_LEGAL_SHARE_CAPITAL_CURRENCY:-}
+      PREPKIT_LEGAL_ADDRESS: ${PREPKIT_LEGAL_ADDRESS:-}
+      PREPKIT_GOVERNING_LAW: ${PREPKIT_GOVERNING_LAW:-}
+      PREPKIT_PRIVACY_EMAIL: ${PREPKIT_PRIVACY_EMAIL:-}
+      PREPKIT_SECURITY_EMAIL: ${PREPKIT_SECURITY_EMAIL:-}
+      PREPKIT_SUPPORT_EMAIL: ${PREPKIT_SUPPORT_EMAIL:-}
+      PREPKIT_DMCA_AGENT_URL: ${PREPKIT_DMCA_AGENT_URL:-}
+      PREPKIT_HOSTING_PROVIDER: ${PREPKIT_HOSTING_PROVIDER:-}
+      PREPKIT_HOSTING_REGION: ${PREPKIT_HOSTING_REGION:-}
+      PREPKIT_ANALYTICS_REGION: ${PREPKIT_ANALYTICS_REGION:-}
+      PREPKIT_SOURCE_REPOSITORY_URL: ${PREPKIT_SOURCE_REPOSITORY_URL:-}
+      # Optional social sign-in: a provider is offered only when both its
+      # id and secret are set. Read at runtime; no rebuild needed.
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Search ownership + IndexNow. The base compose file does not forward
+      # these, so setting them in .env there has no effect.
+      PREPKIT_GOOGLE_SITE_VERIFICATION: ${PREPKIT_GOOGLE_SITE_VERIFICATION:-}
+      PREPKIT_BING_SITE_VERIFICATION: ${PREPKIT_BING_SITE_VERIFICATION:-}
+      PREPKIT_INDEXNOW_KEY: ${PREPKIT_INDEXNOW_KEY:-}
+      # Unset derives the key from BETTER_AUTH_SECRET.
+      PREPKIT_NEWSLETTER_SECRET: ${PREPKIT_NEWSLETTER_SECRET:-}
+      # Feature switches (prompt 67). Off until an operator sets "true".
+      PREPKIT_FEATURE_TARGETED_PREP: ${PREPKIT_FEATURE_TARGETED_PREP:-false}
+      PREPKIT_FEATURE_WEAKNESS_LOOP: ${PREPKIT_FEATURE_WEAKNESS_LOOP:-false}
+      PREPKIT_FEATURE_CHANGE_ALERTS: ${PREPKIT_FEATURE_CHANGE_ALERTS:-false}
+      PREPKIT_FEATURE_AI_ROUNDS: ${PREPKIT_FEATURE_AI_ROUNDS:-false}
+      PREPKIT_NOTIFICATIONS_SEND: ${PREPKIT_NOTIFICATIONS_SEND:-false}
+      PREPKIT_POLAR_PORTAL_PAUSE: ${PREPKIT_POLAR_PORTAL_PAUSE:-false}
+      # Prompt 71 P5: first-party visitor counter. Unset means on in production.
+      PREPKIT_VISITOR_ANALYTICS_ENABLED: ${PREPKIT_VISITOR_ANALYTICS_ENABLED:-}
+      PREPKIT_VISITOR_RETENTION_DAYS: ${PREPKIT_VISITOR_RETENTION_DAYS:-90}
+      PREPKIT_VISITOR_GEO_DATABASE_PATH: /app/.geoip/dbip-country-lite.mmdb
+      # Prompt 71 P6.1: PostHog, read at runtime (not baked into the image).
+      # The project key and ingest host feed the consented browser capture;
+      # the personal API key stays on the server for /console/analytics.
+      NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY:-}
+      NEXT_PUBLIC_POSTHOG_HOST: ${NEXT_PUBLIC_POSTHOG_HOST:-}
+      POSTHOG_PERSONAL_API_KEY: ${POSTHOG_PERSONAL_API_KEY:-}
+      POSTHOG_PROJECT_ID: ${POSTHOG_PROJECT_ID:-}
+      POSTHOG_API_HOST: ${POSTHOG_API_HOST:-}
+    # `make visitors-geo-update` writes the DB-IP file on the host; a missing
+    # file means "country unknown", never an error.
+    volumes:
+      - ../../.geoip:/app/.geoip:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Readiness, not liveness: 503 when Postgres or Redis cannot answer.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://localhost:3000/api/readyz', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    networks: [prepkit-network]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    # The Next cache must belong to the runtime user (nextjs, uid 1001); a
+    # root-owned tmpfs made every ISR and image cache write fail (EACCES).
+    # Owner decision 2026-12-12 (prompt 65 incident): no CPU or memory limit
+    # on web. Under a 1 GiB limit V8 capped its heap near half of it and the
+    # container ran out of heap 13 minutes after the deploy.
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=65533,mode=0755
+
+  # Owner decision 2026-12-14: no CPU or memory limit on postgres or redis
+  # either. The 1-CPU postgres cap was throttled most of the time.
+  postgres:
+    image: postgres:16-alpine
+    container_name: prepkit-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - prepkit_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks: [prepkit-network]
+
+  redis:
+    image: redis:7-alpine
+    container_name: prepkit-redis
+    volumes:
+      - prepkit_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks: [prepkit-network]
+
+volumes:
+  prepkit_postgres_data:
+    name: prepkit_postgres_data
+  prepkit_redis_data:
+    name: prepkit_redis_data
+
+networks:
+  prepkit-network:
+    name: prepkit-network

@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "batch": "topic-system-design-5",
+  "questions": [
+    {
+      "slug": "payments-double-entry-ledger-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a double-entry ledger for a payments platform",
+          "prompt": "A payments platform moves money between customer wallets, merchant balances and external bank accounts. It records about 3,000 money movements per second at peak in 12 currencies, and finance must be able to prove any balance at any past moment for audits. Banks and card networks send confirmations hours or days later, sometimes twice, and sometimes with amounts that differ from what was expected. Design the ledger: how movements are recorded, how balances are read, and how the books stay correct under retries, partial failures and reconciliation.",
+          "hints": [
+            "Accountants never edit a past entry. What do they do instead when something was wrong, and why?",
+            "One payment touches at least two accounts. What rule must hold for every transaction you write?",
+            "The same bank confirmation may arrive twice. What makes recording it a second time harmless?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 3,000 transactions per second with two or more entries each, amounts as integer minor units with an ISO currency code and never floating point, full history for audits, balances that cannot drift from entries, idempotent handling of duplicate external events, and reconciliation against bank reports.",
+            "Data model: accounts (id, owner, currency, type), transactions (id, idempotency key, external reference, time) and entries (transaction id, account id, signed integer amount, currency). The entries of each transaction sum to zero per currency. Entries are append-only; a correction is a new reversing transaction.",
+            "API and flows: postTransaction(idempotency key, entries) writes all entries or none. Payments move through explicit states such as pending, settled and failed, with clearing accounts holding money in flight. Reads return the current balance and a statement for a time range.",
+            "Balances: the entries are the source of truth for audits, but a materialized balance per account is updated in the same database transaction, guarded by a version column or row lock so concurrent debits cannot overdraw. A very busy account, such as the platform fee account, can be split into sub-accounts summed on read.",
+            "Consistency and failures: a unique constraint on the idempotency key turns retried posts and duplicate webhooks into no-ops. An outbox keeps the ledger write and the request to the bank from diverging. Daily reconciliation matches entries to bank and network files, and each mismatch becomes an adjusting transaction with a reason.",
+            "Scaling and trade-offs: shard by account; a transaction that crosses shards then becomes a saga through a clearing account instead of a distributed lock. Currency conversion is two linked transactions with the rate recorded. Strong consistency on writes is worth its latency here, while reports can read from replicas or a warehouse."
+          ],
+          "pitfalls": [
+            "Storing each balance as one mutable number with no entries behind it, so no balance can be explained or audited.",
+            "Using floating-point types for money, which creates rounding differences that reconciliation finds later.",
+            "Fixing a wrong entry by updating or deleting it instead of posting a reversal."
+          ],
+          "followUps": [
+            "How would you produce every account's balance as of the last day of the previous quarter?",
+            "How do you handle a bank settlement that arrives with a fee you did not expect?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un libro mayor de partida doble para una plataforma de pagos",
+          "prompt": "Una plataforma de pagos mueve dinero entre monederos de clientes, saldos de comercios y cuentas bancarias externas. Registra unos 3.000 movimientos por segundo en el pico, en 12 divisas, y el equipo financiero debe poder demostrar cualquier saldo en cualquier momento pasado para las auditorías. Bancos y redes de tarjetas envían confirmaciones horas o días después, a veces duplicadas y a veces con importes distintos de los esperados. Diseña el libro mayor: cómo se registran los movimientos, cómo se leen los saldos y cómo se mantiene la contabilidad correcta con reintentos, fallos parciales y conciliación.",
+          "hints": [
+            "Un contable nunca edita un asiento pasado. ¿Qué hace cuando algo estaba mal y por qué?",
+            "Un pago toca al menos dos cuentas. ¿Qué regla debe cumplir cada transacción que escribes?",
+            "La misma confirmación bancaria puede llegar dos veces. ¿Qué hace inofensivo registrarla otra vez?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 3.000 transacciones por segundo con dos o más asientos cada una, importes en unidades menores enteras con código de divisa ISO y nunca en coma flotante, historial completo para auditoría, saldos que no se desvían de los asientos, eventos externos duplicados idempotentes y conciliación con los informes bancarios.",
+            "Modelo de datos: cuentas (id, titular, divisa, tipo), transacciones (id, clave de idempotencia, referencia externa, fecha) y asientos (id de transacción, id de cuenta, importe entero con signo, divisa). Los asientos de cada transacción suman cero por divisa. Solo se insertan; una corrección es una nueva transacción de reversión.",
+            "API y flujos: postTransaction(clave de idempotencia, asientos) escribe todos los asientos o ninguno. Los pagos pasan por estados explícitos como pendiente, liquidado y fallido, con cuentas puente que retienen el dinero en tránsito. Las lecturas devuelven el saldo actual y un extracto por rango de fechas.",
+            "Saldos: los asientos son la fuente de verdad para auditar, pero un saldo materializado por cuenta se actualiza en la misma transacción de base de datos, protegido con columna de versión o bloqueo de fila para que dos cargos simultáneos no dejen la cuenta en descubierto. Una cuenta muy activa, como la de comisiones, puede dividirse en subcuentas que se suman al leer.",
+            "Consistencia y fallos: una restricción única sobre la clave de idempotencia convierte en no-op los reintentos y webhooks duplicados. Un outbox evita que la escritura en el libro y la petición al banco diverjan. La conciliación diaria compara asientos con los ficheros de bancos y redes, y cada diferencia se convierte en una transacción de ajuste con su motivo.",
+            "Escalado y compromisos: particionar por cuenta; una transacción entre particiones pasa a ser una saga a través de una cuenta puente en lugar de un bloqueo distribuido. El cambio de divisa son dos transacciones enlazadas con el tipo registrado. Aquí la consistencia fuerte en escrituras compensa su latencia; los informes pueden leer de réplicas o de un almacén analítico."
+          ],
+          "pitfalls": [
+            "Guardar cada saldo como un número mutable sin asientos detrás, de modo que ningún saldo se puede explicar ni auditar.",
+            "Usar tipos de coma flotante para el dinero, lo que crea diferencias de redondeo que la conciliación descubrirá más tarde.",
+            "Corregir un asiento erróneo actualizándolo o borrándolo en vez de registrar una reversión."
+          ],
+          "followUps": [
+            "¿Cómo obtendrías el saldo de todas las cuentas a cierre del último día del trimestre anterior?",
+            "¿Qué haces con una liquidación bancaria que llega con una comisión que no esperabas?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un grand livre en partie double pour une plateforme de paiement",
+          "prompt": "Une plateforme de paiement déplace de l’argent entre portefeuilles clients, soldes marchands et comptes bancaires externes. Elle enregistre environ 3 000 mouvements par seconde au pic, en 12 devises, et la finance doit pouvoir prouver n’importe quel solde à n’importe quel moment passé lors des audits. Banques et réseaux de cartes envoient leurs confirmations des heures ou des jours plus tard, parfois en double, parfois avec des montants différents de ceux attendus. Concevez le grand livre : comment les mouvements sont enregistrés, comment les soldes sont lus et comment les comptes restent justes malgré les nouvelles tentatives, les pannes partielles et le rapprochement.",
+          "hints": [
+            "Un comptable ne modifie jamais une écriture passée. Que fait-il à la place quand quelque chose était faux, et pourquoi ?",
+            "Un paiement touche au moins deux comptes. Quelle règle doit respecter chaque transaction écrite ?",
+            "La même confirmation bancaire peut arriver deux fois. Qu’est-ce qui rend son second enregistrement sans effet ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 3 000 transactions par seconde avec au moins deux écritures chacune, montants en unités mineures entières avec code de devise ISO et jamais en virgule flottante, historique complet pour l’audit, soldes qui ne s’écartent pas des écritures, événements externes en double traités de façon idempotente et rapprochement avec les relevés bancaires.",
+            "Modèle de données : comptes (id, titulaire, devise, type), transactions (id, clé d’idempotence, référence externe, date) et écritures (id de transaction, id de compte, montant entier signé, devise). Les écritures d’une transaction s’annulent par devise. Elles sont en ajout seul ; une correction est une nouvelle transaction d’extourne.",
+            "API et flux : postTransaction(clé d’idempotence, écritures) écrit toutes les écritures ou aucune. Les paiements passent par des états explicites comme en attente, réglé et échoué, avec des comptes d’attente pour l’argent en transit. Les lectures renvoient le solde courant et un relevé sur une période.",
+            "Soldes : les écritures font foi pour l’audit, mais un solde matérialisé par compte est mis à jour dans la même transaction de base, protégé par une colonne de version ou un verrou de ligne pour qu’aucun débit concurrent ne crée de découvert. Un compte très sollicité, comme celui des frais de la plateforme, peut être réparti en sous-comptes additionnés à la lecture.",
+            "Cohérence et pannes : une contrainte d’unicité sur la clé d’idempotence rend sans effet les envois relancés et les webhooks en double. Un outbox empêche l’écriture au grand livre et la demande à la banque de diverger. Le rapprochement quotidien compare les écritures aux fichiers des banques et réseaux, et chaque écart devient une transaction d’ajustement motivée.",
+            "Montée en charge et compromis : partitionner par compte ; une transaction entre partitions devient alors une saga via un compte d’attente plutôt qu’un verrou distribué. Une conversion de devise, ce sont deux transactions liées avec le taux enregistré. Ici, la cohérence forte en écriture vaut sa latence ; les rapports peuvent lire des répliques ou un entrepôt."
+          ],
+          "pitfalls": [
+            "Stocker chaque solde comme un nombre modifiable sans écritures derrière, si bien qu’aucun solde ne peut être expliqué ni audité.",
+            "Utiliser des flottants pour l’argent, ce qui crée des écarts d’arrondi que le rapprochement découvrira plus tard.",
+            "Corriger une écriture fausse en la modifiant ou en la supprimant au lieu de passer une extourne."
+          ],
+          "followUps": [
+            "Comment produiriez-vous le solde de chaque compte au dernier jour du trimestre précédent ?",
+            "Que faites-vous d’un règlement bancaire qui arrive avec des frais inattendus ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Ledger mit doppelter Buchführung für eine Zahlungsplattform entwerfen",
+          "prompt": "Eine Zahlungsplattform bewegt Geld zwischen Kunden-Wallets, Händlerguthaben und externen Bankkonten. Sie verbucht in der Spitze rund 3.000 Geldbewegungen pro Sekunde in 12 Währungen, und die Finanzabteilung muss für Prüfungen jeden Saldo zu jedem früheren Zeitpunkt belegen können. Banken und Kartennetzwerke senden Bestätigungen Stunden oder Tage später, manchmal doppelt und manchmal mit abweichenden Beträgen. Entwerfen Sie das Ledger: wie Bewegungen gebucht, wie Salden gelesen werden und wie die Bücher bei Wiederholungen, Teilausfällen und Abstimmung korrekt bleiben.",
+          "hints": [
+            "Buchhalter ändern nie eine alte Buchung. Was tun sie stattdessen, wenn etwas falsch war, und warum?",
+            "Eine Zahlung berührt mindestens zwei Konten. Welche Regel muss für jede geschriebene Transaktion gelten?",
+            "Dieselbe Bankbestätigung kann zweimal ankommen. Was macht das erneute Verbuchen harmlos?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 3.000 Transaktionen pro Sekunde mit je zwei oder mehr Buchungen, Beträge als ganzzahlige kleinste Einheiten mit ISO-Währungscode und nie als Gleitkommazahl, vollständige Historie für Prüfungen, Salden ohne Abweichung von den Buchungen, idempotente Behandlung doppelter Ereignisse und Abstimmung mit Bankberichten.",
+            "Datenmodell: Konten (ID, Inhaber, Währung, Typ), Transaktionen (ID, Idempotenzschlüssel, externe Referenz, Zeit) und Buchungen (Transaktions-ID, Konto-ID, vorzeichenbehafteter Ganzzahlbetrag, Währung). Die Buchungen jeder Transaktion summieren sich pro Währung zu null. Sie werden nur angehängt; eine Korrektur ist eine neue Stornotransaktion.",
+            "API und Abläufe: postTransaction(Idempotenzschlüssel, Buchungen) schreibt alle Buchungen oder keine. Zahlungen durchlaufen explizite Zustände wie ausstehend, abgewickelt und fehlgeschlagen, wobei Verrechnungskonten Geld unterwegs halten. Lesezugriffe liefern den aktuellen Saldo und einen Auszug für einen Zeitraum.",
+            "Salden: Die Buchungen sind die Wahrheit für Prüfungen, doch ein materialisierter Saldo pro Konto wird in derselben Datenbanktransaktion aktualisiert, geschützt durch Versionsspalte oder Zeilensperre, damit parallele Belastungen nicht überziehen. Ein sehr aktives Konto wie das Gebührenkonto lässt sich in Unterkonten teilen, die beim Lesen summiert werden.",
+            "Konsistenz und Fehler: Ein Unique Constraint auf dem Idempotenzschlüssel macht wiederholte Buchungen und doppelte Webhooks wirkungslos. Ein Outbox-Muster verhindert, dass Ledger-Eintrag und Bankanfrage auseinanderlaufen. Die tägliche Abstimmung gleicht Buchungen mit Bank- und Netzwerkdateien ab; jede Differenz wird eine begründete Ausgleichstransaktion.",
+            "Skalierung und Abwägungen: nach Konto sharden; eine shardübergreifende Transaktion wird dann eine Saga über ein Verrechnungskonto statt eines verteilten Locks. Ein Währungstausch sind zwei verknüpfte Transaktionen mit gespeichertem Kurs. Starke Konsistenz beim Schreiben ist hier ihre Latenz wert; Berichte können von Replikaten oder einem Warehouse lesen."
+          ],
+          "pitfalls": [
+            "Jeden Saldo als eine veränderliche Zahl ohne dahinterliegende Buchungen speichern, sodass kein Saldo erklärbar oder prüfbar ist.",
+            "Gleitkommatypen für Geld verwenden, was Rundungsdifferenzen erzeugt, die die Abstimmung später findet.",
+            "Eine falsche Buchung durch Ändern oder Löschen korrigieren, statt eine Stornobuchung anzulegen."
+          ],
+          "followUps": [
+            "Wie ermitteln Sie den Saldo aller Konten zum letzten Tag des vorigen Quartals?",
+            "Wie gehen Sie mit einer Bankabrechnung um, die eine unerwartete Gebühr enthält?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم دفتر أستاذ بالقيد المزدوج لمنصة مدفوعات",
+          "prompt": "تنقل منصة مدفوعات الأموال بين محافظ العملاء وأرصدة التجار والحسابات المصرفية الخارجية. تسجل نحو 3,000 حركة مالية في الثانية وقت الذروة بـ 12 عملة، ويجب أن يتمكن فريق المالية من إثبات أي رصيد في أي لحظة سابقة لأغراض التدقيق. ترسل البنوك وشبكات البطاقات التأكيدات بعد ساعات أو أيام، وأحيانًا مرتين، وأحيانًا بمبالغ تختلف عن المتوقع. صمّم دفتر الأستاذ: كيف تُسجَّل الحركات، وكيف تُقرأ الأرصدة، وكيف تبقى الحسابات صحيحة مع إعادة المحاولات والأعطال الجزئية والمطابقة.",
+          "hints": [
+            "المحاسب لا يعدّل قيدًا سابقًا أبدًا. ماذا يفعل بدلًا من ذلك عندما يكون هناك خطأ، ولماذا؟",
+            "الدفعة الواحدة تمس حسابين على الأقل. ما القاعدة التي يجب أن تتحقق في كل معاملة تكتبها؟",
+            "قد يصل تأكيد البنك نفسه مرتين. ما الذي يجعل تسجيله مرة ثانية بلا أثر؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 3,000 معاملة في الثانية لكل منها قيدان أو أكثر، والمبالغ أعداد صحيحة بأصغر وحدة مع رمز عملة ISO وليست أعدادًا عشرية عائمة، وتاريخ كامل للتدقيق، وأرصدة لا تنحرف عن القيود، ومعالجة متساوية الأثر للأحداث الخارجية المكررة، ومطابقة مع تقارير البنوك.",
+            "نموذج البيانات: حسابات (المعرّف، المالك، العملة، النوع)، ومعاملات (المعرّف، مفتاح عدم التكرار، المرجع الخارجي، الوقت)، وقيود (معرّف المعاملة، معرّف الحساب، مبلغ صحيح بإشارة، العملة). مجموع قيود كل معاملة صفر لكل عملة. القيود تُضاف فقط، والتصحيح معاملة عكسية جديدة.",
+            "الواجهة والتدفقات: postTransaction(مفتاح عدم التكرار، القيود) تكتب كل القيود أو لا شيء. تمر المدفوعات بحالات صريحة مثل معلّقة ومسوّاة وفاشلة، مع حسابات وسيطة تحفظ الأموال أثناء انتقالها. تعيد القراءات الرصيد الحالي وكشفًا لفترة زمنية.",
+            "الأرصدة: القيود هي المرجع للتدقيق، لكن رصيدًا مُجسَّدًا لكل حساب يُحدَّث في معاملة قاعدة البيانات نفسها، محميًا بعمود إصدار أو قفل صف حتى لا تؤدي خصومات متزامنة إلى السحب على المكشوف. ويمكن تقسيم حساب كثيف النشاط، مثل حساب رسوم المنصة، إلى حسابات فرعية تُجمع عند القراءة.",
+            "الاتساق والأعطال: قيد التفرد على مفتاح عدم التكرار يجعل إعادة الإرسال وwebhooks المكررة بلا أثر. ويمنع نمط outbox انفصال الكتابة في الدفتر عن الطلب المرسل إلى البنك. تطابق المراجعة اليومية القيود مع ملفات البنوك والشبكات، وكل فرق يصبح معاملة تسوية مع سببها.",
+            "التوسع والمفاضلات: التقسيم حسب الحساب، فتصبح المعاملة العابرة للأقسام saga عبر حساب وسيط بدل قفل موزع. تحويل العملة معاملتان مرتبطتان مع تسجيل السعر. الاتساق القوي في الكتابة يستحق كلفة التأخير هنا، أما التقارير فتقرأ من النسخ المتماثلة أو مستودع البيانات."
+          ],
+          "pitfalls": [
+            "تخزين كل رصيد رقمًا واحدًا قابلًا للتعديل دون قيود خلفه، فلا يمكن شرح أي رصيد أو تدقيقه.",
+            "استخدام أنواع الفاصلة العائمة للمال، مما يولد فروق تقريب تكتشفها المطابقة لاحقًا.",
+            "تصحيح قيد خاطئ بتعديله أو حذفه بدل تسجيل قيد عكسي."
+          ],
+          "followUps": [
+            "كيف تستخرج رصيد كل حساب كما كان في آخر يوم من الربع السابق؟",
+            "كيف تتعامل مع تسوية بنكية تصل ومعها رسوم لم تتوقعها؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте главную книгу с двойной записью для платёжной платформы",
+          "prompt": "Платёжная платформа переводит деньги между кошельками клиентов, балансами продавцов и внешними банковскими счетами. В пике она фиксирует около 3 000 движений денег в секунду в 12 валютах, а финансовый отдел должен для аудита подтверждать любой баланс на любой прошлый момент. Банки и карточные сети присылают подтверждения через часы или дни, иногда дважды, а иногда с суммами, отличными от ожидаемых. Спроектируйте главную книгу: как записываются движения, как читаются балансы и как учёт остаётся верным при повторах, частичных сбоях и сверке.",
+          "hints": [
+            "Бухгалтер никогда не правит прошлую проводку. Что он делает вместо этого, если была ошибка, и почему?",
+            "Один платёж затрагивает минимум два счёта. Какое правило должно выполняться для каждой записанной транзакции?",
+            "Одно и то же подтверждение банка может прийти дважды. Что делает повторную запись безвредной?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 3 000 транзакций в секунду по две и более проводки, суммы в целых минимальных единицах с кодом валюты ISO и никогда с плавающей точкой, полная история для аудита, балансы, не расходящиеся с проводками, идемпотентная обработка дублей внешних событий и сверка с банковскими отчётами.",
+            "Модель данных: счета (id, владелец, валюта, тип), транзакции (id, ключ идемпотентности, внешняя ссылка, время) и проводки (id транзакции, id счёта, целая сумма со знаком, валюта). Проводки каждой транзакции в сумме дают ноль по каждой валюте. Они только добавляются; исправление делается новой сторнирующей транзакцией.",
+            "API и потоки: postTransaction(ключ идемпотентности, проводки) записывает все проводки или ни одной. Платежи проходят явные состояния, например ожидает, проведён и отклонён, а деньги в пути лежат на транзитных счетах. Чтение возвращает текущий баланс и выписку за период.",
+            "Балансы: для аудита источником истины служат проводки, но материализованный баланс счёта обновляется в той же транзакции базы под защитой столбца версии или блокировки строки, чтобы параллельные списания не увели счёт в минус. Очень нагруженный счёт, например комиссий платформы, можно разбить на подсчета и суммировать их при чтении.",
+            "Согласованность и сбои: уникальное ограничение на ключ идемпотентности превращает повторные отправки и дубли вебхуков в пустые операции. Outbox не даёт записи в книгу и запросу в банк разойтись. Ежедневная сверка сопоставляет проводки с файлами банков и сетей, и каждое расхождение оформляется корректирующей транзакцией с причиной.",
+            "Масштабирование и компромиссы: шардировать по счёту; транзакция между шардами тогда становится сагой через транзитный счёт, а не распределённой блокировкой. Конвертация валюты это две связанные транзакции с записанным курсом. Строгая согласованность записи здесь стоит своей задержки, а отчёты могут читать реплики или хранилище данных."
+          ],
+          "pitfalls": [
+            "Хранить баланс одним изменяемым числом без проводок за ним, из-за чего никакой баланс нельзя объяснить или проверить.",
+            "Использовать для денег типы с плавающей точкой и получать ошибки округления, которые потом всплывут при сверке.",
+            "Исправлять ошибочную проводку обновлением или удалением вместо сторно."
+          ],
+          "followUps": [
+            "Как получить баланс каждого счёта на последний день прошлого квартала?",
+            "Что делать с банковским расчётом, который пришёл с неожиданной комиссией?"
+          ]
+        },
+        "zh": {
+          "title": "为支付平台设计复式记账账本",
+          "prompt": "一个支付平台在客户钱包、商户余额和外部银行账户之间转移资金。高峰时每秒约记录 3,000 笔资金变动，涉及 12 种货币；财务部门在审计时必须能证明任意账户在过去任意时刻的余额。银行和卡组织会在几小时甚至几天后发来确认，有时重复发送，有时金额与预期不符。请设计账本系统：资金变动如何记录、余额如何读取，以及在重试、部分失败和对账过程中如何保证账目正确。",
+          "hints": [
+            "会计从不修改过去的分录。出错时他们怎么做？为什么？",
+            "一笔支付至少涉及两个账户。你写入的每笔交易都必须满足什么规则？",
+            "同一条银行确认可能到达两次。什么能让第二次记录不产生影响？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：每秒 3,000 笔交易，每笔两条或更多分录；金额用最小货币单位的整数加 ISO 货币代码，绝不用浮点数；审计需要完整历史；余额不能与分录脱节；重复的外部事件要幂等处理；并与银行报表对账。",
+            "数据模型：账户（id、所有者、币种、类型），交易（id、幂等键、外部引用、时间），分录（交易 id、账户 id、带符号的整数金额、币种）。每笔交易的分录按币种求和为零。分录只追加，更正通过新的冲销交易完成。",
+            "API 与流程：postTransaction（幂等键、分录）要么写入全部分录，要么一条都不写。支付经过明确的状态，如待处理、已结算、失败，在途资金放在过渡账户中。读取接口返回当前余额和指定时间段的对账单。",
+            "余额：审计以分录为准，但每个账户的物化余额在同一个数据库事务中更新，并用版本列或行锁保护，防止并发扣款造成透支。像平台手续费账户这样的高频账户，可以拆成多个子账户，读取时再求和。",
+            "一致性与故障：幂等键上的唯一约束让重试提交和重复 webhook 不产生任何效果。outbox 模式保证账本写入与发往银行的请求不会出现分歧。每日对账把分录与银行和卡组织的文件逐条比对，每处差异都记为附带原因的调整交易。",
+            "扩展与取舍：按账户分片；跨分片的交易通过过渡账户以 saga 方式完成，而不是使用分布式锁。货币兑换是两笔关联交易，并记录汇率。在这里，写入的强一致性值得付出延迟；报表可以从副本或数据仓库读取。"
+          ],
+          "pitfalls": [
+            "把每个余额存成一个可修改的数字，背后没有任何分录，导致无法解释或审计任何余额。",
+            "用浮点类型表示金额，产生的舍入差异迟早会在对账时暴露出来。",
+            "通过修改或删除错误分录来更正，而不是记一笔冲销。"
+          ],
+          "followUps": [
+            "如何得出每个账户截至上季度最后一天的余额？",
+            "银行结算时带了一笔你没预料到的手续费，你怎么处理？"
+          ]
+        },
+        "ja": {
+          "title": "決済プラットフォームの複式簿記レジャーを設計する",
+          "prompt": "ある決済プラットフォームは、顧客のウォレット、加盟店の残高、外部の銀行口座の間でお金を動かしています。ピーク時には 12 通貨で毎秒約 3,000 件の資金移動を記録し、経理部門は監査のために過去の任意の時点の任意の残高を証明できなければなりません。銀行やカードネットワークからの確認は数時間から数日後に届き、重複することも、想定と違う金額のこともあります。レジャーを設計してください。資金移動の記録方法、残高の読み方、そしてリトライ、部分的な障害、照合のもとで帳簿を正しく保つ方法を説明してください。",
+          "hints": [
+            "会計担当者は過去の仕訳を決して編集しません。誤りがあったとき代わりに何をするのか、そしてなぜかを考えましょう。",
+            "1 件の支払いは少なくとも 2 つの口座に関わります。書き込むすべての取引が満たすべきルールは何ですか。",
+            "同じ銀行の確認が 2 回届くことがあります。2 回目の記録を無害にするものは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：毎秒 3,000 件、各 2 件以上の仕訳。金額は ISO 通貨コード付きの最小単位の整数で、浮動小数点は使わない。監査用の完全な履歴、仕訳とずれない残高、重複する外部イベントの冪等な処理、銀行レポートとの照合が必要です。",
+            "データモデル：口座（id、所有者、通貨、種別）、取引（id、冪等キー、外部参照、時刻）、仕訳（取引 id、口座 id、符号付き整数の金額、通貨）。各取引の仕訳は通貨ごとに合計ゼロになります。仕訳は追記のみで、訂正は新しい反対仕訳の取引で行います。",
+            "API とフロー：postTransaction(冪等キー, 仕訳) はすべての仕訳を書くか、何も書かないかのどちらかです。支払いは保留、決済済み、失敗などの明示的な状態を経て、移動中のお金は仮勘定の口座に置きます。読み取りでは現在残高と期間ごとの明細を返します。",
+            "残高：監査上の正は仕訳ですが、口座ごとの実体化した残高を同じ DB トランザクションで更新し、バージョン列か行ロックで守って、同時の引き落としで残高不足にならないようにします。プラットフォーム手数料口座のような非常に忙しい口座は、サブ口座に分けて読み取り時に合算できます。",
+            "整合性と障害：冪等キーへの一意制約により、再送や重複した webhook は何もしない操作になります。outbox パターンで、レジャーへの書き込みと銀行へのリクエストが食い違わないようにします。日次の照合で仕訳を銀行やネットワークのファイルと突き合わせ、差異はすべて理由付きの調整取引にします。",
+            "スケーリングとトレードオフ：口座でシャードし、シャードをまたぐ取引は分散ロックではなく仮勘定を経由する saga にします。通貨換算はレートを記録した 2 件の関連取引です。ここでは書き込みの強い整合性が遅延に見合います。レポートはレプリカやデータウェアハウスから読めます。"
+          ],
+          "pitfalls": [
+            "残高を裏付けの仕訳のない 1 つの可変な数値として保存し、どの残高も説明も監査もできなくなる。",
+            "お金に浮動小数点型を使い、後で照合時に見つかる丸め誤差を生む。",
+            "誤った仕訳を、反対仕訳を記録せずに更新や削除で直す。"
+          ],
+          "followUps": [
+            "前四半期の最終日時点での全口座の残高をどう出しますか。",
+            "想定外の手数料が差し引かれた銀行の決済データが届いたら、どう扱いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "news-site-cdn-cache-invalidation-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": [
+        "devops-engineer",
+        "site-reliability-engineer",
+        "frontend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design CDN caching and fast invalidation for a news site",
+          "prompt": "A news site serves 80,000 requests per second, almost all through a CDN with about 200 edge locations. Article pages are cached for 10 minutes. When an editor corrects a factual error or the legal team asks for a sentence to be removed, the old version must disappear from every edge within 30 seconds. A breaking story also changes the home page and dozens of section pages that list it. Design how the site caches content and how it invalidates it, including what happens if a purge request fails or the origin is overloaded right after a purge.",
+          "hints": [
+            "One article appears on many pages. How do you purge all of them without knowing every URL?",
+            "Compare purging by URL, purging by tag and changing the URL itself. Which fits static assets and which fits article pages?",
+            "After a purge, every edge may ask the origin at once. What protects the origin?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements: 80,000 requests per second with a high hit ratio, corrections visible everywhere within 30 seconds, purging of every related page (home, sections, tags, feeds), and an origin that cannot absorb the full uncached traffic.",
+            "Static assets such as JS, CSS and images use content-hashed file names with a long max-age and immutable, so a deploy changes URLs and never needs a purge. HTML gets a short browser max-age and a longer s-maxage for the CDN, plus explicit purges.",
+            "Tagging: the origin adds surrogate keys or cache tags to each response, such as article id, section and author. A publish or correction event triggers a purge by tag through the CDN API, so every page containing the article is cleared without listing URLs.",
+            "Invalidation pipeline: the CMS writes an event to a durable queue; a purge worker calls the CDN API, retries with backoff and checks the result by fetching from a few edges. If purges keep failing, it alerts and falls back to URL purges or temporarily lower TTLs. A legal removal also clears origin-side caches first.",
+            "Origin protection: request collapsing and an origin shield tier let only one request per object reach the origin. stale-while-revalidate smooths routine updates and stale-if-error keeps edges serving when the origin struggles. Legal removals use a hard purge so no stale copy is served.",
+            "Trade-offs: a soft purge that marks content stale is gentler on the origin but may serve the old version briefly; a hard purge is stricter. Shorter TTLs reduce reliance on purges but lower the hit ratio. Personalized parts are better fetched separately than cached per user."
+          ],
+          "pitfalls": [
+            "Purging the whole CDN on every article update, which drops the hit ratio to zero and floods the origin.",
+            "Relying on TTL expiry for legal removals, so the old text stays visible for up to 10 minutes.",
+            "Giving HTML a long browser max-age, which no CDN purge can reach, instead of a short max-age with a longer s-maxage."
+          ],
+          "followUps": [
+            "How would you show, with evidence, that a legally removed sentence is gone from every edge?"
+          ]
+        },
+        "es": {
+          "title": "Diseña la caché en CDN y la invalidación rápida de un sitio de noticias",
+          "prompt": "Un sitio de noticias atiende 80.000 peticiones por segundo, casi todas a través de una CDN con unos 200 puntos de presencia. Las páginas de artículos se cachean 10 minutos. Cuando un editor corrige un error factual o el equipo legal pide quitar una frase, la versión antigua debe desaparecer de todos los nodos en 30 segundos. Una noticia de última hora cambia además la portada y decenas de páginas de sección que la enlazan. Diseña cómo cachea el sitio su contenido y cómo lo invalida, incluido qué pasa si falla una purga o si el origen se satura justo después.",
+          "hints": [
+            "Un artículo aparece en muchas páginas. ¿Cómo las purgas todas sin conocer cada URL?",
+            "Compara purgar por URL, purgar por etiqueta y cambiar la propia URL. ¿Qué encaja con los recursos estáticos y qué con los artículos?",
+            "Tras una purga, todos los nodos pueden pedir al origen a la vez. ¿Qué protege al origen?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos: 80.000 peticiones por segundo con alta tasa de aciertos, correcciones visibles en todas partes en 30 segundos, purga de todas las páginas relacionadas (portada, secciones, etiquetas, feeds) y un origen que no aguanta todo el tráfico sin caché.",
+            "Los recursos estáticos como JS, CSS e imágenes llevan nombres con hash del contenido, max-age largo e immutable, así que un despliegue cambia las URL y nunca necesita purga. El HTML lleva un max-age corto para el navegador y un s-maxage más largo para la CDN, más purgas explícitas.",
+            "Etiquetado: el origen añade surrogate keys o cache tags a cada respuesta, como id de artículo, sección y autor. Un evento de publicación o corrección lanza una purga por etiqueta mediante la API de la CDN, que limpia todas las páginas con ese artículo sin listar URL.",
+            "Flujo de invalidación: el CMS escribe un evento en una cola duradera; un worker de purga llama a la API de la CDN, reintenta con backoff y comprueba el resultado pidiendo la página a algunos nodos. Si las purgas siguen fallando, alerta y recurre a purgas por URL o baja los TTL temporalmente. Una retirada legal limpia antes las cachés del lado del origen.",
+            "Protección del origen: el colapso de peticiones y una capa de origin shield dejan pasar una sola petición por objeto. stale-while-revalidate suaviza las actualizaciones normales y stale-if-error mantiene el servicio si el origen sufre. Las retiradas legales usan purga dura para que no se sirva ninguna copia antigua.",
+            "Compromisos: una purga suave que marca el contenido como caducado es más amable con el origen, pero puede servir la versión vieja un momento; la purga dura es más estricta. TTL más cortos dependen menos de las purgas, pero bajan la tasa de aciertos. Las partes personalizadas conviene pedirlas aparte en lugar de cachearlas por usuario."
+          ],
+          "pitfalls": [
+            "Purgar toda la CDN con cada actualización de artículo, lo que hunde la tasa de aciertos a cero e inunda el origen.",
+            "Confiar en la caducidad del TTL para retiradas legales, de modo que el texto antiguo sigue visible hasta 10 minutos.",
+            "Dar al HTML un max-age largo en el navegador, que ninguna purga de CDN alcanza, en vez de un max-age corto con un s-maxage más largo."
+          ],
+          "followUps": [
+            "¿Cómo demostrarías con pruebas que una frase retirada por motivos legales ya no está en ningún nodo?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir le cache CDN et l’invalidation rapide d’un site d’information",
+          "prompt": "Un site d’information reçoit 80 000 requêtes par seconde, presque toutes servies par un CDN d’environ 200 points de présence. Les pages d’articles sont mises en cache 10 minutes. Quand un rédacteur corrige une erreur factuelle ou que le service juridique demande le retrait d’une phrase, l’ancienne version doit disparaître de tous les nœuds en 30 secondes. Une information de dernière minute modifie aussi la page d’accueil et des dizaines de pages de rubrique qui la listent. Concevez la mise en cache et l’invalidation, y compris ce qui se passe si une purge échoue ou si l’origine est surchargée juste après.",
+          "hints": [
+            "Un article apparaît sur de nombreuses pages. Comment les purger toutes sans connaître chaque URL ?",
+            "Comparez la purge par URL, la purge par étiquette et le changement d’URL. Laquelle convient aux ressources statiques, laquelle aux articles ?",
+            "Après une purge, tous les nœuds peuvent interroger l’origine en même temps. Qu’est-ce qui la protège ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences : 80 000 requêtes par seconde avec un fort taux de succès du cache, corrections visibles partout en 30 secondes, purge de toutes les pages liées (accueil, rubriques, étiquettes, flux) et une origine incapable d’absorber tout le trafic non mis en cache.",
+            "Les ressources statiques comme JS, CSS et images portent un nom haché selon leur contenu, avec un max-age long et immutable : un déploiement change les URL et n’exige jamais de purge. Le HTML reçoit un max-age court pour le navigateur, un s-maxage plus long pour le CDN, plus des purges explicites.",
+            "Étiquetage : l’origine ajoute à chaque réponse des surrogate keys ou cache tags, par exemple id d’article, rubrique et auteur. Un événement de publication ou de correction déclenche une purge par étiquette via l’API du CDN, qui vide toutes les pages contenant l’article sans lister d’URL.",
+            "Chaîne d’invalidation : le CMS écrit un événement dans une file durable ; un worker de purge appelle l’API du CDN, réessaie avec backoff et vérifie le résultat en interrogeant quelques nœuds. Si les purges échouent encore, il alerte et se rabat sur des purges par URL ou des TTL temporairement réduits. Un retrait juridique vide d’abord les caches côté origine.",
+            "Protection de l’origine : la fusion des requêtes et une couche origin shield ne laissent passer qu’une requête par objet. stale-while-revalidate adoucit les mises à jour courantes et stale-if-error continue de servir quand l’origine peine. Les retraits juridiques utilisent une purge dure pour qu’aucune copie périmée ne soit servie.",
+            "Compromis : une purge douce qui marque le contenu comme périmé ménage l’origine mais peut servir l’ancienne version un instant ; la purge dure est plus stricte. Des TTL plus courts réduisent la dépendance aux purges mais baissent le taux de succès. Mieux vaut charger à part les parties personnalisées que les mettre en cache par utilisateur."
+          ],
+          "pitfalls": [
+            "Purger tout le CDN à chaque mise à jour d’article, ce qui fait tomber le taux de succès à zéro et inonde l’origine.",
+            "Compter sur l’expiration du TTL pour les retraits juridiques, si bien que l’ancien texte reste visible jusqu’à 10 minutes.",
+            "Donner au HTML un long max-age navigateur, qu’aucune purge CDN n’atteint, au lieu d’un max-age court avec un s-maxage plus long."
+          ],
+          "followUps": [
+            "Comment prouveriez-vous, preuves à l’appui, qu’une phrase retirée pour raisons juridiques a disparu de tous les nœuds ?"
+          ]
+        },
+        "de": {
+          "title": "CDN-Caching und schnelle Invalidierung für eine Nachrichtenseite entwerfen",
+          "prompt": "Eine Nachrichtenseite bedient 80.000 Anfragen pro Sekunde, fast alle über ein CDN mit rund 200 Edge-Standorten. Artikelseiten werden 10 Minuten gecacht. Korrigiert die Redaktion einen Faktenfehler oder verlangt die Rechtsabteilung die Entfernung eines Satzes, muss die alte Fassung innerhalb von 30 Sekunden von jedem Edge verschwinden. Eine Eilmeldung ändert außerdem die Startseite und Dutzende Rubrikseiten, die sie auflisten. Entwerfen Sie Caching und Invalidierung, einschließlich dessen, was passiert, wenn ein Purge fehlschlägt oder der Origin direkt danach überlastet ist.",
+          "hints": [
+            "Ein Artikel erscheint auf vielen Seiten. Wie purgen Sie alle, ohne jede URL zu kennen?",
+            "Vergleichen Sie Purge per URL, Purge per Tag und das Ändern der URL selbst. Was passt zu statischen Assets, was zu Artikelseiten?",
+            "Nach einem Purge fragen womöglich alle Edges gleichzeitig beim Origin an. Was schützt ihn?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen: 80.000 Anfragen pro Sekunde mit hoher Trefferquote, Korrekturen binnen 30 Sekunden überall sichtbar, Purge aller betroffenen Seiten (Startseite, Rubriken, Tags, Feeds) und ein Origin, der den ungecachten Gesamtverkehr nicht tragen kann.",
+            "Statische Assets wie JS, CSS und Bilder bekommen inhaltsgehashte Dateinamen mit langem max-age und immutable; ein Deployment ändert URLs und braucht nie einen Purge. HTML bekommt ein kurzes max-age für Browser, ein längeres s-maxage für das CDN und explizite Purges.",
+            "Tagging: Der Origin versieht jede Antwort mit Surrogate Keys oder Cache Tags, etwa Artikel-ID, Rubrik und Autor. Ein Veröffentlichungs- oder Korrekturereignis löst über die CDN-API einen Purge per Tag aus, der jede Seite mit dem Artikel leert, ohne URLs aufzuzählen.",
+            "Invalidierungspipeline: Das CMS schreibt ein Ereignis in eine dauerhafte Queue; ein Purge-Worker ruft die CDN-API auf, wiederholt mit Backoff und prüft das Ergebnis durch Abrufe an einigen Edges. Scheitern Purges weiter, alarmiert er und weicht auf URL-Purges oder vorübergehend kürzere TTLs aus. Bei rechtlicher Entfernung werden zuerst Caches am Origin geleert.",
+            "Schutz des Origins: Request Collapsing und eine Origin-Shield-Schicht lassen pro Objekt nur eine Anfrage durch. stale-while-revalidate glättet normale Updates, stale-if-error hält Edges lieferfähig, wenn der Origin kämpft. Rechtliche Entfernungen nutzen einen harten Purge, damit keine veraltete Kopie ausgeliefert wird.",
+            "Abwägungen: Ein weicher Purge, der Inhalte als veraltet markiert, schont den Origin, kann aber kurz die alte Fassung liefern; ein harter Purge ist strenger. Kürzere TTLs machen weniger abhängig von Purges, senken aber die Trefferquote. Personalisierte Teile lädt man besser separat, statt sie pro Nutzer zu cachen."
+          ],
+          "pitfalls": [
+            "Bei jeder Artikeländerung das ganze CDN purgen, was die Trefferquote auf null drückt und den Origin flutet.",
+            "Für rechtliche Entfernungen auf den TTL-Ablauf warten, sodass der alte Text bis zu 10 Minuten sichtbar bleibt.",
+            "HTML ein langes Browser-max-age geben, das kein CDN-Purge erreicht, statt eines kurzen max-age mit längerem s-maxage."
+          ],
+          "followUps": [
+            "Wie würden Sie belegen, dass ein aus rechtlichen Gründen entfernter Satz von jedem Edge verschwunden ist?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم التخزين المؤقت عبر CDN والإبطال السريع لموقع إخباري",
+          "prompt": "يخدم موقع إخباري 80,000 طلب في الثانية، كلها تقريبًا عبر CDN بنحو 200 موقع طرفي. تُخزَّن صفحات المقالات مؤقتًا 10 دقائق. عندما يصحح محرر خطأً في معلومة أو يطلب الفريق القانوني حذف جملة، يجب أن تختفي النسخة القديمة من كل العقد الطرفية خلال 30 ثانية. والخبر العاجل يغيّر أيضًا الصفحة الرئيسية وعشرات صفحات الأقسام التي تدرجه. صمّم طريقة تخزين المحتوى مؤقتًا وطريقة إبطاله، بما في ذلك ما يحدث إذا فشل طلب المسح أو تعرض الخادم الأصلي للضغط مباشرة بعد المسح.",
+          "hints": [
+            "يظهر المقال الواحد في صفحات كثيرة. كيف تمسحها كلها دون معرفة كل عنوان URL؟",
+            "قارن بين المسح حسب URL، والمسح حسب الوسم، وتغيير عنوان URL نفسه. أيها يناسب الملفات الثابتة وأيها يناسب صفحات المقالات؟",
+            "بعد المسح قد تطلب كل العقد الطرفية من الخادم الأصلي في اللحظة نفسها. ما الذي يحميه؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات: 80,000 طلب في الثانية مع نسبة إصابة عالية، وتصحيحات تظهر في كل مكان خلال 30 ثانية، ومسح كل الصفحات المرتبطة (الرئيسية، الأقسام، الوسوم، الخلاصات)، وخادم أصلي لا يتحمل كل الحركة دون تخزين مؤقت.",
+            "الملفات الثابتة مثل JS وCSS والصور تحمل أسماء مشتقة من تجزئة محتواها مع max-age طويل وimmutable، فيغيّر النشر عناوين URL ولا يحتاج إلى مسح أبدًا. أما HTML فيأخذ max-age قصيرًا للمتصفح وs-maxage أطول لـ CDN، مع مسح صريح.",
+            "الوسوم: يضيف الخادم الأصلي إلى كل استجابة surrogate keys أو cache tags مثل معرّف المقال والقسم والكاتب. يطلق حدث النشر أو التصحيح مسحًا حسب الوسم عبر واجهة CDN، فتُفرَّغ كل صفحة تحتوي المقال دون سرد عناوينها.",
+            "مسار الإبطال: يكتب نظام إدارة المحتوى حدثًا في طابور دائم، ويستدعي عامل المسح واجهة CDN، ويعيد المحاولة مع تراجع تدريجي، ويتحقق من النتيجة بطلب الصفحة من بعض العقد. إذا استمر الفشل يطلق تنبيهًا ويلجأ إلى المسح حسب URL أو خفض مدد التخزين مؤقتًا. والحذف القانوني يفرّغ أولًا ذاكرات التخزين المؤقت عند الخادم الأصلي.",
+            "حماية الخادم الأصلي: دمج الطلبات وطبقة origin shield يسمحان بمرور طلب واحد لكل كائن. يخفف stale-while-revalidate أثر التحديثات العادية، ويبقي stale-if-error العقد تعمل حين يتعثر الخادم الأصلي. أما الحذف القانوني فيستخدم مسحًا صارمًا حتى لا تُقدَّم أي نسخة قديمة.",
+            "المفاضلات: المسح اللين الذي يعلّم المحتوى قديمًا أرحم بالخادم الأصلي لكنه قد يقدّم النسخة القديمة لحظات، والمسح الصارم أدق. مدد التخزين الأقصر تقلل الاعتماد على المسح لكنها تخفض نسبة الإصابة. ومن الأفضل جلب الأجزاء المخصصة لكل مستخدم بشكل منفصل بدل تخزينها مؤقتًا لكل مستخدم."
+          ],
+          "pitfalls": [
+            "مسح CDN بالكامل مع كل تحديث لمقال، فتهبط نسبة الإصابة إلى الصفر ويغرق الخادم الأصلي.",
+            "الاعتماد على انتهاء مدة التخزين في الحذف القانوني، فيبقى النص القديم ظاهرًا حتى 10 دقائق.",
+            "إعطاء HTML قيمة max-age طويلة في المتصفح لا يصل إليها أي مسح من CDN، بدل max-age قصيرة مع s-maxage أطول."
+          ],
+          "followUps": [
+            "كيف تثبت بالأدلة أن جملة حُذفت لأسباب قانونية لم تعد موجودة في أي عقدة طرفية؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте кэширование в CDN и быструю инвалидацию для новостного сайта",
+          "prompt": "Новостной сайт обслуживает 80 000 запросов в секунду, почти все через CDN примерно с 200 точками присутствия. Страницы статей кэшируются на 10 минут. Когда редактор исправляет фактическую ошибку или юристы просят убрать фразу, старая версия должна исчезнуть со всех edge-узлов за 30 секунд. Срочная новость к тому же меняет главную и десятки страниц рубрик, где она указана. Спроектируйте кэширование и инвалидацию, включая то, что происходит, если запрос на очистку не прошёл или origin перегружен сразу после очистки.",
+          "hints": [
+            "Одна статья появляется на многих страницах. Как очистить их все, не зная каждого URL?",
+            "Сравните очистку по URL, очистку по тегу и смену самого URL. Что подходит статическим ресурсам, а что страницам статей?",
+            "После очистки все edge-узлы могут одновременно пойти в origin. Что его защищает?"
+          ],
+          "goodAnswerOutline": [
+            "Требования: 80 000 запросов в секунду с высокой долей попаданий в кэш, исправления видны везде за 30 секунд, очистка всех связанных страниц (главная, рубрики, теги, ленты) и origin, который не выдержит весь трафик без кэша.",
+            "Статические ресурсы вроде JS, CSS и картинок получают имена с хешем содержимого, длинный max-age и immutable, так что деплой меняет URL и очистка не нужна. HTML получает короткий max-age для браузера, более длинный s-maxage для CDN и явные очистки.",
+            "Теги: origin добавляет к каждому ответу surrogate keys или cache tags, например id статьи, рубрику и автора. Событие публикации или исправления запускает очистку по тегу через API CDN, и все страницы со статьёй сбрасываются без перечисления URL.",
+            "Конвейер инвалидации: CMS пишет событие в надёжную очередь; воркер очистки вызывает API CDN, повторяет с backoff и проверяет результат запросами к нескольким узлам. Если очистки продолжают падать, он поднимает алерт и переходит на очистку по URL или временно снижает TTL. При юридическом удалении сначала чистятся кэши на стороне origin.",
+            "Защита origin: схлопывание запросов и слой origin shield пропускают к origin один запрос на объект. stale-while-revalidate сглаживает обычные обновления, а stale-if-error позволяет узлам отдавать контент, когда origin не справляется. Для юридических удалений нужна жёсткая очистка, чтобы устаревшая копия не отдавалась.",
+            "Компромиссы: мягкая очистка, помечающая контент устаревшим, бережнее к origin, но может недолго отдавать старую версию; жёсткая строже. Короткие TTL снижают зависимость от очисток, но уменьшают долю попаданий. Персонализированные части лучше загружать отдельно, а не кэшировать для каждого пользователя."
+          ],
+          "pitfalls": [
+            "Очищать весь CDN при каждом обновлении статьи, обнуляя долю попаданий и заваливая origin запросами.",
+            "Полагаться на истечение TTL при юридическом удалении, из-за чего старый текст виден ещё до 10 минут.",
+            "Ставить HTML длинный max-age в браузере, куда не дотянется никакая очистка CDN, вместо короткого max-age и более длинного s-maxage."
+          ],
+          "followUps": [
+            "Как доказать фактами, что удалённая по юридическим причинам фраза исчезла со всех edge-узлов?"
+          ]
+        },
+        "zh": {
+          "title": "为新闻网站设计 CDN 缓存与快速失效机制",
+          "prompt": "一家新闻网站每秒处理 80,000 次请求，几乎全部经过一个约有 200 个边缘节点的 CDN。文章页缓存 10 分钟。当编辑更正事实错误，或法务团队要求删除某句话时，旧版本必须在 30 秒内从所有边缘节点消失。一条突发新闻还会改动首页和几十个列出它的栏目页。请设计网站的缓存方式和失效方式，包括清除请求失败、或清除后源站立刻过载时会发生什么。",
+          "hints": [
+            "一篇文章会出现在很多页面上。不知道所有 URL 的情况下，怎样把它们全部清除？",
+            "比较按 URL 清除、按标签清除和直接更换 URL。哪种适合静态资源，哪种适合文章页？",
+            "清除之后，所有边缘节点可能同时回源。什么能保护源站？"
+          ],
+          "goodAnswerOutline": [
+            "需求：每秒 80,000 次请求且命中率高；更正在 30 秒内全网可见；要清除所有相关页面（首页、栏目、标签、订阅源）；源站承受不了全部未缓存流量。",
+            "JS、CSS、图片等静态资源使用带内容哈希的文件名，设置较长的 max-age 和 immutable，部署时 URL 会变，永远不需要清除。HTML 对浏览器设置较短的 max-age，对 CDN 设置较长的 s-maxage，再配合主动清除。",
+            "标签：源站在每个响应中加上 surrogate key 或 cache tag，例如文章 id、栏目和作者。发布或更正事件通过 CDN API 触发按标签清除，无需列出 URL 就能清掉包含该文章的所有页面。",
+            "失效管道：CMS 把事件写入持久队列；清除 worker 调用 CDN API，失败时带退避重试，并从几个边缘节点抓取页面来验证结果。如果持续失败就告警，并退回到按 URL 清除或临时调低 TTL。法律原因的删除要先清掉源站一侧的缓存。",
+            "源站保护：请求合并和 origin shield 层让每个对象只有一个请求到达源站。stale-while-revalidate 让日常更新更平滑，stale-if-error 让源站吃力时边缘节点仍能提供服务。法律删除使用硬清除，确保不会再返回任何旧副本。",
+            "取舍：把内容标记为过期的软清除对源站更友好，但可能短暂返回旧版本；硬清除更严格。较短的 TTL 减少了对清除的依赖，但会降低命中率。个性化内容最好单独请求，而不是按用户缓存。"
+          ],
+          "pitfalls": [
+            "每次文章更新都清空整个 CDN，命中率降到零，源站被流量淹没。",
+            "法律删除只等 TTL 过期，旧文字最长还会显示 10 分钟。",
+            "给 HTML 设置很长的浏览器 max-age，任何 CDN 清除都管不到，而不是用较短的 max-age 加较长的 s-maxage。"
+          ],
+          "followUps": [
+            "你如何拿出证据，证明一句因法律原因删除的话已经从所有边缘节点消失？"
+          ]
+        },
+        "ja": {
+          "title": "ニュースサイトの CDN キャッシュと高速な無効化を設計する",
+          "prompt": "あるニュースサイトは毎秒 80,000 リクエストを処理しており、そのほぼすべてを約 200 拠点の CDN 経由で配信しています。記事ページのキャッシュ期間は 10 分です。編集者が事実の誤りを訂正したり、法務チームが一文の削除を求めたりしたら、古い版は 30 秒以内にすべてのエッジから消えなければなりません。速報記事はトップページと、それを載せる数十のセクションページも変えます。キャッシュの方法と無効化の方法を設計し、パージ要求が失敗した場合や、パージ直後にオリジンが過負荷になった場合の動きも説明してください。",
+          "hints": [
+            "1 つの記事は多くのページに表示されます。すべての URL を知らなくても、それらをまとめてパージするにはどうしますか。",
+            "URL 単位のパージ、タグ単位のパージ、URL 自体を変える方法を比べましょう。静的アセットと記事ページには、それぞれどれが合いますか。",
+            "パージの後、すべてのエッジが一斉にオリジンへ問い合わせるかもしれません。オリジンを守るものは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "要件：毎秒 80,000 リクエストで高いヒット率、30 秒以内に全体へ反映される訂正、関連ページ（トップ、セクション、タグ、フィード）すべてのパージ、そしてキャッシュなしの全トラフィックには耐えられないオリジン。",
+            "JS、CSS、画像などの静的アセットは内容のハッシュを含むファイル名にし、長い max-age と immutable を付けます。デプロイで URL が変わるのでパージは不要です。HTML はブラウザ向けに短い max-age、CDN 向けに長めの s-maxage を設定し、明示的なパージと組み合わせます。",
+            "タグ付け：オリジンは各レスポンスに記事 id、セクション、著者などの surrogate key や cache tag を付けます。公開や訂正のイベントで CDN の API からタグ単位のパージを実行し、URL を列挙せずにその記事を含む全ページを消します。",
+            "無効化パイプライン：CMS がイベントを永続キューに書き、パージワーカーが CDN の API を呼び、バックオフ付きでリトライし、いくつかのエッジから取得して結果を確認します。失敗が続けばアラートを出し、URL 単位のパージや一時的な TTL 短縮に切り替えます。法的な削除では、まずオリジン側のキャッシュを消します。",
+            "オリジンの保護：リクエストの集約とオリジンシールド層により、オブジェクトごとに 1 リクエストだけがオリジンに届くようにします。通常の更新は stale-while-revalidate でなめらかにし、stale-if-error でオリジンが苦しいときもエッジが配信を続けます。法的な削除はハードパージにして、古いコピーを一切返さないようにします。",
+            "トレードオフ：コンテンツを古いとマークするソフトパージはオリジンに優しい反面、短時間古い版を返すことがあり、ハードパージはより厳格です。TTL を短くするとパージへの依存は減りますが、ヒット率が下がります。パーソナライズした部分はユーザーごとにキャッシュせず、別途取得する方がよいでしょう。"
+          ],
+          "pitfalls": [
+            "記事を更新するたびに CDN 全体をパージし、ヒット率をゼロにしてオリジンをあふれさせる。",
+            "法的な削除を TTL の期限切れに任せ、古い文章が最大 10 分間見え続ける。",
+            "HTML にブラウザ向けの長い max-age を付けてしまい、CDN のパージが届かなくなる。短い max-age と長めの s-maxage を使うべきです。"
+          ],
+          "followUps": [
+            "法的な理由で削除した一文がすべてのエッジから消えたことを、証拠付きでどう示しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

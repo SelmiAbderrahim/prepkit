@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "batch": "topic-databases-4",
+  "questions": [
+    {
+      "slug": "db-explain-login-query-ignores-index",
+      "kind": "concept",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["backend-engineer", "full-stack-engineer", "data-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE INDEX users_email_idx ON users (email);\n\n-- Login lookup, slow in production (12 million users)\nEXPLAIN ANALYZE\nSELECT id, password_hash\nFROM users\nWHERE lower(email) = lower('Ana.Silva@example.com');\n\n-- Seq Scan on users  (cost=0.00..412000.00 rows=60000 width=72)\n--   (actual time=0.05..1840.12 rows=1 loops=1)\n--   Filter: (lower(email) = 'ana.silva@example.com'::text)\n--   Rows Removed by Filter: 11999999"
+      },
+      "copies": {
+        "en": {
+          "title": "Explain why a login query scans 12 million rows despite an email index",
+          "prompt": "A login query is slow in production. There is an index on users(email), but the PostgreSQL plan shown is a sequential scan that throws away almost every row. Read the plan and explain why the index is not used and how you would fix it. Then list other common reasons a planner skips an index that looks relevant.",
+          "hints": [
+            "Compare the expression in the WHERE clause with the expression the index was built on.",
+            "Look at the estimated rows next to the actual rows. What does the gap tell you?"
+          ],
+          "goodAnswerOutline": [
+            "The index stores email values, but the query filters on lower(email). An index on a column cannot be used to search a function of that column, so the planner scans the table and applies the filter to every row.",
+            "Fixes: create an expression index on (lower(email)); or store emails already lower-cased and query the column directly; or use a case-insensitive type such as citext or a nondeterministic collation. Enforce uniqueness on the normalized form so two accounts cannot differ only by case.",
+            "The estimate of 60,000 rows against 1 actual row shows the planner had no statistics for lower(email) and used a default selectivity. An expression index gets its own statistics after ANALYZE, which also fixes the estimate.",
+            "Other reasons an index is skipped: mismatched types or an implicit cast, a leading wildcard such as LIKE '%term', low selectivity where many rows match, stale statistics, OR across different columns, and a table small enough that a sequential scan really is cheaper.",
+            "Read plans with EXPLAIN (ANALYZE, BUFFERS) and compare estimated and actual rows at each node. ANALYZE actually runs the statement, so wrap data-changing statements in a transaction and roll it back."
+          ],
+          "pitfalls": [
+            "Adding more indexes on email without noticing that the query wraps the column in a function.",
+            "Forcing index use with planner settings instead of fixing the query or the index definition."
+          ],
+          "followUps": [
+            "How would you find the slowest queries in production in the first place?"
+          ]
+        },
+        "es": {
+          "title": "Explica por qué una consulta de login recorre 12 millones de filas pese al índice de email",
+          "prompt": "Una consulta de inicio de sesión va lenta en producción. Hay un índice en users(email), pero el plan de PostgreSQL mostrado es un sequential scan que descarta casi todas las filas. Lee el plan y explica por qué no se usa el índice y cómo lo arreglarías. Después enumera otras razones habituales por las que el planificador ignora un índice que parece útil.",
+          "hints": [
+            "Compara la expresión del WHERE con la expresión sobre la que se creó el índice.",
+            "Mira las filas estimadas junto a las reales. ¿Qué te dice esa diferencia?"
+          ],
+          "goodAnswerOutline": [
+            "El índice guarda los valores de email, pero la consulta filtra por lower(email). Un índice sobre una columna no sirve para buscar una función de esa columna, así que el planificador recorre la tabla y aplica el filtro a cada fila.",
+            "Soluciones: crear un índice de expresión sobre (lower(email)); o guardar los emails ya en minúsculas y consultar la columna directamente; o usar un tipo sin distinción de mayúsculas como citext o una collation no determinista. Y exigir unicidad sobre la forma normalizada para que dos cuentas no se distingan solo por mayúsculas.",
+            "La estimación de 60.000 filas frente a 1 real muestra que el planificador no tenía estadísticas para lower(email) y usó una selectividad por defecto. Un índice de expresión obtiene sus propias estadísticas tras ANALYZE, lo que corrige también la estimación.",
+            "Otras razones para ignorar un índice: tipos distintos o una conversión implícita, un comodín inicial como LIKE '%term', baja selectividad cuando coinciden muchas filas, estadísticas desactualizadas, OR sobre columnas distintas y tablas tan pequeñas que el sequential scan de verdad sale más barato.",
+            "Lee los planes con EXPLAIN (ANALYZE, BUFFERS) y compara filas estimadas y reales en cada nodo. ANALYZE ejecuta la sentencia de verdad, así que envuelve las que modifican datos en una transacción y deshazla."
+          ],
+          "pitfalls": [
+            "Añadir más índices sobre email sin ver que la consulta envuelve la columna en una función.",
+            "Forzar el índice con ajustes del planificador en lugar de corregir la consulta o la definición del índice."
+          ],
+          "followUps": [
+            "¿Cómo encontrarías, para empezar, las consultas más lentas en producción?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer pourquoi une requête de connexion parcourt 12 millions de lignes malgré un index sur l’e-mail",
+          "prompt": "Une requête de connexion est lente en production. Il existe un index sur users(email), mais le plan PostgreSQL ci-dessus est un sequential scan qui écarte presque toutes les lignes. Lisez le plan, expliquez pourquoi l’index n’est pas utilisé et comment vous corrigeriez cela. Citez ensuite d’autres raisons courantes pour lesquelles un planificateur ignore un index qui semble pertinent.",
+          "hints": [
+            "Comparez l’expression de la clause WHERE à celle sur laquelle l’index a été construit.",
+            "Regardez les lignes estimées à côté des lignes réelles. Que vous apprend l’écart ?"
+          ],
+          "goodAnswerOutline": [
+            "L’index stocke les valeurs d’email, mais la requête filtre sur lower(email). Un index sur une colonne ne permet pas de chercher une fonction de cette colonne : le planificateur parcourt donc la table et applique le filtre à chaque ligne.",
+            "Corrections : créer un index d’expression sur (lower(email)) ; ou stocker les e-mails déjà en minuscules et interroger la colonne directement ; ou utiliser un type insensible à la casse comme citext ou une collation non déterministe. Imposer l’unicité sur la forme normalisée pour que deux comptes ne diffèrent pas que par la casse.",
+            "L’estimation de 60 000 lignes pour 1 ligne réelle montre que le planificateur n’avait pas de statistiques sur lower(email) et a utilisé une sélectivité par défaut. Un index d’expression reçoit ses propres statistiques après ANALYZE, ce qui corrige aussi l’estimation.",
+            "Autres raisons d’ignorer un index : types différents ou conversion implicite, joker en tête comme LIKE '%term', faible sélectivité quand beaucoup de lignes correspondent, statistiques périmées, OR sur des colonnes différentes, et table si petite que le sequential scan coûte vraiment moins cher.",
+            "Lisez les plans avec EXPLAIN (ANALYZE, BUFFERS) et comparez lignes estimées et réelles à chaque nœud. ANALYZE exécute réellement l’instruction : placez celles qui modifient des données dans une transaction annulée ensuite."
+          ],
+          "pitfalls": [
+            "Ajouter d’autres index sur email sans voir que la requête enveloppe la colonne dans une fonction.",
+            "Forcer l’index par des réglages du planificateur au lieu de corriger la requête ou la définition de l’index."
+          ],
+          "followUps": [
+            "Comment trouveriez-vous d’abord les requêtes les plus lentes en production ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, warum eine Login-Abfrage trotz E-Mail-Index 12 Millionen Zeilen scannt",
+          "prompt": "Eine Login-Abfrage ist in Produktion langsam. Es gibt einen Index auf users(email), aber der gezeigte PostgreSQL-Plan ist ein Sequential Scan, der fast jede Zeile verwirft. Lesen Sie den Plan, erklären Sie, warum der Index nicht genutzt wird und wie Sie das beheben. Nennen Sie dann weitere häufige Gründe, warum ein Planner einen scheinbar passenden Index auslässt.",
+          "hints": [
+            "Vergleichen Sie den Ausdruck in der WHERE-Klausel mit dem Ausdruck, auf dem der Index gebaut wurde.",
+            "Schauen Sie auf geschätzte und tatsächliche Zeilen nebeneinander. Was sagt die Lücke?"
+          ],
+          "goodAnswerOutline": [
+            "Der Index speichert die E-Mail-Werte, die Abfrage filtert aber auf lower(email). Ein Index auf einer Spalte hilft nicht bei der Suche nach einer Funktion dieser Spalte, also scannt der Planner die Tabelle und wendet den Filter auf jede Zeile an.",
+            "Lösungen: einen Ausdrucksindex auf (lower(email)) anlegen; oder E-Mails bereits kleingeschrieben speichern und die Spalte direkt abfragen; oder einen Typ ohne Groß-/Kleinschreibung wie citext bzw. eine nichtdeterministische Collation nutzen. Eindeutigkeit auf der normalisierten Form erzwingen, damit sich zwei Konten nicht nur in der Schreibweise unterscheiden.",
+            "Die Schätzung von 60.000 Zeilen gegenüber 1 tatsächlicher Zeile zeigt, dass der Planner keine Statistik für lower(email) hatte und eine Standard-Selektivität nutzte. Ein Ausdrucksindex bekommt nach ANALYZE eigene Statistiken, was auch die Schätzung korrigiert.",
+            "Weitere Gründe für einen ignorierten Index: abweichende Typen oder ein impliziter Cast, ein führendes Wildcard wie LIKE '%term', geringe Selektivität bei vielen Treffern, veraltete Statistiken, OR über verschiedene Spalten und Tabellen, die so klein sind, dass ein Sequential Scan wirklich billiger ist.",
+            "Pläne mit EXPLAIN (ANALYZE, BUFFERS) lesen und an jedem Knoten geschätzte und tatsächliche Zeilen vergleichen. ANALYZE führt die Anweisung wirklich aus, daher datenändernde Anweisungen in eine Transaktion packen und zurückrollen."
+          ],
+          "pitfalls": [
+            "Weitere Indizes auf email anlegen, ohne zu bemerken, dass die Abfrage die Spalte in eine Funktion einschließt.",
+            "Den Index über Planner-Einstellungen erzwingen, statt Abfrage oder Indexdefinition zu korrigieren."
+          ],
+          "followUps": [
+            "Wie finden Sie überhaupt erst die langsamsten Abfragen in Produktion?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح لماذا يمسح استعلام تسجيل الدخول 12 مليون صف رغم وجود فهرس على البريد",
+          "prompt": "استعلام تسجيل الدخول بطيء في بيئة الإنتاج. يوجد فهرس على users(email)، لكن خطة PostgreSQL المعروضة هي sequential scan يستبعد كل الصفوف تقريبًا. اقرأ الخطة واشرح لماذا لا يُستخدم الفهرس وكيف تصلح ذلك. ثم اذكر أسبابًا شائعة أخرى تجعل المخطط يتجاهل فهرسًا يبدو مناسبًا.",
+          "hints": [
+            "قارن التعبير في جملة WHERE بالتعبير الذي بُني عليه الفهرس.",
+            "انظر إلى عدد الصفوف المقدّر بجانب العدد الفعلي. ماذا يخبرك الفرق؟"
+          ],
+          "goodAnswerOutline": [
+            "يخزن الفهرس قيم email، لكن الاستعلام يرشّح على lower(email). لا يمكن استخدام فهرس على عمود للبحث عن دالة مطبقة على ذلك العمود، فيمسح المخطط الجدول ويطبق الشرط على كل صف.",
+            "الإصلاحات: إنشاء فهرس تعبيري على (lower(email))، أو تخزين البريد بأحرف صغيرة مسبقًا والاستعلام عن العمود مباشرة، أو استخدام نوع لا يميّز حالة الأحرف مثل citext أو collation غير حتمية. وفرض التفرد على الصيغة الموحدة كي لا يختلف حسابان في حالة الأحرف فقط.",
+            "تقدير 60,000 صف مقابل صف واحد فعلي يبيّن أن المخطط لم تكن لديه إحصاءات عن lower(email) فاستخدم انتقائية افتراضية. الفهرس التعبيري يحصل على إحصاءاته الخاصة بعد ANALYZE، فيُصلَح التقدير أيضًا.",
+            "أسباب أخرى لتجاهل الفهرس: اختلاف الأنواع أو تحويل ضمني، وحرف بدل في البداية مثل LIKE '%term'، وانتقائية منخفضة حين تطابق صفوف كثيرة، وإحصاءات قديمة، وOR على أعمدة مختلفة، وجدول صغير يكون فيه sequential scan أرخص فعلًا.",
+            "اقرأ الخطط عبر EXPLAIN (ANALYZE, BUFFERS) وقارن الصفوف المقدّرة بالفعلية عند كل عقدة. ANALYZE ينفّذ الجملة فعلًا، لذا ضع الجمل التي تعدّل البيانات داخل معاملة ثم تراجع عنها."
+          ],
+          "pitfalls": [
+            "إضافة فهارس أخرى على email دون ملاحظة أن الاستعلام يغلّف العمود بدالة.",
+            "إجبار استخدام الفهرس عبر إعدادات المخطط بدل إصلاح الاستعلام أو تعريف الفهرس."
+          ],
+          "followUps": ["كيف تجد أبطأ الاستعلامات في الإنتاج من الأساس؟"]
+        },
+        "ru": {
+          "title": "Объясните, почему запрос входа сканирует 12 миллионов строк, несмотря на индекс по email",
+          "prompt": "Запрос входа в систему тормозит в продакшене. Индекс на users(email) есть, но показанный план PostgreSQL это sequential scan, отбрасывающий почти все строки. Прочитайте план, объясните, почему индекс не используется и как это исправить. Затем перечислите другие частые причины, по которым планировщик пропускает индекс, кажущийся подходящим.",
+          "hints": [
+            "Сравните выражение в WHERE с выражением, по которому построен индекс.",
+            "Посмотрите на оценку числа строк рядом с фактическим. О чём говорит разрыв?"
+          ],
+          "goodAnswerOutline": [
+            "Индекс хранит значения email, а запрос фильтрует по lower(email). Индекс по столбцу не помогает искать по функции от этого столбца, поэтому планировщик читает всю таблицу и применяет фильтр к каждой строке.",
+            "Исправления: создать индекс по выражению (lower(email)); либо хранить email уже в нижнем регистре и искать по столбцу напрямую; либо взять регистронезависимый тип вроде citext или недетерминированную collation. И обеспечить уникальность нормализованной формы, чтобы два аккаунта не различались лишь регистром.",
+            "Оценка в 60 000 строк при одной фактической показывает, что у планировщика не было статистики по lower(email) и он взял селективность по умолчанию. Индекс по выражению после ANALYZE получает собственную статистику, и оценка тоже исправляется.",
+            "Другие причины пропустить индекс: несовпадение типов или неявное приведение, ведущий шаблон вроде LIKE '%term', низкая селективность при множестве совпадений, устаревшая статистика, OR по разным столбцам и настолько маленькая таблица, что sequential scan действительно дешевле.",
+            "Читайте планы через EXPLAIN (ANALYZE, BUFFERS) и сравнивайте оценки и факт в каждом узле. ANALYZE действительно выполняет оператор, поэтому изменяющие данные команды оборачивайте в транзакцию с откатом."
+          ],
+          "pitfalls": [
+            "Добавлять новые индексы по email, не заметив, что запрос оборачивает столбец в функцию.",
+            "Принуждать к индексу настройками планировщика вместо исправления запроса или определения индекса."
+          ],
+          "followUps": [
+            "Как вообще найти самые медленные запросы в продакшене?"
+          ]
+        },
+        "zh": {
+          "title": "解释为何登录查询在有 email 索引的情况下仍扫描 1,200 万行",
+          "prompt": "生产环境中一条登录查询很慢。users(email) 上有索引，但图中的 PostgreSQL 执行计划是顺序扫描，几乎丢弃了所有行。请阅读执行计划，解释为什么没有用上索引，以及你会如何修复。然后列出规划器跳过一个看似合适的索引的其他常见原因。",
+          "hints": [
+            "比较 WHERE 子句中的表达式和建索引时使用的表达式。",
+            "对比估算行数和实际行数。两者的差距说明了什么？"
+          ],
+          "goodAnswerOutline": [
+            "索引存的是 email 的原始值，而查询按 lower(email) 过滤。列上的索引不能用来查找该列的函数结果，所以规划器只能扫描全表，对每一行应用过滤条件。",
+            "修复：在 (lower(email)) 上建表达式索引；或者写入时就把 email 转成小写，直接查询该列；或者使用不区分大小写的类型，如 citext 或非确定性排序规则。同时在规范化后的形式上加唯一约束，防止两个账户只有大小写不同。",
+            "估算 60,000 行而实际只有 1 行，说明规划器没有 lower(email) 的统计信息，只能使用默认选择率。表达式索引在 ANALYZE 后会有自己的统计信息，估算也会随之修正。",
+            "跳过索引的其他原因：类型不匹配或隐式类型转换、以通配符开头的 LIKE '%term'、匹配行太多导致选择率低、统计信息过时、跨不同列的 OR 条件，以及表太小、顺序扫描确实更便宜。",
+            "用 EXPLAIN (ANALYZE, BUFFERS) 阅读执行计划，比较每个节点的估算行数和实际行数。ANALYZE 会真正执行语句，所以修改数据的语句要放在事务里并回滚。"
+          ],
+          "pitfalls": [
+            "在 email 上继续加索引，却没注意到查询用函数包住了这一列。",
+            "通过调整规划器参数强制走索引，而不是修正查询或索引定义。"
+          ],
+          "followUps": ["最初你会如何找出生产环境中最慢的查询？"]
+        },
+        "ja": {
+          "title": "email にインデックスがあるのにログインクエリが 1,200 万行を走査する理由を説明する",
+          "prompt": "本番環境でログイン用のクエリが遅くなっています。users(email) にはインデックスがありますが、図の PostgreSQL の実行計画はシーケンシャルスキャンで、ほぼすべての行を捨てています。実行計画を読み、インデックスが使われない理由と修正方法を説明してください。そのうえで、関係がありそうなインデックスをプランナーが使わない、ほかのよくある理由を挙げてください。",
+          "hints": [
+            "WHERE 句の式と、インデックスを作成したときの式を比べてみましょう。",
+            "推定行数と実際の行数を並べて見てください。その差から何が分かりますか。"
+          ],
+          "goodAnswerOutline": [
+            "インデックスには email の値が入っていますが、クエリは lower(email) で絞り込んでいます。列のインデックスは、その列に関数を適用した値の検索には使えないため、プランナーはテーブルを走査して全行にフィルターをかけます。",
+            "修正方法：(lower(email)) の式インデックスを作る、email を小文字にそろえて保存し列を直接検索する、citext や非決定的照合順序など大文字小文字を区別しない型を使う、のいずれかです。大文字小文字だけが違う 2 つのアカウントができないよう、正規化した形で一意性も保証します。",
+            "推定 60,000 行に対して実際は 1 行という差から、プランナーが lower(email) の統計を持たず、デフォルトの選択率を使ったことが分かります。式インデックスは ANALYZE の後に独自の統計を持つので、推定も直ります。",
+            "インデックスが使われないほかの理由：型の不一致や暗黙の型変換、LIKE '%term' のような先頭のワイルドカード、多くの行が該当する低い選択率、古い統計、異なる列にまたがる OR、そしてシーケンシャルスキャンの方が本当に安いほど小さなテーブル。",
+            "実行計画は EXPLAIN (ANALYZE, BUFFERS) で読み、各ノードで推定行数と実際の行数を比べます。ANALYZE は文を実際に実行するので、データを変更する文はトランザクションで囲んでロールバックします。"
+          ],
+          "pitfalls": [
+            "クエリが列を関数で包んでいることに気付かず、email にインデックスを追加し続ける。",
+            "クエリやインデックス定義を直さず、プランナーの設定でインデックスを強制する。"
+          ],
+          "followUps": [
+            "そもそも本番で最も遅いクエリをどうやって見つけますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "db-n-plus-one-admin-order-summary",
+      "kind": "coding",
+      "topicId": "databases",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "typescript",
+        "code": "// Returns the 50 most recent orders with customer names and item counts\nasync function recentOrders(db: Db) {\n  const orders = await db.query(\n    'SELECT id, customer_id, total_cents FROM orders ORDER BY created_at DESC LIMIT 50'\n  );\n  const result = [];\n  for (const order of orders) {\n    const [customer] = await db.query(\n      'SELECT name FROM customers WHERE id = $1', [order.customer_id]\n    );\n    const [{ count }] = await db.query(\n      'SELECT count(*) FROM order_items WHERE order_id = $1', [order.id]\n    );\n    result.push({ ...order, customerName: customer.name, itemCount: Number(count) });\n  }\n  return result;\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Rewrite an order summary function that sends 101 queries",
+          "prompt": "The function shown backs an admin dashboard. It is fast in development but takes over a second in production, where the database runs in another availability zone. Explain the problem, then rewrite the data access so the number of queries no longer grows with the number of orders. Describe your approach and its cost; the code does not need to be perfect.",
+          "hints": [
+            "Count the queries the function sends for 50 orders.",
+            "Each round trip costs network latency even when the query itself is fast. How could one query fetch every customer you need?"
+          ],
+          "goodAnswerOutline": [
+            "This is the N+1 query problem: one query for the orders plus two per order, so 101 round trips for 50 orders. At 1 to 2 ms of network latency each, the waiting alone exceeds 100 ms, and it grows linearly with page size.",
+            "Single-query fix: join orders to customers and to a grouped count of order_items, for example a LEFT JOIN to (SELECT order_id, count(*) FROM order_items GROUP BY order_id) or a LATERAL subquery, limited to the 50 orders. One round trip, using indexes on customers.id and order_items.order_id.",
+            "Batch fix: fetch the 50 orders, then one query for customers WHERE id = ANY($1) and one grouped count for order_items WHERE order_id = ANY($2), and combine them in memory with a map. That is three queries at any page size, which is what DataLoader-style batching or ORM eager loading does.",
+            "Cost: queries drop from O(n) to O(1), and the in-memory join is O(n) with a hash map. order_items needs an index on order_id, or the grouped count scans the table.",
+            "To catch this earlier, count queries per request in tests or development logs, and watch for ORMs that lazy-load relations inside loops."
+          ],
+          "pitfalls": [
+            "Running the per-order queries in parallel with Promise.all and calling it fixed; it still sends 101 queries and can drain the connection pool.",
+            "Joining order_items without grouping, which multiplies the order rows and breaks the LIMIT of 50."
+          ],
+          "followUps": [
+            "How would you add efficient pagination to this endpoint?"
+          ]
+        },
+        "es": {
+          "title": "Reescribe una función de resumen de pedidos que lanza 101 consultas",
+          "prompt": "La función mostrada alimenta un panel de administración. En desarrollo va rápida, pero en producción tarda más de un segundo, porque la base de datos está en otra zona de disponibilidad. Explica el problema y reescribe el acceso a datos para que el número de consultas deje de crecer con el número de pedidos. Describe tu enfoque y su coste; el código no tiene que ser perfecto.",
+          "hints": [
+            "Cuenta las consultas que envía la función para 50 pedidos.",
+            "Cada viaje de ida y vuelta cuesta latencia de red aunque la consulta sea rápida. ¿Cómo podría una sola consulta traer todos los clientes que necesitas?"
+          ],
+          "goodAnswerOutline": [
+            "Es el problema N+1: una consulta para los pedidos y dos por pedido, es decir, 101 viajes para 50 pedidos. Con 1 o 2 ms de latencia de red cada uno, solo la espera supera los 100 ms, y crece de forma lineal con el tamaño de la página.",
+            "Arreglo con una consulta: unir orders con customers y con un recuento agrupado de order_items, por ejemplo un LEFT JOIN a (SELECT order_id, count(*) FROM order_items GROUP BY order_id) o una subconsulta LATERAL, limitado a los 50 pedidos. Un solo viaje, usando índices en customers.id y order_items.order_id.",
+            "Arreglo por lotes: traer los 50 pedidos, luego una consulta de customers WHERE id = ANY($1) y un recuento agrupado de order_items WHERE order_id = ANY($2), y combinarlos en memoria con un mapa. Son tres consultas sea cual sea el tamaño de página, que es lo que hace el batching tipo DataLoader o la carga anticipada del ORM.",
+            "Coste: las consultas pasan de O(n) a O(1) y la unión en memoria es O(n) con un mapa hash. order_items necesita un índice en order_id; si no, el recuento agrupado recorre la tabla.",
+            "Para detectarlo antes, cuenta las consultas por petición en los tests o en los logs de desarrollo y vigila los ORM que cargan relaciones de forma perezosa dentro de bucles."
+          ],
+          "pitfalls": [
+            "Lanzar las consultas por pedido en paralelo con Promise.all y darlo por resuelto; siguen siendo 101 consultas y pueden agotar el pool de conexiones.",
+            "Unir order_items sin agrupar, lo que multiplica las filas de pedidos y rompe el LIMIT de 50."
+          ],
+          "followUps": [
+            "¿Cómo añadirías una paginación eficiente a este endpoint?"
+          ]
+        },
+        "fr": {
+          "title": "Réécrire une fonction de résumé des commandes qui envoie 101 requêtes",
+          "prompt": "La fonction ci-dessus alimente un tableau de bord d’administration. Elle est rapide en développement mais prend plus d’une seconde en production, où la base tourne dans une autre zone de disponibilité. Expliquez le problème, puis réécrivez l’accès aux données pour que le nombre de requêtes ne grandisse plus avec le nombre de commandes. Décrivez votre approche et son coût ; le code n’a pas besoin d’être parfait.",
+          "hints": [
+            "Comptez les requêtes envoyées pour 50 commandes.",
+            "Chaque aller-retour coûte de la latence réseau, même si la requête est rapide. Comment une seule requête pourrait-elle récupérer tous les clients nécessaires ?"
+          ],
+          "goodAnswerOutline": [
+            "C’est le problème N+1 : une requête pour les commandes plus deux par commande, soit 101 allers-retours pour 50 commandes. À 1 ou 2 ms de latence réseau chacun, l’attente seule dépasse 100 ms, et elle croît linéairement avec la taille de la page.",
+            "Correction en une requête : joindre orders à customers et à un comptage groupé de order_items, par exemple un LEFT JOIN sur (SELECT order_id, count(*) FROM order_items GROUP BY order_id) ou une sous-requête LATERAL, limité aux 50 commandes. Un seul aller-retour, avec des index sur customers.id et order_items.order_id.",
+            "Correction par lots : récupérer les 50 commandes, puis une requête customers WHERE id = ANY($1) et un comptage groupé order_items WHERE order_id = ANY($2), et les assembler en mémoire avec une table de hachage. Trois requêtes quelle que soit la taille de page, ce que font le batching façon DataLoader ou le chargement anticipé des ORM.",
+            "Coût : le nombre de requêtes passe de O(n) à O(1) et l’assemblage en mémoire est en O(n) avec une table de hachage. order_items a besoin d’un index sur order_id, sinon le comptage groupé parcourt la table.",
+            "Pour le repérer plus tôt, comptez les requêtes par appel dans les tests ou les journaux de développement, et méfiez-vous des ORM qui chargent paresseusement les relations dans des boucles."
+          ],
+          "pitfalls": [
+            "Lancer les requêtes par commande en parallèle avec Promise.all et croire le problème réglé ; il reste 101 requêtes, qui peuvent épuiser le pool de connexions.",
+            "Joindre order_items sans regrouper, ce qui multiplie les lignes de commandes et casse le LIMIT de 50."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous une pagination efficace à cet endpoint ?"
+          ]
+        },
+        "de": {
+          "title": "Eine Bestellübersicht umschreiben, die 101 Abfragen sendet",
+          "prompt": "Die gezeigte Funktion versorgt ein Admin-Dashboard. In der Entwicklung ist sie schnell, in Produktion braucht sie über eine Sekunde, weil die Datenbank in einer anderen Availability Zone läuft. Erklären Sie das Problem und schreiben Sie den Datenzugriff so um, dass die Zahl der Abfragen nicht mehr mit der Zahl der Bestellungen wächst. Beschreiben Sie Ihren Ansatz und seine Kosten; der Code muss nicht perfekt sein.",
+          "hints": [
+            "Zählen Sie die Abfragen, die die Funktion für 50 Bestellungen sendet.",
+            "Jeder Roundtrip kostet Netzwerklatenz, selbst wenn die Abfrage schnell ist. Wie könnte eine Abfrage alle benötigten Kunden holen?"
+          ],
+          "goodAnswerOutline": [
+            "Das ist das N+1-Problem: eine Abfrage für die Bestellungen plus zwei pro Bestellung, also 101 Roundtrips für 50 Bestellungen. Bei 1 bis 2 ms Netzwerklatenz pro Roundtrip liegt allein die Wartezeit über 100 ms, und sie wächst linear mit der Seitengröße.",
+            "Lösung mit einer Abfrage: orders mit customers und einer gruppierten Zählung von order_items joinen, etwa per LEFT JOIN auf (SELECT order_id, count(*) FROM order_items GROUP BY order_id) oder eine LATERAL-Unterabfrage, begrenzt auf die 50 Bestellungen. Ein Roundtrip, mit Indizes auf customers.id und order_items.order_id.",
+            "Batch-Lösung: die 50 Bestellungen holen, dann eine Abfrage customers WHERE id = ANY($1) und eine gruppierte Zählung order_items WHERE order_id = ANY($2), und im Speicher per Map zusammenführen. Das sind drei Abfragen bei jeder Seitengröße, genau das, was DataLoader-artiges Batching oder Eager Loading im ORM tut.",
+            "Kosten: Die Abfragen sinken von O(n) auf O(1), das Zusammenführen im Speicher ist O(n) mit einer Hash-Map. order_items braucht einen Index auf order_id, sonst scannt die gruppierte Zählung die Tabelle.",
+            "Um das früher zu erkennen, Abfragen pro Request in Tests oder Entwicklungslogs zählen und auf ORMs achten, die Relationen in Schleifen lazy nachladen."
+          ],
+          "pitfalls": [
+            "Die Abfragen pro Bestellung mit Promise.all parallel ausführen und das für gelöst halten. Es bleiben 101 Abfragen, die den Connection Pool leeren können.",
+            "order_items ohne Gruppierung joinen, wodurch sich die Bestellzeilen vervielfachen und das LIMIT 50 nicht mehr stimmt."
+          ],
+          "followUps": [
+            "Wie würden Sie diesem Endpunkt eine effiziente Paginierung hinzufügen?"
+          ]
+        },
+        "ar": {
+          "title": "أعد كتابة دالة ملخص الطلبات التي ترسل 101 استعلام",
+          "prompt": "تغذي الدالة المعروضة لوحة إدارة. هي سريعة في بيئة التطوير، لكنها تستغرق أكثر من ثانية في الإنتاج حيث تعمل قاعدة البيانات في منطقة إتاحة أخرى. اشرح المشكلة، ثم أعد كتابة الوصول إلى البيانات بحيث لا يزداد عدد الاستعلامات مع عدد الطلبات. صف طريقتك وكلفتها، ولا يلزم أن يكون الكود مثاليًا.",
+          "hints": [
+            "احسب عدد الاستعلامات التي ترسلها الدالة لـ 50 طلبًا.",
+            "كل رحلة ذهاب وإياب تكلف تأخير الشبكة حتى لو كان الاستعلام نفسه سريعًا. كيف يجلب استعلام واحد كل العملاء الذين تحتاجهم؟"
+          ],
+          "goodAnswerOutline": [
+            "هذه مشكلة N+1: استعلام واحد للطلبات واستعلامان لكل طلب، أي 101 رحلة لـ 50 طلبًا. مع تأخير شبكة من 1 إلى 2 ملي ثانية لكل رحلة، يتجاوز الانتظار وحده 100 ملي ثانية، ويزداد خطيًا مع حجم الصفحة.",
+            "الحل باستعلام واحد: ربط orders مع customers ومع عدّ مجمّع لـ order_items، مثل LEFT JOIN على (SELECT order_id, count(*) FROM order_items GROUP BY order_id) أو استعلام فرعي LATERAL، مع حصر النتيجة في 50 طلبًا. رحلة واحدة تستخدم الفهارس على customers.id وorder_items.order_id.",
+            "الحل بالدفعات: جلب الطلبات الخمسين، ثم استعلام واحد لـ customers WHERE id = ANY($1) وعدّ مجمّع واحد لـ order_items WHERE order_id = ANY($2)، ودمجها في الذاكرة باستخدام map. ثلاثة استعلامات أيًا كان حجم الصفحة، وهذا ما يفعله التجميع على طريقة DataLoader أو التحميل المسبق في ORM.",
+            "الكلفة: ينخفض عدد الاستعلامات من O(n) إلى O(1)، والدمج في الذاكرة O(n) باستخدام hash map. يحتاج order_items إلى فهرس على order_id، وإلا مسح العدّ المجمّع الجدول كله.",
+            "لاكتشاف ذلك مبكرًا، احسب الاستعلامات لكل طلب في الاختبارات أو سجلات التطوير، وانتبه لمكتبات ORM التي تحمّل العلاقات بكسل داخل الحلقات."
+          ],
+          "pitfalls": [
+            "تشغيل استعلامات كل طلب بالتوازي عبر Promise.all واعتبار المشكلة محلولة، مع أنها تبقى 101 استعلام وقد تستنزف مجموعة الاتصالات.",
+            "ربط order_items دون تجميع، فتتضاعف صفوف الطلبات ويختل LIMIT 50."
+          ],
+          "followUps": ["كيف تضيف ترقيم صفحات فعّالًا إلى هذه النقطة الطرفية؟"]
+        },
+        "ru": {
+          "title": "Перепишите функцию сводки заказов, которая отправляет 101 запрос",
+          "prompt": "Показанная функция питает админскую панель. На машине разработчика она быстрая, а в продакшене работает больше секунды, потому что база находится в другой зоне доступности. Объясните проблему и перепишите доступ к данным так, чтобы число запросов перестало расти вместе с числом заказов. Опишите подход и его стоимость; код не обязан быть идеальным.",
+          "hints": [
+            "Посчитайте, сколько запросов функция отправляет для 50 заказов.",
+            "Каждый сетевой круг стоит задержки, даже если сам запрос быстрый. Как одним запросом получить всех нужных клиентов?"
+          ],
+          "goodAnswerOutline": [
+            "Это проблема N+1: один запрос за заказами и по два на каждый заказ, то есть 101 сетевой круг на 50 заказов. При задержке 1-2 мс на круг одно только ожидание превышает 100 мс и растёт линейно с размером страницы.",
+            "Решение одним запросом: соединить orders с customers и со сгруппированным подсчётом order_items, например LEFT JOIN к (SELECT order_id, count(*) FROM order_items GROUP BY order_id) или подзапрос LATERAL, ограничив результат 50 заказами. Один круг, с индексами на customers.id и order_items.order_id.",
+            "Решение пачками: получить 50 заказов, затем один запрос customers WHERE id = ANY($1) и один сгруппированный подсчёт order_items WHERE order_id = ANY($2), и собрать результат в памяти через map. Три запроса при любом размере страницы; так работает пакетная загрузка в стиле DataLoader или eager loading в ORM.",
+            "Стоимость: число запросов падает с O(n) до O(1), а сборка в памяти занимает O(n) с хеш-таблицей. На order_items нужен индекс по order_id, иначе сгруппированный подсчёт просканирует таблицу.",
+            "Чтобы ловить это раньше, считайте запросы на один вызов в тестах или логах разработки и следите за ORM, которые лениво подгружают связи внутри циклов."
+          ],
+          "pitfalls": [
+            "Запустить запросы по заказам параллельно через Promise.all и считать проблему решённой: запросов всё равно 101, и они могут исчерпать пул соединений.",
+            "Соединять order_items без группировки, из-за чего строки заказов размножаются и ломается LIMIT 50."
+          ],
+          "followUps": ["Как добавить в этот эндпоинт эффективную пагинацию?"]
+        },
+        "zh": {
+          "title": "重写一个发出 101 条查询的订单汇总函数",
+          "prompt": "图中的函数为一个管理后台提供数据。它在开发环境很快，但在生产环境要一秒多，因为数据库位于另一个可用区。请说明问题所在，然后重写数据访问方式，使查询数量不再随订单数量增长。描述你的思路和代价，代码不必完美。",
+          "hints": [
+            "数一数处理 50 个订单时函数发出了多少条查询。",
+            "即使查询本身很快，每次往返也有网络延迟。怎样用一条查询拿到所有需要的客户？"
+          ],
+          "goodAnswerOutline": [
+            "这是 N+1 查询问题：订单一条查询，每个订单再加两条，50 个订单就是 101 次往返。每次往返 1 到 2 毫秒的网络延迟，光等待就超过 100 毫秒，而且随页面大小线性增长。",
+            "单查询方案：把 orders 与 customers 以及 order_items 的分组计数做连接，例如 LEFT JOIN (SELECT order_id, count(*) FROM order_items GROUP BY order_id)，或使用 LATERAL 子查询，并限制在这 50 个订单内。只需一次往返，并利用 customers.id 和 order_items.order_id 上的索引。",
+            "批量方案：先取 50 个订单，再用一条 customers WHERE id = ANY($1) 查询和一条 order_items WHERE order_id = ANY($2) 的分组计数，然后在内存中用 map 合并。无论页面多大都只有三条查询，这正是 DataLoader 式批处理或 ORM 预加载所做的事。",
+            "代价：查询数从 O(n) 降到 O(1)，内存合并用哈希表是 O(n)。order_items 需要在 order_id 上建索引，否则分组计数会扫描全表。",
+            "要更早发现这类问题，可以在测试或开发日志中统计每个请求的查询数，并留意在循环里延迟加载关联的 ORM。"
+          ],
+          "pitfalls": [
+            "用 Promise.all 并行执行每个订单的查询就以为解决了；仍然是 101 条查询，还可能耗尽连接池。",
+            "直接连接 order_items 而不分组，导致订单行被成倍放大，LIMIT 50 也失效了。"
+          ],
+          "followUps": ["如何为这个接口高效地加上分页？"]
+        },
+        "ja": {
+          "title": "101 本のクエリを送る注文サマリー関数を書き直す",
+          "prompt": "図の関数は管理用ダッシュボードのデータを返しています。開発環境では速いのに、データベースが別のアベイラビリティゾーンにある本番では 1 秒以上かかります。問題を説明し、注文数に応じてクエリ数が増えないようにデータアクセスを書き直してください。方針とそのコストを説明すればよく、コードは完璧でなくて構いません。",
+          "hints": [
+            "50 件の注文に対して、この関数が何本のクエリを送るか数えてみましょう。",
+            "クエリ自体が速くても、往復のたびにネットワーク遅延がかかります。必要な顧客を 1 本のクエリでまとめて取るにはどうしますか。"
+          ],
+          "goodAnswerOutline": [
+            "これは N+1 問題です。注文の取得に 1 本、注文ごとに 2 本なので、50 件で 101 往復になります。1 往復 1〜2 ミリ秒のネットワーク遅延だけで 100 ミリ秒を超え、ページサイズに比例して増えます。",
+            "1 本のクエリで直す方法：orders を customers と、order_items をグループ化した件数と結合します。たとえば (SELECT order_id, count(*) FROM order_items GROUP BY order_id) への LEFT JOIN や LATERAL サブクエリを使い、50 件に絞ります。往復は 1 回で、customers.id と order_items.order_id のインデックスが使われます。",
+            "バッチで直す方法：50 件の注文を取得し、次に customers WHERE id = ANY($1) を 1 本、order_items WHERE order_id = ANY($2) のグループ化した件数を 1 本実行して、メモリ上で map を使って結合します。ページサイズに関係なく 3 本で済み、DataLoader 方式のバッチ処理や ORM の eager loading がやっているのもこれです。",
+            "コスト：クエリ数は O(n) から O(1) になり、メモリ上の結合はハッシュマップで O(n) です。order_items には order_id のインデックスが必要で、なければグループ化した件数の取得でテーブルを走査します。",
+            "早く気付くには、テストや開発ログでリクエストごとのクエリ数を数え、ループ内で関連を遅延ロードする ORM に注意します。"
+          ],
+          "pitfalls": [
+            "注文ごとのクエリを Promise.all で並列にして解決したと考える。クエリは 101 本のままで、コネクションプールを使い切ることもあります。",
+            "グループ化せずに order_items を結合し、注文の行が増えて LIMIT 50 が意味をなさなくなる。"
+          ],
+          "followUps": [
+            "このエンドポイントに効率のよいページングをどう追加しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

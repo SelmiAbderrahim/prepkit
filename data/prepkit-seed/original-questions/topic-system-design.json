@@ -1,0 +1,657 @@
+{
+  "version": 1,
+  "batch": "topic-system-design",
+  "questions": [
+    {
+      "slug": "public-api-rate-limiter-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a rate limiter for a public REST API with paid tiers",
+          "prompt": "You run a public REST API used by about 40,000 customer API keys. Free keys may make 60 requests per minute, paid keys 1,200 per minute, and a few enterprise keys have custom limits. Traffic peaks at 25,000 requests per second across three regions, and each region has its own fleet of stateless gateway nodes. Design the rate limiting layer. Explain where the check runs, how counts are stored, what clients see when they are limited, and what happens when the counter store is slow or unavailable.",
+          "hints": [
+            "Start by choosing an algorithm: fixed window, sliding window log, sliding window counter or token bucket. What burst behavior does each one allow?",
+            "The gateway nodes are stateless, so the counts must live somewhere shared or be split between nodes. Think about what one check costs in latency.",
+            "Decide whether a key's limit is global across regions or per region, and what the cheaper option costs in accuracy."
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: 25,000 checks per second at peak, a latency budget of a millisecond or two per check, limits per API key with a tier lookup, and tolerance for small overshoot. State per key is tens of bytes, so 40,000 keys fit easily in memory.",
+            "Client contract: return HTTP 429 with a Retry-After header and expose the remaining quota in response headers, either the RateLimit fields from the IETF draft or the common X-RateLimit-* headers, so clients can back off.",
+            "Data model and algorithm: a token bucket per key stored as token count and last refill time, or a sliding window counter that weights the previous window. Tier limits come from a cached config refreshed every few seconds, so the hot path never queries the main database.",
+            "Core design: the check runs in the gateway before routing. Counters live in a Redis cluster per region and are updated by one atomic Lua script, or INCR plus EXPIRE, so concurrent nodes cannot race. Keys are hashed across shards.",
+            "Multi-region trade-off: enforce limits per region and accept that a client spread over three regions can exceed its global quota, or split the quota between regions and rebalance it periodically. A local in-memory pre-check can reject obvious abusers before Redis is touched.",
+            "Failure modes: if Redis is slow or down, fail open with a conservative local limit per node and log it. Give Redis calls timeouts of a few milliseconds, and watch for hot keys created by one very busy client."
+          ],
+          "pitfalls": [
+            "Keeping counters in each gateway's local memory and forgetting that the load balancer spreads one key's requests over many nodes.",
+            "Reading the count and then writing it in a separate call, which lets concurrent requests slip through between the two.",
+            "Failing closed on any Redis error, which turns a cache outage into a full API outage."
+          ],
+          "followUps": [
+            "How would you also cap concurrent in-flight requests per key, not just requests per minute?",
+            "A customer on the 1,200 plan reports being limited at about 900 requests per minute. How do you investigate?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un limitador de tasa para una API REST pública con planes de pago",
+          "prompt": "Gestionas una API REST pública que usan unas 40.000 claves de API de clientes. Las claves gratuitas pueden hacer 60 peticiones por minuto, las de pago 1.200 por minuto y algunas claves empresariales tienen límites a medida. El tráfico llega a 25.000 peticiones por segundo en tres regiones, y cada región tiene su propia flota de nodos de gateway sin estado. Diseña la capa de limitación de tasa. Explica dónde se hace la comprobación, cómo se guardan los contadores, qué ve el cliente cuando lo limitan y qué pasa si el almacén de contadores va lento o no está disponible.",
+          "hints": [
+            "Empieza por elegir un algoritmo: ventana fija, registro de ventana deslizante, contador de ventana deslizante o token bucket. ¿Qué ráfagas permite cada uno?",
+            "Los nodos de gateway no tienen estado, así que los contadores deben vivir en un sitio compartido o repartirse entre nodos. Piensa en cuánta latencia añade cada comprobación.",
+            "Decide si el límite de una clave es global entre regiones o por región, y cuánta precisión pierdes con la opción más barata."
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: 25.000 comprobaciones por segundo en el pico, uno o dos milisegundos de latencia por comprobación, límites por clave con consulta del plan y tolerancia a pequeños excesos. El estado por clave ocupa decenas de bytes, así que 40.000 claves caben en memoria sin problema.",
+            "Contrato con el cliente: devolver HTTP 429 con la cabecera Retry-After y exponer la cuota restante en cabeceras, ya sean los campos RateLimit del borrador del IETF o las habituales X-RateLimit-*, para que el cliente pueda esperar.",
+            "Modelo de datos y algoritmo: un token bucket por clave con número de tokens y hora de la última recarga, o un contador de ventana deslizante que pondera la ventana anterior. Los límites de cada plan salen de una configuración en caché que se refresca cada pocos segundos.",
+            "Diseño central: la comprobación ocurre en el gateway antes de enrutar. Los contadores viven en un clúster de Redis por región y se actualizan con un script Lua atómico, o INCR más EXPIRE, para que nodos concurrentes no compitan. Las claves se reparten por hash entre shards.",
+            "Compromiso multirregión: aplicar límites por región y aceptar que un cliente repartido en tres regiones supere su cuota global, o dividir la cuota entre regiones y reequilibrarla de vez en cuando. Una comprobación local en memoria puede frenar abusos evidentes antes de llegar a Redis.",
+            "Modos de fallo: si Redis va lento o cae, dejar pasar con un límite local conservador por nodo y registrarlo. Poner timeouts de pocos milisegundos a las llamadas a Redis y vigilar claves calientes generadas por un único cliente muy activo."
+          ],
+          "pitfalls": [
+            "Guardar los contadores en la memoria local de cada gateway y olvidar que el balanceador reparte las peticiones de una clave entre muchos nodos.",
+            "Leer el contador y escribirlo en llamadas separadas, lo que deja pasar peticiones concurrentes entre ambas.",
+            "Rechazar todo ante cualquier error de Redis, lo que convierte una caída de la caché en una caída completa de la API."
+          ],
+          "followUps": [
+            "¿Cómo limitarías también las peticiones simultáneas en curso por clave, no solo las peticiones por minuto?",
+            "Un cliente del plan de 1.200 dice que lo limitan a unas 900 peticiones por minuto. ¿Cómo lo investigas?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un limiteur de débit pour une API REST publique avec offres payantes",
+          "prompt": "Vous exploitez une API REST publique utilisée par environ 40 000 clés d’API clientes. Les clés gratuites ont droit à 60 requêtes par minute, les clés payantes à 1 200 par minute, et quelques clés entreprise ont des limites sur mesure. Le trafic culmine à 25 000 requêtes par seconde sur trois régions, et chaque région a sa propre flotte de nœuds de passerelle sans état. Concevez la couche de limitation de débit. Expliquez où se fait la vérification, comment les compteurs sont stockés, ce que voit un client limité et ce qui se passe si le stockage des compteurs est lent ou indisponible.",
+          "hints": [
+            "Commencez par choisir un algorithme : fenêtre fixe, journal à fenêtre glissante, compteur à fenêtre glissante ou token bucket. Quelles rafales chacun autorise-t-il ?",
+            "Les nœuds de passerelle sont sans état : les compteurs doivent donc vivre dans un endroit partagé ou être répartis entre les nœuds. Combien de latence coûte une vérification ?",
+            "Décidez si la limite d’une clé est globale à toutes les régions ou propre à chaque région, et ce que l’option la moins chère coûte en précision."
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : 25 000 vérifications par seconde au pic, une ou deux millisecondes de latence par vérification, des limites par clé avec recherche de l’offre et une tolérance à un léger dépassement. L’état d’une clé tient en quelques dizaines d’octets, donc 40 000 clés tiennent sans peine en mémoire.",
+            "Contrat client : renvoyer HTTP 429 avec un en-tête Retry-After et exposer le quota restant dans les en-têtes, soit les champs RateLimit du brouillon IETF, soit les en-têtes courants X-RateLimit-*, pour que le client ralentisse.",
+            "Modèle de données et algorithme : un token bucket par clé, stocké sous forme de nombre de jetons et d’heure du dernier remplissage, ou un compteur à fenêtre glissante qui pondère la fenêtre précédente. Les limites des offres viennent d’une configuration en cache rafraîchie toutes les quelques secondes.",
+            "Conception centrale : la vérification a lieu dans la passerelle avant le routage. Les compteurs vivent dans un cluster Redis par région, mis à jour par un script Lua atomique ou par INCR plus EXPIRE pour éviter les courses entre nœuds. Les clés sont réparties par hachage entre shards.",
+            "Compromis multirégion : appliquer les limites par région et accepter qu’un client réparti sur trois régions dépasse son quota global, ou partager le quota entre régions et le rééquilibrer périodiquement. Une pré-vérification locale en mémoire peut bloquer les abus évidents avant Redis.",
+            "Modes de défaillance : si Redis est lent ou tombe, laisser passer avec une limite locale prudente par nœud et le journaliser. Donner aux appels Redis des délais de quelques millisecondes et surveiller les clés chaudes créées par un seul client très actif."
+          ],
+          "pitfalls": [
+            "Garder les compteurs dans la mémoire locale de chaque passerelle en oubliant que le répartiteur de charge envoie les requêtes d’une clé sur de nombreux nœuds.",
+            "Lire le compteur puis l’écrire dans un appel séparé, ce qui laisse passer des requêtes concurrentes entre les deux.",
+            "Tout refuser à la moindre erreur Redis, ce qui transforme une panne de cache en panne complète de l’API."
+          ],
+          "followUps": [
+            "Comment plafonneriez-vous aussi le nombre de requêtes simultanées en cours par clé, et pas seulement les requêtes par minute ?",
+            "Un client de l’offre à 1 200 signale être limité vers 900 requêtes par minute. Comment enquêtez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Rate Limiter für eine öffentliche REST-API mit Bezahlstufen entwerfen",
+          "prompt": "Sie betreiben eine öffentliche REST-API, die rund 40.000 API-Schlüssel von Kunden nutzen. Kostenlose Schlüssel dürfen 60 Anfragen pro Minute stellen, bezahlte 1.200 pro Minute, und einige Enterprise-Schlüssel haben eigene Limits. Die Spitzenlast liegt bei 25.000 Anfragen pro Sekunde über drei Regionen, und jede Region hat eigene zustandslose Gateway-Knoten. Entwerfen Sie die Rate-Limiting-Schicht. Erklären Sie, wo die Prüfung läuft, wie Zähler gespeichert werden, was Clients bei einer Drosselung sehen und was passiert, wenn der Zählerspeicher langsam oder nicht erreichbar ist.",
+          "hints": [
+            "Wählen Sie zuerst einen Algorithmus: festes Fenster, gleitendes Fenster mit Log, gleitender Fensterzähler oder Token Bucket. Welche Lastspitzen lässt jeder zu?",
+            "Die Gateway-Knoten sind zustandslos. Die Zähler müssen also an einem gemeinsamen Ort liegen oder auf Knoten aufgeteilt werden. Was kostet eine Prüfung an Latenz?",
+            "Legen Sie fest, ob das Limit eines Schlüssels global über alle Regionen oder pro Region gilt, und was die billigere Variante an Genauigkeit kostet."
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: 25.000 Prüfungen pro Sekunde in der Spitze, ein bis zwei Millisekunden Latenz pro Prüfung, Limits pro Schlüssel mit Tarifabfrage und Toleranz für leichte Überschreitung. Der Zustand pro Schlüssel umfasst einige Dutzend Bytes, 40.000 Schlüssel passen bequem in den Speicher.",
+            "Client-Vertrag: HTTP 429 mit Retry-After-Header zurückgeben und das Restkontingent in Headern zeigen, entweder als RateLimit-Felder aus dem IETF-Entwurf oder als verbreitete X-RateLimit-*-Header, damit Clients bremsen können.",
+            "Datenmodell und Algorithmus: ein Token Bucket pro Schlüssel mit Tokenanzahl und Zeit der letzten Auffüllung oder ein gleitender Fensterzähler, der das vorige Fenster gewichtet. Tariflimits kommen aus einer gecachten Konfiguration, die alle paar Sekunden aktualisiert wird.",
+            "Kernentwurf: Die Prüfung läuft im Gateway vor dem Routing. Zähler liegen in einem Redis-Cluster pro Region und werden per atomarem Lua-Skript oder INCR plus EXPIRE aktualisiert, damit parallele Knoten keine Race Condition erzeugen. Schlüssel werden per Hash auf Shards verteilt.",
+            "Abwägung über Regionen: Limits pro Region durchsetzen und hinnehmen, dass ein über drei Regionen verteilter Client sein globales Kontingent überschreitet, oder das Kontingent aufteilen und regelmäßig neu verteilen. Eine lokale Vorprüfung im Speicher stoppt offensichtlichen Missbrauch vor Redis.",
+            "Fehlerfälle: Ist Redis langsam oder ausgefallen, mit einem vorsichtigen lokalen Limit pro Knoten durchlassen und das protokollieren. Redis-Aufrufe bekommen Timeouts von wenigen Millisekunden, und heiße Schlüssel durch einen sehr aktiven Client werden überwacht."
+          ],
+          "pitfalls": [
+            "Zähler im lokalen Speicher jedes Gateways halten und übersehen, dass der Load Balancer die Anfragen eines Schlüssels auf viele Knoten verteilt.",
+            "Den Zähler lesen und in einem separaten Aufruf schreiben, sodass parallele Anfragen dazwischen durchrutschen.",
+            "Bei jedem Redis-Fehler alles ablehnen, wodurch ein Cache-Ausfall zum kompletten API-Ausfall wird."
+          ],
+          "followUps": [
+            "Wie würden Sie zusätzlich die gleichzeitig laufenden Anfragen pro Schlüssel begrenzen, nicht nur die Anfragen pro Minute?",
+            "Ein Kunde im 1.200er-Tarif meldet, dass er schon bei etwa 900 Anfragen pro Minute gedrosselt wird. Wie gehen Sie vor?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم محدِّدًا لمعدل الطلبات لواجهة REST API عامة ذات خطط مدفوعة",
+          "prompt": "تدير واجهة REST API عامة يستخدمها نحو 40,000 مفتاح API للعملاء. تسمح المفاتيح المجانية بـ 60 طلبًا في الدقيقة، والمدفوعة بـ 1,200 طلب في الدقيقة، ولبعض مفاتيح المؤسسات حدود مخصصة. تبلغ ذروة الحركة 25,000 طلب في الثانية عبر ثلاث مناطق، ولكل منطقة أسطول خاص من عقد البوابة عديمة الحالة. صمّم طبقة تحديد المعدل. اشرح أين يجري الفحص، وكيف تُخزَّن العدادات، وماذا يرى العميل عند تقييده، وماذا يحدث إذا كان مخزن العدادات بطيئًا أو غير متاح.",
+          "hints": [
+            "ابدأ باختيار خوارزمية: نافذة ثابتة، أو سجل نافذة منزلقة، أو عداد نافذة منزلقة، أو token bucket. ما الدفعات المفاجئة التي تسمح بها كل منها؟",
+            "عقد البوابة عديمة الحالة، لذا يجب أن تعيش العدادات في مكان مشترك أو أن تُقسَّم بين العقد. فكّر في كلفة الفحص الواحد من حيث زمن الاستجابة.",
+            "قرّر هل حد المفتاح عالمي عبر المناطق أم لكل منطقة، وكم من الدقة تخسر مع الخيار الأرخص."
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: 25,000 فحص في الثانية وقت الذروة، وميزانية تأخير بملي ثانية أو اثنتين لكل فحص، وحدود لكل مفتاح مع معرفة خطته، وتسامح مع تجاوز طفيف. حالة كل مفتاح بضع عشرات من البايتات، فتتسع الذاكرة لـ 40,000 مفتاح بسهولة.",
+            "العقد مع العميل: إعادة HTTP 429 مع ترويسة Retry-After، وإظهار الحصة المتبقية في الترويسات، إما حقول RateLimit من مسودة IETF أو ترويسات X-RateLimit-* الشائعة، كي يتمهل العميل.",
+            "نموذج البيانات والخوارزمية: token bucket لكل مفتاح يُخزَّن فيه عدد الرموز ووقت آخر تعبئة، أو عداد نافذة منزلقة يرجّح النافذة السابقة. تأتي حدود الخطط من إعدادات مخزنة مؤقتًا تُحدَّث كل بضع ثوانٍ، فلا يلمس المسار الساخن قاعدة البيانات الرئيسية.",
+            "التصميم الأساسي: يجري الفحص في البوابة قبل التوجيه. تعيش العدادات في عنقود Redis لكل منطقة وتُحدَّث بسكربت Lua ذري، أو INCR مع EXPIRE، حتى لا تتسابق العقد المتزامنة. تُوزَّع المفاتيح على الأجزاء بالتجزئة.",
+            "المفاضلة بين المناطق: تطبيق الحدود لكل منطقة وقبول أن العميل الموزع على ثلاث مناطق قد يتجاوز حصته العالمية، أو تقسيم الحصة بين المناطق وإعادة موازنتها دوريًا. ويمكن لفحص محلي مسبق في الذاكرة أن يصدّ المسيئين الواضحين قبل الوصول إلى Redis.",
+            "أنماط الفشل: إذا تباطأ Redis أو توقف، يُسمح بالمرور مع حد محلي متحفظ لكل عقدة ويُسجَّل ذلك. تُعطى استدعاءات Redis مهلة بضع ملي ثوانٍ، وتُراقَب المفاتيح الساخنة الناتجة عن عميل واحد كثيف النشاط."
+          ],
+          "pitfalls": [
+            "حفظ العدادات في الذاكرة المحلية لكل بوابة ونسيان أن موازن الحمل يوزع طلبات المفتاح الواحد على عقد كثيرة.",
+            "قراءة العداد ثم كتابته في استدعاء منفصل، مما يسمح للطلبات المتزامنة بالمرور بين الخطوتين.",
+            "رفض كل الطلبات عند أي خطأ في Redis، فيتحول تعطل ذاكرة التخزين المؤقت إلى تعطل كامل للواجهة."
+          ],
+          "followUps": [
+            "كيف تحدّ أيضًا من عدد الطلبات الجارية في آن واحد لكل مفتاح، لا الطلبات في الدقيقة فقط؟",
+            "يشتكي عميل على خطة 1,200 من تقييده عند نحو 900 طلب في الدقيقة. كيف تتحقق من ذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте ограничитель частоты запросов для публичного REST API с платными тарифами",
+          "prompt": "Вы поддерживаете публичный REST API, которым пользуются около 40 000 клиентских API-ключей. Бесплатный ключ может делать 60 запросов в минуту, платный 1 200, у нескольких корпоративных ключей индивидуальные лимиты. Пиковый трафик достигает 25 000 запросов в секунду в трёх регионах, и в каждом регионе свой парк шлюзов без состояния. Спроектируйте слой ограничения частоты. Объясните, где выполняется проверка, как хранятся счётчики, что видит клиент при ограничении и что происходит, если хранилище счётчиков тормозит или недоступно.",
+          "hints": [
+            "Сначала выберите алгоритм: фиксированное окно, журнал скользящего окна, счётчик скользящего окна или token bucket. Какие всплески допускает каждый из них?",
+            "Шлюзы не хранят состояние, значит, счётчики должны лежать в общем хранилище или делиться между узлами. Подумайте, сколько задержки добавляет одна проверка.",
+            "Решите, действует ли лимит ключа глобально для всех регионов или отдельно в каждом, и сколько точности теряет более дешёвый вариант."
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: 25 000 проверок в секунду в пике, бюджет задержки в одну-две миллисекунды на проверку, лимиты по ключу с учётом тарифа, допустимо небольшое превышение. Состояние ключа занимает десятки байт, так что 40 000 ключей легко помещаются в памяти.",
+            "Контракт с клиентом: ответ HTTP 429 с заголовком Retry-After и остаток квоты в заголовках, либо поля RateLimit из черновика IETF, либо распространённые X-RateLimit-*, чтобы клиент мог притормозить.",
+            "Модель данных и алгоритм: token bucket на ключ с числом токенов и временем последнего пополнения или счётчик скользящего окна, учитывающий предыдущее окно с весом. Лимиты тарифов берутся из кэшированной конфигурации, которая обновляется раз в несколько секунд.",
+            "Основная схема: проверка выполняется в шлюзе до маршрутизации. Счётчики хранятся в кластере Redis в каждом регионе и обновляются атомарным Lua-скриптом или парой INCR и EXPIRE, чтобы параллельные узлы не создавали гонок. Ключи распределяются по шардам хешированием.",
+            "Компромисс между регионами: применять лимиты в каждом регионе и смириться с тем, что клиент из трёх регионов может превысить глобальную квоту, либо делить квоту между регионами и периодически её перераспределять. Локальная предпроверка в памяти отсекает явных нарушителей до обращения к Redis.",
+            "Отказы: если Redis тормозит или упал, пропускать запросы с осторожным локальным лимитом на узел и логировать это. Вызовы Redis получают тайм-аут в несколько миллисекунд, а горячие ключи от одного очень активного клиента отслеживаются."
+          ],
+          "pitfalls": [
+            "Хранить счётчики в локальной памяти каждого шлюза и забыть, что балансировщик раскидывает запросы одного ключа по многим узлам.",
+            "Читать счётчик и записывать его отдельным вызовом, из-за чего параллельные запросы проскакивают между двумя операциями.",
+            "Отклонять всё при любой ошибке Redis и тем самым превращать сбой кэша в полный отказ API."
+          ],
+          "followUps": [
+            "Как вы ограничите ещё и число одновременно выполняемых запросов на ключ, а не только запросы в минуту?",
+            "Клиент на тарифе 1 200 жалуется, что его ограничивают уже примерно на 900 запросах в минуту. Как вы будете разбираться?"
+          ]
+        },
+        "zh": {
+          "title": "为带付费套餐的公共 REST API 设计限流器",
+          "prompt": "你负责一个公共 REST API，大约有 40,000 个客户 API 密钥在使用。免费密钥每分钟最多 60 次请求，付费密钥每分钟 1,200 次，少数企业密钥有定制额度。流量高峰为三个区域合计每秒 25,000 次请求，每个区域都有自己的一组无状态网关节点。请设计限流层，说明检查在哪里执行、计数如何存储、被限流的客户端会看到什么，以及计数存储变慢或不可用时会发生什么。",
+          "hints": [
+            "先选算法：固定窗口、滑动窗口日志、滑动窗口计数器还是令牌桶（token bucket）？每种算法允许怎样的突发流量？",
+            "网关节点是无状态的，所以计数要放在共享的地方，或者在节点之间拆分。想想一次检查会带来多少延迟。",
+            "确定一个密钥的额度是跨区域全局生效还是按区域生效，以及更便宜的方案会损失多少准确性。"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：高峰每秒 25,000 次检查，每次检查的延迟预算为一到两毫秒，按密钥限流并查询其套餐，可以容忍少量超额。每个密钥的状态只有几十字节，40,000 个密钥完全可以放在内存里。",
+            "客户端约定：返回 HTTP 429 和 Retry-After 头，并在响应头中给出剩余额度，可以用 IETF 草案中的 RateLimit 字段，也可以用常见的 X-RateLimit-* 头，方便客户端退避。",
+            "数据模型与算法：每个密钥一个令牌桶，保存令牌数和上次补充时间；或者使用对上一个窗口加权的滑动窗口计数器。套餐额度来自缓存配置，每隔几秒刷新一次，热路径不会访问主数据库。",
+            "核心设计：检查在网关路由之前执行。计数器放在每个区域的 Redis 集群中，用一个原子的 Lua 脚本或 INCR 加 EXPIRE 更新，避免并发节点出现竞态。密钥按哈希分布到各个分片。",
+            "多区域取舍：按区域执行限流，接受分布在三个区域的客户端可能超出全局额度；或者把额度拆分给各区域并定期重新平衡。节点本地的内存预检查可以在访问 Redis 之前拦下明显的滥用者。",
+            "故障模式：Redis 变慢或宕机时选择放行，同时在每个节点使用保守的本地限额并记录日志。Redis 调用设置几毫秒的超时，并关注单个高频客户端造成的热点键。"
+          ],
+          "pitfalls": [
+            "把计数器放在每个网关的本地内存里，忽略了负载均衡器会把同一密钥的请求分散到很多节点上。",
+            "先读计数再用另一次调用写入，并发请求会在两步之间漏过去。",
+            "Redis 一出错就拒绝所有请求，把缓存故障变成整个 API 的故障。"
+          ],
+          "followUps": [
+            "除了每分钟请求数，你会如何再限制每个密钥同时处理中的请求数？",
+            "一位 1,200 套餐的客户反馈，每分钟约 900 次请求时就被限流了。你会如何排查？"
+          ]
+        },
+        "ja": {
+          "title": "有料プランのある公開 REST API のレートリミッターを設計する",
+          "prompt": "約 40,000 件の顧客 API キーが利用する公開 REST API を運用しています。無料キーは毎分 60 リクエスト、有料キーは毎分 1,200 リクエストまで使え、一部のエンタープライズキーには個別の上限があります。ピーク時のトラフィックは 3 リージョン合計で毎秒 25,000 リクエストで、各リージョンにはステートレスなゲートウェイノード群があります。レート制限の層を設計してください。チェックをどこで行うか、カウントをどう保存するか、制限されたクライアントに何を返すか、カウンターのストアが遅いときや使えないときにどうなるかを説明してください。",
+          "hints": [
+            "まずアルゴリズムを選びましょう。固定ウィンドウ、スライディングウィンドウログ、スライディングウィンドウカウンター、トークンバケットのそれぞれで、どんなバーストが許されますか。",
+            "ゲートウェイノードはステートレスなので、カウントは共有の場所に置くか、ノード間で分割する必要があります。1 回のチェックでどれだけ遅延が増えるか考えてください。",
+            "キーの上限をリージョン全体で共通にするか、リージョンごとにするかを決め、安い方の選択肢で精度がどれだけ落ちるかを考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：ピーク時に毎秒 25,000 回のチェック、1 回あたり 1〜2 ミリ秒の遅延予算、プランを参照したキー単位の上限、多少の超過は許容。キーごとの状態は数十バイトなので、40,000 キーは余裕でメモリに載ります。",
+            "クライアントとの約束：HTTP 429 と Retry-After ヘッダーを返し、残りの枠をレスポンスヘッダーで示します。IETF ドラフトの RateLimit フィールドか、広く使われている X-RateLimit-* ヘッダーを使い、クライアントが待てるようにします。",
+            "データモデルとアルゴリズム：キーごとにトークン数と最終補充時刻を持つトークンバケット、または前のウィンドウを重み付けするスライディングウィンドウカウンター。プランの上限は数秒ごとに更新するキャッシュ済み設定から読み、ホットパスでメインの DB を引きません。",
+            "中心の設計：チェックはルーティング前にゲートウェイで行います。カウンターはリージョンごとの Redis クラスターに置き、アトミックな Lua スクリプト、または INCR と EXPIRE で更新して、並行するノード間の競合を防ぎます。キーはハッシュでシャードに分散します。",
+            "マルチリージョンのトレードオフ：リージョンごとに制限し、3 リージョンにまたがるクライアントが全体の枠を超え得ることを受け入れるか、枠をリージョン間で分けて定期的に再配分します。ノード内のメモリでの事前チェックで、明らかな乱用は Redis に届く前に止められます。",
+            "障害時の動き：Redis が遅い、または落ちているときは、ノードごとの控えめなローカル上限を付けて通し、その判断をログに残します。Redis 呼び出しには数ミリ秒のタイムアウトを設定し、非常に活発な 1 クライアントが生むホットキーを監視します。"
+          ],
+          "pitfalls": [
+            "各ゲートウェイのローカルメモリにカウンターを持ち、ロードバランサーが同じキーのリクエストを多数のノードに振り分けることを忘れる。",
+            "カウントを読んでから別の呼び出しで書き込み、その間に並行リクエストがすり抜ける。",
+            "Redis のエラーが一度出ただけで全リクエストを拒否し、キャッシュ障害を API 全体の障害にしてしまう。"
+          ],
+          "followUps": [
+            "毎分のリクエスト数だけでなく、キーごとの同時処理中リクエスト数も制限するにはどうしますか。",
+            "1,200 プランの顧客から、毎分 900 リクエストほどで制限されるという報告がありました。どう調査しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "notification-fanout-service-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "software-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a notification fan-out service for course announcements",
+          "prompt": "A learning app needs a notification service. When an instructor posts in a course, every enrolled student gets a push notification, an entry in their in-app inbox and, if they opted in, an email. Most courses have a few dozen students, but some have 300,000. Product wants most notifications delivered within 30 seconds and asks that a student never receives the same push twice for one post. Design the service, from the moment the post is saved to delivery through APNs, FCM and an email provider.",
+          "hints": [
+            "Separate accepting the event from expanding it into work for each recipient. What sits between those two steps?",
+            "A course with 300,000 students and one with 30 should not take the same path. How would you split a large fan-out into chunks?",
+            "Providers time out and you will retry. What makes a retry safe, and where can a duplicate still slip through?"
+          ],
+          "goodAnswerOutline": [
+            "Requirements and estimates: per-channel delivery, user preferences and quiet hours, a 30-second target for most sends and up to 300,000 recipients per post. Several large posts at once can mean millions of pushes within a minute, so provider rate limits shape the design.",
+            "Events and API: the course service writes the post and an outbox row in one transaction, and a relay publishes PostCreated to a durable log such as Kafka. The notification service offers internal APIs for the inbox and for preference updates.",
+            "Data model: a notification record (id, post id, template), delivery rows keyed by notification, user and channel with status and attempt count, device tokens per user, and preferences per user and channel. The unique key on delivery rows guards against duplicates.",
+            "Core design: a fan-out worker pages through enrollments a few thousand at a time and enqueues one job per chunk. Channel workers check preferences, render, and call APNs, FCM or the email provider with bounded concurrency. For huge courses the inbox can be read from the post on demand instead of written per user.",
+            "Scaling: separate queues per channel so a slow email provider does not delay push, token buckets that respect provider throughput, and priority for small fan-outs so one giant course cannot starve the rest.",
+            "Consistency and failure modes: delivery is at least once. Claim each row with a conditional update before sending and record the result after; use apns-collapse-id or an FCM collapse key so a rare duplicate replaces the first one. Remove tokens the providers report as invalid and dead-letter repeated failures."
+          ],
+          "pitfalls": [
+            "Looping over every recipient inside the request that saves the post, which makes posting slow and loses work if the process dies.",
+            "Promising exactly-once delivery without explaining what happens when a worker crashes after the provider accepted the message.",
+            "Putting every channel and course size on one shared queue, so one huge course delays everyone else's notifications."
+          ],
+          "followUps": [
+            "How would you add a daily digest that batches low-priority notifications per user?",
+            "How do you measure the 30-second target, and what would you alert on?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un servicio de difusión de notificaciones para avisos de cursos",
+          "prompt": "Una app de aprendizaje necesita un servicio de notificaciones. Cuando un instructor publica en un curso, cada estudiante inscrito recibe una notificación push, una entrada en su bandeja dentro de la app y, si lo activó, un correo. La mayoría de los cursos tiene unas decenas de estudiantes, pero algunos tienen 300.000. Producto quiere que casi todas las notificaciones lleguen en menos de 30 segundos y pide que nadie reciba dos veces el mismo push por una publicación. Diseña el servicio desde que se guarda la publicación hasta la entrega por APNs, FCM y un proveedor de correo.",
+          "hints": [
+            "Separa la aceptación del evento de su expansión en trabajo por destinatario. ¿Qué pones entre esos dos pasos?",
+            "Un curso de 300.000 estudiantes y uno de 30 no deberían seguir el mismo camino. ¿Cómo partirías una difusión grande en bloques?",
+            "Los proveedores fallan por timeout y vas a reintentar. ¿Qué hace seguro un reintento y por dónde puede colarse aun así un duplicado?"
+          ],
+          "goodAnswerOutline": [
+            "Requisitos y estimaciones: entrega por canal, preferencias y horas de silencio, objetivo de 30 segundos para la mayoría de envíos y hasta 300.000 destinatarios por publicación. Varias publicaciones grandes a la vez suponen millones de push en un minuto, así que los límites de los proveedores condicionan el diseño.",
+            "Eventos y API: el servicio de cursos guarda la publicación y una fila de outbox en la misma transacción, y un relé publica PostCreated en un log duradero como Kafka. El servicio de notificaciones ofrece APIs internas para la bandeja y las preferencias.",
+            "Modelo de datos: un registro de notificación (id, id de publicación, plantilla), filas de entrega con clave notificación, usuario y canal más estado e intentos, tokens de dispositivo por usuario y preferencias por usuario y canal. La clave única de las filas de entrega evita duplicados.",
+            "Diseño central: un worker de difusión recorre las inscripciones de unos miles en unos miles y encola un trabajo por bloque. Los workers de cada canal revisan preferencias, renderizan y llaman a APNs, FCM o al proveedor de correo con concurrencia acotada. En cursos enormes, la bandeja puede leerse de la publicación bajo demanda.",
+            "Escalado: colas separadas por canal para que un proveedor de correo lento no retrase los push, token buckets que respetan el caudal de cada proveedor y prioridad para difusiones pequeñas, de modo que un curso gigante no deje sin servicio al resto.",
+            "Consistencia y fallos: la entrega es al menos una vez. Reclama cada fila con una actualización condicional antes de enviar y guarda el resultado después; usa apns-collapse-id o una collapse key de FCM para que un duplicado raro sustituya al primero. Borra los tokens inválidos y manda los fallos repetidos a una dead-letter queue."
+          ],
+          "pitfalls": [
+            "Recorrer todos los destinatarios dentro de la petición que guarda la publicación, lo que vuelve lento publicar y pierde trabajo si el proceso muere.",
+            "Prometer entrega exactamente una vez sin explicar qué pasa si un worker cae después de que el proveedor aceptara el mensaje.",
+            "Meter todos los canales y tamaños de curso en una sola cola, de modo que un curso enorme retrasa las notificaciones de todos."
+          ],
+          "followUps": [
+            "¿Cómo añadirías un resumen diario que agrupe por usuario las notificaciones de baja prioridad?",
+            "¿Cómo mides el objetivo de 30 segundos y sobre qué pondrías alertas?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un service de diffusion de notifications pour les annonces de cours",
+          "prompt": "Une application d’apprentissage a besoin d’un service de notifications. Quand un formateur publie dans un cours, chaque étudiant inscrit reçoit une notification push, une entrée dans sa boîte de réception intégrée et, s’il l’a activé, un e-mail. La plupart des cours comptent quelques dizaines d’étudiants, mais certains en ont 300 000. Le produit veut que la plupart des notifications arrivent en moins de 30 secondes et demande qu’un étudiant ne reçoive jamais deux fois le même push pour une publication. Concevez le service, de l’enregistrement de la publication jusqu’à la livraison via APNs, FCM et un fournisseur d’e-mail.",
+          "hints": [
+            "Séparez l’acceptation de l’événement de son expansion en travail par destinataire. Que placez-vous entre ces deux étapes ?",
+            "Un cours de 300 000 étudiants et un cours de 30 ne devraient pas suivre le même chemin. Comment découperiez-vous une grosse diffusion en lots ?",
+            "Les fournisseurs expirent et vous allez réessayer. Qu’est-ce qui rend une nouvelle tentative sûre, et où un doublon peut-il encore passer ?"
+          ],
+          "goodAnswerOutline": [
+            "Exigences et estimations : livraison par canal, préférences et heures de silence, objectif de 30 secondes pour la plupart des envois et jusqu’à 300 000 destinataires par publication. Plusieurs grosses publications simultanées font des millions de push en une minute : les limites des fournisseurs pèsent sur le design.",
+            "Événements et API : le service des cours écrit la publication et une ligne d’outbox dans la même transaction, puis un relais publie PostCreated dans un journal durable comme Kafka. Le service de notifications expose des API internes pour la boîte de réception et les préférences.",
+            "Modèle de données : une notification (id, id de publication, modèle), des lignes de livraison indexées par notification, utilisateur et canal avec statut et nombre d’essais, les jetons d’appareil par utilisateur et les préférences par canal. La clé unique des livraisons bloque les doublons.",
+            "Conception centrale : un worker de diffusion parcourt les inscriptions par tranches de quelques milliers et met en file un job par tranche. Les workers de canal vérifient les préférences, font le rendu et appellent APNs, FCM ou le fournisseur d’e-mail avec une concurrence bornée. Pour les très gros cours, la boîte se lit depuis la publication à la demande.",
+            "Montée en charge : une file par canal pour qu’un fournisseur d’e-mail lent ne retarde pas les push, des token buckets qui respectent le débit des fournisseurs et une priorité aux petites diffusions pour qu’un cours géant n’affame pas les autres.",
+            "Cohérence et pannes : la livraison est au moins une fois. Réserver chaque ligne par une mise à jour conditionnelle avant l’envoi, noter le résultat après ; apns-collapse-id ou une collapse key FCM font qu’un doublon rare remplace le premier. Supprimer les jetons invalides et envoyer les échecs répétés en dead-letter queue."
+          ],
+          "pitfalls": [
+            "Parcourir tous les destinataires dans la requête qui enregistre la publication, ce qui ralentit la publication et perd le travail si le processus meurt.",
+            "Promettre une livraison exactement une fois sans expliquer ce qui arrive si un worker plante après que le fournisseur a accepté le message.",
+            "Mettre tous les canaux et toutes les tailles de cours dans une seule file, si bien qu’un cours énorme retarde les notifications de tout le monde."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous un récapitulatif quotidien qui regroupe par utilisateur les notifications peu prioritaires ?",
+            "Comment mesurez-vous l’objectif de 30 secondes, et sur quoi poseriez-vous des alertes ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Fan-out-Dienst für Benachrichtigungen zu Kursankündigungen entwerfen",
+          "prompt": "Eine Lern-App braucht einen Benachrichtigungsdienst. Wenn eine Lehrkraft in einem Kurs etwas veröffentlicht, bekommt jeder eingeschriebene Lernende eine Push-Benachrichtigung, einen Eintrag im In-App-Postfach und, falls aktiviert, eine E-Mail. Die meisten Kurse haben einige Dutzend Teilnehmende, manche aber 300.000. Das Produktteam will die meisten Benachrichtigungen innerhalb von 30 Sekunden zustellen und wünscht, dass niemand denselben Push für einen Beitrag zweimal erhält. Entwerfen Sie den Dienst vom Speichern des Beitrags bis zur Zustellung über APNs, FCM und einen E-Mail-Anbieter.",
+          "hints": [
+            "Trennen Sie das Annehmen des Ereignisses vom Auffächern in Arbeit pro Empfänger. Was liegt zwischen diesen beiden Schritten?",
+            "Ein Kurs mit 300.000 Lernenden und einer mit 30 sollten nicht denselben Weg nehmen. Wie zerlegen Sie einen großen Fan-out in Blöcke?",
+            "Anbieter laufen in Timeouts, und Sie werden wiederholen. Was macht eine Wiederholung sicher, und wo kann trotzdem ein Duplikat entstehen?"
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen und Schätzung: Zustellung pro Kanal, Nutzereinstellungen und Ruhezeiten, 30 Sekunden Ziel für die meisten Sendungen, bis zu 300.000 Empfänger pro Beitrag. Mehrere große Beiträge zugleich bedeuten Millionen Pushes pro Minute, daher prägen Anbieterlimits den Entwurf.",
+            "Ereignisse und API: Der Kursdienst schreibt Beitrag und Outbox-Zeile in einer Transaktion, ein Relay veröffentlicht PostCreated in ein dauerhaftes Log wie Kafka. Der Benachrichtigungsdienst bietet interne APIs für Postfach und Einstellungen.",
+            "Datenmodell: ein Benachrichtigungsdatensatz (ID, Beitrags-ID, Vorlage), Zustellzeilen mit Schlüssel aus Benachrichtigung, Nutzer und Kanal samt Status und Versuchen, Gerätetokens pro Nutzer und Einstellungen pro Kanal. Der eindeutige Schlüssel der Zustellzeilen verhindert Duplikate.",
+            "Kernentwurf: Ein Fan-out-Worker blättert in Schritten von einigen Tausend durch die Einschreibungen und reiht pro Block einen Job ein. Kanal-Worker prüfen Einstellungen, rendern und rufen APNs, FCM oder den E-Mail-Anbieter mit begrenzter Parallelität auf. Bei riesigen Kursen liest das Postfach den Beitrag bei Bedarf.",
+            "Skalierung: getrennte Queues pro Kanal, damit ein langsamer E-Mail-Anbieter keine Pushes bremst, Token Buckets entsprechend dem Durchsatz der Anbieter und Vorrang für kleine Fan-outs, damit ein Riesenkurs die anderen nicht aushungert.",
+            "Konsistenz und Fehler: Zustellung erfolgt mindestens einmal. Jede Zeile per bedingtem Update vor dem Senden beanspruchen und danach das Ergebnis speichern; mit apns-collapse-id oder FCM-Collapse-Key ersetzt ein seltenes Duplikat das erste. Ungültige Tokens entfernen, wiederholte Fehler in eine Dead-Letter-Queue."
+          ],
+          "pitfalls": [
+            "Alle Empfänger in der Anfrage durchlaufen, die den Beitrag speichert. Das macht das Veröffentlichen langsam und verliert Arbeit, wenn der Prozess abstürzt.",
+            "Genau-einmal-Zustellung versprechen, ohne zu erklären, was passiert, wenn ein Worker abstürzt, nachdem der Anbieter die Nachricht angenommen hat.",
+            "Alle Kanäle und Kursgrößen in eine gemeinsame Queue legen, sodass ein riesiger Kurs die Benachrichtigungen aller anderen verzögert."
+          ],
+          "followUps": [
+            "Wie würden Sie eine tägliche Zusammenfassung ergänzen, die Benachrichtigungen mit niedriger Priorität pro Nutzer bündelt?",
+            "Wie messen Sie das 30-Sekunden-Ziel, und worauf würden Sie alarmieren?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم خدمة توزيع إشعارات لإعلانات الدورات التعليمية",
+          "prompt": "يحتاج تطبيق تعليمي إلى خدمة إشعارات. عندما ينشر مدرّس في دورة، يتلقى كل طالب مسجّل إشعار push، ومدخلًا في صندوق الوارد داخل التطبيق، وبريدًا إلكترونيًا إن كان قد فعّله. معظم الدورات فيها بضع عشرات من الطلاب، لكن بعضها فيه 300,000 طالب. يريد فريق المنتج وصول معظم الإشعارات خلال 30 ثانية، ويطلب ألا يتلقى أي طالب إشعار push نفسه مرتين للمنشور الواحد. صمّم الخدمة من لحظة حفظ المنشور حتى التسليم عبر APNs وFCM ومزود البريد الإلكتروني.",
+          "hints": [
+            "افصل بين قبول الحدث وتوسيعه إلى عمل لكل مستلم. ماذا تضع بين هاتين الخطوتين؟",
+            "لا ينبغي أن تسلك دورة من 300,000 طالب الطريق نفسه الذي تسلكه دورة من 30. كيف تقسّم التوزيع الكبير إلى دفعات؟",
+            "سيتأخر المزودون ويتجاوزون المهلة وستعيد المحاولة. ما الذي يجعل إعادة المحاولة آمنة، وأين يمكن أن يتسرب تكرار رغم ذلك؟"
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات والتقديرات: تسليم لكل قناة، وتفضيلات المستخدم وساعات الهدوء، وهدف 30 ثانية لمعظم الإرسالات، وحتى 300,000 مستلم للمنشور. عدة منشورات كبيرة معًا قد تعني ملايين الإشعارات في دقيقة، لذا تحدد حدود المزودين شكل التصميم.",
+            "الأحداث والواجهة: تكتب خدمة الدورات المنشور وصف outbox في معاملة واحدة، ثم ينشر مُرحِّل الحدث PostCreated في سجل دائم مثل Kafka. وتوفر خدمة الإشعارات واجهات داخلية لصندوق الوارد وتحديث التفضيلات.",
+            "نموذج البيانات: سجل إشعار (المعرّف، معرّف المنشور، القالب)، وصفوف تسليم مفتاحها الإشعار والمستخدم والقناة مع الحالة وعدد المحاولات، ورموز الأجهزة لكل مستخدم، والتفضيلات لكل قناة. المفتاح الفريد لصفوف التسليم يمنع التكرار.",
+            "التصميم الأساسي: يمرّ عامل التوزيع على التسجيلات ببضعة آلاف في كل مرة ويضع مهمة لكل دفعة في الطابور. تتحقق عمّال القنوات من التفضيلات وتُنشئ الرسالة وتستدعي APNs أو FCM أو مزود البريد بتزامن محدود. وفي الدورات الضخمة يمكن قراءة صندوق الوارد من المنشور عند الطلب.",
+            "التوسع: طوابير منفصلة لكل قناة حتى لا يؤخر مزود بريد بطيء إشعارات push، وtoken bucket يحترم سعة كل مزود، وأولوية للتوزيعات الصغيرة حتى لا تحجب دورة عملاقة الخدمة عن البقية.",
+            "الاتساق وأنماط الفشل: التسليم مرة واحدة على الأقل. احجز كل صف بتحديث مشروط قبل الإرسال وسجّل النتيجة بعده، واستخدم apns-collapse-id أو collapse key في FCM كي يحل التكرار النادر محل الأول. احذف الرموز التي يبلغ المزودون عن بطلانها، وأرسل الإخفاقات المتكررة إلى dead-letter queue."
+          ],
+          "pitfalls": [
+            "المرور على كل المستلمين داخل الطلب الذي يحفظ المنشور، فيصبح النشر بطيئًا ويضيع العمل إذا توقفت العملية.",
+            "الوعد بالتسليم مرة واحدة بالضبط دون شرح ما يحدث إذا تعطل العامل بعد أن قبل المزود الرسالة.",
+            "وضع كل القنوات وكل أحجام الدورات في طابور واحد، فتؤخر دورة ضخمة إشعارات الجميع."
+          ],
+          "followUps": [
+            "كيف تضيف ملخصًا يوميًا يجمع الإشعارات منخفضة الأولوية لكل مستخدم؟",
+            "كيف تقيس هدف الثلاثين ثانية، وعلى أي مؤشرات تضع التنبيهات؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте сервис рассылки уведомлений об объявлениях в курсах",
+          "prompt": "Обучающему приложению нужен сервис уведомлений. Когда преподаватель публикует запись в курсе, каждый записанный студент получает push-уведомление, запись во входящих внутри приложения и, если он это включил, письмо. В большинстве курсов несколько десятков студентов, но в некоторых по 300 000. Команда продукта хочет, чтобы большинство уведомлений доходило за 30 секунд, и просит, чтобы студент никогда не получал один и тот же push по одной публикации дважды. Спроектируйте сервис от сохранения публикации до доставки через APNs, FCM и почтового провайдера.",
+          "hints": [
+            "Разделите приём события и его разворачивание в задачи для каждого получателя. Что стоит между этими двумя шагами?",
+            "Курс на 300 000 студентов и курс на 30 не должны идти одним путём. Как разбить большую рассылку на порции?",
+            "Провайдеры отваливаются по тайм-ауту, и вы будете повторять запросы. Что делает повтор безопасным и где дубликат всё равно может проскочить?"
+          ],
+          "goodAnswerOutline": [
+            "Требования и оценки: доставка по каналам, настройки пользователя и тихие часы, цель в 30 секунд для большинства отправок и до 300 000 получателей на публикацию. Несколько крупных публикаций сразу дают миллионы push в минуту, поэтому лимиты провайдеров определяют дизайн.",
+            "События и API: сервис курсов пишет публикацию и строку outbox в одной транзакции, а ретранслятор публикует PostCreated в надёжный лог вроде Kafka. Сервис уведомлений предоставляет внутренние API для входящих и настроек.",
+            "Модель данных: запись уведомления (id, id публикации, шаблон), строки доставки с ключом из уведомления, пользователя и канала, статусом и числом попыток, токены устройств и настройки по каналам. Уникальный ключ строк доставки защищает от дублей.",
+            "Основная схема: воркер рассылки читает записи на курс порциями по несколько тысяч и ставит в очередь задачу на каждую порцию. Воркеры каналов проверяют настройки, формируют сообщение и вызывают APNs, FCM или почтового провайдера с ограниченным параллелизмом. Для огромных курсов входящие можно читать из публикации по запросу.",
+            "Масштабирование: отдельные очереди на каждый канал, чтобы медленная почта не задерживала push, token bucket под пропускную способность провайдеров и приоритет мелких рассылок, чтобы один гигантский курс не оставил остальных без ресурсов.",
+            "Согласованность и отказы: доставка не менее одного раза. Перед отправкой захватить строку условным обновлением, после записать результат; apns-collapse-id или collapse key в FCM позволяют редкому дублю заменить первое уведомление. Недействительные токены удалять, повторяющиеся сбои отправлять в dead-letter queue."
+          ],
+          "pitfalls": [
+            "Перебирать всех получателей прямо в запросе, который сохраняет публикацию: публикация тормозит, а при падении процесса работа теряется.",
+            "Обещать доставку ровно один раз и не объяснить, что будет, если воркер упал после того, как провайдер принял сообщение.",
+            "Сложить все каналы и курсы любого размера в одну очередь, из-за чего один огромный курс задерживает уведомления всем остальным."
+          ],
+          "followUps": [
+            "Как добавить ежедневную сводку, которая собирает низкоприоритетные уведомления для каждого пользователя?",
+            "Как вы измеряете цель в 30 секунд и на что поставите алерты?"
+          ]
+        },
+        "zh": {
+          "title": "为课程公告设计通知扇出服务",
+          "prompt": "一款学习应用需要通知服务。讲师在课程中发帖后，每位已选课的学生都会收到一条推送、一条应用内收件箱消息，如果开启了邮件通知，还会收到一封邮件。大多数课程只有几十名学生，但有些课程有 300,000 名。产品希望大多数通知在 30 秒内送达，并要求同一帖子不会让学生收到两次相同的推送。请设计这个服务，范围从帖子保存开始，到通过 APNs、FCM 和邮件服务商完成投递为止。",
+          "hints": [
+            "把“接收事件”和“展开为每个收件人的任务”分开。这两步之间放什么？",
+            "30 万人的课程和 30 人的课程不该走同一条路径。你会如何把大规模扇出拆成小批次？",
+            "服务商会超时，你一定会重试。什么让重试变得安全？重复消息又可能从哪里漏出来？"
+          ],
+          "goodAnswerOutline": [
+            "需求与估算：按渠道投递，支持用户偏好和免打扰时段，大多数发送 30 秒内完成，每个帖子最多 300,000 个收件人。几个大课程同时发帖就可能在一分钟内产生数百万条推送，所以服务商的速率限制会决定设计。",
+            "事件与 API：课程服务在同一个事务里写入帖子和一条 outbox 记录，再由中继把 PostCreated 发布到 Kafka 这类持久日志。通知服务为收件箱和偏好设置提供内部 API。",
+            "数据模型：通知记录（id、帖子 id、模板）；投递记录以通知、用户、渠道为键，带状态和尝试次数；每个用户的设备令牌；按渠道的用户偏好。投递记录上的唯一键用来防止重复。",
+            "核心设计：扇出 worker 每次分页读取几千条选课记录，每批入队一个任务。各渠道 worker 检查偏好、渲染内容，并以有限并发调用 APNs、FCM 或邮件服务商。对于超大课程，收件箱可以在读取时从帖子生成，而不是给每个用户写一行。",
+            "扩展：按渠道拆分队列，避免慢速邮件服务拖累推送；用令牌桶遵守各服务商的吞吐限制；优先处理小规模扇出，防止一个超大课程饿死其他任务。",
+            "一致性与故障：投递是至少一次。发送前用条件更新认领每一行，发送后记录结果；配合 apns-collapse-id 或 FCM 的 collapse key，偶发的重复会替换掉第一条。删除服务商报告无效的令牌，多次失败的任务进入死信队列。"
+          ],
+          "pitfalls": [
+            "在保存帖子的请求里循环所有收件人，导致发帖变慢，进程一崩溃工作就丢了。",
+            "承诺“恰好一次”投递，却说不清服务商已接受消息后 worker 崩溃会怎样。",
+            "所有渠道、所有规模的课程共用一个队列，一个超大课程会拖慢所有人的通知。"
+          ],
+          "followUps": [
+            "如何增加每日摘要，把每个用户的低优先级通知合并发送？",
+            "你如何衡量 30 秒目标？会对哪些指标设置告警？"
+          ]
+        },
+        "ja": {
+          "title": "講座のお知らせ向け通知ファンアウトサービスを設計する",
+          "prompt": "学習アプリに通知サービスが必要です。講師が講座に投稿すると、受講中の全学生にプッシュ通知、アプリ内の受信箱へのエントリ、そしてオプトインしていればメールが届きます。ほとんどの講座は数十人ですが、30 万人の講座もあります。プロダクトチームは大半の通知を 30 秒以内に届けたいと考えており、同じ投稿について同じプッシュが 2 回届かないことを求めています。投稿が保存された時点から、APNs、FCM、メール配信サービス経由で届くまでのサービスを設計してください。",
+          "hints": [
+            "イベントの受け付けと、受信者ごとの処理への展開を分けて考えましょう。その 2 つの間には何を置きますか。",
+            "30 万人の講座と 30 人の講座が同じ経路を通るべきではありません。大きなファンアウトをどうチャンクに分けますか。",
+            "配信サービスはタイムアウトし、リトライが発生します。リトライを安全にするものは何で、それでも重複が起こり得るのはどこですか。"
+          ],
+          "goodAnswerOutline": [
+            "要件と見積もり：チャネルごとの配信、ユーザー設定と通知停止時間帯、大半の送信で 30 秒の目標、投稿あたり最大 30 万人の受信者。大きな投稿が重なると 1 分で数百万件のプッシュになり得るため、配信サービス側のレート制限が設計を左右します。",
+            "イベントと API：講座サービスは投稿と outbox 行を同一トランザクションで書き、リレーが PostCreated を Kafka などの永続ログに発行します。通知サービスは受信箱と設定変更のための内部 API を提供します。",
+            "データモデル：通知レコード（id、投稿 id、テンプレート）、通知・ユーザー・チャネルをキーにした配信行（状態と試行回数付き）、ユーザーごとのデバイストークン、チャネルごとの設定。配信行のユニークキーが重複を防ぎます。",
+            "中心の設計：ファンアウトワーカーが受講登録を数千件ずつページングし、チャンクごとに 1 ジョブをキューに入れます。チャネルワーカーは設定を確認し、本文を組み立て、並行数を絞って APNs、FCM、メール配信サービスを呼びます。巨大な講座では、受信箱を各ユーザーに書かず、読み取り時に投稿から組み立てる手もあります。",
+            "スケーリング：チャネルごとにキューを分けて遅いメール配信がプッシュを遅らせないようにし、配信サービスのスループットに合わせたトークンバケットを使い、小さなファンアウトを優先して巨大講座がほかを飢えさせないようにします。",
+            "整合性と障害：配信は at-least-once です。送信前に条件付き更新で行を確保し、送信後に結果を記録します。apns-collapse-id や FCM の collapse key を使えば、まれな重複は最初の通知を置き換えます。無効と報告されたトークンは削除し、繰り返し失敗するものはデッドレターキューへ送ります。"
+          ],
+          "pitfalls": [
+            "投稿を保存するリクエストの中で全受信者をループし、投稿が遅くなるうえ、プロセスが落ちると処理が失われる。",
+            "配信サービスがメッセージを受け付けた直後にワーカーが落ちた場合を説明せずに、exactly-once 配信を約束する。",
+            "全チャネル・全規模の講座を 1 つのキューに入れ、巨大な講座 1 つが全員の通知を遅らせる。"
+          ],
+          "followUps": [
+            "優先度の低い通知をユーザーごとにまとめる日次ダイジェストをどう追加しますか。",
+            "30 秒の目標をどう測定し、何にアラートを設定しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "feature-flag-service-design",
+      "kind": "system_design",
+      "topicId": "system-design",
+      "patternId": "system-design",
+      "languageId": null,
+      "roleIds": ["backend-engineer", "devops-engineer", "full-stack-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Design a feature-flag service with gradual rollouts and kill switches",
+          "prompt": "Your company runs 60 backend services plus a web app and mobile apps. Teams want a feature-flag service: turn a feature on for staff first, roll it out to 5% of users, then 50%, and switch it off within seconds if errors rise. Flags are checked on every request in hot code paths. Design the service, covering how flags are defined, how services receive and evaluate them, and what happens when the flag service itself is down.",
+          "hints": [
+            "Should every flag check be a network call? Think about request volume across 60 services.",
+            "During a 5% rollout a user must see the same variant on every request. What makes the bucket assignment stable?",
+            "Decide what a service does if it starts while the flag service is unreachable."
+          ],
+          "goodAnswerOutline": [
+            "Requirements: targeting by user, organization, region or staff status, percentage rollouts, kill switches that apply within seconds, an audit trail of who changed what, and evaluation measured in microseconds because checks run on hot paths.",
+            "API: an admin API and UI to create flags and edit rules, plus a read endpoint or stream that returns the full rule set for one environment. Server SDKs expose something like isEnabled(flag, context) and evaluate locally.",
+            "Data model: flag (key, type, default, environment), ordered rules with conditions and variants, a version number per environment and an append-only audit log. Rollouts hash the flag key plus user id into buckets 0 to 99, so assignment is stable and differs between flags.",
+            "Core design: server SDKs load the rule set at startup, keep it in memory and receive updates over server-sent events or by polling every few seconds. Browser and mobile SDKs fetch evaluated results for one user from an edge endpoint, so rules and other users' data stay private.",
+            "Failure modes: SDKs keep serving the last known rules if the service is down and fall back to a bundled snapshot or coded defaults at cold start. Versioned changes make a bad edit easy to roll back, and reports of stale flags push teams to delete them from code."
+          ],
+          "pitfalls": [
+            "Calling the flag service over the network for each check, which adds latency and makes it a single point of failure.",
+            "Using a random number per request for percentage rollouts, so the same user flips between variants.",
+            "Shipping the full rule set to browsers, which exposes internal targeting rules and customer identifiers."
+          ],
+          "followUps": [
+            "How would you run an A/B experiment on top of this, and keep users in their group when you raise the percentage?"
+          ]
+        },
+        "es": {
+          "title": "Diseña un servicio de feature flags con despliegues graduales y botón de apagado",
+          "prompt": "Tu empresa tiene 60 servicios de backend, una web y apps móviles. Los equipos quieren un servicio de feature flags: activar una función primero para la plantilla, luego para el 5 % de usuarios, después el 50 %, y apagarla en segundos si suben los errores. Las flags se consultan en cada petición, en rutas de código calientes. Diseña el servicio: cómo se definen las flags, cómo las reciben y evalúan los servicios y qué pasa cuando el propio servicio de flags está caído.",
+          "hints": [
+            "¿Cada consulta de flag debería ser una llamada de red? Piensa en el volumen de peticiones de 60 servicios.",
+            "Durante un despliegue al 5 %, un usuario debe ver la misma variante en cada petición. ¿Qué hace estable la asignación a un grupo?",
+            "Decide qué hace un servicio si arranca mientras el servicio de flags no responde."
+          ],
+          "goodAnswerOutline": [
+            "Requisitos: segmentación por usuario, organización, región o si es plantilla, despliegues por porcentaje, apagado que se aplica en segundos, registro de auditoría de quién cambió qué y evaluación en microsegundos, porque las consultas están en rutas calientes.",
+            "API: una API y una interfaz de administración para crear flags y editar reglas, más un endpoint o stream que devuelve todo el conjunto de reglas de un entorno. Los SDK de servidor exponen algo como isEnabled(flag, context) y evalúan en local.",
+            "Modelo de datos: flag (clave, tipo, valor por defecto, entorno), reglas ordenadas con condiciones y variantes, un número de versión por entorno y un log de auditoría solo de inserción. El despliegue aplica hash a la clave de la flag más el id de usuario para elegir un bucket de 0 a 99, estable y distinto entre flags.",
+            "Diseño central: los SDK de servidor cargan las reglas al arrancar, las guardan en memoria y reciben cambios por server-sent events o sondeo cada pocos segundos. Los SDK de navegador y móvil piden a un endpoint en el edge los resultados ya evaluados para un usuario, así las reglas y los datos de otros quedan privados.",
+            "Modos de fallo: si el servicio cae, los SDK siguen usando las últimas reglas conocidas, y en un arranque en frío recurren a una instantánea empaquetada o a valores por defecto en código. Los cambios versionados permiten revertir una edición mala, y los informes de flags obsoletas empujan a borrarlas del código."
+          ],
+          "pitfalls": [
+            "Llamar por red al servicio de flags en cada consulta, lo que añade latencia y lo convierte en un punto único de fallo.",
+            "Usar un número aleatorio por petición para el porcentaje, de modo que el mismo usuario salta entre variantes.",
+            "Enviar el conjunto completo de reglas al navegador, lo que expone reglas internas de segmentación e identificadores de clientes."
+          ],
+          "followUps": [
+            "¿Cómo montarías un experimento A/B encima de esto sin que los usuarios cambien de grupo al subir el porcentaje?"
+          ]
+        },
+        "fr": {
+          "title": "Concevoir un service de feature flags avec déploiement progressif et coupe-circuit",
+          "prompt": "Votre entreprise compte 60 services backend, une application web et des applications mobiles. Les équipes veulent un service de feature flags : activer une fonctionnalité d’abord pour le personnel, puis pour 5 % des utilisateurs, puis 50 %, et la couper en quelques secondes si les erreurs augmentent. Les flags sont consultés à chaque requête, dans des chemins de code critiques. Concevez le service : définition des flags, réception et évaluation par les services, et comportement quand le service de flags lui-même est en panne.",
+          "hints": [
+            "Chaque consultation de flag doit-elle être un appel réseau ? Pensez au volume de requêtes de 60 services.",
+            "Pendant un déploiement à 5 %, un utilisateur doit voir la même variante à chaque requête. Qu’est-ce qui rend l’attribution stable ?",
+            "Décidez ce que fait un service qui démarre alors que le service de flags est injoignable."
+          ],
+          "goodAnswerOutline": [
+            "Exigences : ciblage par utilisateur, organisation, région ou statut de salarié, déploiement par pourcentage, coupe-circuit effectif en quelques secondes, journal d’audit de qui a changé quoi et évaluation en microsecondes, car les consultations sont sur des chemins critiques.",
+            "API : une API et une interface d’administration pour créer les flags et modifier les règles, plus un endpoint ou un flux qui renvoie toutes les règles d’un environnement. Les SDK serveur exposent par exemple isEnabled(flag, context) et évaluent localement.",
+            "Modèle de données : flag (clé, type, valeur par défaut, environnement), règles ordonnées avec conditions et variantes, un numéro de version par environnement et un journal d’audit en ajout seul. Le déploiement hache la clé du flag et l’id utilisateur vers un bucket de 0 à 99, stable et différent selon le flag.",
+            "Conception centrale : les SDK serveur chargent les règles au démarrage, les gardent en mémoire et reçoivent les mises à jour par server-sent events ou par interrogation toutes les quelques secondes. Les SDK navigateur et mobile obtiennent d’un endpoint en périphérie les résultats déjà évalués pour un utilisateur, ce qui garde les règles privées.",
+            "Modes de défaillance : si le service tombe, les SDK continuent avec les dernières règles connues et, au démarrage à froid, utilisent un instantané embarqué ou des valeurs par défaut codées. Les changements versionnés permettent d’annuler une mauvaise modification, et un rapport des flags périmés pousse à les retirer du code."
+          ],
+          "pitfalls": [
+            "Appeler le service de flags par le réseau à chaque consultation, ce qui ajoute de la latence et en fait un point de défaillance unique.",
+            "Tirer un nombre aléatoire à chaque requête pour le pourcentage, si bien que le même utilisateur change de variante.",
+            "Envoyer toutes les règles au navigateur, ce qui expose le ciblage interne et des identifiants de clients."
+          ],
+          "followUps": [
+            "Comment construiriez-vous un test A/B par-dessus, en gardant chaque utilisateur dans son groupe quand le pourcentage augmente ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Feature-Flag-Dienst mit schrittweisem Rollout und Notabschaltung entwerfen",
+          "prompt": "Ihr Unternehmen betreibt 60 Backend-Dienste, eine Web-App und mobile Apps. Die Teams wünschen sich einen Feature-Flag-Dienst: ein Feature zuerst für Mitarbeitende aktivieren, dann für 5 % der Nutzer, dann für 50 %, und es innerhalb von Sekunden abschalten, wenn die Fehlerrate steigt. Flags werden bei jeder Anfrage in heißen Codepfaden geprüft. Entwerfen Sie den Dienst: wie Flags definiert werden, wie Dienste sie erhalten und auswerten und was passiert, wenn der Flag-Dienst selbst ausfällt.",
+          "hints": [
+            "Sollte jede Flag-Prüfung ein Netzwerkaufruf sein? Denken Sie an das Anfragevolumen von 60 Diensten.",
+            "Bei einem 5-%-Rollout muss ein Nutzer bei jeder Anfrage dieselbe Variante sehen. Was macht die Zuordnung stabil?",
+            "Legen Sie fest, was ein Dienst tut, der startet, während der Flag-Dienst nicht erreichbar ist."
+          ],
+          "goodAnswerOutline": [
+            "Anforderungen: Targeting nach Nutzer, Organisation, Region oder Mitarbeiterstatus, prozentuale Rollouts, Notabschaltung innerhalb von Sekunden, ein Audit-Trail, wer was geändert hat, und Auswertung im Mikrosekundenbereich, weil die Prüfungen auf heißen Pfaden laufen.",
+            "API: eine Admin-API mit Oberfläche zum Anlegen von Flags und Bearbeiten von Regeln, dazu ein Endpunkt oder Stream, der alle Regeln einer Umgebung liefert. Server-SDKs bieten etwa isEnabled(flag, context) und werten lokal aus.",
+            "Datenmodell: Flag (Schlüssel, Typ, Standardwert, Umgebung), geordnete Regeln mit Bedingungen und Varianten, eine Versionsnummer pro Umgebung und ein Audit-Log, an das nur angehängt wird. Rollouts hashen Flag-Schlüssel plus Nutzer-ID in Buckets von 0 bis 99, stabil und je Flag verschieden.",
+            "Kernentwurf: Server-SDKs laden die Regeln beim Start, halten sie im Speicher und erhalten Änderungen per Server-Sent Events oder Polling alle paar Sekunden. Browser- und Mobile-SDKs holen ausgewertete Ergebnisse für einen Nutzer von einem Edge-Endpunkt, damit Regeln und fremde Daten privat bleiben.",
+            "Fehlerfälle: Fällt der Dienst aus, nutzen die SDKs weiter die letzten bekannten Regeln und greifen beim Kaltstart auf einen mitgelieferten Snapshot oder Standardwerte im Code zurück. Versionierte Änderungen lassen sich zurückrollen, und Berichte über veraltete Flags drängen Teams, sie aus dem Code zu entfernen."
+          ],
+          "pitfalls": [
+            "Für jede Prüfung den Flag-Dienst über das Netzwerk aufrufen. Das kostet Latenz und macht ihn zum Single Point of Failure.",
+            "Für prozentuale Rollouts pro Anfrage eine Zufallszahl ziehen, sodass derselbe Nutzer zwischen Varianten springt.",
+            "Den kompletten Regelsatz an Browser ausliefern und damit interne Targeting-Regeln und Kundenkennungen offenlegen."
+          ],
+          "followUps": [
+            "Wie würden Sie darauf einen A/B-Test aufbauen und Nutzer beim Erhöhen des Prozentsatzes in ihrer Gruppe halten?"
+          ]
+        },
+        "ar": {
+          "title": "صمّم خدمة feature flags مع إطلاق تدريجي ومفتاح إيقاف فوري",
+          "prompt": "تشغّل شركتك 60 خدمة خلفية وتطبيق ويب وتطبيقات جوال. تريد الفرق خدمة feature flags: تفعيل الميزة للموظفين أولًا، ثم لـ 5% من المستخدمين، ثم 50%، وإيقافها خلال ثوانٍ إذا ارتفعت الأخطاء. تُفحص الأعلام في كل طلب داخل مسارات شيفرة ساخنة. صمّم الخدمة، موضحًا كيف تُعرَّف الأعلام، وكيف تستلمها الخدمات وتقيّمها، وماذا يحدث عندما تتعطل خدمة الأعلام نفسها.",
+          "hints": [
+            "هل يجب أن يكون كل فحص علم استدعاءً عبر الشبكة؟ فكّر في حجم الطلبات عبر 60 خدمة.",
+            "أثناء الإطلاق لـ 5% يجب أن يرى المستخدم النسخة نفسها في كل طلب. ما الذي يجعل التوزيع على المجموعات ثابتًا؟",
+            "قرّر ماذا تفعل الخدمة إذا بدأت العمل بينما خدمة الأعلام غير متاحة."
+          ],
+          "goodAnswerOutline": [
+            "المتطلبات: الاستهداف حسب المستخدم أو المؤسسة أو المنطقة أو كونه موظفًا، والإطلاق بالنسب المئوية، ومفاتيح إيقاف تسري خلال ثوانٍ، وسجل تدقيق بمن غيّر ماذا، وتقييم يستغرق ميكروثوانٍ لأن الفحوص تجري على مسارات ساخنة.",
+            "الواجهة: API وواجهة إدارية لإنشاء الأعلام وتعديل القواعد، ونقطة قراءة أو بث يعيد كل قواعد البيئة. توفر حِزم SDK الخادمية دالة مثل isEnabled(flag, context) وتقيّم محليًا.",
+            "نموذج البيانات: علم (مفتاح، نوع، قيمة افتراضية، بيئة)، وقواعد مرتبة بشروط ونسخ، ورقم إصدار لكل بيئة، وسجل تدقيق يُضاف إليه فقط. يجزّئ الإطلاق مفتاح العلم مع معرّف المستخدم إلى خانات من 0 إلى 99، فيكون التوزيع ثابتًا ومختلفًا بين الأعلام.",
+            "التصميم الأساسي: تحمّل حِزم SDK الخادمية القواعد عند الإقلاع، وتبقيها في الذاكرة، وتتلقى التحديثات عبر server-sent events أو بالاستطلاع كل بضع ثوانٍ. أما حِزم المتصفح والجوال فتجلب من نقطة طرفية نتائج مقيَّمة لمستخدم واحد، فتبقى القواعد وبيانات الآخرين خاصة.",
+            "أنماط الفشل: إذا تعطلت الخدمة تواصل حِزم SDK استخدام آخر قواعد معروفة، وعند الإقلاع البارد تعود إلى لقطة مضمّنة أو قيم افتراضية في الشيفرة. التغييرات المرقّمة بإصدارات تسهّل التراجع عن تعديل خاطئ، وتقارير الأعلام القديمة تدفع الفرق إلى حذفها من الشيفرة."
+          ],
+          "pitfalls": [
+            "استدعاء خدمة الأعلام عبر الشبكة في كل فحص، مما يضيف تأخيرًا ويجعلها نقطة فشل وحيدة.",
+            "استخدام رقم عشوائي في كل طلب للإطلاق بالنسبة المئوية، فيتنقل المستخدم نفسه بين النسخ.",
+            "إرسال كامل القواعد إلى المتصفح، مما يكشف قواعد الاستهداف الداخلية ومعرّفات العملاء."
+          ],
+          "followUps": [
+            "كيف تبني تجربة A/B فوق هذه الخدمة، مع إبقاء المستخدمين في مجموعاتهم عند رفع النسبة؟"
+          ]
+        },
+        "ru": {
+          "title": "Спроектируйте сервис feature flags с постепенным раскатыванием и аварийным выключателем",
+          "prompt": "В вашей компании 60 бэкенд-сервисов, веб-приложение и мобильные приложения. Командам нужен сервис feature flags: сначала включать функцию для сотрудников, затем для 5 % пользователей, потом для 50 %, и выключать её за секунды, если растут ошибки. Флаги проверяются на каждом запросе в горячих участках кода. Спроектируйте сервис: как задаются флаги, как сервисы их получают и вычисляют и что происходит, когда сам сервис флагов недоступен.",
+          "hints": [
+            "Должна ли каждая проверка флага быть сетевым вызовом? Подумайте об объёме запросов от 60 сервисов.",
+            "При раскатке на 5 % пользователь должен видеть один и тот же вариант на каждом запросе. Что делает распределение по группам стабильным?",
+            "Решите, что делает сервис, если он стартует, когда сервис флагов недоступен."
+          ],
+          "goodAnswerOutline": [
+            "Требования: таргетинг по пользователю, организации, региону или признаку сотрудника, раскатка по процентам, выключатель, срабатывающий за секунды, журнал аудита изменений и вычисление флага за микросекунды, потому что проверки стоят на горячих путях.",
+            "API: админский API с интерфейсом для создания флагов и правки правил плюс эндпоинт или поток, отдающий весь набор правил окружения. Серверные SDK дают что-то вроде isEnabled(flag, context) и вычисляют локально.",
+            "Модель данных: флаг (ключ, тип, значение по умолчанию, окружение), упорядоченные правила с условиями и вариантами, номер версии на окружение и журнал аудита только на добавление. Раскатка хеширует ключ флага вместе с id пользователя в корзину от 0 до 99, стабильно и по-разному для разных флагов.",
+            "Основная схема: серверные SDK загружают правила при старте, держат их в памяти и получают обновления через server-sent events или опрос раз в несколько секунд. SDK для браузера и мобильных получают с edge-эндпоинта уже вычисленные результаты для одного пользователя, поэтому правила и чужие данные остаются закрытыми.",
+            "Отказы: при падении сервиса SDK продолжают работать на последних известных правилах, а при холодном старте берут встроенный снимок или значения по умолчанию из кода. Версионирование позволяет откатить неудачную правку, а отчёт об устаревших флагах подталкивает команды удалять их из кода."
+          ],
+          "pitfalls": [
+            "Ходить в сервис флагов по сети на каждой проверке: растёт задержка, и сервис становится единой точкой отказа.",
+            "Брать случайное число на каждом запросе для процентной раскатки, из-за чего один и тот же пользователь прыгает между вариантами.",
+            "Отдавать браузеру весь набор правил и тем самым раскрывать внутренний таргетинг и идентификаторы клиентов."
+          ],
+          "followUps": [
+            "Как построить A/B-эксперимент поверх этого сервиса и не перемешать группы при увеличении процента?"
+          ]
+        },
+        "zh": {
+          "title": "设计支持灰度发布和紧急关闭的功能开关服务",
+          "prompt": "你的公司有 60 个后端服务，还有一个 Web 应用和若干移动应用。各团队想要一个功能开关（feature flag）服务：新功能先对内部员工开放，再放给 5% 的用户，然后 50%，一旦错误率上升能在几秒内关闭。每个请求都会在热点代码路径上检查开关。请设计这个服务，说明开关如何定义、各服务如何获取和计算开关，以及开关服务本身宕机时会发生什么。",
+          "hints": [
+            "每次检查开关都该走一次网络调用吗？想想 60 个服务加起来的请求量。",
+            "在 5% 灰度期间，同一用户每次请求都必须看到相同的版本。什么能让分桶结果保持稳定？",
+            "确定服务在启动时如果连不上开关服务，应该怎么做。"
+          ],
+          "goodAnswerOutline": [
+            "需求：可按用户、组织、区域或员工身份定向；按百分比灰度；紧急关闭在几秒内生效；记录谁改了什么的审计日志；由于检查位于热点路径，单次计算应在微秒级。",
+            "API：管理端 API 和界面用于创建开关、编辑规则；另有一个读取接口或数据流，返回某个环境的全部规则。服务端 SDK 提供类似 isEnabled(flag, context) 的方法，在本地计算。",
+            "数据模型：开关（key、类型、默认值、环境），带条件和变体的有序规则，每个环境一个版本号，以及只追加的审计日志。灰度时对开关 key 加用户 id 做哈希，映射到 0 到 99 的桶，结果稳定，且不同开关之间互不相关。",
+            "核心设计：服务端 SDK 启动时拉取规则并保存在内存中，通过 server-sent events 或每隔几秒轮询接收更新。浏览器和移动端 SDK 从边缘节点获取单个用户已计算好的结果，这样规则和其他用户的数据不会外泄。",
+            "故障模式：开关服务宕机时，SDK 继续使用最后一次拿到的规则；冷启动时回退到打包的快照或代码里的默认值。变更带版本号，错误修改可以快速回滚；过期开关的报告会推动团队把它们从代码里删掉。"
+          ],
+          "pitfalls": [
+            "每次检查都通过网络调用开关服务，既增加延迟，又让它成为单点故障。",
+            "百分比灰度时每个请求取一次随机数，导致同一用户在不同版本之间来回切换。",
+            "把全部规则下发给浏览器，暴露内部定向规则和客户标识。"
+          ],
+          "followUps": [
+            "如何在此基础上做 A/B 实验，并且在提高百分比时让用户保持在原来的分组？"
+          ]
+        },
+        "ja": {
+          "title": "段階的ロールアウトと緊急停止に対応したフィーチャーフラグサービスを設計する",
+          "prompt": "あなたの会社には 60 のバックエンドサービスと、Web アプリ、モバイルアプリがあります。各チームはフィーチャーフラグサービスを求めています。新機能をまず社員に公開し、次にユーザーの 5%、さらに 50% へと広げ、エラーが増えたら数秒で止められるようにしたいのです。フラグはホットなコードパス上で毎リクエスト確認されます。フラグの定義方法、各サービスがフラグを受け取り評価する方法、そしてフラグサービス自体が落ちたときの動きを含めて設計してください。",
+          "hints": [
+            "フラグの確認を毎回ネットワーク呼び出しにすべきでしょうか。60 サービス分のリクエスト量を考えてください。",
+            "5% ロールアウト中、同じユーザーには毎回同じバリアントを見せる必要があります。グループの割り当てを安定させるものは何ですか。",
+            "フラグサービスに接続できない状態でサービスが起動したらどうするかを決めてください。"
+          ],
+          "goodAnswerOutline": [
+            "要件：ユーザー、組織、リージョン、社員かどうかによるターゲティング、割合ベースのロールアウト、数秒で効く緊急停止、誰が何を変えたかの監査ログ。ホットパスで確認するので、評価はマイクロ秒単位である必要があります。",
+            "API：フラグ作成とルール編集のための管理 API と UI、さらに環境ごとのルール全体を返す読み取りエンドポイントかストリーム。サーバー SDK は isEnabled(flag, context) のようなメソッドを提供し、ローカルで評価します。",
+            "データモデル：フラグ（キー、型、デフォルト値、環境）、条件とバリアントを持つ順序付きルール、環境ごとのバージョン番号、追記専用の監査ログ。ロールアウトではフラグキーとユーザー id をハッシュして 0〜99 のバケットに割り当てるので、割り当ては安定し、フラグごとに異なります。",
+            "中心の設計：サーバー SDK は起動時にルールを取得してメモリに保持し、server-sent events か数秒ごとのポーリングで更新を受け取ります。ブラウザやモバイルの SDK は、エッジのエンドポイントから 1 ユーザー分の評価済み結果だけを受け取るため、ルールや他ユーザーのデータは外に出ません。",
+            "障害時の動き：サービスが落ちても SDK は最後に取得したルールで動き続け、コールドスタート時は同梱のスナップショットかコード内のデフォルト値を使います。変更をバージョン管理しておけば誤った編集をすぐ戻せ、古いフラグのレポートがコードからの削除を促します。"
+          ],
+          "pitfalls": [
+            "確認のたびにネットワーク越しにフラグサービスを呼び、遅延を増やしたうえに単一障害点にしてしまう。",
+            "割合ロールアウトでリクエストごとに乱数を引き、同じユーザーのバリアントが行き来する。",
+            "ルール全体をブラウザに送り、社内のターゲティングルールや顧客の識別子を露出させる。"
+          ],
+          "followUps": [
+            "この上に A/B テストを載せるにはどうしますか。割合を上げたときにユーザーのグループが変わらないようにするには？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

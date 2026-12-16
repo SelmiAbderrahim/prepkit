@@ -1,0 +1,4281 @@
+{
+  "errors": {
+    "submissionValidation": "请检查提交信息后重试。",
+    "submissionNotFound": "此提交不可用。",
+    "submissionForbidden": "您没有审核提交的权限。",
+    "submissionConflict": "提交已更改。请刷新后重试。",
+    "submissionDuplicate": "此资源已收录或正在等待审核。",
+    "submissionRateLimit": "提交次数过多。请稍后重试。",
+    "submissionBadgeRequired": "此决定已过时。请刷新队列后重试。",
+    "submissionBadgeMissing": "我们未在提交的页面上找到带 do-follow 链接的 PrepKit 徽章。",
+    "newsletterValidation": "请输入有效的邮箱地址，并勾选复选框确认订阅通讯。",
+    "newsletterRateLimit": "通讯请求过多。请稍后重试。",
+    "newsletterLinkInvalid": "此通讯链接无效或已过期。请重新订阅以获取新链接。",
+    "newsletterInactive": "此订阅已失效。请重新订阅以更改偏好设置。",
+    "badgeCheckRateLimit": "徽章检查次数过多。请稍后重试。",
+    "badgeCheckUnavailable": "仅已批准的免费收录可以检查徽章。",
+    "growthValidation": "请检查标出的值后重试。",
+    "submissionBotDefense": "请完成机器人验证后重试。",
+    "submissionStateDraft": "草稿",
+    "submissionStatePending": "等待审核",
+    "submissionStateApproved": "已批准",
+    "submissionStateRejected": "未批准",
+    "submissionStateNeedsChanges": "需要修改",
+    "guestMergeComplete": "你保存的收藏和进度现已合并到帐户中。",
+    "roadmapNotFound": "此路线图或已保存项目不可用。",
+    "roadmapValidation": "请检查路线图、收藏或进度详情后重试。",
+    "roadmapConflict": "你保存的内容已更改。请刷新后重试。",
+    "unauthorized": "您必须登录才能执行此操作。",
+    "forbidden": "您没有权限执行此操作。",
+    "notFound": "未找到资源。",
+    "badRequest": "请求无效。",
+    "conflict": "该资源已存在。",
+    "internal": "出现问题。请重试。",
+    "generic": "出现问题",
+    "tryAgain": "重试",
+    "tooManyRequests": "请求过多。请稍后再试。",
+    "listingValidation": "请检查资源详情后重试。",
+    "listingNotFound": "此资源不可用。",
+    "listingForbidden": "您没有编辑资源的权限。",
+    "listingConflict": "资源或结果已更改。请刷新后发送新请求。",
+    "editorialValidation": "请检查公司或问题详情后重试。",
+    "editorialNotFound": "此公司或问题不可用。",
+    "editorialForbidden": "您没有编辑公司或问题的权限。",
+    "editorialConflict": "记录已更改。请刷新后发送新请求。",
+    "interviewValidation": "请检查练习设置、模型和消息。",
+    "interviewConflict": "此练习请求已更改或过期。请重新加载已保存的会话后重试。",
+    "interviewNotFound": "此练习会话不可用。",
+    "interviewProviderUnavailable": "无法完成此请求。请保留草稿并重试。",
+    "memberActionValidation": "请检查填写的内容后重试。",
+    "memberActionNotFound": "此条目已不再公开。",
+    "memberActionConflict": "此请求已用于其他内容。请重新提交。",
+    "memberActionRateLimit": "短时间内请求过多。请等几分钟后重试。",
+    "accountValidation": "请检查标出的字段后重试。",
+    "accountDeleteConfirmMismatch": "你输入的邮箱与账户邮箱不一致。",
+    "accountDeleteBlocked": "我们无法自动删除此账户。请联系支持团队，我们会处理。",
+    "supportFailed": "无法保存您的请求，请重试。",
+    "supportNotFound": "此请求不可用。",
+    "supportConflict": "此请求已更改。请重新加载后再试。",
+    "supportClosed": "此请求已关闭。如果仍需帮助，请新建请求。",
+    "supportCreateLimit": "每小时最多可创建五个请求。请稍后再试。",
+    "supportReplyLimit": "您已发送多条更新，请稍后再试。",
+    "supportValidation": "请选择类别，并输入 5 至 120 个字符的主题和 20 至 5000 个字符的消息。",
+    "jobValidation": "请检查职位描述和填写的信息，然后重试。",
+    "jobConflict": "该职位已在其他标签页中更改，或尚未准备好进行此步骤。请重新加载后重试。",
+    "drillValidation": "请检查练习的回答，然后重试。",
+    "drillConflict": "此练习已在其他标签页中更改。请刷新页面后重试。",
+    "companyChangeValidation": "请检查变更条目和说明，然后重试。",
+    "companyChangeConflict": "这些变更已在其他标签页中发布或修改。请刷新队列。",
+    "roundValidation": "请检查你的发现，然后重试。",
+    "roundConflict": "本轮已在其他标签页中更改，或其发现已保存。请刷新页面。",
+    "flashcardValidation": "此卡片请求无效。请刷新页面后重试。",
+    "flashcardNotFound": "这道练习题不能用于卡片练习。",
+    "flashcardConflict": "这张卡片已在其他标签页中标记。现在显示的是你最新的标记；如需更改，请重试。"
+  },
+  "theme": {
+    "toggle": "切换主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "系统"
+  },
+  "ui": {
+    "loading": "加载中…",
+    "notifications": "通知"
+  },
+  "prepkit": {
+    "brand": {
+      "alt": {
+        "identity": "PrepKit"
+      }
+    },
+    "submissions": {
+      "states": {
+        "draft": "草稿",
+        "pending": "等待审核",
+        "approved": "已批准",
+        "rejected": "未批准",
+        "needs_changes": "需要修改"
+      },
+      "badge": {
+        "required": "PrepKit 徽章是可选的。审核结果从不取决于它。",
+        "missing": "我们未在提交的页面上找到带 do-follow 链接的 PrepKit 徽章。"
+      },
+      "duplicate": "此资源已收录或正在等待审核。",
+      "errors": {
+        "rateLimit": "提交次数过多。请稍后重试。",
+        "validation": "请检查提交信息后重试。"
+      },
+      "emails": {
+        "footer": "您收到此邮件是因为有人向 PrepKit 提交了资源。",
+        "verify": {
+          "subject": "验证您的 PrepKit 提交",
+          "preheader": "确认邮箱后即可将资源送审。",
+          "heading": "确认您的邮箱",
+          "body": "使用此代码确认邮箱并将资源送审。",
+          "codeLabel": "验证码",
+          "expires": "验证码将在 30 分钟后过期。",
+          "ignore": "如果您没有提交此资源，请忽略此邮件。"
+        },
+        "approved": {
+          "subject": "您的 PrepKit 提交已获批准",
+          "preheader": "您的资源现已收录。",
+          "heading": "您的资源已获批准",
+          "body": "该资源已通过审核并收录到 PrepKit。"
+        },
+        "rejected": {
+          "subject": "您的 PrepKit 提交有新进展",
+          "preheader": "该资源未获批准。",
+          "heading": "您的资源未获批准",
+          "body": "该资源未通过审核。下方审核说明解释了原因。"
+        },
+        "needsChanges": {
+          "subject": "您的 PrepKit 提交需要修改",
+          "preheader": "请更新资源信息。",
+          "heading": "请更新您的提交",
+          "body": "再次审核前需要进行一些修改。"
+        },
+        "notesLabel": "审核说明"
+      }
+    },
+    "attribution": {
+      "sourceAndLicense": "来源和许可",
+      "sourceLanguageEnglish": "来源内容语言：英语",
+      "author": "作者",
+      "repository": "来源仓库",
+      "license": "许可",
+      "changes": "修改",
+      "sourceVersion": "来源版本",
+      "lastChecked": "上次与来源核对",
+      "visitOriginal": "访问原始来源",
+      "noEndorsement": "原作者未为 PrepKit 背书。",
+      "shareAlikeNotice": "本部分改编自 {author} 的《{work}》，采用 CC BY-SA 4.0 许可。你可以按相同许可分享和改编。",
+      "linkOnlyNotice": "PrepKit 只链接到此来源，不复制其内容。",
+      "licenseNames": {
+        "ccBy4": "Creative Commons Attribution 4.0 International",
+        "ccBySa4": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "mit": "MIT License",
+        "wtfpl2": "Do What The F*ck You Want To Public License, Version 2",
+        "non-redistributable": "未授权再利用"
+      },
+      "noticeText": "完整的许可和版权声明",
+      "noticeOnPage": "许可证全文见本页末尾",
+      "pageLicenses": {
+        "heading": "本页使用的许可证",
+        "intro": "每份许可证全文在此只出现一次。上方各条目注明了许可证和作者，并链接到这里。"
+      },
+      "derivedRoadmap": {
+        "summaryFromFile": "基于 {creator} 的《{work}》（{path}）改编的路线图。主题名称和结构来自原始来源，步骤摘要由 PrepKit 撰写。",
+        "summaryShareAlike": "基于 {creator} 的《{work}》改编、以相同方式共享的路线图，采用 CC BY-SA 4.0 许可。章节和主题名称来自原始来源，步骤摘要由 PrepKit 撰写，同样采用 CC BY-SA 4.0 许可。",
+        "noteTopics": "PrepKit 将主题名称及其层级转换为路线图树。步骤摘要由 PrepKit 撰写。链接的课程、文章和书籍是独立作品，未被复制。",
+        "noteHeadings": "PrepKit 将学习计划中选定的章节和主题标题转换为路线图树。链接、清单和评论均未复制。步骤摘要由 PrepKit 撰写。"
+      }
+    },
+    "ingestion": {
+      "status": {
+        "queued": "等待运行",
+        "running": "运行中",
+        "succeeded": "已是最新",
+        "failed": "失败",
+        "quarantined": "已暂停，等待许可审核"
+      },
+      "health": {
+        "stale": "过去 8 天内没有成功的同步。",
+        "rejected": "上次同步跳过了 {count} 条记录。",
+        "deadLetter": "多次失败，需要处理。",
+        "neverRun": "尚未同步。"
+      },
+      "errors": {
+        "linkOnlySource": "此来源仅限链接。PrepKit 只保存其标题和链接。",
+        "blockedSource": "此来源没有获批的许可，因此未导入任何内容。",
+        "sourceUnregistered": "此来源不在来源登记表中，因此未导入任何内容。",
+        "registryMismatch": "来源登记表与固定的来源设置不一致。未导入任何内容，此来源的内容在审核前保持隐藏。",
+        "licenseMismatch": "来源许可已更改或无法确认。此来源的内容在审核前保持隐藏。",
+        "licenseMissing": "缺少来源的许可文件。此来源的内容在审核前保持隐藏。",
+        "fetchFailed": "无法下载来源。同步会再次尝试。",
+        "hashMismatch": "下载的文件与固定版本不一致。未导入任何内容。",
+        "limitExceeded": "来源超出导入限制。未导入任何内容。",
+        "parseFailed": "来源文件格式不符合预期。未导入任何内容。",
+        "writeFailed": "保存导入记录失败。未做任何更改。",
+        "runConflict": "此来源的同步已在运行中。"
+      }
+    },
+    "companies": {
+      "policy": {
+        "confirmWithRecruiter": "人工智能使用政策变化很快。请向招聘人员确认哪些面试环节（如有）允许使用人工智能，以及可以使用哪些工具。PrepKit 仅用于面试前练习，请勿在实时面试中将其用作辅助工具。",
+        "stale": "此政策可能已过期。"
+      },
+      "allowsAI": {
+        "yes": "允许",
+        "some_rounds": "部分环节允许",
+        "no": "不允许",
+        "unknown": "未知"
+      },
+      "verificationStatus": {
+        "verified": "已核实",
+        "secondhand": "二手来源",
+        "unverified": "未核实"
+      },
+      "policyIndex": {
+        "metaTitle": "各公司面试中的 AI 使用政策",
+        "metaDescription": "每家收录公司对面试中使用 AI 的说法，附来源、来源日期以及 PrepKit 最近一次核对的时间。未知政策会标为未知。",
+        "heading": "公司 AI 使用政策",
+        "intro": "每条记录展示其引用来源中的政策，以及 PrepKit 最近一次核对的日期。规则会变化，不同轮次也可能不同，面试前请向招聘人员确认。",
+        "filterLabel": "按政策筛选",
+        "all": "已审核政策",
+        "empty": "还没有发布任何公司政策。",
+        "emptyFiltered": "没有收录的公司属于此政策状态。",
+        "errorTitle": "无法加载公司政策",
+        "errorBody": "请稍后再试。"
+      }
+    },
+    "registries": {
+      "categories": {
+        "algorithms": {
+          "name": "算法",
+          "description": "问题求解方法与复杂度。"
+        },
+        "dataStructures": {
+          "name": "数据结构",
+          "description": "组织和访问数据的方法。"
+        },
+        "systemDesign": {
+          "name": "系统设计",
+          "description": "架构、扩展性和可靠性。"
+        },
+        "behavioral": {
+          "name": "行为面试",
+          "description": "经验、协作和判断力。"
+        },
+        "dataEngineering": {
+          "name": "数据工程",
+          "description": "数据平台、管道和存储。"
+        }
+      },
+      "topics": {
+        "arrays": "数组",
+        "strings": "字符串",
+        "linked-lists": "链表",
+        "trees": "树",
+        "graphs": "图",
+        "heaps": "堆",
+        "recursion": "递归",
+        "backtracking": "回溯",
+        "binary-search": "二分查找",
+        "sliding-window": "滑动窗口",
+        "two-pointers": "双指针",
+        "intervals": "区间",
+        "dynamic-programming": "动态规划",
+        "concurrency": "并发",
+        "databases": "数据库",
+        "networking": "网络",
+        "object-oriented-design": "面向对象设计",
+        "system-design": "系统设计",
+        "behavioral": "行为面试",
+        "sql": "SQL",
+        "ai-coding": "AI 编程",
+        "ai-mock-interviewer-for-software-engineers": "软件工程师 AI 模拟面试官",
+        "ai-assisted-coding": "AI 辅助编程",
+        "code-comprehension-round": "代码理解面试环节",
+        "ai-system-design": "AI 系统设计",
+        "rag": "检索增强生成（RAG）",
+        "llm": "大语言模型（LLM）",
+        "agentic-systems": "AI 智能体系统",
+        "company-ai-use-policies": "公司 AI 使用政策",
+        "practice-without-cheating": "诚信练习",
+        "stacks": "栈",
+        "greedy": "贪心算法",
+        "mathematics": "数学",
+        "bit-manipulation": "位运算",
+        "security": "安全",
+        "forward-deployed-engineering": "前线部署工程"
+      },
+      "roles": {
+        "software-engineer": "软件工程师",
+        "frontend-engineer": "前端工程师",
+        "backend-engineer": "后端工程师",
+        "full-stack-engineer": "全栈工程师",
+        "data-engineer": "数据工程师",
+        "mobile-engineer": "移动端工程师",
+        "devops-engineer": "DevOps 工程师",
+        "site-reliability-engineer": "站点可靠性工程师",
+        "ml-engineer": "机器学习工程师",
+        "engineering-manager": "工程经理",
+        "security-engineer": "安全工程师",
+        "forward-deployed-engineer": "前线部署工程师",
+        "ai-engineer": "AI 工程师"
+      },
+      "languages": {
+        "javascript": "JavaScript",
+        "typescript": "TypeScript",
+        "python": "Python",
+        "java": "Java",
+        "csharp": "C#",
+        "cplusplus": "C++",
+        "go": "Go",
+        "rust": "Rust",
+        "sql": "SQL",
+        "kotlin": "Kotlin",
+        "swift": "Swift"
+      },
+      "difficultyLevels": {
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难",
+        "unknown": "未知"
+      },
+      "listingTypes": {
+        "resource": "指南或文章",
+        "course": "课程",
+        "book": "图书",
+        "repo": "代码仓库",
+        "tool": "工具",
+        "community": "社区",
+        "newsletter": "简报",
+        "youtube": "YouTube",
+        "jobboard": "招聘板",
+        "unknown": "未知"
+      }
+    },
+    "interview": {
+      "modes": {
+        "technical": "技术 / 编程",
+        "behavioral": "行为 / STAR",
+        "system_design": "系统设计",
+        "genai": "生成式 AI 系统设计"
+      },
+      "personas": {
+        "supportive": "支持型",
+        "neutral": "中立型",
+        "challenging": "挑战型"
+      },
+      "rubric": {
+        "correctness": "正确性",
+        "communication": "沟通",
+        "tradeoffs": "权衡推理",
+        "ai_fluency": "AI 熟练度",
+        "evaluation_thinking": "评估思维",
+        "cost_latency": "成本与延迟分析",
+        "problem_framing": "问题界定",
+        "direction_quality": "AI 指令质量",
+        "verification": "结果验证",
+        "code_judgment": "代码判断力",
+        "round_communication": "说明发现"
+      },
+      "notAssessed": "未评估",
+      "feedbackDisclosure": "未经核实的练习反馈，不是录用预测。",
+      "recruiterNotice": "人工智能使用政策变化很快。请向招聘人员确认哪些面试环节（如有）允许使用人工智能，以及可以使用哪些工具。PrepKit 仅用于面试前练习，请勿在实时面试中将其用作辅助工具。",
+      "errors": {
+        "interviewValidation": "请检查练习设置、模型和消息。",
+        "interviewConflict": "此练习请求已更改或过期。请重新加载已保存的会话后重试。",
+        "interviewNotFound": "此练习会话不可用。",
+        "interviewProviderUnavailable": "无法完成此请求。请保留草稿并重试。",
+        "tooManyRequests": "请求过多。请稍后再试。"
+      }
+    },
+    "ui": {
+      "search": {
+        "label": "搜索目录",
+        "placeholder": "试试系统设计、Python 或动态规划",
+        "submit": "搜索",
+        "clear": "清除搜索内容"
+      },
+      "listing": {
+        "price": {
+          "free": "免费",
+          "freemium": "免费，含付费选项",
+          "paid": "付费",
+          "unknown": "未标价"
+        },
+        "sponsored": "赞助",
+        "opensOriginal": "（在新标签页中打开原网站）",
+        "disclosure": "披露",
+        "topics": "主题",
+        "originalDescription": "描述由 PrepKit 撰写。资源来自 {party}。",
+        "detailsShort": "详情",
+        "source": "来源",
+        "prepkitSummary": "PrepKit 摘要",
+        "checked": "已核查",
+        "provenance": "来源与许可详情",
+        "copyVersion": "复制来源版本",
+        "versionCopied": "已复制来源版本",
+        "copyFailed": "无法复制来源版本"
+      },
+      "filters": {
+        "title": "筛选",
+        "description": "按类型、主题、角色、难度、价格或编程语言缩小结果范围。",
+        "active": "已启用的筛选",
+        "remove": "移除筛选：{label}",
+        "clear": "清除所有筛选",
+        "groups": {
+          "type": "类型",
+          "category": "分类",
+          "topic": "主题",
+          "role": "角色",
+          "difficulty": "难度",
+          "price": "价格",
+          "language": "编程语言",
+          "company": "公司"
+        },
+        "countLabel": "{count, plural, other {# 条结果}}",
+        "selected": "（已选）",
+        "open": "筛选",
+        "openWithCount": "筛选（{count}）",
+        "close": "关闭筛选",
+        "apply": "应用筛选",
+        "reset": "重置筛选"
+      },
+      "licenseNotice": {
+        "standard": "{author} 的《{work}》依照下方许可证使用。",
+        "shareAlikeTitle": "相同方式共享的内容区",
+        "linkOnly": "仅链接",
+        "linkOnlyExplain": "PrepKit 链接到此作品，除标题和网址外不复制其任何内容，也不对作品的许可作任何声明。",
+        "linkOnlyMore": "PrepKit 如何标注来源"
+      },
+      "aiPolicy": {
+        "title": "面试中的 AI 使用",
+        "sourceDate": "来源日期：{date}",
+        "noSourceDate": "来源没有日期",
+        "lastChecked": "最近核查：{date}",
+        "viewSource": "查看来源"
+      },
+      "progress": {
+        "summary": "已完成 {done}/{total}",
+        "state": {
+          "done": "已完成",
+          "inProgress": "进行中",
+          "notStarted": "未开始"
+        }
+      },
+      "dialog": {
+        "cancel": "取消",
+        "confirm": "确认",
+        "pending": "处理中…",
+        "failed": "操作未成功，请重试。"
+      },
+      "externalLink": {
+        "newTab": "（在新标签页中打开）"
+      },
+      "form": {
+        "counterOf": "{count}/{max}",
+        "counterCount": "{count, plural, other {# 个字符}}",
+        "counterShort": "{count, plural, other {还需要 # 个字符。}}",
+        "counterNear": "{count, plural, other {还剩 # 个字符。}}",
+        "counterOver": "{count, plural, other {超出上限 # 个字符。}}",
+        "counterOk": "已达到最短长度。"
+      },
+      "popover": {
+        "close": "关闭"
+      },
+      "breadcrumb": {
+        "label": "面包屑导航"
+      },
+      "status": {
+        "saving": "正在保存…",
+        "saved": "已保存",
+        "error": "无法保存"
+      },
+      "notices": {
+        "label": "通知",
+        "dismiss": "关闭：{title}",
+        "showMore": "{count, plural, other {再显示 # 条通知}}",
+        "showFewer": "收起通知"
+      }
+    },
+    "shell": {
+      "skipToContent": "跳到主要内容",
+      "brandHome": "PrepKit 首页",
+      "nav": {
+        "allResources": "全部资源",
+        "roadmaps": "路线图",
+        "questions": "题目",
+        "companies": "公司",
+        "companyPolicies": "公司 AI 政策",
+        "menu": "菜单",
+        "menuDescription": "页面、账户、语言和外观。",
+        "closeMenu": "关闭菜单",
+        "signIn": "登录",
+        "account": "我的账户",
+        "startFree": "免费开始",
+        "directory": "资源目录",
+        "practice": "练习",
+        "faq": "常见问题",
+        "search": "搜索",
+        "primaryLabel": "主导航",
+        "languageHeading": "语言",
+        "themeHeading": "外观",
+        "questionPractice": "练习题",
+        "guides": "指南"
+      },
+      "locale": {
+        "label": "切换语言",
+        "current": "（当前语言）",
+        "browser": "使用浏览器语言"
+      },
+      "footer": {
+        "directory": "目录",
+        "contactSupport": "发邮件给支持团队",
+        "newsletter": "新闻通讯",
+        "submit": "提交资源",
+        "agplLicense": "阅读 AGPL-3.0 许可证",
+        "product": "产品",
+        "practice": "模拟面试练习",
+        "company": "关于项目",
+        "copyright": "© {year} PrepKit。",
+        "faq": "常见问题",
+        "tagline": "开源的面试准备目录，每个条目都注明来源和许可证。",
+        "help": "帮助"
+      },
+      "member": {
+        "dashboard": "概览",
+        "saved": "已保存",
+        "progress": "进度",
+        "roadmaps": "路线图目录",
+        "interviews": "练习",
+        "settings": "设置",
+        "privacy": "隐私",
+        "support": "支持",
+        "more": "更多",
+        "moreDescription": "所有账户页面和退出登录。",
+        "navLabel": "账户",
+        "tabsLabel": "账户快捷入口",
+        "signOut": "退出登录",
+        "signedInAs": "当前登录账户",
+        "collapseSidebar": "收起侧边栏",
+        "expandSidebar": "展开侧边栏",
+        "publicGroup": "公开目录"
+      },
+      "boundary": {
+        "loading": "正在加载页面",
+        "errorTitle": "我们这边出了点问题",
+        "errorBody": "你在此设备上的内容仍然保留。请重试，或返回一个可正常使用的页面。",
+        "retry": "重试",
+        "publicHome": "搜索目录",
+        "memberHome": "前往我的账户",
+        "notFoundTitle": "找不到该页面",
+        "notFoundBody": "链接可能已过期或输入有误。"
+      },
+      "source": {
+        "label": "GitHub 上的源代码",
+        "stars": "个 GitHub 星标"
+      },
+      "notFound": {
+        "eyebrow": "错误 404",
+        "title": "找不到这个页面",
+        "body": "链接可能已失效或有拼写错误。你可以搜索目录，或从下面的页面继续。",
+        "home": "返回首页",
+        "browse": "浏览目录",
+        "account": "前往我的账户"
+      }
+    },
+    "roadmaps": {
+      "metaTitle": "面试准备路线图",
+      "metaDescription": "按步骤准备软件工程面试的路线图。每个路线图都注明来源和许可，你也可以随时记录自己的进度。",
+      "heading": "路线图",
+      "listHeading": "全部路线图",
+      "count": "{count, plural, other {# 个路线图}}",
+      "emptyTitle": "还没有发布任何路线图",
+      "emptyBody": "编辑审核后才会发布路线图。在此之前，你可以先搜索资源目录。",
+      "emptyAction": "搜索资源",
+      "errorTitle": "无法加载路线图",
+      "errorBody": "你的账户没有问题。请稍后重试。",
+      "retry": "重试",
+      "breadcrumbs": "导航路径",
+      "detailEyebrow": "路线图",
+      "detailSubtitle": "按顺序完成各个步骤，完成一步就勾选一步。",
+      "backToIndex": "查看全部路线图",
+      "card": {
+        "role": "角色",
+        "topic": "主题",
+        "steps": "{count, plural, other {# 个步骤}}"
+      }
+    },
+    "search": {
+      "metaTitle": "搜索面试准备资源",
+      "metaDescription": "搜索并筛选精选的软件工程面试准备资源。每条结果都标明来源和许可证。",
+      "heading": "搜索目录",
+      "headingQuery": "“{query}”的搜索结果",
+      "intro": "每条结果都链接到原始资源，并说明其来源和许可证。",
+      "refineLabel": "细化搜索",
+      "resultsHeading": "结果",
+      "resultCount": "{count, plural, =0 {没有结果} other {# 条结果}}",
+      "showingRange": "显示第 {start} 至 {end} 条，共 {total, plural, other {# 条结果}}",
+      "emptyTitle": "暂时没有匹配结果",
+      "emptyBody": "移除一个筛选条件可以看到更多结果。",
+      "emptyCatalogTitle": "尚未发布任何资源",
+      "emptyCatalogBody": "编辑发布后，已批准的资源会显示在这里。",
+      "browseAll": "浏览全部资源",
+      "kind": {
+        "label": "搜索范围",
+        "listing": "资源",
+        "roadmap": "路线图",
+        "unsupportedFilters": "这些筛选条件只适用于资源，不会用于路线图：{filters}。",
+        "removeUnsupported": "移除这些条件",
+        "unsupportedOrder": "路线图按标题排列，因此这里不适用排序和页码。"
+      },
+      "roadmapHeading": "搜索路线图",
+      "roadmapIntro": "路线图是按顺序排列的学习计划。每条结果都会注明来源和许可。",
+      "roadmapCount": "{count, plural, =0 {没有路线图} other {# 个路线图}}",
+      "roadmapEmptyTitle": "没有符合此搜索的路线图",
+      "roadmapEmptyBody": "换个词试试，或浏览所有已发布的路线图。",
+      "roadmapBrowseAll": "浏览全部路线图",
+      "roadmapMatches": "与“{query}”匹配的路线图",
+      "roadmapMatchesAll": "{count, plural, other {查看全部 # 个匹配的路线图}}",
+      "paginationLabel": "更多结果",
+      "firstPage": "回到第一页结果",
+      "nextPage": "下一页结果",
+      "previousPage": "上一页",
+      "nextPageShort": "下一页",
+      "pageLabel": "第 {page} 页",
+      "outOfRangeTitle": "这一页超出了结果范围",
+      "outOfRangeBody": "这些结果共有 {pages, plural, other {# 页}}。",
+      "lastPage": "前往最后一页",
+      "staleTitle": "浏览期间结果发生了变化",
+      "staleBody": "你的搜索词和筛选条件都已保留。从第一页开始即可查看最新列表。",
+      "restart": "使用相同筛选重新开始",
+      "errorTitle": "搜索暂时没有响应",
+      "errorBody": "搜索词和筛选条件仍保留在地址中。请稍后重试。",
+      "retry": "重试",
+      "headingSubject": "{name}面试准备资源",
+      "metaDescriptionSubject": "精选的{name}面试准备资源。每条结果都注明来源和许可证。",
+      "emptyQueryTitle": "暂时没有“{query}”的匹配结果",
+      "emptyQueryBody": "检查一下拼写，或换个更宽泛的词。可以先从这些热门搜索开始。",
+      "didYouMean": "你是不是要找 <link>{suggestion}</link>？",
+      "popularLabel": "热门搜索",
+      "popular": {
+        "systemDesign": "系统设计",
+        "behavioral": "行为面试"
+      },
+      "showMore": "再显示 {count} 项",
+      "showLess": "收起",
+      "facetsApply": "应用筛选",
+      "facetsUpdating": "正在更新结果…",
+      "sortLabel": "排序方式",
+      "sortRelevance": "相关性",
+      "sortNewest": "最新",
+      "sortChecked": "最近核查",
+      "sortDifficultyAsc": "由易到难",
+      "sortDifficultyDesc": "由难到易",
+      "sortFreeFirst": "免费优先",
+      "sortApply": "应用排序",
+      "sortDifficultyUnavailable": "这里没有结果标注难度，因此按难度排序不可用。",
+      "sortDifficultyIgnored": "这些结果未设置难度，因此按相关性显示。",
+      "metaTitleQuery": "“{query}”的搜索结果"
+    },
+    "account": {
+      "signIn": {
+        "metaTitle": "登录",
+        "metaDescription": "通过发送到你邮箱的一次性链接登录 PrepKit。",
+        "title": "登录 PrepKit",
+        "intro": "我们会通过邮件发送登录链接，无需密码。",
+        "createTitle": "创建你的 PrepKit 账户",
+        "createIntro": "输入邮箱，我们会发送登录链接。打开链接即可创建免费账户，无需密码。",
+        "emailLabel": "邮箱",
+        "emailPlaceholder": "you@example.com",
+        "invalidEmail": "请输入有效的邮箱地址。",
+        "submit": "发送登录链接",
+        "pending": "发送中…",
+        "failed": "无法发送链接。请检查网络连接后重试。",
+        "offline": "你似乎处于离线状态。请恢复网络后重试。",
+        "reason": {
+          "expired": "你的会话已结束。重新登录即可从上次的位置继续。",
+          "signedOut": "你已退出登录。随时可以重新登录。"
+        },
+        "alreadyTitle": "你已登录",
+        "alreadyBody": "可以直接继续。",
+        "continue": "继续",
+        "useAnotherAccount": "使用其他账户",
+        "intent": {
+          "practice": "登录后即可开始模拟面试练习。",
+          "practiceMode": "登录后即可开始模拟面试练习：{mode}。",
+          "practiceBody": "练习免费。开始练习时需要填入你自己的服务商密钥。",
+          "practiceDraft": "你的回答已保存在当前浏览器中，登录后就能继续。",
+          "save": "登录后即可收藏资源。",
+          "track": "登录后即可跟踪你的路线图进度。",
+          "freeBody": "完全免费。收藏和进度会在你的所有设备上同步。"
+        },
+        "social": {
+          "github": "使用 GitHub 继续",
+          "google": "使用 Google 继续",
+          "failed": "无法通过这种方式开始登录。请重试，或使用下方的邮箱登录。",
+          "orEmail": "或使用邮箱继续"
+        },
+        "benefits": {
+          "save": "无限收藏资源",
+          "track": "跟踪你的路线图",
+          "practice": "练习模拟面试"
+        }
+      },
+      "rateLimited": {
+        "title": "请求过于频繁",
+        "body": "为保障安全，请等待 {seconds, plural, other {# 秒}}后再请求新链接。",
+        "countdown": "剩余 {seconds, plural, other {# 秒}}"
+      },
+      "sent": {
+        "metaTitle": "请查收邮件",
+        "metaDescription": "打开我们发送的登录链接。",
+        "title": "请查收邮件",
+        "intro": "如果该地址可以接收邮件，登录链接正在发送中。",
+        "checking": "加载中…",
+        "sentTo": "我们已将链接发送至 <email></email>。",
+        "noEmail": "我们已将链接发送至你输入的地址。",
+        "tipExpiry": "链接只能使用一次，30 分钟后失效。",
+        "tipSpam": "还没收到？请查看垃圾邮件或推广邮件文件夹。",
+        "tipSameDevice": "请在此设备上打开，以保留这里保存的筛选条件和草稿。",
+        "resend": "重新发送",
+        "resending": "发送中…",
+        "resendIn": "重新发送（{seconds} 秒）",
+        "differentEmail": "使用其他邮箱",
+        "enterEmail": "重新输入邮箱",
+        "resent": "新链接已发出。旧链接在失效前仍可使用。",
+        "resendFailed": "无法再次发送链接。请稍后重试。",
+        "openGmail": "打开 Gmail",
+        "openOutlook": "打开 Outlook",
+        "linkOnce": "链接仅可使用一次。"
+      },
+      "verify": {
+        "metaTitle": "完成登录",
+        "metaDescription": "确认你的 PrepKit 登录链接。",
+        "consumeTitle": "完成登录",
+        "consumeBody": "选择“继续”即可在此设备上登录。",
+        "autoBody": "正在此设备上为你登录。如果没有反应，请点击下方按钮。",
+        "continue": "继续",
+        "continuing": "正在登录…",
+        "consumeNote": "没有请求过这个链接？关闭此页面即可，不会有任何影响。",
+        "alreadyUsedTitle": "此链接已被使用",
+        "alreadyUsedSignedIn": "你已在此设备上登录，可以直接继续。",
+        "goOn": "继续",
+        "expiredTitle": "此链接已失效",
+        "expiredBody": "登录链接的有效期为 30 分钟。请重新获取，并在收到后尽快使用。",
+        "invalidTitle": "此链接无效",
+        "invalidBody": "它可能已被使用，或复制不完整。请重新获取链接。",
+        "unavailableTitle": "无法验证此链接",
+        "unavailableBody": "我们这边出了问题。链接尚未被使用，你可以重试。",
+        "retry": "重试",
+        "newLink": "获取新链接",
+        "usedHere": "此链接已在本浏览器中打开过。"
+      },
+      "signOut": {
+        "metaTitle": "退出登录",
+        "metaDescription": "在此设备上退出 PrepKit。",
+        "title": "退出登录",
+        "intro": "你将在此设备上退出登录。保存在此标签页中的练习密钥会被清除。保存在此设备上的草稿会保留。",
+        "confirm": "退出登录",
+        "pending": "正在退出…",
+        "failed": "退出失败，请重试。",
+        "stay": "保持登录",
+        "doneTitle": "你已退出登录",
+        "doneBody": "你可以继续以访客身份浏览。",
+        "notSignedInTitle": "你尚未登录",
+        "notSignedInBody": "此设备上没有可退出的会话。",
+        "signInAgain": "登录",
+        "browse": "搜索目录"
+      },
+      "expired": {
+        "metaTitle": "会话已结束",
+        "metaDescription": "重新登录，从上次的位置继续。",
+        "title": "你的会话已结束",
+        "body": "为保障安全，会话会在一段时间后结束。重新登录后，我们会带你回到同一页面。",
+        "signInAgain": "重新登录",
+        "keepBrowsing": "继续浏览",
+        "restoredTitle": "你已重新登录",
+        "restoredBody": "你的会话在此设备上有效。",
+        "continue": "回到刚才的位置"
+      },
+      "localWork": {
+        "title": "此设备上仍保存着",
+        "kinds": {
+          "searchFilters": "你最近的搜索和筛选条件",
+          "favoritesDraft": "你选择保存的资源",
+          "interviewDraft": "你的练习草稿"
+        }
+      }
+    },
+    "member": {
+      "dashboard": {
+        "metaTitle": "我的账户",
+        "metaDescription": "你的 PrepKit 账户概览。",
+        "title": "我的账户",
+        "titleNamed": "欢迎回来，{name}",
+        "description": "继续准备或修改设置。",
+        "retry": "重新加载",
+        "shortcutsHeading": "前往",
+        "searchTitle": "搜索目录",
+        "searchBody": "按主题、岗位或语言查找。",
+        "settingsTitle": "设置",
+        "settingsBody": "姓名、语言、邮件和主题。",
+        "practiceTitle": "练习面试",
+        "practiceBody": "使用你自己的 AI 密钥进行文字练习。",
+        "loadErrorTitle": "无法加载你保存的内容",
+        "loadErrorBody": "没有丢失任何内容。请重新加载后再试。",
+        "firstUseTitle": "这里还没有内容",
+        "firstUseBody": "收藏资源、勾选路线图步骤或进行一次模拟面试，它们都会显示在这里。",
+        "savedHeading": "已保存",
+        "savedCount": "{count, plural, other {# 项}}",
+        "savedEmpty": "你还没有保存任何内容。",
+        "savedUnavailable": "此项已不再收录",
+        "savedViewAll": "查看全部已保存内容",
+        "progressHeading": "路线图进度",
+        "progressEmpty": "打开一个路线图，完成一步就勾选一步。",
+        "progressSteps": "{completed}/{total} 个步骤",
+        "progressViewAll": "查看你的所有路线图",
+        "browseRoadmaps": "浏览路线图",
+        "interviewsHeading": "最近的练习",
+        "interviewsStart": "开始练习会话",
+        "interviewsEmpty": "你还没有练习过。",
+        "interviewStatus": {
+          "active": "进行中 · 开始于 {date}",
+          "completed": "已结束 · {date}",
+          "abandoned": "已停止 · {date}"
+        },
+        "interviewNoReport": "此会话没有保存反馈。",
+        "interviewDelete": "删除会话",
+        "interviewDeleteConfirm": "要删除此会话及其反馈吗？此操作无法撤销。",
+        "interviewsViewAll": "查看全部练习",
+        "continueHeading": "从上次中断处继续",
+        "continueActive": "练习进行中",
+        "continueReport": "你最近的练习报告",
+        "continueRoadmap": "你的路线图",
+        "continueResume": "继续练习",
+        "continueReview": "查看报告",
+        "continueRoadmapAction": "打开路线图",
+        "continueEmpty": "开始一次练习，或在路线图中勾选一个步骤，它就会显示在这里。",
+        "continueWhen": "最近活动：{date}",
+        "continueEmptyTitle": "暂时没有可继续的内容",
+        "savedEmptyBody": "浏览时保存资源、问题、路线图或公司，它们会显示在这里。",
+        "progressEmptyTitle": "还没有路线图进度",
+        "interviewsEmptyBody": "已完成的练习及其反馈报告会显示在这里。",
+        "prepareJob": "为特定职位做准备"
+      },
+      "sections": {
+        "saved": {
+          "title": "已保存",
+          "description": "你保存的所有内容，最新的在前。"
+        },
+        "progress": {
+          "title": "进度",
+          "description": "你的路线图清单和完成情况。"
+        },
+        "interviews": {
+          "title": "练习",
+          "description": "你的练习记录和反馈。",
+          "open": "打开练习"
+        },
+        "settings": {
+          "title": "设置",
+          "description": "你的姓名、语言、邮件选项和外观。"
+        },
+        "privacy": {
+          "title": "隐私",
+          "description": "下载你的数据或删除账户。"
+        },
+        "support": {
+          "title": "支持",
+          "description": "获取账户方面的帮助。"
+        }
+      },
+      "settings": {
+        "accountHeading": "账户",
+        "email": "邮箱",
+        "emailHint": "你通过发送到此地址的链接登录。如需更改，请<link>提交支持请求</link>并注明你要使用的地址。",
+        "name": "姓名",
+        "nameHint": "显示在你的账户概览中，可以留空。",
+        "save": "保存",
+        "saving": "正在保存…",
+        "saved": "已保存。",
+        "offline": "你似乎已离线，更改未保存。",
+        "failed": "无法保存，请重试。",
+        "preferencesHeading": "偏好",
+        "preferencesSaved": "偏好已保存",
+        "language": "语言",
+        "languageHint": "保存语言后，PrepKit 会切换为该语言。",
+        "languageUnset": "未设置",
+        "emailsLegend": "邮件",
+        "newsletter": "给我发送 PrepKit 新闻通讯",
+        "newsletterHint": "默认关闭，除非你开启。你可以随时在这里关闭。",
+        "submissionEmails": "我提交的资源审核后发邮件通知我",
+        "errorTitle": "无法加载你的设置",
+        "errorBody": "没有任何更改。请重新加载后再试。",
+        "retry": "重新加载",
+        "theme": "外观",
+        "themeHint": "浅色、深色或跟随设备",
+        "emailsHint": "登录链接总会发送。",
+        "noChanges": "暂无需要保存的内容。更改任一设置后即可保存。"
+      },
+      "support": {
+        "contactTitle": "发邮件给支持团队",
+        "contactBody": "告诉我们发生了什么，以及你当时所在的页面。请不要包含密码或 API 密钥。",
+        "emailUs": "发邮件给支持团队",
+        "noContactTitle": "尚未公布支持联系方式",
+        "noContactBody": "支持邮箱尚未公布。",
+        "backHome": "返回我的账户"
+      },
+      "saved": {
+        "unlimited": "收藏免费，且没有数量上限。",
+        "filterLabel": "筛选已保存内容",
+        "all": "全部",
+        "emptyTitle": "还没有保存任何内容",
+        "emptyFilteredTitle": "这里没有内容",
+        "emptyBody": "在任意资源、公司、题目或路线图上点击收藏按钮，即可保存到这里。",
+        "search": "搜索目录",
+        "showAll": "显示全部已保存内容",
+        "browseRoadmaps": "浏览路线图",
+        "browseCompanies": "浏览公司",
+        "browseQuestions": "浏览问题",
+        "unavailableItem": "此项已不再收录",
+        "savedOn": "保存于 {date}",
+        "remove": "移除",
+        "removing": "正在移除…",
+        "pagination": "已保存内容分页",
+        "previous": "上一页",
+        "next": "下一页",
+        "page": "第 {page} 页",
+        "errorTitle": "无法加载你保存的内容",
+        "errorBody": "没有丢失任何内容。请重新加载后再试。",
+        "retry": "重新加载",
+        "emptyKind": {
+          "listing": {
+            "title": "还没有保存的资源",
+            "body": "在目录中任一资源上点击保存，即可在这里找到它。"
+          },
+          "company": {
+            "title": "还没有保存的公司",
+            "body": "在公司页面上点击保存，即可在这里找到它。"
+          },
+          "question": {
+            "title": "还没有保存的题目",
+            "body": "在任一面试题上点击保存，即可在这里找到它。"
+          },
+          "roadmap": {
+            "title": "还没有保存的路线图",
+            "body": "在任一路线图上点击保存，即可在这里找到它。"
+          }
+        },
+        "alertsLabel": "已保存公司的提醒",
+        "removed": "已从你保存的内容中移除。",
+        "undo": "撤销"
+      },
+      "progress": {
+        "errorTitle": "无法加载你的进度",
+        "errorBody": "没有丢失任何内容。请重新加载后再试。",
+        "retry": "重新加载",
+        "emptyTitle": "还没有路线图进度",
+        "emptyBody": "打开一个路线图，完成一步就勾选一步。进度会保存到你的账户。",
+        "search": "查找路线图",
+        "unavailableItem": "此路线图已不再收录",
+        "steps": "{completed}/{total} 个步骤",
+        "updatedOn": "更新于 {date}",
+        "usage": "{count, plural, other {所有路线图共完成 # 个步骤。}}"
+      },
+      "privacy": {
+        "exportHeading": "下载你的数据",
+        "exportBody": "获取一个 JSON 文件，其中包含你的账户信息、偏好、已保存内容、路线图进度、练习记录和反馈、提交以及问题报告。文件中绝不会包含 AI 服务商密钥，因为 PrepKit 从不存储密钥。",
+        "exportAction": "下载我的数据",
+        "exportPending": "正在准备文件…",
+        "exportDone": "下载已开始。",
+        "offline": "你似乎已离线。联网后请重试。",
+        "failed": "出了点问题，请重试。",
+        "retentionHeading": "你的数据会如何处理",
+        "retention": {
+          "removed": "删除账户会立即移除你的个人资料、偏好、已保存内容、路线图进度、练习记录和反馈、点赞以及问题报告。",
+          "submissions": "你提交的资源会保留在审核历史中，但不含你的姓名或邮箱。",
+          "audit": "系统会保留一条账户已删除的简短记录，不含你的邮箱或任何内容。",
+          "key": "PrepKit 服务器从不存储你的 AI 服务商密钥，因此这里无需删除。"
+        },
+        "deleteHeading": "删除你的账户",
+        "deleteBody": "此操作无法撤销。",
+        "deleteAction": "删除账户",
+        "deleteDialogTitle": "要删除你的账户吗？",
+        "deleteDialogBody": "上方列出的数据将被移除，你也会退出登录。完成后，你将进入搜索页面。",
+        "deleteConfirmField": "输入你的邮箱以确认",
+        "deleteConfirmHint": "请使用你登录时的邮箱。",
+        "deleteMismatch": "与你的账户邮箱不一致。",
+        "deleteConfirm": "永久删除",
+        "deletePending": "正在删除…",
+        "cancel": "取消"
+      },
+      "history": {
+        "metaTitle": "练习记录",
+        "metaDescription": "你以往的练习和反馈。",
+        "title": "练习记录",
+        "description": "你保留的所有练习，按时间从新到旧排列。可以继续练习、查看反馈或删除。",
+        "listHeading": "练习",
+        "emptyTitle": "还没有练习",
+        "emptyBody": "开始一次练习后，它会显示在这里。",
+        "emptyAction": "开始练习",
+        "loadErrorTitle": "无法加载练习记录",
+        "loadErrorBody": "没有丢失任何内容。请重新加载再试。",
+        "retry": "重新加载",
+        "cursorInvalid": "该分页链接已过期，因此显示你最新的练习。",
+        "older": "更早的练习",
+        "newest": "返回最新",
+        "question": "题目：",
+        "actions": {
+          "resume": "继续",
+          "report": "查看反馈",
+          "open": "打开记录"
+        },
+        "trends": {
+          "heading": "评分标准趋势",
+          "intro": "来自已保存反馈的分数，按练习模式分组。每项分数为 1 到 4。反馈仅用于练习指导，并不预测招聘结果。",
+          "emptyTitle": "还没有反馈",
+          "emptyBody": "完成一次带反馈的练习即可开始记录趋势。",
+          "single": "此模式目前只有一份报告。下一份报告之后会开始显示趋势。",
+          "groupHeading": "{mode}，评分标准第 {version} 版",
+          "caption": "{mode}的评分标准分数（按报告日期，1 到 4）",
+          "date": "报告日期",
+          "gap": "未评估",
+          "average": "平均 {value}",
+          "averageNone": "尚未评估",
+          "gapNote": "线条中的空缺表示该项在那份报告中未评估，绝不按零计算。",
+          "error": "无法加载趋势。你的练习记录是安全的。"
+        }
+      },
+      "valueBlocks": {
+        "interview": {
+          "title": "下一场面试",
+          "noDate": "尚未设置面试日期",
+          "open": "打开这个职位",
+          "emptyTitle": "为具体职位做准备",
+          "emptyBody": "粘贴一份招聘信息，你会得到一份职位简报、一轮针对该岗位的模拟面试，以及一份需要改进的差距清单。",
+          "start": "准备一个职位"
+        },
+        "due": {
+          "title": "今日到期",
+          "count": "{count, plural, other {# 个专项练习已到期}}",
+          "minutes": "{minutes, plural, other {约 # 分钟}}",
+          "open": "开始专项练习",
+          "all": "查看全部专项练习",
+          "start": "开始模拟面试",
+          "clearTitle": "今天没有到期的内容",
+          "clearBody": "接下来的专项练习会在计划的日期再次出现。",
+          "emptyTitle": "还没有专项练习",
+          "emptyBody": "生成练习报告后，每项得分为 2 或更低的技能都会变成一个简短的专项练习。"
+        },
+        "companies": {
+          "title": "已保存的公司",
+          "all": "查看已保存的公司",
+          "browse": "浏览公司政策",
+          "emptyTitle": "还没有保存的公司",
+          "emptyBody": "保存一家公司，即可在这里查看它的 AI 使用政策，并了解政策何时变更。",
+          "alerts": {
+            "off": "变更提醒已关闭。",
+            "each": "每次变更你都会收到一封邮件。",
+            "weekly": "你会收到每周变更汇总。"
+          },
+          "alertsChange": "更改"
+        }
+      },
+      "profile": {
+        "heading": "技能档案",
+        "intro": "来自你的练习报告和专项练习的分数，按时间从早到晚排列。一项技能至少有三次已评估的分数后，才会被标为薄弱。",
+        "empty": "你的档案会从第一份练习报告开始。",
+        "weakest": "你目前最薄弱的技能：{dimension}。",
+        "noWeakest": "目前没有技能出现三次已评估的低分，因此还没有技能被标为薄弱。",
+        "drillsReady": "{count, plural, =0 {目前没有进行中的专项练习。} other {有 # 个进行中的专项练习。}}",
+        "drillsLink": "打开你的专项练习",
+        "weekly": "本周没有完整的模拟面试。每周做一次，这份档案就能反映完整面试，而不只是专项练习。",
+        "weeklyAction": "开始模拟面试",
+        "groups": {
+          "core": "面试技能",
+          "round": "允许使用 AI 的轮次"
+        },
+        "roundNote": "允许使用 AI 的轮次有各自的技能，不计入“AI 熟练度”。",
+        "notEnough": "数据还不够（{count, plural, =0 {尚无已评估的分数} other {已评估分数 # / 3}}）",
+        "state": {
+          "weak": "待加强",
+          "steady": "稳定"
+        },
+        "noneAssessed": "尚未评估：还没有回答提供这项技能的依据。",
+        "trendSingle": "{dimension}：目前为 {scores}",
+        "trendDays": "{dimension}：{scores}（{days, plural, =0 {一天内} other {历时 # 天}}）",
+        "trendWeeks": "{dimension}：{scores}（{weeks, plural, other {历时 # 周}}）",
+        "lowest": "得分最低的回答",
+        "lowestItem": "{score} / 4，{date}",
+        "topics": "按主题",
+        "topicScores": "{dimension} {scores}"
+      }
+    },
+    "directory": {
+      "featured": "精选",
+      "browse": "浏览资源",
+      "breadcrumbs": "导航路径",
+      "reviewed": "审核日期",
+      "questions": "问题参考",
+      "resources": "资源",
+      "faq": "常见问题",
+      "related": "相关页面",
+      "latest": "最新审核通过的资源",
+      "categories": "分类",
+      "families": {
+        "best": "精选资源",
+        "role": "岗位学习路线",
+        "topic": "专题面试题",
+        "company": "公司面试",
+        "language": "编程语言面试准备"
+      },
+      "answerTemplate": "{answer}",
+      "whyListed": "入选理由：",
+      "moreResources": "更多精选资源",
+      "reading": {
+        "moreReading": "该职位的更多阅读材料",
+        "followsHeading": "阅读清单如何对应各个步骤",
+        "follows": "{steps, plural, other {# 个步骤}}中有 {withReading} 个附有专属阅读材料，共 {links, plural, other {# 个链接}}。每个链接都列在对应步骤下方；展开“详情”可查看收录原因、摘要和许可证。",
+        "extra": "下方另有 {count, plural, other {# 个精选资源}}，涵盖该职位的整体内容。",
+        "gapsHeading": "不足与局限",
+        "gapsNone": "每个步骤都至少附有一项阅读材料。",
+        "gapsSome": "有 {count, plural, other {# 个步骤}}尚无关联的阅读材料：{steps}。",
+        "sources": "关联的阅读材料来自 {sources}。",
+        "sourcesMost": "关联的阅读材料大多来自 {sources}。",
+        "thirdParty": "每一项都会以原始语言在第三方网站上打开；其许可证和来源见“详情”。"
+      },
+      "allInFamily": "查看全部：{family}",
+      "featuredIn": "收录此项的 PrepKit 指南",
+      "hubs": {
+        "best": {
+          "title": "面试准备优质资源",
+          "description": "PrepKit 审核整理的软件工程面试资源清单，按主题分组，并标明来源、许可证和每项入选理由。",
+          "intro": "针对单个面试主题的简短阅读清单，由 PrepKit 编辑从目录中已批准的资源里挑选。只有当清单包含来自多个发布方、数量足够的已审核资源时才会发布，每项入选资源都注明来源。",
+          "faq": {
+            "contents": {
+              "question": "精选资源清单包含什么？",
+              "answer": "针对单个面试主题、从目录中已批准资源里挑选的一组资源，至少涵盖 {types} 种资源类型。每项入选资源都链接到原始发布方。"
+            },
+            "publishing": {
+              "question": "清单什么时候发布？",
+              "answer": "经编辑审核，并且至少有 {listings} 项已批准资源、来自至少 {publishers} 个发布方时才会发布。资源较少的清单宁可不发布，也不会凑数。"
+            },
+            "payment": {
+              "question": "发布方能否付费入选？",
+              "answer": "不能。付费无法换取清单中的位置或更靠前的排名。如果 PrepKit 将来展示赞助链接，会明确标注为赞助。"
+            }
+          }
+        },
+        "role": {
+          "title": "按岗位划分的面试路线图",
+          "description": "面向软件工程岗位的面试准备路线图，包含有序学习步骤、关联资源和可见来源。",
+          "intro": "面向软件工程岗位和主题的有序学习计划，各步骤都链接已批准的资源。岗位路线图只有在步骤和已审核资源足够时才会发布，每份路线图都注明来源。",
+          "faq": {
+            "contents": {
+              "question": "岗位路线图包含什么？",
+              "answer": "针对一个岗位的有序学习步骤，各步骤链接已批准的资源。每份路线图都注明来源。"
+            },
+            "publishing": {
+              "question": "这里列出哪些路线图？",
+              "answer": "所有拥有公开页面的已批准路线图。只有当路线图至少有 {nodes} 个步骤，且页面至少链接 {listings} 项已批准资源时，岗位页面才会发布。"
+            },
+            "progress": {
+              "question": "可以跟踪我的进度吗？",
+              "answer": "可以。登录后，您可以在完成步骤时打勾，并保存路线图。无需账户也能阅读所有路线图。"
+            }
+          }
+        },
+        "topic": {
+          "title": "按主题划分的面试题",
+          "description": "主题页面将审核过的学习资源与面试题引用链接结合起来，例如树和图，并标明来源。",
+          "intro": "围绕单个面试主题的学习页面，例如树或图。每个页面将已审核的资源与指向原始网站题目的链接结合起来；如果 PrepKit 撰写了练习题，也会一并列出并加以标注。只有在已批准的资源和题目足够时，主题页面才会发布，并且始终注明来源。",
+          "faq": {
+            "contents": {
+              "question": "主题页面包含什么？",
+              "answer": "已审核的学习资源、指向原始网站面试题的链接，以及 PrepKit 撰写的练习题（如有）。PrepKit 不会从其他网站复制题目描述或题解。"
+            },
+            "publishing": {
+              "question": "主题页面什么时候发布？",
+              "answer": "只有在至少有 {listings} 项已批准资源和至少 {questions} 道题目时才会发布。PrepKit 练习题只有在涵盖该页面主题时才计入。"
+            },
+            "sources": {
+              "question": "题目来自哪里？",
+              "answer": "关联题目指向发布它们的网站，每道题都显示来源。PrepKit 撰写的练习题带有标注，没有任何报告显示有公司出过这些题。"
+            }
+          }
+        },
+        "company": {
+          "title": "公司面试指南",
+          "description": "公司页面包含注明日期的流程信息、AI 使用政策状态和关联题目，只有证据充分时才会发布。",
+          "intro": "针对具体公司的面试指南，包含注明日期的流程信息、公司的 AI 使用政策状态以及关联题目。只有当 PrepKit 掌握注明日期的流程信息，并有足够多带独立证据的关联题目时，才会发布公司页面，页面会显示其来源。在依赖这些细节之前，请先向招聘人员确认。",
+          "faq": {
+            "contents": {
+              "question": "公司页面包含什么？",
+              "answer": "注明日期的面试流程信息、公司的 AI 使用政策状态，以及与该公司关联的题目。PrepKit 撰写的练习题从不出现在公司页面上。"
+            },
+            "publishing": {
+              "question": "公司页面什么时候发布？",
+              "answer": "只有当 PrepKit 至少掌握一条注明日期的面试流程信息、至少 {questions} 道与该公司关联的题目以及至少 {listings} 项已批准资源时才会发布。"
+            },
+            "current": {
+              "question": "信息有多新？",
+              "answer": "页面会显示 PrepKit 最近一次核查 AI 使用政策的时间及其来源。面试流程和 AI 使用政策变化很快，请向招聘人员确认您所在轮次的现行规则。"
+            }
+          }
+        },
+        "language": {
+          "title": "按编程语言准备面试",
+          "description": "按编程语言划分的页面，汇集审核过的资源和题目引用，只有证据充分时才会发布。",
+          "intro": "针对单一编程语言的面试准备。每个页面汇集已审核的资源、相关面试题的链接，以及 PrepKit 撰写并加以标注的练习题（如有）。只有当该语言的已批准内容足够时，语言页面才会发布，并且始终注明来源。",
+          "faq": {
+            "contents": {
+              "question": "语言页面包含什么？",
+              "answer": "用于该编程语言面试的已审核资源、相关面试题的链接，以及 PrepKit 撰写的练习题（如有）。"
+            },
+            "publishing": {
+              "question": "语言页面什么时候发布？",
+              "answer": "只有在至少有 {listings} 项已批准资源和至少 {questions} 道该语言的题目时才会发布。PrepKit 练习题只有专为该语言编写时才计入。"
+            },
+            "missing": {
+              "question": "为什么我的语言还没有页面？",
+              "answer": "该语言目前还没有足够的已批准内容，而 PrepKit 不发布内容单薄的页面。在此之前，您可以在目录中搜索该语言的资源。"
+            }
+          }
+        },
+        "emptyTitle": "这里还没有发布页面",
+        "emptyBody": "只有达到最低证据门槛后，PrepKit 才会在此分组中发布页面。你可以先浏览完整目录。",
+        "emptyAction": "浏览资源",
+        "otherHubs": "其他指南合集",
+        "howBuilt": {
+          "title": "这些指南如何编写",
+          "reviewed": "编辑用目录中已批准的资源组成每个页面，并在发布前进行审核。未达到已批准资源和题目最低数量的页面不会发布。",
+          "original": "PrepKit 撰写的练习题带有相应标注。它们只出现在主题和语言页面上，PrepKit 从不把它们说成是某家公司出过的题。",
+          "attribution": "每个页面都注明来源，并为受许可的内容显示许可信息。署名从不设置付费门槛。",
+          "noPaid": "付费无法换取页面上的位置或更靠前的排名。"
+        },
+        "faqTitle": "关于这些指南的常见问题",
+        "counts": {
+          "resources": "{count, plural, other {# 项资源}}",
+          "questions": "{count, plural, other {# 道关联题目}}",
+          "practice": "{count, plural, other {# 道 PrepKit 练习题}}"
+        }
+      }
+    },
+    "detail": {
+      "families": {
+        "listing": "资源",
+        "question": "面试题"
+      },
+      "sections": {
+        "keyFacts": "要点",
+        "steps": "使用方法",
+        "relatedQuestions": "相关题目",
+        "parents": "收录此条目的页面",
+        "faq": "常见问题",
+        "source": "来源与许可"
+      },
+      "facts": {
+        "type": "类型",
+        "difficulty": "难度",
+        "price": "价格",
+        "topics": "主题",
+        "roles": "岗位",
+        "languages": "编程语言",
+        "categories": "分类",
+        "upvotes": "点赞",
+        "publisher": "发布者",
+        "website": "网站",
+        "pattern": "解题模式",
+        "topic": "主题",
+        "lists": "收录于",
+        "aiPolicy": "面试中的 AI 使用",
+        "policyChecked": "政策最近核查",
+        "rounds": "面试轮次",
+        "questions": "参考题目",
+        "steps": "步骤",
+        "origin": "来源类型",
+        "license": "许可",
+        "none": "未列出",
+        "originValues": {
+          "original": "由 PrepKit 撰写",
+          "derived": "改编自有许可的来源"
+        },
+        "unknown": "未知"
+      },
+      "listing": {
+        "metaTitle": "{title}：{type}",
+        "metaDescription": "{party} 的 {title}。{type}，{price}。查看来源、许可以及其他面试准备资源。",
+        "linkOnlySummary": "{title} 是 {party} 提供的{type}。PrepKit 只提供链接，不复制其内容。",
+        "open": "打开原站",
+        "practiceTopic": "练习这个主题",
+        "practiceTopicHelp": "打开练习面试官，并带上一道关于 {topic} 的题目。",
+        "practiceTopicPicker": "以 {mode} 模式打开练习面试官，然后在那里选择题目。"
+      },
+      "question": {
+        "metaTitle": "{title}：{pattern} 面试题",
+        "metaDescription": "{title} 是一道关于 {topic} 的 {pattern} 题，难度为{difficulty}。在原站练习，并查看相关题目。",
+        "summary": "{title} 是一道难度为{difficulty}的题目，使用 {pattern} 模式。PrepKit 将其归入 {topic}。",
+        "practice": "去原站练习",
+        "referenceNote": "PrepKit 只列出标题和链接，题目描述保留在原站。",
+        "steps": {
+          "read": "在原站阅读题目。",
+          "attempt": "先自己尝试，再看提示或题解。",
+          "review": "然后做一道使用相同模式的相关题目。"
+        },
+        "faq": {
+          "whereQuestion": "在哪里练习 {title}？",
+          "whereAnswer": "在 {host} 打开它。PrepKit 只提供链接，不复制题目。",
+          "patternQuestion": "{title} 使用什么模式？",
+          "patternAnswer": "PrepKit 将其归入 {pattern}，难度为{difficulty}。"
+        },
+        "practiceHere": "练习这道题",
+        "patternGuide": {
+          "heading": "关于 {pattern} 模式",
+          "label": "PrepKit 学习笔记。这些内容由 PrepKit 编辑撰写，属于通用建议，并非取自题目本身或任何已发布的题解。",
+          "what": "是什么",
+          "when": "如何识别",
+          "pitfalls": "常见陷阱"
+        }
+      },
+      "actions": {
+        "label": "收藏、点赞或反馈",
+        "favorite": {
+          "save": "收藏",
+          "saved": "已收藏",
+          "local": "已保存在此设备上。登录后可在所有设备上查看。",
+          "account": "已保存到你的账户。",
+          "checking": "正在检查你的收藏",
+          "failed": "无法保存此更改，已为你撤销。",
+          "removed": "已从你保存的内容中移除。",
+          "undo": "撤销"
+        },
+        "upvote": {
+          "label": "点赞",
+          "upvoted": "已点赞",
+          "saving": "正在保存你的点赞…",
+          "saved": "已保存你的点赞。",
+          "removed": "已取消你的点赞。",
+          "count": "{count, plural, =0 {还没有点赞} other {# 个赞}}",
+          "signIn": "登录后即可点赞，完成后会回到此页面。",
+          "failed": "无法记录你的点赞，已为你撤销。"
+        },
+        "addToRoadmap": {
+          "title": "添加到路线图",
+          "help": "把这个资源放进你正在跟进的路线图。它会作为你自己的补充资源显示；路线图的步骤不会改变，也不计入你已记录的步骤。",
+          "choose": "路线图",
+          "placeholder": "选择路线图",
+          "chooseFirst": "请先选择一个路线图。",
+          "add": "添加到路线图",
+          "added": "已添加到 {roadmap}。",
+          "removed": "已从路线图中移除。",
+          "onRoadmap": "已在你的路线图：",
+          "remove": "移除",
+          "signIn": "登录后即可把资源添加到路线图，之后会回到此页面。",
+          "failed": "无法更改你的路线图，没有保存任何内容。",
+          "yourResources": "你添加的资源",
+          "yourResourcesHelp": "只有你能看到，它们不是这个路线图的步骤。",
+          "unavailable": "已不再收录"
+        },
+        "report": {
+          "open": "报告问题或建议修改",
+          "about": "相关条目：{title}",
+          "intro": "每份报告都会由审核员阅读。审核前，此页面不会有任何变化。",
+          "reasonLegend": "哪里有问题？",
+          "reasons": {
+            "broken_link": "链接失效",
+            "incorrect": "有信息错误或缺失",
+            "attribution": "来源或许可标注有误",
+            "outdated_policy": "AI 政策看起来已过时",
+            "other": "其他问题"
+          },
+          "details": "详细说明",
+          "detailsHint": "说明需要修改什么。如有来源链接，请一并附上。最多 {max} 个字符。",
+          "send": "发送报告",
+          "sending": "正在发送",
+          "signIn": "登录后发送",
+          "signInNote": "登录期间，你的说明会保留在此设备上。",
+          "sent": "谢谢。你的报告已进入审核队列。",
+          "another": "报告其他问题",
+          "close": "关闭",
+          "required": "请简单写下需要修改的内容。",
+          "failed": "报告发送失败。你的说明仍保留在这里。",
+          "detailsOptional": "详细说明（可选）"
+        },
+        "states": {
+          "offline": "你已离线。恢复连接后再试。",
+          "rateLimit": "短时间内请求过多。请等几分钟后重试。",
+          "gone": "此条目已不再公开。",
+          "signIn": "会话已结束。请重新登录后继续。",
+          "retry": "重试",
+          "signInAction": "登录",
+          "loadFailed": "无法加载。请重试。"
+        },
+        "sync": {
+          "title": "此设备上保存了你的内容",
+          "body": "登录前，你在这里保存了 {count, plural, other {# 项内容}}。将它们添加到账户，就能在所有设备上看到。",
+          "action": "添加到我的账户",
+          "pending": "正在添加",
+          "done": "已添加到你的账户。",
+          "dismiss": "暂不",
+          "unsupported": "此设备上的部分内容由更新版本的 PrepKit 保存。请重新加载页面后再添加。",
+          "failed": "无法添加你的内容。内容仍保留在此设备上。"
+        }
+      },
+      "progress": {
+        "summary": "已完成 {done}/{total} 步（{percent}）",
+        "guest": "已保存在此设备上。登录后可在所有设备上查看。",
+        "loading": "正在加载你的进度",
+        "saved": "已保存",
+        "continue": "继续：<step></step>",
+        "resources": "此步骤的资源",
+        "checkYourself": "自我检测",
+        "learningOutcome": "学习成果：",
+        "effortLabel": "预计学习时长（建议）：",
+        "effortAdvice": "约 {hours, plural, other {# 小时}}",
+        "conflict": "你的进度在其他标签页或设备上发生了变化。我们已加载最新版本，如仍需要，请重新勾选该步骤。",
+        "failed": "无法保存此步骤，已为你撤销。",
+        "percentBelowOne": "不到 {percent}"
+      },
+      "questionDetails": "题目详情",
+      "editorial": {
+        "heading": "PrepKit 概览",
+        "intro": "本概览由 PrepKit 编辑根据源代码仓库撰写并审核，并非资源本身的文字。",
+        "levelsLabel": "适合人群",
+        "levelsUnknown": "来源未说明适用级别",
+        "levels": {
+          "early-career": "职业初期",
+          "mid-level": "中级",
+          "senior": "资深"
+        },
+        "formatLabel": "形式",
+        "formats": {
+          "article": "文章",
+          "guide": "指南",
+          "cheatsheet": "速查表",
+          "checklist": "检查清单",
+          "question-list": "问题列表",
+          "lesson": "课程",
+          "reference": "参考资料",
+          "repository": "代码仓库"
+        },
+        "coverageHeading": "涵盖内容",
+        "practiceHeading": "使用建议",
+        "practiceNote": "这是 PrepKit 的学习建议，并非来源的说法。",
+        "limitationsHeading": "范围与局限",
+        "accessHeading": "获取方式与形式",
+        "reviewed": "PrepKit 于 {date} 审核。",
+        "sourceCommit": "资源来源提交：",
+        "evidenceHeading": "{count, plural, other {本概览的依据}}",
+        "metadataHeading": "列表元数据",
+        "metadataNotice": "这些信息描述的是资源集合中的条目。PrepKit 尚未审阅链接所指向的作品。资源集合的许可证不适用于该作品。",
+        "metadataTitle": "列出的标题",
+        "metadataCollection": "资源集合"
+      },
+      "timeline": {
+        "yourPath": "你的学习路径",
+        "expandAll": "全部展开",
+        "collapseAll": "全部收起",
+        "beforeYouStart": "开始之前",
+        "start": "开始：<step></step>",
+        "continue": "继续：<step></step>",
+        "review": "回顾路径",
+        "facts": "路线图概览",
+        "chipSteps": "{count, plural, other {# 个步骤}}",
+        "chipHours": "约 {hours, plural, other {# 小时}}",
+        "chipSources": "免费且采用开放许可的来源",
+        "chipReviewedLabel": "审阅于",
+        "resourceCount": "{count, plural, other {# 项资源}}",
+        "status": {
+          "done": "已完成",
+          "current": "当前",
+          "todo": "待完成"
+        },
+        "youCan": "你将能够：",
+        "markDone": "标记为已完成",
+        "markNotDone": "标记为未完成",
+        "markDoneNamed": "标记为已完成：{title}",
+        "markNotDoneNamed": "标记为未完成：{title}",
+        "progressTitle": "你的进度",
+        "stepsDone": "{done} / {total, plural, other {# 个步骤}}",
+        "onThisPage": "本页内容",
+        "stepsButton": "步骤",
+        "sheetTitle": "本路线图的步骤",
+        "close": "关闭",
+        "announceDone": "已将“{title}”标记为已完成。已完成 {done} / {total, plural, other {# 个步骤}}。",
+        "announceNotDone": "已将“{title}”标记为未完成。已完成 {done} / {total, plural, other {# 个步骤}}。",
+        "details": "详情",
+        "prepkitPage": "此资源的 PrepKit 页面",
+        "about": "关于本路线图",
+        "showMore": "展开全文",
+        "showLess": "收起",
+        "saveRoadmap": "收藏路线图",
+        "savedRoadmap": "已收藏",
+        "pathLegend": "显示哪些步骤",
+        "starterPath": "入门路径",
+        "fullPath": "完整路径",
+        "starterBadge": "入门步骤",
+        "starterAnnounce": "正在显示入门路径：共 {count, plural, other {#}} 个步骤。",
+        "fullAnnounce": "正在显示完整路径：共 {count, plural, other {#}} 个步骤。",
+        "starterHint": "先完成 {count, plural, other {#}} 个基础步骤，按 PrepKit 的估算约需 {hours, plural, other {#}} 小时。这些步骤也计入完整路径，切换视图不会丢失进度。",
+        "starterHintNoHours": "先完成 {count, plural, other {#}} 个基础步骤。这些步骤也计入完整路径，切换视图不会丢失进度。",
+        "starterProgress": "入门路径：已完成 {done}/{total, plural, other {#}} 个步骤"
+      }
+    },
+    "practice": {
+      "positioning": "请在面试前练习。PrepKit 不是实时面试助手，也不是作弊工具。",
+      "keyHelp": "密钥默认保存在当前页面内存中，通过 TLS 直接发送给 OpenRouter，PrepKit 不会接收。离开或刷新页面后密钥会清除，除非你开启了“在此标签页中保留我的密钥”。你直接向服务商付费，并受其数据保留条款约束。不要在回答中粘贴密钥。",
+      "errors": {
+        "provider": "服务商未能完成回复。请检查密钥、余额、请求频率限制和模型可用性后重试。草稿已保留。",
+        "rate": "尝试过于频繁，请等待一分钟后重试。",
+        "signIn": "请重新登录以继续，草稿保留在此标签页中。",
+        "conflict": "会话已更改或尝试已过期。重试前请重新加载已保存的内容。",
+        "gone": "此会话不可用，你可以创建新会话。",
+        "retry": "请求未完成，草稿已保留。请重新加载或重试保存。",
+        "validation": "请输入密钥和不含凭据的非空回答。",
+        "storage": "此浏览器无法在刷新后保留草稿。离开前请复制回答。"
+      },
+      "title": "模拟面试",
+      "loading": "正在加载练习…",
+      "keyLabel": "OpenRouter API 密钥",
+      "clearKey": "清除密钥",
+      "provider": "服务商",
+      "model": "模型",
+      "mode": "练习模式",
+      "persona": "面试官风格",
+      "language": "面试语言",
+      "company": "目标公司",
+      "role": "目标职位（可选）",
+      "setup": "设置练习",
+      "policy": "面试 AI 使用政策",
+      "source": "政策来源",
+      "reload": "重新加载已保存状态",
+      "start": "开始练习 →",
+      "send": "发送回答",
+      "stop": "停止",
+      "finish": "结束并获取反馈",
+      "regenerate": "重试回复",
+      "retrySave": "重试保存回复",
+      "answer": "你的回答",
+      "composerHelp": "Enter 换行，Ctrl+Enter 或 ⌘+Enter 发送。草稿保留在当前标签页，已保存的对话保留在账户中。",
+      "timer": "已用时间",
+      "transcript": "面试记录",
+      "you": "你",
+      "interviewer": "面试官",
+      "report": "练习反馈",
+      "score": "{score} / 4",
+      "reportTable": {
+        "caption": "按评估标准汇总的反馈",
+        "criterion": "评估标准",
+        "result": "结果"
+      },
+      "tips": "改进建议",
+      "export": "导出记录（.md）",
+      "newSession": "设置新会话",
+      "resources": "浏览相关资源",
+      "signIn": "登录以继续",
+      "offline": "当前离线。草稿已保留，请联网后重试。",
+      "ready": "可以发送下一个回答。",
+      "finished": "会话已结束，记录和反馈已保存。",
+      "generalRole": "软件工程",
+      "opening": "我正在准备 {role} 面试。请提出第一个练习问题。",
+      "states": {
+        "idle": "就绪",
+        "loading": "正在加载已保存的内容…",
+        "creating": "正在创建会话…",
+        "streaming": "面试官正在回复…",
+        "thinking": "面试官正在思考…",
+        "saving": "正在保存本轮对话…",
+        "report": "正在生成反馈…"
+      },
+      "providers": {
+        "openrouter": "OpenRouter",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "google": "Google",
+        "ollama": "Ollama"
+      },
+      "landingDraft": "练习题：“{question}”\n\n我的回答：{answer}",
+      "handoff": {
+        "kept": "我们保留了你的回答。",
+        "offer": "你在首页写的回答仍保存在这个浏览器中。要用它来练习吗？",
+        "conflict": "你在首页写的回答还在等你，而这个标签页里已有进行中的练习。使用首页的回答会替换这里尚未发送的消息；保留当前内容则会从这个浏览器中删除首页的回答。",
+        "use": "使用这个回答",
+        "keep": "保留当前内容",
+        "discard": "删除它",
+        "pendingAttempt": "切换前，请先完成或重试已发送的消息。",
+        "storageBlocked": "这个浏览器阻止了存储，因此你的回答只能保留到刷新或关闭此标签页为止。离开前请先复制。如果在新标签页中重新登录，请把它粘贴到那里。",
+        "firstMessage": "你的第一条消息",
+        "firstMessageHelp": "你可以在这里修改。添加密钥并开始练习后，它会作为你的第一条消息出现，可以直接发送。",
+        "savedFor": "已保存的回答，对应问题：{question}",
+        "switch": "改为练习这个问题"
+      },
+      "key": {
+        "show": "显示密钥",
+        "shape": {
+          "short": "这个密钥看起来太短了。请确认已完整复制。",
+          "spaces": "请删除密钥中的空格或换行。",
+          "prefix": "OpenRouter 密钥通常以 sk-or- 开头。请确认这是 OpenRouter 的密钥。",
+          "ok": "密钥格式看起来有效。",
+          "empty": "请粘贴你的 OpenRouter 密钥以继续。"
+        },
+        "test": "测试密钥",
+        "testing": "正在测试密钥…",
+        "testHelp": "测试密钥会通过 OpenRouter 向所选模型发送一条简短的虚构消息，并只要求一个 token 的回复。OpenRouter 仍可能对输入和推理 token 计费，因此费用可能不止一个 token。测试不会占用练习消息额度。",
+        "testUnsupported": "OpenRouter 没有列出该模型的回复长度上限，因此 PrepKit 无法发送小型测试。请换一个模型来测试密钥，或直接开始练习。",
+        "outcomes": {
+          "success": "你的密钥可以用于这个模型。",
+          "invalidKey": "OpenRouter 拒绝了这个密钥。请检查密钥，或新建一个。",
+          "insufficientBalance": "你的 OpenRouter 余额或该密钥的额度不足。请充值后再测试。",
+          "rateLimited": "OpenRouter 正在限制这个密钥的请求频率。请等一分钟后再测试。",
+          "tokenMinimum": "该模型拒绝了单 token 测试。你的密钥可能仍然可用。请换一个模型，或直接开始练习。",
+          "network": "PrepKit 无法从此浏览器连接到 OpenRouter。请检查网络连接、浏览器扩展或网络设置后重试。",
+          "providerFailure": "OpenRouter 未能完成测试。请稍后重试，或换一个模型。"
+        },
+        "paste": "从剪贴板粘贴",
+        "pasted": "密钥已粘贴。",
+        "pasteFailed": "无法读取剪贴板。请直接粘贴到输入框中。",
+        "placeholder": "sk-or-…",
+        "guidance": "先在 OpenRouter 创建密钥，再粘贴到这里。OpenRouter 密钥以 sk-or- 开头。",
+        "reasons": {
+          "noKey": "请输入密钥后再测试。",
+          "invalidKey": "请先修正密钥格式再测试。",
+          "noModel": "请先选择模型再测试密钥。",
+          "unsupported": "此模型无法进行密钥测试。",
+          "noKeyToClear": "当前没有可清除的密钥。"
+        },
+        "oauth": {
+          "connect": "通过 OpenRouter 连接",
+          "help": "将打开 OpenRouter，你可以在那里登录或创建账户，并为 PrepKit 批准一个密钥。密钥只会返回到这个浏览器。付费模型仍会消耗你的 OpenRouter 额度。",
+          "connecting": "正在连接 OpenRouter…",
+          "connected": "已连接。OpenRouter 已为你创建密钥，可以直接使用。",
+          "failed": "OpenRouter 没有返回密钥。请重试，或在下方粘贴密钥。",
+          "orPaste": "或粘贴密钥"
+        },
+        "keep": {
+          "label": "在此标签页中保留我的密钥",
+          "help": "默认关闭。开启后，刷新不会清除密钥：它会保存在此标签页的会话存储中，直到你关闭标签页、点击“清除密钥”或退出登录。有些浏览器在重新打开已关闭的标签页时会恢复它，而且此页面上运行的任何脚本都可能读取它，因此在共用电脑上请保持关闭。",
+          "restored": "正在使用你为此标签页保留的密钥。",
+          "summary": "默认关闭。开启后刷新不会清除密钥，仅限此标签页；开启前请先了解风险。",
+          "more": "保留密钥的风险"
+        },
+        "testShort": "测试密钥会通过 OpenRouter 发送一条简短消息，OpenRouter 可能会为此收费。",
+        "testMore": "测试发送的内容和费用"
+      },
+      "models": {
+        "placeholder": "搜索模型",
+        "toggle": "显示模型",
+        "help": "输入名称，搜索 OpenRouter 提供的可用于练习的文本模型。",
+        "recommendedNote": "PrepKit 于 {date} 对照 OpenRouter 的模型列表核对了推荐模型。推荐不代表对反馈质量的承诺。",
+        "listLabel": "模型",
+        "recommended": "推荐",
+        "all": "全部模型",
+        "optionPrices": "每 100 万个 token：输入 {input}，输出 {output}",
+        "priceUnknown": "未知",
+        "count": "{count, plural, =0 {没有匹配的模型} other {# 个模型}}",
+        "loading": "正在加载模型…",
+        "noResults": "没有模型符合搜索条件。请试试更短的名称或服务商名称。",
+        "stale": "无法刷新 OpenRouter 的模型列表，当前列表可能已过时。",
+        "retired": "{previous} 已不再可用于练习，PrepKit 已改为选择 {next}。你也可以选择其他模型。",
+        "error": "PrepKit 无法从 OpenRouter 加载模型列表。",
+        "retry": "重试",
+        "free": "免费",
+        "recommendationDetails": "关于这些推荐"
+      },
+      "providerPicker": {
+        "available": "可用",
+        "comingSoonMore": "更多服务商即将推出",
+        "moreHelp": "{providers} 暂不可用。目前仅支持通过 OpenRouter 连接。"
+      },
+      "keyConnect": {
+        "title": "你的 OpenRouter 密钥与费用",
+        "charges": "模型使用费由 OpenRouter 向你收取。PrepKit 不收取任何费用。",
+        "getKey": "获取 OpenRouter 密钥",
+        "retention": "OpenRouter 的数据与保留条款",
+        "newTab": "（在新标签页中打开）",
+        "trust": "仅保留在此标签页 · 直接发送至 OpenRouter · 刷新时清除（除非你选择保留）",
+        "details": "隐私与提供商费用"
+      },
+      "cost": {
+        "title": "服务商费用估算",
+        "inputPrice": "每 100 万个 token 的输入价格",
+        "outputPrice": "每 100 万个 token 的输出价格",
+        "estimate": "单次练习估算费用",
+        "about": "约 {amount}",
+        "unknown": "未知",
+        "assumptions": "这只是估算。假设 {answers} 次回答和一份反馈报告，按 OpenRouter 公布的默认价格计算，约 {inputTokens} 个输入 token 和 {outputTokens} 个输出 token。推理 token、更长的回答和特殊定价都会提高费用。",
+        "separate": "这笔费用由 OpenRouter 直接向你收取。PrepKit 不收取任何费用。",
+        "retryKnown": "如果返回的反馈格式 PrepKit 无法读取，它会再向模型请求一次。这会增加约 {amount} 的费用。",
+        "retryUnknown": "如果返回的反馈格式 PrepKit 无法读取，它会再向模型请求一次，费用也会随之增加。"
+      },
+      "questionNotice": {
+        "unavailable": "这道题目前无法用于练习。请在下方选择设置，或换一道题。",
+        "unmapped": "这道题还没有练习模式。请在下方选择模式，或换一道题。"
+      },
+      "browseQuestions": "浏览题目",
+      "historyLink": "查看以往的练习",
+      "selectedQuestion": "题目：",
+      "selectedQuestionMismatch": "你选的题目属于{mode}，因此已移除。请为当前模式选一道题，或让面试官出题。",
+      "openingQuestion": "请问我这道练习题，然后针对我的回答继续追问：“{question}”",
+      "setupFlow": {
+        "stepsLabel": "设置步骤",
+        "steps": {
+          "question": "选择面试类型",
+          "settings": "按需设置",
+          "connect": "连接你的 AI",
+          "review": "准备好了吗？"
+        },
+        "status": {
+          "done": "已完成",
+          "current": "当前步骤",
+          "upcoming": "未开始"
+        },
+        "next": {
+          "question": "下一步：按需设置",
+          "settings": "下一步：连接你的 AI"
+        },
+        "back": "返回",
+        "summaryTitle": "已选内容",
+        "edit": "修改",
+        "questionLabel": "题目",
+        "interviewerAsks": "由面试官出题",
+        "none": "无",
+        "source": {
+          "legend": "第一道题从哪里来？",
+          "interviewer": "让面试官出题",
+          "interviewerHelp": "面试官会按所选模式出一道合适的题。",
+          "catalog": "从题库中选择",
+          "catalogHelp": "选择一道已审核的题目，或随机抽一道最近没练过的题。",
+          "landing": "使用我在首页回答的题目"
+        },
+        "blocked": {
+          "busy": "请等待当前请求完成。",
+          "offline": "当前离线。请联网后继续。",
+          "question": "请从列表中选一道题，或让面试官出题。",
+          "catalogLoading": "正在从 OpenRouter 加载模型列表。",
+          "catalogError": "模型列表未能加载。请在“连接你的 AI”步骤中重新加载。",
+          "model": "请选择一个模型后继续。",
+          "key": "请在上方输入你的 OpenRouter 密钥。",
+          "keyFailed": "密钥未通过测试。请解决上方显示的问题，或换一个密钥。",
+          "answer": "请先写下回答再发送。",
+          "noTurns": "请至少发送一条回答，再请求反馈。",
+          "unsaved": "请先用“重试保存回复”保存上一条回复。"
+        },
+        "picker": {
+          "label": "{mode}题目",
+          "loading": "正在加载题目…",
+          "error": "PrepKit 无法加载题目。",
+          "retry": "重试",
+          "empty": "这个模式还没有已审核的题目。请让面试官出题。",
+          "random": "随机一道题",
+          "randomPending": "正在选题…",
+          "randomNote": "随机选题会跳过你最近 40 次练习中的题目。",
+          "exhausted": "你最近 40 次练习已经练过所有符合条件的题目。请从列表中选一道，或让面试官出题。",
+          "failed": "PrepKit 无法选出题目。请重试。",
+          "credit": "来源：{party} · {license}",
+          "previous": "上一页",
+          "next": "下一页",
+          "page": "第 {page} 页，共 {pages} 页",
+          "search": "搜索题目",
+          "searchPlaceholder": "按标题搜索",
+          "picked": "随机选中：",
+          "noMatches": "没有符合条件的题目。请清空搜索，或换一个难度或主题。"
+        },
+        "compact": "第 {step} 步，共 {total} 步 · {name}"
+      },
+      "wizard": {
+        "subtitle": "在正式面试前，先进行一次模拟面试。",
+        "notice": "仅供练习 · 不是实时面试助手 · 请查看雇主的规定",
+        "modeHints": {
+          "technical": "解决问题并解释你的代码",
+          "behavioral": "用 STAR 方法讲述你的经历",
+          "system_design": "探讨架构与权衡",
+          "genai": "设计基于生成式 AI 的系统"
+        },
+        "styleHints": {
+          "supportive": "遇到困难时提供提示",
+          "neutral": "贴近真实面试",
+          "challenging": "质疑并追问"
+        },
+        "companyPlaceholder": "搜索公司",
+        "noCompany": "不指定公司",
+        "noCompanies": "没有匹配的公司",
+        "roleSuggestions": "推荐岗位",
+        "roles": {
+          "frontend": "前端",
+          "backend": "后端",
+          "fullstack": "全栈",
+          "ml": "机器学习",
+          "sre": "站点可靠性工程",
+          "data": "数据",
+          "fde": "前线部署工程",
+          "ai": "AI 工程"
+        },
+        "editLine": "编辑{label}",
+        "summaryIntro": "这是你的练习安排。",
+        "nextReview": "下一步：检查设置",
+        "started": "准备好了，开始练习吧！",
+        "tips": {
+          "0": "说出你的思考过程。推理也是练习的一部分。",
+          "1": "在提出解决方案前，先问一个澄清问题。",
+          "2": "使用 STAR 方法回答时，请说明情境、任务、行动和结果。"
+        },
+        "browseRelated": "浏览相关资源",
+        "rolePlaceholder": "例如：后端工程师"
+      }
+    },
+    "growth": {
+      "newsletter": {
+        "title": "订阅 PrepKit 通讯",
+        "intro": "新批准的资源和注明日期的面试政策变化，最多每周发送一次。其中的所有内容在网站上也可以免费查看。",
+        "emailLabel": "邮箱地址",
+        "consent": "是的，请通过邮件给我发送 PrepKit 通讯。我可以在任意一封邮件中一键退订。",
+        "privacyLink": "我们如何处理你的邮箱",
+        "submit": "订阅",
+        "submitting": "正在订阅…",
+        "successTitle": "请查看收件箱",
+        "successBody": "如果此地址可以接收通讯，我们已发送一个确认链接。链接在 48 小时内有效。你确认之前，我们不会发送任何内容。",
+        "invalidEmail": "请输入类似 name@example.com 的邮箱地址。",
+        "consentRequired": "请勾选复选框，确认你想订阅通讯。",
+        "rateLimited": "尝试次数过多。请等几分钟后再试。",
+        "offline": "你已离线。你输入的邮箱仍保留在这里，请联网后再试。",
+        "failed": "暂时无法为你订阅。你输入的邮箱仍保留在这里，请重试。",
+        "retry": "重试",
+        "optional": "可选。使用 PrepKit 并不需要订阅。",
+        "pageTitle": "PrepKit 通讯",
+        "pageIntro": "一封简短的邮件，内容是通过审核的资源和有变化的面试政策条目，每条都附有来源日期。订阅是可选的，也不会解锁任何内容。",
+        "whatTitle": "你会收到什么",
+        "whatItems": {
+          "resources": "新批准的资源，附有与网站上相同的来源署名和许可证。",
+          "policies": "有变化的公司面试 AI 政策条目，并注明我们核查的日期。政策变化很快，请向招聘人员确认。",
+          "control": "每周或每月，由你选择。每封邮件都有一键退订链接。"
+        },
+        "sponsorNote": "目前没有赞助商。如果将来有赞助商，会明确标注为赞助。",
+        "metaTitle": "面试准备资源通讯",
+        "metaDescription": "可选的面试准备邮件，提供审核通过的资源和注明日期的企业面试 AI 政策更新。订阅需邮件确认，可随时一键退订。",
+        "emailRequired": "请输入你的邮箱地址。"
+      },
+      "confirm": {
+        "metaTitle": "确认订阅 PrepKit 通讯",
+        "title": "确认订阅",
+        "intro": "点击按钮，开始接收 PrepKit 通讯。",
+        "button": "确认订阅",
+        "confirming": "正在确认…",
+        "successTitle": "订阅成功",
+        "successBody": "感谢确认。你可以随时更改接收频率或退订。",
+        "manage": "管理偏好设置",
+        "browse": "浏览资源",
+        "invalidTitle": "此链接已失效",
+        "invalidBody": "确认链接在 48 小时后过期，新的请求也会替换旧链接。请重新订阅以获取新链接。",
+        "signupAgain": "重新订阅",
+        "missingToken": "此页面需要确认邮件中的链接。请打开邮件，再次点击按钮。",
+        "failed": "暂时无法确认。请重试。",
+        "offline": "你已离线。请联网后再试。",
+        "retry": "重试"
+      },
+      "preferences": {
+        "metaTitle": "PrepKit 通讯偏好设置",
+        "title": "通讯偏好设置",
+        "loading": "正在加载你的偏好设置…",
+        "address": "{email} 的订阅",
+        "statusPending": "等待确认。打开我们发送的邮件并确认后，即可开始接收通讯。",
+        "statusConfirmed": "你已订阅。",
+        "frequencyLegend": "接收频率",
+        "weekly": "每周",
+        "monthly": "每月",
+        "save": "保存偏好设置",
+        "saving": "正在保存…",
+        "saved": "已保存。",
+        "unsubscribe": "退订",
+        "unsubscribing": "正在退订…",
+        "unsubscribedTitle": "你已退订",
+        "unsubscribedBody": "我们已将你的地址从通讯名单中移除，不会再向你发送通讯。你随时可以重新订阅。",
+        "resubscribe": "重新订阅",
+        "invalidTitle": "无法打开这些偏好设置",
+        "invalidBody": "链接可能不完整。请使用任意一封 PrepKit 通讯邮件底部的链接。",
+        "failed": "出了点问题。你的选择未保存，请重试。",
+        "offline": "你已离线。你的选择未保存，请联网后再试。",
+        "rateLimited": "尝试次数过多。请等几分钟后再试。",
+        "retry": "重试"
+      },
+      "unsubscribe": {
+        "metaTitle": "退订 PrepKit 通讯",
+        "title": "退订",
+        "working": "正在为你退订…",
+        "button": "退订",
+        "manual": "点击按钮，退订 PrepKit 通讯。"
+      },
+      "submit": {
+        "metaTitle": "向 PrepKit 提交面试准备资源",
+        "metaDescription": "为 PrepKit 目录推荐免费或付费的面试准备资源。收录免费，由人工审核，从不要求链接或付款。",
+        "title": "提交资源",
+        "intro": "推荐一门课程、一本书、一个代码仓库、一个工具或其他有助于准备软件工程面试的资源。每份提交都由审核员审核。",
+        "freeNote": "收录免费。是否批准从不取决于链接、徽章或付款。",
+        "guidelines": "请用自己的话写描述。不要粘贴资源中的文字。",
+        "urlLabel": "资源 URL",
+        "urlHint": "必须以 https:// 开头",
+        "titleLabel": "标题",
+        "typeLabel": "类型",
+        "typePlaceholder": "选择类型",
+        "categoriesLegend": "分类",
+        "categoriesHint": "最多选择三个。",
+        "descriptionLabel": "简短描述",
+        "descriptionHint": "最多 500 个字符。它涵盖哪些内容，适合谁？",
+        "publisherLabel": "作者或出版方",
+        "difficultyLabel": "难度",
+        "priceLabel": "价格",
+        "priceFree": "免费",
+        "priceFreemium": "免费，含付费附加内容",
+        "pricePaid": "付费",
+        "originalLabel": "这段描述是我自己写的，并且我有权分享这个链接。",
+        "contactTitle": "我们该如何通知你审核结果？",
+        "contactIntro": "输入接收审核结果的邮箱，以及用于确认邮箱的简短验证码。你也可以登录，在账户中跟踪自己的提交。",
+        "emailLabel": "接收审核结果的邮箱",
+        "signInInstead": "改为登录",
+        "signedInAs": "你已登录。我们会把审核结果发送到你账户的邮箱。",
+        "draftSaved": "草稿已保存在此设备上。",
+        "draftRestored": "已恢复你的草稿。",
+        "clearDraft": "清空表单",
+        "submit": "提交审核",
+        "submitting": "正在发送…",
+        "checking": "正在检查是否重复…",
+        "duplicateListing": "此资源已以“{title}”收录。",
+        "duplicateListingLink": "打开该条目",
+        "duplicateReview": "此 URL 已在等待审核，无需再次提交。",
+        "errorSummary": "请修正标出的字段后重新提交。",
+        "required": "此字段为必填项。",
+        "invalidUrl": "请输入完整的 https:// URL。",
+        "tooLong": "请控制在 {max} 个字符以内。",
+        "failed": "无法发送你的提交。草稿已保存，请重试。",
+        "offline": "你已离线。草稿已保存在此设备上，请联网后再发送。",
+        "rateLimited": "此网络的提交次数过多。请稍等一会儿再试。",
+        "retry": "重试",
+        "verifyTitle": "输入我们通过邮件发送的验证码",
+        "verifyIntro": "我们已向你的邮箱发送验证码。将其粘贴到这里，即可将提交发送审核。验证码 30 分钟内有效。",
+        "codeLabel": "验证码",
+        "verify": "确认并发送",
+        "verifying": "正在确认…",
+        "codeInvalid": "验证码不匹配或已过期。请查看最新的邮件，或重新提交以获取新验证码。",
+        "backToForm": "返回表单",
+        "sentTitle": "已提交审核",
+        "sentBody": "审核员会审核你的提交。请保存你的私密状态链接，以便查看审核结果；任何拿到该链接的人都能看到状态。",
+        "statusLink": "打开我的状态页面",
+        "copyStatusLink": "复制状态链接",
+        "copied": "已复制",
+        "savedOnDevice": "我们也在此设备上保存了状态链接。",
+        "submitAnother": "再提交一个资源",
+        "discardDraft": "放弃草稿",
+        "requiredNote": "标有 <mark></mark> 的字段为必填项。",
+        "typeOther": "其他",
+        "invalidEmail": "请输入电子邮件地址，例如 name@example.com。"
+      },
+      "status": {
+        "metaTitle": "提交状态",
+        "title": "提交状态",
+        "loading": "正在加载你的提交…",
+        "missingToken": "请通过提交后收到的状态链接打开此页面。该链接是私密的，没有它我们无法查到你的提交。",
+        "notFound": "找不到与此链接对应的提交。请检查是否复制了完整的链接。",
+        "savedTitle": "此设备上保存的提交",
+        "savedEmpty": "此设备上没有保存的提交。",
+        "forget": "从此设备移除",
+        "submittedOn": "提交于 {date}",
+        "draft": "等待你的验证码。输入邮件中的验证码，即可发送审核。",
+        "pending": "等待审核。审核员会批准、要求修改，或说明无法收录的原因。",
+        "approved": "已批准并收录。",
+        "rejected": "未收录。",
+        "needsChanges": "审核员要求修改。请更新提交后重新发送。",
+        "reviewNote": "审核员备注",
+        "viewListing": "查看条目",
+        "edit": "编辑并重新发送",
+        "resubmit": "重新发送",
+        "resubmitting": "正在发送…",
+        "cancelEdit": "取消",
+        "resubmitted": "已重新提交审核。",
+        "failed": "无法加载此提交。请重试。",
+        "offline": "你已离线。请联网后再试。",
+        "retry": "重试"
+      },
+      "badge": {
+        "title": "可选：添加 PrepKit 徽章",
+        "intro": "如果你愿意，可以把这个徽章加到你的页面上。它链接到你在 PrepKit 的条目。徽章是可选的，不会改变你的条目或其排名。",
+        "light": "浅色徽章",
+        "dark": "深色徽章",
+        "snippetLabel": "{theme}的 HTML 代码片段",
+        "copy": "复制代码",
+        "copied": "已复制",
+        "copyFailed": "无法复制。请选中代码后自行复制。",
+        "alt": "已收录于 PrepKit",
+        "listedOn": "已收录于",
+        "verifyTitle": "检查你的徽章",
+        "verifyIntro": "添加代码片段后，我们可以抓取你的页面一次，确认徽章存在。只要检查通过，我们大约每周会再检查一次。",
+        "verify": "检查我的页面",
+        "verifying": "正在检查你的页面…",
+        "passed": "已找到徽章。上次确认时间：{date}。",
+        "missing": "我们加载了你的页面，但没有找到徽章链接。请按显示的内容原样粘贴代码片段，然后再检查一次。",
+        "error": "无法加载你的页面。页面必须公开、使用 https，并在 5 秒内响应。",
+        "notChecked": "尚未检查。",
+        "rateLimited": "检查次数过多。请等一小时后再试。",
+        "unavailable": "你的免费条目获批后才能检查徽章。"
+      },
+      "emails": {
+        "footer": "你收到这封邮件，是因为有人在 PrepKit 上输入了这个地址。",
+        "manageLink": "管理偏好设置或退订",
+        "unsubscribe": "退订",
+        "confirm": {
+          "subject": "确认订阅 PrepKit 通讯",
+          "preheader": "点击一次即可确认。确认之前不会发送任何内容。",
+          "heading": "确认订阅",
+          "body": "有人请求将 PrepKit 通讯发送到这个地址。如果是你本人，请在下方确认。",
+          "cta": "确认订阅",
+          "expires": "此链接在 48 小时内有效。",
+          "ignore": "如果你没有提出这个请求，请忽略这封邮件，我们不会再联系你。"
+        },
+        "unsubscribed": {
+          "subject": "你已退订 PrepKit 通讯",
+          "preheader": "我们不会再向你发送通讯。",
+          "heading": "你已退订",
+          "body": "我们已将这个地址从 PrepKit 通讯中移除。这是你从我们这里收到的最后一封通讯邮件。",
+          "cta": "改变主意了？重新订阅"
+        },
+        "issue": {
+          "sponsorLabel": "赞助",
+          "why": "你收到这封邮件，是因为你确认了 PrepKit 通讯订阅。"
+        }
+      }
+    },
+    "legal": {
+      "ui": {
+        "title": "法律与信任",
+        "intro": "PrepKit 政策、来源与联系渠道。",
+        "effective": "生效及更新日期",
+        "version": "版本",
+        "history": "政策历史",
+        "contact": "联系",
+        "source": "对应源代码仓库",
+        "sourceOffer": "请求对应源代码",
+        "account": "导出或删除账户数据",
+        "report": "举报问题 / 请求更正",
+        "legal": "法律",
+        "trust": "信任",
+        "openSource": "开源",
+        "entity": "法律实体",
+        "address": "联系地址",
+        "law": "管辖法律",
+        "privacyEmail": "隐私联系人",
+        "securityEmail": "安全联系人",
+        "supportEmail": "支持",
+        "dmca": "版权和下架通知",
+        "hosting": "托管服务商",
+        "region": "处理区域",
+        "sourceHeading": "来源注册表",
+        "classification": "重用类别",
+        "license": "许可证",
+        "commit": "审核版本",
+        "noReproduction": "不复制内容。",
+        "shareAlike": "派生章节保持 CC BY-SA 4.0。",
+        "signIn": "继续即表示接受<terms>服务条款</terms>并知悉<privacy>隐私政策</privacy>。",
+        "submission": "提交即接受提交准则和可接受使用政策。",
+        "practice": "仅限练习。阅读 BYOK 说明并在实际面试前确认规则。",
+        "emailFooter": "隐私与通讯同意",
+        "copyright": "版权与更正请求",
+        "reportHint": "打开相关公开页面并选择举报问题，向审核队列发送针对性请求。",
+        "allPolicies": "所有政策",
+        "sitemap": "HTML 网站地图",
+        "metaDescription": "PrepKit 的法律与信任政策：隐私、来源权利、面试练习、编辑决定，以及报告问题的途径。",
+        "operatorFallback": "如对 PrepKit 的运营者有疑问，请发送邮件至 <link>{email}</link>。",
+        "operatedBy": "PrepKit 的运营者为 <v>{entity}</v>。在本条款中，“我们”、“我们的”和“运营者”均指 <v>{entity}</v>。",
+        "controller": "您个人数据的控制者为 <v>{entity}</v>，<v>{address}</v>。在本政策中，“我们”、“我们的”和“运营者”均指 <v>{entity}</v>。",
+        "contactHeading": "已公布的联系方式和运营者信息",
+        "definedTerms": "在本声明及我们的其他法律文件中，“我们”、“我们的”和“运营者”均指 <v>{entity}</v>。",
+        "legalNoticeHeading": "运营者信息",
+        "legalForm": "法律形式",
+        "registration": "注册号",
+        "country": "设立国家",
+        "shareCapital": "注册资本",
+        "registeredAddress": "注册地址",
+        "contactEmail": "联系邮箱",
+        "hostingRegion": "托管区域",
+        "lawQualifier": "选择该法律不会使消费者失去其居住国法律强制性规定所给予的保护。",
+        "legalNoticeLink": "法律声明",
+        "takedownRoute": "请通过本页面发送版权和下架通知。通知将发送至 <link>{email}</link>。",
+        "sourceOnRequest": "您可以通过联系页面索取 PrepKit 的对应源代码。"
+      },
+      "pages": {
+        "terms": {
+          "title": "服务条款",
+          "description": "使用 PrepKit 准备面试和练习。",
+          "sections": [
+            {
+              "heading": "使用服务",
+              "body": "无需账户即可浏览公共资源。保存进度或练习时需登录。请保护账户访问权限。练习反馈不是资格证明，也不预测招聘结果。"
+            },
+            {
+              "heading": "内容和许可",
+              "body": "第三方作品保留各自许可证。署名和公开许可内容保持免费。PrepKit 免费，不销售任何产品。法定消费者权利不受影响。"
+            },
+            {
+              "heading": "本条款的变更",
+              "body": "政策日志记录每次修订。本条款不含仲裁条款，也不设责任上限。"
+            }
+          ],
+          "metaDescription": "PrepKit 关于浏览资源、保存学习进度和练习面试的使用条款，涵盖账户责任、允许的用途以及服务限制。"
+        },
+        "privacy": {
+          "title": "隐私政策",
+          "description": "账户、练习和同意数据的处理方式。",
+          "sections": [
+            {
+              "heading": "数据和用途",
+              "body": "我们处理姓名和邮箱以提供账户访问；收藏、路线进度和卡片标记（题目、标记、次数和时间）以保存工作；练习记录和评估报告以提供反馈；提交和举报以进行编辑审核；以及安全、审核和同意证据。如果您选择可选的 GitHub 或 Google 登录，PrepKit 会从该登录服务商接收您的姓名、电子邮箱地址及其验证状态、个人资料图片 URL 和账户 ID，并用于创建您的账户；仅当该服务商和 PrepKit 均已验证同一邮箱时，才会将该登录关联到您的现有账户。PrepKit 会将服务商账户 ID、已授予的访问权限范围和服务商的登录令牌与您的账户一同存储，其中访问令牌和刷新令牌经过加密。服务商签发的 ID 令牌（如有）以未加密形式存储。该登录服务商自身的条款和隐私政策适用于您在该服务商处的账户。Resend 发送服务邮件。PrepKit 从不接收服务商密钥。会话和安全记录可能包含 IP 地址、浏览器用户代理和请求时间。托管日志和备份也可能包含这些记录。对于引导教程，PrepKit 会存储您已完成的引导以及是否显示引导启动器。如果管理员暂停某个账户，PrepKit 会保留一条暂停记录作为审计证据，记录由谁暂停、何时暂停、暂停原因以及何时解除。"
+            },
+            {
+              "heading": "GDPR 和 UK GDPR",
+              "body": "在适用 GDPR 或 UK GDPR 的情况下，您可请求访问、更正、删除、可携带、限制或反对处理，随时撤回同意，并向主管监管机构投诉。"
+            },
+            {
+              "heading": "CCPA 和 CPRA",
+              "body": "类别包括标识和联系方式、提交内容及练习反馈。来源为您、浏览器和服务商。接收方为所述服务商和授权人员。PrepKit 不出售个人信息，也不为跨情境行为广告共享信息。您可请求知情或访问、更正及删除，经核验使用授权代理，并不受歧视地行使权利。我们不利用敏感信息推断个人特征。请避免提交此类数据。"
+            },
+            {
+              "heading": "保留期限",
+              "body": "账户和已保存工作保留至删除。可单独删除练习和报告。删除账户会移除关联会员数据，但保留审计证据、去身份化提交，以及 2026-12-16.1 版本之前的购买记录（如有）。此类证据、通讯抑制哈希及同意记录尚无自动到期机制。保留任务在 7 天后删除未确认通讯记录。退订清除邮箱但保留哈希。此处未公布备份和托管日志的保留期限。暂停记录作为审计证据保留。"
+            },
+            {
+              "heading": "跨境处理、儿童及请求",
+              "body": "服务商可能在您所在国家以外处理数据。此处不声称存在充分性决定、欧盟或英国代表，或 PrepKit 自身的传输保障。PrepKit 用于求职准备，不面向儿童，也不会有意收集儿童数据。可通过联系页面举报疑似收集。账户隐私控制提供导出和删除，其他权利请联系隐私联系人。身份核验须适度。练习评分不用于自动招聘决策。"
+            },
+            {
+              "heading": "职位准备",
+              "body": "如果您使用职位准备功能，您需要粘贴一份职位描述，并可以添加简历。在发送任何内容之前，您的浏览器会从简历中删除明显的联系方式（电子邮箱地址、电话号码、街道地址和个人资料 URL），并向您显示将要发送的确切文本。此过滤仅尽力而为，可能会遗漏部分信息，因此请检查该文本，并在需要时进行编辑。您的浏览器使用您自己的密钥，将职位描述和该文本直接发送给 OpenRouter，由您的模型返回职位简报。PrepKit 只有在您于同意步骤中表示同意后，才会存储该职位。随后，它会存储职位描述文本及其哈希值、职位名称和公司、职位简报、问题计划、该职位与您练习轮次之间的关联、差距改进计划、可选的面试日期和轮次类型，以及您表示同意的时间。PrepKit 从不存储简历文本本身。如果您添加了简历，职位简报会记录简历是否符合每项要求；只有在您选择“同时存储被引用的简历原句”时，才会保留被引用的简历原句。在您操作期间，此标签页的 sessionStorage 会保存您的草稿。只有在您开启“在此标签页中记住我的简历”时，它才会保存您的简历文本，而且页面上运行的任何脚本都能读取 sessionStorage。删除职位会保留您的练习会话，并清除这些会话与该职位的关联。您的账户数据导出包含您的职位，您也可以逐个删除。"
+            },
+            {
+              "heading": "练习历史、专项练习和允许使用 AI 的轮次",
+              "body": "每份经过评分的练习报告都会将各项技能的分数添加到您的评分标准历史记录中，并附上您自己回答中的简短引文作为依据。低分会变成一个专项练习，其中存储题目、您的回答、评分结果和一个练习时间表。PrepKit 还会存储您的专项练习作答记录。如果您使用允许使用 AI 的轮次练习（使用由 PrepKit 编写的场景），PrepKit 会存储每次作答及其报告。在“代码审查”模式下，您的发现项和验证计划会被存储，提交后无法更改。在“指导与验证”模式下，对话会像练习记录一样被存储。删除练习会话时，也会删除其评分标准历史记录、由其生成的专项练习，以及（如果是轮次）该轮次的作答记录。您的账户数据导出包含您的评分标准历史记录、专项练习、专项练习作答记录和轮次作答记录，您可以删除专项练习及其作答记录。职位、评分标准历史记录、专项练习和轮次作答记录会一直保留，直到您删除它们或删除您的账户；删除账户会移除这些数据。不适用任何自动过期。职位描述、简历原句、回答、发现项和分数从不会发送到应用日志或错误报告中，PrepKit 也不会将它们用于自动化招聘决策。"
+            },
+            {
+              "heading": "邮件通知",
+              "body": "邮件通知在您逐项开启之前一直处于关闭状态。PrepKit 会存储您开启某项通知的时间，并在您关闭该通知时将其清除。您可以收到专项练习提醒，以及关于已保存公司 AI 政策变更的邮件，可选择每次变更发送一封，或接收每周汇总。已保存公司的变更也会以应用内提醒的形式显示，PrepKit 会记录您最近一次将其标记为已读的时间。您还可以开启一封在第一份练习报告之后发送的汇总邮件。该邮件会指出得分最低的技能及其分数，并附上一个专项练习的链接。这些邮件从不包含面试文本、回答、引文、职位描述或简历文本。为确保每项内容只发送一次，PrepKit 会为每位会员保留投递记录，其中包括邮件类别、内容项键、渠道、状态、尝试次数和时间戳，但不包括邮件内容。投递记录会保留到您的账户被删除为止。PrepKit 不使用打开跟踪或跟踪像素，邮件链接中唯一因收件人而异的值是经过签名的退订令牌。每封邮件中的退订链接无需登录即可关闭该类邮件。这些邮件由 Resend 投递。"
+            }
+          ],
+          "metaDescription": "了解 PrepKit 如何处理账户资料、保存的学习内容、练习记录和邮件偏好，以及数据保留、导出和删除的相关规则。"
+        },
+        "cookies": {
+          "title": "Cookie 和浏览器存储",
+          "description": "用于登录和保存工作的存储。",
+          "sections": [
+            {
+              "heading": "必要存储",
+              "body": "better-auth.session_token（HTTPS 下前缀为 __Secure-）验证最长 7 天的会话。NEXT_LOCALE 保存语言，主题使用 localStorage。prepkit.anon.v1.* 保存匿名草稿 7 天；prepkit:guest-state 保存访客收藏和进度；prepkit.signIn.consumed 保存已用链接指纹；prepkit:submission-draft:v1 保存提交草稿；prepkit:submissions:v1 保存私密状态链接。未设置到期的持久项保留至清除。通过 GitHub 或 Google 登录期间，better-auth.state（HTTPS 下前缀为 __Secure-）保存经签名的登录状态，最长 5 分钟。pk-sidebar-collapsed（一个 Cookie 和一个 localStorage 条目，保留 1 年）记录会员侧边栏是否已收起。对于引导教程，localStorage 条目 prepkit:guide:<member ID>:run、prepkit:guide:<member ID>:stopped 和 prepkit:guide:<member ID>:launcher 保存您的引导进度、已停止的引导和启动器位置，sessionStorage 条目 prepkit:guide:pending 保存一个引导链接，直到该引导打开。这些条目均不包含服务商密钥或练习内容。退出登录会删除 prepkit:guide: 条目。"
+            },
+            {
+              "heading": "标签页存储和密钥",
+              "body": "sessionStorage 保存登录及提交邮箱、更正草稿和不含密钥的练习恢复数据（prepkit.practice.*）。关闭标签页通常结束存储，但浏览器会话恢复可能保留它。服务商密钥默认只保存在页面内存中。开启“在此标签页中保留我的密钥”后，prepkit.byok.tab 会保存您的会员 ID 和密钥，刷新后密钥仍在。“通过 OpenRouter 连接”进行期间，prepkit.byok.pkce 保存一次性校验值（code verifier）、state 值、您的会员 ID、是否保留密钥的选择和时间戳；OpenRouter 带着授权码将您送回时，该记录即被删除。退出登录会删除这两项，PrepKit 检测到您的会话已结束时也会删除。点击“清除密钥”或关闭该选项会删除已保留的密钥。页面上运行的任何脚本都能读取 sessionStorage。服务商密钥从不存入 Cookie 或 localStorage。清除浏览器不会删除服务器账户。"
+            },
+            {
+              "heading": "无分析统计或跟踪",
+              "body": "PrepKit 不会为分析统计、广告或跟踪存储任何数据。如果您曾允许统计，2026-12-16.1 之前的版本可能在您的浏览器中留下分析条目。PrepKit 不再读取这些条目，清除本网站的 Cookie 和浏览器存储即可将其删除。"
+            },
+            {
+              "heading": "职位准备、专项练习和轮次的标签页存储",
+              "body": "如果您使用这些功能，此标签页的 sessionStorage 还可能保存 prepkit.job.draft.<member ID>（您正在准备的职位，直到您保存为止）、prepkit.job.resume.<member ID>（您的简历文本，仅在您开启“在此标签页中记住我的简历”时保存）、prepkit.drill.<member ID>.<drill ID>（进行中的专项练习回答及其评分）和 prepkit.round.<member ID>.<scenario>（您已开始的轮次）。这些条目都不保存您的服务商密钥。它们随标签页结束，浏览器的会话恢复可能会将其恢复，退出登录会从此标签页的 sessionStorage 中删除所有 prepkit. 条目，而且页面上运行的任何脚本都可能读取它们。"
+            }
+          ],
+          "metaDescription": "PrepKit 用于登录、语言、主题、草稿和保存内容的 Cookie 与浏览器存储。PrepKit 不为分析或跟踪存储任何数据。"
+        },
+        "acceptable-use": {
+          "title": "可接受使用政策",
+          "description": "诚信练习、提交和访问规则。",
+          "sections": [
+            {
+              "heading": "仅限练习",
+              "body": "禁止在实际面试中将 PrepKit 用作即时助手、提供答案、隐藏协助、绕过监考或冒充他人。遵守雇主的 AI 和监考规则。不得把练习报告作为资格证书或已验证技能评估。"
+            },
+            {
+              "heading": "尊重他人和内容",
+              "body": "不得抓取服务、绕过访问或请求限制、发送垃圾信息、恶意链接或虚假权利声明、骚扰他人或上传无权分享的内容。作品各自许可证继续适用。审核遵循公开准则，付款不能购买批准。"
+            }
+          ],
+          "metaDescription": "关于诚实练习、准确提交资源和合法访问的规则。PrepKit 不允许在真实面试中隐瞒辅助行为，也不允许规避面试规则。"
+        },
+        "newsletter": {
+          "title": "通讯同意",
+          "description": "可选邮件偏好与退订。",
+          "sections": [
+            {
+              "heading": "您的选择",
+              "body": "通讯与账户及提交相互独立。勾选同意后，通过邮件链接和确认按钮完成。仅打开邮件不会订阅。账户中的通讯偏好同样可选。本版本发送确认和服务邮件，尚不发送通讯刊物。"
+            },
+            {
+              "heading": "撤回同意",
+              "body": "使用邮件退订链接或管理偏好。退订清除邮箱，保留抑制哈希和同意证据。未确认记录由任务在 7 天后移除。未来赞助内容必须标注，订阅不向赞助商提供邮箱。"
+            }
+          ],
+          "metaDescription": "了解可选 PrepKit 通讯的订阅、确认、邮件偏好和一键退订方式。通讯独立于账户访问和资源提交。"
+        },
+        "do-not-sell": {
+          "title": "不出售或共享",
+          "description": "隐私选择与 Global Privacy Control。",
+          "sections": [
+            {
+              "heading": "您的选择",
+              "body": "PrepKit 不出售个人信息，也不为跨情境行为广告共享信息。PrepKit 也不使用分析统计或广告，因此没有需要退出的项目，Global Privacy Control 也无需额外操作。"
+            },
+            {
+              "heading": "其他请求",
+              "body": "账户隐私提供导出与删除。访问、更正及其他权利，包括授权代理请求，请联系隐私联系人。"
+            }
+          ],
+          "metaDescription": "PrepKit 不出售个人信息，也不使用分析或广告。了解 Global Privacy Control 及其他请求的处理方式。"
+        },
+        "account-data": {
+          "title": "导出和删除账户数据",
+          "description": "下载数据并了解删除后保留的内容。",
+          "sections": [
+            {
+              "heading": "导出或删除",
+              "body": "会员 → 隐私可下载 JSON 或删除账户。导出包括账户、偏好、保存工作、练习和报告、评分标准历史记录、职位、专项练习及其作答记录、允许使用 AI 的轮次作答记录、通知设置和投递记录、提交和举报。没有可导出或恢复的服务商密钥。可单独删除练习。"
+            },
+            {
+              "heading": "删除之前",
+              "body": "删除需确认邮箱。关联数据被移除，提交被去身份化，不可变审计证据以及 2026-12-16.1 版本之前的购买记录（如有）保留。工作人员引用可能需要支持处理。独立通讯订阅不会删除，需单独退订。"
+            }
+          ],
+          "metaDescription": "如何导出或删除 PrepKit 账户数据，包括保存的工作和练习记录，以及删除账户后哪些记录仍可能需要保留。"
+        },
+        "legal-notice": {
+          "title": "法律声明",
+          "description": "谁运营 PrepKit、托管在哪里以及适用哪国法律。",
+          "sections": [
+            {
+              "heading": "关于本声明",
+              "body": "本页面说明运营 PrepKit 的公司以及联系方式。具体信息列于下方。"
+            },
+            {
+              "heading": "托管",
+              "body": "PrepKit 运行在下方所列托管服务商的服务器上，位于下方所列的托管区域。"
+            },
+            {
+              "heading": "适用法律",
+              "body": "下方所列的适用法律适用于 PrepKit 的服务条款。选择该法律不会使消费者失去其居住国法律强制性规定所给予的保护。"
+            }
+          ],
+          "metaDescription": "PrepKit 法律声明：运营 PrepKit 的公司、注册号和注册地址、联系邮箱、托管服务商以及适用法律。"
+        },
+        "contact": {
+          "title": "联系与法律声明",
+          "description": "联系渠道、更正和版权声明。",
+          "sections": [
+            {
+              "heading": "联系渠道",
+              "body": "内容错误请在相关页面举报。可在账户的“隐私”页面导出或删除账户，链接见下方。不要向支持发送密钥、银行卡详情或面试记录。"
+            },
+            {
+              "heading": "版权声明",
+              "body": "PrepKit 没有在美国版权局（US Copyright Office）登记的 DMCA 指定代理。版权、下架和更正请求请通过“版权、下架和更正”页面提交。"
+            }
+          ],
+          "metaDescription": "PrepKit 支持、隐私、安全、源代码请求和资源纠错的联系信息与报告途径，帮助你将问题提交到相应渠道。"
+        },
+        "editorial": {
+          "title": "编辑政策",
+          "description": "资源的选择与更正。",
+          "sections": [
+            {
+              "heading": "选择标准",
+              "body": "编辑审核相关性、来源质量、访问、许可和对软件工程准备的价值，保留来源及审核证据。排名与批准不出售。付款、徽章、链接或通讯订阅不能购买批准。"
+            },
+            {
+              "heading": "研究和更正",
+              "body": "Firecrawl 仅用于获准事实来源的研究，保留 URL、采集日期和证据。自动提取不证明准确性或授权。发布前编辑核对事实和日期，排除受限来源及内容不足页面并处理更正。仓库内容通过批准文件导入，不抓取渲染网站。"
+            }
+          ],
+          "metaDescription": "PrepKit 如何评估相关性、来源质量、访问条件和许可，选择可发布的资源，并处理纠错请求及商业关系。"
+        },
+        "ai-policy": {
+          "title": "AI 政策数据方法",
+          "description": "企业面试 AI 使用的注明日期证据。",
+          "sections": [
+            {
+              "heading": "证据和不确定性",
+              "body": "按面试轮次记录规则、来源、来源日期和审核日期，状态为允许、禁止、有条件或未知。冲突、缺失或未验证证据保持未知。提高验证状态需人工批准。一手证据在 90 天后标记为需要复核，每月更新的二手清单在 30 天后标记；变更报告可能触发更早复核。"
+            },
+            {
+              "heading": "面试前确认",
+              "body": "政策变化迅速，显示规则反映引用来源和日期，可能已过时，不构成法律或职业建议。请向招聘人员确认哪些轮次允许 AI，并遵守实际面试要求。更正请从企业页面提交。"
+            }
+          ],
+          "metaDescription": "PrepKit 如何记录注明日期的企业面试 AI 政策、标记证据不确定的状态并更新信息。请向招聘人员确认当前规则。"
+        },
+        "submissions": {
+          "title": "提交和收录准则",
+          "description": "原创提议、审核与可选徽章。",
+          "sections": [
+            {
+              "heading": "提交内容",
+              "body": "提供准确 URL 和原创短描述。提交即允许 PrepKit 为目录审核、编辑及发布您有权提供的材料。您保留所有权，不能授予他人权利。不要提交保密或抄录面试内容。提议可获批准、拒绝或退回修改。"
+            },
+            {
+              "heading": "徽章和付款",
+              "body": "批准后徽章可选并链接到条目，表示已收录，不代表认证、背书或排名。免费审核不依赖徽章、链接或通讯同意。付费收录及赞助尚未销售。未来商业展示需要另行审查条款及可见披露，付款不能购买排名。"
+            }
+          ],
+          "metaDescription": "原创资源提案、来源及许可信息、编辑审核和可选徽章的要求。提交提案不代表保证获准发布。"
+        },
+        "trademarks": {
+          "title": "商标与无关联声明",
+          "description": "名称属于各自权利人。",
+          "sections": [
+            {
+              "heading": "名称与引用",
+              "body": "企业、产品名称和商标属于权利人。PrepKit 使用它们识别资源和面试信息。条目、链接、徽章或企业页面不表示背书、合作或关联。"
+            },
+            {
+              "heading": "更正",
+              "body": "名称、署名或呈现错误可在相关页面举报，或使用删除与更正渠道。"
+            }
+          ],
+          "metaDescription": "PrepKit 使用企业和产品名称来识别资源及面试信息，不暗示相关企业或商标权利人的认可、支持或关联关系。"
+        },
+        "accessibility": {
+          "title": "无障碍声明",
+          "description": "目标、已知限制和反馈。",
+          "sections": [
+            {
+              "heading": "我们的目标",
+              "body": "目标为 WCAG 2.2 Level AA。检查包括键盘、可见焦点、语义标题、控制标签、移动布局、明暗主题及阿拉伯语 RTL。这是目标，不表示完全符合或第三方认证。"
+            },
+            {
+              "heading": "限制和反馈",
+              "body": "外部资源和 AI 输出不受我们控制。完整辅助技术审查仍在进行。遇到障碍请提供页面 URL、任务、浏览器及辅助技术，不含私密面试内容。"
+            }
+          ],
+          "metaDescription": "PrepKit 的无障碍目标、测试范围和已知限制，以及反馈键盘、屏幕阅读器、移动设备或语言问题的渠道。"
+        },
+        "security": {
+          "title": "安全与负责任披露",
+          "description": "安全报告疑似漏洞。",
+          "sections": [
+            {
+              "heading": "私下报告",
+              "body": "使用 /.well-known/security.txt 中列出的联系方式。提供 URL、影响及最少复现步骤，不含秘密或他人数据。发现私密数据时停止测试。不得利用漏洞、干扰服务或披露个人数据。"
+            },
+            {
+              "heading": "范围和预期",
+              "body": "仅测试您控制的账户和数据。不要发送密钥。不承诺奖金、回复期限、法律安全港或访问其他系统的许可。"
+            }
+          ],
+          "metaDescription": "如何私下报告疑似 PrepKit 安全漏洞、提供哪些证据，以及应避免哪些可能影响其他用户或数据的测试。"
+        },
+        "sub-processors": {
+          "title": "服务商与分处理者",
+          "description": "用途、数据边界与区域审查。",
+          "sections": [
+            {
+              "heading": "服务",
+              "body": "Resend 发送认证、提交和通讯服务邮件，以及您开启的通知邮件（专项练习提醒、已保存公司的 AI 政策变更提醒，以及第一份练习报告之后的唯一一封汇总邮件）。托管运行应用、PostgreSQL 和 Redis。Firecrawl 仅用于研究，不处理会员面试或密钥。所选 AI 服务商直接接收浏览器请求并适用自身条款。仅当运营方启用且您选择其中之一登录时，GitHub 和 Google 才作为身份提供方。您选择的登录服务商负责验证您的身份，向 PrepKit 发送隐私政策中所述的个人资料数据，并适用自身条款。"
+            },
+            {
+              "heading": "区域和角色",
+              "body": "服务商总部不证明数据处理位置。下方服务商仅在已公布处理区域时才显示区域；对其他服务商，不推断区域、处理合同、分处理者名单或传输保障。"
+            }
+          ],
+          "metaDescription": "PrepKit 的托管、邮件和登录服务商的用途、数据边界及处理地区。"
+        },
+        "takedown": {
+          "title": "版权、下架和更正",
+          "description": "请求审核内容、署名或证据。",
+          "sections": [
+            {
+              "heading": "提交请求",
+              "body": "使用条目、问题、路线或企业页面表单，或向支持发送权利通知。说明作品、准确 PrepKit URL、错误或权利依据、来源和回复方式。DMCA 通知需签名、善意声明及以伪证责任担保的准确性和授权声明。不要提交保密面试材料。"
+            },
+            {
+              "heading": "审查",
+              "body": "举报进入编辑审核，不会自动改变页面。权利审查可按来源及版本定位派生记录，撤回或更正内容与公开呈现。审核决定保留审计证据。此处不声称 DMCA 安全港资格、反通知程序或回复期限。"
+            }
+          ],
+          "metaDescription": "如何请求审核资源内容、来源署名或企业政策证据，包括权利通知、准确页面地址以及审核人员需要的信息。"
+        },
+        "sponsorship": {
+          "title": "赞助和联盟披露",
+          "description": "标识商业关系。",
+          "sections": [
+            {
+              "heading": "可见披露",
+              "body": "赞助展示在链接旁披露，通讯赞助者在邮件中注明。佣金链接必须在旁边解释佣金关系。没有商业关系时不应显示赞助标签。"
+            },
+            {
+              "heading": "编辑独立",
+              "body": "本版本未开展赞助和联盟销售。启用前须审查条款。付款不能购买批准、排名或政策结论。不暗示订阅人数、背书或业绩。"
+            }
+          ],
+          "metaDescription": "PrepKit 如何标注赞助位置和推广佣金链接，披露商业关系，并将商业付款与编辑决定分开处理。"
+        },
+        "byok": {
+          "title": "BYOK 练习说明",
+          "description": "浏览器、密钥、费用及练习记录。",
+          "sections": [
+            {
+              "heading": "密钥和服务商",
+              "body": "仅在开始练习时在浏览器输入密钥。默认情况下，PrepKit 只将其保留在页面内存中，离开或刷新页面时清除。开启“在此标签页中保留我的密钥”后，密钥还会保存在此标签页的 sessionStorage 中，直到您关闭标签页、点击“清除密钥”、关闭该选项、退出登录或会话结束。浏览器的会话恢复可能会将其恢复，页面上运行的任何脚本也可能读取它，因此在共用电脑上请保持关闭。使用“通过 OpenRouter 连接”时，您在 OpenRouter 上批准一个密钥，OpenRouter 会把一次性授权码附在练习页面地址中返回。页面会立即从地址栏移除该授权码。随后浏览器直接向 OpenRouter 提交授权码和从不离开此标签页的校验值（code verifier），换取您 OpenRouter 账户中的密钥；付费模型使用您的 OpenRouter 额度。据 OpenRouter 说明，授权码只能使用一次，10 分钟后过期。由于授权码出现在页面地址中，PrepKit 服务器会在该页面请求中收到它，其日志也可能包含它。校验值和密钥永远不会到达 PrepKit。浏览器在每次请求中通过 TLS 将密钥直接发送至 OpenRouter。PrepKit 从不接收、存储或记录密钥，也无法恢复。其他服务商传输尚不可用。"
+            },
+            {
+              "heading": "费用和反馈",
+              "body": "您负责服务商条款和费用。PrepKit 不支付也不观察服务商用量。PrepKit 保存不含密钥的练习文本和报告，会员可删除。服务商按自身条款保留数据。反馈可能错误或不完整。仅限练习，实际面试请向招聘人员确认 AI 规则。"
+            },
+            {
+              "heading": "职位准备、专项练习和轮次",
+              "body": "如果您使用职位准备、专项练习或允许使用 AI 的轮次练习，每次模型调用都会使用您的密钥，通过 TLS 从您的浏览器直接发送到 OpenRouter。这包括职位简报、问题计划、差距改进计划、专项练习评分、轮次评分和模拟助手。PrepKit 从不接收该密钥。如果某个回复无法使用，您的浏览器会再向模型请求一次，您的服务商也会对这次调用收费。在“指导与验证”模式下，PrepKit 会将模拟助手的指令（包括预先设定让它犯的错误）发送到您的浏览器，以便您的浏览器调用模型。与 AI 助手一起练习某个轮次，并不意味着雇主允许您在面试中使用 AI。请向招聘人员确认您这场面试的规则。"
+            }
+          ],
+          "metaDescription": "AI 密钥从浏览器直接发送给提供商，不经过 PrepKit 服务器。了解提供商费用、密钥处理和练习记录的相关政策。"
+        },
+        "changelog": {
+          "title": "政策变更日志",
+          "description": "当前版本与重大变更。",
+          "sections": [
+            {
+              "heading": "2026-12-16 · 版本 2026-12-16.1",
+              "body": "已从 PrepKit 移除付款和分析统计。拥有账户即可免费使用全部功能，订阅与退款政策不再存在。Google Analytics、PostHog、Plausible 和访问计数器均已移除，因此 PrepKit 不收集任何使用统计。条款、隐私、Cookie、服务提供商、账户数据及相关页面已相应更新。早期版本的购买记录作为会计凭证保留。"
+            },
+            {
+              "heading": "2026-12-14 · 版本 2026-12-14.2",
+              "body": "新增“法律声明”页面，写明运营 PrepKit 的公司及其注册号、注册地址、托管和适用法律，并在法律页面中定义了“我们”、“我们的”和“运营者”。隐私、Cookie 和服务商页面现在说明了可选的 PostHog 产品分析（仅在您允许统计后加载），并说明发送给 Google Analytics 和 PostHog 的数据会传输到美国。这些页面还说明了无 Cookie 访问计数器、PostHog 和引导教程使用的浏览器存储，以及账户被暂停时保留的记录。版权和下架通知通过下架页面提交，PrepKit 没有 DMCA 指定代理。仅当运营者启用 Plausible 时才会列出它。除此之外，权利、价格和服务商条款均未改变。"
+            },
+            {
+              "heading": "2026-12-14 · 版本 2026-12-14.1",
+              "body": "已从条款、隐私政策以及联系、安全、开源、关于、服务商和下架页面中移除内部审查备注。隐私政策不再列出拟采用的法律依据，并在运营者公布后写明控制者。页面仅在显示运营者信息和联系方式时才提及它们。权利、价格、保留期限和服务商条款均未改变。版本 2026-10-01.3 中关于可选 Google Analytics 的说明保持不变。"
+            },
+            {
+              "heading": "2026-12-13 · 版本 2026-12-13.1",
+              "body": "针对职位准备、练习历史、专项练习、允许使用 AI 的轮次练习和可选的邮件通知，更新了隐私政策、BYOK 说明以及 Cookie 和浏览器存储政策。PrepKit 只有在您同意后才会存储职位。它从不存储简历文本本身，只有在您选择时才会保留被引用的简历原句。这些功能的模型调用会使用您的密钥，从您的浏览器直接发送到 OpenRouter，PrepKit 从不接收该密钥；对于再次请求的调用，您的服务商同样会收费。通知邮件在您逐项开启之前保持关闭，从不包含面试文本、回答或简历文本，也不使用打开跟踪。这些记录会一直保留，直到您删除它们或删除您的账户。版本 2026-10-01.3 中关于可选 Google Analytics 的说明保持不变。"
+            },
+            {
+              "heading": "2026-10-07 · 版本 2026-10-07.1",
+              "body": "针对两项可选功能更新了 BYOK 说明以及 Cookie 和浏览器存储政策。“在此标签页中保留我的密钥”会将服务商密钥保存在此标签页的 sessionStorage（prepkit.byok.tab）中，直到标签页关闭、您清除密钥或退出登录。“通过 OpenRouter 连接”在您于 OpenRouter 上批准密钥期间，会在 prepkit.byok.pkce 中保存一次性校验值。PrepKit 服务器可以在该页面请求中看到一次性授权码，但永远看不到校验值或密钥。密钥仍然不会发送给 PrepKit，也不会存入 Cookie 或 localStorage。版本 2026-10-01.3 中关于可选 Google Analytics 的说明保持不变。"
+            },
+            {
+              "heading": "2026-10-01 · 版本 2026-10-01.3",
+              "body": "在 Cookie 政策和服务提供商列表中加入可选的 Google Analytics。它仅在您同意分析后加载，启用 Global Privacy Control 时保持关闭，且只接收不含查询参数的页面路径。Google 信号和广告个性化均已关闭。"
+            },
+            {
+              "heading": "2026-10-01 · 版本 2026-10-01.2",
+              "body": "已从 Cookie 说明和分处理者列表中移除 Google Analytics。PrepKit 不再加载它，因此不会设置任何 Google Analytics Cookie，Google 也不会从 PrepKit 收到分析数据。经你同意的第一方分析和可选的自托管 Plausible 实例保持不变。已在隐私政策、Cookie 说明和服务商列表中加入可选的 GitHub 和 Google 登录。"
+            },
+            {
+              "heading": "2026-09-29 · 版本 2026-09-29.1",
+              "body": "首版 PrepKit 法律和信任说明：内存 BYOK、Polar 购买与取消、来源许可、同意和保留、更正渠道及运营者审查标记。日期表示本版发布，不表示法律或运营者审查完成。"
+            }
+          ],
+          "metaDescription": "PrepKit 法律与信任政策的版本和重大变更记录，包含生效日期，以及当前适用政策的参考链接。"
+        },
+        "attribution": {
+          "title": "署名与许可证",
+          "description": "来源作品保留各自许可和声明。",
+          "sections": [
+            {
+              "heading": "阅读来源",
+              "body": "注册表包含批准、受限及未验证来源，不表示全部已导入。每个派生页面标明实际来源、版本、许可证和改动。AGPL-3.0 适用于 PrepKit 代码，不重新许可第三方作品。"
+            },
+            {
+              "heading": "重用限制",
+              "body": "Coding Interview University 派生内容单独标识并保持 CC BY-SA 4.0。roadmap.sh 和 NeetCode.io 永久仅链接，不复制其内容。链接书籍、视频和题目保留独立权利。MIT 标签不允许复制他人题目或解答。"
+            }
+          ],
+          "metaDescription": "PrepKit 资源的来源署名、许可和再利用规则，包括仅链接的来源、相同方式共享的材料，以及纠错和下架渠道。"
+        },
+        "open-source": {
+          "title": "开源与对应源代码",
+          "description": "PrepKit 应用代码采用 AGPL-3.0。",
+          "sections": [
+            {
+              "heading": "源代码获取",
+              "body": "可通过联系页面请求 PrepKit 的对应源代码。代码许可和第三方内容权利独立。修改后的部署必须履行 AGPL-3.0 义务。"
+            },
+            {
+              "heading": "贡献或报告",
+              "body": "源代码仓库公开时，代码和文档修改遵循其贡献指引；否则，请通过联系页面发送建议。漏洞通过安全渠道报告，不在公开问题中发布秘密。"
+            }
+          ],
+          "metaDescription": "PrepKit 应用代码采用 AGPL-3.0，提供对应源代码请求途径及贡献指南。上游资源继续适用各自的许可。"
+        },
+        "about": {
+          "title": "关于 PrepKit",
+          "description": "了解 PrepKit 如何筛选面试准备资源、注明来源并接受贡献。",
+          "sections": [
+            {
+              "heading": "提供的功能",
+              "body": "浏览带署名资源和注明日期的政策，保存收藏和进度，并用自己的密钥进行文本练习。结果取决于准备和面试，反馈不是招聘预测。"
+            },
+            {
+              "heading": "开源",
+              "body": "代码采用 AGPL-3.0，可通过下方链接请求对应源代码。仓库公开时贡献遵循其指引，否则可通过联系页面发送建议；私密安全报告请通过“安全与负责任披露”提交。资源作者保留权利。"
+            },
+            {
+              "heading": "选择标准",
+              "body": "编辑审核相关性、来源质量、访问、许可和对软件工程准备的价值，保留来源及审核证据。排名与批准不出售。付款、徽章、链接或通讯订阅不能购买批准。"
+            },
+            {
+              "heading": "项目维护者",
+              "body": "PrepKit 由下方这位开发者构建和维护。如有项目问题或希望参与贡献，请查看“联系”和“开源”页面。"
+            }
+          ],
+          "metaDescription": "了解 PrepKit 如何筛选面试准备资源、注明来源并接受贡献。"
+        }
+      }
+    },
+    "landing": {
+      "meta": {
+        "title": "软件工程面试准备与 AI 模拟面试",
+        "description": "注明来源的软件工程面试资源，加上文字模拟面试官，它的报告会引用你的原话。免费浏览，用自己的密钥练习。",
+        "ogTitle": "高效准备软件工程面试",
+        "ogAlt": "PrepKit：高效准备软件工程面试",
+        "ogFooter": "注明来源的资源 · 文字模拟面试 · 开源",
+        "ogSample": "示例报告"
+      },
+      "hero": {
+        "eyebrow": "开源 · 免费",
+        "headline": "引用你自己回答的面试官。",
+        "answer": "回答一道面试题，拿到一份按评分标准撰写、指向你原话的报告。",
+        "primary": "免费开始练习",
+        "secondary": "试一道题",
+        "email": "邮箱",
+        "searchLabel": "搜索目录",
+        "free": "免费",
+        "trustLabel": "开始使用",
+        "primaryMember": "继续练习"
+      },
+      "demo": {
+        "label": "示例",
+        "caption": "PrepKit 编写的示例，用于展示格式。不是真实评分。",
+        "report": "报告",
+        "evidence": "依据：你的第一个回答",
+        "score": "{score}/{max}",
+        "answerLabel": "你的回答",
+        "evidenceChip": "依据",
+        "answer": "我会先问清楚要保护的是什么：<ev1>每个客户端的公平性，还是整体容量</ev1>。如果按客户端限流，我会<ev2>在 Redis 里为每个 API 密钥维护一个令牌桶</ev2>，并在边缘层检查。",
+        "quote1": "每个客户端的公平性，还是整体容量",
+        "quote2": "在 Redis 里为每个 API 密钥维护一个令牌桶",
+        "quoted": "“{quote}”"
+      },
+      "sampleReport": {
+        "open": "查看示例报告",
+        "title": "示例报告：{mode}",
+        "answerLabel": "虚构的回答",
+        "rubric": "评分与说明",
+        "notYours": "这道题和回答由 PrepKit 编写，用于展示报告格式，不会为你输入的内容评分。"
+      },
+      "trust": {
+        "label": "PrepKit 数据一览",
+        "listings": "{count, plural, other {个已审核资源}}",
+        "policies": "{count, plural, other {家公司的 AI 政策}}",
+        "sessions": "{count, plural, other {次练习}}",
+        "questions": "{count, plural, other {道面试题}}",
+        "stars": "{count, plural, other {个 GitHub 星标}}"
+      },
+      "how": {
+        "title": "三步，得到一份可以核对的报告。",
+        "steps": {
+          "pick": {
+            "title": "选一道题",
+            "body": "编程、系统设计、行为面试或生成式 AI。"
+          },
+          "answer": {
+            "title": "写下你的回答",
+            "body": "用文字作答，按你自己的节奏。"
+          },
+          "report": {
+            "title": "拿到评分报告",
+            "body": "每个分数都引用它所依据的原话。"
+          }
+        },
+        "answer": "上线前要不要加缓存，我们意见不一。<a1>我把两个方案连同手头的延迟数据都写了下来</a1>，我们约定试行一周，数据显示暂时还用不上缓存。<a2>最后我们没加缓存就上线了。</a2>",
+        "sheetLabel": "面试官批注过的示例练习稿",
+        "notes": {
+          "tradeoffs": "用数据解决了分歧。",
+          "communication": "行动和结果清楚。",
+          "correctness": "没有唯一正确答案。"
+        }
+      },
+      "directory": {
+        "all": "浏览全部 {count, plural, other {# 条资源}}"
+      },
+      "practice": {
+        "title": "试试面试官",
+        "modesLabel": "练习模式",
+        "you": "你",
+        "interviewer": "面试官",
+        "try": {
+          "label": "你的回答",
+          "placeholder": "输入你的回答",
+          "submit": "前往练习",
+          "required": "请先写下回答。",
+          "note": "在你登录之前，回答只保存在这个浏览器中。在此之前不会发送任何内容。",
+          "saveFailed": "这个浏览器无法保存你的回答。请在登录前先复制。",
+          "secret": "这里似乎包含 API 密钥或令牌。请删除后重试。",
+          "continue": "仍然继续",
+          "submitMember": "继续练习"
+        },
+        "key": {
+          "title": "使用自己的密钥",
+          "link": "你的密钥如何处理"
+        },
+        "integrity": "这不是实时面试辅助工具。"
+      },
+      "samples": {
+        "technical": {
+          "question": "给定一个整数数组和一个目标值，返回和为目标值的两个数的下标。你会怎么做？",
+          "answer": "双重循环可行，但复杂度是 O(n²)。我会用一个从值映射到下标的哈希表只遍历一次：对每个数，检查目标值减去它的结果是否已经在表中，如果在，就返回这两个下标。",
+          "notes": {
+            "correctness": "单次遍历的思路正确。依据：你的第一个回答。",
+            "communication": "先从暴力解法讲起，再加以改进。",
+            "tradeoffs": "比较了 O(n²) 和 O(n) 的时间复杂度，但没有提到额外的内存开销。",
+            "ai_fluency": "这道题不涉及此项。"
+          }
+        },
+        "behavioral": {
+          "question": "讲一次你在技术决策上与队友意见不一致的经历。",
+          "answer": "上线前要不要加缓存，我们意见不一。我把两个方案连同手头的延迟数据都写了下来，我们约定试行一周，数据显示暂时还用不上缓存。最后我们没加缓存就上线了。",
+          "notes": {
+            "correctness": "未评估：行为面试题没有唯一正确答案。",
+            "communication": "情境、行动和结果都讲得很清楚。",
+            "tradeoffs": "用数据化解了分歧。",
+            "ai_fluency": "这道题不涉及此项。"
+          }
+        },
+        "system_design": {
+          "question": "我们从小处开始。你需要为一个公开 API 设计限流器，这个 API 每秒大约处理一千个请求。你会从哪里入手？",
+          "answer": "我会先问清楚我们要保护的是什么：是每个客户端的公平性，还是整体容量。如果是按客户端限流，我会在 Redis 里为每个 API 密钥维护一个带 TTL 的令牌桶，并在边缘层检查，在请求到达服务之前就先拦下。",
+          "followUp": "好。如果 Redis 有三十秒不可用，你的计数器会怎么样？",
+          "notes": {
+            "correctness": "说出了令牌桶及其运行位置。依据：你的第一个回答。",
+            "communication": "在选定设计之前先提出了澄清问题。",
+            "tradeoffs": "暂无依据：示例在回答故障场景之前就结束了。",
+            "ai_fluency": "这个简短示例中没有问到。"
+          }
+        },
+        "genai": {
+          "question": "对于一个基于 LLM 的客服聊天机器人，你会如何确认它没有编造退款政策？",
+          "answer": "我会通过检索让回答以政策文档为依据，要求每个回答引用来源段落，并在每次发布前运行一套由真实退款问题组成的评估集，标记出引用无法支撑其内容的回答。",
+          "notes": {
+            "correctness": "以文档为依据并附上引用，正好针对这种失败模式。",
+            "communication": "简短有序，从设计讲到发布前的检查。",
+            "tradeoffs": "暂无依据：没有谈到成本和延迟。",
+            "ai_fluency": "提到了基于检索的依据、引用和评估集。"
+          }
+        }
+      },
+      "policies": {
+        "methodology": "我们如何记录这些规定并标注日期"
+      },
+      "openSource": {
+        "repoCta": "在 GitHub 上查看",
+        "attributionLink": "署名与许可证"
+      },
+      "faq": {
+        "title": "常见问题",
+        "items": {
+          "isFree": {
+            "q": "PrepKit 真的免费吗？",
+            "a": "是的。浏览无需账号，免费账号包含全部功能：收藏、路线图进度和练习。没有付费方案。频率限制用于防止滥用。练习使用你自己的 OpenRouter 密钥，模型费用由 OpenRouter 向你收取。"
+          },
+          "whyKey": {
+            "q": "为什么需要自己的 API 密钥？费用是多少？",
+            "a": "模型由你选择，OpenRouter 按该模型的费率收费。详情见密钥处理政策。"
+          },
+          "different": {
+            "q": "PrepKit 和 LeetCode、NeetCode 有什么不同？",
+            "a": "LeetCode 和 NeetCode 是练习平台，有各自的题库。PrepKit 是一个目录：它链接到这类资源，标明每条资源的来源和许可方式，并提供一个文字练习面试官。PrepKit 与这两个网站均无关联。"
+          },
+          "privacy": {
+            "q": "我的数据是私密的吗？",
+            "a": "练习记录和报告不含凭据。你可以从账号导出或删除它们。PrepKit 不使用分析统计，也不做跟踪。如果你使用职位准备功能，PrepKit 绝不会收到你的完整简历。邮件通知在你开启之前保持关闭，并且从不包含你的回答。"
+          },
+          "liveInterview": {
+            "q": "可以在真实面试中使用 PrepKit 吗？",
+            "a": "不可以。PrepKit 用于面试前的练习。各公司对 AI 工具的规定不同，不同面试环节也常常不同，请查看该公司的政策，并向招聘人员确认。 未经核实的练习反馈，不是录用预测。"
+          },
+          "whereFrom": {
+            "q": "内容来自哪里？",
+            "a": "条目来自 PrepKit 获准再利用的开放许可来源，始终显示来源、许可证和版本；也来自用户提交并经编辑审核的资源。不允许再利用的网站只以标题和地址链接。代码本身以 AGPL-3.0 开源。"
+          }
+        },
+        "all": "查看全部问题"
+      },
+      "finalCta": {
+        "title": "选一道题，写下你的回答。",
+        "body": "保存报告，回头练习你想改进的部分。",
+        "primary": "开始练习"
+      },
+      "sticky": {
+        "label": "开始使用",
+        "cta": "开始练习",
+        "dismiss": "关闭"
+      },
+      "gate": {
+        "close": "关闭",
+        "fullPage": "打开完整的登录页面",
+        "save": {
+          "title": "登录即可收藏，完全免费。",
+          "body": "收藏的资源会在你的所有设备上同步。"
+        },
+        "report": {
+          "title": "登录以获取评分报告",
+          "body": "你的回答已保存在这个浏览器中。登录后添加你的 OpenRouter 密钥，然后把回答作为第一条消息发送。"
+        }
+      },
+      "founder": {
+        "title": "谁在开发 PrepKit",
+        "story": "我是一名全栈 Web 开发者，负责开发和维护 PrepKit。它以 <ltr>AGPL-3.0</ltr> 许可开源，每个条目都标明来源和许可。练习使用你自己的 OpenRouter 密钥，密钥从你的浏览器直接发送到 OpenRouter，绝不会发送给 PrepKit。",
+        "role": "开发并维护 PrepKit",
+        "newTab": "（在新标签页中打开）"
+      },
+      "bento": {
+        "title": "一切都经得起核对。",
+        "directory": {
+          "title": "免费资源，注明出处",
+          "sourceFor": "来源和许可证：{title}",
+          "sources": "来源：{parties}。许可证：{licenses}。"
+        },
+        "grading": {
+          "title": "基于证据的评分",
+          "line": "每个分数都指向得分的那句话。"
+        },
+        "rules": {
+          "title": "公司的 AI 规定",
+          "input": "公司名称",
+          "placeholder": "试试 {example}",
+          "none": "暂未收录。"
+        },
+        "byok": {
+          "line": "你的密钥从浏览器直接发往 OpenRouter，绝不经过 PrepKit。",
+          "browser": "你的浏览器",
+          "server": "PrepKit 服务器",
+          "provider": "OpenRouter"
+        },
+        "openSource": {
+          "title": "开源",
+          "cta": "阅读源代码"
+        }
+      },
+      "check": {
+        "submit": "检查我的回答",
+        "again": "再检查一次",
+        "tag": "快速检查",
+        "title": "你的回答涵盖了什么",
+        "caption": "检查在你的浏览器中运行，不会发送任何内容。它会查找面试官关注的几个要点，并引用你自己的原话。这是模式检查，不是 AI 评分。",
+        "summary": "已找到：{found}/{total}",
+        "found": "已找到",
+        "missing": "未找到",
+        "notChecked": "暂不支持检查此语言",
+        "next": "想要评分和追问？前往练习。你需要登录并连接自己的 OpenRouter 密钥。",
+        "nextMember": "想要评分和追问？使用你的 OpenRouter 密钥继续练习。",
+        "signals": {
+          "approach": {
+            "label": "思路",
+            "tip": "说出你会用的方法或数据结构。"
+          },
+          "complexity": {
+            "label": "复杂度",
+            "tip": "说明运行速度和所需内存，例如 O(n)。"
+          },
+          "edgeCases": {
+            "label": "边界情况",
+            "tip": "提一下可能出错的输入：空输入、重复值、无解。"
+          },
+          "verification": {
+            "label": "验证正确性",
+            "tip": "用一个小例子走一遍，或说明你会怎样测试。"
+          },
+          "context": {
+            "label": "背景",
+            "tip": "交代背景：项目、团队，以及当时的利害关系。"
+          },
+          "ownAction": {
+            "label": "你的贡献",
+            "tip": "说清楚你自己做了什么，而不只是团队做了什么。"
+          },
+          "result": {
+            "label": "结果",
+            "tip": "最后说明结果，有数字就带上数字。"
+          },
+          "reflection": {
+            "label": "收获",
+            "tip": "补充下次你会保留或改变的做法。"
+          },
+          "requirements": {
+            "label": "需求",
+            "tip": "先问清楚系统要做什么、为谁服务。"
+          },
+          "scale": {
+            "label": "规模",
+            "tip": "给出数字：每秒请求数、用户量、数据量。"
+          },
+          "components": {
+            "label": "组件",
+            "tip": "说出关键部件，例如缓存、数据库、队列或负载均衡器。"
+          },
+          "tradeoff": {
+            "label": "权衡",
+            "tip": "说明一个选择的代价，以及你会选择的替代方案。"
+          },
+          "grounding": {
+            "label": "依据来源",
+            "tip": "说明模型回答的依据：检索、来源或上下文。"
+          },
+          "evaluation": {
+            "label": "评估",
+            "tip": "说明你会如何在发布前衡量质量。"
+          },
+          "risk": {
+            "label": "失败情况",
+            "tip": "说明模型出错时会怎样：护栏、兜底方案、升级处理。"
+          },
+          "cost": {
+            "label": "成本与延迟",
+            "tip": "提一下令牌、延迟或预算限制。"
+          }
+        }
+      },
+      "guides": {
+        "title": "浏览指南",
+        "lede": "基于目录整理并经过审核的页面，每页都注明来源。",
+        "pages": "{count, plural, other {# 个页面}}"
+      }
+    },
+    "seo": {
+      "title": "网站地图",
+      "description": "浏览 PrepKit 的面试准备资源、学习路线、主题和公司指南，以及内容筛选、来源署名和隐私政策。",
+      "feedTitle": "PrepKit 新资源",
+      "feedDescription": "最近审核通过的软件工程面试准备资源。",
+      "llms": {
+        "tagline": "精选的软件工程面试准备资源目录。",
+        "policy": "公共资源和来源署名无需账户即可查看。公司政策是带日期的证据，并不代表面试中获准使用 AI。请向招聘人员确认最新要求。链接作品保留其各自的许可。",
+        "directory": "目录",
+        "sources": "来源与再利用",
+        "sourceLine": "{classification}；来源版本 {version}；{license}。请在各页面查看确切的来源版本、修改和声明。",
+        "noReuseGrant": "未授予再利用许可",
+        "policies": "当前政策",
+        "effective": "生效日期：{date}。",
+        "optional": "可选",
+        "sitemap": "目录站点地图",
+        "sitemapDescription": "符合条件的页面提供全部八种界面语言版本。"
+      },
+      "removedTitle": "资源已移除",
+      "removedBody": "此资源已不在目录中。请搜索其他面试准备资源。",
+      "homeLink": "首页"
+    },
+    "faqPage": {
+      "title": "常见问题",
+      "lede": "关于费用、你的密钥、隐私以及内容来源的简短解答。",
+      "meta": {
+        "title": "常见问题：费用、API 密钥、隐私与来源",
+        "description": "解答 PrepKit 的费用、使用自己的 OpenRouter 密钥、隐私、仅限练习使用以及资源来源等问题。"
+      },
+      "stuckTitle": "仍有疑问？",
+      "stuckBody": "请从你的账户联系支持团队。如果尚未登录，请先登录。",
+      "stuckLink": "联系支持"
+    },
+    "support": {
+      "title": "支持",
+      "description": "获取账户帮助。",
+      "newRequest": "新建请求",
+      "alsoEmail": "您也可以发送邮件至 {email}",
+      "category": "类别",
+      "subject": "主题",
+      "message": "消息",
+      "replyingTo": "我们将回复至：<email>{address}</email>",
+      "send": "发送请求",
+      "sendReply": "发送回复",
+      "saving": "正在发送…",
+      "saved": "您的请求已保存。",
+      "failed": "无法保存您的请求，请重试。",
+      "reply": "回复",
+      "resolve": "标记为已解决",
+      "closed": "此请求已关闭。如果仍需帮助，请新建请求。",
+      "viaEmail": "通过电子邮件",
+      "member": "会员",
+      "staff": "支持团队",
+      "system": "系统",
+      "back": "返回请求列表",
+      "inbox": "支持收件箱",
+      "all": "全部",
+      "status": "状态",
+      "priority": "优先级",
+      "search": "按请求编号、电子邮箱或主题搜索",
+      "filter": "应用筛选",
+      "updated": "最后更新",
+      "email": "会员电子邮箱",
+      "save": "保存更改",
+      "previous": "上一页",
+      "next": "下一页",
+      "categories": {
+        "account": "账户",
+        "content_issue": "内容问题",
+        "bug": "故障",
+        "feature_request": "功能请求",
+        "other": "其他"
+      },
+      "statuses": {
+        "open": "开放",
+        "awaiting_staff": "等待支持回复",
+        "awaiting_member": "等待您的回复",
+        "resolved": "已解决",
+        "closed": "已关闭"
+      },
+      "emailCopy": {
+        "confirmation": "我们已收到您的请求 [{id}]",
+        "received": "您的请求已保存。您可以回复此邮件，或在账户中继续对话。",
+        "staffReply": "PrepKit 支持团队已回复您。",
+        "newTicket": "新的支持请求",
+        "followUp": "会员后续消息",
+        "view": "查看请求",
+        "footer": "此邮件与您的 PrepKit 支持请求有关。"
+      },
+      "emptyTitle": "暂无请求",
+      "emptyBody": "请向我们发送消息，并在此处或通过电子邮件继续对话。",
+      "requiredNote": "标有 <mark></mark> 的字段为必填项。",
+      "errorSummary": "请修正标出的字段后重新发送。",
+      "offline": "你似乎处于离线状态。消息未发送，草稿仍保留在这里。",
+      "rules": {
+        "subject": "{min} 至 {max} 个字符。",
+        "message": "{min} 至 {max} 个字符。请说明发生了什么以及你当时所在的页面。不要填写密码或 API 密钥。",
+        "reply": "最多 {max} 个字符。"
+      },
+      "fieldErrors": {
+        "required": "此字段为必填项。",
+        "tooShort": "至少需要 {min} 个字符。",
+        "tooLong": "最多 {max} 个字符。"
+      }
+    },
+    "questions": {
+      "metaTitle": "按主题、公司和模式浏览面试题",
+      "metaDescription": "浏览经过审核的编程、行为、系统设计和 GenAI 面试题。每道题都注明来源和许可，并链接到原文。",
+      "heading": "面试题",
+      "intro": "经编辑审核的题目，每道题都注明来源和许可。可按练习模式、公司、难度或主题筛选，然后收藏题目，或用你自己的服务商密钥练习。",
+      "ignoredNotice": "此链接中的部分筛选条件无法识别，已被忽略。",
+      "listHeading": "题目",
+      "count": "{count, plural, other {# 道题}}",
+      "emptyTitle": "还没有发布题目",
+      "emptyBody": "编辑审核后才会发布题目。在此之前，你可以先搜索资源目录。",
+      "emptyAction": "搜索资源",
+      "noMatchTitle": "没有符合这些筛选条件的题目",
+      "noMatchBody": "试着去掉一两个筛选条件。",
+      "filtersClear": "清除筛选",
+      "pastEndTitle": "此页已超出列表末尾",
+      "pastEndBody": "列表变短了。请返回第一页。",
+      "pastEndAction": "前往第一页",
+      "errorTitle": "无法加载题目",
+      "errorBody": "你的账号没有问题。请稍后再试。",
+      "retry": "重试",
+      "filters": {
+        "heading": "筛选题目",
+        "mode": "练习模式",
+        "company": "公司",
+        "difficulty": "难度",
+        "topic": "主题",
+        "any": "全部",
+        "option": "{label}（{count}）",
+        "apply": "应用筛选",
+        "clear": "清除筛选",
+        "modeHelp": "指导类主题（例如公司的 AI 政策）没有练习模式，按模式筛选时不会显示。",
+        "companyHelp": "只有当编辑把题目与某公司的面试关联后，该公司才会出现在这里。"
+      },
+      "card": {
+        "topic": "主题",
+        "difficulty": "难度",
+        "mode": "练习模式",
+        "noMode": "无练习模式",
+        "companies": "出现于：",
+        "practice": "练习这道题"
+      },
+      "random": {
+        "action": "随机一道题",
+        "pending": "正在选题…",
+        "resultHeading": "这道题符合你的筛选条件：",
+        "open": "打开题目",
+        "exhaustedTitle": "你最近已经练过所有符合条件的题目",
+        "exhaustedBody": "符合这些筛选条件的每道题都出现在你最近 40 次练习中。请更改筛选条件，或再练几次后回来。",
+        "empty": "没有符合这些筛选条件的题目。",
+        "failed": "无法选出题目。请重试。",
+        "memberNote": "会使用你的筛选条件。登录后会跳过你最近 40 次练习中的题目。"
+      },
+      "pagination": {
+        "label": "题目分页",
+        "previous": "上一页",
+        "next": "下一页",
+        "status": "第 {page} 页，共 {count} 页"
+      }
+    },
+    "questionPatternGuides": {
+      "arrays": {
+        "what": "输入是一个带下标的序列，需要遍历、计数或重新排列其中的元素。很多题会把一次遍历和哈希表或累加和结合起来。",
+        "when": "题目给出一组数字或元素，要求找出一对元素、一个子数组或一个计数，或者原地修改数组。如果最直接的双重循环看起来太慢，可以考虑借助额外空间只遍历一次。",
+        "pitfalls": "两端的差一错误，在遍历数组的同时修改它，以及忘记处理空输入、只有一个元素或全部重复的输入。"
+      },
+      "strings": {
+        "what": "处理字符序列的问题：比较、计数、解析或构造文本。很多题最终会变成作用在字符上的数组技巧。",
+        "when": "题目提到字母异位词、回文、子串、解析某种格式或改写文本。字符计数或一个小而固定的字符集往往是关键。",
+        "pitfalls": "假设输入只有普通 ASCII，而实际上可能包含任意 Unicode 字符；在循环中用拼接构造字符串；忽略大小写或空白字符的规则。"
+      },
+      "linked-lists": {
+        "what": "处理由 next 指针串起来的节点。无法直接跳到某个下标，只能沿着链表走并重新连接指针。",
+        "when": "输入是链表头节点，或者要求反转、合并、重排链表，找到中间节点，或检测环。",
+        "pitfalls": "过早覆盖指针导致丢失链表的剩余部分，没有处理空链表或单节点链表，以及在头节点可能变化时不使用哑节点。"
+      },
+      "trees": {
+        "what": "处理带子节点的节点，最常见的是二叉树和二叉搜索树，通常用深度优先或广度优先遍历来解。",
+        "when": "输入是根节点，或者答案取决于深度、路径、祖先、子树或节点的排序顺序。",
+        "pitfalls": "忘记处理空子节点的终止条件，混淆递归调用返回的值和它更新的状态，以及以为任何二叉树都是平衡的搜索树。"
+      },
+      "graphs": {
+        "what": "处理元素及其之间连接的问题，通常用广度优先搜索、深度优先搜索、拓扑排序或最短路径算法来探索。",
+        "when": "题目涉及网络、依赖关系、可以在其中移动的网格、岛屿，或任何可以建模为节点和边的东西。",
+        "pitfalls": "缺少访问集合或更新太晚导致节点被访问两次，把有向边当作无向边处理，以及漏掉非连通图的部分区域。"
+      },
+      "heaps": {
+        "what": "在元素不断加入或移出的同时，需要快速取得最小或最大元素的问题。优先队列正是做这件事的。",
+        "when": "题目要求前 k 大或前 k 小的元素、动态中位数、合并多个有序流，或者总是先处理下一个代价最小的元素。",
+        "pitfalls": "该用最大堆时用了最小堆（或者反过来），只需要 k 个元素却对整个输入排序，以及没有定义相等元素的先后顺序。"
+      },
+      "recursion": {
+        "what": "让同一个函数作用在规模更小的同类问题上，直到遇到可以直接给出答案的终止条件。",
+        "when": "输入具有自相似结构，例如树、嵌套结构或可以拆分的区间，或者 n 的答案可以很容易地由更小规模的答案推出。",
+        "pitfalls": "缺少终止条件或条件写错，输入很大时调用深度导致栈溢出，以及没有缓存而反复求解同一个子问题。"
+      },
+      "backtracking": {
+        "what": "每次做一个选择来逐步构造候选答案，一旦某个选择不可能得到有效结果就立即撤销。",
+        "when": "题目要求列出满足某条规则的所有组合、排列、子集或摆放方式，而且输入规模通常很小。",
+        "pitfalls": "分支返回后没有恢复状态，输入含重复值时产生重复结果，以及剪枝太晚导致搜索过慢。"
+      },
+      "binary-search": {
+        "what": "每一步把有序的搜索空间缩小一半，在对数时间内找到某个值或边界。",
+        "when": "输入有序或经过旋转，或者可以提出一个是非问题，其答案在所有可能答案的范围内只翻转一次。",
+        "pitfalls": "边界不再移动导致死循环，最终下标差一，以及在某些语言中计算中点时整数溢出。"
+      },
+      "sliding-window": {
+        "what": "在数组或字符串上维护一个连续区间，在向前移动其边界的同时更新一个滚动状态。",
+        "when": "题目要求满足某个条件的最长、最短或最优的连续子数组或子串。",
+        "pitfalls": "每一步都重新计算整个窗口，在错误的时机收缩窗口，以及在负数会破坏扩张和收缩规则时仍然使用它。"
+      },
+      "two-pointers": {
+        "what": "让两个下标在序列中移动，可以从两端向中间，也可以以不同速度前进，从而避免嵌套循环。",
+        "when": "输入有序或可以排序，或者题目要求找数对、原地划分、去重，或从两端开始比较。",
+        "pitfalls": "比较之后移动了错误的指针，跳过重复元素的方式不对，以及用在无序输入上，导致依赖顺序的推理不再成立。"
+      },
+      "intervals": {
+        "what": "处理有起点和终点的区间。通常做法是先排序，再按顺序扫描。",
+        "when": "输入是一组会议、时间段或线段，题目问的是重叠、合并、空隙，或者需要多少个会议室。",
+        "pitfalls": "按错误的端点排序，没处理好只在边界相接的区间，以及没有明确端点是否包含在内。"
+      },
+      "dynamic-programming": {
+        "what": "把问题拆成相互重叠的子问题，并保存每个子问题的答案，让它只计算一次。",
+        "when": "题目要求计数、最小值、最大值或判断某件事是否可行，而较大输入的答案取决于较小输入的答案。",
+        "pitfalls": "状态定义过于模糊，写不出状态转移；边界条件错误；以及填表顺序不对，需要的值还没算出来。"
+      },
+      "stacks": {
+        "what": "用后进先出的结构保存那些仍在等待匹配项或之后更大值的元素。",
+        "when": "题目涉及括号匹配、表达式求值、撤销历史，或寻找下一个更大或更小的元素。",
+        "pitfalls": "从空栈中弹出，结束时栈里还留着未检查的元素，以及在需要下标时却存了值。"
+      },
+      "greedy": {
+        "what": "每一步都做出当前看来最好的选择，并且不再回头修改。只有在能证明这个选择始终安全时才成立。",
+        "when": "题目要求最小值或最大值，而一条简单的排序规则（例如结束最早的优先）似乎就能得到答案。",
+        "pitfalls": "没有证明也没检查反例就相信某条规则，按错误的键排序，以及没有发现其实需要动态规划的情况。"
+      },
+      "mathematics": {
+        "what": "更依赖数的性质、算术、计数或几何，而不是某种特定数据结构的问题。",
+        "when": "题目涉及数位、质数、整除、幂、坐标、排列计数，或可能超出整数范围的结果。",
+        "pitfalls": "整数溢出，用相等判断比较浮点数，负数取模，以及 0 或 1 这类边界情况。"
+      },
+      "bit-manipulation": {
+        "what": "用 AND、OR、XOR 和移位运算直接处理整数的二进制形式。",
+        "when": "题目提到位、2 的幂、只出现一次或缺失的数、小集合的子集，或者要求常数额外空间。",
+        "pitfalls": "运算符优先级出错，负数和右移时的符号处理，以及不同语言中整数位宽不同。"
+      },
+      "system-design": {
+        "what": "关于如何设计一个服务的开放式问题：它的组件、数据流和存储，以及在高负载和故障时的表现。",
+        "when": "题目给出一个要构建的产品或功能，例如 URL 短链接服务或信息流，并问如何设计它，而不是写代码实现。",
+        "pitfalls": "还没对需求和规模达成一致就开始画框图，跳过权衡取舍，以及从不讨论故障或数据一致性。"
+      }
+    },
+    "study": {
+      "related": "相关备考资料",
+      "notice": "这些是 PrepKit 的学习建议，不代表雇主推荐，也不预测面试题目。",
+      "start": "按经验水平选择起点",
+      "ordering": "排序依据：页面明确选用的资料、已知免费访问方式、最近的链接检查时间。链接检查不能证明内容仍然最新。未经审阅的受众水平不作分类。",
+      "rules": {
+        "explicit-node-target": "为此路线的学习目标选用。",
+        "shared-reviewed-node": "为同一路线学习目标选用。",
+        "reviewed-question-resource": "经审阅的题目与资源关联。",
+        "reviewed-company-study": "为已记录的公司面试环节选用。"
+      }
+    },
+    "taxonomy": {
+      "itemKinds": {
+        "listing": {
+          "one": "资源",
+          "other": "资源"
+        },
+        "company": {
+          "one": "公司",
+          "other": "公司"
+        },
+        "question": {
+          "one": "题目",
+          "other": "题目"
+        },
+        "roadmap": {
+          "one": "路线图",
+          "other": "路线图"
+        }
+      }
+    },
+    "originalQuestions": {
+      "label": "本题由 PrepKit 编辑撰写，仅供练习，没有任何报告显示有公司在面试中问过这道题。",
+      "difficultyEstimate": "{difficulty}（PrepKit 估计）",
+      "kinds": {
+        "concept": "概念",
+        "coding": "编程",
+        "system_design": "系统设计",
+        "behavioral": "行为面试",
+        "language": "编程语言"
+      },
+      "chips": {
+        "kind": "类型",
+        "topic": "主题",
+        "language": "语言",
+        "difficulty": "难度",
+        "pattern": "解题模式"
+      },
+      "index": {
+        "metaTitle": "PrepKit 编辑撰写的面试练习题",
+        "metaDescription": "按主题和编程语言整理的原创练习题，每道题都附有提示、优秀回答应涵盖的要点、常见误区和追问。",
+        "heading": "练习题",
+        "intro": "这些题目由 PrepKit 编辑专为练习撰写。每道题都附有逐步深入的提示、优秀回答应涵盖的要点、常见误区和追问。没有任何报告显示某家公司在面试中问过这些题。",
+        "filtersHeading": "筛选练习题",
+        "all": "全部",
+        "option": "{label}（{count}）",
+        "count": "{count, plural, other {# 道题}}",
+        "anyLanguage": "不限语言",
+        "ignoredNotice": "此链接中的部分筛选条件无法识别，已被忽略。",
+        "emptyTitle": "暂未发布练习题",
+        "emptyBody": "编辑会在审核后发布每道题。在此之前，你可以浏览已审核的题目参考。",
+        "emptyAction": "浏览题目",
+        "noMatchTitle": "没有符合这些筛选条件的练习题",
+        "noMatchBody": "试着去掉一两个筛选条件。",
+        "clear": "清除筛选",
+        "pastEndTitle": "此页已超出列表末尾",
+        "pastEndBody": "列表变短了。请返回第一页。",
+        "pastEndAction": "前往第一页",
+        "errorTitle": "无法加载练习题",
+        "errorBody": "你的账号没有问题。请稍后再试。",
+        "retry": "重试",
+        "pagination": {
+          "label": "练习题分页",
+          "previous": "上一页",
+          "next": "下一页",
+          "status": "第 {page} 页，共 {count} 页"
+        }
+      },
+      "detail": {
+        "metaTitle": "{title}：练习题",
+        "metaDescription": "PrepKit 编辑撰写的{topic}练习题，附有提示、优秀回答应涵盖的要点、常见误区和追问。",
+        "promptHeading": "题目",
+        "snippetLabel": "本题代码",
+        "practiceCta": "与面试官练习这道题",
+        "practiceHelp": "仅文字的练习，从这道题开始。如果你还没登录或还没添加自己的 OpenRouter 密钥，会先完成这一步。",
+        "hintsHeading": "提示",
+        "hintsHelp": "请逐条展开提示，每条都会多透露一点。",
+        "hint": "提示 {number}",
+        "outlineHeading": "优秀回答应涵盖的要点",
+        "outlineShow": "显示示例提纲",
+        "pitfallsHeading": "常见误区",
+        "followUpsHeading": "追问",
+        "relatedHeading": "相关练习题",
+        "roadmapsHeading": "使用这道题的路线图步骤",
+        "roadmapStep": "<roadmap></roadmap>：<step></step>",
+        "continueHeading": "继续学习",
+        "guide": "指南：{title}",
+        "browseTopic": "浏览{topic}相关资源",
+        "moreOnTopic": "更多{topic}练习题",
+        "allPractice": "全部练习题",
+        "reviewed": "审核日期",
+        "level": "级别：{level}",
+        "levels": {
+          "junior": "初级",
+          "mid": "中级",
+          "senior": "高级"
+        },
+        "dimensions": "练习报告评估：{dimensions}"
+      },
+      "directory": {
+        "heading": "PrepKit 练习题"
+      },
+      "questionsIntro": {
+        "heading": "PrepKit 编辑撰写的练习题",
+        "body": "除了下方经过审核的题目参考，PrepKit 编辑还撰写了自己的练习题，附有提示和回答要点。没有任何报告显示有公司问过这些题。",
+        "action": "浏览练习题"
+      }
+    },
+    "notifications": {
+      "settings": {
+        "title": "邮件通知",
+        "intro": "以下通知默认全部关闭，由你自行开启。每封邮件都有一个链接，可以再次关闭该通知。",
+        "offline": "你似乎已离线，设置未保存。",
+        "drills": {
+          "label": "专项练习提醒",
+          "hint": "每天最多一封邮件，并且只在有专项练习到期时发送。邮件绝不包含你的回答。",
+          "options": {
+            "off": "关闭",
+            "daily": "有专项练习到期时每天发送",
+            "three_weekly": "每周最多三次"
+          }
+        },
+        "cap": {
+          "label": "每日专项练习数",
+          "hint": "一天内最多显示多少个到期的专项练习。其余的顺延到第二天。",
+          "option": "{count, plural, other {# 个专项练习}}"
+        },
+        "alerts": {
+          "label": "已保存公司的变更",
+          "hint": "涵盖你保存的公司在 AI 使用政策上的变更。",
+          "options": {
+            "off": "关闭",
+            "each": "每次变更都发邮件给我",
+            "weekly": "每周发一封汇总邮件给我"
+          }
+        },
+        "lifecycle": {
+          "label": "在我的第一份练习报告之后给我发一封总结邮件",
+          "hint": "在你的第一份报告之后只发一封邮件，指出你得分最低的技能，并附上对应专项练习的链接。"
+        }
+      },
+      "unsubscribe": {
+        "title": "停止接收这些邮件",
+        "body": "无需登录。登录链接仍会照常发送。",
+        "confirm": "停止接收这些邮件",
+        "settings": "打开邮件设置",
+        "scopes": {
+          "drill_reminders": "这会关闭专项练习提醒邮件。",
+          "policy_alerts": "这会关闭有关你所保存公司变更的邮件。",
+          "lifecycle": "这会关闭练习报告之后的总结邮件。"
+        },
+        "states": {
+          "done": {
+            "title": "你不会再收到这些邮件",
+            "body": "你可以随时在设置中重新开启。"
+          },
+          "invalid": {
+            "title": "此链接无效",
+            "body": "链接可能不完整。请从邮件中重新打开，或登录后更改设置。"
+          },
+          "error": {
+            "title": "无法保存",
+            "body": "没有任何更改。请稍后重新打开邮件中的链接。"
+          }
+        }
+      },
+      "email": {
+        "drill": {
+          "subject": "{count, plural, other {今天有 # 个专项练习到期}}",
+          "body": "{count, plural, other {今天有 # 个专项练习到期。}}",
+          "skills": "涉及技能：{skills}。",
+          "cta": "打开你的专项练习",
+          "why": "你收到这封邮件，是因为你开启了专项练习提醒。",
+          "settings": "更改发送频率",
+          "unsubscribe": "停止专项练习提醒",
+          "footer": "PrepKit 每天最多发送一次专项练习提醒，并且只在提醒开启时发送。",
+          "minutes": "{minutes, plural, other {总共大约需要 # 分钟。}}"
+        },
+        "policy": {
+          "subject": "{count, plural, =1 {{company} 的 AI 政策有变更} other {你保存的 # 家公司的 AI 政策有变更}}",
+          "weeklySubject": "{count, plural, other {你的每周 AI 政策汇总：# 项变更}}",
+          "intro": "你保存的一家公司变更了面试中的 AI 使用政策。",
+          "weeklyIntro": "本周，你保存的公司变更了以下 AI 使用政策。",
+          "none": "未设置",
+          "before": "变更前",
+          "after": "现在",
+          "sourceDate": "来源日期",
+          "published": "发布日期",
+          "note": "附注：",
+          "source": "查看来源",
+          "history": "查看历史",
+          "confirm": "政策会变化，不同轮次也可能不同。请向招聘人员确认你这次面试的规则。",
+          "cta": "查看所有近期变更",
+          "why": "你收到这封邮件，是因为你保存了这家公司，并选择每次变更都接收邮件。",
+          "whyWeekly": "你收到这封邮件，是因为你保存了这些公司，并选择接收每周汇总。",
+          "settings": "更改提醒设置",
+          "unsubscribe": "停止政策提醒",
+          "footer": "PrepKit 只在政策提醒开启时发送提醒。每项变更只发送一次。"
+        },
+        "firstReport": {
+          "subject": "你的第一份练习报告：加强“{skill}”",
+          "body": "在你的第一份练习报告中，“{skill}”得分最低：{score} / 4。",
+          "drill": "{minutes, plural, other {针对这项技能的简短专项练习已准备好，大约需要 # 分钟。}}",
+          "cta": "打开专项练习",
+          "practiceOnly": "分数只是练习反馈，不代表对任何面试结果的预测。",
+          "why": "你收到这封邮件，是因为你选择在第一份练习报告之后接收一份总结。",
+          "settings": "邮件设置",
+          "unsubscribe": "不再接收此邮件",
+          "footer": "PrepKit 只发送一次这份总结，并且只在该选项开启时发送。"
+        }
+      }
+    },
+    "jobs": {
+      "entry": {
+        "title": "为特定职位做准备",
+        "body": "粘贴职位描述，获取针对该职位的练习题，以及需要弥补的差距清单。",
+        "action": "为职位做准备"
+      },
+      "practice": {
+        "back": "返回此职位"
+      },
+      "connect": {
+        "title": "模型与密钥",
+        "intro": "本页的模型调用会使用你自己的密钥，从此浏览器直接发送给你的服务商。PrepKit 不会接收你的密钥。服务商对每次调用计费，并适用其条款和数据保留规则。如果回复无法使用，PrepKit 会再请求一次，这次请求同样计费。"
+      },
+      "list": {
+        "title": "职位",
+        "description": "你正在准备的职位，每个职位都有职位简报、题目、轮次和差距。",
+        "new": "为职位做准备",
+        "errorTitle": "无法加载你的职位",
+        "retry": "重新加载",
+        "emptyTitle": "还没有职位",
+        "emptyBody": "粘贴职位描述，获取职位简报、针对该职位的练习题，以及需要弥补的差距清单。",
+        "date": "面试日期：{date}",
+        "noDate": "未设面试日期",
+        "stateGaps": "差距改进计划已就绪",
+        "stateQuestions": "题目已就绪",
+        "stateBrief": "职位简报已保存"
+      },
+      "setup": {
+        "title": "为特定职位做准备",
+        "description": "粘贴职位描述。你的模型（使用你自己的密钥调用）会列出该职位的要求；如果你添加了简历，还会将要求与简历逐项对照，并为该职位编写练习题。",
+        "progress": "步骤",
+        "stepLabel": "{number}. {name}",
+        "steps": {
+          "input": "职位描述和简历",
+          "brief": "检查简报",
+          "consent": "保存职位",
+          "questions": "练习题"
+        },
+        "status": {
+          "brief": "正在阅读职位描述…",
+          "questions": "正在编写练习题…"
+        },
+        "errors": {
+          "provider": "服务商未能完成请求。请检查你的密钥、余额和模型，然后重试。没有保存任何内容。",
+          "invalid": "即使再次请求，模型的回复仍无法使用。请重试，或选择其他模型。",
+          "aborted": "请求已停止。没有保存任何内容。",
+          "save": "PrepKit 无法保存。你的内容仍在这里，请重试。"
+        },
+        "post": {
+          "label": "职位描述",
+          "hint": "{count} / {max} 个字符。请粘贴完整的职位描述：要求会从中引用。",
+          "invalid": "请至少输入 80 个字符，并删除任何看起来像密码或 API 密钥的内容。"
+        },
+        "company": "公司（可选）",
+        "companyNone": "未列出或未选择",
+        "date": "面试日期（可选）",
+        "round": "下一轮（可选）",
+        "roundNone": "不确定",
+        "rounds": {
+          "recruiter_screen": "招聘人员电话沟通",
+          "coding": "编程",
+          "system_design": "系统设计",
+          "behavioral": "行为面试",
+          "ai_engineering": "AI 工程",
+          "ai_allowed": "使用 AI 助手的轮次",
+          "take_home": "带回家完成的作业"
+        },
+        "resume": {
+          "legend": "简历（可选）",
+          "why": "添加简历后，你的模型会引用与每项要求相符的简历原句。不添加简历时，职位简报和差距改进计划将基于职位描述，以及之后你的练习回答。",
+          "pdf": "读取 PDF",
+          "reading": "正在此浏览器中读取 PDF…",
+          "pdfResult": {
+            "read": "已从 PDF 中读取文本，请在下方检查。",
+            "truncated": "只读取了前 10 页，请在下方检查文本。",
+            "too_large": "此 PDF 超过 5 MB，请改为粘贴文本。",
+            "not_pdf": "此文件不是 PDF，请改为粘贴文本。",
+            "no_text": "此 PDF 中没有 PrepKit 能读取的文本，扫描件常有这种情况。请改为粘贴文本。",
+            "unreadable": "无法读取此 PDF，请改为粘贴文本。"
+          },
+          "paste": "或粘贴文本",
+          "invalid": "请删除任何看起来像密码或 API 密钥的内容。",
+          "remember": "在此标签页中记住我的简历",
+          "rememberHint": "默认关闭。开启后，你的简历文本会保存在此标签页的存储中，直到你关闭标签页、取消勾选此项、选择“重新开始”或退出登录。部分浏览器在重新打开已关闭的标签页时会恢复它，而且此页面上运行的任何脚本都可能读取它。关闭时，完整文本只保留在此页面的内存中，刷新即会清除。",
+          "preview": "检查你的服务商将收到的文本（{count, plural, =0 {未发现联系方式} other {已删除 # 项联系方式}}）。过滤可能有遗漏，如有需要，请在上方编辑简历。",
+          "skipped": "未添加简历。你可以在没有简历的情况下继续。"
+        },
+        "providerNotice": "当你选择“读取职位描述”时，此浏览器会将职位描述、你选择的公司和轮次，以及上方显示的简历文本发送给你的服务商，并适用其条款、费用和数据保留规则。在这一步，PrepKit 不会收到其中任何内容。",
+        "makeBrief": "读取职位描述",
+        "discard": "重新开始",
+        "consent": {
+          "what": "保存此职位会在你的 PrepKit 账户中存储以下内容：",
+          "post": "你粘贴的职位描述、它的指纹（哈希值），以及你选择的公司、面试日期和轮次（如有）；",
+          "brief": "职位简报：职位名称、公司名称、级别、各项要求及其在职位描述中的引文。如果你添加了简历，PrepKit 会存储简历是否符合每项要求（是或否），并且仅在你于下方选择时，存储被引用的简历原句；",
+          "where": "存储在 PrepKit 的数据库中，并与你的账户关联。你之后为此职位创建的练习题和差距改进计划也会一并存储；",
+          "control": "它会一直保留，直到你删除为止。你可以随时在它的页面上下载或删除它。你的账户数据下载中包含它，删除账户也会将其删除；",
+          "notStored": "PrepKit 绝不会收到你的完整简历或你的服务商密钥。",
+          "includeResume": "同时存储被引用的简历原句",
+          "includeResumeHint": "仅限简报中引用的简短语句。保持关闭则不会存储你简历中的任何文本。",
+          "agree": "我同意 PrepKit 按上述说明存储此职位",
+          "save": "保存职位"
+        },
+        "back": "返回",
+        "next": "继续",
+        "questions": {
+          "intro": "接下来，你的模型会为此职位编写 8 到 12 道练习题，并在合适时采用 PrepKit 审核过的题目。",
+          "make": "编写题目",
+          "later": "稍后再做",
+          "providerNotice": "此浏览器会将职位名称、级别、轮次和要求、你的简历是否符合每项要求，以及匹配的 PrepKit 题目标题发送给你的服务商。它不会发送职位描述或你的简历。"
+        },
+        "draftNotice": "此标签页会保留你的职位描述、你的选择和职位简报，直到你关闭标签页、选择“重新开始”、完成题目或退出登录。只有在你选择记住简历时，引用的简历原句才会保留在这里。"
+      },
+      "brief": {
+        "notAJobPost": "这看起来不像职位描述。请返回并粘贴职位描述。",
+        "notTechnical": "这份职位描述没有技术要求，因此练习将侧重行为面试题。",
+        "noResume": "未添加简历，因此简报中没有任何要求的简历依据。",
+        "noResumeStored": "此职位未存储任何简历原句。",
+        "title": "职位名称",
+        "seniority": "级别：{level}",
+        "levels": {
+          "junior": "初级",
+          "mid": "中级",
+          "senior": "高级",
+          "staff": "资深或首席",
+          "unclear": "未说明"
+        },
+        "rounds": "提到的轮次：{rounds}",
+        "requirement": "要求 {number}",
+        "importance": "重要程度",
+        "must": "必需",
+        "nice": "加分项",
+        "remove": "删除要求 {number}",
+        "removeShort": "删除",
+        "fromPost": "职位描述原文：",
+        "fromResume": "你的简历原文：",
+        "noEvidence": "在你的简历中未找到匹配的语句。",
+        "matchedNotKept": "你的简历符合这项要求。只有在你选择保留时，才会显示该原句。"
+      },
+      "rounds": {
+        "opening": "我正在准备 {title} 职位的面试。请开始这一轮。",
+        "failed": "无法开始这一轮，请重试。",
+        "mode": "轮次",
+        "persona": "面试官风格",
+        "keyNote": "这一轮会在此标签页的练习页面中打开，你在那里输入密钥。如果你开启了“在此标签页中保留我的密钥”，该密钥会自动填入。",
+        "start": "开始这一轮"
+      },
+      "gaps": {
+        "title": "差距改进计划",
+        "make": "编写差距改进计划",
+        "remake": "重新编写",
+        "making": "正在编写差距改进计划…",
+        "ready": "你的这一轮已有报告。现在你的模型可以据此编写差距改进计划。",
+        "needRound": "请先完成一轮并获得反馈。差距改进计划基于该报告生成。",
+        "severity": {
+          "high": "高",
+          "medium": "中",
+          "low": "低"
+        },
+        "evidence": {
+          "answer": "你的回答：",
+          "missing_resume": "你的简历中没有这方面的依据。",
+          "no_resume": "此职位未添加简历，因此这一项基于职位描述和你的练习回答。",
+          "not_shown": "你的简历涵盖这一点，但你的练习回答还没有体现出来。"
+        },
+        "drill": "专项练习：{dimension}",
+        "more": "{count, plural, other {另外 # 项差距}}",
+        "regenerate": "重新编写计划，完整说明每项差距。",
+        "providerNotice": "此浏览器会将职位要求、你的简历是否符合每项要求，以及你在该职位练习轮次中的回答及其得分发送给你的服务商。"
+      },
+      "page": {
+        "metaTitle": "职位",
+        "metaDescription": "你正在准备的职位：职位简报、练习题、轮次和差距改进计划。",
+        "interviewOn": "面试日期：{date}",
+        "noDate": "未设面试日期",
+        "created": "职位已保存。在下方编写练习题，或开始一轮练习。",
+        "brief": "职位简报",
+        "questions": "练习题",
+        "fromBank": "来自 PrepKit 题库",
+        "generated": "由你的模型为此职位编写",
+        "startRound": "开始一轮",
+        "rounds": "你的轮次",
+        "roundReport": "反馈已就绪",
+        "roundOpen": "进行中",
+        "dated": "面试前的计划",
+        "rest": "没有安排。休息或复习。",
+        "dayItem": {
+          "round": "完成一轮完整的练习。",
+          "review": "复习你的笔记。今天没有新内容。"
+        },
+        "data": "你的数据",
+        "stored": "已于 {date} 经你同意存储。",
+        "date": "面试日期",
+        "saveDate": "保存日期",
+        "saveFailed": "日期未保存，请重试。",
+        "export": "下载此职位（JSON）",
+        "delete": "删除此职位",
+        "deleteTitle": "要删除此职位吗？",
+        "deleteBody": "职位描述、职位简报、已保存的题目和差距改进计划都会被删除。你为此职位进行的练习轮次会保留在练习记录中，包括其题目、对话记录和反馈。如果想删除它们，请在那里删除。你的服务商保留的副本遵循其自身规则。",
+        "deleteConfirm": "删除",
+        "cancel": "取消",
+        "deleting": "正在删除…",
+        "deleteFailed": "职位未删除，请重试。",
+        "followCompany": "关注 {company}",
+        "followCompanyBody": "保存 {company}，即可关注其面试 AI 使用政策的变更。",
+        "datedLater": "距离面试两周时，这里会显示一份截至面试当天的逐日计划。"
+      }
+    },
+    "drills": {
+      "metaTitle": "专项练习",
+      "metaDescription": "根据你自己的练习报告生成的简短练习题。",
+      "title": "专项练习",
+      "description": "每个专项练习都会让你重做一道之前觉得吃力的题，并附上报告中的建议。每个大约需要五分钟。",
+      "settingsNote": "可在<link>设置</link>中调整每日上限和提醒邮件。",
+      "errorTitle": "无法加载你的专项练习。",
+      "retry": "重试",
+      "weekly": {
+        "title": "本周没有完整的模拟面试",
+        "body": "专项练习每次只练一项技能。每周做一次完整的模拟面试，你的档案也能反映完整面试的表现。",
+        "action": "开始模拟面试"
+      },
+      "empty": {
+        "title": "还没有专项练习",
+        "body": "生成练习报告后，每项得分为 2 或更低的技能都会变成一个简短的专项练习。",
+        "action": "开始模拟面试"
+      },
+      "due": {
+        "heading": "今日到期",
+        "count": "{count, plural, =0 {今天没有到期的专项练习。} other {今天有 # 个专项练习到期。}}",
+        "overCap": "你的每日上限是 {cap} 个，所以{count, plural, other {另外 # 个专项练习}}会顺延到明天。",
+        "minutes": "{minutes, plural, other {总共大约需要 # 分钟。}}"
+      },
+      "card": {
+        "topic": "主题专项练习：{topic}",
+        "done": "已完成",
+        "dueToday": "今日到期",
+        "dueOn": "{date}到期",
+        "open": "打开",
+        "lastScore": "上次得分：{score} / 4",
+        "reportScore": "报告得分：{score} / 4",
+        "noScore": "暂无得分",
+        "attempts": "{count, plural, =0 {尚未尝试} other {已尝试 # 次}}",
+        "start": "开始"
+      },
+      "upcoming": {
+        "heading": "即将到来",
+        "empty": "今天之后没有已安排的专项练习。"
+      },
+      "all": {
+        "heading": "你的全部专项练习",
+        "body": "你的所有专项练习，包括进行中和已完成的。删除专项练习时，也会删除其中的回答，以及这些回答计入你档案的分数。"
+      },
+      "topics": {
+        "heading": "主题专项练习",
+        "body": "从某个主题下经过审核的 AI 工程题目中，最多添加五个专项练习。",
+        "label": "主题",
+        "option": "{topic}（{count, plural, other {# 道已审核的题目}}）",
+        "add": "添加专项练习",
+        "added": "{count, plural, =0 {没有新增专项练习：这个主题的每道题你都已有对应的专项练习。} other {已添加 # 个专项练习。}}",
+        "error": "无法添加专项练习，请重试。",
+        "none": "目前还没有发布经过审核的 AI 工程题目。"
+      },
+      "delete": {
+        "action": "删除",
+        "title": "删除这个专项练习？",
+        "confirm": "这会删除该专项练习、你的回答，以及这些回答计入你档案的分数。此操作无法撤销。",
+        "confirmAction": "删除专项练习",
+        "cancel": "保留",
+        "deleting": "正在删除…",
+        "error": "无法删除该专项练习，请重试。"
+      },
+      "page": {
+        "metaTitle": "专项练习",
+        "metaDescription": "针对单项技能的一道简短练习题。",
+        "fromReport": "来自你{date}的模拟面试：这个回答在“{dimension}”上得分 {score} / 4。",
+        "fromTopic": "主题“{topic}”的专项练习，按“{dimension}”评分。",
+        "back": "全部专项练习",
+        "question": "题目",
+        "said": "你当时的回答",
+        "tips": "这次试试",
+        "noTips": "完整回答整个问题，并举一个具体的例子。",
+        "retired": "你在每个复习间隔都通过了这个专项练习，因此它已完成。你仍可以查看和删除它。",
+        "answerHeading": "你的回答",
+        "timeNote": "预计用时约五分钟。",
+        "providerNotice": "评分时，此浏览器会使用你自己的密钥，将你的回答、题目和建议发送给你的服务商。PrepKit 不会接收你的密钥。PrepKit 会保存你的回答、分数以及评分所依据的引文。",
+        "history": "之前的尝试",
+        "historyEmpty": "你还没有尝试过这个专项练习。",
+        "attemptScore": "{score} / 4",
+        "attemptNotAssessed": "未评估",
+        "attemptAnswer": "你的回答"
+      },
+      "screen": {
+        "answer": "你的回答",
+        "answerHelp": "按你在面试中会说的方式来写。",
+        "grade": "为我的回答评分",
+        "grading": "正在评分…",
+        "saving": "正在保存…",
+        "resume": "你的回答已保存。完成评分即可结束这个专项练习。",
+        "result": "结果",
+        "score": "{score} / 4",
+        "before": "之前：{score} / 4",
+        "beforeNone": "之前没有得分",
+        "notAssessed": "未评估",
+        "notAssessedBody": "评分时没有在你的回答中找到与这项技能相关的内容，因此没有得分。这个专项练习明天会再次出现。",
+        "evidence": "摘自你的回答",
+        "tips": "下次可以",
+        "done": "你在最后一个间隔也通过了。这个专项练习已完成。",
+        "nextOn": "这个专项练习将于{date}再次出现。",
+        "another": "返回全部专项练习",
+        "errors": {
+          "provider": "你的服务商没有返回评分。本次不计数，请重试。",
+          "invalid": "即使重试了一次，你的服务商返回的评分仍无法使用。本次不计数。请重试或换一个模型。",
+          "rate": "短时间内消息过多。请稍等片刻再试。",
+          "save": "评分未能保存，请重试：你的回答和评分仍保留在这个标签页中。",
+          "validation": "请先写下回答，且不要包含密码或密钥。",
+          "conflict": "这个专项练习已在另一个标签页中更改，请重新加载页面。"
+        }
+      }
+    },
+    "companyChanges": {
+      "link": "查看近期 AI 政策变更",
+      "none": "未设置",
+      "summary": "{count, plural, other {变更历史（# 项变更）}}",
+      "minor": "次要",
+      "beforeAfter": "由 {before} 改为 {after}",
+      "dates": "发布于 {published} · 来源日期：{source}",
+      "source": "来源",
+      "note": "编辑附注：",
+      "noteLanguage": "附注语言：{language}。",
+      "fields": {
+        "allowsAI": "面试中的 AI 使用",
+        "verificationStatus": "核实程度",
+        "policySourceUrl": "来源链接",
+        "sourcePublishedAt": "来源日期"
+      },
+      "page": {
+        "metaTitle": "公司面试 AI 政策的近期变更",
+        "metaDescription": "PrepKit 追踪的各公司面试 AI 使用政策的变更记录，每条都注明日期：改了什么、变更前后的值以及来源。",
+        "heading": "近期 AI 政策变更",
+        "intro": "每条记录是某家公司面试 AI 使用政策的一次变更，注明日期，并列出变更前后的值和来源。政策会变化，请务必向招聘人员确认。",
+        "feed": "订阅更新源",
+        "policies": "公司 AI 使用政策",
+        "listHeading": "变更（最新在前）",
+        "errorTitle": "无法加载变更。",
+        "emptyTitle": "还没有发布任何变更",
+        "emptyBody": "我们追踪的公司变更 AI 使用政策后，变更会连同日期和来源显示在这里。"
+      },
+      "feed": {
+        "title": "PrepKit：公司面试 AI 政策变更",
+        "entryTitle": "{company}：{field}",
+        "entrySummary": "由 {before} 改为 {after}"
+      },
+      "notice": {
+        "heading": "{count, plural, other {你保存的公司有 # 项变更}}",
+        "body": "自你上次访问以来，这些 AI 使用政策有了变更。面试前请向招聘人员确认相关规则。",
+        "markSeen": "标记为已读",
+        "error": "无法保存，请重试。"
+      }
+    },
+    "rounds": {
+      "entry": {
+        "review": {
+          "title": "审查 AI 编写的代码",
+          "body": "阅读一项任务，以及助手为它编写的代码。找出问题所在，说明它为什么重要、该如何修复。"
+        },
+        "direct_verify": {
+          "title": "指导并验证助手",
+          "body": "引导一个模拟的编程助手完成任务，决定接受或拒绝哪些内容，并检查它的工作。"
+        },
+        "action": "打开场景库",
+        "practiceLink": "练习这类轮次"
+      },
+      "library": {
+        "metaTitle": "允许使用 AI 的面试轮次练习",
+        "metaDescription": "练习允许使用 AI 工具的面试轮次：审查助手写的代码，或指导助手完成任务，然后就你找出的问题获得反馈。",
+        "heading": "允许使用 AI 的轮次练习",
+        "intro": "有些面试允许你使用 AI 助手，然后评估你检查其工作的能力。这些场景由 PrepKit 编写，你可以用自己的服务商密钥练习这两类轮次。",
+        "recruiterNotice": "面试形式和 AI 使用规则因公司和轮次而异，而且会变化。请向招聘人员确认你这场面试的规则。",
+        "filterLabel": "按轮次类型筛选",
+        "all": "全部",
+        "modes": {
+          "review": "代码审查",
+          "direct_verify": "指导与验证"
+        },
+        "errorTitle": "无法加载场景。",
+        "emptyTitle": "还没有已发布的场景",
+        "emptyBody": "场景通过审核后会显示在这里。",
+        "defects": "{count, plural, other {# 个故意埋入的问题}}",
+        "back": "全部场景"
+      },
+      "screen": {
+        "start": "开始本轮",
+        "codeLabel": "助手编写的代码",
+        "selectLine": "选择第 {line} 行",
+        "task": "任务",
+        "panes": "代码和发现项",
+        "tabs": {
+          "code": "代码",
+          "findings": "发现项"
+        },
+        "codeIntro": "选择起始行号和结束行号来标记一个范围，或在发现项中输入行号。",
+        "addFor": "为第 {start} 行到第 {end} 行添加发现项",
+        "findings": "{count, plural, =0 {暂无发现项} other {发现项（#）}}",
+        "finding": "发现项 {n}",
+        "line": {
+          "start": "起始行",
+          "end": "结束行"
+        },
+        "fields": {
+          "what": "问题是什么",
+          "why": "为什么重要",
+          "fix": "如何修复"
+        },
+        "remove": "删除此发现项",
+        "add": "添加发现项",
+        "plan": "验证计划",
+        "planHelp": "你会如何检查这段代码，其中至少包括一个会因主要缺陷而失败的测试。",
+        "lockNotice": "提交后，你的发现项会被保存，之后无法再修改。只有在这之后才会显示参考答案，并用你自己的密钥为你的审查评分。",
+        "submit": "提交发现项并评分",
+        "gradeAgain": "为已保存的发现项评分",
+        "findingsLocked": "你的发现项已保存并锁定。",
+        "phases": "本轮的各个阶段",
+        "phase": {
+          "fix": "修复：",
+          "extend": "扩展：",
+          "optimize": "优化："
+        },
+        "conversation": "与助手的对话",
+        "you": "你",
+        "assistant": "助手",
+        "prompt": "你的提示词",
+        "promptHelp": "告诉助手要做什么，或者你接受、拒绝或希望检查什么，并说明原因。每条消息计为一条练习消息。",
+        "send": "发送",
+        "nextPhase": "下一阶段",
+        "finish": "完成并获取反馈",
+        "errors": {
+          "provider": "你的服务商没有响应。本次不计数，请重试。",
+          "invalid": "即使重试了一次，你的服务商返回的评分仍无法使用。本次不计数。请重试或换一个模型。",
+          "rate": "短时间内消息过多。请稍等片刻再试。",
+          "save": "未能保存，请重试。",
+          "validation": "请检查行号并填写所有字段，不要包含密码或密钥。",
+          "conflict": "本轮已在另一个标签页中更改，或其发现项已经保存。请重新加载页面。"
+        }
+      },
+      "report": {
+        "heading": "本轮反馈",
+        "caught": "{count, plural, =0 {已找出：无} other {已找出：#}}",
+        "missed": "{count, plural, =0 {遗漏：无} other {遗漏：#}}",
+        "falseAlarms": "{count, plural, =0 {误报：无} other {误报：#}}",
+        "lines": "第 {start} 行到第 {end} 行：",
+        "types": {
+          "wrong_logic": "逻辑错误",
+          "edge_case": "未处理的边界情况",
+          "concurrency": "并发问题",
+          "security": "安全问题",
+          "performance": "性能问题",
+          "invented_api": "虚构的 API",
+          "untestable_test": "一个不可能失败的测试",
+          "dropped_requirement": "被悄悄丢掉的需求"
+        },
+        "fix": "认可的修复：{fix}",
+        "finding": "你的发现项 {id} 没有对应任何故意埋入的问题。",
+        "caption": "本轮各项得分，以及每项得分所依据的你的原话",
+        "dimension": "技能",
+        "result": "结果",
+        "score": "{score} / 4",
+        "notAssessed": "未评估",
+        "strongPlan": "完善的验证计划包含哪些内容",
+        "practiceOnly": "这是针对 PrepKit 编写的场景给出的练习反馈，不是对任何面试结果的预测。"
+      }
+    },
+    "reportFoot": {
+      "label": "你的下一步",
+      "weakest": "你最薄弱的方面：{dimension}。",
+      "ready": "{count, plural, =0 {还没有就绪的专项练习。} other {有 # 个专项练习已就绪。}}",
+      "open": "打开下一个专项练习"
+    },
+    "pathPicker": {
+      "metaTitle": "找到适合起步的路线图",
+      "metaDescription": "回答关于目标岗位、经验、每周学习时间和优先方向的四个问题。PrepKit 会推荐一份路线图，并估算大约需要几周。",
+      "breadcrumb": "起步路线图",
+      "heading": "找到适合起步的路线图",
+      "intro": "回答四个简短的问题。PrepKit 会推荐一份路线图，并按你的节奏估算大约需要多久。",
+      "formHeading": "你的回答",
+      "changeAnswers": "修改回答",
+      "roleLegend": "你在为哪个岗位做准备？",
+      "experienceLegend": "这个岗位的面试内容你已经准备了多少？",
+      "experience": {
+        "new": "几乎还没有",
+        "some": "一部分",
+        "experienced": "大部分"
+      },
+      "hoursLegend": "你每周能学习几个小时？",
+      "hoursOption": "每周 {hours, plural, other {#}} 小时",
+      "focusLegend": "你想先练哪方面？",
+      "focus": {
+        "coding": "编程面试",
+        "systemDesign": "系统设计",
+        "behavioral": "行为面试",
+        "roleSkills": "岗位本身的技能"
+      },
+      "submit": "推荐路线图",
+      "reset": "重新开始",
+      "errorSummary": "有些问题还没回答",
+      "errors": {
+        "role": "请选择你在准备的岗位。",
+        "experience": "请选择你已经准备了多少。",
+        "hours": "请选择每周能学习的小时数。",
+        "focus": "请选择想先练的方面。"
+      },
+      "resultHeading": "为你推荐的路线图",
+      "alternatesHeading": "其他合适的路线图",
+      "reason": {
+        "roleAndFocus": "这是你所选岗位的路线图，也涵盖了你想先练的方面。",
+        "role": "这是你所选岗位的路线图。",
+        "focus": "它涵盖了你想先练的方面。"
+      },
+      "steps": "{count, plural, other {#}} 个步骤",
+      "starterSteps": "入门路径：{count, plural, other {#}} 个步骤",
+      "estimate": "按每周 {perWeek, plural, other {#}} 小时计算，大约需要 {weeks, plural, other {#}} 周（PrepKit 估算的学习时间共 {total, plural, other {#}} 小时）。",
+      "noEstimate": "PrepKit 目前还没有这份路线图的时间估算。",
+      "starterHint": "建议先走它的入门路径：{count, plural, other {#}} 个基础步骤。在路线图页面的步骤上方选择“入门路径”即可。进度也会计入完整路线图。",
+      "open": "打开路线图",
+      "noResultTitle": "暂时没有符合这些回答的路线图",
+      "noResultBody": "换一个岗位或方向试试，或者浏览全部路线图。",
+      "browseAll": "浏览全部路线图",
+      "honest": "这只是起步建议，不保证任何面试或求职结果。周数是根据 PrepKit 自己的每步学习时长估算的，你的实际节奏可能不同。",
+      "privacy": "PrepKit 不会保存你的回答。回答包含在本页地址中，因此和任何网址一样，可能出现在常规的服务器访问日志里。",
+      "errorTitle": "无法加载路线图",
+      "errorBody": "请稍后再试。",
+      "retry": "重试",
+      "entryTitle": "不知道从哪里开始？",
+      "entryBody": "回答四个问题，获得一份推荐路线图和时间估算。",
+      "entryLink": "找到适合起步的路线图",
+      "afterStarterSteps": "入门路径之后的步骤：{count, plural, other {#}} 个步骤",
+      "afterStarterHint": "跳过 {skipped, plural, other {#}} 个入门步骤，从路线图页面的第 {start} 步开始。估算只计算之后的步骤。",
+      "explainStarter": "这些内容对你来说是新的，所以从入门路径开始。",
+      "explainFull": "你已学过一部分，所以估算涵盖所有步骤。",
+      "explainFullNoStarter": "这份路线图没有入门步骤，所以估算涵盖所有步骤。",
+      "explainAfterStarter": "你已学过大部分，所以跳过入门步骤。",
+      "focusChosen": "你选择先从这里开始：{focus}。",
+      "focusPickHeading": "也从这里开始：{focus}",
+      "focusPickBody": "PrepKit 有专门针对这一项的路线图。可与上面的路线图同时进行。"
+    },
+    "flashcards": {
+      "metaTitle": "练习题卡片",
+      "metaDescription": "用 PrepKit 编写的面试练习题自测。查看答题要点，把每张卡片标记为“掌握了”或“再复习”，并回头练习没答好的题。免费。",
+      "breadcrumb": "卡片",
+      "heading": "练习题卡片",
+      "intro": "阅读一道 PrepKit 编写的练习题，在心里或大声作答，然后查看要点并标记自己的表现。标记为“再复习”的卡片下次会排在最前面。",
+      "selfAssessment": "这些标记是你为了练习而做的自我评估，不代表对你能力的测量，也不预测任何录用结果。",
+      "errorTitle": "无法加载卡片",
+      "errorBody": "请稍后再试。",
+      "retry": "重试",
+      "filtersHeading": "选择卡组",
+      "emptyTitle": "没有符合这些筛选条件的练习题",
+      "emptyBody": "去掉一个筛选条件即可得到卡组。",
+      "reset": "显示全部题目",
+      "deckCount": "本卡组 {count, plural, other {#}} 张卡片，共有 {total, plural, other {#}} 道符合条件的题目。",
+      "snippetLabel": "代码（{language}）",
+      "backToQuestions": "全部练习题",
+      "entryLink": "用卡片练习",
+      "entryTopic": "用卡片练习{topic}",
+      "deckLabel": "卡组",
+      "position": "第 {current} 张，共 {total} 张",
+      "lastKnown": "上次：掌握了",
+      "lastReview": "上次：再复习",
+      "showAnswer": "显示答案",
+      "hideAnswer": "隐藏答案",
+      "outline": "好的回答应涵盖",
+      "pitfalls": "常见误区",
+      "hints": "提示",
+      "gotIt": "掌握了",
+      "reviewAgain": "再复习",
+      "openQuestion": "打开完整题目",
+      "summaryHeading": "卡组已完成",
+      "summaryBody": "本次你把 {known, plural, other {#}} 张卡片标记为“掌握了”，{review, plural, other {#}} 张标记为“再复习”。",
+      "again": "再练一遍这个卡组",
+      "next": "下一组",
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "conflict": "这张卡片已在其他标签页中标记，现在显示的是最新标记。",
+      "saveFailed": "你的标记仍保留在本页，但没有保存到账户。",
+      "shortcuts": "键盘：空格或回车键显示答案，1 标记“掌握了”，2 标记“再复习”。",
+      "storageGuest": "你尚未登录，标记只保存在此浏览器中。",
+      "signIn": "登录后可保存到账户",
+      "storageMember": "你的标记会保存到账户：题目、标记、标记次数和时间。导出或删除账户时会一并包含。",
+      "announceKnown": "已标记为“掌握了”。",
+      "announceReview": "已标记为“再复习”。",
+      "announceCard": "第 {current} 张，共 {total} 张：{title}",
+      "announceFinished": "卡组已完成。",
+      "sync": {
+        "title": "要把此浏览器中的卡片标记添加到你的账户吗？",
+        "body": "登录前，此浏览器中保存了 {count, plural, other {#}} 个标记。",
+        "action": "添加到我的账户",
+        "pending": "正在添加…",
+        "dismiss": "暂不",
+        "done": "你的账户中现在有 {count, plural, other {#}} 个标记。",
+        "failed": "无法添加这些标记，它们仍保存在此浏览器中。"
+      },
+      "cardNote": "你的标记只是练习时的自我评估，不代表录用预测。"
+    },
+    "guide": {
+      "launcher": {
+        "label": "带我做",
+        "open": "带我做：一步步完成一项任务"
+      },
+      "picker": {
+        "title": "你想做什么？",
+        "description": "选择一项任务。引导会指出页面上的每个控件，由你自己完成操作。",
+        "search": "搜索引导",
+        "suggested": "适合本页面",
+        "all": "全部引导",
+        "results": "匹配的引导",
+        "empty": "没有与“{query}”匹配的引导。",
+        "readAll": "改为阅读文字帮助",
+        "steps": "{count, plural, other {# 个步骤}}",
+        "doneSteps": "{count, plural, other {# 个步骤 · 已完成}}",
+        "inProgress": "进行中 · 从第 {n} 步继续",
+        "stoppedAt": "停在第 {n} 步",
+        "startAgain": "重新开始",
+        "restart": "从头开始",
+        "close": "关闭"
+      },
+      "live": {
+        "stepCount": "第 {n} 步，共 {total} 步",
+        "announce": "第 {n} 步，共 {total} 步。{title}",
+        "readFull": "阅读文字引导",
+        "newTab": "（在新标签页中打开）",
+        "stop": "停止引导",
+        "alreadyDone": "{count, plural, other {有 # 个步骤已经完成。}}",
+        "commitWait": "这一步只能由你完成。完成后引导会继续。",
+        "back": "上一步",
+        "skip": "跳过此步",
+        "later": "稍后再做",
+        "doIt": "帮我打开",
+        "next": "下一步",
+        "finish": "完成",
+        "via": "请先打开<ui>{opener}</ui>。",
+        "awayText": "这一步在另一个页面上。",
+        "awayMissing": "这一步需要的内容没有出现在本页面上。",
+        "awayMissingPart": "<ui>{part}</ui>没有出现在本页面上。",
+        "awayScreen": "这一步在另一个页面上：{screen}。",
+        "awayLoop": "引导在两个步骤之间来回跳转。请回到上一步，或停止引导。",
+        "takeMe": "带我过去",
+        "backToStep": "回到第 {m} 步",
+        "doneTitle": "已完成",
+        "doneLabel": "引导已完成：{title}",
+        "close": "关闭",
+        "stoppedToast": "引导已停止：{title}",
+        "continueFrom": "从第 {n} 步继续",
+        "paused": "此窗口打开期间引导会暂停，窗口关闭后恢复。",
+        "pausedLabel": "引导已暂停：{title}",
+        "pausedTitle": "尚未完成",
+        "pausedCount": "已完成步骤：{done}/{total}。",
+        "pausedRest": "你保存的内容仍然保留。剩下的步骤还没做。",
+        "pausedNothing": "没有发送或保存任何内容。剩下的步骤还没做。",
+        "doneNextShort": "下一个引导",
+        "reviewPast": "给我看这些步骤"
+      },
+      "search": {
+        "ignore": "怎么, 如何, 怎样, 什么, 哪里, 哪个, 我, 我的, 想, 要, 能, 可以, 的, 了, 吗, 呢, 在, 和, 或, 是, 一个, 请",
+        "closest": "最接近的引导",
+        "nearest": "打开：{title}",
+        "emptyHint": "试试少用几个词，或换一个意思相同的词。",
+        "unsupported": {
+          "copilot": {
+            "terms": "copilot, 实时帮助, 实时面试, 真实面试, 面试中, 面试时, 隐藏助手, 作弊",
+            "text": "PrepKit 面试官是面试前使用的文字练习工具，不能在真实面试中充当助手。"
+          },
+          "voice": {
+            "terms": "语音, 说话, 口语, 麦克风, 音频, 视频, 通话",
+            "text": "练习只支持文字，没有语音或视频模式。"
+          }
+        }
+      },
+      "groups": {
+        "start": "入门",
+        "directory": "查找和收藏资源",
+        "progress": "跟踪进度",
+        "practice": "练习",
+        "account": "你的账户"
+      },
+      "screens": {
+        "search": "搜索",
+        "listing": "资源页面",
+        "pathPicker": "找到适合起步的路线图",
+        "roadmap": "路线图页面",
+        "roadmaps": "路线图",
+        "flashcards": "抽认卡",
+        "submit": "提交资源",
+        "saved": "已保存",
+        "progress": "进度",
+        "practice": "练习",
+        "jobs": "职位",
+        "privacy": "隐私",
+        "settings": "设置",
+        "overview": "概览"
+      },
+      "openers": {
+        "searchFilters": "筛选"
+      },
+      "palette": {
+        "heading": "引导"
+      },
+      "overview": {
+        "body": "刚来这里，或者找不到某个功能？",
+        "link": "让 PrepKit 带你做"
+      },
+      "preference": {
+        "title": "带我做",
+        "label": "显示“带我做”按钮",
+        "hint": "按钮位于会员页面的底部角落。你仍可通过搜索（Ctrl K 或 ⌘K）和帮助页面使用引导。",
+        "saving": "正在保存…",
+        "failed": "未能保存，请重试。"
+      },
+      "help": {
+        "index": {
+          "title": "帮助",
+          "lede": "PrepKit 主要任务的文字步骤。登录后，实时引导还能在你操作时指出每个控件。",
+          "metaTitle": "帮助：如何使用 PrepKit",
+          "metaDescription": "分步帮助：搜索目录、收藏资源、跟踪路线图步骤、模拟面试以及管理账户。"
+        },
+        "topic": {
+          "metaTitle": "{title} · 帮助",
+          "breadcrumb": "帮助",
+          "back": "全部帮助主题",
+          "steps": "步骤",
+          "checked": "最近一次对照 PrepKit 核对：{date}。",
+          "liveTitle": "跟着实时引导操作",
+          "liveBody": "引导会在 PrepKit 中高亮每个控件，并等你完成这一步。它不会自行保存、发送或删除任何内容。",
+          "launcherTitle": "打开 PrepKit",
+          "launcherBody": "“带我做”按钮位于你的会员页面上。",
+          "ctaMember": "在 PrepKit 中演示",
+          "ctaOverview": "前往概览",
+          "ctaSignIn": "登录后开始引导",
+          "related": "相关主题"
+        }
+      },
+      "topics": {
+        "let-the-app-guide-you": {
+          "title": "让 PrepKit 带你做",
+          "summary": "使用“带我做”按钮，在真实页面上一步步完成任务。",
+          "keywords": "引导, 帮助, 导览, 教程, 怎么用",
+          "steps": {
+            "launcher": {
+              "title": "打开引导列表",
+              "text": "在任意会员页面，选择底部角落的<ui>带我做</ui>。也可以按 Ctrl K（Mac 上为 ⌘K），在“引导”下查找。"
+            },
+            "pick": {
+              "title": "选择任务",
+              "text": "从列表中选择一个引导，或输入几个词来查找。"
+            },
+            "follow": {
+              "title": "跟着卡片走",
+              "text": "卡片每次指向一个控件。由你自己完成这一步，完成后卡片会继续。有些步骤提供<ui>帮我打开</ui>，用来打开菜单或页面。"
+            },
+            "stop": {
+              "title": "随时停止",
+              "text": "选择<ui>停止引导</ui>或按 Escape。之后可以从同一步继续。"
+            },
+            "hide": {
+              "title": "隐藏按钮",
+              "text": "如果不需要该按钮，在设置中关闭<ui>显示“带我做”按钮</ui>。"
+            }
+          }
+        },
+        "choose-a-path": {
+          "title": "选择方向",
+          "summary": "回答几个问题，获得一份建议的起步路线图。",
+          "keywords": "方向, 角色, 职业, 路线图, 从哪开始, 新手",
+          "result": "你有了起步的路线图。接下来标记你的第一步。",
+          "steps": {
+            "answer": {
+              "title": "回答问题",
+              "text": "在“找到适合起步的路线图”页面，选择你的角色、经验和每周可用时间，然后选择<ui>推荐路线图</ui>。"
+            },
+            "result": {
+              "title": "阅读建议",
+              "text": "PrepKit 会显示符合你回答的路线图并说明原因。这只是起点，不是对你能力的评判。"
+            },
+            "open": {
+              "title": "打开路线图",
+              "text": "打开建议的路线图，查看其中的步骤。"
+            }
+          }
+        },
+        "find-a-resource": {
+          "title": "查找资源",
+          "summary": "搜索目录，并用筛选缩小结果范围。",
+          "keywords": "搜索, 查找, 筛选, 资源, 书籍, 课程, 文章",
+          "result": "你已经会搜索和筛选目录了。",
+          "steps": {
+            "field": {
+              "title": "搜索",
+              "text": "在搜索框中输入想学的内容，然后按 Enter。"
+            },
+            "filters": {
+              "title": "缩小结果",
+              "text": "用筛选只保留你想要的类型、级别或主题。在手机上，先打开<ui>筛选</ui>。"
+            },
+            "results": {
+              "title": "查看结果",
+              "text": "每条结果都标明来源和许可。打开一条即可查看详情。"
+            }
+          }
+        },
+        "save-a-resource": {
+          "title": "收藏资源",
+          "summary": "把想回头再看的资源存到“已保存”列表里。",
+          "keywords": "收藏, 保存, 书签, 稍后, 列表",
+          "result": "资源已在你的“已保存”列表中。收藏免费，且没有数量限制。",
+          "steps": {
+            "open": {
+              "title": "打开资源",
+              "text": "从搜索结果中打开一个想保留的资源。"
+            },
+            "save": {
+              "title": "收藏它",
+              "text": "在资源页面选择<ui>收藏</ui>。如果已经显示<ui>已收藏</ui>，说明它已在你的列表中。"
+            },
+            "saved": {
+              "title": "在“已保存”中找到它",
+              "text": "从菜单打开<ui>已保存</ui>，你收藏的所有内容都在那里。"
+            }
+          },
+          "live": {
+            "go": "从菜单打开<ui>已保存</ui>，或让引导带你过去。",
+            "saved": "你收藏的所有内容都在这里。"
+          }
+        },
+        "submit-a-resource": {
+          "title": "提交资源",
+          "summary": "为目录推荐资源。每份提交内容都会经过编辑审核。",
+          "keywords": "提交, 推荐, 添加, 贡献, 链接",
+          "result": "你的提交内容已进入审核队列。所有提交内容都按同样的标准审核。",
+          "steps": {
+            "url": {
+              "title": "添加链接",
+              "text": "将资源地址粘贴到<ui>资源 URL</ui>。"
+            },
+            "details": {
+              "title": "填写说明",
+              "text": "填写<ui>标题</ui>和其他必填项。"
+            },
+            "send": {
+              "title": "发送",
+              "text": "选择<ui>提交审核</ui>。"
+            },
+            "status": {
+              "title": "保留状态链接",
+              "text": "发送后，选择<ui>打开我的状态页面</ui>来跟进审核。请保留此链接，它只属于你。"
+            }
+          }
+        },
+        "track-a-roadmap-step": {
+          "title": "跟踪路线图步骤",
+          "summary": "将路线图步骤标记为已完成，并查看你的进度。",
+          "keywords": "路线图, 进度, 跟踪, 完成, 步骤, 清单",
+          "result": "这一步已作为已完成保存到你的进度中。",
+          "steps": {
+            "open": {
+              "title": "打开路线图",
+              "text": "打开<ui>路线图</ui>并选择一个。"
+            },
+            "continue": {
+              "title": "前往下一步",
+              "text": "选择顶部的<ui>开始</ui>或<ui>继续</ui>按钮，它会打开你的下一步。"
+            },
+            "mark": {
+              "title": "标记为已完成",
+              "text": "完成这一步后，选择<ui>标记为已完成</ui>。"
+            },
+            "progress": {
+              "title": "查看进度",
+              "text": "从菜单打开<ui>进度</ui>，查看你跟踪的所有路线图。"
+            }
+          },
+          "live": {
+            "go": "从菜单打开<ui>进度</ui>，或让引导带你过去。",
+            "progress": "你跟踪的所有路线图都在这里。"
+          }
+        },
+        "study-with-flashcards": {
+          "title": "用抽认卡学习",
+          "summary": "以抽认卡形式复习 PrepKit 练习题，并标记你已掌握的内容。",
+          "keywords": "抽认卡, 卡片, 复习, 学习, 记忆, 测验",
+          "result": "你的标记已保存到账户中。",
+          "steps": {
+            "card": {
+              "title": "阅读问题",
+              "text": "阅读卡片上的问题，先在心里作答。"
+            },
+            "flip": {
+              "title": "显示答案",
+              "text": "选择<ui>显示答案</ui>进行对照。"
+            },
+            "mark": {
+              "title": "标记卡片",
+              "text": "如果答对了，选择<ui>掌握了</ui>；想再看一遍，选择<ui>再复习</ui>。"
+            }
+          }
+        },
+        "start-a-practice-session": {
+          "title": "开始一次练习",
+          "summary": "设置一次文字形式的模拟面试，使用你自己的 AI 服务商密钥。",
+          "keywords": "练习, 模拟面试, 面试, ai, openrouter, byok, 密钥",
+          "result": "练习已开始。反馈仅用于练习，不预测任何招聘决定。",
+          "steps": {
+            "question": {
+              "title": "选择练习内容",
+              "text": "选择面试类型和一道题目，然后选择<ui>下一步：按需设置</ui>。"
+            },
+            "settings": {
+              "title": "按需设置",
+              "text": "选择语言，也可以选择公司和角色。然后选择<ui>下一步：连接你的 AI</ui>。"
+            },
+            "model": {
+              "title": "选择模型",
+              "text": "选择你想用来练习的模型。服务商会按你的用量收费。"
+            },
+            "key": {
+              "title": "连接密钥",
+              "text": "输入你的服务商密钥，或通过 OpenRouter 连接。引导绝不会读取、填写或聚焦此字段。你的密钥从浏览器直接发送给服务商，绝不会发送到 PrepKit。然后选择<ui>下一步：检查设置</ui>。"
+            },
+            "start": {
+              "title": "开始",
+              "text": "查看费用估算，然后选择<ui>开始练习 →</ui>。"
+            }
+          }
+        },
+        "add-a-job": {
+          "title": "添加要准备的职位",
+          "summary": "粘贴一份职位描述，获得为它定制的摘要和练习题。",
+          "keywords": "职位, 职位描述, 招聘, 目标, 准备, 摘要, 角色",
+          "result": "职位已保存，你可以针对它进行练习。",
+          "steps": {
+            "post": {
+              "title": "粘贴职位描述",
+              "text": "将完整文本粘贴到<ui>职位描述</ui>中。"
+            },
+            "brief": {
+              "title": "用你的模型读取",
+              "text": "连接你自己的 AI 密钥，然后选择<ui>读取职位描述</ui>。引导绝不会读取或填写密钥字段。"
+            },
+            "review": {
+              "title": "检查摘要",
+              "text": "阅读摘要，继续之前改正其中的错误。"
+            },
+            "consent": {
+              "title": "保存职位",
+              "text": "阅读 PrepKit 会保存哪些内容，同意后选择<ui>保存职位</ui>。在这一步之前不会保存任何内容。"
+            }
+          }
+        },
+        "export-or-delete-your-data": {
+          "title": "导出或删除你的数据",
+          "summary": "下载你的数据副本，或删除你的账户。",
+          "keywords": "隐私, 导出, 下载, 数据, 删除, 账户",
+          "result": "你已有一份数据副本，也知道在哪里删除账户。",
+          "steps": {
+            "export": {
+              "title": "下载数据",
+              "text": "在<ui>隐私</ui>页面选择<ui>下载我的数据</ui>，会下载一个包含账户数据的 JSON 文件。"
+            },
+            "delete": {
+              "title": "删除账户",
+              "text": "要删除账户，请选择<ui>删除账户</ui>并用你的电子邮件地址确认。此操作无法撤销。引导会在你确认之前停止。"
+            }
+          }
+        }
+      }
+    }
+  }
+}

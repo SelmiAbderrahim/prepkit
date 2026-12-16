@@ -1,0 +1,832 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-10T00:00:00.000Z",
+  "roadmaps": [
+    {
+      "slug": "system-design-fundamentals",
+      "steps": [
+        {
+          "key": "scaling",
+          "practice": ["public-api-rate-limiter-design"]
+        },
+        {
+          "key": "caching",
+          "practice": ["news-site-cdn-cache-invalidation-design"]
+        },
+        {
+          "key": "apis",
+          "practice": [
+            "notification-fanout-service-design",
+            "delayed-and-recurring-job-scheduler-design"
+          ]
+        },
+        {
+          "key": "storage",
+          "practice": ["payments-double-entry-ledger-design"]
+        },
+        {
+          "key": "exercises",
+          "practice": [
+            "chat-presence-system-design",
+            "feature-flag-service-design",
+            "marketplace-search-autocomplete-design"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "system-design-deep-dive",
+      "steps": [
+        {
+          "key": "approach",
+          "practice": ["public-api-rate-limiter-design"]
+        },
+        {
+          "key": "estimates",
+          "practice": ["metrics-ingestion-pipeline-design"]
+        },
+        {
+          "key": "cache",
+          "practice": ["news-site-cdn-cache-invalidation-design"]
+        },
+        {
+          "key": "feed",
+          "practice": [
+            "notification-fanout-service-design",
+            "chat-presence-system-design"
+          ]
+        },
+        {
+          "key": "ranking",
+          "practice": ["marketplace-search-autocomplete-design"]
+        },
+        {
+          "key": "finance",
+          "practice": ["payments-double-entry-ledger-design"]
+        },
+        {
+          "key": "scale",
+          "practice": [
+            "ride-hailing-dispatch-matching-design",
+            "feature-flag-service-design"
+          ]
+        },
+        {
+          "key": "distributed",
+          "practice": [
+            "collaborative-rich-text-editor-design",
+            "multi-device-file-sync-design",
+            "delayed-and-recurring-job-scheduler-design"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "backend-interview-prep",
+      "steps": [
+        {
+          "key": "apis",
+          "practice": [
+            "public-api-rate-limiter-design",
+            "concurrency-idempotency-key-concurrent-retries"
+          ]
+        },
+        {
+          "key": "databases",
+          "practice": [
+            "db-explain-login-query-ignores-index",
+            "db-replica-lag-read-your-writes",
+            "db-write-skew-last-approver"
+          ]
+        },
+        {
+          "key": "networking",
+          "practice": [
+            "net-tls13-handshake-and-resumption",
+            "net-l4-vs-l7-load-balancer-choice",
+            "net-retry-storm-backoff-jitter-budgets"
+          ]
+        },
+        {
+          "key": "concurrency",
+          "practice": [
+            "concurrency-deadlock-conditions-lock-ordering",
+            "concurrency-bounded-blocking-queue-condition-variables",
+            "concurrency-thread-pool-sizing-littles-law"
+          ]
+        },
+        {
+          "key": "system-design",
+          "practice": [
+            "notification-fanout-service-design",
+            "payments-double-entry-ledger-design"
+          ]
+        },
+        {
+          "key": "messaging",
+          "practice": ["delayed-and-recurring-job-scheduler-design"]
+        },
+        {
+          "key": "observability",
+          "practice": ["metrics-ingestion-pipeline-design"]
+        },
+        {
+          "key": "security",
+          "practice": [
+            "security-sql-injection-bind-values-allowlist-identifiers",
+            "security-session-cookies-vs-signed-tokens",
+            "security-csrf-samesite-defenses"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sql-interview-prep",
+      "steps": [
+        {
+          "key": "basics",
+          "practice": [
+            "sql-dedupe-mobile-analytics-events",
+            "sql-latest-row-per-group"
+          ]
+        },
+        {
+          "key": "aggregation",
+          "practice": [
+            "sql-count-avg-null-semantics",
+            "sql-top-customers-net-revenue-per-month",
+            "sql-running-total-window-frame-ties"
+          ]
+        },
+        {
+          "key": "joins",
+          "practice": ["sql-left-join-where-filter-trap"]
+        },
+        {
+          "key": "subqueries",
+          "practice": [
+            "sql-not-in-subquery-null-trap",
+            "sql-recursive-cte-reporting-chain",
+            "sql-longest-workout-streak-gaps-islands"
+          ]
+        },
+        {
+          "key": "modeling",
+          "practice": [
+            "sql-choosing-primary-keys-marketplace",
+            "sql-multi-tenant-saas-data-model",
+            "sql-scd-type-2-customer-tier-history"
+          ]
+        },
+        {
+          "key": "writes",
+          "practice": [
+            "sql-lost-update-isolation-levels",
+            "sql-upsert-across-dialects",
+            "sql-soft-delete-tradeoffs-shared-documents"
+          ]
+        },
+        {
+          "key": "performance",
+          "practice": [
+            "sql-composite-index-column-order",
+            "sql-postgres-planner-skips-index",
+            "db-n-plus-one-admin-order-summary"
+          ]
+        },
+        {
+          "key": "access",
+          "practice": [
+            "security-sql-injection-bind-values-allowlist-identifiers"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "behavioral-star-interviews",
+      "steps": [
+        {
+          "key": "story-bank",
+          "practice": ["behavioral-explaining-technical-risk-to-non-engineers"]
+        },
+        {
+          "key": "star",
+          "practice": ["behavioral-star-technical-decision"]
+        },
+        {
+          "key": "introduction",
+          "practice": ["behavioral-path-to-this-engineering-role"]
+        },
+        {
+          "key": "collaboration",
+          "practice": [
+            "behavioral-api-design-disagreement",
+            "behavioral-cross-team-api-dependency",
+            "behavioral-acting-on-critical-feedback"
+          ]
+        },
+        {
+          "key": "decisions",
+          "practice": [
+            "behavioral-ship-fast-or-pay-down-debt",
+            "behavioral-production-incident-you-caused",
+            "behavioral-vague-requirements-prioritization"
+          ]
+        },
+        {
+          "key": "senior",
+          "practice": [
+            "behavioral-leading-change-without-authority",
+            "behavioral-owning-an-unowned-problem",
+            "behavioral-speaking-up-integrity-inclusion"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "engineering-manager-interview-prep",
+      "steps": [
+        {
+          "key": "leadership",
+          "practice": [
+            "behavioral-leading-change-without-authority",
+            "behavioral-speaking-up-integrity-inclusion"
+          ]
+        },
+        {
+          "key": "delivery",
+          "practice": [
+            "behavioral-ship-fast-or-pay-down-debt",
+            "behavioral-vague-requirements-prioritization",
+            "behavioral-production-incident-you-caused"
+          ]
+        },
+        {
+          "key": "technical",
+          "practice": ["behavioral-star-technical-decision"]
+        },
+        {
+          "key": "collaboration",
+          "practice": [
+            "behavioral-cross-team-api-dependency",
+            "behavioral-explaining-technical-risk-to-non-engineers"
+          ]
+        },
+        {
+          "key": "conflict",
+          "practice": ["behavioral-api-design-disagreement"]
+        },
+        {
+          "key": "growth",
+          "practice": [
+            "behavioral-acting-on-critical-feedback",
+            "behavioral-owning-an-unowned-problem"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "frontend-interview-prep",
+      "steps": [
+        {
+          "key": "quiz",
+          "practice": [
+            "javascript-default-sort-comparator",
+            "typescript-excess-property-check",
+            "typescript-satisfies-vs-annotation"
+          ]
+        },
+        {
+          "key": "javascript",
+          "practice": [
+            "javascript-event-loop-output-order",
+            "javascript-equality-coercion-rules",
+            "javascript-lost-this-event-listener"
+          ]
+        },
+        {
+          "key": "js-coding",
+          "practice": [
+            "javascript-concurrency-limited-runner",
+            "javascript-promise-all-partial-failure",
+            "typescript-typed-promise-timeout"
+          ]
+        },
+        {
+          "key": "testing",
+          "practice": ["javascript-debounce-fake-timer-tests"]
+        },
+        {
+          "key": "i18n",
+          "practice": ["javascript-unicode-string-length"]
+        }
+      ]
+    },
+    {
+      "slug": "full-stack-interview-prep",
+      "steps": [
+        {
+          "key": "web",
+          "practice": [
+            "net-first-https-page-load-walkthrough",
+            "net-cors-preflight-blocked-api-call"
+          ]
+        },
+        {
+          "key": "javascript",
+          "practice": [
+            "typescript-runtime-validation-boundary",
+            "typescript-catch-unknown-narrowing",
+            "javascript-promise-all-partial-failure"
+          ]
+        },
+        {
+          "key": "backend",
+          "practice": [
+            "javascript-esm-commonjs-migration",
+            "net-websockets-vs-sse-live-scoreboard"
+          ]
+        },
+        {
+          "key": "data",
+          "practice": [
+            "db-n-plus-one-admin-order-summary",
+            "db-normalize-or-snapshot-order-data"
+          ]
+        },
+        {
+          "key": "security",
+          "practice": [
+            "security-xss-kinds-and-layered-defenses",
+            "security-csrf-samesite-defenses",
+            "security-session-cookies-vs-signed-tokens"
+          ]
+        },
+        {
+          "key": "testing",
+          "practice": ["javascript-debounce-fake-timer-tests"]
+        },
+        {
+          "key": "design",
+          "practice": [
+            "feature-flag-service-design",
+            "notification-fanout-service-design"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "mobile-engineer-interview-prep",
+      "steps": [
+        {
+          "key": "language",
+          "practice": [
+            "kotlin-sealed-interface-exhaustive-when",
+            "swift-optional-unwrapping-choices",
+            "swift-value-vs-reference-semantics"
+          ]
+        },
+        {
+          "key": "architecture",
+          "practice": [
+            "kotlin-stateflow-sharedflow-one-off-events",
+            "swift-mainactor-ui-isolation",
+            "kotlin-globalscope-leak-structured-concurrency"
+          ]
+        },
+        {
+          "key": "networking",
+          "practice": ["net-http2-http3-lossy-mobile-networks"]
+        },
+        {
+          "key": "testing",
+          "practice": [
+            "kotlin-coroutines-runtest-virtual-time",
+            "swift-testing-vs-xctest"
+          ]
+        },
+        {
+          "key": "system-design",
+          "practice": [
+            "multi-device-file-sync-design",
+            "chat-presence-system-design"
+          ]
+        },
+        {
+          "key": "behavioral",
+          "practice": ["behavioral-star-technical-decision"]
+        }
+      ]
+    },
+    {
+      "slug": "security-engineer-interview-prep",
+      "steps": [
+        {
+          "key": "fundamentals",
+          "practice": ["security-least-privilege-reporting-job-access"]
+        },
+        {
+          "key": "crypto",
+          "practice": [
+            "security-password-storage-argon2id-bcrypt",
+            "net-tls13-handshake-and-resumption"
+          ]
+        },
+        {
+          "key": "threats",
+          "practice": [
+            "security-xss-kinds-and-layered-defenses",
+            "security-csrf-samesite-defenses",
+            "security-ssrf-link-preview-defenses"
+          ]
+        },
+        {
+          "key": "secure-code",
+          "practice": [
+            "security-sql-injection-bind-values-allowlist-identifiers",
+            "security-dependency-supply-chain-controls"
+          ]
+        },
+        {
+          "key": "secrets",
+          "practice": [
+            "security-secrets-management-leaked-keys-rotation",
+            "security-oauth-authorization-code-pkce-public-clients",
+            "security-session-cookies-vs-signed-tokens"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "devops-engineer-interview-prep",
+      "steps": [
+        {
+          "key": "networking",
+          "practice": [
+            "net-dns-ttl-cutover-stale-clients",
+            "net-l4-vs-l7-load-balancer-choice"
+          ]
+        },
+        {
+          "key": "secrets",
+          "practice": [
+            "security-secrets-management-leaked-keys-rotation",
+            "security-least-privilege-reporting-job-access"
+          ]
+        },
+        {
+          "key": "observability",
+          "practice": ["metrics-ingestion-pipeline-design"]
+        },
+        {
+          "key": "releases",
+          "practice": [
+            "feature-flag-service-design",
+            "db-zero-downtime-column-rename"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sre-interview-prep",
+      "steps": [
+        {
+          "key": "networking",
+          "practice": [
+            "net-dns-ttl-cutover-stale-clients",
+            "net-retry-storm-backoff-jitter-budgets",
+            "net-tcp-udp-quic-transport-choice"
+          ]
+        },
+        {
+          "key": "fault-tolerance",
+          "practice": ["concurrency-idempotency-key-concurrent-retries"]
+        },
+        {
+          "key": "capacity",
+          "practice": ["concurrency-thread-pool-sizing-littles-law"]
+        },
+        {
+          "key": "observability",
+          "practice": ["metrics-ingestion-pipeline-design"]
+        },
+        {
+          "key": "incidents",
+          "practice": ["behavioral-production-incident-you-caused"]
+        },
+        {
+          "key": "datastores",
+          "practice": [
+            "db-replica-lag-read-your-writes",
+            "db-mvcc-idle-transaction-bloat",
+            "db-zero-downtime-column-rename"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ml-engineer-interview-prep",
+      "steps": [
+        {
+          "key": "math",
+          "practice": [
+            "mathematics-floating-point-cart-totals",
+            "mathematics-reservoir-sample-event-stream"
+          ]
+        },
+        {
+          "key": "technical",
+          "practice": [
+            "sql-top-customers-net-revenue-per-month",
+            "sql-dedupe-mobile-analytics-events"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "forward-deployed-engineer-interview-prep",
+      "steps": [
+        {
+          "key": "role-week",
+          "practice": [
+            "fde-plan-your-first-month-on-site",
+            "fde-first-week-discovery-plan",
+            "fde-escalation-across-time-zones"
+          ]
+        },
+        {
+          "key": "role-neighbours",
+          "practice": [
+            "fde-one-off-fix-or-product-feature",
+            "fde-why-a-customer-facing-engineering-role",
+            "fde-writing-feedback-for-core-engineering"
+          ]
+        },
+        {
+          "key": "coding",
+          "practice": [
+            "fde-find-the-bug-in-a-dedupe-function",
+            "fde-retry-with-backoff-and-retry-after",
+            "fde-match-customers-across-two-systems"
+          ]
+        },
+        {
+          "key": "sql",
+          "practice": [
+            "sql-fde-join-fanout-inflates-revenue",
+            "sql-fde-rolling-average-with-missing-days",
+            "sql-not-in-with-null-returns-nothing"
+          ]
+        },
+        {
+          "key": "modelling",
+          "practice": [
+            "fde-model-water-utility-maintenance",
+            "fde-history-of-a-changing-org-structure",
+            "fde-keys-when-ids-collide-across-systems"
+          ]
+        },
+        {
+          "key": "ingestion",
+          "practice": [
+            "fde-idempotent-nightly-csv-load",
+            "fde-detect-schema-drift-in-feeds",
+            "fde-backfill-without-double-counting"
+          ]
+        },
+        {
+          "key": "apis",
+          "practice": [
+            "fde-paginated-api-client-skips-records",
+            "fde-auth-flow-for-server-integration",
+            "fde-integrate-legacy-erp-batch-exports"
+          ]
+        },
+        {
+          "key": "events",
+          "practice": [
+            "fde-webhooks-or-polling",
+            "fde-verify-webhook-signatures",
+            "fde-incremental-sync-cursor-ties"
+          ]
+        },
+        {
+          "key": "deploy-constrained",
+          "practice": [
+            "fde-air-gapped-deployment-plan",
+            "fde-find-hidden-internet-dependencies",
+            "fde-app-fails-behind-tls-inspecting-proxy"
+          ]
+        },
+        {
+          "key": "deploy-release",
+          "practice": [
+            "fde-release-in-a-monthly-change-window",
+            "fde-on-prem-upgrade-with-migration-rollback",
+            "fde-config-drift-across-customer-sites"
+          ]
+        },
+        {
+          "key": "deploy-access",
+          "practice": [
+            "fde-prepare-for-customer-security-review",
+            "fde-least-privilege-access-request",
+            "fde-handling-credentials-customers-send"
+          ]
+        },
+        {
+          "key": "llm-retrieval",
+          "practice": [
+            "fde-rag-over-maintenance-manuals",
+            "fde-validate-structured-llm-output",
+            "fde-agent-that-can-raise-purchase-orders"
+          ]
+        },
+        {
+          "key": "llm-evaluation",
+          "practice": [
+            "fde-eval-set-from-real-support-tickets",
+            "fde-prompt-injection-in-retrieved-documents",
+            "fde-human-review-queue-for-agent-actions"
+          ]
+        },
+        {
+          "key": "llm-cost",
+          "practice": [
+            "fde-llm-latency-and-cost-budget",
+            "fde-staged-rollout-of-an-llm-feature",
+            "fde-setting-expectations-on-model-accuracy"
+          ]
+        },
+        {
+          "key": "production-harden",
+          "practice": [
+            "fde-remove-demo-shortcuts-before-go-live",
+            "fde-testing-integration-heavy-code",
+            "fde-notebook-to-scheduled-pipeline"
+          ]
+        },
+        {
+          "key": "production-observe",
+          "practice": [
+            "fde-observability-the-customer-can-run",
+            "fde-nightly-job-reports-success-but-rows-missing",
+            "fde-data-quality-gates-before-exec-dashboard"
+          ]
+        },
+        {
+          "key": "production-debug",
+          "practice": [
+            "fde-debugging-with-no-shell-access",
+            "fde-intermittent-timeouts-at-one-site",
+            "fde-memory-growth-in-long-running-sync"
+          ]
+        },
+        {
+          "key": "customer-discovery",
+          "practice": [
+            "fde-vague-complaint-to-problem-statement",
+            "fde-scoping-a-two-week-pilot",
+            "fde-success-metric-for-forecasting-pilot"
+          ]
+        },
+        {
+          "key": "customer-decompose",
+          "practice": [
+            "fde-decompose-port-truck-wait-times",
+            "fde-pick-the-first-build-from-five-asks",
+            "fde-estimate-sensor-ingestion-volume"
+          ]
+        },
+        {
+          "key": "customer-communicate",
+          "practice": [
+            "fde-explain-why-real-time-is-not-feasible",
+            "fde-weekly-status-for-executive-sponsor",
+            "fde-delivering-bad-news-to-a-sponsor"
+          ]
+        },
+        {
+          "key": "customer-feedback",
+          "practice": [
+            "fde-generalise-a-customer-connector",
+            "fde-two-customers-want-conflicting-features",
+            "fde-prioritise-a-customer-backlog"
+          ]
+        },
+        {
+          "key": "customer-ownership",
+          "practice": [
+            "fde-only-engineer-when-it-broke",
+            "fde-saying-no-to-added-scope",
+            "fde-customer-asks-to-bypass-their-policy"
+          ]
+        },
+        {
+          "key": "customer-data",
+          "practice": [
+            "fde-regulated-data-while-debugging",
+            "fde-model-row-level-access-rules",
+            "fde-declining-something-that-should-not-be-built"
+          ]
+        },
+        {
+          "key": "loop-screen",
+          "practice": [
+            "fde-learning-a-users-workflow-before-building",
+            "fde-prototype-that-became-production"
+          ]
+        },
+        {
+          "key": "loop-decomposition",
+          "practice": [
+            "fde-decompose-fraud-triage-backlog",
+            "fde-decompose-supplier-risk-warning",
+            "fde-assumption-log-in-a-case-interview"
+          ]
+        },
+        {
+          "key": "loop-design",
+          "practice": [
+            "fde-sftp-file-drop-ingestion-design",
+            "fde-late-and-out-of-order-sensor-data",
+            "fde-shared-rate-limit-budget"
+          ]
+        },
+        {
+          "key": "loop-roleplay",
+          "practice": [
+            "fde-role-play-user-says-tool-made-work-worse",
+            "fde-conflicting-stakeholder-requirements",
+            "fde-adoption-gap-after-demo"
+          ]
+        },
+        {
+          "key": "loop-takehome",
+          "practice": [
+            "fde-reengineer-a-legacy-script-safely",
+            "fde-contract-tests-for-partner-api",
+            "sql-fde-monthly-cohort-retention"
+          ]
+        },
+        {
+          "key": "loop-behavioural",
+          "practice": [
+            "fde-disagreeing-with-a-customer-architect",
+            "fde-handover-plan-for-customer-team",
+            "sql-fde-explain-dashboard-vs-finance-number"
+          ]
+        },
+        {
+          "key": "final",
+          "practice": [
+            "fde-decompose-bed-capacity-visibility",
+            "fde-supply-chain-ontology-for-what-if",
+            "fde-decompose-field-technician-scheduling"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-engineer-interview-prep",
+      "steps": [
+        {
+          "key": "prompting-structured",
+          "practice": ["fde-validate-structured-llm-output"]
+        },
+        {
+          "key": "retrieval-pipeline",
+          "practice": ["fde-rag-over-maintenance-manuals"]
+        },
+        {
+          "key": "retrieval-debugging",
+          "practice": ["fde-debug-wrong-answers-retrieval-or-generation"]
+        },
+        {
+          "key": "evaluation-offline",
+          "practice": ["fde-eval-set-from-real-support-tickets"]
+        },
+        {
+          "key": "agents-tools",
+          "practice": ["fde-agent-that-can-raise-purchase-orders"]
+        },
+        {
+          "key": "agents-loops",
+          "practice": ["fde-human-review-queue-for-agent-actions"]
+        },
+        {
+          "key": "system-design-cost",
+          "practice": ["fde-llm-latency-and-cost-budget"]
+        },
+        {
+          "key": "security-injection",
+          "practice": ["fde-prompt-injection-in-retrieved-documents"]
+        },
+        {
+          "key": "operations-releases",
+          "practice": ["fde-staged-rollout-of-an-llm-feature"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,598 @@
+{
+  "version": 1,
+  "batch": "lang-java-3",
+  "questions": [
+    {
+      "slug": "java-concurrenthashmap-lost-increments",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "java",
+        "code": "private final Map<String, Integer> hits = new ConcurrentHashMap<>();\n\nvoid record(String path) {\n    if (!hits.containsKey(path)) {\n        hits.put(path, 1);\n    } else {\n        hits.put(path, hits.get(path) + 1);\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Lost updates in a ConcurrentHashMap request counter",
+          "prompt": "Under load, the counts produced by record come out lower than the access logs, even though the map is a ConcurrentHashMap. Explain why, and rewrite record so no increment is lost. Also say what you would choose if a few hot paths receive most of the traffic.",
+          "hints": [
+            "Each single call on the map is thread safe. Is the sequence of calls?",
+            "ConcurrentHashMap has methods that read and write one key as a single atomic step."
+          ],
+          "goodAnswerOutline": [
+            "containsKey, get and put are each atomic, but the check-then-act and read-modify-write sequences are not. Two threads can read the same value and both write value + 1, so one increment disappears.",
+            "hits.merge(path, 1, Integer::sum) performs the update atomically for that key. compute works too.",
+            "For heavy contention on a few keys, store a LongAdder per key with hits.computeIfAbsent(path, k -> new LongAdder()).increment(). LongAdder spreads updates across cells, and sum() gives the total.",
+            "The function passed to compute, merge or computeIfAbsent must be short and must not update other mappings of the same map. Other updates to that key wait while it runs, and recursive updates can throw IllegalStateException."
+          ],
+          "pitfalls": [
+            "Wrapping the method in synchronized and keeping the ConcurrentHashMap. It works, but it serializes every path and gives up the map's per-key concurrency.",
+            "Assuming size() or an iteration gives an exact snapshot while other threads are writing. Both are only estimates under concurrent updates."
+          ],
+          "followUps": [
+            "You need to reset all counters every minute and publish the totals. How do you avoid losing increments that arrive during the reset?",
+            "Why does ConcurrentHashMap reject null keys and values when HashMap accepts them?"
+          ]
+        },
+        "es": {
+          "title": "Incrementos perdidos en un contador de peticiones con ConcurrentHashMap",
+          "prompt": "Con carga, los recuentos que produce record salen más bajos que los de los logs de acceso, aunque el mapa sea un ConcurrentHashMap. Explica por qué y reescribe record para que no se pierda ningún incremento. Di también qué elegirías si unas pocas rutas reciben casi todo el tráfico.",
+          "hints": [
+            "Cada llamada individual al mapa es thread-safe. ¿Lo es la secuencia de llamadas?",
+            "ConcurrentHashMap tiene métodos que leen y escriben una clave en un único paso atómico."
+          ],
+          "goodAnswerOutline": [
+            "containsKey, get y put son atómicos por separado, pero las secuencias comprobar-y-actuar y leer-modificar-escribir no lo son. Dos hilos pueden leer el mismo valor y escribir ambos valor + 1, y un incremento desaparece.",
+            "hits.merge(path, 1, Integer::sum) hace la actualización de forma atómica para esa clave. compute también sirve.",
+            "Si hay mucha contención en pocas claves, guarda un LongAdder por clave con hits.computeIfAbsent(path, k -> new LongAdder()).increment(). LongAdder reparte las actualizaciones entre celdas y sum() da el total.",
+            "La función que se pasa a compute, merge o computeIfAbsent debe ser breve y no debe modificar otras entradas del mismo mapa. Las demás actualizaciones de esa clave esperan mientras se ejecuta, y las actualizaciones recursivas pueden lanzar IllegalStateException."
+          ],
+          "pitfalls": [
+            "Marcar el método como synchronized y mantener el ConcurrentHashMap. Funciona, pero serializa todas las rutas y renuncia a la concurrencia por clave del mapa.",
+            "Suponer que size() o un recorrido dan una foto exacta mientras otros hilos escriben. Con actualizaciones concurrentes ambos son solo aproximaciones."
+          ],
+          "followUps": [
+            "Tienes que reiniciar todos los contadores cada minuto y publicar los totales. ¿Cómo evitas perder los incrementos que llegan durante el reinicio?",
+            "¿Por qué ConcurrentHashMap rechaza claves y valores null si HashMap los acepta?"
+          ]
+        },
+        "fr": {
+          "title": "Des incréments perdus dans un compteur de requêtes ConcurrentHashMap",
+          "prompt": "Sous charge, les compteurs produits par record sont inférieurs à ceux des logs d'accès, alors que la map est une ConcurrentHashMap. Expliquez pourquoi et réécrivez record pour qu'aucun incrément ne soit perdu. Dites aussi ce que vous choisiriez si quelques chemins reçoivent l'essentiel du trafic.",
+          "hints": [
+            "Chaque appel isolé sur la map est thread-safe. La séquence d'appels l'est-elle ?",
+            "ConcurrentHashMap propose des méthodes qui lisent et écrivent une clé en une seule étape atomique."
+          ],
+          "goodAnswerOutline": [
+            "containsKey, get et put sont atomiques un par un, mais les séquences vérifier-puis-agir et lire-modifier-écrire ne le sont pas. Deux threads peuvent lire la même valeur et écrire tous deux valeur + 1 : un incrément disparaît.",
+            "hits.merge(path, 1, Integer::sum) fait la mise à jour de façon atomique pour cette clé. compute convient aussi.",
+            "En cas de forte contention sur quelques clés, stockez un LongAdder par clé avec hits.computeIfAbsent(path, k -> new LongAdder()).increment(). LongAdder répartit les mises à jour sur plusieurs cellules et sum() renvoie le total.",
+            "La fonction passée à compute, merge ou computeIfAbsent doit rester courte et ne doit pas modifier d'autres entrées de la même map. Les autres mises à jour de cette clé attendent pendant son exécution, et une mise à jour récursive peut lever IllegalStateException."
+          ],
+          "pitfalls": [
+            "Rendre la méthode synchronized tout en gardant la ConcurrentHashMap. Cela fonctionne, mais sérialise tous les chemins et perd la concurrence par clé de la map.",
+            "Croire que size() ou un parcours donne une image exacte pendant que d'autres threads écrivent. Avec des mises à jour concurrentes, ce ne sont que des estimations."
+          ],
+          "followUps": [
+            "Vous devez remettre tous les compteurs à zéro chaque minute et publier les totaux. Comment éviter de perdre les incréments qui arrivent pendant la remise à zéro ?",
+            "Pourquoi ConcurrentHashMap refuse-t-elle les clés et valeurs null alors que HashMap les accepte ?"
+          ]
+        },
+        "de": {
+          "title": "Verlorene Inkremente in einem Anfragezähler mit ConcurrentHashMap",
+          "prompt": "Unter Last liefert record niedrigere Zahlen als die Access-Logs, obwohl die Map eine ConcurrentHashMap ist. Erklären Sie den Grund und schreiben Sie record so um, dass kein Inkrement verloren geht. Sagen Sie auch, was Sie wählen würden, wenn wenige Pfade den Großteil des Traffics bekommen.",
+          "hints": [
+            "Jeder einzelne Aufruf auf der Map ist threadsicher. Gilt das auch für die Abfolge der Aufrufe?",
+            "ConcurrentHashMap hat Methoden, die einen Schlüssel in einem einzigen atomaren Schritt lesen und schreiben."
+          ],
+          "goodAnswerOutline": [
+            "containsKey, get und put sind jeweils atomar, die Abfolgen Prüfen-dann-Handeln und Lesen-Ändern-Schreiben aber nicht. Zwei Threads können denselben Wert lesen und beide Wert + 1 schreiben, dann fehlt ein Inkrement.",
+            "hits.merge(path, 1, Integer::sum) führt die Aktualisierung für diesen Schlüssel atomar aus. compute funktioniert ebenfalls.",
+            "Bei starker Konkurrenz auf wenigen Schlüsseln speichert man pro Schlüssel einen LongAdder mit hits.computeIfAbsent(path, k -> new LongAdder()).increment(). LongAdder verteilt Updates auf mehrere Zellen, und sum() liefert die Summe.",
+            "Die an compute, merge oder computeIfAbsent übergebene Funktion muss kurz sein und darf keine anderen Einträge derselben Map ändern. Andere Updates auf diesen Schlüssel warten, solange sie läuft, und rekursive Updates können eine IllegalStateException auslösen."
+          ],
+          "pitfalls": [
+            "Die Methode synchronized zu machen und die ConcurrentHashMap zu behalten. Das funktioniert, serialisiert aber alle Pfade und verschenkt die Nebenläufigkeit pro Schlüssel.",
+            "Anzunehmen, size() oder eine Iteration liefere ein exaktes Abbild, während andere Threads schreiben. Bei gleichzeitigen Updates sind beide nur Schätzungen."
+          ],
+          "followUps": [
+            "Sie müssen jede Minute alle Zähler zurücksetzen und die Summen veröffentlichen. Wie vermeiden Sie, dass Inkremente während des Zurücksetzens verloren gehen?",
+            "Warum lehnt ConcurrentHashMap null-Schlüssel und null-Werte ab, obwohl HashMap sie erlaubt?"
+          ]
+        },
+        "ar": {
+          "title": "زيادات مفقودة في عدّاد طلبات يعتمد على ConcurrentHashMap",
+          "prompt": "تحت الحمل تأتي الأعداد التي ينتجها record أقل مما في سجلات الوصول، مع أن الخريطة من نوع ConcurrentHashMap. اشرح السبب، وأعد كتابة record بحيث لا تضيع أي زيادة. واذكر أيضًا ما تختاره إذا كانت مسارات قليلة تستقبل معظم الحركة.",
+          "hints": [
+            "كل استدعاء منفرد على الخريطة آمن مع الخيوط. فهل سلسلة الاستدعاءات كذلك؟",
+            "لدى ConcurrentHashMap دوال تقرأ مفتاحًا وتكتبه في خطوة ذرية واحدة."
+          ],
+          "goodAnswerOutline": [
+            "كل من containsKey وget وput ذري بمفرده، لكن تسلسل التحقق ثم التنفيذ وتسلسل القراءة ثم التعديل ثم الكتابة ليسا ذريين. قد يقرأ خيطان القيمة نفسها ويكتب كلاهما القيمة + 1، فتضيع زيادة.",
+            "ينفّذ hits.merge(path, 1, Integer::sum) التحديث بشكل ذري لهذا المفتاح، وتصلح compute أيضًا.",
+            "عند وجود تنافس شديد على مفاتيح قليلة، خزّن LongAdder لكل مفتاح عبر hits.computeIfAbsent(path, k -> new LongAdder()).increment(). يوزّع LongAdder التحديثات على عدة خلايا، وتُرجع sum() المجموع.",
+            "يجب أن تكون الدالة الممرَّرة إلى compute أو merge أو computeIfAbsent قصيرة، وألا تعدّل مُدخلات أخرى في الخريطة نفسها. تنتظر التحديثات الأخرى على ذلك المفتاح أثناء تنفيذها، وقد ترمي التحديثات التكرارية استثناء IllegalStateException."
+          ],
+          "pitfalls": [
+            "جعل الدالة synchronized مع الإبقاء على ConcurrentHashMap. هذا يعمل، لكنه يُسلسل كل المسارات ويُضيّع ميزة التوازي لكل مفتاح.",
+            "افتراض أن size() أو المرور على العناصر يعطي صورة دقيقة بينما تكتب خيوط أخرى. كلاهما مجرد تقدير أثناء التحديثات المتزامنة."
+          ],
+          "followUps": [
+            "عليك تصفير كل العدادات كل دقيقة ونشر المجاميع. كيف تتجنب ضياع الزيادات التي تصل أثناء التصفير؟",
+            "لماذا يرفض ConcurrentHashMap المفاتيح والقيم null بينما يقبلها HashMap؟"
+          ]
+        },
+        "ru": {
+          "title": "Потерянные инкременты в счётчике запросов на ConcurrentHashMap",
+          "prompt": "Под нагрузкой счётчики из record получаются меньше, чем в логах доступа, хотя карта является ConcurrentHashMap. Объясните почему и перепишите record так, чтобы ни один инкремент не терялся. Скажите также, что вы выберете, если основную часть трафика получают несколько горячих путей.",
+          "hints": [
+            "Каждый отдельный вызов карты потокобезопасен. А последовательность вызовов?",
+            "У ConcurrentHashMap есть методы, которые читают и записывают ключ одним атомарным шагом."
+          ],
+          "goodAnswerOutline": [
+            "containsKey, get и put по отдельности атомарны, но последовательности «проверить и действовать» и «прочитать, изменить, записать» нет. Два потока могут прочитать одно значение и оба записать значение + 1, и один инкремент пропадёт.",
+            "hits.merge(path, 1, Integer::sum) выполняет обновление атомарно для этого ключа. compute тоже подойдёт.",
+            "При сильной конкуренции за несколько ключей храните по LongAdder на ключ: hits.computeIfAbsent(path, k -> new LongAdder()).increment(). LongAdder распределяет обновления по ячейкам, а sum() возвращает итог.",
+            "Функция, переданная в compute, merge или computeIfAbsent, должна быть короткой и не должна менять другие записи той же карты. Остальные обновления этого ключа ждут, пока она выполняется, а рекурсивные обновления могут бросить IllegalStateException."
+          ],
+          "pitfalls": [
+            "Сделать метод synchronized, оставив ConcurrentHashMap. Это работает, но выстраивает все пути в очередь и лишает карту параллелизма по ключам.",
+            "Считать, что size() или обход дают точный снимок, пока другие потоки пишут. При конкурентных обновлениях это лишь оценки."
+          ],
+          "followUps": [
+            "Каждую минуту нужно обнулять все счётчики и публиковать итоги. Как не потерять инкременты, пришедшие во время обнуления?",
+            "Почему ConcurrentHashMap не принимает null в ключах и значениях, а HashMap принимает?"
+          ]
+        },
+        "zh": {
+          "title": "ConcurrentHashMap 请求计数器中丢失的自增",
+          "prompt": "高负载时，record 统计出的次数比访问日志少，尽管这个 map 是 ConcurrentHashMap。请解释原因，并重写 record，确保不丢任何一次自增。另外说说，如果少数几个热点路径承担了大部分流量，你会怎么选。",
+          "hints": [
+            "对 map 的每一次单独调用都是线程安全的。那一连串调用呢？",
+            "ConcurrentHashMap 提供了在一个原子步骤内读写某个键的方法。"
+          ],
+          "goodAnswerOutline": [
+            "containsKey、get 和 put 各自是原子的，但先检查后执行、读改写这两种调用序列不是。两个线程可能读到同一个值，然后都写入值 + 1，于是丢了一次自增。",
+            "hits.merge(path, 1, Integer::sum) 会对该键原子地完成更新，compute 也可以。",
+            "如果少数键竞争激烈，可以为每个键存一个 LongAdder：hits.computeIfAbsent(path, k -> new LongAdder()).increment()。LongAdder 把更新分散到多个单元上，用 sum() 取总数。",
+            "传给 compute、merge 或 computeIfAbsent 的函数要短，并且不能修改同一个 map 的其他映射。它执行期间，对该键的其他更新会等待，递归更新可能抛出 IllegalStateException。"
+          ],
+          "pitfalls": [
+            "给方法加上 synchronized，同时保留 ConcurrentHashMap。这样能用，但所有路径都被串行化，浪费了 map 按键并发的能力。",
+            "以为在其他线程写入时，size() 或遍历能给出精确快照。并发更新时两者都只是估计值。"
+          ],
+          "followUps": [
+            "你需要每分钟把所有计数器清零并发布总数。如何避免清零期间到达的自增被丢掉？",
+            "为什么 HashMap 允许 null 键和 null 值，而 ConcurrentHashMap 不允许？"
+          ]
+        },
+        "ja": {
+          "title": "ConcurrentHashMap のリクエストカウンターで消えるインクリメント",
+          "prompt": "負荷がかかると、record が出すカウントがアクセスログより少なくなります。マップは ConcurrentHashMap です。理由を説明し、インクリメントが失われないよう record を書き直してください。また、少数のパスにトラフィックが集中する場合に何を選ぶかも述べてください。",
+          "hints": [
+            "マップへの個々の呼び出しはスレッドセーフです。では、呼び出しの並びはどうでしょうか。",
+            "ConcurrentHashMap には、1 つのキーの読み書きを 1 回のアトミックな操作で行うメソッドがあります。"
+          ],
+          "goodAnswerOutline": [
+            "containsKey、get、put はそれぞれアトミックですが、チェックしてから実行する流れや、読んで変更して書く流れはアトミックではありません。2 つのスレッドが同じ値を読み、両方が値 + 1 を書くと、インクリメントが 1 回消えます。",
+            "hits.merge(path, 1, Integer::sum) なら、そのキーの更新をアトミックに行えます。compute でも構いません。",
+            "少数のキーに競合が集中するなら、hits.computeIfAbsent(path, k -> new LongAdder()).increment() でキーごとに LongAdder を持たせます。LongAdder は更新を複数のセルに分散し、sum() で合計を取れます。",
+            "compute、merge、computeIfAbsent に渡す関数は短くし、同じマップの他のエントリーを変更してはいけません。実行中はそのキーへの他の更新が待たされ、再帰的な更新は IllegalStateException を投げることがあります。"
+          ],
+          "pitfalls": [
+            "ConcurrentHashMap のままメソッドを synchronized にすること。動きますが、すべてのパスが直列化され、キー単位の並行性が無駄になります。",
+            "他のスレッドが書き込んでいる最中でも、size() や走査で正確なスナップショットが得られると思うこと。並行更新中はどちらも概算にすぎません。"
+          ],
+          "followUps": [
+            "毎分すべてのカウンターをリセットして合計を公開する必要があります。リセット中に届いたインクリメントを失わないようにするにはどうしますか。",
+            "HashMap は null のキーと値を受け付けるのに、ConcurrentHashMap が拒否するのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-double-checked-locking-memory-model",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "java",
+        "code": "class ConfigHolder {\n    private static Config config;\n\n    static Config get() {\n        if (config == null) {\n            synchronized (ConfigHolder.class) {\n                if (config == null) {\n                    config = Config.loadFromDisk();\n                }\n            }\n        }\n        return config;\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Is this double-checked locking safe under the Java memory model?",
+          "prompt": "A colleague added lazy loading to a shared configuration object with the code in the snippet. Is it thread safe? Justify your answer with the Java memory model, then give two correct ways to write it and say which one you prefer.",
+          "hints": [
+            "The first read of config happens outside the lock. What orders it against the write inside the lock?",
+            "Think about what another thread can observe if the writes inside the Config constructor and the write of the reference are reordered."
+          ],
+          "goodAnswerOutline": [
+            "It is not safe. The unsynchronized first read has no happens-before relation with the write made inside the lock, so another thread can see a non-null reference before it sees the writes from Config's constructor, and use a partly initialized object.",
+            "Declaring the field volatile fixes it under the memory model in force since Java 5 (JSR-133): a volatile write happens before every later read that sees it. Copy the field into a local variable so the fast path reads it only once.",
+            "The initialization-on-demand holder idiom is simpler. A private static nested class holds the instance, and the JVM's class initialization rules make the lazy load thread safe without explicit locking.",
+            "If Config is immutable with only final fields and its constructor does not leak this, final-field semantics make those fields visible to any thread that sees the reference. The code still reads config twice, though, and two racy reads may see different values.",
+            "Often lazy loading is not needed at all, and an eagerly initialized static final field is the simplest correct option."
+          ],
+          "pitfalls": [
+            "Saying the synchronized block makes the whole method safe. It only orders operations for threads that enter it.",
+            "Claiming the problem only exists on old JVMs or weak-memory CPUs. The memory model permits it, and the JIT compiler can reorder on any hardware."
+          ],
+          "followUps": [
+            "Config.loadFromDisk() can throw. How does each of your versions behave on that call and on the next one?",
+            "How would you demonstrate this bug with a tool such as jcstress?"
+          ]
+        },
+        "es": {
+          "title": "¿Es seguro este double-checked locking según el modelo de memoria de Java?",
+          "prompt": "Un compañero añadió carga diferida a un objeto de configuración compartido con el código del fragmento. ¿Es thread-safe? Justifica la respuesta con el modelo de memoria de Java y luego da dos formas correctas de escribirlo y cuál prefieres.",
+          "hints": [
+            "La primera lectura de config ocurre fuera del lock. ¿Qué la ordena respecto a la escritura de dentro del lock?",
+            "Piensa en qué puede observar otro hilo si se reordenan las escrituras del constructor de Config y la escritura de la referencia."
+          ],
+          "goodAnswerOutline": [
+            "No es seguro. La primera lectura sin sincronizar no tiene relación happens-before con la escritura hecha dentro del lock, así que otro hilo puede ver una referencia no null antes de ver las escrituras del constructor de Config y usar un objeto a medio inicializar.",
+            "Declarar el campo volatile lo arregla con el modelo de memoria vigente desde Java 5 (JSR-133): una escritura volatile ocurre antes de toda lectura posterior que la vea. Copia el campo a una variable local para que el camino rápido lo lea una sola vez.",
+            "El idiom del holder (initialization-on-demand) es más sencillo. Una clase anidada estática privada guarda la instancia, y las reglas de inicialización de clases de la JVM hacen la carga diferida segura sin locks explícitos.",
+            "Si Config es inmutable, con solo campos final, y su constructor no deja escapar this, la semántica de campos final hace visibles esos campos a cualquier hilo que vea la referencia. Aun así, el código lee config dos veces, y dos lecturas con carrera pueden ver valores distintos.",
+            "A menudo no hace falta carga diferida, y un campo static final inicializado de entrada es la opción correcta más simple."
+          ],
+          "pitfalls": [
+            "Decir que el bloque synchronized hace seguro todo el método. Solo ordena las operaciones de los hilos que entran en él.",
+            "Afirmar que el problema solo existe en JVM antiguas o en CPU con memoria débil. El modelo de memoria lo permite, y el compilador JIT puede reordenar en cualquier hardware."
+          ],
+          "followUps": [
+            "Config.loadFromDisk() puede lanzar una excepción. ¿Cómo se comporta cada una de tus versiones en esa llamada y en la siguiente?",
+            "¿Cómo demostrarías este error con una herramienta como jcstress?"
+          ]
+        },
+        "fr": {
+          "title": "Ce double-checked locking est-il sûr au regard du modèle mémoire Java ?",
+          "prompt": "Un collègue a ajouté un chargement paresseux à un objet de configuration partagé avec le code de l'extrait. Est-il thread-safe ? Justifiez votre réponse avec le modèle mémoire Java, puis donnez deux façons correctes de l'écrire et dites laquelle vous préférez.",
+          "hints": [
+            "La première lecture de config a lieu hors du verrou. Qu'est-ce qui l'ordonne par rapport à l'écriture faite dans le verrou ?",
+            "Pensez à ce qu'un autre thread peut observer si les écritures du constructeur de Config et l'écriture de la référence sont réordonnées."
+          ],
+          "goodAnswerOutline": [
+            "Ce n'est pas sûr. La première lecture non synchronisée n'a aucune relation happens-before avec l'écriture faite sous verrou : un autre thread peut voir une référence non null avant de voir les écritures du constructeur de Config, et utiliser un objet partiellement initialisé.",
+            "Déclarer le champ volatile corrige le problème avec le modèle mémoire en vigueur depuis Java 5 (JSR-133) : une écriture volatile précède toute lecture ultérieure qui la voit. Copiez le champ dans une variable locale pour que le chemin rapide ne le lise qu'une fois.",
+            "L'idiome du holder (initialization-on-demand) est plus simple. Une classe imbriquée statique privée détient l'instance, et les règles d'initialisation de classe de la JVM rendent le chargement paresseux sûr sans verrou explicite.",
+            "Si Config est immuable, avec uniquement des champs final, et que son constructeur ne laisse pas fuir this, la sémantique des champs final rend ces champs visibles à tout thread qui voit la référence. Le code lit pourtant config deux fois, et deux lectures concurrentes peuvent voir des valeurs différentes.",
+            "Souvent, le chargement paresseux est inutile : un champ static final initialisé d'emblée est l'option correcte la plus simple."
+          ],
+          "pitfalls": [
+            "Dire que le bloc synchronized rend toute la méthode sûre. Il n'ordonne les opérations que pour les threads qui y entrent.",
+            "Affirmer que le problème n'existe que sur d'anciennes JVM ou des CPU à mémoire faible. Le modèle mémoire l'autorise, et le compilateur JIT peut réordonner sur n'importe quel matériel."
+          ],
+          "followUps": [
+            "Config.loadFromDisk() peut lever une exception. Comment se comporte chacune de vos versions lors de cet appel et du suivant ?",
+            "Comment démontreriez-vous ce bug avec un outil comme jcstress ?"
+          ]
+        },
+        "de": {
+          "title": "Ist dieses Double-Checked Locking nach dem Java-Speichermodell sicher?",
+          "prompt": "Ein Kollege hat einem gemeinsam genutzten Konfigurationsobjekt mit dem Code im Snippet Lazy Loading hinzugefügt. Ist das threadsicher? Begründen Sie Ihre Antwort mit dem Java-Speichermodell, nennen Sie dann zwei korrekte Varianten und sagen Sie, welche Sie bevorzugen.",
+          "hints": [
+            "Das erste Lesen von config passiert außerhalb des Locks. Was ordnet es gegenüber dem Schreiben innerhalb des Locks?",
+            "Überlegen Sie, was ein anderer Thread sehen kann, wenn die Schreibzugriffe im Konstruktor von Config und das Schreiben der Referenz umsortiert werden."
+          ],
+          "goodAnswerOutline": [
+            "Es ist nicht sicher. Das erste, unsynchronisierte Lesen hat keine happens-before-Beziehung zum Schreiben im Lock. Ein anderer Thread kann also eine Referenz ungleich null sehen, bevor er die Schreibzugriffe aus dem Konstruktor von Config sieht, und ein halb initialisiertes Objekt verwenden.",
+            "Ein volatile-Feld behebt das unter dem Speichermodell, das seit Java 5 (JSR-133) gilt: Ein volatile-Schreiben geschieht vor jedem späteren Lesen, das es sieht. Kopieren Sie das Feld in eine lokale Variable, damit der schnelle Pfad es nur einmal liest.",
+            "Das Initialization-on-Demand-Holder-Idiom ist einfacher. Eine private statische verschachtelte Klasse hält die Instanz, und die Regeln der JVM zur Klasseninitialisierung machen das Lazy Loading ohne explizites Locking threadsicher.",
+            "Ist Config unveränderlich, hat nur final-Felder und lässt this im Konstruktor nicht entkommen, dann macht die final-Feld-Semantik diese Felder für jeden Thread sichtbar, der die Referenz sieht. Der Code liest config trotzdem zweimal, und zwei Lesezugriffe mit Data Race können unterschiedliche Werte sehen.",
+            "Oft braucht es gar kein Lazy Loading. Ein sofort initialisiertes static final-Feld ist die einfachste korrekte Lösung."
+          ],
+          "pitfalls": [
+            "Zu sagen, der synchronized-Block mache die ganze Methode sicher. Er ordnet nur die Operationen der Threads, die ihn betreten.",
+            "Zu behaupten, das Problem gebe es nur auf alten JVMs oder CPUs mit schwachem Speichermodell. Das Speichermodell erlaubt es, und der JIT-Compiler kann auf jeder Hardware umsortieren."
+          ],
+          "followUps": [
+            "Config.loadFromDisk() kann eine Exception werfen. Wie verhält sich jede Ihrer Varianten bei diesem Aufruf und beim nächsten?",
+            "Wie würden Sie den Fehler mit einem Werkzeug wie jcstress nachweisen?"
+          ]
+        },
+        "ar": {
+          "title": "هل هذا القفل المزدوج الفحص آمن وفق نموذج الذاكرة في Java؟",
+          "prompt": "أضاف زميلك تحميلًا كسولًا لكائن إعدادات مشترك باستخدام الكود في المقتطف. هل هو آمن مع الخيوط؟ علّل إجابتك بنموذج الذاكرة في Java، ثم قدّم طريقتين صحيحتين لكتابته وقل أيهما تفضّل.",
+          "hints": [
+            "القراءة الأولى لـ config تحدث خارج القفل. ما الذي يرتّبها بالنسبة إلى الكتابة داخل القفل؟",
+            "فكّر فيما قد يراه خيط آخر إذا أُعيد ترتيب عمليات الكتابة داخل مُنشئ Config وكتابة المرجع."
+          ],
+          "goodAnswerOutline": [
+            "ليس آمنًا. القراءة الأولى غير المتزامنة لا تربطها علاقة happens-before بالكتابة التي تتم داخل القفل، لذا قد يرى خيط آخر مرجعًا غير null قبل أن يرى عمليات الكتابة في مُنشئ Config، فيستخدم كائنًا مهيّأً جزئيًا.",
+            "تعريف الحقل على أنه volatile يحل المشكلة وفق نموذج الذاكرة المعمول به منذ Java 5 (JSR-133): الكتابة إلى حقل volatile تسبق كل قراءة لاحقة تراها. انسخ الحقل إلى متغير محلي كي يقرأه المسار السريع مرة واحدة فقط.",
+            "أسلوب الصنف الحامل (initialization-on-demand holder) أبسط. يحتفظ صنف متداخل ساكن وخاص بالنسخة، وتضمن قواعد تهيئة الأصناف في JVM أن يكون التحميل الكسول آمنًا دون قفل صريح.",
+            "إذا كان Config غير قابل للتعديل وكل حقوله final ولا يسرّب مُنشئه this، فإن دلالات الحقول final تجعل هذه الحقول مرئية لأي خيط يرى المرجع. لكن الكود ما زال يقرأ config مرتين، وقد تريان قراءتان متسابقتان قيمتين مختلفتين.",
+            "كثيرًا ما لا تكون هناك حاجة إلى التحميل الكسول أصلًا، ويكون حقل static final مهيأ مسبقًا هو الخيار الصحيح الأبسط."
+          ],
+          "pitfalls": [
+            "القول إن كتلة synchronized تجعل الدالة كلها آمنة. إنها ترتّب العمليات للخيوط التي تدخلها فقط.",
+            "الادعاء بأن المشكلة موجودة فقط في إصدارات JVM القديمة أو المعالجات ذات نموذج الذاكرة الضعيف. نموذج الذاكرة يسمح بها، ويمكن لمترجم JIT إعادة الترتيب على أي عتاد."
+          ],
+          "followUps": [
+            "قد يرمي Config.loadFromDisk() استثناءً. كيف تتصرف كل نسخة من نسختيك في ذلك الاستدعاء وفي الاستدعاء التالي؟",
+            "كيف تُثبت وجود هذا الخطأ باستخدام أداة مثل jcstress؟"
+          ]
+        },
+        "ru": {
+          "title": "Безопасна ли эта блокировка с двойной проверкой по модели памяти Java?",
+          "prompt": "Коллега добавил ленивую загрузку общего объекта конфигурации кодом из фрагмента. Потокобезопасен ли он? Обоснуйте ответ моделью памяти Java, затем приведите два корректных способа это написать и скажите, какой вы предпочитаете.",
+          "hints": [
+            "Первое чтение config происходит вне блокировки. Что упорядочивает его относительно записи внутри блокировки?",
+            "Подумайте, что может увидеть другой поток, если записи в конструкторе Config и запись ссылки будут переупорядочены."
+          ],
+          "goodAnswerOutline": [
+            "Код небезопасен. Первое несинхронизированное чтение не связано отношением happens-before с записью внутри блокировки, поэтому другой поток может увидеть ненулевую ссылку раньше, чем записи из конструктора Config, и работать с частично инициализированным объектом.",
+            "Объявление поля volatile решает проблему в модели памяти, действующей с Java 5 (JSR-133): запись в volatile происходит раньше любого последующего чтения, которое её видит. Скопируйте поле в локальную переменную, чтобы быстрый путь читал его один раз.",
+            "Идиома holder-класса (initialization-on-demand) проще. Приватный статический вложенный класс хранит экземпляр, а правила инициализации классов в JVM делают ленивую загрузку потокобезопасной без явной блокировки.",
+            "Если Config неизменяем, все его поля final и конструктор не допускает утечки this, семантика final-полей делает их видимыми любому потоку, увидевшему ссылку. Но код всё равно читает config дважды, а два чтения с гонкой могут увидеть разные значения.",
+            "Часто ленивая загрузка вообще не нужна, и самый простой корректный вариант: поле static final, инициализированное сразу."
+          ],
+          "pitfalls": [
+            "Говорить, что synchronized-блок делает безопасным весь метод. Он упорядочивает операции только для потоков, которые в него входят.",
+            "Утверждать, что проблема бывает только на старых JVM или процессорах со слабой моделью памяти. Модель памяти это допускает, а JIT-компилятор может переупорядочивать на любом железе."
+          ],
+          "followUps": [
+            "Config.loadFromDisk() может бросить исключение. Как поведёт себя каждый ваш вариант при этом вызове и при следующем?",
+            "Как вы продемонстрируете эту ошибку с помощью инструмента вроде jcstress?"
+          ]
+        },
+        "zh": {
+          "title": "按照 Java 内存模型，这段双重检查锁定安全吗？",
+          "prompt": "一位同事用代码片段中的写法为一个共享配置对象加上了延迟加载。它是线程安全的吗？请用 Java 内存模型说明理由，然后给出两种正确写法，并说明你更倾向哪一种。",
+          "hints": [
+            "对 config 的第一次读取发生在锁外。是什么让它与锁内的写入建立先后顺序？",
+            "想一想：如果 Config 构造器中的写入与引用的写入被重排序，另一个线程可能看到什么？"
+          ],
+          "goodAnswerOutline": [
+            "不安全。锁外的第一次读取与锁内的写入之间没有 happens-before 关系，所以另一个线程可能先看到非 null 的引用，却还没看到 Config 构造器中的写入，从而使用一个只初始化了一部分的对象。",
+            "把字段声明为 volatile 即可修复，这依据的是 Java 5（JSR-133）起生效的内存模型：对 volatile 的写入 happens-before 之后任何看到该值的读取。把字段读到局部变量中，让快速路径只读一次。",
+            "按需初始化持有者（holder）惯用法更简单。用一个私有静态嵌套类持有实例，JVM 的类初始化规则保证延迟加载线程安全，无需显式加锁。",
+            "如果 Config 不可变、所有字段都是 final，且构造器没有让 this 逸出，那么 final 字段语义能保证任何看到该引用的线程都能看到这些字段。但代码仍然读了两次 config，两次存在数据竞争的读取可能看到不同的值。",
+            "很多时候根本不需要延迟加载，直接初始化的 static final 字段就是最简单的正确方案。"
+          ],
+          "pitfalls": [
+            "认为 synchronized 块让整个方法都安全了。它只对进入这个块的线程起排序作用。",
+            "声称这个问题只出现在旧版 JVM 或弱内存模型的 CPU 上。内存模型允许这种情况，JIT 编译器在任何硬件上都可能重排序。"
+          ],
+          "followUps": [
+            "Config.loadFromDisk() 可能抛出异常。你的每种写法在这次调用和下一次调用时分别会怎样？",
+            "你会如何用 jcstress 这样的工具复现这个问题？"
+          ]
+        },
+        "ja": {
+          "title": "このダブルチェックロッキングは Java メモリモデル上で安全か",
+          "prompt": "同僚が、共有の設定オブジェクトに遅延読み込みを追加するためにスニペットのコードを書きました。スレッドセーフでしょうか。Java メモリモデルを根拠に答え、正しい書き方を 2 つ示して、どちらを好むかを述べてください。",
+          "hints": [
+            "config の最初の読み取りはロックの外で行われます。ロック内の書き込みとの順序を保証するものは何ですか。",
+            "Config のコンストラクター内の書き込みと参照の書き込みが並べ替えられたら、別のスレッドから何が見えるか考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "安全ではありません。同期されていない最初の読み取りは、ロック内の書き込みと happens-before の関係を持ちません。そのため別のスレッドが、Config のコンストラクターによる書き込みより先に null でない参照を目にし、初期化途中のオブジェクトを使う可能性があります。",
+            "フィールドを volatile にすれば、Java 5（JSR-133）以降のメモリモデルのもとで解決します。volatile への書き込みは、それを読み取る後続のすべての読み取りより前に起こります。高速パスで 1 回だけ読むよう、フィールドをローカル変数にコピーします。",
+            "Initialization-on-demand holder イディオムのほうが簡単です。private な static ネストクラスがインスタンスを持ち、JVM のクラス初期化の規則によって、明示的なロックなしで遅延読み込みがスレッドセーフになります。",
+            "Config が不変で、フィールドがすべて final、かつコンストラクターから this が漏れないなら、final フィールドの意味論により、参照を見たスレッドからはそれらのフィールドも見えます。ただしコードは config を 2 回読んでおり、競合する 2 回の読み取りが異なる値を見る可能性は残ります。",
+            "そもそも遅延読み込みが不要なことも多く、最初から初期化する static final フィールドが最も簡単で正しい選択です。"
+          ],
+          "pitfalls": [
+            "synchronized ブロックがあるからメソッド全体が安全だと言うこと。順序が保証されるのは、そのブロックに入るスレッドだけです。",
+            "古い JVM や弱いメモリモデルの CPU でしか起きない問題だと言うこと。メモリモデルが許しており、JIT コンパイラーはどのハードウェアでも並べ替えを行えます。"
+          ],
+          "followUps": [
+            "Config.loadFromDisk() は例外を投げることがあります。あなたの各実装は、その呼び出しと次の呼び出しでどう振る舞いますか。",
+            "jcstress のようなツールで、このバグをどう実証しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "java-microbenchmark-jit-pitfalls-jmh",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "java",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "java",
+        "code": "public static void main(String[] args) {\n    Parser parser = new FastParser();\n    long start = System.nanoTime();\n    for (int i = 0; i < 1_000_000; i++) {\n        parser.parse(SAMPLE);   // result is ignored\n    }\n    long elapsed = System.nanoTime() - start;\n    System.out.println(\"avg ns: \" + elapsed / 1_000_000.0);\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why this hand-rolled Java microbenchmark can't be trusted",
+          "prompt": "A pull request claims a new parser is three times faster, based on the timing loop in the snippet, run once from main for each parser. What could make this number wrong, and how would you measure the change properly?",
+          "hints": [
+            "Think about what the JVM is doing during the first part of that loop.",
+            "The result of parse is never used. What is the JIT compiler allowed to do with work whose result nobody reads?"
+          ],
+          "goodAnswerOutline": [
+            "Early iterations run in the interpreter before the JIT compiles the method, and long loops get on-stack replacement. A single run mixes warm-up with steady state.",
+            "The result is discarded, so the JIT may remove some or all of the work as dead code. A constant input such as SAMPLE also invites constant folding.",
+            "One run in one JVM ignores variance from GC, CPU frequency changes and profile pollution when several variants share a process.",
+            "Use JMH: separate warm-up and measurement iterations, several forks, return the result or pass it to a Blackhole, and keep inputs in @State fields. Report the score with its error and run both parsers under the same setup.",
+            "Add the GC profiler (-prof gc) to see allocation per operation, and confirm the gain with an end-to-end benchmark or production metric before trusting it."
+          ],
+          "pitfalls": [
+            "Raising the iteration count and calling the result reliable. A longer loop still measures whatever the JIT left inside it.",
+            "Comparing numbers taken on different machines, under different load, or on different JDK versions."
+          ],
+          "followUps": [
+            "JMH confirms the new parser is faster, but the service's p99 latency did not move. What would you look at next?",
+            "How would you benchmark a method whose cost depends on input size?"
+          ]
+        },
+        "es": {
+          "title": "Por qué no te puedes fiar de este microbenchmark de Java hecho a mano",
+          "prompt": "Un pull request afirma que un parser nuevo es tres veces más rápido, según el bucle de medición del fragmento, ejecutado una vez desde main para cada parser. ¿Qué podría hacer que ese número esté mal y cómo medirías el cambio correctamente?",
+          "hints": [
+            "Piensa en qué está haciendo la JVM durante la primera parte del bucle.",
+            "El resultado de parse nunca se usa. ¿Qué puede hacer el compilador JIT con un trabajo cuyo resultado nadie lee?"
+          ],
+          "goodAnswerOutline": [
+            "Las primeras iteraciones se ejecutan en el intérprete antes de que el JIT compile el método, y los bucles largos pasan por on-stack replacement. Una sola ejecución mezcla calentamiento y régimen estable.",
+            "El resultado se descarta, así que el JIT puede eliminar parte o todo el trabajo como código muerto. Una entrada constante como SAMPLE también facilita el constant folding.",
+            "Una sola ejecución en una sola JVM ignora la variación por GC, cambios de frecuencia de la CPU y la contaminación de perfiles cuando varias variantes comparten proceso.",
+            "Usa JMH: iteraciones de calentamiento y de medición separadas, varios forks, devolver el resultado o pasarlo a un Blackhole, y entradas en campos @State. Informa la puntuación con su margen de error y ejecuta ambos parsers con la misma configuración.",
+            "Añade el profiler de GC (-prof gc) para ver la asignación por operación y confirma la mejora con un benchmark de extremo a extremo o una métrica de producción antes de fiarte."
+          ],
+          "pitfalls": [
+            "Subir el número de iteraciones y dar el resultado por fiable. Un bucle más largo sigue midiendo lo que el JIT haya dejado dentro.",
+            "Comparar cifras tomadas en máquinas distintas, con cargas distintas o con versiones distintas de JDK."
+          ],
+          "followUps": [
+            "JMH confirma que el parser nuevo es más rápido, pero la latencia p99 del servicio no ha cambiado. ¿Qué mirarías a continuación?",
+            "¿Cómo harías el benchmark de un método cuyo coste depende del tamaño de la entrada?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi ce microbenchmark Java fait maison n'est pas fiable",
+          "prompt": "Une pull request affirme qu'un nouveau parser est trois fois plus rapide, d'après la boucle de mesure de l'extrait, lancée une fois depuis main pour chaque parser. Qu'est-ce qui pourrait fausser ce chiffre, et comment mesureriez-vous correctement le changement ?",
+          "hints": [
+            "Pensez à ce que fait la JVM pendant la première partie de la boucle.",
+            "Le résultat de parse n'est jamais utilisé. Que peut faire le compilateur JIT d'un travail dont personne ne lit le résultat ?"
+          ],
+          "goodAnswerOutline": [
+            "Les premières itérations tournent dans l'interpréteur avant que le JIT compile la méthode, et les longues boucles passent par l'on-stack replacement. Une seule exécution mélange préchauffage et régime établi.",
+            "Le résultat est ignoré : le JIT peut donc éliminer tout ou partie du travail comme code mort. Une entrée constante comme SAMPLE favorise aussi le constant folding.",
+            "Une seule exécution dans une seule JVM ignore les variations dues au GC, aux changements de fréquence du CPU et à la pollution de profil quand plusieurs variantes partagent un processus.",
+            "Utilisez JMH : itérations de préchauffage et de mesure séparées, plusieurs forks, résultat renvoyé ou passé à un Blackhole, entrées dans des champs @State. Donnez le score avec sa marge d'erreur et exécutez les deux parsers avec la même configuration.",
+            "Ajoutez le profileur GC (-prof gc) pour voir l'allocation par opération, et confirmez le gain avec un benchmark de bout en bout ou une métrique de production avant de vous y fier."
+          ],
+          "pitfalls": [
+            "Augmenter le nombre d'itérations et déclarer le résultat fiable. Une boucle plus longue mesure toujours ce que le JIT y a laissé.",
+            "Comparer des chiffres pris sur des machines différentes, sous des charges différentes ou avec des versions de JDK différentes."
+          ],
+          "followUps": [
+            "JMH confirme que le nouveau parser est plus rapide, mais la latence p99 du service n'a pas bougé. Que regarderiez-vous ensuite ?",
+            "Comment mesureriez-vous une méthode dont le coût dépend de la taille de l'entrée ?"
+          ]
+        },
+        "de": {
+          "title": "Warum man diesem selbstgebauten Java-Microbenchmark nicht trauen kann",
+          "prompt": "Ein Pull Request behauptet, ein neuer Parser sei dreimal schneller. Grundlage ist die Messschleife im Snippet, die für jeden Parser einmal aus main gestartet wurde. Was könnte diese Zahl verfälschen, und wie würden Sie die Änderung korrekt messen?",
+          "hints": [
+            "Überlegen Sie, was die JVM im ersten Teil der Schleife tut.",
+            "Das Ergebnis von parse wird nie verwendet. Was darf der JIT-Compiler mit Arbeit tun, deren Ergebnis niemand liest?"
+          ],
+          "goodAnswerOutline": [
+            "Die ersten Iterationen laufen im Interpreter, bevor der JIT die Methode kompiliert, und lange Schleifen bekommen On-Stack-Replacement. Ein einzelner Lauf vermischt Aufwärmphase und eingeschwungenen Zustand.",
+            "Das Ergebnis wird verworfen, daher kann der JIT einen Teil der Arbeit oder alles als toten Code entfernen. Eine konstante Eingabe wie SAMPLE lädt außerdem zu Constant Folding ein.",
+            "Ein Lauf in einer JVM ignoriert Schwankungen durch GC, wechselnde CPU-Taktfrequenz und Profilverschmutzung, wenn sich mehrere Varianten einen Prozess teilen.",
+            "Verwenden Sie JMH: getrennte Aufwärm- und Messiterationen, mehrere Forks, Ergebnis zurückgeben oder an ein Blackhole übergeben, Eingaben in @State-Feldern. Geben Sie den Wert mit Fehlerbereich an und messen Sie beide Parser mit demselben Setup.",
+            "Nehmen Sie den GC-Profiler (-prof gc) hinzu, um die Allokation pro Operation zu sehen, und bestätigen Sie den Gewinn mit einem End-to-End-Benchmark oder einer Produktionsmetrik, bevor Sie ihm vertrauen."
+          ],
+          "pitfalls": [
+            "Die Iterationszahl zu erhöhen und das Ergebnis dann für verlässlich zu halten. Eine längere Schleife misst immer noch das, was der JIT darin übrig gelassen hat.",
+            "Zahlen zu vergleichen, die auf verschiedenen Maschinen, unter unterschiedlicher Last oder mit verschiedenen JDK-Versionen entstanden sind."
+          ],
+          "followUps": [
+            "JMH bestätigt, dass der neue Parser schneller ist, aber die p99-Latenz des Dienstes hat sich nicht bewegt. Was prüfen Sie als Nächstes?",
+            "Wie würden Sie eine Methode benchmarken, deren Kosten von der Eingabegröße abhängen?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا لا يمكن الوثوق بهذا القياس المصغّر المكتوب يدويًا في Java",
+          "prompt": "يدّعي طلب سحب (pull request) أن محللًا جديدًا أسرع بثلاث مرات، اعتمادًا على حلقة التوقيت في المقتطف التي شُغّلت مرة واحدة من main لكل محلل. ما الذي قد يجعل هذا الرقم خاطئًا، وكيف تقيس التغيير بشكل صحيح؟",
+          "hints": [
+            "فكّر فيما تفعله JVM خلال الجزء الأول من هذه الحلقة.",
+            "نتيجة parse لا تُستخدم أبدًا. ماذا يحق لمترجم JIT أن يفعل بعمل لا يقرأ أحد نتيجته؟"
+          ],
+          "goodAnswerOutline": [
+            "تعمل التكرارات الأولى في المفسّر قبل أن يترجم JIT الدالة، وتخضع الحلقات الطويلة للاستبدال على المكدس (on-stack replacement). لذا يخلط التشغيل الواحد بين مرحلة الإحماء والحالة المستقرة.",
+            "النتيجة مُهملة، فقد يحذف JIT جزءًا من العمل أو كله باعتباره كودًا ميتًا. كما أن مدخلًا ثابتًا مثل SAMPLE يشجّع على طيّ الثوابت (constant folding).",
+            "التشغيل الواحد في JVM واحدة يتجاهل التفاوت الناتج عن GC وتغيّر تردد المعالج وتلوّث بيانات التحليل عندما تتشارك عدة نسخ العملية نفسها.",
+            "استخدم JMH: تكرارات إحماء وقياس منفصلة، وعدة عمليات fork، وإرجاع النتيجة أو تمريرها إلى Blackhole، ووضع المدخلات في حقول @State. اعرض النتيجة مع هامش الخطأ، وشغّل المحللين بالإعداد نفسه.",
+            "أضف محلل GC (-prof gc) لرؤية حجم التخصيص لكل عملية، وأكّد التحسن بقياس شامل من البداية إلى النهاية أو بمقياس من بيئة الإنتاج قبل الوثوق به."
+          ],
+          "pitfalls": [
+            "زيادة عدد التكرارات واعتبار النتيجة موثوقة. الحلقة الأطول ما زالت تقيس ما أبقاه JIT بداخلها.",
+            "مقارنة أرقام أُخذت على أجهزة مختلفة أو تحت أحمال مختلفة أو بإصدارات JDK مختلفة."
+          ],
+          "followUps": [
+            "يؤكد JMH أن المحلل الجديد أسرع، لكن زمن الاستجابة p99 للخدمة لم يتغير. ما الذي تفحصه بعد ذلك؟",
+            "كيف تقيس أداء دالة تعتمد تكلفتها على حجم المدخلات؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему этому самодельному микробенчмарку на Java нельзя доверять",
+          "prompt": "В pull request утверждается, что новый парсер в три раза быстрее. Основание: цикл замера из фрагмента, запущенный по одному разу из main для каждого парсера. Что может исказить это число и как правильно измерить изменение?",
+          "hints": [
+            "Подумайте, чем занята JVM в первой части этого цикла.",
+            "Результат parse нигде не используется. Что JIT-компилятору разрешено сделать с работой, результат которой никто не читает?"
+          ],
+          "goodAnswerOutline": [
+            "Первые итерации выполняются в интерпретаторе, пока JIT не скомпилирует метод, а длинные циклы проходят через on-stack replacement. Один запуск смешивает прогрев и установившийся режим.",
+            "Результат отбрасывается, поэтому JIT может выкинуть часть работы или всю её как мёртвый код. Константный вход вроде SAMPLE к тому же провоцирует свёртку констант.",
+            "Один запуск в одной JVM не учитывает разброс из-за GC, изменения частоты CPU и загрязнения профиля, когда несколько вариантов работают в одном процессе.",
+            "Используйте JMH: отдельные итерации прогрева и замера, несколько форков, результат возвращается или передаётся в Blackhole, входные данные лежат в полях @State. Указывайте результат с погрешностью и гоняйте оба парсера в одинаковой конфигурации.",
+            "Подключите профилировщик GC (-prof gc), чтобы видеть аллокации на операцию, и подтвердите выигрыш сквозным бенчмарком или метрикой из продакшена, прежде чем ему верить."
+          ],
+          "pitfalls": [
+            "Увеличить число итераций и счесть результат надёжным. Более длинный цикл всё так же измеряет то, что в нём оставил JIT.",
+            "Сравнивать цифры, снятые на разных машинах, под разной нагрузкой или на разных версиях JDK."
+          ],
+          "followUps": [
+            "JMH подтверждает, что новый парсер быстрее, но p99-задержка сервиса не изменилась. Что вы проверите дальше?",
+            "Как вы будете бенчмаркать метод, стоимость которого зависит от размера входных данных?"
+          ]
+        },
+        "zh": {
+          "title": "为什么不能相信这个手写的 Java 微基准测试",
+          "prompt": "一个 pull request 声称新解析器快了三倍，依据是代码片段中的计时循环，每个解析器都从 main 中运行了一次。哪些因素可能让这个数字失真？你会如何正确地衡量这次改动？",
+          "hints": [
+            "想想 JVM 在这个循环的前半段在做什么。",
+            "parse 的结果从未被使用。对于没人读取结果的工作，JIT 编译器可以怎么处理？"
+          ],
+          "goodAnswerOutline": [
+            "最初的迭代在 JIT 编译该方法之前由解释器执行，长循环还会触发栈上替换（OSR）。单次运行把预热阶段和稳定阶段混在了一起。",
+            "结果被丢弃，JIT 可能把部分或全部工作当作死代码消除。像 SAMPLE 这样的常量输入还容易引发常量折叠。",
+            "在一个 JVM 里只跑一次，会忽略 GC、CPU 频率变化带来的波动，以及多个变体共用一个进程时的性能剖析数据污染。",
+            "使用 JMH：分开预热迭代和测量迭代，使用多个 fork，返回结果或交给 Blackhole，把输入放在 @State 字段中。报告带误差范围的分数，并在相同配置下运行两个解析器。",
+            "加上 GC 剖析器（-prof gc）查看每次操作的分配量，并在采信之前用端到端基准测试或生产指标确认收益。"
+          ],
+          "pitfalls": [
+            "增加迭代次数就认为结果可靠了。更长的循环测到的仍然只是 JIT 留在里面的东西。",
+            "拿不同机器、不同负载或不同 JDK 版本上得到的数字做比较。"
+          ],
+          "followUps": [
+            "JMH 证实新解析器更快，但服务的 p99 延迟没有变化。你接下来会查什么？",
+            "如果一个方法的开销取决于输入规模，你会如何为它做基准测试？"
+          ]
+        },
+        "ja": {
+          "title": "この手作りの Java マイクロベンチマークを信用できない理由",
+          "prompt": "あるプルリクエストが、新しいパーサーは 3 倍速いと主張しています。根拠はスニペットの計測ループで、パーサーごとに main から 1 回ずつ実行した結果です。この数値が誤っている可能性のある理由と、変更を正しく計測する方法を説明してください。",
+          "hints": [
+            "このループの前半で JVM が何をしているか考えてください。",
+            "parse の結果は一度も使われていません。誰も結果を読まない処理を、JIT コンパイラーはどう扱ってよいことになっていますか。"
+          ],
+          "goodAnswerOutline": [
+            "最初の反復は JIT がメソッドをコンパイルする前にインタープリターで実行され、長いループには On-Stack Replacement がかかります。1 回の実行ではウォームアップと定常状態が混ざります。",
+            "結果が捨てられているため、JIT は処理の一部または全部をデッドコードとして除去できます。SAMPLE のような定数入力は定数畳み込みも招きます。",
+            "1 つの JVM で 1 回だけ実行すると、GC や CPU クロックの変動によるばらつき、複数のバリアントが同じプロセスを共有したときのプロファイル汚染を無視することになります。",
+            "JMH を使います。ウォームアップと計測の反復を分け、複数回 fork し、結果を返すか Blackhole に渡し、入力は @State のフィールドに置きます。スコアは誤差とともに報告し、両方のパーサーを同じ設定で実行します。",
+            "GC プロファイラー（-prof gc）で操作あたりの割り当て量を確認し、信用する前にエンドツーエンドのベンチマークや本番のメトリクスで改善を裏付けます。"
+          ],
+          "pitfalls": [
+            "反復回数を増やして結果を信頼できるとみなすこと。ループを長くしても、JIT が中に残したものを測っていることに変わりはありません。",
+            "異なるマシン、異なる負荷、異なる JDK バージョンで取った数値を比べること。"
+          ],
+          "followUps": [
+            "JMH で新しいパーサーが速いことは確認できましたが、サービスの p99 レイテンシは変わりませんでした。次に何を調べますか。",
+            "入力サイズによってコストが変わるメソッドは、どのようにベンチマークしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,1036 @@
+{
+  "version": 1,
+  "batch": "lang-python",
+  "questions": [
+    {
+      "slug": "python-mutable-default-argument",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": ["backend-engineer", "data-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "python",
+        "code": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\na = add_tag(\"urgent\")\nb = add_tag(\"billing\")\nc = add_tag(\"vip\", [])\n\nprint(a, b, c)\nprint(a is b)"
+      },
+      "copies": {
+        "en": {
+          "title": "Explain the tag list that keeps growing between calls",
+          "prompt": "Predict the output, explain the cause and show the idiomatic fix. Then name another place in Python where the same mechanism causes bugs.",
+          "hints": [
+            "When is the expression `[]` in the `def` line evaluated?",
+            "Where does Python keep default values after defining the function?"
+          ],
+          "goodAnswerOutline": [
+            "Default values are evaluated once, when the `def` statement runs, and stored on the function object (`add_tag.__defaults__`).",
+            "Every call that omits `tags` appends to that one list, so `a` and `b` are the same object and both print `['urgent', 'billing']`. `c` gets its own list and prints `['vip']`. `a is b` is `True`.",
+            "Fix: use `None` as a sentinel (`tags: list[str] | None = None`, then `if tags is None: tags = []`), or a private sentinel object if `None` is a meaningful value. Linters flag the original, for example Ruff's `B006`.",
+            "The same sharing shows up in class attributes holding a list or dict, which every instance shares. `dataclasses` refuses mutable defaults such as `list` and asks for `field(default_factory=list)`."
+          ],
+          "pitfalls": [
+            "Calling it a Python bug or saying the list is re-created and then cached.",
+            "Writing `tags = tags or []`, which also swaps out an empty list the caller passed on purpose.",
+            "Fixing the function but keeping a mutable class attribute that was meant to be per instance."
+          ],
+          "followUps": [
+            "Is there a legitimate use for a mutable default?",
+            "How would `functools.cache` compare with a hand-rolled dict default for memoization?"
+          ]
+        },
+        "es": {
+          "title": "Explica la lista de etiquetas que no deja de crecer entre llamadas",
+          "prompt": "Predice la salida, explica la causa y muestra la corrección idiomática. Después nombra otro lugar de Python donde el mismo mecanismo provoca bugs.",
+          "hints": [
+            "¿Cuándo se evalúa la expresión `[]` de la línea `def`?",
+            "¿Dónde guarda Python los valores por defecto después de definir la función?"
+          ],
+          "goodAnswerOutline": [
+            "Los valores por defecto se evalúan una sola vez, cuando se ejecuta la sentencia `def`, y se guardan en el objeto función (`add_tag.__defaults__`).",
+            "Cada llamada que omite `tags` añade a esa misma lista, así que `a` y `b` son el mismo objeto y ambos imprimen `['urgent', 'billing']`. `c` recibe su propia lista e imprime `['vip']`. `a is b` es `True`.",
+            "Corrección: usa `None` como centinela (`tags: list[str] | None = None` y luego `if tags is None: tags = []`), o un objeto centinela privado si `None` tiene significado. Los linters señalan el original, por ejemplo la regla `B006` de Ruff.",
+            "El mismo efecto aparece con atributos de clase que contienen una lista o un dict, compartidos por todas las instancias. `dataclasses` rechaza valores por defecto mutables como `list` y pide `field(default_factory=list)`."
+          ],
+          "pitfalls": [
+            "Llamarlo un bug de Python o decir que la lista se recrea y luego se cachea.",
+            "Escribir `tags = tags or []`, que también reemplaza una lista vacía que quien llama pasó a propósito.",
+            "Arreglar la función pero mantener un atributo de clase mutable que debía ser por instancia."
+          ],
+          "followUps": [
+            "¿Hay algún uso legítimo de un valor por defecto mutable?",
+            "¿Cómo se compara `functools.cache` con un dict por defecto hecho a mano para memoizar?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer la liste de tags qui grossit d'un appel à l'autre",
+          "prompt": "Prédisez la sortie, expliquez la cause et montrez la correction idiomatique. Citez ensuite un autre endroit de Python où le même mécanisme provoque des bugs.",
+          "hints": [
+            "Quand l'expression `[]` de la ligne `def` est-elle évaluée ?",
+            "Où Python conserve-t-il les valeurs par défaut une fois la fonction définie ?"
+          ],
+          "goodAnswerOutline": [
+            "Les valeurs par défaut sont évaluées une seule fois, à l'exécution de l'instruction `def`, et stockées sur l'objet fonction (`add_tag.__defaults__`).",
+            "Chaque appel qui omet `tags` ajoute à cette même liste : `a` et `b` sont le même objet et affichent tous deux `['urgent', 'billing']`. `c` reçoit sa propre liste et affiche `['vip']`. `a is b` vaut `True`.",
+            "Correction : utilisez `None` comme sentinelle (`tags: list[str] | None = None`, puis `if tags is None: tags = []`), ou un objet sentinelle privé si `None` a un sens. Les linters signalent l'original, par exemple la règle `B006` de Ruff.",
+            "Le même partage apparaît avec les attributs de classe contenant une liste ou un dict, communs à toutes les instances. `dataclasses` refuse les valeurs par défaut mutables comme `list` et exige `field(default_factory=list)`."
+          ],
+          "pitfalls": [
+            "Parler d'un bug de Python ou dire que la liste est recréée puis mise en cache.",
+            "Écrire `tags = tags or []`, qui remplace aussi une liste vide passée exprès par l'appelant.",
+            "Corriger la fonction mais garder un attribut de classe mutable censé être propre à chaque instance."
+          ],
+          "followUps": [
+            "Existe-t-il un usage légitime d'une valeur par défaut mutable ?",
+            "Comment `functools.cache` se compare-t-il à un dict par défaut fait main pour la mémoïsation ?"
+          ]
+        },
+        "de": {
+          "title": "Die Tag-Liste erklären, die zwischen Aufrufen immer weiter wächst",
+          "prompt": "Sagen Sie die Ausgabe voraus, erklären Sie die Ursache und zeigen Sie die idiomatische Korrektur. Nennen Sie dann eine weitere Stelle in Python, an der derselbe Mechanismus Fehler verursacht.",
+          "hints": [
+            "Wann wird der Ausdruck `[]` in der `def`-Zeile ausgewertet?",
+            "Wo speichert Python Standardwerte, nachdem die Funktion definiert ist?"
+          ],
+          "goodAnswerOutline": [
+            "Standardwerte werden einmal ausgewertet, wenn die `def`-Anweisung läuft, und am Funktionsobjekt gespeichert (`add_tag.__defaults__`).",
+            "Jeder Aufruf ohne `tags` hängt an dieselbe Liste an. `a` und `b` sind also dasselbe Objekt und geben beide `['urgent', 'billing']` aus. `c` bekommt eine eigene Liste und gibt `['vip']` aus. `a is b` ist `True`.",
+            "Korrektur: `None` als Sentinel verwenden (`tags: list[str] | None = None`, dann `if tags is None: tags = []`) oder ein privates Sentinel-Objekt, falls `None` eine Bedeutung hat. Linter melden das Original, etwa Ruffs Regel `B006`.",
+            "Dasselbe Teilen tritt bei Klassenattributen mit Liste oder Dict auf, die sich alle Instanzen teilen. `dataclasses` lehnt veränderliche Standardwerte wie `list` ab und verlangt `field(default_factory=list)`."
+          ],
+          "pitfalls": [
+            "Von einem Python-Bug sprechen oder behaupten, die Liste werde neu erzeugt und dann gecacht.",
+            "`tags = tags or []` schreiben. Das ersetzt auch eine leere Liste, die der Aufrufer absichtlich übergeben hat.",
+            "Die Funktion korrigieren, aber ein veränderliches Klassenattribut behalten, das pro Instanz gedacht war."
+          ],
+          "followUps": [
+            "Gibt es eine legitime Verwendung für einen veränderlichen Standardwert?",
+            "Wie schneidet `functools.cache` im Vergleich zu einem selbstgebauten Dict-Standardwert zur Memoisierung ab?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح قائمة الوسوم التي تستمر في النمو بين الاستدعاءات",
+          "prompt": "توقّع المخرجات، واشرح السبب، وأظهر الإصلاح المعتاد في Python. ثم اذكر موضعًا آخر في Python تسبب فيه الآلية نفسها أخطاء.",
+          "hints": [
+            "متى يُقيَّم التعبير `[]` الموجود في سطر `def`؟",
+            "أين يحتفظ Python بالقيم الافتراضية بعد تعريف الدالة؟"
+          ],
+          "goodAnswerOutline": [
+            "تُقيَّم القيم الافتراضية مرة واحدة عند تنفيذ عبارة `def`، وتُخزَّن في كائن الدالة (`add_tag.__defaults__`).",
+            "كل استدعاء لا يمرر `tags` يضيف إلى القائمة نفسها، فيكون `a` و`b` الكائن نفسه ويطبع كلاهما `['urgent', 'billing']`. أما `c` فيحصل على قائمته الخاصة ويطبع `['vip']`. وقيمة `a is b` هي `True`.",
+            "الإصلاح: استخدم `None` كقيمة حارسة (`tags: list[str] | None = None` ثم `if tags is None: tags = []`)، أو كائنًا حارسًا خاصًا إذا كان لـ `None` معنى. وتنبّه أدوات الفحص إلى الكود الأصلي، مثل قاعدة `B006` في Ruff.",
+            "تظهر المشاركة نفسها في سمات الصنف التي تحمل قائمة أو قاموسًا، إذ تتشاركها كل النسخ. وترفض `dataclasses` القيم الافتراضية القابلة للتغيير مثل `list` وتطلب `field(default_factory=list)`."
+          ],
+          "pitfalls": [
+            "وصف ذلك بأنه خلل في Python، أو القول إن القائمة يُعاد إنشاؤها ثم تُخزَّن مؤقتًا.",
+            "كتابة `tags = tags or []` التي تستبدل أيضًا قائمة فارغة مررها المستدعي عن قصد.",
+            "إصلاح الدالة مع الإبقاء على سمة صنف قابلة للتغيير كان يُفترض أن تكون لكل نسخة على حدة."
+          ],
+          "followUps": [
+            "هل هناك استخدام مشروع لقيمة افتراضية قابلة للتغيير؟",
+            "كيف يقارَن `functools.cache` بقاموس افتراضي مصنوع يدويًا لحفظ النتائج؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему список тегов растёт от вызова к вызову",
+          "prompt": "Предскажите вывод, объясните причину и покажите идиоматичное исправление. Затем назовите другое место в Python, где тот же механизм приводит к багам.",
+          "hints": [
+            "Когда вычисляется выражение `[]` в строке `def`?",
+            "Где Python хранит значения по умолчанию после определения функции?"
+          ],
+          "goodAnswerOutline": [
+            "Значения по умолчанию вычисляются один раз, при выполнении инструкции `def`, и хранятся в объекте функции (`add_tag.__defaults__`).",
+            "Каждый вызов без `tags` добавляет в один и тот же список, поэтому `a` и `b` являются одним объектом и оба выводят `['urgent', 'billing']`. `c` получает собственный список и выводит `['vip']`. `a is b` даёт `True`.",
+            "Исправление: используйте `None` как маркер (`tags: list[str] | None = None`, затем `if tags is None: tags = []`) или собственный объект-маркер, если `None` что-то значит. Линтеры ловят исходный вариант, например правило Ruff `B006`.",
+            "То же разделение возникает с атрибутами класса, хранящими список или словарь: они общие для всех экземпляров. `dataclasses` не принимает изменяемые значения по умолчанию вроде `list` и требует `field(default_factory=list)`."
+          ],
+          "pitfalls": [
+            "Называть это багом Python или говорить, что список пересоздаётся, а потом кэшируется.",
+            "Писать `tags = tags or []`, что заодно подменяет пустой список, который вызывающий передал намеренно.",
+            "Исправить функцию, но оставить изменяемый атрибут класса, который должен был быть у каждого экземпляра свой."
+          ],
+          "followUps": [
+            "Есть ли законное применение изменяемого значения по умолчанию?",
+            "Чем `functools.cache` отличается от самодельного словаря по умолчанию для мемоизации?"
+          ]
+        },
+        "zh": {
+          "title": "解释在多次调用之间不断变长的标签列表",
+          "prompt": "预测输出，解释原因，并给出符合 Python 习惯的修复方式。然后说出 Python 中另一个由同样机制引发 bug 的地方。",
+          "hints": [
+            "`def` 行中的 `[]` 表达式是在什么时候求值的？",
+            "函数定义之后，Python 把默认值保存在哪里？"
+          ],
+          "goodAnswerOutline": [
+            "默认值只在执行 `def` 语句时求值一次，并保存在函数对象上（`add_tag.__defaults__`）。",
+            "每次省略 `tags` 的调用都会往同一个列表里追加，所以 `a` 和 `b` 是同一个对象，都打印 `['urgent', 'billing']`。`c` 拿到自己的列表，打印 `['vip']`。`a is b` 为 `True`。",
+            "修复方法：用 `None` 作为哨兵值（`tags: list[str] | None = None`，然后 `if tags is None: tags = []`）；如果 `None` 本身有含义，就用一个私有的哨兵对象。代码检查工具会标记原写法，例如 Ruff 的 `B006` 规则。",
+            "同样的共享问题也出现在保存列表或字典的类属性上，所有实例共用一份。`dataclasses` 会拒绝 `list` 这类可变默认值，要求使用 `field(default_factory=list)`。"
+          ],
+          "pitfalls": [
+            "把它说成 Python 的 bug，或者说列表会被重新创建再缓存起来。",
+            "写成 `tags = tags or []`，这会把调用方有意传入的空列表也替换掉。",
+            "修好了函数，却保留了本应每个实例各自一份的可变类属性。"
+          ],
+          "followUps": [
+            "可变默认值有没有正当用途？",
+            "做记忆化时，`functools.cache` 与手写的字典默认值相比如何？"
+          ]
+        },
+        "ja": {
+          "title": "呼び出しのたびに伸びていくタグのリストを説明する",
+          "prompt": "出力を予測し、原因を説明し、Python らしい修正方法を示してください。さらに、同じ仕組みでバグが起きる Python の別の場所を挙げてください。",
+          "hints": [
+            "`def` 行にある `[]` という式はいつ評価されますか。",
+            "関数を定義した後、Python はデフォルト値をどこに保持していますか。"
+          ],
+          "goodAnswerOutline": [
+            "デフォルト値は `def` 文が実行されたときに一度だけ評価され、関数オブジェクト（`add_tag.__defaults__`）に保存されます。",
+            "`tags` を省略した呼び出しはすべて同じリストに追加するので、`a` と `b` は同じオブジェクトで、どちらも `['urgent', 'billing']` と出力します。`c` は自分専用のリストを受け取り `['vip']` を出力します。`a is b` は `True` です。",
+            "修正方法は `None` を番兵に使うことです（`tags: list[str] | None = None` とし、`if tags is None: tags = []`）。`None` に意味がある場合は専用の番兵オブジェクトを使います。リンターは元の書き方を検出します。たとえば Ruff の `B006` です。",
+            "同じ共有は、リストや辞書を持つクラス属性でも起こり、すべてのインスタンスで共有されます。`dataclasses` は `list` のような可変のデフォルト値を拒否し、`field(default_factory=list)` を求めます。"
+          ],
+          "pitfalls": [
+            "Python のバグだと言ったり、リストが作り直されてからキャッシュされると説明したりする。",
+            "`tags = tags or []` と書き、呼び出し元が意図して渡した空のリストまで置き換えてしまう。",
+            "関数は直したのに、インスタンスごとに持つはずだった可変のクラス属性をそのまま残す。"
+          ],
+          "followUps": [
+            "可変のデフォルト値に正当な使い道はありますか。",
+            "メモ化において、`functools.cache` は手作りの辞書をデフォルト値にする方法と比べてどうですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-cpu-bound-threads-gil",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": [
+        "backend-engineer",
+        "data-engineer",
+        "ml-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "python",
+        "code": "from concurrent.futures import ThreadPoolExecutor\n\ndef phash(path: str) -> int:\n    pixels = load_grayscale(path)   # read file and decode\n    return compute_hash(pixels)     # pure-Python loops over pixels\n\nwith ThreadPoolExecutor(max_workers=8) as pool:\n    hashes = list(pool.map(phash, paths))"
+      },
+      "copies": {
+        "en": {
+          "title": "Why eight threads didn't speed up CPU-bound Python, and what would",
+          "prompt": "A service computes perceptual image hashes in pure Python. Moving from a loop to a `ThreadPoolExecutor` with 8 threads made it no faster on an 8-core machine. Explain why, and compare the options for using all cores in Python as of 2026, including the free-threaded build.",
+          "hints": [
+            "In the default CPython build, how many threads can execute Python bytecode at the same moment?",
+            "Which part of `phash` waits on I/O, and which part keeps the CPU busy?",
+            "What does each alternative pay for parallelism: memory, copying data, or compatibility?"
+          ],
+          "goodAnswerOutline": [
+            "In the default CPython build, the global interpreter lock (GIL) lets one thread run Python bytecode at a time. Threads help when work waits on I/O or runs in C code that releases the GIL, not for pure-Python loops.",
+            "`ProcessPoolExecutor` runs separate interpreters in separate processes and scales CPU work, at the cost of startup time, memory and pickling arguments and results. Pass file paths rather than pixel arrays to keep the transfer small.",
+            "The free-threaded build (PEP 703) was experimental in Python 3.13 and is officially supported but still optional in 3.14 (PEP 779). It is a separate build, often `python3.14t`, where threads run bytecode in parallel; single-threaded code pays some overhead, and an extension that doesn't declare support re-enables the GIL.",
+            "Python 3.14 also adds `concurrent.interpreters` and `InterpreterPoolExecutor` (PEP 734): subinterpreters in one process, each with its own GIL. Often the best fix is moving the hot loop into NumPy, Pillow or a native extension that releases the GIL, so threads or processes then scale."
+          ],
+          "pitfalls": [
+            "Saying Python can't use multiple cores without naming the process, native-code and free-threaded options.",
+            "Using processes for tiny tasks, so pickling and startup cost more than the work.",
+            "Assuming the free-threaded build makes existing code thread-safe. Shared mutable state still needs locks."
+          ],
+          "followUps": [
+            "How would you measure whether this work is CPU-bound or I/O-bound?",
+            "What would you check before deploying this service on the free-threaded build?"
+          ]
+        },
+        "es": {
+          "title": "Por qué ocho hilos no aceleraron Python con carga de CPU, y qué lo haría",
+          "prompt": "Un servicio calcula hashes perceptuales de imágenes en Python puro. Pasar de un bucle a un `ThreadPoolExecutor` con 8 hilos no lo hizo más rápido en una máquina de 8 núcleos. Explica por qué y compara las opciones para usar todos los núcleos en Python en 2026, incluida la build sin GIL (free-threaded).",
+          "hints": [
+            "En la build por defecto de CPython, ¿cuántos hilos pueden ejecutar bytecode de Python a la vez?",
+            "¿Qué parte de `phash` espera por E/S y qué parte mantiene ocupada la CPU?",
+            "¿Qué paga cada alternativa a cambio del paralelismo: memoria, copia de datos o compatibilidad?"
+          ],
+          "goodAnswerOutline": [
+            "En la build por defecto de CPython, el bloqueo global del intérprete (GIL) deja que un solo hilo ejecute bytecode cada vez. Los hilos ayudan cuando el trabajo espera E/S o corre en código C que libera el GIL, no con bucles de Python puro.",
+            "`ProcessPoolExecutor` ejecuta intérpretes separados en procesos separados y escala el trabajo de CPU, a cambio de tiempo de arranque, memoria y de serializar con pickle argumentos y resultados. Pasa rutas de archivo en lugar de arrays de píxeles para que la transferencia sea pequeña.",
+            "La build free-threaded (PEP 703) era experimental en Python 3.13 y en 3.14 tiene soporte oficial, aunque sigue siendo opcional (PEP 779). Es una build aparte, a menudo `python3.14t`, en la que los hilos ejecutan bytecode en paralelo; el código de un solo hilo paga cierta sobrecarga, y una extensión que no declara compatibilidad vuelve a activar el GIL.",
+            "Python 3.14 añade también `concurrent.interpreters` e `InterpreterPoolExecutor` (PEP 734): subintérpretes en un mismo proceso, cada uno con su propio GIL. A menudo lo mejor es llevar el bucle caliente a NumPy, Pillow o una extensión nativa que libere el GIL; así los hilos o procesos sí escalan."
+          ],
+          "pitfalls": [
+            "Decir que Python no puede usar varios núcleos sin mencionar procesos, código nativo ni la build free-threaded.",
+            "Usar procesos para tareas diminutas, de modo que el pickle y el arranque cuestan más que el trabajo.",
+            "Suponer que la build free-threaded vuelve seguro para hilos el código existente. El estado mutable compartido sigue necesitando locks."
+          ],
+          "followUps": [
+            "¿Cómo medirías si este trabajo está limitado por CPU o por E/S?",
+            "¿Qué revisarías antes de desplegar este servicio sobre la build free-threaded?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi huit threads n'ont pas accéléré du Python gourmand en CPU, et ce qui le ferait",
+          "prompt": "Un service calcule des empreintes perceptuelles d'images en Python pur. Passer d'une boucle à un `ThreadPoolExecutor` de 8 threads ne l'a pas accéléré sur une machine à 8 cœurs. Expliquez pourquoi et comparez les options pour exploiter tous les cœurs en Python en 2026, y compris la build free-threaded.",
+          "hints": [
+            "Dans la build CPython par défaut, combien de threads peuvent exécuter du bytecode Python au même instant ?",
+            "Quelle partie de `phash` attend des E/S, et laquelle occupe le CPU ?",
+            "Que paie chaque alternative pour le parallélisme : mémoire, copie de données ou compatibilité ?"
+          ],
+          "goodAnswerOutline": [
+            "Dans la build CPython par défaut, le verrou global de l'interpréteur (GIL) ne laisse qu'un thread exécuter du bytecode à la fois. Les threads aident quand le travail attend des E/S ou tourne dans du code C qui relâche le GIL, pas pour des boucles en Python pur.",
+            "`ProcessPoolExecutor` lance des interpréteurs distincts dans des processus distincts et fait monter en charge le travail CPU, au prix du démarrage, de la mémoire et de la sérialisation pickle des arguments et résultats. Passez des chemins de fichiers plutôt que des tableaux de pixels pour limiter le transfert.",
+            "La build free-threaded (PEP 703) était expérimentale en Python 3.13 ; en 3.14 elle est officiellement prise en charge mais reste optionnelle (PEP 779). C'est une build séparée, souvent `python3.14t`, où les threads exécutent le bytecode en parallèle ; le code monothread paie un certain surcoût, et une extension qui ne déclare pas sa compatibilité réactive le GIL.",
+            "Python 3.14 ajoute aussi `concurrent.interpreters` et `InterpreterPoolExecutor` (PEP 734) : des sous-interpréteurs dans un même processus, chacun avec son GIL. Souvent, le mieux est de déplacer la boucle chaude vers NumPy, Pillow ou une extension native qui relâche le GIL ; threads ou processus passent alors à l'échelle."
+          ],
+          "pitfalls": [
+            "Dire que Python ne sait pas utiliser plusieurs cœurs sans évoquer les processus, le code natif ni la build free-threaded.",
+            "Utiliser des processus pour de toutes petites tâches, si bien que pickle et démarrage coûtent plus que le travail.",
+            "Croire que la build free-threaded rend le code existant sûr vis-à-vis des threads. L'état mutable partagé exige toujours des verrous."
+          ],
+          "followUps": [
+            "Comment mesureriez-vous si ce travail est limité par le CPU ou par les E/S ?",
+            "Que vérifieriez-vous avant de déployer ce service sur la build free-threaded ?"
+          ]
+        },
+        "de": {
+          "title": "Warum acht Threads CPU-lastiges Python nicht beschleunigten und was hilft",
+          "prompt": "Ein Dienst berechnet perzeptuelle Bild-Hashes in reinem Python. Der Umstieg von einer Schleife auf einen `ThreadPoolExecutor` mit 8 Threads brachte auf einer Maschine mit 8 Kernen keinen Gewinn. Erklären Sie, warum, und vergleichen Sie die Möglichkeiten, 2026 in Python alle Kerne zu nutzen, einschließlich des Free-Threaded-Builds.",
+          "hints": [
+            "Wie viele Threads können im Standard-Build von CPython gleichzeitig Python-Bytecode ausführen?",
+            "Welcher Teil von `phash` wartet auf I/O, und welcher hält die CPU beschäftigt?",
+            "Womit bezahlt jede Alternative die Parallelität: Speicher, Datenkopien oder Kompatibilität?"
+          ],
+          "goodAnswerOutline": [
+            "Im Standard-Build von CPython lässt der Global Interpreter Lock (GIL) immer nur einen Thread Bytecode ausführen. Threads helfen, wenn Arbeit auf I/O wartet oder in C-Code läuft, der den GIL freigibt, nicht bei Schleifen in reinem Python.",
+            "`ProcessPoolExecutor` startet getrennte Interpreter in getrennten Prozessen und skaliert CPU-Arbeit, kostet aber Startzeit, Speicher und das Pickling von Argumenten und Ergebnissen. Übergeben Sie Dateipfade statt Pixel-Arrays, damit wenig übertragen wird.",
+            "Der Free-Threaded-Build (PEP 703) war in Python 3.13 experimentell und wird in 3.14 offiziell unterstützt, bleibt aber optional (PEP 779). Er ist ein eigener Build, oft `python3.14t`, in dem Threads Bytecode parallel ausführen. Single-Thread-Code zahlt etwas Overhead, und eine Erweiterung ohne erklärte Unterstützung aktiviert den GIL wieder.",
+            "Python 3.14 bringt außerdem `concurrent.interpreters` und `InterpreterPoolExecutor` (PEP 734): Subinterpreter in einem Prozess, jeder mit eigenem GIL. Oft ist es am besten, die heiße Schleife in NumPy, Pillow oder eine native Erweiterung zu verlagern, die den GIL freigibt; dann skalieren Threads oder Prozesse."
+          ],
+          "pitfalls": [
+            "Behaupten, Python könne nicht mehrere Kerne nutzen, ohne Prozesse, nativen Code oder den Free-Threaded-Build zu nennen.",
+            "Prozesse für winzige Aufgaben verwenden, sodass Pickling und Start mehr kosten als die Arbeit.",
+            "Annehmen, der Free-Threaded-Build mache bestehenden Code threadsicher. Gemeinsamer veränderlicher Zustand braucht weiterhin Locks."
+          ],
+          "followUps": [
+            "Wie würden Sie messen, ob diese Arbeit CPU- oder I/O-gebunden ist?",
+            "Was würden Sie prüfen, bevor Sie diesen Dienst auf dem Free-Threaded-Build betreiben?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا لم تسرّع ثمانية خيوط كود Python كثيف المعالجة، وما الذي يسرّعه",
+          "prompt": "تحسب خدمة بصمات إدراكية للصور بلغة Python خالصة. الانتقال من حلقة إلى `ThreadPoolExecutor` بثمانية خيوط لم يجعلها أسرع على جهاز بثماني أنوية. اشرح السبب، وقارن خيارات استخدام كل الأنوية في Python في عام 2026، بما فيها البناء الخالي من GIL (free-threaded).",
+          "hints": [
+            "في البناء الافتراضي لـ CPython، كم خيطًا يستطيع تنفيذ bytecode بايثون في اللحظة نفسها؟",
+            "أي جزء من `phash` ينتظر الإدخال والإخراج، وأي جزء يُشغل المعالج؟",
+            "ما الذي يدفعه كل بديل مقابل التوازي: الذاكرة أم نسخ البيانات أم التوافق؟"
+          ],
+          "goodAnswerOutline": [
+            "في البناء الافتراضي لـ CPython يسمح قفل المفسّر العام (GIL) لخيط واحد فقط بتنفيذ bytecode في كل لحظة. تفيد الخيوط حين ينتظر العمل الإدخال والإخراج أو يعمل في كود C يحرر GIL، لا في حلقات Python الخالصة.",
+            "يشغّل `ProcessPoolExecutor` مفسرات منفصلة في عمليات منفصلة فيوسّع العمل الحسابي، مقابل زمن الإقلاع والذاكرة وتسلسل المعاملات والنتائج بـ pickle. مرّر مسارات الملفات بدل مصفوفات البكسلات لتقليل النقل.",
+            "كان البناء الخالي من GIL (PEP 703) تجريبيًا في Python 3.13، وأصبح مدعومًا رسميًا في 3.14 لكنه ما زال اختياريًا (PEP 779). هو بناء منفصل، غالبًا باسم `python3.14t`، تنفّذ فيه الخيوط bytecode بالتوازي. يدفع الكود أحادي الخيط بعض التكلفة الإضافية، والإضافة التي لا تعلن دعمها تعيد تفعيل GIL.",
+            "يضيف Python 3.14 أيضًا `concurrent.interpreters` و`InterpreterPoolExecutor` (PEP 734): مفسرات فرعية في عملية واحدة لكل منها GIL خاص. وكثيرًا ما يكون الحل الأفضل نقل الحلقة الساخنة إلى NumPy أو Pillow أو إضافة أصلية تحرر GIL، فتتوسع عندها الخيوط أو العمليات."
+          ],
+          "pitfalls": [
+            "القول إن Python لا تستطيع استخدام عدة أنوية دون ذكر خيارات العمليات والكود الأصلي والبناء الخالي من GIL.",
+            "استخدام العمليات لمهام صغيرة جدًا، فتكلّف pickle والإقلاع أكثر من العمل نفسه.",
+            "افتراض أن البناء الخالي من GIL يجعل الكود الحالي آمنًا مع الخيوط. الحالة المشتركة القابلة للتغيير ما زالت تحتاج أقفالًا."
+          ],
+          "followUps": [
+            "كيف تقيس ما إذا كان هذا العمل محدودًا بالمعالج أم بالإدخال والإخراج؟",
+            "ما الذي تفحصه قبل نشر هذه الخدمة على البناء الخالي من GIL؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему восемь потоков не ускорили CPU-нагруженный Python и что поможет",
+          "prompt": "Сервис вычисляет перцептивные хэши изображений на чистом Python. Переход от цикла к `ThreadPoolExecutor` с 8 потоками не дал ускорения на 8-ядерной машине. Объясните почему и сравните варианты задействовать все ядра в Python на 2026 год, включая сборку без GIL (free-threaded).",
+          "hints": [
+            "Сколько потоков в стандартной сборке CPython могут одновременно выполнять байт-код Python?",
+            "Какая часть `phash` ждёт ввода-вывода, а какая нагружает процессор?",
+            "Чем каждая альтернатива платит за параллелизм: памятью, копированием данных или совместимостью?"
+          ],
+          "goodAnswerOutline": [
+            "В стандартной сборке CPython глобальная блокировка интерпретатора (GIL) позволяет выполнять байт-код только одному потоку за раз. Потоки помогают, когда работа ждёт ввода-вывода или идёт в C-коде, отпускающем GIL, но не для циклов на чистом Python.",
+            "`ProcessPoolExecutor` запускает отдельные интерпретаторы в отдельных процессах и масштабирует вычисления ценой времени запуска, памяти и сериализации аргументов и результатов через pickle. Передавайте пути к файлам, а не массивы пикселей, чтобы пересылать меньше.",
+            "Сборка без GIL (PEP 703) была экспериментальной в Python 3.13, а в 3.14 официально поддерживается, но остаётся необязательной (PEP 779). Это отдельная сборка, часто `python3.14t`, где потоки выполняют байт-код параллельно; однопоточный код платит некоторыми накладными расходами, а расширение без заявленной поддержки снова включает GIL.",
+            "В Python 3.14 также появились `concurrent.interpreters` и `InterpreterPoolExecutor` (PEP 734): субинтерпретаторы в одном процессе, у каждого свой GIL. Часто лучшее решение состоит в том, чтобы перенести горячий цикл в NumPy, Pillow или нативное расширение, отпускающее GIL; тогда потоки или процессы начинают масштабироваться."
+          ],
+          "pitfalls": [
+            "Утверждать, что Python не умеет использовать несколько ядер, не упомянув процессы, нативный код и сборку без GIL.",
+            "Использовать процессы для крошечных задач, когда pickle и запуск стоят дороже самой работы.",
+            "Считать, что сборка без GIL делает существующий код потокобезопасным. Общему изменяемому состоянию по-прежнему нужны блокировки."
+          ],
+          "followUps": [
+            "Как измерить, упирается ли эта работа в процессор или во ввод-вывод?",
+            "Что вы проверите перед развёртыванием этого сервиса на сборке без GIL?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 8 个线程没能加速 CPU 密集的 Python 代码，什么方法才有效",
+          "prompt": "一个服务用纯 Python 计算图片的感知哈希。把循环改成 8 个线程的 `ThreadPoolExecutor` 后，在 8 核机器上并没有变快。请解释原因，并比较截至 2026 年在 Python 中利用全部 CPU 核心的几种方案，包括自由线程（free-threaded）构建。",
+          "hints": [
+            "在默认的 CPython 构建中，同一时刻有几个线程能执行 Python 字节码？",
+            "`phash` 中哪部分在等待 I/O，哪部分在占用 CPU？",
+            "每种方案为并行付出的代价是什么：内存、数据拷贝，还是兼容性？"
+          ],
+          "goodAnswerOutline": [
+            "在默认的 CPython 构建中，全局解释器锁（GIL）同一时刻只允许一个线程执行字节码。线程适合等待 I/O 或运行在会释放 GIL 的 C 代码中的工作，对纯 Python 循环没有帮助。",
+            "`ProcessPoolExecutor` 在不同进程中运行独立的解释器，可以扩展 CPU 计算，代价是进程启动时间、内存，以及用 pickle 序列化参数和结果。传文件路径而不是像素数组，可以减少数据传输。",
+            "自由线程构建（PEP 703）在 Python 3.13 中是实验性的，在 3.14 中获得官方支持但仍为可选（PEP 779）。它是单独的构建（通常名为 `python3.14t`），线程可以并行执行字节码；单线程代码会有一定额外开销，未声明支持的扩展模块会重新启用 GIL。",
+            "Python 3.14 还新增了 `concurrent.interpreters` 和 `InterpreterPoolExecutor`（PEP 734）：同一进程内的多个子解释器，各自拥有自己的 GIL。很多时候最好的办法是把热点循环交给 NumPy、Pillow 或会释放 GIL 的原生扩展，这样线程或进程才能真正扩展。"
+          ],
+          "pitfalls": [
+            "只说 Python 无法利用多核，却不提多进程、原生代码和自由线程构建这些方案。",
+            "对非常小的任务使用多进程，导致 pickle 和启动开销超过任务本身。",
+            "以为自由线程构建会让现有代码自动线程安全。共享的可变状态仍然需要加锁。"
+          ],
+          "followUps": [
+            "你会如何衡量这项工作是 CPU 密集型还是 I/O 密集型？",
+            "把这个服务部署到自由线程构建之前，你会检查什么？"
+          ]
+        },
+        "ja": {
+          "title": "CPU 負荷の高い Python が 8 スレッドで速くならない理由と、速くする方法",
+          "prompt": "あるサービスは純粋な Python で画像の知覚ハッシュを計算しています。ループを 8 スレッドの `ThreadPoolExecutor` に変えても、8 コアのマシンでまったく速くなりませんでした。理由を説明し、フリースレッド版ビルドを含め、2026 年時点で Python で全コアを使う選択肢を比較してください。",
+          "hints": [
+            "標準の CPython ビルドでは、同時に Python のバイトコードを実行できるスレッドはいくつですか。",
+            "`phash` のどの部分が I/O を待ち、どの部分が CPU を使っていますか。",
+            "各選択肢は並列化の代わりに何を支払いますか。メモリ、データのコピー、それとも互換性でしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "標準の CPython ビルドでは、グローバルインタプリタロック（GIL）により、一度にバイトコードを実行できるスレッドは 1 つです。スレッドが効くのは I/O 待ちや、GIL を解放する C コードの処理であり、純粋な Python のループには効きません。",
+            "`ProcessPoolExecutor` は別プロセスで別のインタプリタを動かすので CPU 処理をスケールできますが、起動時間、メモリ、引数と結果の pickle 化というコストがかかります。転送量を抑えるため、ピクセル配列ではなくファイルパスを渡します。",
+            "フリースレッド版ビルド（PEP 703）は Python 3.13 では実験的で、3.14 では公式サポートになりましたが、引き続きオプションです（PEP 779）。`python3.14t` などの名前の別ビルドで、スレッドがバイトコードを並列に実行します。シングルスレッドのコードには多少のオーバーヘッドがあり、対応を宣言していない拡張モジュールを読み込むと GIL が再び有効になります。",
+            "Python 3.14 では `concurrent.interpreters` と `InterpreterPoolExecutor`（PEP 734）も加わりました。1 つのプロセス内のサブインタプリタで、それぞれが独自の GIL を持ちます。多くの場合、最善策はホットなループを NumPy、Pillow、または GIL を解放するネイティブ拡張に移すことで、そうすればスレッドやプロセスでスケールします。"
+          ],
+          "pitfalls": [
+            "プロセス、ネイティブコード、フリースレッド版の選択肢に触れずに、Python はマルチコアを使えないと言ってしまう。",
+            "ごく小さなタスクにプロセスを使い、pickle 化や起動のコストが処理そのものを上回る。",
+            "フリースレッド版ビルドにすれば既存のコードがスレッドセーフになると考える。共有された可変状態には依然としてロックが必要です。"
+          ],
+          "followUps": [
+            "この処理が CPU バウンドか I/O バウンドかをどう計測しますか。",
+            "このサービスをフリースレッド版ビルドで動かす前に、何を確認しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-asyncio-blocking-call",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": [
+        "backend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "python",
+        "code": "import asyncio\nimport time\nimport requests\n\nasync def fetch_rates(base: str) -> dict:\n    resp = requests.get(f\"https://rates.example/{base}\", timeout=5)\n    resp.raise_for_status()\n    return resp.json()\n\nasync def handler() -> list[dict]:\n    started = time.perf_counter()\n    results = await asyncio.gather(\n        *(fetch_rates(b) for b in [\"USD\", \"EUR\", \"JPY\"])\n    )\n    print(f\"{time.perf_counter() - started:.1f}s\")\n    return results"
+      },
+      "copies": {
+        "en": {
+          "title": "Three concurrent asyncio requests take three times as long",
+          "prompt": "Each request takes about one second, yet `handler` takes about three, and other requests to the same server stall while it runs. Explain what's going on, how you would find this kind of problem in a larger codebase, and how you would fix it.",
+          "hints": [
+            "Where in `fetch_rates` can the event loop switch to another task?",
+            "What does `async def` change about the code inside the function?"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` is cooperative: one thread runs the event loop, and tasks switch only at an `await`. `requests.get` blocks without awaiting, so each coroutine holds the loop for its whole request and the three run one after another.",
+            "While the loop is blocked, nothing else on it runs: other requests, timeouts and heartbeats all wait.",
+            "Use an async HTTP client such as `httpx.AsyncClient` or `aiohttp`, shared across requests for connection pooling. As a stopgap, move the blocking call to a thread with `await asyncio.to_thread(...)`.",
+            "Find it with asyncio debug mode (`PYTHONASYNCIODEBUG=1` or `asyncio.run(..., debug=True)`), which logs callbacks slower than `loop.slow_callback_duration` (100 ms by default). Consider `asyncio.TaskGroup` and `asyncio.timeout` (both 3.11+) for cancellation and deadlines."
+          ],
+          "pitfalls": [
+            "Assuming `async def` makes the body non-blocking.",
+            "Moving CPU-heavy work to `to_thread` and expecting a parallel speedup under the GIL.",
+            "Creating a new HTTP client for every request, which throws away connection reuse."
+          ],
+          "followUps": [
+            "How would you cap the service at 10 outgoing requests at a time?",
+            "How does `gather(..., return_exceptions=True)` differ from `TaskGroup` when one request fails?"
+          ]
+        },
+        "es": {
+          "title": "Tres peticiones asyncio concurrentes tardan el triple",
+          "prompt": "Cada petición tarda alrededor de un segundo, pero `handler` tarda unos tres, y otras peticiones al mismo servidor se quedan bloqueadas mientras se ejecuta. Explica qué pasa, cómo encontrarías este tipo de problema en un código más grande y cómo lo arreglarías.",
+          "hints": [
+            "¿En qué punto de `fetch_rates` puede el bucle de eventos cambiar a otra tarea?",
+            "¿Qué cambia `async def` en el código de dentro de la función?"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` es cooperativo: un hilo ejecuta el bucle de eventos y las tareas solo cambian en un `await`. `requests.get` bloquea sin hacer `await`, así que cada corrutina retiene el bucle durante toda su petición y las tres se ejecutan una tras otra.",
+            "Mientras el bucle está bloqueado no se ejecuta nada más en él: otras peticiones, timeouts y heartbeats esperan.",
+            "Usa un cliente HTTP asíncrono como `httpx.AsyncClient` o `aiohttp`, compartido entre peticiones para reutilizar conexiones. Como apaño temporal, lleva la llamada bloqueante a un hilo con `await asyncio.to_thread(...)`.",
+            "Encuéntralo con el modo debug de asyncio (`PYTHONASYNCIODEBUG=1` o `asyncio.run(..., debug=True)`), que registra los callbacks más lentos que `loop.slow_callback_duration` (100 ms por defecto). Considera `asyncio.TaskGroup` y `asyncio.timeout` (ambos desde 3.11) para cancelación y plazos."
+          ],
+          "pitfalls": [
+            "Suponer que `async def` hace que el cuerpo no bloquee.",
+            "Llevar trabajo intensivo de CPU a `to_thread` y esperar una mejora en paralelo bajo el GIL.",
+            "Crear un cliente HTTP nuevo en cada petición, con lo que se pierde la reutilización de conexiones."
+          ],
+          "followUps": [
+            "¿Cómo limitarías el servicio a 10 peticiones salientes a la vez?",
+            "¿En qué se diferencia `gather(..., return_exceptions=True)` de `TaskGroup` cuando falla una petición?"
+          ]
+        },
+        "fr": {
+          "title": "Trois requêtes asyncio concurrentes prennent trois fois plus de temps",
+          "prompt": "Chaque requête prend environ une seconde, pourtant `handler` en prend environ trois, et les autres requêtes vers le même serveur se bloquent pendant ce temps. Expliquez ce qui se passe, comment repérer ce genre de problème dans une base de code plus large et comment le corriger.",
+          "hints": [
+            "À quel endroit de `fetch_rates` la boucle d'événements peut-elle passer à une autre tâche ?",
+            "Que change `async def` au code à l'intérieur de la fonction ?"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` est coopératif : un thread fait tourner la boucle d'événements et les tâches ne changent qu'à un `await`. `requests.get` bloque sans `await` : chaque coroutine garde la boucle pendant toute sa requête et les trois s'exécutent l'une après l'autre.",
+            "Tant que la boucle est bloquée, rien d'autre ne tourne dessus : autres requêtes, délais et heartbeats attendent.",
+            "Utilisez un client HTTP asynchrone comme `httpx.AsyncClient` ou `aiohttp`, partagé entre les requêtes pour réutiliser les connexions. En solution provisoire, déplacez l'appel bloquant dans un thread avec `await asyncio.to_thread(...)`.",
+            "Repérez-le avec le mode debug d'asyncio (`PYTHONASYNCIODEBUG=1` ou `asyncio.run(..., debug=True)`), qui journalise les callbacks plus lents que `loop.slow_callback_duration` (100 ms par défaut). Envisagez `asyncio.TaskGroup` et `asyncio.timeout` (tous deux depuis 3.11) pour l'annulation et les échéances."
+          ],
+          "pitfalls": [
+            "Supposer que `async def` rend le corps non bloquant.",
+            "Envoyer un travail lourd en CPU vers `to_thread` en espérant un gain parallèle malgré le GIL.",
+            "Créer un nouveau client HTTP à chaque requête, ce qui perd la réutilisation des connexions."
+          ],
+          "followUps": [
+            "Comment limiteriez-vous le service à 10 requêtes sortantes simultanées ?",
+            "En quoi `gather(..., return_exceptions=True)` diffère-t-il de `TaskGroup` quand une requête échoue ?"
+          ]
+        },
+        "de": {
+          "title": "Drei nebenläufige asyncio-Anfragen dauern dreimal so lang",
+          "prompt": "Jede Anfrage dauert etwa eine Sekunde, `handler` braucht aber etwa drei, und andere Anfragen an denselben Server hängen, solange er läuft. Erklären Sie, was passiert, wie Sie solche Probleme in einer größeren Codebasis finden und wie Sie es beheben.",
+          "hints": [
+            "An welcher Stelle in `fetch_rates` kann die Event Loop zu einem anderen Task wechseln?",
+            "Was ändert `async def` am Code innerhalb der Funktion?"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` ist kooperativ: Ein Thread betreibt die Event Loop, und Tasks wechseln nur bei einem `await`. `requests.get` blockiert ohne `await`, also hält jede Coroutine die Loop während ihrer ganzen Anfrage, und die drei laufen nacheinander.",
+            "Solange die Loop blockiert ist, läuft dort nichts anderes: andere Anfragen, Timeouts und Heartbeats warten.",
+            "Nutzen Sie einen asynchronen HTTP-Client wie `httpx.AsyncClient` oder `aiohttp`, gemeinsam für alle Anfragen, damit Verbindungen wiederverwendet werden. Als Notlösung verlagern Sie den blockierenden Aufruf mit `await asyncio.to_thread(...)` in einen Thread.",
+            "Finden lässt es sich mit dem Debug-Modus von asyncio (`PYTHONASYNCIODEBUG=1` oder `asyncio.run(..., debug=True)`), der Callbacks protokolliert, die länger als `loop.slow_callback_duration` (standardmäßig 100 ms) laufen. Für Abbruch und Fristen eignen sich `asyncio.TaskGroup` und `asyncio.timeout` (beide ab 3.11)."
+          ],
+          "pitfalls": [
+            "Annehmen, `async def` mache den Funktionsrumpf nicht blockierend.",
+            "CPU-lastige Arbeit in `to_thread` verschieben und unter dem GIL parallele Beschleunigung erwarten.",
+            "Für jede Anfrage einen neuen HTTP-Client erzeugen und damit die Wiederverwendung von Verbindungen verschenken."
+          ],
+          "followUps": [
+            "Wie würden Sie den Dienst auf 10 gleichzeitige ausgehende Anfragen begrenzen?",
+            "Wie unterscheidet sich `gather(..., return_exceptions=True)` von `TaskGroup`, wenn eine Anfrage fehlschlägt?"
+          ]
+        },
+        "ar": {
+          "title": "ثلاثة طلبات asyncio متزامنة تستغرق ثلاثة أضعاف الوقت",
+          "prompt": "يستغرق كل طلب نحو ثانية، لكن `handler` يستغرق نحو ثلاث ثوانٍ، وتتوقف الطلبات الأخرى إلى الخادم نفسه أثناء تشغيله. اشرح ما يحدث، وكيف تكتشف هذا النوع من المشكلات في قاعدة كود أكبر، وكيف تصلحه.",
+          "hints": [
+            "في أي موضع من `fetch_rates` يمكن لحلقة الأحداث أن تنتقل إلى مهمة أخرى؟",
+            "ما الذي يغيّره `async def` في الكود داخل الدالة؟"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` تعاوني: خيط واحد يشغّل حلقة الأحداث، والمهام لا تتبدل إلا عند `await`. الاستدعاء `requests.get` يحجب دون `await`، فتحتجز كل coroutine الحلقة طوال طلبها وتعمل الثلاث واحدة تلو الأخرى.",
+            "ما دامت الحلقة محجوبة لا يعمل عليها أي شيء آخر: الطلبات الأخرى والمهل وإشارات النبض كلها تنتظر.",
+            "استخدم عميل HTTP غير متزامن مثل `httpx.AsyncClient` أو `aiohttp`، مشتركًا بين الطلبات لإعادة استخدام الاتصالات. وكحل مؤقت انقل الاستدعاء الحاجب إلى خيط عبر `await asyncio.to_thread(...)`.",
+            "اكتشفه بوضع التصحيح في asyncio (`PYTHONASYNCIODEBUG=1` أو `asyncio.run(..., debug=True)`)، الذي يسجّل ردود النداء الأبطأ من `loop.slow_callback_duration` (100 ms افتراضيًا). وفكّر في `asyncio.TaskGroup` و`asyncio.timeout` (كلاهما منذ 3.11) للإلغاء والمهل."
+          ],
+          "pitfalls": [
+            "افتراض أن `async def` يجعل جسم الدالة غير حاجب.",
+            "نقل عمل كثيف المعالجة إلى `to_thread` وتوقع تسريع متوازٍ في ظل GIL.",
+            "إنشاء عميل HTTP جديد لكل طلب، مما يُضيّع إعادة استخدام الاتصالات."
+          ],
+          "followUps": [
+            "كيف تحدّ الخدمة بعشرة طلبات صادرة في الوقت نفسه؟",
+            "كيف يختلف `gather(..., return_exceptions=True)` عن `TaskGroup` عند فشل أحد الطلبات؟"
+          ]
+        },
+        "ru": {
+          "title": "Три параллельных запроса asyncio идут втрое дольше",
+          "prompt": "Каждый запрос длится около секунды, но `handler` выполняется около трёх, а другие запросы к тому же серверу зависают, пока он работает. Объясните, что происходит, как найти такую проблему в большой кодовой базе и как её исправить.",
+          "hints": [
+            "В каком месте `fetch_rates` цикл событий может переключиться на другую задачу?",
+            "Что `async def` меняет в коде внутри функции?"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` кооперативен: один поток крутит цикл событий, а задачи переключаются только на `await`. `requests.get` блокирует без `await`, поэтому каждая корутина держит цикл весь свой запрос, и три запроса идут друг за другом.",
+            "Пока цикл заблокирован, на нём ничего не выполняется: другие запросы, таймауты и heartbeat-сообщения ждут.",
+            "Используйте асинхронный HTTP-клиент, например `httpx.AsyncClient` или `aiohttp`, общий для запросов ради переиспользования соединений. Как временную меру вынесите блокирующий вызов в поток через `await asyncio.to_thread(...)`.",
+            "Найти проблему помогает режим отладки asyncio (`PYTHONASYNCIODEBUG=1` или `asyncio.run(..., debug=True)`): он логирует колбэки дольше `loop.slow_callback_duration` (по умолчанию 100 мс). Для отмены и дедлайнов подойдут `asyncio.TaskGroup` и `asyncio.timeout` (оба с 3.11)."
+          ],
+          "pitfalls": [
+            "Считать, что `async def` делает тело функции неблокирующим.",
+            "Выносить CPU-тяжёлую работу в `to_thread` и ждать параллельного ускорения при GIL.",
+            "Создавать новый HTTP-клиент на каждый запрос, теряя переиспользование соединений."
+          ],
+          "followUps": [
+            "Как ограничить сервис 10 одновременными исходящими запросами?",
+            "Чем `gather(..., return_exceptions=True)` отличается от `TaskGroup`, когда один запрос падает?"
+          ]
+        },
+        "zh": {
+          "title": "三个并发的 asyncio 请求却花了三倍时间",
+          "prompt": "每个请求大约耗时一秒，但 `handler` 需要大约三秒，而且它运行期间，发往同一服务器的其他请求都会卡住。请解释原因，说明如何在更大的代码库中发现这类问题，以及如何修复。",
+          "hints": [
+            "在 `fetch_rates` 中，事件循环可以在哪里切换到其他任务？",
+            "`async def` 对函数内部的代码改变了什么？"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` 是协作式的：一个线程运行事件循环，任务只会在 `await` 处切换。`requests.get` 是阻塞调用且没有 `await`，每个协程在整个请求期间都占着事件循环，于是三个请求只能依次执行。",
+            "事件循环被阻塞时，上面的其他工作都无法运行：其他请求、超时和心跳全部在等待。",
+            "改用 `httpx.AsyncClient` 或 `aiohttp` 等异步 HTTP 客户端，并在请求之间共享以复用连接。作为临时方案，可以用 `await asyncio.to_thread(...)` 把阻塞调用放进线程。",
+            "用 asyncio 调试模式（`PYTHONASYNCIODEBUG=1` 或 `asyncio.run(..., debug=True)`）来发现问题，它会记录耗时超过 `loop.slow_callback_duration`（默认 100 ms）的回调。可以考虑用 `asyncio.TaskGroup` 和 `asyncio.timeout`（均为 3.11+）处理取消和截止时间。"
+          ],
+          "pitfalls": [
+            "以为 `async def` 会让函数体变成非阻塞的。",
+            "把 CPU 密集型工作放进 `to_thread`，期待在 GIL 下获得并行加速。",
+            "每个请求都新建一个 HTTP 客户端，白白放弃了连接复用。"
+          ],
+          "followUps": [
+            "如何把服务的外发请求并发数限制在 10 个？",
+            "当某个请求失败时，`gather(..., return_exceptions=True)` 与 `TaskGroup` 有什么区别？"
+          ]
+        },
+        "ja": {
+          "title": "asyncio で並行に送った 3 つのリクエストに 3 倍の時間がかかる",
+          "prompt": "各リクエストは約 1 秒ですが、`handler` は約 3 秒かかり、その間は同じサーバーへの他のリクエストも止まります。何が起きているのか、大きなコードベースでこの種の問題をどう見つけるか、そしてどう直すかを説明してください。",
+          "hints": [
+            "`fetch_rates` の中で、イベントループが別のタスクに切り替われるのはどこですか。",
+            "`async def` は関数内のコードについて何を変えますか。"
+          ],
+          "goodAnswerOutline": [
+            "`asyncio` は協調的です。1 つのスレッドがイベントループを回し、タスクが切り替わるのは `await` の箇所だけです。`requests.get` は `await` せずにブロックするので、各コルーチンはリクエストの間ずっとループを占有し、3 つは順番に実行されます。",
+            "ループがブロックされている間は、他のリクエスト、タイムアウト、ハートビートなど、そのループ上の処理はすべて待たされます。",
+            "`httpx.AsyncClient` や `aiohttp` などの非同期 HTTP クライアントを使い、接続を再利用するためにリクエスト間で共有します。応急処置としては、`await asyncio.to_thread(...)` でブロッキング呼び出しをスレッドに逃がします。",
+            "asyncio のデバッグモード（`PYTHONASYNCIODEBUG=1` または `asyncio.run(..., debug=True)`）を使うと、`loop.slow_callback_duration`（デフォルト 100 ms）より遅いコールバックがログに出ます。キャンセルと期限には `asyncio.TaskGroup` と `asyncio.timeout`（どちらも 3.11 以降）も検討します。"
+          ],
+          "pitfalls": [
+            "`async def` にすれば本体がノンブロッキングになると思い込む。",
+            "CPU 負荷の高い処理を `to_thread` に移し、GIL の下で並列に速くなると期待する。",
+            "リクエストごとに新しい HTTP クライアントを作り、接続の再利用を捨ててしまう。"
+          ],
+          "followUps": [
+            "外向きのリクエストを同時に 10 件までに制限するにはどうしますか。",
+            "1 つのリクエストが失敗したとき、`gather(..., return_exceptions=True)` と `TaskGroup` はどう違いますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-streaming-log-aggregation",
+      "kind": "language",
+      "topicId": "strings",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": [
+        "backend-engineer",
+        "data-engineer",
+        "devops-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "python",
+        "code": "def top_failing_paths(path: str, n: int = 20) -> list[tuple[str, int]]:\n    with open(path, encoding=\"utf-8\") as f:\n        lines = f.readlines()\n    failing = [ln.split()[6] for ln in lines if ln.split()[8].startswith(\"5\")]\n    counts = {}\n    for p in failing:\n        counts[p] = counts.get(p, 0) + 1\n    return sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:n]"
+      },
+      "copies": {
+        "en": {
+          "title": "Aggregate a 40 GB access log in Python without running out of memory",
+          "prompt": "This function lists the request paths that most often return a 5xx status in a 40 GB access log. It runs out of memory on an 8 GB machine. Explain where the memory goes, and rewrite the approach so memory depends on the number of distinct paths rather than the size of the file.",
+          "hints": [
+            "Which lines build a structure whose size grows with the file?",
+            "What does iterating over a file object yield, and when does it read?",
+            "Does finding the top 20 require sorting every entry?"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` builds a list of every line, and the list comprehension builds a second list. Both grow with the file.",
+            "A file object is an iterator over lines, so `for line in f` reads lazily through a buffer. A generator such as `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` keeps one line in memory at a time and splits each line once.",
+            "Feed it to `collections.Counter`. `most_common(n)` uses `heapq.nlargest` when `n` is given, so it doesn't sort everything. Memory is now O(distinct paths).",
+            "Generators run lazily and only once: errors surface when they are consumed, and the file must stay open until then, so consume inside the `with` block. Skip or count malformed lines instead of letting an `IndexError` stop the job 30 GB in, and choose a policy for bad bytes such as `errors=\"replace\"`."
+          ],
+          "pitfalls": [
+            "Returning a generator from inside a `with` block and consuming it after the file has closed.",
+            "Iterating the same generator twice and getting nothing on the second pass.",
+            "Calling `split()` twice per line, as the original does."
+          ],
+          "followUps": [
+            "What would you do if even the distinct paths didn't fit in memory?",
+            "How would you split the work across several processes or machines?"
+          ]
+        },
+        "es": {
+          "title": "Agregar un log de acceso de 40 GB en Python sin quedarse sin memoria",
+          "prompt": "Esta función lista las rutas que más veces devuelven un estado 5xx en un log de acceso de 40 GB. Se queda sin memoria en una máquina de 8 GB. Explica a dónde va la memoria y reescribe el enfoque para que la memoria dependa del número de rutas distintas y no del tamaño del archivo.",
+          "hints": [
+            "¿Qué líneas construyen una estructura cuyo tamaño crece con el archivo?",
+            "¿Qué devuelve iterar sobre un objeto archivo y cuándo lee?",
+            "¿Hace falta ordenar todas las entradas para encontrar las 20 primeras?"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` construye una lista con todas las líneas y la list comprehension construye una segunda lista. Ambas crecen con el archivo.",
+            "Un objeto archivo es un iterador de líneas, así que `for line in f` lee de forma perezosa a través de un buffer. Un generador como `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` mantiene una línea en memoria cada vez y divide cada línea una sola vez.",
+            "Pásaselo a `collections.Counter`. `most_common(n)` usa `heapq.nlargest` cuando se indica `n`, así que no ordena todo. Ahora la memoria es O(rutas distintas).",
+            "Los generadores son perezosos y se recorren una sola vez: los errores aparecen al consumirlos y el archivo debe seguir abierto hasta entonces, así que consúmelo dentro del bloque `with`. Salta o cuenta las líneas mal formadas en vez de dejar que un `IndexError` pare el trabajo a los 30 GB, y elige una política para los bytes inválidos, como `errors=\"replace\"`."
+          ],
+          "pitfalls": [
+            "Devolver un generador desde dentro de un bloque `with` y consumirlo cuando el archivo ya se ha cerrado.",
+            "Recorrer el mismo generador dos veces y no obtener nada en la segunda pasada.",
+            "Llamar a `split()` dos veces por línea, como hace el original."
+          ],
+          "followUps": [
+            "¿Qué harías si ni siquiera las rutas distintas cupieran en memoria?",
+            "¿Cómo repartirías el trabajo entre varios procesos o máquinas?"
+          ]
+        },
+        "fr": {
+          "title": "Agréger un journal d'accès de 40 Go en Python sans saturer la mémoire",
+          "prompt": "Cette fonction liste les chemins de requête qui renvoient le plus souvent un statut 5xx dans un journal d'accès de 40 Go. Elle sature la mémoire sur une machine de 8 Go. Expliquez où part la mémoire, puis réécrivez l'approche pour que la mémoire dépende du nombre de chemins distincts et non de la taille du fichier.",
+          "hints": [
+            "Quelles lignes construisent une structure dont la taille croît avec le fichier ?",
+            "Que produit l'itération sur un objet fichier, et quand lit-elle ?",
+            "Faut-il trier toutes les entrées pour trouver les 20 premières ?"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` construit une liste de toutes les lignes, et la compréhension de liste en construit une seconde. Les deux grossissent avec le fichier.",
+            "Un objet fichier est un itérateur sur les lignes : `for line in f` lit paresseusement via un tampon. Un générateur comme `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` ne garde qu'une ligne en mémoire à la fois et découpe chaque ligne une seule fois.",
+            "Passez-le à `collections.Counter`. `most_common(n)` utilise `heapq.nlargest` quand `n` est fourni, il ne trie donc pas tout. La mémoire est désormais en O(chemins distincts).",
+            "Les générateurs sont paresseux et ne se parcourent qu'une fois : les erreurs apparaissent à la consommation, et le fichier doit rester ouvert jusque-là, donc consommez dans le bloc `with`. Ignorez ou comptez les lignes mal formées plutôt que de laisser une `IndexError` arrêter le traitement à 30 Go, et choisissez une politique pour les octets invalides, par exemple `errors=\"replace\"`."
+          ],
+          "pitfalls": [
+            "Renvoyer un générateur depuis un bloc `with` et le consommer après la fermeture du fichier.",
+            "Parcourir deux fois le même générateur et n'obtenir rien au second passage.",
+            "Appeler `split()` deux fois par ligne, comme le fait l'original."
+          ],
+          "followUps": [
+            "Que feriez-vous si même les chemins distincts ne tenaient pas en mémoire ?",
+            "Comment répartiriez-vous le travail sur plusieurs processus ou machines ?"
+          ]
+        },
+        "de": {
+          "title": "Ein 40-GB-Access-Log in Python auswerten, ohne den Speicher zu sprengen",
+          "prompt": "Diese Funktion listet die Anfragepfade, die in einem 40 GB großen Access-Log am häufigsten einen 5xx-Status liefern. Auf einer Maschine mit 8 GB geht ihr der Speicher aus. Erklären Sie, wohin der Speicher geht, und schreiben Sie den Ansatz so um, dass der Speicherbedarf von der Zahl unterschiedlicher Pfade abhängt statt von der Dateigröße.",
+          "hints": [
+            "Welche Zeilen bauen eine Struktur auf, die mit der Datei wächst?",
+            "Was liefert die Iteration über ein Dateiobjekt, und wann wird gelesen?",
+            "Muss man alle Einträge sortieren, um die Top 20 zu finden?"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` baut eine Liste aller Zeilen, die List Comprehension eine zweite. Beide wachsen mit der Datei.",
+            "Ein Dateiobjekt ist ein Iterator über Zeilen; `for line in f` liest also lazy über einen Puffer. Ein Generator wie `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` hält jeweils eine Zeile im Speicher und splittet jede Zeile nur einmal.",
+            "Übergeben Sie ihn an `collections.Counter`. `most_common(n)` nutzt mit angegebenem `n` `heapq.nlargest` und sortiert daher nicht alles. Der Speicherbedarf ist jetzt O(unterschiedliche Pfade).",
+            "Generatoren sind lazy und nur einmal durchlaufbar: Fehler zeigen sich erst beim Verbrauch, und die Datei muss bis dahin offen bleiben. Verbrauchen Sie ihn also im `with`-Block. Überspringen oder zählen Sie fehlerhafte Zeilen, statt einen `IndexError` den Job nach 30 GB abbrechen zu lassen, und legen Sie fest, wie mit ungültigen Bytes umgegangen wird, etwa `errors=\"replace\"`."
+          ],
+          "pitfalls": [
+            "Einen Generator aus einem `with`-Block zurückgeben und ihn verbrauchen, nachdem die Datei geschlossen ist.",
+            "Denselben Generator zweimal durchlaufen und beim zweiten Mal nichts bekommen.",
+            "`split()` zweimal pro Zeile aufrufen, wie es das Original tut."
+          ],
+          "followUps": [
+            "Was würden Sie tun, wenn nicht einmal die unterschiedlichen Pfade in den Speicher passen?",
+            "Wie würden Sie die Arbeit auf mehrere Prozesse oder Maschinen verteilen?"
+          ]
+        },
+        "ar": {
+          "title": "تجميع سجل وصول حجمه 40 GB في Python دون نفاد الذاكرة",
+          "prompt": "تسرد هذه الدالة مسارات الطلبات التي تُرجع حالة 5xx أكثر من غيرها في سجل وصول حجمه 40 GB. تنفد ذاكرتها على جهاز بذاكرة 8 GB. اشرح أين تذهب الذاكرة، وأعد كتابة الطريقة بحيث تعتمد الذاكرة على عدد المسارات المختلفة لا على حجم الملف.",
+          "hints": [
+            "ما الأسطر التي تبني بنية يكبر حجمها مع حجم الملف؟",
+            "ماذا ينتج المرور على كائن ملف، ومتى تتم القراءة؟",
+            "هل يتطلب إيجاد أعلى 20 ترتيب كل المُدخلات؟"
+          ],
+          "goodAnswerOutline": [
+            "تبني `readlines()` قائمة بكل الأسطر، ويبني تعبير القائمة (list comprehension) قائمة ثانية. كلتاهما تكبران مع الملف.",
+            "كائن الملف مكرِّر على الأسطر، فتقرأ `for line in f` بشكل كسول عبر مخزن مؤقت. مولّد مثل `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` يُبقي سطرًا واحدًا في الذاكرة كل مرة ويقسم كل سطر مرة واحدة.",
+            "مرّره إلى `collections.Counter`. تستخدم `most_common(n)` الدالة `heapq.nlargest` عند تحديد `n`، فلا ترتّب كل شيء. صارت الذاكرة O(عدد المسارات المختلفة).",
+            "المولّدات كسولة ولا يُمَر عليها إلا مرة واحدة: تظهر الأخطاء عند الاستهلاك، ويجب أن يبقى الملف مفتوحًا حتى ذلك الحين، فاستهلكه داخل كتلة `with`. تخطَّ الأسطر المشوهة أو عُدّها بدل ترك `IndexError` يوقف العمل بعد 30 GB، واختر سياسة للبايتات غير الصالحة مثل `errors=\"replace\"`."
+          ],
+          "pitfalls": [
+            "إرجاع مولّد من داخل كتلة `with` واستهلاكه بعد إغلاق الملف.",
+            "المرور على المولّد نفسه مرتين والحصول على لا شيء في المرة الثانية.",
+            "استدعاء `split()` مرتين لكل سطر كما يفعل الكود الأصلي."
+          ],
+          "followUps": [
+            "ماذا تفعل لو لم تتسع الذاكرة حتى للمسارات المختلفة؟",
+            "كيف توزّع العمل على عدة عمليات أو أجهزة؟"
+          ]
+        },
+        "ru": {
+          "title": "Агрегация 40-гигабайтного журнала доступа в Python без нехватки памяти",
+          "prompt": "Эта функция находит пути запросов, которые чаще всего возвращают статус 5xx, в журнале доступа размером 40 ГБ. На машине с 8 ГБ ей не хватает памяти. Объясните, куда уходит память, и перепишите подход так, чтобы расход памяти зависел от числа различных путей, а не от размера файла.",
+          "hints": [
+            "Какие строки строят структуру, растущую вместе с файлом?",
+            "Что выдаёт итерация по файловому объекту и когда происходит чтение?",
+            "Нужно ли сортировать все записи, чтобы найти топ-20?"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` строит список всех строк, а списковое включение строит второй список. Оба растут вместе с файлом.",
+            "Файловый объект является итератором по строкам, поэтому `for line in f` читает лениво через буфер. Генератор вроде `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` держит в памяти одну строку за раз и разбивает каждую строку один раз.",
+            "Передайте его в `collections.Counter`. `most_common(n)` при заданном `n` использует `heapq.nlargest` и не сортирует всё. Теперь память составляет O(число различных путей).",
+            "Генераторы ленивые и одноразовые: ошибки проявляются при потреблении, а файл должен оставаться открытым до этого момента, поэтому потребляйте генератор внутри блока `with`. Пропускайте или считайте битые строки, вместо того чтобы `IndexError` остановил задачу на 30-м гигабайте, и выберите политику для некорректных байтов, например `errors=\"replace\"`."
+          ],
+          "pitfalls": [
+            "Возвращать генератор из блока `with` и потреблять его после закрытия файла.",
+            "Проходить один и тот же генератор дважды и получать пустоту во второй раз.",
+            "Вызывать `split()` дважды на строку, как в исходном коде."
+          ],
+          "followUps": [
+            "Что делать, если в память не помещаются даже различные пути?",
+            "Как распределить работу между несколькими процессами или машинами?"
+          ]
+        },
+        "zh": {
+          "title": "在 Python 中聚合 40 GB 访问日志而不耗尽内存",
+          "prompt": "这个函数从 40 GB 的访问日志中找出最常返回 5xx 状态的请求路径。在 8 GB 内存的机器上它会内存耗尽。请解释内存花在了哪里，并重写思路，让内存占用取决于不同路径的数量，而不是文件大小。",
+          "hints": [
+            "哪些行构建了大小随文件增长的数据结构？",
+            "遍历文件对象会得到什么？什么时候真正读取？",
+            "找出前 20 名需要对所有条目排序吗？"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` 把所有行都放进一个列表，列表推导式又构建了第二个列表，两者都随文件大小增长。",
+            "文件对象本身就是按行迭代的迭代器，`for line in f` 通过缓冲区惰性读取。像 `(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` 这样的生成器每次只在内存中保留一行，并且每行只拆分一次。",
+            "把它交给 `collections.Counter`。指定 `n` 时，`most_common(n)` 使用 `heapq.nlargest`，不需要全部排序。此时内存为 O(不同路径数)。",
+            "生成器是惰性的且只能遍历一次：错误在消费时才出现，文件也必须保持打开直到消费完毕，所以要在 `with` 块内消费。跳过或统计格式错误的行，别让一个 `IndexError` 在处理到 30 GB 时中断任务，并为非法字节选定策略，例如 `errors=\"replace\"`。"
+          ],
+          "pitfalls": [
+            "在 `with` 块内返回生成器，却在文件关闭之后才消费它。",
+            "对同一个生成器遍历两次，第二次什么也得不到。",
+            "像原代码那样每行调用两次 `split()`。"
+          ],
+          "followUps": [
+            "如果连不同路径的数量都放不进内存，你会怎么做？",
+            "你会如何把这项工作拆分到多个进程或多台机器上？"
+          ]
+        },
+        "ja": {
+          "title": "40 GB のアクセスログを Python でメモリ不足にならずに集計する",
+          "prompt": "この関数は、40 GB のアクセスログから 5xx ステータスを最も多く返したリクエストパスを一覧にします。8 GB のマシンではメモリ不足になります。メモリがどこで使われているかを説明し、メモリ使用量がファイルサイズではなく異なるパスの数に依存するように書き直してください。",
+          "hints": [
+            "ファイルの大きさに比例して大きくなるデータ構造を作っている行はどれですか。",
+            "ファイルオブジェクトを反復すると何が得られ、いつ読み込みが起きますか。",
+            "上位 20 件を求めるのに、全件をソートする必要はありますか。"
+          ],
+          "goodAnswerOutline": [
+            "`readlines()` は全行のリストを作り、リスト内包表記がさらに 2 つ目のリストを作ります。どちらもファイルに比例して大きくなります。",
+            "ファイルオブジェクトは行のイテレーターなので、`for line in f` はバッファを通して遅延的に読みます。`(parts[6] for parts in (ln.split() for ln in f) if parts[8].startswith(\"5\"))` のようなジェネレーターなら、メモリに置くのは一度に 1 行で、各行の分割も 1 回で済みます。",
+            "これを `collections.Counter` に渡します。`n` を指定した `most_common(n)` は `heapq.nlargest` を使うので、全件をソートしません。メモリは O(異なるパスの数) になります。",
+            "ジェネレーターは遅延評価で、1 回しか反復できません。エラーは消費時に表面化し、それまでファイルを開いておく必要があるので、`with` ブロックの中で消費します。不正な行はスキップするか数えておき、30 GB 処理した時点で `IndexError` によってジョブが止まらないようにします。不正なバイトの扱いも `errors=\"replace\"` などに決めておきます。"
+          ],
+          "pitfalls": [
+            "`with` ブロックの中からジェネレーターを返し、ファイルが閉じた後に消費する。",
+            "同じジェネレーターを 2 回反復し、2 回目に何も得られない。",
+            "元のコードのように 1 行につき `split()` を 2 回呼ぶ。"
+          ],
+          "followUps": [
+            "異なるパスの数すらメモリに収まらない場合はどうしますか。",
+            "この処理を複数のプロセスやマシンに分割するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "python-eq-without-hash",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": ["backend-engineer", "data-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "python",
+        "code": "class Point:\n    def __init__(self, x: int, y: int) -> None:\n        self.x, self.y = x, y\n\n    def __eq__(self, other: object) -> bool:\n        return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)\n\nvisited = {Point(0, 0)}  # TypeError: unhashable type: 'Point'"
+      },
+      "copies": {
+        "en": {
+          "title": "Why defining __eq__ made a Python class unhashable",
+          "prompt": "This code raises `TypeError: unhashable type: 'Point'`. Explain why defining `__eq__` changed hashability, how you would fix it, and what goes wrong if the fix lets a point change after it has been stored in a set.",
+          "hints": [
+            "How do sets and dicts find an entry: by hash, by equality, or both?",
+            "If two objects are equal, what must be true of their hashes?"
+          ],
+          "goodAnswerOutline": [
+            "Sets and dicts locate an entry by hash first, then confirm with `__eq__`. The rule is that objects that compare equal must have equal hashes.",
+            "A class that defines `__eq__` without `__hash__` gets `__hash__ = None`, because the inherited identity-based hash would break that rule.",
+            "Fix: define `__hash__` from the same fields that `__eq__` compares (`return hash((self.x, self.y))`), or use `@dataclass(frozen=True)`, which generates both and blocks assignment. Return `NotImplemented` for other types so Python can try the other operand.",
+            "If a stored point's fields change, its hash changes but it stays in the old bucket: membership tests fail and the set can appear to hold duplicates. Fields that feed the hash should be immutable."
+          ],
+          "pitfalls": [
+            "Returning a constant from `__hash__`. It is legal but turns every lookup into a linear scan.",
+            "Hashing fields that equality ignores, or the reverse.",
+            "Returning `False` for other types instead of `NotImplemented`, as this snippet does, which stops the other operand's `__eq__` from running."
+          ],
+          "followUps": [
+            "How does `@dataclass` treat `__hash__` when `eq=True` and `frozen=False`?",
+            "Why is a tuple hashable only when all its items are?"
+          ]
+        },
+        "es": {
+          "title": "Por qué definir __eq__ dejó una clase de Python sin hash",
+          "prompt": "Este código lanza `TypeError: unhashable type: 'Point'`. Explica por qué definir `__eq__` cambió la posibilidad de hacer hash, cómo lo arreglarías y qué falla si el arreglo permite que un punto cambie después de guardarlo en un set.",
+          "hints": [
+            "¿Cómo encuentran una entrada los sets y los dicts: por hash, por igualdad o por ambos?",
+            "Si dos objetos son iguales, ¿qué debe cumplirse con sus hashes?"
+          ],
+          "goodAnswerOutline": [
+            "Los sets y los dicts localizan una entrada primero por hash y después la confirman con `__eq__`. La regla es que los objetos que se comparan como iguales deben tener el mismo hash.",
+            "Una clase que define `__eq__` sin `__hash__` recibe `__hash__ = None`, porque el hash heredado basado en identidad rompería esa regla.",
+            "Corrección: define `__hash__` con los mismos campos que compara `__eq__` (`return hash((self.x, self.y))`), o usa `@dataclass(frozen=True)`, que genera ambos y bloquea la asignación. Devuelve `NotImplemented` para otros tipos, para que Python pueda probar con el otro operando.",
+            "Si los campos de un punto guardado cambian, su hash cambia pero el punto sigue en el cubo antiguo: las comprobaciones de pertenencia fallan y el set puede parecer que tiene duplicados. Los campos que alimentan el hash deberían ser inmutables."
+          ],
+          "pitfalls": [
+            "Devolver una constante en `__hash__`. Es legal, pero convierte cada búsqueda en un recorrido lineal.",
+            "Calcular el hash con campos que la igualdad ignora, o al revés.",
+            "Devolver `False` para otros tipos en lugar de `NotImplemented`, como hace este fragmento, lo que impide que se ejecute el `__eq__` del otro operando."
+          ],
+          "followUps": [
+            "¿Cómo trata `@dataclass` el `__hash__` con `eq=True` y `frozen=False`?",
+            "¿Por qué una tupla solo admite hash cuando todos sus elementos lo admiten?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi définir __eq__ a rendu une classe Python non hachable",
+          "prompt": "Ce code lève `TypeError: unhashable type: 'Point'`. Expliquez pourquoi définir `__eq__` a changé la hachabilité, comment vous corrigeriez, et ce qui se passe mal si la correction permet à un point de changer après son ajout dans un set.",
+          "hints": [
+            "Comment les sets et les dicts retrouvent-ils une entrée : par hash, par égalité, ou les deux ?",
+            "Si deux objets sont égaux, que doit-il être vrai de leurs hashes ?"
+          ],
+          "goodAnswerOutline": [
+            "Les sets et les dicts localisent une entrée d'abord par son hash, puis la confirment avec `__eq__`. La règle : des objets égaux doivent avoir le même hash.",
+            "Une classe qui définit `__eq__` sans `__hash__` reçoit `__hash__ = None`, car le hash hérité, fondé sur l'identité, violerait cette règle.",
+            "Correction : définissez `__hash__` à partir des champs comparés par `__eq__` (`return hash((self.x, self.y))`), ou utilisez `@dataclass(frozen=True)`, qui génère les deux et bloque l'affectation. Renvoyez `NotImplemented` pour les autres types afin que Python essaie l'autre opérande.",
+            "Si les champs d'un point stocké changent, son hash change mais il reste dans l'ancien compartiment : les tests d'appartenance échouent et le set peut sembler contenir des doublons. Les champs qui alimentent le hash doivent être immuables."
+          ],
+          "pitfalls": [
+            "Renvoyer une constante dans `__hash__`. C'est permis, mais chaque recherche devient un parcours linéaire.",
+            "Hacher des champs que l'égalité ignore, ou l'inverse.",
+            "Renvoyer `False` pour les autres types au lieu de `NotImplemented`, comme le fait cet extrait, ce qui empêche le `__eq__` de l'autre opérande de s'exécuter."
+          ],
+          "followUps": [
+            "Comment `@dataclass` traite-t-il `__hash__` avec `eq=True` et `frozen=False` ?",
+            "Pourquoi un tuple n'est-il hachable que si tous ses éléments le sont ?"
+          ]
+        },
+        "de": {
+          "title": "Warum eine Python-Klasse durch __eq__ nicht mehr hashbar ist",
+          "prompt": "Dieser Code wirft `TypeError: unhashable type: 'Point'`. Erklären Sie, warum die Definition von `__eq__` die Hashbarkeit verändert hat, wie Sie das beheben und was schiefgeht, wenn sich ein Punkt nach dem Einfügen in ein Set noch ändern kann.",
+          "hints": [
+            "Wie finden Sets und Dicts einen Eintrag: über den Hash, über Gleichheit oder beides?",
+            "Was muss für die Hashes zweier gleicher Objekte gelten?"
+          ],
+          "goodAnswerOutline": [
+            "Sets und Dicts finden einen Eintrag zuerst über den Hash und bestätigen ihn dann mit `__eq__`. Die Regel lautet: Gleiche Objekte müssen gleiche Hashes haben.",
+            "Eine Klasse, die `__eq__` ohne `__hash__` definiert, bekommt `__hash__ = None`, weil der geerbte, identitätsbasierte Hash diese Regel verletzen würde.",
+            "Korrektur: `__hash__` aus denselben Feldern bilden, die `__eq__` vergleicht (`return hash((self.x, self.y))`), oder `@dataclass(frozen=True)` verwenden, das beides erzeugt und Zuweisungen sperrt. Geben Sie für fremde Typen `NotImplemented` zurück, damit Python den anderen Operanden fragen kann.",
+            "Ändern sich die Felder eines gespeicherten Punkts, ändert sich sein Hash, er bleibt aber im alten Bucket: Mitgliedschaftstests schlagen fehl, und das Set scheint Duplikate zu enthalten. Felder, die in den Hash eingehen, sollten unveränderlich sein."
+          ],
+          "pitfalls": [
+            "Aus `__hash__` eine Konstante zurückgeben. Das ist erlaubt, macht aber jede Suche zu einem linearen Durchlauf.",
+            "Felder hashen, die die Gleichheit ignoriert, oder umgekehrt.",
+            "Für fremde Typen `False` statt `NotImplemented` zurückgeben, wie in diesem Snippet. Dadurch kommt das `__eq__` des anderen Operanden nie zum Zug."
+          ],
+          "followUps": [
+            "Wie behandelt `@dataclass` `__hash__` bei `eq=True` und `frozen=False`?",
+            "Warum ist ein Tupel nur hashbar, wenn alle seine Elemente hashbar sind?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا أصبح صنف Python غير قابل للتجزئة بعد تعريف __eq__",
+          "prompt": "يرمي هذا الكود الخطأ `TypeError: unhashable type: 'Point'`. اشرح لماذا غيّر تعريف `__eq__` قابلية التجزئة، وكيف تصلح ذلك، وما الذي يفسد إذا سمح الإصلاح بتغيير نقطة بعد تخزينها في مجموعة (set).",
+          "hints": [
+            "كيف تجد المجموعات والقواميس مُدخلًا: بالتجزئة أم بالمساواة أم بكليهما؟",
+            "إذا تساوى كائنان، فما الذي يجب أن يتحقق في قيم التجزئة الخاصة بهما؟"
+          ],
+          "goodAnswerOutline": [
+            "تحدد المجموعات والقواميس موضع المُدخل بالتجزئة أولًا ثم تتأكد بـ `__eq__`. القاعدة: الكائنات المتساوية يجب أن تكون قيم تجزئتها متساوية.",
+            "الصنف الذي يعرّف `__eq__` دون `__hash__` يحصل على `__hash__ = None`، لأن التجزئة الموروثة المبنية على الهوية ستخالف تلك القاعدة.",
+            "الإصلاح: عرّف `__hash__` من الحقول نفسها التي يقارنها `__eq__` (`return hash((self.x, self.y))`)، أو استخدم `@dataclass(frozen=True)` الذي يولّد الاثنين ويمنع الإسناد. وأرجع `NotImplemented` للأنواع الأخرى كي يجرّب Python المعامل الآخر.",
+            "إذا تغيرت حقول نقطة مخزنة تتغير تجزئتها لكنها تبقى في الخانة القديمة: تفشل اختبارات العضوية وقد تبدو المجموعة وكأنها تحوي تكرارات. يجب أن تكون الحقول الداخلة في التجزئة غير قابلة للتغيير."
+          ],
+          "pitfalls": [
+            "إرجاع قيمة ثابتة من `__hash__`. هذا مسموح لكنه يحوّل كل بحث إلى مسح خطي.",
+            "حساب التجزئة من حقول تتجاهلها المساواة، أو العكس.",
+            "إرجاع `False` للأنواع الأخرى بدل `NotImplemented` كما يفعل هذا المقتطف، مما يمنع تشغيل `__eq__` الخاص بالمعامل الآخر."
+          ],
+          "followUps": [
+            "كيف يتعامل `@dataclass` مع `__hash__` عندما يكون `eq=True` و`frozen=False`؟",
+            "لماذا لا يكون الصف (tuple) قابلًا للتجزئة إلا إذا كانت كل عناصره كذلك؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему определение __eq__ сделало класс Python нехэшируемым",
+          "prompt": "Этот код выбрасывает `TypeError: unhashable type: 'Point'`. Объясните, почему определение `__eq__` изменило хэшируемость, как это исправить и что сломается, если после исправления точку можно менять уже после добавления в множество.",
+          "hints": [
+            "Как множества и словари находят запись: по хэшу, по равенству или по обоим?",
+            "Что должно выполняться для хэшей двух равных объектов?"
+          ],
+          "goodAnswerOutline": [
+            "Множества и словари сначала находят запись по хэшу, затем подтверждают её через `__eq__`. Правило: равные объекты обязаны иметь равные хэши.",
+            "Класс, который определяет `__eq__` без `__hash__`, получает `__hash__ = None`, потому что унаследованный хэш по идентичности нарушил бы это правило.",
+            "Исправление: определите `__hash__` по тем же полям, что сравнивает `__eq__` (`return hash((self.x, self.y))`), или используйте `@dataclass(frozen=True)`, который генерирует оба метода и запрещает присваивание. Для чужих типов возвращайте `NotImplemented`, чтобы Python попробовал второй операнд.",
+            "Если поля сохранённой точки меняются, меняется и её хэш, но точка остаётся в старой корзине: проверки на вхождение проваливаются, и в множестве как будто появляются дубликаты. Поля, из которых строится хэш, должны быть неизменяемыми."
+          ],
+          "pitfalls": [
+            "Возвращать из `__hash__` константу. Это допустимо, но превращает каждый поиск в линейный перебор.",
+            "Хэшировать поля, которые равенство не учитывает, или наоборот.",
+            "Возвращать `False` для чужих типов вместо `NotImplemented`, как в этом фрагменте: тогда `__eq__` второго операнда не вызывается."
+          ],
+          "followUps": [
+            "Как `@dataclass` обращается с `__hash__` при `eq=True` и `frozen=False`?",
+            "Почему кортеж хэшируем, только если хэшируемы все его элементы?"
+          ]
+        },
+        "zh": {
+          "title": "为什么定义了 __eq__ 之后 Python 类变得不可哈希",
+          "prompt": "这段代码抛出 `TypeError: unhashable type: 'Point'`。请解释为什么定义 `__eq__` 会改变可哈希性、你会如何修复，以及如果修复后允许点在放入集合后再被修改，会出什么问题。",
+          "hints": [
+            "集合和字典是如何查找条目的：靠哈希、靠相等比较，还是两者都用？",
+            "如果两个对象相等，它们的哈希值必须满足什么条件？"
+          ],
+          "goodAnswerOutline": [
+            "集合和字典先按哈希定位条目，再用 `__eq__` 确认。规则是：相等的对象必须有相同的哈希值。",
+            "只定义了 `__eq__` 而没有定义 `__hash__` 的类会得到 `__hash__ = None`，因为继承来的基于身份的哈希会违反这条规则。",
+            "修复：用 `__eq__` 比较的同一组字段定义 `__hash__`（`return hash((self.x, self.y))`），或者使用 `@dataclass(frozen=True)`，它会生成这两个方法并禁止赋值。对其他类型返回 `NotImplemented`，让 Python 去尝试另一个操作数。",
+            "如果已存入集合的点修改了字段，它的哈希值会变，但它仍留在旧的桶里：成员检查会失败，集合看起来像是有重复元素。参与哈希计算的字段应当不可变。"
+          ],
+          "pitfalls": [
+            "让 `__hash__` 返回常量。这样做合法，但每次查找都会变成线性扫描。",
+            "参与哈希的字段与参与相等比较的字段不一致。",
+            "像这段代码一样，对其他类型返回 `False` 而不是 `NotImplemented`，导致另一个操作数的 `__eq__` 无法执行。"
+          ],
+          "followUps": [
+            "当 `eq=True` 且 `frozen=False` 时，`@dataclass` 如何处理 `__hash__`？",
+            "为什么元组只有在所有元素都可哈希时才可哈希？"
+          ]
+        },
+        "ja": {
+          "title": "__eq__ を定義したら Python のクラスがハッシュ不可能になった理由",
+          "prompt": "このコードは `TypeError: unhashable type: 'Point'` を送出します。`__eq__` を定義するとハッシュ可能性が変わる理由、その直し方、そして修正後に set へ入れた点を後から変更できると何が起きるかを説明してください。",
+          "hints": [
+            "set や dict はエントリーをどう探しますか。ハッシュ、等価比較、それとも両方でしょうか。",
+            "2 つのオブジェクトが等しいなら、そのハッシュ値について何が成り立つ必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "set と dict は、まずハッシュでエントリーの位置を探し、`__eq__` で確認します。等しいオブジェクトは同じハッシュ値を持たなければならない、というのが規則です。",
+            "`__hash__` を定義せずに `__eq__` だけを定義したクラスには `__hash__ = None` が設定されます。継承した同一性ベースのハッシュでは、この規則が破れてしまうからです。",
+            "修正方法は、`__eq__` が比較するのと同じフィールドから `__hash__` を作る（`return hash((self.x, self.y))`）か、両方を生成して代入を禁止する `@dataclass(frozen=True)` を使うことです。他の型には `NotImplemented` を返し、Python がもう一方のオペランドを試せるようにします。",
+            "set に入れた点のフィールドが変わると、ハッシュ値は変わるのに古いバケットに残ったままになります。所属判定が失敗し、set に重複があるように見えることもあります。ハッシュに使うフィールドは不変にすべきです。"
+          ],
+          "pitfalls": [
+            "`__hash__` で定数を返す。正しく動きはしますが、すべての検索が線形探索になります。",
+            "等価比較で無視しているフィールドをハッシュに含める、またはその逆。",
+            "このスニペットのように、他の型に `NotImplemented` ではなく `False` を返し、もう一方のオペランドの `__eq__` が呼ばれなくなる。"
+          ],
+          "followUps": [
+            "`eq=True` かつ `frozen=False` のとき、`@dataclass` は `__hash__` をどう扱いますか。",
+            "タプルがハッシュ可能なのは、すべての要素がハッシュ可能な場合だけなのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "go-price-fetch-fanout-review",
+    "mode": "review",
+    "language": "go",
+    "difficulty": "medium",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review a concurrent price fetch with an in-flight limit",
+        "brief": "A cart page needs prices for up to 200 SKUs from a slow pricing service. You asked an AI assistant for FetchAll(ctx, skus, limit, fetch) in Go. It runs fetches concurrently with at most limit in flight; a limit below 1 means one at a time. It returns every price keyed by SKU, the first error, or ctx.Err() when the context is cancelled first. It runs on every cart view inside a long-lived server, so it must never crash the process and must not leave goroutines blocked after it returns. Review the assistant’s code."
+      },
+      "es": {
+        "title": "Revisa una consulta concurrente de precios con límite de peticiones simultáneas",
+        "brief": "La página del carrito necesita precios de hasta 200 SKU de un servicio de precios lento. Le pediste a un asistente de IA FetchAll(ctx, skus, limit, fetch) en Go. Lanza las consultas en paralelo con, como mucho, limit en curso; un limit menor que 1 significa una cada vez. Devuelve todos los precios indexados por SKU, el primer error, o ctx.Err() si el contexto se cancela antes. Se ejecuta en cada visita al carrito dentro de un servidor de larga duración, así que nunca debe tumbar el proceso ni dejar goroutines bloqueadas después de volver. Revisa el código del asistente."
+      },
+      "fr": {
+        "title": "Relire une récupération concurrente de prix avec limite de requêtes simultanées",
+        "brief": "La page panier a besoin des prix de 200 SKU au plus, fournis par un service de tarification lent. Vous avez demandé à un assistant IA FetchAll(ctx, skus, limit, fetch) en Go. Elle lance les récupérations en parallèle avec au plus limit requêtes en cours ; une limite inférieure à 1 signifie une à la fois. Elle renvoie tous les prix indexés par SKU, la première erreur, ou ctx.Err() si le contexte est annulé avant. Elle tourne à chaque affichage du panier dans un serveur de longue durée : elle ne doit jamais faire planter le processus ni laisser de goroutines bloquées après son retour. Relisez le code de l’assistant."
+      },
+      "de": {
+        "title": "Nebenläufigen Preisabruf mit Begrenzung paralleler Anfragen prüfen",
+        "brief": "Die Warenkorbseite braucht Preise für bis zu 200 SKUs von einem langsamen Preisdienst. Sie haben einen KI-Assistenten um FetchAll(ctx, skus, limit, fetch) in Go gebeten. Die Funktion ruft nebenläufig ab, mit höchstens limit gleichzeitigen Anfragen; ein limit unter 1 bedeutet eine Anfrage nach der anderen. Sie liefert alle Preise nach SKU, den ersten Fehler oder ctx.Err(), wenn der Kontext vorher abgebrochen wird. Sie läuft bei jedem Warenkorbaufruf in einem langlebigen Server, darf den Prozess also nie abstürzen lassen und nach der Rückkehr keine blockierten Goroutinen hinterlassen. Prüfen Sie den Code des Assistenten."
+      },
+      "ar": {
+        "title": "راجِع جلبًا متزامنًا للأسعار مع حد للطلبات الجارية",
+        "brief": "تحتاج صفحة سلة التسوق إلى أسعار ما يصل إلى 200 رمز SKU من خدمة تسعير بطيئة. طلبتَ من مساعد ذكاء اصطناعي كتابة FetchAll(ctx, skus, limit, fetch) بلغة Go. تُجري الدالة عمليات الجلب بالتوازي، على ألا يتجاوز عدد الطلبات الجارية limit؛ والقيمة الأقل من 1 تعني طلبًا واحدًا في كل مرة. تُرجع كل الأسعار مفهرسة حسب SKU، أو أول خطأ، أو ctx.Err() إذا أُلغي السياق أولًا. تعمل عند كل عرض للسلة داخل خادم يعمل لفترات طويلة، لذا يجب ألا تُسقط العملية أبدًا، وألا تترك goroutines عالقة بعد عودتها. راجِع شيفرة المساعد."
+      },
+      "ru": {
+        "title": "Проверьте параллельное получение цен с ограничением одновременных запросов",
+        "brief": "Странице корзины нужны цены для 200 SKU максимум от медленного сервиса цен. Вы попросили ИИ-ассистента написать на Go FetchAll(ctx, skus, limit, fetch). Функция запрашивает цены параллельно, не больше limit запросов одновременно; limit меньше 1 означает по одному. Она возвращает все цены по SKU, первую ошибку или ctx.Err(), если контекст отменили раньше. Она вызывается при каждом просмотре корзины в долгоживущем сервере, поэтому не должна ронять процесс и не должна оставлять заблокированные горутины после возврата. Проверьте код ассистента."
+      },
+      "zh": {
+        "title": "审查带并发上限的价格并发获取",
+        "brief": "购物车页面需要从一个很慢的定价服务获取最多 200 个 SKU 的价格。您让 AI 助手用 Go 编写 FetchAll(ctx, skus, limit, fetch)。它并发获取价格，同时进行的请求不超过 limit 个；limit 小于 1 表示一次只发一个。它返回按 SKU 索引的全部价格，或第一个错误，或在上下文先被取消时返回 ctx.Err()。每次查看购物车都会在一个长期运行的服务器中调用它，因此它绝不能让进程崩溃，返回后也不能留下阻塞的 goroutine。请审查助手的代码。"
+      },
+      "ja": {
+        "title": "同時実行数に上限がある価格の並行取得をレビューする",
+        "brief": "カートページでは、遅い価格サービスから最大200件の SKU の価格を取得する必要があります。AI アシスタントに Go で FetchAll(ctx, skus, limit, fetch) の実装を依頼しました。取得は並行して行い、同時に実行するのは最大 limit 件です。limit が1未満なら1件ずつ実行します。SKU ごとの全価格、最初のエラー、またはコンテキストが先にキャンセルされた場合は ctx.Err() を返します。長時間動くサーバーでカート表示のたびに呼ばれるため、プロセスを落としてはならず、戻った後にブロックされたゴルーチンを残してもいけません。アシスタントのコードをレビューしてください。"
+      }
+    },
+    "code": "package pricing\n\nimport (\n\t\"context\"\n\t\"sync\"\n)\n\n// Fetcher returns the price of one SKU in cents.\ntype Fetcher func(ctx context.Context, sku string) (int64, error)\n\n// FetchAll fetches every SKU with at most limit requests in flight and\n// returns the prices keyed by SKU. It returns the first error it sees.\nfunc FetchAll(ctx context.Context, skus []string, limit int, fetch Fetcher) (map[string]int64, error) {\n\tprices := make(map[string]int64, len(skus))\n\terrs := make(chan error)\n\tsem := make(chan struct{}, limit)\n\tvar wg sync.WaitGroup\n\n\tfor _, sku := range skus {\n\t\twg.Add(1)\n\t\tgo func(sku string) {\n\t\t\tdefer wg.Done()\n\t\t\tsem <- struct{}{}\n\t\t\tdefer func() { <-sem }()\n\n\t\t\tprice, err := fetch(ctx, sku)\n\t\t\tif err != nil {\n\t\t\t\terrs <- err\n\t\t\t\treturn\n\t\t\t}\n\t\t\tprices[sku] = price\n\t\t}(sku)\n\t}\n\n\tdone := make(chan struct{})\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(done)\n\t}()\n\n\tselect {\n\tcase err := <-errs:\n\t\treturn nil, err\n\tcase <-done:\n\t\treturn prices, nil\n\tcase <-ctx.Done():\n\t\treturn nil, ctx.Err()\n\t}\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [16, 16],
+        "type": "edge_case",
+        "severity": "medium",
+        "why": {
+          "en": "With limit 0 the semaphore is unbuffered, so every goroutine blocks on sem <- struct{}{} and FetchAll hangs until the context ends, which is forever with context.Background(). A negative limit makes make panic. The brief says a limit below 1 means one at a time.",
+          "es": "Con limit 0 el semáforo no tiene búfer, así que todas las goroutines se bloquean en sem <- struct{}{} y FetchAll se queda colgada hasta que termine el contexto, es decir, para siempre con context.Background(). Un limit negativo hace que make entre en pánico. El enunciado dice que un limit menor que 1 significa una consulta cada vez.",
+          "fr": "Avec limit à 0, le sémaphore n’a pas de tampon : toutes les goroutines restent bloquées sur sem <- struct{}{} et FetchAll attend jusqu’à la fin du contexte, c’est-à-dire indéfiniment avec context.Background(). Une limite négative fait paniquer make. L’énoncé dit qu’une limite inférieure à 1 signifie une requête à la fois.",
+          "de": "Bei limit 0 ist das Semaphor ungepuffert: Alle Goroutinen blockieren bei sem <- struct{}{}, und FetchAll hängt bis zum Ende des Kontexts, mit context.Background() also für immer. Ein negatives limit lässt make in Panik geraten. Laut Aufgabe bedeutet ein limit unter 1 eine Anfrage nach der anderen.",
+          "ar": "عندما تكون limit صفرًا تصبح القناة المستخدمة كإشارة (semaphore) بلا مخزن مؤقت، فتتوقف كل goroutine عند sem <- struct{}{} وتبقى FetchAll معلّقة حتى ينتهي السياق، أي إلى الأبد مع context.Background(). والقيمة السالبة تجعل make تُطلق panic. والوصف ينص على أن القيمة الأقل من 1 تعني طلبًا واحدًا في كل مرة.",
+          "ru": "При limit 0 семафор не буферизован, поэтому каждая горутина блокируется на sem <- struct{}{}, и FetchAll висит до конца контекста, то есть вечно с context.Background(). Отрицательный limit вызывает панику в make. По заданию limit меньше 1 означает запросы по одному.",
+          "zh": "limit 为 0 时，信号量通道没有缓冲，所有 goroutine 都阻塞在 sem <- struct{}{}，FetchAll 一直挂起直到上下文结束；使用 context.Background() 时就是永远挂起。limit 为负数时 make 会 panic。题目规定 limit 小于 1 表示一次只发一个请求。",
+          "ja": "limit が0だとセマフォはバッファなしになり、すべてのゴルーチンが sem <- struct{}{} でブロックされます。FetchAll はコンテキストが終わるまで止まったままで、context.Background() なら永遠に戻りません。limit が負なら make がパニックします。仕様では、limit が1未満なら1件ずつ実行します。"
+        },
+        "fixes": {
+          "en": [
+            "Clamp before creating the channel: if limit < 1 { limit = 1 }."
+          ],
+          "es": [
+            "Ajusta el valor antes de crear el canal: if limit < 1 { limit = 1 }."
+          ],
+          "fr": [
+            "Borner la valeur avant de créer le canal : if limit < 1 { limit = 1 }."
+          ],
+          "de": [
+            "Den Wert vor dem Anlegen des Kanals begrenzen: if limit < 1 { limit = 1 }."
+          ],
+          "ar": ["اضبط القيمة قبل إنشاء القناة: if limit < 1 { limit = 1 }."],
+          "ru": [
+            "Ограничить значение до создания канала: if limit < 1 { limit = 1 }."
+          ],
+          "zh": ["在创建通道之前修正取值：if limit < 1 { limit = 1 }。"],
+          "ja": ["チャネルを作る前に値を補正する：if limit < 1 { limit = 1 }。"]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [27, 30],
+        "type": "concurrency",
+        "severity": "high",
+        "why": {
+          "en": "errs is unbuffered and read at most once. After FetchAll returns on the first error or on cancellation, every other failing goroutine blocks forever on errs <- err while still holding its limit slot, and the goroutine waiting on wg.Wait() never exits. Each failed cart view leaks goroutines, and memory grows until the server restarts.",
+          "es": "errs no tiene búfer y se lee como mucho una vez. Cuando FetchAll vuelve por el primer error o por cancelación, cada goroutine que falle después queda bloqueada para siempre en errs <- err, sin soltar su plaza del límite, y la goroutine que espera en wg.Wait() nunca termina. Cada carrito con error filtra goroutines y la memoria crece hasta reiniciar el servidor.",
+          "fr": "errs n’a pas de tampon et n’est lu qu’une fois au plus. Quand FetchAll revient sur la première erreur ou sur annulation, chaque autre goroutine en échec reste bloquée pour toujours sur errs <- err en gardant sa place dans la limite, et la goroutine qui attend wg.Wait() ne se termine jamais. Chaque affichage de panier en erreur laisse fuir des goroutines, et la mémoire grimpe jusqu’au redémarrage du serveur.",
+          "de": "errs ist ungepuffert und wird höchstens einmal gelesen. Kehrt FetchAll beim ersten Fehler oder nach einem Abbruch zurück, blockiert jede weitere fehlschlagende Goroutine für immer bei errs <- err und hält dabei ihren Platz im Limit. Die Goroutine, die auf wg.Wait() wartet, endet nie. Jeder fehlerhafte Warenkorbaufruf verliert Goroutinen, und der Speicher wächst bis zum Neustart des Servers.",
+          "ar": "القناة errs بلا مخزن مؤقت وتُقرأ مرة واحدة على الأكثر. بعد أن تعود FetchAll عند أول خطأ أو عند الإلغاء، تتوقف كل goroutine فاشلة أخرى إلى الأبد عند errs <- err وهي ما زالت تحجز مكانها ضمن الحد، ولا تنتهي أبدًا الـ goroutine التي تنتظر wg.Wait(). كل عرض فاشل للسلة يترك goroutines عالقة، وتزداد الذاكرة حتى يُعاد تشغيل الخادم.",
+          "ru": "errs не буферизован и читается не больше одного раза. Когда FetchAll возвращается по первой ошибке или по отмене, каждая следующая упавшая горутина навсегда блокируется на errs <- err, продолжая занимать место в лимите, а горутина, ждущая wg.Wait(), так и не завершается. Каждый неудачный просмотр корзины оставляет висящие горутины, и память растёт до перезапуска сервера.",
+          "zh": "errs 没有缓冲，而且最多只被读取一次。FetchAll 因第一个错误或取消而返回后，其他失败的 goroutine 都会永久阻塞在 errs <- err 上，同时继续占着并发名额；等待 wg.Wait() 的 goroutine 也永远不会退出。每次出错的购物车请求都会泄漏 goroutine，内存持续增长，直到服务器重启。",
+          "ja": "errs はバッファなしで、読み取りは最大1回です。最初のエラーやキャンセルで FetchAll が戻ると、その後に失敗したゴルーチンはすべて errs <- err で永遠にブロックされ、同時実行枠も握ったままになります。wg.Wait() を待つゴルーチンも終了しません。エラーになったカート表示のたびにゴルーチンがリークし、サーバーを再起動するまでメモリが増え続けます。"
+        },
+        "fixes": {
+          "en": [
+            "Make errs buffered with capacity len(skus) so every send completes.",
+            "Use a buffer of 1 and a non-blocking send (select with a default case), so the first error is kept and later ones are dropped.",
+            "Use errgroup.WithContext from golang.org/x/sync with g.SetLimit(limit), which also cancels the remaining fetches."
+          ],
+          "es": [
+            "Crea errs con búfer de capacidad len(skus) para que todos los envíos terminen.",
+            "Usa un búfer de 1 y un envío no bloqueante (select con default), de modo que se guarde el primer error y se descarten los demás.",
+            "Usa errgroup.WithContext de golang.org/x/sync con g.SetLimit(limit), que además cancela las consultas restantes."
+          ],
+          "fr": [
+            "Créer errs avec un tampon de capacité len(skus) pour que chaque envoi aboutisse.",
+            "Utiliser un tampon de 1 et un envoi non bloquant (select avec default) : la première erreur est gardée, les suivantes ignorées.",
+            "Utiliser errgroup.WithContext de golang.org/x/sync avec g.SetLimit(limit), qui annule aussi les récupérations restantes."
+          ],
+          "de": [
+            "errs mit Puffergröße len(skus) anlegen, damit jedes Senden abgeschlossen wird.",
+            "Einen Puffer von 1 und ein nicht blockierendes Senden (select mit default) nutzen, sodass der erste Fehler erhalten bleibt und spätere verworfen werden.",
+            "errgroup.WithContext aus golang.org/x/sync mit g.SetLimit(limit) verwenden, das auch die übrigen Abrufe abbricht."
+          ],
+          "ar": [
+            "أنشئ errs بمخزن مؤقت سعته len(skus) كي يكتمل كل إرسال.",
+            "استخدم مخزنًا مؤقتًا بسعة 1 وإرسالًا غير حاجز (select مع حالة default)، فيُحفظ أول خطأ وتُهمل الأخطاء اللاحقة.",
+            "استخدم errgroup.WithContext من golang.org/x/sync مع g.SetLimit(limit)، فهي تلغي أيضًا عمليات الجلب المتبقية."
+          ],
+          "ru": [
+            "Создать errs с буфером ёмкостью len(skus), чтобы каждая отправка завершалась.",
+            "Буфер на 1 и неблокирующая отправка (select с default): первая ошибка сохраняется, остальные отбрасываются.",
+            "Использовать errgroup.WithContext из golang.org/x/sync с g.SetLimit(limit), который заодно отменяет оставшиеся запросы."
+          ],
+          "zh": [
+            "把 errs 建成容量为 len(skus) 的带缓冲通道，让每次发送都能完成。",
+            "使用容量为 1 的缓冲并做非阻塞发送（带 default 的 select），保留第一个错误，丢弃后面的。",
+            "使用 golang.org/x/sync 中的 errgroup.WithContext 并调用 g.SetLimit(limit)，它还会取消剩余的请求。"
+          ],
+          "ja": [
+            "errs を容量 len(skus) のバッファ付きにして、すべての送信が完了するようにする。",
+            "容量1のバッファと非ブロッキング送信（default 付きの select）を使い、最初のエラーだけを残して後は捨てる。",
+            "golang.org/x/sync の errgroup.WithContext と g.SetLimit(limit) を使う。残りの取得もキャンセルされる。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [31, 31],
+        "type": "concurrency",
+        "severity": "high",
+        "why": {
+          "en": "Several goroutines write the prices map at the same time without a lock. Go maps are not safe for concurrent writes: the race detector reports it, and at run time it can end in \"fatal error: concurrent map writes\", which kills the whole server and cannot be recovered.",
+          "es": "Varias goroutines escriben en el mapa prices a la vez y sin bloqueo. Los mapas de Go no admiten escrituras concurrentes: el detector de carreras lo señala y, en ejecución, puede terminar en \"fatal error: concurrent map writes\", que tumba todo el servidor y no se puede recuperar.",
+          "fr": "Plusieurs goroutines écrivent dans la map prices en même temps, sans verrou. Les maps Go ne supportent pas les écritures concurrentes : le détecteur de courses le signale, et à l’exécution cela peut finir en \"fatal error: concurrent map writes\", qui arrête tout le serveur sans possibilité de récupération.",
+          "de": "Mehrere Goroutinen schreiben gleichzeitig ohne Sperre in die Map prices. Go-Maps sind für nebenläufige Schreibzugriffe nicht sicher: Der Race Detector meldet das, und zur Laufzeit kann es in \"fatal error: concurrent map writes\" enden, was den ganzen Server beendet und sich nicht abfangen lässt.",
+          "ar": "تكتب عدة goroutines في الخريطة prices في الوقت نفسه دون قفل. خرائط Go غير آمنة للكتابة المتزامنة: يكشف ذلك كاشف السباقات (race detector)، وقد ينتهي التشغيل بـ \"fatal error: concurrent map writes\" الذي يُسقط الخادم كله ولا يمكن التعافي منه.",
+          "ru": "Несколько горутин одновременно пишут в map prices без блокировки. Map в Go не допускают конкурентной записи: детектор гонок это ловит, а во время работы всё может закончиться \"fatal error: concurrent map writes\", что роняет весь сервер без возможности восстановления.",
+          "zh": "多个 goroutine 在没有加锁的情况下同时写 prices 这个 map。Go 的 map 不支持并发写：竞态检测器会报告这一点，运行时还可能以 \"fatal error: concurrent map writes\" 结束，整个服务器直接退出，且无法 recover。",
+          "ja": "複数のゴルーチンがロックなしで同時に prices マップへ書き込んでいます。Go のマップは並行書き込みに対応していません。レース検出器が報告し、実行時には \"fatal error: concurrent map writes\" で終わることがあります。これはサーバー全体を停止させ、recover もできません。"
+        },
+        "fixes": {
+          "en": [
+            "Guard the write with a sync.Mutex shared by the goroutines.",
+            "Send (sku, price) results on a channel and write the map only from the collecting goroutine.",
+            "Write each result into a preallocated slice at the SKU’s index and build the map after wg.Wait()."
+          ],
+          "es": [
+            "Protege la escritura con un sync.Mutex compartido por las goroutines.",
+            "Envía los resultados (sku, price) por un canal y escribe el mapa solo desde la goroutine que los recoge.",
+            "Escribe cada resultado en un slice preasignado en el índice del SKU y construye el mapa después de wg.Wait()."
+          ],
+          "fr": [
+            "Protéger l’écriture avec un sync.Mutex partagé par les goroutines.",
+            "Envoyer les résultats (sku, price) sur un canal et n’écrire la map que depuis la goroutine qui les collecte.",
+            "Écrire chaque résultat dans un slice préalloué à l’indice du SKU et construire la map après wg.Wait()."
+          ],
+          "de": [
+            "Den Schreibzugriff mit einem gemeinsamen sync.Mutex schützen.",
+            "Ergebnisse (sku, price) über einen Kanal senden und die Map nur in der sammelnden Goroutine beschreiben.",
+            "Jedes Ergebnis in einen vorab angelegten Slice am Index der SKU schreiben und die Map nach wg.Wait() aufbauen."
+          ],
+          "ar": [
+            "احمِ الكتابة بـ sync.Mutex مشترك بين الـ goroutines.",
+            "أرسل النتائج (sku, price) عبر قناة، واكتب في الخريطة من الـ goroutine التي تجمعها فقط.",
+            "اكتب كل نتيجة في slice مُعدّة مسبقًا عند فهرس الـ SKU، وابنِ الخريطة بعد wg.Wait()."
+          ],
+          "ru": [
+            "Защитить запись общим sync.Mutex.",
+            "Отправлять результаты (sku, price) в канал и писать в map только из собирающей горутины.",
+            "Записывать каждый результат в заранее выделенный slice по индексу SKU и собирать map после wg.Wait()."
+          ],
+          "zh": [
+            "用各 goroutine 共享的 sync.Mutex 保护写操作。",
+            "通过通道发送 (sku, price) 结果，只在收集结果的 goroutine 里写 map。",
+            "把每个结果写入预先分配的 slice 中该 SKU 对应的下标，在 wg.Wait() 之后再构建 map。"
+          ],
+          "ja": [
+            "ゴルーチン間で共有する sync.Mutex で書き込みを保護する。",
+            "(sku, price) の結果をチャネルで送り、マップへの書き込みは集約側のゴルーチンだけで行う。",
+            "事前に確保したスライスの SKU の位置に各結果を書き込み、wg.Wait() の後でマップを組み立てる。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "Run go test -race with a fetch stub that returns at once for many SKUs; the race detector flags the map write in the shipped code.",
+        "A test where several fetches fail, then a goroutine count check after FetchAll returns (runtime.NumGoroutine or go.uber.org/goleak).",
+        "Cases for limit 0, -1 and 1 under a context with a timeout, asserting that FetchAll returns and never runs more than one fetch at a time.",
+        "A stub that tracks concurrent calls with an atomic counter, asserting the peak never exceeds limit.",
+        "Cancel the context while fetches are blocked and assert that ctx.Err() comes back promptly."
+      ],
+      "es": [
+        "Ejecuta go test -race con un stub de fetch que responda al instante para muchos SKU; el detector de carreras marca la escritura en el mapa del código entregado.",
+        "Una prueba en la que fallen varias consultas y, después, un recuento de goroutines cuando FetchAll haya vuelto (runtime.NumGoroutine o go.uber.org/goleak).",
+        "Casos con limit 0, -1 y 1 bajo un contexto con tiempo límite, comprobando que FetchAll vuelve y nunca ejecuta más de una consulta a la vez.",
+        "Un stub que cuente las llamadas concurrentes con un contador atómico y compruebe que el pico nunca supera limit.",
+        "Cancela el contexto mientras las consultas están bloqueadas y comprueba que ctx.Err() vuelve enseguida."
+      ],
+      "fr": [
+        "Lancer go test -race avec un stub de fetch qui répond immédiatement pour de nombreux SKU ; le détecteur de courses signale l’écriture dans la map du code livré.",
+        "Un test où plusieurs récupérations échouent, puis un comptage des goroutines après le retour de FetchAll (runtime.NumGoroutine ou go.uber.org/goleak).",
+        "Des cas avec limit à 0, -1 et 1 sous un contexte à délai, qui vérifient que FetchAll revient et n’exécute jamais plus d’une récupération à la fois.",
+        "Un stub qui compte les appels simultanés avec un compteur atomique et vérifie que le pic ne dépasse jamais limit.",
+        "Annuler le contexte pendant que les récupérations sont bloquées et vérifier que ctx.Err() revient rapidement."
+      ],
+      "de": [
+        "go test -race mit einem Fetch-Stub ausführen, der für viele SKUs sofort antwortet; der Race Detector meldet den Map-Schreibzugriff im gelieferten Code.",
+        "Ein Test, in dem mehrere Abrufe fehlschlagen, danach eine Zählung der Goroutinen nach der Rückkehr von FetchAll (runtime.NumGoroutine oder go.uber.org/goleak).",
+        "Fälle für limit 0, -1 und 1 unter einem Kontext mit Timeout, die prüfen, dass FetchAll zurückkehrt und nie mehr als einen Abruf gleichzeitig ausführt.",
+        "Ein Stub, der gleichzeitige Aufrufe mit einem atomaren Zähler erfasst und prüft, dass die Spitze limit nie überschreitet.",
+        "Den Kontext abbrechen, während Abrufe blockieren, und prüfen, dass ctx.Err() sofort zurückkommt."
+      ],
+      "ar": [
+        "شغّل go test -race مع بديل اختباري لـ fetch يعود فورًا لعدد كبير من SKU؛ يكشف كاشف السباقات الكتابة في الخريطة في الشيفرة المسلَّمة.",
+        "اختبار تفشل فيه عدة عمليات جلب، ثم عدّ الـ goroutines بعد عودة FetchAll (runtime.NumGoroutine أو go.uber.org/goleak).",
+        "حالات لقيم limit هي 0 و-1 و1 ضمن سياق له مهلة، مع التحقق من أن FetchAll تعود ولا تُجري أكثر من عملية جلب واحدة في الوقت نفسه.",
+        "بديل اختباري يعدّ الاستدعاءات المتزامنة بعدّاد ذري، ويتحقق من أن الذروة لا تتجاوز limit أبدًا.",
+        "ألغِ السياق بينما عمليات الجلب متوقفة، وتحقق من أن ctx.Err() تعود فورًا."
+      ],
+      "ru": [
+        "Запустить go test -race с заглушкой fetch, которая сразу отвечает для множества SKU; детектор гонок ловит запись в map в присланном коде.",
+        "Тест, в котором падают несколько запросов, а затем подсчёт горутин после возврата FetchAll (runtime.NumGoroutine или go.uber.org/goleak).",
+        "Случаи limit 0, -1 и 1 под контекстом с таймаутом: FetchAll возвращается и никогда не выполняет больше одного запроса одновременно.",
+        "Заглушка, считающая одновременные вызовы атомарным счётчиком, с проверкой, что пик никогда не превышает limit.",
+        "Отменить контекст, пока запросы заблокированы, и проверить, что ctx.Err() возвращается сразу."
+      ],
+      "zh": [
+        "用一个对大量 SKU 立即返回的 fetch 桩运行 go test -race；竞态检测器会标出现有代码中的 map 写入。",
+        "让多个请求失败，在 FetchAll 返回后统计 goroutine 数量（runtime.NumGoroutine 或 go.uber.org/goleak）。",
+        "在带超时的上下文中测试 limit 为 0、-1 和 1 的情况，断言 FetchAll 能返回，且同时进行的请求从不超过一个。",
+        "用原子计数器统计并发调用数的桩，断言峰值从不超过 limit。",
+        "在请求阻塞时取消上下文，断言 ctx.Err() 能及时返回。"
+      ],
+      "ja": [
+        "多数の SKU に即座に応答する fetch のスタブで go test -race を実行する。現在のコードのマップ書き込みをレース検出器が報告します。",
+        "複数の取得を失敗させ、FetchAll が戻った後にゴルーチン数を確認するテスト（runtime.NumGoroutine または go.uber.org/goleak）。",
+        "タイムアウト付きコンテキストで limit が0、-1、1のケースを試し、FetchAll が戻ること、同時に2件以上取得しないことを確認する。",
+        "同時呼び出し数をアトミックなカウンタで記録するスタブを使い、ピークが limit を超えないことを確認する。",
+        "取得がブロックしている間にコンテキストをキャンセルし、ctx.Err() がすぐ返ることを確認する。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

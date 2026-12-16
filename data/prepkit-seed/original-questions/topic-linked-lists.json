@@ -1,0 +1,818 @@
+{
+  "version": 1,
+  "batch": "topic-linked-lists",
+  "questions": [
+    {
+      "slug": "linked-lists-playlist-run-collapse",
+      "kind": "coding",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": ["software-engineer", "mobile-engineer", "frontend-engineer"],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Collapse repeated plays in a listening-history linked list",
+          "prompt": "A music app stores a listening session as a singly linked list. Each node has a trackId, a playCount of 1 and a next pointer. When a user replays a track several times in a row, the history shows repeated nodes. Rewrite the list in place so that each run of consecutive nodes with the same trackId becomes one node whose playCount is the sum for the run. Repeats that are not adjacent stay separate. Return the head.",
+          "hints": [
+            "You only ever need to compare a node with the node right after it.",
+            "Decide what happens to the current node's next pointer when the following node is a repeat."
+          ],
+          "goodAnswerOutline": [
+            "Walk with a pointer cur from the head. While cur.next exists and has the same trackId, add cur.next.playCount to cur.playCount and unlink it with cur.next = cur.next.next. Otherwise advance cur.",
+            "Advance only when the next node differs, so runs longer than two collapse fully.",
+            "The head never changes because the first node of each run is kept. An empty list returns null.",
+            "Time is O(n) and extra space is O(1).",
+            "Adding playCount instead of counting nodes keeps the function correct if it runs again on a list that was already collapsed."
+          ],
+          "pitfalls": [
+            "Advancing cur after every removal, which leaves the third node of a run in place.",
+            "Using a hash set of seen trackIds, which merges repeats that are not adjacent."
+          ],
+          "followUps": [
+            "In a language with manual memory management, what must happen to the unlinked nodes, and who owns them?",
+            "How would you collapse runs if the list were doubly linked and other code held references to some nodes?"
+          ]
+        },
+        "es": {
+          "title": "Agrupar reproducciones repetidas en una lista enlazada de historial de escucha",
+          "prompt": "Una app de música guarda una sesión de escucha como una lista simplemente enlazada. Cada nodo tiene un trackId, un playCount igual a 1 y un puntero next. Cuando un usuario repite una canción varias veces seguidas, el historial muestra nodos repetidos. Reescribe la lista en el sitio para que cada serie de nodos consecutivos con el mismo trackId se convierta en un único nodo cuyo playCount sea la suma de la serie. Las repeticiones que no son adyacentes se mantienen separadas. Devuelve la cabeza.",
+          "hints": [
+            "Solo necesitas comparar cada nodo con el que tiene justo detrás.",
+            "Decide qué pasa con el puntero next del nodo actual cuando el siguiente es una repetición."
+          ],
+          "goodAnswerOutline": [
+            "Recorrer con un puntero cur desde la cabeza. Mientras cur.next exista y tenga el mismo trackId, sumar cur.next.playCount a cur.playCount y desenlazarlo con cur.next = cur.next.next. Si no, avanzar cur.",
+            "Avanzar solo cuando el siguiente nodo sea distinto, para que las series de más de dos se agrupen por completo.",
+            "La cabeza no cambia porque se conserva el primer nodo de cada serie. Una lista vacía devuelve null.",
+            "El tiempo es O(n) y el espacio adicional O(1).",
+            "Sumar playCount en lugar de contar nodos mantiene la función correcta si se vuelve a ejecutar sobre una lista ya agrupada."
+          ],
+          "pitfalls": [
+            "Avanzar cur tras cada eliminación, con lo que el tercer nodo de una serie se queda en la lista.",
+            "Usar un conjunto de trackId vistos, que fusiona repeticiones no adyacentes."
+          ],
+          "followUps": [
+            "En un lenguaje con gestión manual de memoria, ¿qué hay que hacer con los nodos desenlazados y a quién pertenecen?",
+            "¿Cómo agruparías las series si la lista fuera doblemente enlazada y otro código tuviera referencias a algunos nodos?"
+          ]
+        },
+        "fr": {
+          "title": "Regrouper les écoutes répétées dans une liste chaînée d’historique",
+          "prompt": "Une application musicale enregistre une session d’écoute sous forme de liste simplement chaînée. Chaque nœud a un trackId, un playCount égal à 1 et un pointeur next. Quand un utilisateur réécoute un morceau plusieurs fois de suite, l’historique montre des nœuds répétés. Réécrivez la liste sur place pour que chaque suite de nœuds consécutifs ayant le même trackId devienne un seul nœud dont le playCount est la somme de la suite. Les répétitions non adjacentes restent séparées. Renvoyez la tête.",
+          "hints": [
+            "Il suffit toujours de comparer un nœud avec celui qui le suit immédiatement.",
+            "Décidez ce que devient le pointeur next du nœud courant quand le nœud suivant est une répétition."
+          ],
+          "goodAnswerOutline": [
+            "Parcourir avec un pointeur cur depuis la tête. Tant que cur.next existe et a le même trackId, ajouter cur.next.playCount à cur.playCount et le retirer avec cur.next = cur.next.next. Sinon, avancer cur.",
+            "N’avancer que lorsque le nœud suivant diffère, pour que les suites de plus de deux nœuds soient entièrement regroupées.",
+            "La tête ne change pas, car le premier nœud de chaque suite est conservé. Une liste vide renvoie null.",
+            "Le temps est O(n) et l’espace supplémentaire O(1).",
+            "Additionner playCount au lieu de compter les nœuds garde la fonction correcte si elle est relancée sur une liste déjà regroupée."
+          ],
+          "pitfalls": [
+            "Avancer cur après chaque suppression, ce qui laisse en place le troisième nœud d’une suite.",
+            "Utiliser un ensemble de trackId déjà vus, qui fusionne des répétitions non adjacentes."
+          ],
+          "followUps": [
+            "Dans un langage à gestion manuelle de la mémoire, que faut-il faire des nœuds retirés, et à qui appartiennent-ils ?",
+            "Comment regrouper les suites si la liste était doublement chaînée et que d’autres parties du code gardaient des références vers certains nœuds ?"
+          ]
+        },
+        "de": {
+          "title": "Wiederholte Wiedergaben in einer verketteten Hörverlaufsliste zusammenfassen",
+          "prompt": "Eine Musik-App speichert eine Hörsitzung als einfach verkettete Liste. Jeder Knoten hat eine trackId, einen playCount von 1 und einen next-Zeiger. Spielt jemand einen Titel mehrmals hintereinander ab, zeigt der Verlauf wiederholte Knoten. Schreiben Sie die Liste an Ort und Stelle so um, dass jede Folge aufeinanderfolgender Knoten mit derselben trackId zu einem Knoten wird, dessen playCount die Summe der Folge ist. Nicht benachbarte Wiederholungen bleiben getrennt. Geben Sie den Kopf zurück.",
+          "hints": [
+            "Sie müssen einen Knoten immer nur mit seinem direkten Nachfolger vergleichen.",
+            "Überlegen Sie, was mit dem next-Zeiger des aktuellen Knotens passiert, wenn der folgende Knoten eine Wiederholung ist."
+          ],
+          "goodAnswerOutline": [
+            "Mit einem Zeiger cur ab dem Kopf laufen. Solange cur.next existiert und dieselbe trackId hat, cur.next.playCount zu cur.playCount addieren und den Knoten mit cur.next = cur.next.next aushängen. Sonst cur weiterbewegen.",
+            "Nur weiterrücken, wenn der nächste Knoten anders ist, damit Folgen mit mehr als zwei Knoten vollständig zusammengefasst werden.",
+            "Der Kopf ändert sich nie, weil der erste Knoten jeder Folge erhalten bleibt. Eine leere Liste ergibt null.",
+            "Die Laufzeit ist O(n), der Zusatzspeicher O(1).",
+            "Wer playCount addiert, statt Knoten zu zählen, bleibt korrekt, wenn die Funktion erneut auf einer bereits zusammengefassten Liste läuft."
+          ],
+          "pitfalls": [
+            "cur nach jedem Entfernen weiterbewegen, wodurch der dritte Knoten einer Folge stehen bleibt.",
+            "Eine Menge bereits gesehener trackIds verwenden, die auch nicht benachbarte Wiederholungen zusammenführt."
+          ],
+          "followUps": [
+            "Was muss in einer Sprache mit manueller Speicherverwaltung mit den ausgehängten Knoten geschehen, und wem gehören sie?",
+            "Wie würden Sie Folgen zusammenfassen, wenn die Liste doppelt verkettet wäre und anderer Code Referenzen auf einige Knoten hielte?"
+          ]
+        },
+        "ar": {
+          "title": "دمج مرات التشغيل المتكررة في قائمة مترابطة لسجل الاستماع",
+          "prompt": "يخزّن تطبيق موسيقى جلسة الاستماع في قائمة مترابطة أحادية. لكل عقدة trackId وplayCount قيمته 1 ومؤشر next. عندما يعيد المستخدم تشغيل مقطع عدة مرات متتالية، يُظهر السجل عُقدًا مكررة. أعد كتابة القائمة في مكانها بحيث تصبح كل سلسلة من العُقد المتتالية ذات trackId نفسه عقدةً واحدة قيمة playCount فيها هي مجموع السلسلة. أما التكرارات غير المتجاورة فتبقى منفصلة. أعد رأس القائمة.",
+          "hints": [
+            "لا تحتاج إلا إلى مقارنة العقدة بالعقدة التي تليها مباشرة.",
+            "قرّر ما يحدث لمؤشر next في العقدة الحالية عندما تكون العقدة التالية تكرارًا."
+          ],
+          "goodAnswerOutline": [
+            "المرور بمؤشر cur من الرأس. ما دامت cur.next موجودة ولها trackId نفسه، يُضاف cur.next.playCount إلى cur.playCount وتُفصل العقدة بـ cur.next = cur.next.next. وإلا يتقدم cur.",
+            "التقدم فقط عندما تختلف العقدة التالية، حتى تُدمج السلاسل الأطول من عقدتين بالكامل.",
+            "لا يتغير الرأس أبدًا لأن العقدة الأولى في كل سلسلة تبقى. القائمة الفارغة تُرجع null.",
+            "الزمن O(n) والمساحة الإضافية O(1).",
+            "جمع playCount بدل عدّ العُقد يُبقي الدالة صحيحة إذا شُغّلت مرة أخرى على قائمة سبق دمجها."
+          ],
+          "pitfalls": [
+            "تقديم cur بعد كل حذف، فتبقى العقدة الثالثة من السلسلة في مكانها.",
+            "استخدام مجموعة من قيم trackId التي سبق رؤيتها، فتُدمج تكرارات غير متجاورة."
+          ],
+          "followUps": [
+            "في لغة تُدار فيها الذاكرة يدويًا، ما الذي يجب فعله بالعُقد المفصولة، ومن يملكها؟",
+            "كيف تدمج السلاسل لو كانت القائمة مزدوجة الترابط وكان كود آخر يحتفظ بمراجع إلى بعض العُقد؟"
+          ]
+        },
+        "ru": {
+          "title": "Схлопывание повторных прослушиваний в связном списке истории",
+          "prompt": "Музыкальное приложение хранит сеанс прослушивания как односвязный список. У каждого узла есть trackId, playCount, равный 1, и указатель next. Когда пользователь несколько раз подряд переслушивает трек, в истории появляются повторяющиеся узлы. Перепишите список на месте так, чтобы каждая серия подряд идущих узлов с одинаковым trackId превратилась в один узел, чей playCount равен сумме по серии. Несоседние повторы остаются отдельными. Верните голову списка.",
+          "hints": [
+            "Достаточно сравнивать узел только с тем, что идёт сразу за ним.",
+            "Решите, что делать с указателем next текущего узла, если следующий узел — повтор."
+          ],
+          "goodAnswerOutline": [
+            "Идти указателем cur от головы. Пока cur.next существует и имеет тот же trackId, прибавить cur.next.playCount к cur.playCount и отцепить узел через cur.next = cur.next.next. Иначе сдвинуть cur.",
+            "Сдвигаться только тогда, когда следующий узел отличается, чтобы серии длиннее двух схлопывались полностью.",
+            "Голова не меняется, потому что первый узел каждой серии сохраняется. Пустой список возвращает null.",
+            "Время O(n), дополнительная память O(1).",
+            "Если суммировать playCount, а не считать узлы, функция остаётся корректной при повторном запуске на уже схлопнутом списке."
+          ],
+          "pitfalls": [
+            "Сдвигать cur после каждого удаления, из-за чего третий узел серии остаётся на месте.",
+            "Использовать множество уже встреченных trackId, которое сливает и несоседние повторы."
+          ],
+          "followUps": [
+            "Что в языке с ручным управлением памятью нужно сделать с отцепленными узлами и кому они принадлежат?",
+            "Как схлопывать серии, если список двусвязный и другой код держит ссылки на некоторые узлы?"
+          ]
+        },
+        "zh": {
+          "title": "合并收听历史链表中的连续重复播放",
+          "prompt": "某音乐应用用单链表保存一次收听会话。每个节点有 trackId、值为 1 的 playCount 和 next 指针。用户连续多次重播同一首歌时，历史中会出现重复节点。请原地改写链表，让每一段 trackId 相同的连续节点合并为一个节点，其 playCount 为该段之和。不相邻的重复保持独立。返回头节点。",
+          "hints": [
+            "只需要把每个节点与紧随其后的节点比较。",
+            "想清楚当下一个节点是重复项时，当前节点的 next 指针应该怎么处理。"
+          ],
+          "goodAnswerOutline": [
+            "用指针 cur 从头节点开始遍历。只要 cur.next 存在且 trackId 相同，就把 cur.next.playCount 加到 cur.playCount 上，并通过 cur.next = cur.next.next 将其摘除；否则让 cur 前进。",
+            "只有下一个节点不同时才前进，这样长度超过两个的连续段也能完全合并。",
+            "头节点不会改变，因为每段的第一个节点都会保留。空链表返回 null。",
+            "时间复杂度 O(n)，额外空间 O(1)。",
+            "累加 playCount 而不是数节点个数，这样即使对已经合并过的链表再次运行，结果依然正确。"
+          ],
+          "pitfalls": [
+            "每次删除后都让 cur 前进，导致连续段中的第三个节点被留下。",
+            "用哈希集合记录见过的 trackId，结果把不相邻的重复也合并了。"
+          ],
+          "followUps": [
+            "在需要手动管理内存的语言中，被摘除的节点应如何处理？它们归谁所有？",
+            "如果链表是双向的，而其他代码持有部分节点的引用，你会如何合并连续段？"
+          ]
+        },
+        "ja": {
+          "title": "再生履歴の連結リストで連続した再生をまとめる",
+          "prompt": "ある音楽アプリは、再生セッションを単方向連結リストとして保存しています。各ノードは trackId、値が 1 の playCount、next ポインタを持ちます。利用者が同じ曲を続けて何度も再生すると、履歴にノードが繰り返し現れます。同じ trackId を持つ連続したノードの並びを 1 つのノードにまとめ、その playCount を並びの合計にするよう、リストをその場で書き換えてください。隣接していない繰り返しは別々のままにします。先頭を返してください。",
+          "hints": [
+            "比べる必要があるのは、常にあるノードとその直後のノードだけです。",
+            "次のノードが繰り返しだったとき、現在のノードの next ポインタをどうするかを決めましょう。"
+          ],
+          "goodAnswerOutline": [
+            "先頭からポインタ cur で進みます。cur.next が存在して trackId が同じである間は、cur.next.playCount を cur.playCount に加え、cur.next = cur.next.next で切り離します。そうでなければ cur を進めます。",
+            "次のノードが異なるときだけ進むので、3 つ以上の並びも完全にまとまります。",
+            "各並びの最初のノードを残すので先頭は変わりません。空のリストなら null を返します。",
+            "時間は O(n)、追加メモリは O(1) です。",
+            "ノード数を数えるのではなく playCount を足すので、すでにまとめたリストに再度実行しても正しい結果になります。"
+          ],
+          "pitfalls": [
+            "削除のたびに cur を進めてしまい、並びの 3 つ目のノードが残る。",
+            "見た trackId のハッシュ集合を使い、隣接していない繰り返しまでまとめてしまう。"
+          ],
+          "followUps": [
+            "手動でメモリ管理をする言語では、切り離したノードをどう扱う必要があり、その所有者は誰ですか？",
+            "リストが双方向で、他のコードが一部のノードへの参照を持っている場合、並びをどうまとめますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "linked-lists-editor-undo-history",
+      "kind": "concept",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Undo and redo history for a document editor as a linked list",
+          "prompt": "You are designing the undo and redo history for a document editor. Each edit is stored as a node, and a cursor points at the most recently applied edit. Explain how a doubly linked list supports undo, redo and a new edit made after several undos, and how you would cap the history at a fixed number of edits. Compare this with keeping two stacks.",
+          "hints": [
+            "Undo moves the cursor one way and redo moves it the other. What happens to the nodes after the cursor when the user types something new?",
+            "To enforce a cap cheaply, you need to remove the oldest edit. Where is it in the list?"
+          ],
+          "goodAnswerOutline": [
+            "Undo applies the inverse of the edit at the cursor and moves the cursor to prev. Redo moves to next and reapplies that edit. Both are O(1).",
+            "A new edit after some undos discards the redo branch: point cursor.next at the new node and drop the old tail. With garbage collection that is one pointer change; with manual memory you free the dropped nodes.",
+            "Keep a head pointer and a count. When the count passes the cap, remove the head in O(1). A sentinel node keeps the empty-list cases simple.",
+            "Two stacks (undo and redo) give the same behavior, and a new edit clears the redo stack. A capped history still needs removal from the bottom, so a deque or ring buffer fits better than a plain array stack.",
+            "Editors that keep every branch turn the history into a tree rather than a list. That is a product decision to raise, not an implementation detail."
+          ],
+          "pitfalls": [
+            "Keeping the redo tail after a new edit, so redo applies edits that no longer fit the document.",
+            "Storing a full document snapshot in each node, which makes memory grow with document size times history length. Store inverse operations or deltas instead."
+          ],
+          "followUps": [
+            "Typing one character at a time would create thousands of nodes. How would you group keystrokes into one undoable edit?",
+            "How does undo change when two people edit the same document at the same time?"
+          ]
+        },
+        "es": {
+          "title": "Historial de deshacer y rehacer de un editor de documentos como lista enlazada",
+          "prompt": "Estás diseñando el historial de deshacer y rehacer de un editor de documentos. Cada edición se guarda como un nodo y un cursor apunta a la última edición aplicada. Explica cómo una lista doblemente enlazada permite deshacer, rehacer y hacer una edición nueva después de varios deshacer, y cómo limitarías el historial a un número fijo de ediciones. Compáralo con usar dos pilas.",
+          "hints": [
+            "Deshacer mueve el cursor en un sentido y rehacer en el otro. ¿Qué pasa con los nodos posteriores al cursor cuando el usuario escribe algo nuevo?",
+            "Para aplicar un límite de forma barata hay que eliminar la edición más antigua. ¿Dónde está en la lista?"
+          ],
+          "goodAnswerOutline": [
+            "Deshacer aplica la inversa de la edición del cursor y mueve el cursor a prev. Rehacer avanza a next y vuelve a aplicar esa edición. Ambas operaciones son O(1).",
+            "Una edición nueva tras varios deshacer descarta la rama de rehacer: cursor.next apunta al nodo nuevo y se suelta la cola antigua. Con recolector de basura es un cambio de puntero; con memoria manual hay que liberar los nodos descartados.",
+            "Guardar un puntero a la cabeza y un contador. Cuando el contador supera el límite, eliminar la cabeza en O(1). Un nodo centinela simplifica los casos de lista vacía.",
+            "Dos pilas (deshacer y rehacer) dan el mismo comportamiento, y una edición nueva vacía la pila de rehacer. Un historial limitado necesita quitar elementos del fondo, así que encaja mejor una deque o un búfer circular que una pila sobre array.",
+            "Los editores que conservan todas las ramas convierten el historial en un árbol y no en una lista. Es una decisión de producto que conviene plantear, no un detalle de implementación."
+          ],
+          "pitfalls": [
+            "Conservar la cola de rehacer tras una edición nueva, de modo que rehacer aplica ediciones que ya no encajan con el documento.",
+            "Guardar una instantánea completa del documento en cada nodo, con lo que la memoria crece con el tamaño del documento por la longitud del historial. Es mejor guardar operaciones inversas o deltas."
+          ],
+          "followUps": [
+            "Escribir carácter a carácter crearía miles de nodos. ¿Cómo agruparías las pulsaciones en una sola edición que se pueda deshacer?",
+            "¿Cómo cambia deshacer cuando dos personas editan el mismo documento a la vez?"
+          ]
+        },
+        "fr": {
+          "title": "Historique annuler/rétablir d’un éditeur de documents sous forme de liste chaînée",
+          "prompt": "Vous concevez l’historique annuler/rétablir d’un éditeur de documents. Chaque modification est stockée dans un nœud et un curseur pointe sur la dernière modification appliquée. Expliquez comment une liste doublement chaînée gère l’annulation, le rétablissement et une nouvelle modification faite après plusieurs annulations, et comment vous limiteriez l’historique à un nombre fixe de modifications. Comparez avec l’utilisation de deux piles.",
+          "hints": [
+            "Annuler déplace le curseur dans un sens, rétablir dans l’autre. Que deviennent les nœuds situés après le curseur quand l’utilisateur tape quelque chose de nouveau ?",
+            "Pour imposer une limite à faible coût, il faut retirer la plus ancienne modification. Où se trouve-t-elle dans la liste ?"
+          ],
+          "goodAnswerOutline": [
+            "Annuler applique l’inverse de la modification au curseur et déplace le curseur sur prev. Rétablir passe à next et réapplique cette modification. Les deux sont en O(1).",
+            "Une nouvelle modification après des annulations abandonne la branche de rétablissement : cursor.next pointe vers le nouveau nœud et l’ancienne queue est lâchée. Avec un ramasse-miettes, c’est un seul changement de pointeur ; en mémoire manuelle, il faut libérer les nœuds abandonnés.",
+            "Garder un pointeur de tête et un compteur. Quand le compteur dépasse la limite, retirer la tête en O(1). Un nœud sentinelle simplifie les cas de liste vide.",
+            "Deux piles (annuler et rétablir) donnent le même comportement, et une nouvelle modification vide la pile de rétablissement. Un historique limité exige de retirer par le bas : une deque ou un tampon circulaire convient mieux qu’une pile sur tableau.",
+            "Les éditeurs qui gardent toutes les branches transforment l’historique en arbre plutôt qu’en liste. C’est une décision produit à soulever, pas un détail d’implémentation."
+          ],
+          "pitfalls": [
+            "Garder la queue de rétablissement après une nouvelle modification, si bien que rétablir applique des modifications qui ne correspondent plus au document.",
+            "Stocker un instantané complet du document dans chaque nœud, ce qui fait croître la mémoire avec la taille du document multipliée par la longueur de l’historique. Mieux vaut stocker des opérations inverses ou des deltas."
+          ],
+          "followUps": [
+            "Taper un caractère à la fois créerait des milliers de nœuds. Comment regrouperiez-vous les frappes en une seule modification annulable ?",
+            "Comment l’annulation change-t-elle quand deux personnes modifient le même document en même temps ?"
+          ]
+        },
+        "de": {
+          "title": "Rückgängig- und Wiederholen-Verlauf eines Dokumenteditors als verkettete Liste",
+          "prompt": "Sie entwerfen den Verlauf für Rückgängig und Wiederholen in einem Dokumenteditor. Jede Bearbeitung wird als Knoten gespeichert, und ein Cursor zeigt auf die zuletzt angewendete Bearbeitung. Erklären Sie, wie eine doppelt verkettete Liste Rückgängig, Wiederholen und eine neue Bearbeitung nach mehreren Rückgängig-Schritten unterstützt und wie Sie den Verlauf auf eine feste Anzahl von Bearbeitungen begrenzen würden. Vergleichen Sie das mit zwei Stacks.",
+          "hints": [
+            "Rückgängig bewegt den Cursor in die eine Richtung, Wiederholen in die andere. Was passiert mit den Knoten hinter dem Cursor, wenn jemand etwas Neues tippt?",
+            "Um ein Limit günstig durchzusetzen, müssen Sie die älteste Bearbeitung entfernen. Wo liegt sie in der Liste?"
+          ],
+          "goodAnswerOutline": [
+            "Rückgängig wendet die Umkehrung der Bearbeitung am Cursor an und setzt den Cursor auf prev. Wiederholen geht zu next und wendet diese Bearbeitung erneut an. Beides ist O(1).",
+            "Eine neue Bearbeitung nach Rückgängig-Schritten verwirft den Wiederholen-Zweig: cursor.next zeigt auf den neuen Knoten, der alte Rest wird losgelassen. Mit Garbage Collection ist das eine Zeigeränderung, bei manueller Speicherverwaltung werden die verworfenen Knoten freigegeben.",
+            "Einen Kopfzeiger und einen Zähler führen. Überschreitet der Zähler das Limit, den Kopf in O(1) entfernen. Ein Sentinel-Knoten vereinfacht die Fälle mit leerer Liste.",
+            "Zwei Stacks (Rückgängig und Wiederholen) liefern dasselbe Verhalten, und eine neue Bearbeitung leert den Wiederholen-Stack. Ein begrenzter Verlauf muss unten entfernen können, daher passt eine Deque oder ein Ringpuffer besser als ein einfacher Array-Stack.",
+            "Editoren, die jeden Zweig behalten, machen aus dem Verlauf einen Baum statt einer Liste. Das ist eine Produktentscheidung, die man ansprechen sollte, kein Implementierungsdetail."
+          ],
+          "pitfalls": [
+            "Den Wiederholen-Rest nach einer neuen Bearbeitung behalten, sodass Wiederholen Bearbeitungen anwendet, die nicht mehr zum Dokument passen.",
+            "In jedem Knoten einen vollständigen Dokument-Snapshot speichern, wodurch der Speicher mit Dokumentgröße mal Verlaufslänge wächst. Besser inverse Operationen oder Deltas speichern."
+          ],
+          "followUps": [
+            "Zeichenweises Tippen würde Tausende von Knoten erzeugen. Wie würden Sie Tastenanschläge zu einer rückgängig machbaren Bearbeitung bündeln?",
+            "Wie ändert sich Rückgängig, wenn zwei Personen dasselbe Dokument gleichzeitig bearbeiten?"
+          ]
+        },
+        "ar": {
+          "title": "سجل التراجع والإعادة في محرر مستندات باستخدام قائمة مترابطة",
+          "prompt": "أنت تصمم سجل التراجع والإعادة في محرر مستندات. يُخزَّن كل تعديل في عقدة، ويشير مؤشر إلى آخر تعديل مُطبَّق. اشرح كيف تدعم قائمة مترابطة مزدوجة التراجعَ والإعادة وإجراءَ تعديل جديد بعد عدة عمليات تراجع، وكيف تحدّ السجل بعدد ثابت من التعديلات. قارن ذلك باستخدام مكدّسين.",
+          "hints": [
+            "التراجع يحرّك المؤشر في اتجاه والإعادة في الاتجاه الآخر. ماذا يحدث للعُقد بعد المؤشر عندما يكتب المستخدم شيئًا جديدًا؟",
+            "لفرض الحد بتكلفة منخفضة تحتاج إلى حذف أقدم تعديل. أين يقع في القائمة؟"
+          ],
+          "goodAnswerOutline": [
+            "التراجع يطبّق عكس التعديل عند المؤشر وينقل المؤشر إلى prev. والإعادة تنتقل إلى next وتعيد تطبيق ذلك التعديل. كلاهما O(1).",
+            "التعديل الجديد بعد عمليات تراجع يُسقط فرع الإعادة: يُوجَّه cursor.next إلى العقدة الجديدة ويُترك الذيل القديم. مع جامع القمامة هذا تغيير مؤشر واحد، ومع الإدارة اليدوية للذاكرة تُحرَّر العُقد المُسقَطة.",
+            "الاحتفاظ بمؤشر إلى الرأس وبعدّاد. عندما يتجاوز العدّاد الحد يُحذف الرأس في O(1). العقدة الحارسة (sentinel) تبسّط حالات القائمة الفارغة.",
+            "المكدّسان (للتراجع وللإعادة) يعطيان السلوك نفسه، والتعديل الجديد يفرغ مكدّس الإعادة. لكن السجل المحدود يحتاج إلى الحذف من القاع، لذا تناسبه طابور مزدوج (deque) أو مخزن دائري أكثر من مكدّس مبني على مصفوفة.",
+            "المحررات التي تحتفظ بكل الفروع تحوّل السجل إلى شجرة لا قائمة. هذا قرار منتج ينبغي طرحه، وليس تفصيلًا في التنفيذ."
+          ],
+          "pitfalls": [
+            "الإبقاء على ذيل الإعادة بعد تعديل جديد، فتطبّق الإعادة تعديلات لم تعد تناسب المستند.",
+            "تخزين لقطة كاملة للمستند في كل عقدة، فتنمو الذاكرة بحجم المستند مضروبًا في طول السجل. الأفضل تخزين العمليات العكسية أو الفروق."
+          ],
+          "followUps": [
+            "الكتابة حرفًا حرفًا ستُنشئ آلاف العُقد. كيف تجمع ضغطات المفاتيح في تعديل واحد قابل للتراجع؟",
+            "كيف يتغير التراجع عندما يعدّل شخصان المستند نفسه في الوقت ذاته؟"
+          ]
+        },
+        "ru": {
+          "title": "История отмены и повтора в редакторе документов на связном списке",
+          "prompt": "Вы проектируете историю отмены и повтора для редактора документов. Каждая правка хранится как узел, а курсор указывает на последнюю применённую правку. Объясните, как двусвязный список поддерживает отмену, повтор и новую правку после нескольких отмен и как ограничить историю фиксированным числом правок. Сравните это с двумя стеками.",
+          "hints": [
+            "Отмена двигает курсор в одну сторону, повтор — в другую. Что происходит с узлами после курсора, когда пользователь вводит что-то новое?",
+            "Чтобы дёшево соблюдать лимит, нужно удалять самую старую правку. Где она в списке?"
+          ],
+          "goodAnswerOutline": [
+            "Отмена применяет обратную операцию к правке под курсором и переводит курсор на prev. Повтор переходит на next и снова применяет эту правку. Обе операции O(1).",
+            "Новая правка после отмен отбрасывает ветку повтора: cursor.next указывает на новый узел, старый хвост отпускается. При сборке мусора это одна смена указателя, при ручном управлении памятью отброшенные узлы нужно освободить.",
+            "Хранить указатель на голову и счётчик. Когда счётчик превышает лимит, удалять голову за O(1). Сторожевой узел упрощает случаи пустого списка.",
+            "Два стека (отмены и повтора) дают то же поведение, а новая правка очищает стек повтора. Ограниченной истории нужно удаление снизу, поэтому дек или кольцевой буфер подходят лучше, чем стек на массиве.",
+            "Редакторы, которые сохраняют все ветки, превращают историю в дерево, а не в список. Это продуктовое решение, которое стоит обсудить, а не деталь реализации."
+          ],
+          "pitfalls": [
+            "Оставлять хвост повтора после новой правки, из-за чего повтор применяет правки, которые больше не подходят к документу.",
+            "Хранить в каждом узле полный снимок документа, отчего память растёт как размер документа, умноженный на длину истории. Лучше хранить обратные операции или дельты."
+          ],
+          "followUps": [
+            "Ввод по одному символу создаст тысячи узлов. Как объединить нажатия клавиш в одну отменяемую правку?",
+            "Как меняется отмена, когда два человека редактируют один документ одновременно?"
+          ]
+        },
+        "zh": {
+          "title": "用链表实现文档编辑器的撤销与重做历史",
+          "prompt": "你正在为文档编辑器设计撤销与重做历史。每次编辑保存为一个节点，游标指向最近一次已应用的编辑。请解释双向链表如何支持撤销、重做，以及在多次撤销之后进行新编辑，并说明如何把历史限制为固定数量的编辑。再与使用两个栈的做法比较。",
+          "hints": [
+            "撤销让游标往一个方向移动，重做往另一个方向。用户输入新内容时，游标之后的节点怎么办？",
+            "要以低成本执行上限，就需要删除最早的编辑。它在链表的什么位置？"
+          ],
+          "goodAnswerOutline": [
+            "撤销对游标处的编辑执行逆操作，并把游标移到 prev。重做移到 next 并重新应用该编辑。两者都是 O(1)。",
+            "撤销之后的新编辑会丢弃重做分支：让 cursor.next 指向新节点，放弃旧的尾部。有垃圾回收时只需改一个指针；手动管理内存时要释放被丢弃的节点。",
+            "维护头指针和计数。计数超过上限时，以 O(1) 删除头节点。哨兵节点能让空链表的情况更简单。",
+            "两个栈（撤销栈和重做栈）的行为相同，新编辑会清空重做栈。但有上限的历史需要从底部删除，因此双端队列或环形缓冲区比基于数组的普通栈更合适。",
+            "保留所有分支的编辑器会让历史变成一棵树而不是链表。这是需要提出来讨论的产品决策，而不是实现细节。"
+          ],
+          "pitfalls": [
+            "新编辑之后仍保留重做尾部，导致重做应用了与文档不再匹配的编辑。",
+            "每个节点都存完整的文档快照，内存会随文档大小乘以历史长度增长。应改为存逆操作或增量。"
+          ],
+          "followUps": [
+            "逐字符输入会产生成千上万个节点。你会如何把多次按键合并成一次可撤销的编辑？",
+            "两个人同时编辑同一文档时，撤销会有什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "連結リストで実装するドキュメントエディタの元に戻す・やり直し履歴",
+          "prompt": "ドキュメントエディタの「元に戻す」と「やり直し」の履歴を設計しています。各編集はノードとして保存され、カーソルは直近に適用された編集を指します。双方向連結リストで、元に戻す、やり直し、そして何回か元に戻した後の新しい編集をどう扱うか、また履歴を一定数の編集に制限する方法を説明してください。スタックを 2 つ使う方法とも比較してください。",
+          "hints": [
+            "元に戻すとカーソルは一方へ、やり直すと反対へ動きます。利用者が新しく入力したとき、カーソルより後ろのノードはどうなりますか？",
+            "上限を低コストで守るには、最も古い編集を削除する必要があります。それはリストのどこにありますか？"
+          ],
+          "goodAnswerOutline": [
+            "元に戻すではカーソル位置の編集の逆操作を適用し、カーソルを prev に移します。やり直しでは next に進んでその編集を再適用します。どちらも O(1) です。",
+            "元に戻した後の新しい編集は、やり直しの枝を捨てます。cursor.next を新しいノードに向け、古い末尾を手放します。ガベージコレクションがあればポインタ 1 つの変更で済み、手動のメモリ管理なら捨てたノードを解放します。",
+            "先頭ポインタと件数を持ちます。件数が上限を超えたら先頭を O(1) で削除します。番兵ノードを使うと空リストの場合が簡単になります。",
+            "2 つのスタック（元に戻す用とやり直し用）でも同じ動作になり、新しい編集でやり直しスタックを空にします。ただし上限付きの履歴では底からの削除が必要なので、配列ベースの単純なスタックより両端キューやリングバッファが向いています。",
+            "すべての枝を残すエディタでは、履歴はリストではなく木になります。これは実装の詳細ではなく、提起すべきプロダクト上の判断です。"
+          ],
+          "pitfalls": [
+            "新しい編集の後もやり直し用の末尾を残し、もうドキュメントに合わない編集をやり直しで適用してしまう。",
+            "各ノードにドキュメント全体のスナップショットを保存し、メモリがドキュメントサイズと履歴長の積で増える。逆操作や差分を保存すべきです。"
+          ],
+          "followUps": [
+            "1 文字ずつ入力すると何千ものノードができます。キー入力をどのように 1 つの取り消し可能な編集にまとめますか？",
+            "2 人が同じドキュメントを同時に編集する場合、元に戻す操作はどう変わりますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "linked-lists-print-queue-stable-promote",
+      "kind": "coding",
+      "topicId": "linked-lists",
+      "patternId": "linked-lists",
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Promote one department's jobs in a linked print queue without reordering",
+          "prompt": "A print server keeps pending jobs in a singly linked list in arrival order. An administrator can promote every job from one department: those jobs move to the front of the queue and keep their order relative to each other, and every other job keeps its relative order behind them. Write promote(head, department) that rearranges the existing nodes in a single pass with O(1) extra space and returns the new head.",
+          "hints": [
+            "Picture building two separate queues as you walk the list, then joining them.",
+            "Dummy head nodes remove most of the special cases for empty queues."
+          ],
+          "goodAnswerOutline": [
+            "Create two dummy nodes, promotedDummy and restDummy, each with a tail pointer.",
+            "Walk the original list once. Append each node to the promoted tail if its department matches, otherwise to the rest tail. Relinking existing nodes keeps extra space at O(1).",
+            "After the walk, set restTail.next = null to cut any stale link, then set promotedTail.next = restDummy.next. Return promotedDummy.next.",
+            "Time is O(n) and extra space is O(1). Order inside each group is preserved because nodes are appended in the order they are visited.",
+            "Edge cases: an empty queue, no matching jobs (the list is unchanged), every job matching, and a match at the head or at the tail."
+          ],
+          "pitfalls": [
+            "Forgetting to terminate the rest list, which creates a cycle when the last original node was promoted.",
+            "Moving each matching node to the front as soon as it is found, which reverses the order of the promoted jobs.",
+            "Allocating new nodes, which breaks references that other parts of the server hold."
+          ],
+          "followUps": [
+            "If several worker threads share the queue, what must be locked while promote runs?",
+            "How would you support three priority levels instead of two in one pass?"
+          ]
+        },
+        "es": {
+          "title": "Adelantar los trabajos de un departamento en una cola de impresión enlazada sin desordenarlos",
+          "prompt": "Un servidor de impresión guarda los trabajos pendientes en una lista simplemente enlazada por orden de llegada. Un administrador puede adelantar todos los trabajos de un departamento: esos trabajos pasan al principio de la cola manteniendo su orden relativo, y el resto conserva su orden relativo detrás de ellos. Escribe promote(head, department), que reordene los nodos existentes en una sola pasada con espacio adicional O(1) y devuelva la nueva cabeza.",
+          "hints": [
+            "Imagina que construyes dos colas separadas mientras recorres la lista y luego las unes.",
+            "Los nodos cabeza ficticios eliminan la mayoría de los casos especiales de colas vacías."
+          ],
+          "goodAnswerOutline": [
+            "Crear dos nodos ficticios, promotedDummy y restDummy, cada uno con un puntero a su cola.",
+            "Recorrer la lista original una vez. Añadir cada nodo a la cola de adelantados si su departamento coincide y, si no, a la del resto. Reenlazar los nodos existentes mantiene el espacio adicional en O(1).",
+            "Al terminar, poner restTail.next = null para cortar cualquier enlace antiguo y después promotedTail.next = restDummy.next. Devolver promotedDummy.next.",
+            "El tiempo es O(n) y el espacio adicional O(1). El orden dentro de cada grupo se conserva porque los nodos se añaden en el orden en que se visitan.",
+            "Casos límite: cola vacía, ningún trabajo coincidente (la lista no cambia), todos coinciden y una coincidencia en la cabeza o en el final."
+          ],
+          "pitfalls": [
+            "Olvidar cerrar la lista del resto, lo que crea un ciclo si el último nodo original era de los adelantados.",
+            "Mover cada nodo coincidente al principio en cuanto se encuentra, lo que invierte el orden de los trabajos adelantados.",
+            "Crear nodos nuevos, lo que rompe referencias que mantienen otras partes del servidor."
+          ],
+          "followUps": [
+            "Si varios hilos de trabajo comparten la cola, ¿qué hay que bloquear mientras se ejecuta promote?",
+            "¿Cómo admitirías tres niveles de prioridad en vez de dos en una sola pasada?"
+          ]
+        },
+        "fr": {
+          "title": "Faire passer devant les travaux d’un service dans une file d’impression chaînée sans les réordonner",
+          "prompt": "Un serveur d’impression garde les travaux en attente dans une liste simplement chaînée, par ordre d’arrivée. Un administrateur peut faire passer devant tous les travaux d’un service : ces travaux vont en tête de file en gardant leur ordre relatif, et les autres gardent leur ordre relatif derrière eux. Écrivez promote(head, department), qui réorganise les nœuds existants en une seule passe avec un espace supplémentaire O(1) et renvoie la nouvelle tête.",
+          "hints": [
+            "Imaginez construire deux files séparées pendant le parcours, puis les raccorder.",
+            "Des nœuds de tête factices éliminent la plupart des cas particuliers de files vides."
+          ],
+          "goodAnswerOutline": [
+            "Créer deux nœuds factices, promotedDummy et restDummy, chacun avec un pointeur de queue.",
+            "Parcourir la liste d’origine une fois. Ajouter chaque nœud à la queue des prioritaires si son service correspond, sinon à celle des autres. Rechaîner les nœuds existants garde l’espace supplémentaire en O(1).",
+            "Après le parcours, faire restTail.next = null pour couper tout lien périmé, puis promotedTail.next = restDummy.next. Renvoyer promotedDummy.next.",
+            "Le temps est O(n) et l’espace supplémentaire O(1). L’ordre à l’intérieur de chaque groupe est conservé, car les nœuds sont ajoutés dans l’ordre du parcours.",
+            "Cas limites : file vide, aucun travail correspondant (la liste ne change pas), tous les travaux correspondants, et une correspondance en tête ou en fin."
+          ],
+          "pitfalls": [
+            "Oublier de terminer la liste des autres, ce qui crée un cycle quand le dernier nœud d’origine était prioritaire.",
+            "Déplacer chaque nœud correspondant en tête dès qu’on le trouve, ce qui inverse l’ordre des travaux prioritaires.",
+            "Allouer de nouveaux nœuds, ce qui casse les références détenues par d’autres parties du serveur."
+          ],
+          "followUps": [
+            "Si plusieurs threads de travail partagent la file, que faut-il verrouiller pendant promote ?",
+            "Comment géreriez-vous trois niveaux de priorité au lieu de deux, en une seule passe ?"
+          ]
+        },
+        "de": {
+          "title": "Aufträge einer Abteilung in einer verketteten Druckwarteschlange vorziehen, ohne sie umzuordnen",
+          "prompt": "Ein Druckserver hält wartende Aufträge in einer einfach verketteten Liste in Ankunftsreihenfolge. Eine Administratorin kann alle Aufträge einer Abteilung vorziehen: Diese Aufträge rücken an den Anfang der Warteschlange und behalten ihre Reihenfolge untereinander, alle anderen behalten ihre relative Reihenfolge dahinter. Schreiben Sie promote(head, department), das die vorhandenen Knoten in einem einzigen Durchlauf mit O(1) Zusatzspeicher umordnet und den neuen Kopf zurückgibt.",
+          "hints": [
+            "Stellen Sie sich vor, beim Durchlaufen zwei getrennte Warteschlangen aufzubauen und sie anschließend zu verbinden.",
+            "Dummy-Kopfknoten beseitigen die meisten Sonderfälle für leere Warteschlangen."
+          ],
+          "goodAnswerOutline": [
+            "Zwei Dummy-Knoten anlegen, promotedDummy und restDummy, jeweils mit einem Endzeiger.",
+            "Die ursprüngliche Liste einmal durchlaufen. Jeden Knoten an das Ende der vorgezogenen Liste hängen, wenn die Abteilung passt, sonst an das Ende der restlichen. Das Umhängen vorhandener Knoten hält den Zusatzspeicher bei O(1).",
+            "Nach dem Durchlauf restTail.next = null setzen, um veraltete Verweise zu kappen, dann promotedTail.next = restDummy.next. promotedDummy.next zurückgeben.",
+            "Laufzeit O(n), Zusatzspeicher O(1). Die Reihenfolge innerhalb jeder Gruppe bleibt erhalten, weil Knoten in Besuchsreihenfolge angehängt werden.",
+            "Randfälle: leere Warteschlange, kein passender Auftrag (Liste unverändert), alle Aufträge passen, und ein Treffer am Kopf oder am Ende."
+          ],
+          "pitfalls": [
+            "Die restliche Liste nicht abschließen, was einen Zyklus erzeugt, wenn der letzte ursprüngliche Knoten vorgezogen wurde.",
+            "Jeden passenden Knoten sofort an den Anfang verschieben, was die Reihenfolge der vorgezogenen Aufträge umkehrt.",
+            "Neue Knoten anlegen, was Referenzen bricht, die andere Teile des Servers halten."
+          ],
+          "followUps": [
+            "Wenn mehrere Worker-Threads die Warteschlange teilen, was muss während promote gesperrt werden?",
+            "Wie würden Sie in einem Durchlauf drei statt zwei Prioritätsstufen unterstützen?"
+          ]
+        },
+        "ar": {
+          "title": "تقديم مهام قسم واحد في طابور طباعة مترابط دون تغيير ترتيبها",
+          "prompt": "يحتفظ خادم طباعة بالمهام المعلّقة في قائمة مترابطة أحادية بترتيب وصولها. يستطيع المسؤول تقديم جميع مهام قسم معيّن: تنتقل هذه المهام إلى مقدمة الطابور مع الحفاظ على ترتيبها فيما بينها، وتحافظ بقية المهام على ترتيبها النسبي خلفها. اكتب promote(head, department) التي تعيد ترتيب العُقد الموجودة في مرور واحد بمساحة إضافية O(1) وتعيد الرأس الجديد.",
+          "hints": [
+            "تخيّل أنك تبني طابورين منفصلين أثناء المرور على القائمة ثم تصلهما.",
+            "العُقد الوهمية في الرأس تزيل معظم الحالات الخاصة بالطوابير الفارغة."
+          ],
+          "goodAnswerOutline": [
+            "إنشاء عقدتين وهميتين، promotedDummy وrestDummy، لكل منهما مؤشر إلى الذيل.",
+            "المرور على القائمة الأصلية مرة واحدة، وإلحاق كل عقدة بذيل المهام المقدَّمة إذا طابق قسمها، وإلا بذيل البقية. إعادة ربط العُقد الموجودة تُبقي المساحة الإضافية O(1).",
+            "بعد المرور يُضبط restTail.next = null لقطع أي رابط قديم، ثم promotedTail.next = restDummy.next، ويُعاد promotedDummy.next.",
+            "الزمن O(n) والمساحة الإضافية O(1). يبقى الترتيب داخل كل مجموعة محفوظًا لأن العُقد تُلحق بترتيب زيارتها.",
+            "الحالات الحدية: طابور فارغ، وعدم وجود مهام مطابقة (القائمة لا تتغير)، وتطابق كل المهام، وتطابق عند الرأس أو عند الذيل."
+          ],
+          "pitfalls": [
+            "نسيان إنهاء قائمة البقية، مما يُنشئ حلقة إذا كانت آخر عقدة أصلية من المهام المقدَّمة.",
+            "نقل كل عقدة مطابقة إلى المقدمة فور العثور عليها، مما يعكس ترتيب المهام المقدَّمة.",
+            "إنشاء عُقد جديدة، مما يكسر المراجع التي تحتفظ بها أجزاء أخرى من الخادم."
+          ],
+          "followUps": [
+            "إذا كانت عدة خيوط عمل تتشارك الطابور، فما الذي يجب قفله أثناء تنفيذ promote؟",
+            "كيف تدعم ثلاثة مستويات أولوية بدل اثنين في مرور واحد؟"
+          ]
+        },
+        "ru": {
+          "title": "Продвижение заданий одного отдела в связной очереди печати без изменения порядка",
+          "prompt": "Сервер печати хранит ожидающие задания в односвязном списке в порядке поступления. Администратор может продвинуть все задания одного отдела: они переходят в начало очереди, сохраняя порядок между собой, а остальные задания сохраняют свой относительный порядок за ними. Напишите promote(head, department), которая переставляет существующие узлы за один проход с O(1) дополнительной памяти и возвращает новую голову.",
+          "hints": [
+            "Представьте, что во время обхода вы строите две отдельные очереди, а потом соединяете их.",
+            "Фиктивные головные узлы убирают большинство особых случаев с пустыми очередями."
+          ],
+          "goodAnswerOutline": [
+            "Создать два фиктивных узла, promotedDummy и restDummy, у каждого свой указатель на хвост.",
+            "Пройти исходный список один раз. Подвешивать каждый узел к хвосту продвигаемых, если отдел совпадает, иначе к хвосту остальных. Перевязка существующих узлов держит дополнительную память в O(1).",
+            "После обхода выполнить restTail.next = null, чтобы обрезать устаревшую ссылку, затем promotedTail.next = restDummy.next. Вернуть promotedDummy.next.",
+            "Время O(n), дополнительная память O(1). Порядок внутри каждой группы сохраняется, потому что узлы добавляются в порядке обхода.",
+            "Граничные случаи: пустая очередь, нет подходящих заданий (список не меняется), подходят все задания, совпадение в голове или в хвосте."
+          ],
+          "pitfalls": [
+            "Забыть завершить список остальных, из-за чего возникает цикл, если последний исходный узел был продвинут.",
+            "Переносить каждый подходящий узел в начало сразу при нахождении, что переворачивает порядок продвинутых заданий.",
+            "Создавать новые узлы, что ломает ссылки, которые держат другие части сервера."
+          ],
+          "followUps": [
+            "Если очередь разделяют несколько рабочих потоков, что нужно заблокировать на время promote?",
+            "Как поддержать три уровня приоритета вместо двух за один проход?"
+          ]
+        },
+        "zh": {
+          "title": "在链式打印队列中提前某个部门的任务且保持顺序",
+          "prompt": "某打印服务器用单链表按到达顺序保存待处理任务。管理员可以把某个部门的所有任务提前：这些任务移到队列前面，彼此之间保持原有顺序，其余任务在其后也保持相对顺序。请编写 promote(head, department)，用一次遍历、O(1) 额外空间重新排列现有节点，并返回新的头节点。",
+          "hints": [
+            "设想在遍历时构建两个独立的队列，最后再把它们接起来。",
+            "使用哑头节点可以消除大部分空队列的特殊情况。"
+          ],
+          "goodAnswerOutline": [
+            "创建两个哑节点 promotedDummy 和 restDummy，各自配一个尾指针。",
+            "遍历原链表一次：部门匹配的节点接到提前队列的尾部，否则接到其余队列的尾部。重新链接已有节点，额外空间保持 O(1)。",
+            "遍历结束后设置 restTail.next = null 以切断残留链接，然后 promotedTail.next = restDummy.next，返回 promotedDummy.next。",
+            "时间 O(n)，额外空间 O(1)。由于节点按访问顺序追加，每组内部的顺序都得以保持。",
+            "边界情况：空队列、没有匹配任务（链表不变）、全部匹配，以及匹配出现在头部或尾部。"
+          ],
+          "pitfalls": [
+            "忘记终止其余队列，当原链表最后一个节点被提前时会形成环。",
+            "每找到一个匹配节点就立即移到最前面，导致提前任务的顺序被颠倒。",
+            "分配新节点，破坏了服务器其他部分持有的引用。"
+          ],
+          "followUps": [
+            "如果多个工作线程共享这个队列，promote 运行期间需要锁住什么？",
+            "如何在一次遍历中支持三个而不是两个优先级？"
+          ]
+        },
+        "ja": {
+          "title": "連結リストの印刷キューで、ある部署のジョブを順序を保ったまま前に出す",
+          "prompt": "ある印刷サーバーは、待機中のジョブを到着順に単方向連結リストで保持しています。管理者は、ある部署のジョブをすべて前に出せます。それらのジョブは互いの順序を保ったままキューの先頭へ移り、その他のジョブは後ろで相対順序を保ちます。既存のノードを 1 回の走査と O(1) の追加メモリで並べ替え、新しい先頭を返す promote(head, department) を書いてください。",
+          "hints": [
+            "走査しながら 2 つの別々のキューを作り、最後につなげる様子を思い浮かべましょう。",
+            "ダミーの先頭ノードを使うと、空キューに関する特別扱いのほとんどが不要になります。"
+          ],
+          "goodAnswerOutline": [
+            "末尾ポインタをそれぞれ持つダミーノード promotedDummy と restDummy を作ります。",
+            "元のリストを 1 回走査し、部署が一致するノードは前に出す側の末尾へ、それ以外は残りの側の末尾へつなぎます。既存ノードをつなぎ替えるだけなので追加メモリは O(1) です。",
+            "走査後に restTail.next = null として古いリンクを切り、promotedTail.next = restDummy.next とします。promotedDummy.next を返します。",
+            "時間は O(n)、追加メモリは O(1) です。ノードは訪問順に追加されるので、各グループ内の順序は保たれます。",
+            "境界ケースとして、空のキュー、一致するジョブがない場合（リストは変わらない）、すべて一致する場合、先頭や末尾での一致を挙げます。"
+          ],
+          "pitfalls": [
+            "残りの側のリストを終端し忘れ、元の最後のノードが前に出された場合に循環ができる。",
+            "一致するノードを見つけるたびに先頭へ移し、前に出したジョブの順序が逆になる。",
+            "新しいノードを確保し、サーバーの他の部分が持つ参照を壊してしまう。"
+          ],
+          "followUps": [
+            "複数のワーカースレッドがキューを共有している場合、promote の実行中に何をロックする必要がありますか？",
+            "1 回の走査で、2 段階ではなく 3 段階の優先度に対応するにはどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "linked-lists-redirect-loop-entry",
+      "kind": "coding",
+      "topicId": "linked-lists",
+      "patternId": "two-pointers",
+      "languageId": null,
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Find where a redirect chain starts looping, in constant memory",
+          "prompt": "A link-shortening service stores redirects as nodes. Each node points to the next hop, or to null at the final destination. A bad bulk import may have created a loop. Given the starting node of a chain, return the first node that is part of a loop and the loop's length, or null if the chain ends. Use O(1) extra memory: some chains are very long, and the check runs inside a memory-limited worker.",
+          "hints": [
+            "Two walkers moving at different speeds will meet if and only if there is a loop.",
+            "Once they meet, think about distances. How far is the meeting point from the loop's first node, compared with the distance from the start?"
+          ],
+          "goodAnswerOutline": [
+            "Move a slow pointer one step and a fast pointer two steps at a time. If fast reaches null, there is no loop.",
+            "If they meet, measure the loop length by walking one pointer around until it returns to the meeting node.",
+            "To find the entry, reset one pointer to the start and move both one step at a time. They meet at the first loop node. If the tail before the loop has length a, the loop has length c and the meeting point is b steps into the loop, then a + b is a multiple of c, so walking a steps from the meeting point lands on the entry.",
+            "Time is O(n), where n is the number of distinct nodes, and extra space is O(1).",
+            "Edge cases: a single node pointing to itself, a chain that is entirely a loop (the entry is the start), and an empty chain."
+          ],
+          "pitfalls": [
+            "Using a visited set, which is correct but breaks the memory limit.",
+            "Checking fast.next without checking fast first, which fails on a chain of odd length.",
+            "Assuming the meeting point is the loop entry."
+          ],
+          "followUps": [
+            "In the real service each hop is a database row lookup. How would you cut the number of lookups?",
+            "How would you stop the import from creating loops in the first place?"
+          ]
+        },
+        "es": {
+          "title": "Encontrar dónde empieza el bucle en una cadena de redirecciones, con memoria constante",
+          "prompt": "Un servicio de acortamiento de enlaces guarda las redirecciones como nodos. Cada nodo apunta al siguiente salto, o a null en el destino final. Una importación masiva defectuosa puede haber creado un bucle. Dado el nodo inicial de una cadena, devuelve el primer nodo que forma parte de un bucle y la longitud del bucle, o null si la cadena termina. Usa memoria adicional O(1): algunas cadenas son muy largas y la comprobación se ejecuta en un worker con memoria limitada.",
+          "hints": [
+            "Dos recorridos que avanzan a velocidades distintas se encuentran si y solo si hay un bucle.",
+            "Cuando se encuentren, piensa en distancias. ¿A qué distancia está el punto de encuentro del primer nodo del bucle, comparada con la distancia desde el inicio?"
+          ],
+          "goodAnswerOutline": [
+            "Mover un puntero lento de uno en uno y uno rápido de dos en dos. Si el rápido llega a null, no hay bucle.",
+            "Si se encuentran, medir la longitud del bucle recorriéndolo con un puntero hasta volver al nodo de encuentro.",
+            "Para hallar la entrada, devolver un puntero al inicio y mover ambos de uno en uno: se encuentran en el primer nodo del bucle. Si el tramo previo mide a, el bucle mide c y el encuentro está b pasos dentro del bucle, entonces a + b es múltiplo de c, así que avanzar a pasos desde el encuentro lleva a la entrada.",
+            "El tiempo es O(n), con n el número de nodos distintos, y el espacio adicional O(1).",
+            "Casos límite: un único nodo que se apunta a sí mismo, una cadena que es toda un bucle (la entrada es el inicio) y una cadena vacía."
+          ],
+          "pitfalls": [
+            "Usar un conjunto de visitados, que es correcto pero incumple el límite de memoria.",
+            "Comprobar fast.next sin comprobar antes fast, lo que falla con cadenas de longitud impar.",
+            "Suponer que el punto de encuentro es la entrada del bucle."
+          ],
+          "followUps": [
+            "En el servicio real cada salto es una consulta a una fila de la base de datos. ¿Cómo reducirías el número de consultas?",
+            "¿Cómo evitarías que la importación cree bucles desde el principio?"
+          ]
+        },
+        "fr": {
+          "title": "Trouver où une chaîne de redirections boucle, en mémoire constante",
+          "prompt": "Un service de raccourcissement de liens stocke les redirections sous forme de nœuds. Chaque nœud pointe vers le saut suivant, ou vers null à la destination finale. Un import en masse défectueux a peut-être créé une boucle. À partir du nœud de départ d’une chaîne, renvoyez le premier nœud qui appartient à une boucle et la longueur de la boucle, ou null si la chaîne se termine. Utilisez une mémoire supplémentaire O(1) : certaines chaînes sont très longues et la vérification tourne dans un worker à mémoire limitée.",
+          "hints": [
+            "Deux pointeurs qui avancent à des vitesses différentes se rencontrent si et seulement s’il y a une boucle.",
+            "Une fois qu’ils se rencontrent, pensez aux distances. À quelle distance le point de rencontre se trouve-t-il du premier nœud de la boucle, comparée à la distance depuis le départ ?"
+          ],
+          "goodAnswerOutline": [
+            "Avancer un pointeur lent d’un pas et un pointeur rapide de deux pas à la fois. Si le rapide atteint null, il n’y a pas de boucle.",
+            "S’ils se rencontrent, mesurer la longueur de la boucle en faisant le tour avec un pointeur jusqu’au nœud de rencontre.",
+            "Pour trouver l’entrée, replacer un pointeur au départ et avancer les deux d’un pas : ils se rejoignent sur le premier nœud de la boucle. Si la partie avant la boucle mesure a, la boucle c, et que la rencontre a lieu b pas dans la boucle, alors a + b est un multiple de c ; a pas depuis la rencontre mènent donc à l’entrée.",
+            "Le temps est O(n), n étant le nombre de nœuds distincts, et l’espace supplémentaire O(1).",
+            "Cas limites : un nœud unique qui pointe sur lui-même, une chaîne entièrement en boucle (l’entrée est le départ) et une chaîne vide."
+          ],
+          "pitfalls": [
+            "Utiliser un ensemble de nœuds visités, correct mais contraire à la limite de mémoire.",
+            "Tester fast.next sans tester fast d’abord, ce qui échoue sur une chaîne de longueur impaire.",
+            "Supposer que le point de rencontre est l’entrée de la boucle."
+          ],
+          "followUps": [
+            "Dans le vrai service, chaque saut est une lecture de ligne en base de données. Comment réduiriez-vous le nombre de lectures ?",
+            "Comment empêcher l’import de créer des boucles dès le départ ?"
+          ]
+        },
+        "de": {
+          "title": "Den Beginn einer Schleife in einer Weiterleitungskette mit konstantem Speicher finden",
+          "prompt": "Ein Linkkürzungsdienst speichert Weiterleitungen als Knoten. Jeder Knoten zeigt auf den nächsten Sprung oder beim endgültigen Ziel auf null. Ein fehlerhafter Massenimport hat womöglich eine Schleife erzeugt. Geben Sie für den Startknoten einer Kette den ersten Knoten zurück, der Teil einer Schleife ist, sowie die Schleifenlänge, oder null, wenn die Kette endet. Verwenden Sie O(1) Zusatzspeicher: Manche Ketten sind sehr lang, und die Prüfung läuft in einem Worker mit begrenztem Speicher.",
+          "hints": [
+            "Zwei Zeiger mit unterschiedlicher Geschwindigkeit treffen sich genau dann, wenn es eine Schleife gibt.",
+            "Wenn sie sich treffen, denken Sie über Abstände nach. Wie weit ist der Treffpunkt vom ersten Schleifenknoten entfernt, verglichen mit dem Abstand vom Start?"
+          ],
+          "goodAnswerOutline": [
+            "Einen langsamen Zeiger um einen Schritt und einen schnellen um zwei Schritte bewegen. Erreicht der schnelle null, gibt es keine Schleife.",
+            "Treffen sie sich, die Schleifenlänge messen, indem ein Zeiger einmal herumläuft, bis er wieder am Treffpunkt ist.",
+            "Für den Eintrittspunkt einen Zeiger auf den Start zurücksetzen und beide schrittweise bewegen; sie treffen sich am ersten Schleifenknoten. Hat der Teil vor der Schleife die Länge a, die Schleife die Länge c und liegt der Treffpunkt b Schritte in der Schleife, dann ist a + b ein Vielfaches von c. a Schritte vom Treffpunkt führen also zum Eintritt.",
+            "Die Laufzeit ist O(n) mit n verschiedenen Knoten, der Zusatzspeicher O(1).",
+            "Randfälle: ein einzelner Knoten, der auf sich selbst zeigt, eine Kette, die komplett eine Schleife ist (Eintritt ist der Start), und eine leere Kette."
+          ],
+          "pitfalls": [
+            "Eine Menge besuchter Knoten verwenden, was korrekt ist, aber das Speicherlimit verletzt.",
+            "fast.next prüfen, ohne vorher fast zu prüfen, was bei Ketten ungerader Länge scheitert.",
+            "Annehmen, dass der Treffpunkt der Eintritt in die Schleife ist."
+          ],
+          "followUps": [
+            "Im echten Dienst ist jeder Sprung ein Datenbankzugriff auf eine Zeile. Wie würden Sie die Zahl der Zugriffe senken?",
+            "Wie würden Sie verhindern, dass der Import überhaupt Schleifen erzeugt?"
+          ]
+        },
+        "ar": {
+          "title": "إيجاد بداية الحلقة في سلسلة إعادة توجيه بذاكرة ثابتة",
+          "prompt": "تخزّن خدمة لاختصار الروابط عمليات إعادة التوجيه على هيئة عُقد. تشير كل عقدة إلى القفزة التالية، أو إلى null عند الوجهة النهائية. ربما أنشأ استيراد جماعي معيب حلقة. إذا أُعطيت العقدة الأولى في سلسلة، فأعد أول عقدة تنتمي إلى حلقة وطول الحلقة، أو null إذا كانت السلسلة تنتهي. استخدم ذاكرة إضافية O(1)، لأن بعض السلاسل طويلة جدًا والفحص يعمل داخل عامل (worker) محدود الذاكرة.",
+          "hints": [
+            "مؤشران يتحركان بسرعتين مختلفتين يلتقيان إذا وفقط إذا وُجدت حلقة.",
+            "بعد التقائهما فكّر في المسافات: كم يبعد موضع الالتقاء عن أول عقدة في الحلقة مقارنة بالمسافة من البداية؟"
+          ],
+          "goodAnswerOutline": [
+            "تحريك مؤشر بطيء خطوة واحدة ومؤشر سريع خطوتين في كل مرة. إذا وصل السريع إلى null فلا توجد حلقة.",
+            "إذا التقيا، يُقاس طول الحلقة بتحريك أحد المؤشرين حولها حتى يعود إلى عقدة الالتقاء.",
+            "لإيجاد المدخل يُعاد أحد المؤشرين إلى البداية ويتحرك الاثنان خطوة خطوة، فيلتقيان عند أول عقدة في الحلقة. إذا كان طول الجزء السابق للحلقة a وطول الحلقة c وكان الالتقاء على بعد b خطوة داخل الحلقة، فإن a + b مضاعف لـ c، لذا فإن السير a خطوة من موضع الالتقاء يصل إلى المدخل.",
+            "الزمن O(n) حيث n عدد العُقد المختلفة، والمساحة الإضافية O(1).",
+            "الحالات الحدية: عقدة واحدة تشير إلى نفسها، وسلسلة كلها حلقة (المدخل هو البداية)، وسلسلة فارغة."
+          ],
+          "pitfalls": [
+            "استخدام مجموعة للعُقد التي زُرت، وهو صحيح لكنه يخالف حد الذاكرة.",
+            "فحص fast.next دون فحص fast أولًا، مما يفشل مع سلسلة طولها فردي.",
+            "افتراض أن موضع الالتقاء هو مدخل الحلقة."
+          ],
+          "followUps": [
+            "في الخدمة الحقيقية كل قفزة استعلام عن صف في قاعدة البيانات. كيف تقلل عدد الاستعلامات؟",
+            "كيف تمنع الاستيراد من إنشاء حلقات من الأساس؟"
+          ]
+        },
+        "ru": {
+          "title": "Найти начало цикла в цепочке редиректов при постоянной памяти",
+          "prompt": "Сервис сокращения ссылок хранит редиректы как узлы. Каждый узел указывает на следующий переход или на null в конечной точке. Неудачный массовый импорт мог создать цикл. По начальному узлу цепочки верните первый узел, входящий в цикл, и длину цикла, либо null, если цепочка заканчивается. Используйте O(1) дополнительной памяти: некоторые цепочки очень длинные, а проверка выполняется в воркере с ограниченной памятью.",
+          "hints": [
+            "Два указателя, движущиеся с разной скоростью, встретятся тогда и только тогда, когда есть цикл.",
+            "Когда они встретятся, подумайте о расстояниях. Насколько точка встречи удалена от первого узла цикла по сравнению с расстоянием от начала?"
+          ],
+          "goodAnswerOutline": [
+            "Двигать медленный указатель на один шаг, а быстрый на два. Если быстрый дошёл до null, цикла нет.",
+            "Если они встретились, измерить длину цикла, обойдя его одним указателем до возврата в точку встречи.",
+            "Чтобы найти вход, вернуть один указатель в начало и двигать оба по одному шагу: они встретятся в первом узле цикла. Если участок до цикла имеет длину a, цикл длину c, а встреча произошла через b шагов внутри цикла, то a + b кратно c, поэтому a шагов от точки встречи приводят ко входу.",
+            "Время O(n), где n — число различных узлов, дополнительная память O(1).",
+            "Граничные случаи: единственный узел, указывающий сам на себя, цепочка, целиком являющаяся циклом (вход совпадает с началом), и пустая цепочка."
+          ],
+          "pitfalls": [
+            "Использовать множество посещённых узлов: это корректно, но нарушает ограничение по памяти.",
+            "Проверять fast.next, не проверив сначала fast, что ломается на цепочке нечётной длины.",
+            "Считать, что точка встречи и есть вход в цикл."
+          ],
+          "followUps": [
+            "В реальном сервисе каждый переход — это чтение строки из базы данных. Как сократить число чтений?",
+            "Как не дать импорту создавать циклы вообще?"
+          ]
+        },
+        "zh": {
+          "title": "用常数内存找出重定向链开始循环的位置",
+          "prompt": "某短链接服务把重定向存为节点。每个节点指向下一跳，到达最终目标时指向 null。一次有问题的批量导入可能制造了循环。给定一条链的起始节点，返回第一个属于循环的节点以及循环长度；如果链会结束，则返回 null。只能使用 O(1) 额外内存，因为有些链非常长，而检查运行在内存受限的 worker 中。",
+          "hints": [
+            "以不同速度前进的两个指针，当且仅当存在循环时才会相遇。",
+            "相遇之后想想距离：相遇点到循环第一个节点的距离，与起点到该节点的距离有什么关系？"
+          ],
+          "goodAnswerOutline": [
+            "慢指针每次走一步，快指针每次走两步。如果快指针走到 null，说明没有循环。",
+            "如果两者相遇，让其中一个指针绕循环走一圈回到相遇节点，即可得到循环长度。",
+            "要找入口，把一个指针放回起点，两个指针每次各走一步，它们会在循环的第一个节点相遇。设循环之前的部分长为 a，循环长为 c，相遇点在循环内第 b 步，则 a + b 是 c 的倍数，所以从相遇点再走 a 步恰好到达入口。",
+            "时间 O(n)，n 为不同节点的数量；额外空间 O(1)。",
+            "边界情况：单个节点指向自身、整条链都是循环（入口就是起点），以及空链。"
+          ],
+          "pitfalls": [
+            "使用已访问集合，结果正确但违反了内存限制。",
+            "先检查 fast.next 却没先检查 fast，链长为奇数时会出错。",
+            "以为相遇点就是循环入口。"
+          ],
+          "followUps": [
+            "在真实服务中，每一跳都是一次数据库行查询。你会如何减少查询次数？",
+            "如何从源头上阻止导入制造循环？"
+          ]
+        },
+        "ja": {
+          "title": "リダイレクトの連鎖でループが始まる位置を定数メモリで見つける",
+          "prompt": "あるリンク短縮サービスは、リダイレクトをノードとして保存しています。各ノードは次の転送先を指し、最終的な行き先では null を指します。不具合のある一括インポートでループができた可能性があります。連鎖の開始ノードが与えられたとき、ループに含まれる最初のノードとループの長さを返し、連鎖が終わる場合は null を返してください。非常に長い連鎖があり、チェックはメモリ制限のあるワーカー内で動くため、追加メモリは O(1) にします。",
+          "hints": [
+            "異なる速度で進む 2 つのポインタは、ループがある場合に限って出会います。",
+            "出会ったら距離を考えましょう。出会った地点からループの最初のノードまでの距離は、開始点からの距離と比べてどうなっていますか？"
+          ],
+          "goodAnswerOutline": [
+            "遅いポインタを 1 歩ずつ、速いポインタを 2 歩ずつ進めます。速いポインタが null に達したらループはありません。",
+            "出会ったら、一方のポインタでループを一周して出会ったノードに戻るまで数え、ループの長さを求めます。",
+            "入口を見つけるには、一方のポインタを開始点に戻し、両方を 1 歩ずつ進めます。両者はループの最初のノードで出会います。ループ前の部分の長さを a、ループの長さを c、出会った地点をループ内の b 歩目とすると a + b は c の倍数なので、出会った地点から a 歩進むと入口に着きます。",
+            "時間は異なるノード数を n として O(n)、追加メモリは O(1) です。",
+            "境界ケースとして、自分自身を指す単一ノード、全体がループになっている連鎖（入口は開始点）、空の連鎖を挙げます。"
+          ],
+          "pitfalls": [
+            "訪問済み集合を使い、正しくはあるがメモリ制限を破る。",
+            "fast を確認せずに fast.next を確認し、長さが奇数の連鎖で失敗する。",
+            "出会った地点がループの入口だと思い込む。"
+          ],
+          "followUps": [
+            "実際のサービスでは、転送 1 回ごとにデータベースの行を参照します。参照回数をどう減らしますか？",
+            "そもそもインポートでループができないようにするにはどうしますか？"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

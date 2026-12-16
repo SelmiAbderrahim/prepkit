@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "ts-parse-duration-strings",
+    "mode": "direct_verify",
+    "language": "typescript",
+    "difficulty": "easy",
+    "starter": true,
+    "copies": {
+      "en": {
+        "title": "Direct an assistant to fix, extend and speed up a duration parser",
+        "brief": "The job runner of (call it X) reads timeouts from config files as compact durations: one or more pairs of a whole number and a unit, with h, m and s as units and no spaces, such as 1h30m or 45s. parseDuration must return milliseconds, accept 0s as a valid zero duration (it turns a timeout off) and throw on any input it cannot read completely. The code below is the assistant’s first attempt. Over three phases you will ask the assistant to fix it, extend it and make it cheaper. Check each answer, run or write tests, and push back before you accept a change."
+      },
+      "es": {
+        "title": "Guía a un asistente para corregir, ampliar y acelerar un analizador de duraciones",
+        "brief": "El ejecutor de tareas de X (llamémosla así) lee los tiempos de espera de sus archivos de configuración como duraciones compactas: uno o más pares de número entero y unidad, con h, m y s como unidades y sin espacios, por ejemplo 1h30m o 45s. parseDuration debe devolver milisegundos, aceptar 0s como una duración cero válida (desactiva el tiempo de espera) y lanzar un error ante cualquier entrada que no pueda leer por completo. El código de abajo es el primer intento del asistente. En tres fases le pedirás que lo corrija, que lo amplíe y que lo haga más eficiente. Revisa cada respuesta, ejecuta o escribe pruebas y pon objeciones antes de aceptar un cambio."
+      },
+      "fr": {
+        "title": "Guider un assistant pour corriger, étendre et accélérer un parseur de durées",
+        "brief": "L’ordonnanceur de tâches de X (appelons-la ainsi) lit les délais d’expiration de ses fichiers de configuration sous forme de durées compactes : une ou plusieurs paires composées d’un nombre entier et d’une unité, avec h, m et s comme unités et sans espaces, par exemple 1h30m ou 45s. parseDuration doit renvoyer des millisecondes, accepter 0s comme durée nulle valide (elle désactive le délai) et lever une erreur pour toute entrée qu’elle ne peut pas lire entièrement. Le code ci-dessous est la première tentative de l’assistant. En trois phases, vous lui demanderez de le corriger, de l’étendre puis de le rendre moins coûteux. Vérifiez chaque réponse, lancez ou écrivez des tests, et contestez avant d’accepter une modification."
+      },
+      "de": {
+        "title": "Einen Assistenten anleiten, einen Dauer-Parser zu korrigieren, zu erweitern und zu beschleunigen",
+        "brief": "Der Job-Runner von X (nennen wir die Firma so) liest Timeouts aus Konfigurationsdateien als kompakte Dauern: ein oder mehrere Paare aus ganzer Zahl und Einheit, mit h, m und s als Einheiten und ohne Leerzeichen, etwa 1h30m oder 45s. parseDuration muss Millisekunden zurückgeben, 0s als gültige Dauer von null akzeptieren (damit wird ein Timeout abgeschaltet) und bei jeder Eingabe, die es nicht vollständig lesen kann, einen Fehler werfen. Der Code unten ist der erste Versuch des Assistenten. In drei Phasen bitten Sie ihn, den Code zu korrigieren, zu erweitern und günstiger zu machen. Prüfen Sie jede Antwort, führen Sie Tests aus oder schreiben Sie welche, und widersprechen Sie, bevor Sie eine Änderung übernehmen."
+      },
+      "ar": {
+        "title": "توجيه مساعد لإصلاح محلل مُدد زمنية وتوسيعه وتسريعه",
+        "brief": "يقرأ مشغّل المهام لدى شركة (لنسمّها X) مهلات الانتظار من ملفات الإعداد بصيغة مُدد مختصرة: زوج أو أكثر من عدد صحيح ووحدة، والوحدات هي h وm وs دون مسافات، مثل 1h30m أو 45s. يجب أن تعيد parseDuration القيمة بالمللي ثانية، وأن تقبل 0s مدةً صفرية صالحة (فهي توقف المهلة)، وأن ترمي خطأ عند أي مدخل لا تستطيع قراءته كاملًا. الشيفرة أدناه هي المحاولة الأولى للمساعد. على ثلاث مراحل ستطلب من المساعد أن يصلحها ثم يوسّعها ثم يجعلها أقل كلفة. تحقّق من كل إجابة، وشغّل الاختبارات أو اكتبها، واعترض قبل أن تقبل أي تغيير."
+      },
+      "ru": {
+        "title": "Направьте ассистента: исправить, расширить и ускорить парсер длительностей",
+        "brief": "Планировщик задач компании X (назовём её так) читает таймауты из конфигурационных файлов в виде компактных длительностей: одна или несколько пар из целого числа и единицы, единицы h, m и s, без пробелов, например 1h30m или 45s. parseDuration должна возвращать миллисекунды, принимать 0s как допустимую нулевую длительность (она отключает таймаут) и выбрасывать ошибку на любом вводе, который не может прочитать целиком. Ниже первая попытка ассистента. За три этапа вы попросите его исправить код, расширить его и сделать дешевле. Проверяйте каждый ответ, запускайте или пишите тесты и возражайте, прежде чем принять изменение."
+      },
+      "zh": {
+        "title": "指导助手修复、扩展并优化一个时长解析函数",
+        "brief": "某公司（姑且称为 X）的任务调度器从配置文件中读取超时时间，格式是紧凑的时长写法：一个或多个“整数加单位”的组合，单位为 h、m、s，中间没有空格，例如 1h30m 或 45s。parseDuration 必须返回毫秒数，必须接受 0s 这一合法的零时长（用来关闭超时），并且对任何无法完整读取的输入抛出错误。下面的代码是助手的第一版。你将分三个阶段让助手修复它、扩展它、再降低它的开销。每次回答都要检查，运行或编写测试，确认无误之前不要接受修改，有问题就提出质疑。"
+      },
+      "ja": {
+        "title": "時間文字列パーサーの修正・拡張・高速化をアシスタントに指示する",
+        "brief": "ある企業（仮に X とします）のジョブランナーは、設定ファイルのタイムアウトを短い時間表記で読み込みます。整数と単位の組を 1 つ以上並べ、単位は h、m、s、空白なしで、1h30m や 45s のように書きます。parseDuration はミリ秒を返し、0s を有効なゼロ時間（タイムアウトを無効にする値）として受け付け、完全には読み取れない入力にはエラーを投げなければなりません。下のコードはアシスタントの最初の案です。3 つのフェーズで、修正、拡張、処理の軽量化をアシスタントに依頼します。回答ごとに確認し、テストを実行または作成し、変更を受け入れる前に疑問点を指摘してください。"
+      }
+    },
+    "code": "const UNIT_MS: Record<string, number> = {\n  h: 60 * 60 * 1000,\n  m: 60 * 1000,\n  s: 1000,\n};\n\n/**\n * Parse a compact duration such as \"1h30m\", \"45s\" or \"2h5s\" into\n * milliseconds. Used for the timeouts in job runner config files.\n * Throws on input it cannot read.\n */\nexport function parseDuration(input: string): number {\n  const pattern = /(\\d+)([hms])/g;\n  let total = 0;\n  let match: RegExpExecArray | null;\n\n  while ((match = pattern.exec(input)) !== null) {\n    total += Number(match[1]) * (UNIT_MS[match[2] ?? \"\"] ?? 0);\n  }\n\n  if (total === 0) {\n    throw new Error(`Unreadable duration: \"${input}\"`);\n  }\n  return total;\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [17, 19],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "The global regex collects matches wherever they appear and skips everything in between. 1.5h is read as 5 hours, 1h30 as 1 hour and 10x5m as 5 minutes. A typo in a config file silently becomes a very different timeout instead of an error at startup.",
+          "es": "La expresión regular global recoge coincidencias dondequiera que aparezcan y se salta todo lo demás. 1.5h se lee como 5 horas, 1h30 como 1 hora y 10x5m como 5 minutos. Una errata en un archivo de configuración se convierte en silencio en un tiempo de espera muy distinto, en lugar de dar un error al arrancar.",
+          "fr": "L’expression régulière globale récupère les correspondances où qu’elles soient et ignore tout le reste. 1.5h est lu comme 5 heures, 1h30 comme 1 heure et 10x5m comme 5 minutes. Une faute de frappe dans un fichier de configuration devient en silence un délai très différent, au lieu d’une erreur au démarrage.",
+          "de": "Der globale reguläre Ausdruck sammelt Treffer, wo immer sie stehen, und überspringt alles dazwischen. 1.5h wird als 5 Stunden gelesen, 1h30 als 1 Stunde und 10x5m als 5 Minuten. Ein Tippfehler in einer Konfigurationsdatei wird stillschweigend zu einem ganz anderen Timeout statt zu einem Fehler beim Start.",
+          "ar": "يجمع التعبير النمطي العام التطابقات أينما وُجدت ويتخطى كل ما بينها. فتُقرأ 1.5h على أنها 5 ساعات، و1h30 على أنها ساعة واحدة، و10x5m على أنها 5 دقائق. خطأ مطبعي في ملف إعداد يتحول بصمت إلى مهلة مختلفة تمامًا بدل أن يظهر خطأ عند بدء التشغيل.",
+          "ru": "Глобальное регулярное выражение собирает совпадения где угодно и пропускает всё, что между ними. 1.5h читается как 5 часов, 1h30 как 1 час, 10x5m как 5 минут. Опечатка в конфигурационном файле молча превращается в совсем другой таймаут вместо ошибки при запуске.",
+          "zh": "全局正则会在任何位置收集匹配项，并跳过中间的其他内容。1.5h 被读成 5 小时，1h30 被读成 1 小时，10x5m 被读成 5 分钟。配置文件里的一个笔误会悄悄变成完全不同的超时时间，而不是在启动时报错。",
+          "ja": "グローバルな正規表現は、どこにあっても一致部分を拾い、その間にあるものを読み飛ばします。1.5h は 5 時間、1h30 は 1 時間、10x5m は 5 分として読まれます。設定ファイルの打ち間違いが、起動時のエラーにならずに、まったく別のタイムアウト値として黙って通ってしまいます。"
+        },
+        "fixes": {
+          "en": [
+            "Check the whole string first with /^(?:\\d+[hms])+$/ and throw when it does not match, then add up the pairs.",
+            "Use a sticky regex (flag y) and throw unless the last match ends exactly at input.length."
+          ],
+          "es": [
+            "Valida primero la cadena completa con /^(?:\\d+[hms])+$/ y lanza un error si no coincide; después suma los pares.",
+            "Usa una expresión regular con el indicador y (sticky) y lanza un error salvo que la última coincidencia termine justo en input.length."
+          ],
+          "fr": [
+            "Validez d’abord la chaîne entière avec /^(?:\\d+[hms])+$/ et levez une erreur si elle ne correspond pas, puis additionnez les paires.",
+            "Utilisez une expression régulière avec le drapeau y (sticky) et levez une erreur sauf si la dernière correspondance se termine exactement à input.length."
+          ],
+          "de": [
+            "Zuerst den ganzen String mit /^(?:\\d+[hms])+$/ prüfen und bei fehlender Übereinstimmung einen Fehler werfen, danach die Paare addieren.",
+            "Einen Sticky-Regex (Flag y) verwenden und einen Fehler werfen, wenn der letzte Treffer nicht genau bei input.length endet."
+          ],
+          "ar": [
+            "تحقّق أولًا من السلسلة كلها بالتعبير /^(?:\\d+[hms])+$/ وارمِ خطأ إذا لم تطابقه، ثم اجمع الأزواج.",
+            "استخدم تعبيرًا نمطيًا لاصقًا (العلم y) وارمِ خطأ ما لم ينتهِ آخر تطابق عند input.length تمامًا."
+          ],
+          "ru": [
+            "Сначала проверять всю строку выражением /^(?:\\d+[hms])+$/ и выбрасывать ошибку при несовпадении, затем суммировать пары.",
+            "Использовать «липкое» регулярное выражение (флаг y) и выбрасывать ошибку, если последнее совпадение не заканчивается ровно на input.length."
+          ],
+          "zh": [
+            "先用 /^(?:\\d+[hms])+$/ 校验整个字符串，不匹配就抛出错误，然后再把各组数值相加。",
+            "改用粘性正则（y 标志），只有当最后一次匹配恰好结束在 input.length 时才通过，否则抛出错误。"
+          ],
+          "ja": [
+            "まず /^(?:\\d+[hms])+$/ で文字列全体を検証し、一致しなければエラーを投げ、そのあとで各組を合計する。",
+            "sticky な正規表現（y フラグ）を使い、最後の一致がちょうど input.length で終わらない限りエラーを投げる。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [21, 23],
+        "type": "edge_case",
+        "severity": "medium",
+        "why": {
+          "en": "A total of 0 is used as the signal for unreadable input, so 0s, 0m and 0h0s all throw. The brief says 0s is valid and turns a timeout off, so operators cannot disable a timeout and the job runner fails to start with a valid config.",
+          "es": "Un total de 0 se usa como señal de entrada ilegible, así que 0s, 0m y 0h0s lanzan un error. El enunciado dice que 0s es válido y desactiva el tiempo de espera, de modo que los operadores no pueden desactivarlo y el ejecutor no arranca con una configuración válida.",
+          "fr": "Un total de 0 sert de signal d’entrée illisible : 0s, 0m et 0h0s lèvent donc tous une erreur. L’énoncé indique que 0s est valide et désactive le délai. Les opérateurs ne peuvent donc pas désactiver un délai, et l’ordonnanceur ne démarre pas avec une configuration valide.",
+          "de": "Eine Summe von 0 dient als Signal für unlesbare Eingaben, deshalb werfen 0s, 0m und 0h0s alle einen Fehler. Laut Aufgabe ist 0s gültig und schaltet einen Timeout ab. Betreiber können Timeouts also nicht abschalten, und der Job-Runner startet mit einer gültigen Konfiguration nicht.",
+          "ar": "يُستخدم المجموع 0 علامةً على المدخل غير المقروء، لذلك ترمي 0s و0m و0h0s كلها خطأ. ينص الوصف على أن 0s قيمة صالحة توقف المهلة، فلا يستطيع المشغّلون إيقاف المهلة، ويفشل مشغّل المهام في البدء بإعداد صالح.",
+          "ru": "Сумма 0 используется как признак нечитаемого ввода, поэтому 0s, 0m и 0h0s выбрасывают ошибку. По условию 0s допустимо и отключает таймаут, так что операторы не могут отключить таймаут, а планировщик не запускается с корректной конфигурацией.",
+          "zh": "代码把总和为 0 当作无法读取的标志，所以 0s、0m 和 0h0s 都会抛出错误。需求说明 0s 是合法值，用来关闭超时；现在运维人员无法关闭超时，而且使用合法配置时任务调度器也无法启动。",
+          "ja": "合計が 0 であることを読み取り失敗の合図にしているため、0s、0m、0h0s はすべてエラーになります。要件では 0s は有効な値でタイムアウトを無効にするものです。そのため運用担当者はタイムアウトを無効にできず、正しい設定でもジョブランナーが起動しません。"
+        },
+        "fixes": {
+          "en": [
+            "Decide readability from the format check (the whole, non-empty string matched), not from the total, and return 0 for 0s."
+          ],
+          "es": [
+            "Decide si la entrada es legible a partir de la comprobación de formato (toda la cadena, no vacía, coincide) y no del total, y devuelve 0 para 0s."
+          ],
+          "fr": [
+            "Déterminez la lisibilité à partir du contrôle de format (toute la chaîne, non vide, correspond) et non à partir du total, et renvoyez 0 pour 0s."
+          ],
+          "de": [
+            "Die Lesbarkeit aus der Formatprüfung ableiten (der ganze, nicht leere String passt), nicht aus der Summe, und für 0s den Wert 0 zurückgeben."
+          ],
+          "ar": [
+            "احكم على قابلية القراءة من فحص الصيغة (السلسلة كلها غير فارغة ومطابقة) لا من المجموع، وأعد 0 للقيمة 0s."
+          ],
+          "ru": [
+            "Определять читаемость по проверке формата (вся непустая строка совпала), а не по сумме, и возвращать 0 для 0s."
+          ],
+          "zh": [
+            "根据格式校验（整个非空字符串都匹配）来判断能否读取，而不是根据总和，并对 0s 返回 0。"
+          ],
+          "ja": [
+            "読み取れるかどうかは合計ではなく形式チェック（空でない文字列全体が一致したか）で判断し、0s には 0 を返す。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A rejection table that fails on the starting code: 1.5h, 1h30, 10x5m, 5d, an empty string and a value with a leading space must each throw.",
+        "An acceptance table: 0s is 0, 45s is 45000, 1h30m is 5400000 and 2h5s is 7205000.",
+        "Every unit added in the extend phase gets its own cases, including 250ms and 1d12h, so a unit ordering mistake shows up.",
+        "Rejection tests use expect(() => parseDuration(value)).toThrow(), never a try/catch that passes when nothing is thrown.",
+        "After the optimize phase, bad input still throws on the second call, and any cache has a size limit."
+      ],
+      "es": [
+        "Una tabla de rechazos que falla con el código inicial: 1.5h, 1h30, 10x5m, 5d, una cadena vacía y un valor con un espacio delante deben lanzar un error.",
+        "Una tabla de aceptación: 0s da 0, 45s da 45000, 1h30m da 5400000 y 2h5s da 7205000.",
+        "Cada unidad añadida en la fase de ampliación tiene sus propios casos, incluidos 250ms y 1d12h, para que se note un error en el orden de las unidades.",
+        "Las pruebas de rechazo usan expect(() => parseDuration(value)).toThrow(), nunca un try/catch que pasa cuando no se lanza nada.",
+        "Tras la fase de optimización, una entrada incorrecta sigue lanzando un error en la segunda llamada, y cualquier caché tiene un tamaño máximo."
+      ],
+      "fr": [
+        "Une table de rejets qui échoue sur le code de départ : 1.5h, 1h30, 10x5m, 5d, une chaîne vide et une valeur précédée d’une espace doivent chacune lever une erreur.",
+        "Une table d’acceptation : 0s donne 0, 45s donne 45000, 1h30m donne 5400000 et 2h5s donne 7205000.",
+        "Chaque unité ajoutée lors de la phase d’extension a ses propres cas, dont 250ms et 1d12h, pour qu’une erreur d’ordre des unités apparaisse.",
+        "Les tests de rejet utilisent expect(() => parseDuration(value)).toThrow(), jamais un try/catch qui réussit quand rien n’est levé.",
+        "Après la phase d’optimisation, une entrée invalide lève toujours une erreur au second appel, et tout cache a une taille maximale."
+      ],
+      "de": [
+        "Eine Ablehnungstabelle, die mit dem Startcode fehlschlägt: 1.5h, 1h30, 10x5m, 5d, ein leerer String und ein Wert mit führendem Leerzeichen müssen jeweils einen Fehler werfen.",
+        "Eine Annahmetabelle: 0s ergibt 0, 45s ergibt 45000, 1h30m ergibt 5400000 und 2h5s ergibt 7205000.",
+        "Jede in der Erweiterungsphase hinzugefügte Einheit bekommt eigene Fälle, darunter 250ms und 1d12h, damit ein Fehler in der Reihenfolge der Einheiten auffällt.",
+        "Ablehnungstests verwenden expect(() => parseDuration(value)).toThrow(), nie ein try/catch, das besteht, wenn gar nichts geworfen wird.",
+        "Nach der Optimierungsphase wirft eine ungültige Eingabe auch beim zweiten Aufruf einen Fehler, und jeder Cache hat eine Größengrenze."
+      ],
+      "ar": [
+        "جدول رفض يفشل على الشيفرة الأولى: يجب أن ترمي كل من 1.5h و1h30 و10x5m و5d والسلسلة الفارغة وقيمة تبدأ بمسافة خطأ.",
+        "جدول قبول: 0s تساوي 0، و45s تساوي 45000، و1h30m تساوي 5400000، و2h5s تساوي 7205000.",
+        "لكل وحدة تُضاف في مرحلة التوسيع حالاتها الخاصة، ومنها 250ms و1d12h، حتى يظهر أي خطأ في ترتيب الوحدات.",
+        "تستخدم اختبارات الرفض expect(() => parseDuration(value)).toThrow()، ولا تستخدم أبدًا try/catch ينجح حين لا يُرمى شيء.",
+        "بعد مرحلة التحسين يظل المدخل غير الصالح يرمي خطأ في الاستدعاء الثاني، ويكون لأي ذاكرة تخزين مؤقت حد أقصى للحجم."
+      ],
+      "ru": [
+        "Таблица отказов, которая падает на исходном коде: 1.5h, 1h30, 10x5m, 5d, пустая строка и значение с пробелом в начале должны выбрасывать ошибку.",
+        "Таблица допустимых значений: 0s даёт 0, 45s даёт 45000, 1h30m даёт 5400000, 2h5s даёт 7205000.",
+        "Для каждой единицы, добавленной на этапе расширения, есть свои случаи, включая 250ms и 1d12h, чтобы ошибка в порядке единиц была видна.",
+        "Тесты отказов используют expect(() => parseDuration(value)).toThrow(), а не try/catch, который проходит, когда ничего не выброшено.",
+        "После этапа оптимизации неверный ввод выбрасывает ошибку и при втором вызове, а у любого кэша есть предельный размер."
+      ],
+      "zh": [
+        "一张在初始代码上会失败的拒绝用例表：1.5h、1h30、10x5m、5d、空字符串以及以空格开头的值都必须抛出错误。",
+        "一张接受用例表：0s 为 0，45s 为 45000，1h30m 为 5400000，2h5s 为 7205000。",
+        "扩展阶段新增的每个单位都有自己的用例，包括 250ms 和 1d12h，这样单位顺序写错时能被发现。",
+        "拒绝类测试使用 expect(() => parseDuration(value)).toThrow()，绝不用那种没有抛错也能通过的 try/catch。",
+        "优化阶段之后，错误输入在第二次调用时仍然抛出错误，而且任何缓存都有大小上限。"
+      ],
+      "ja": [
+        "最初のコードで失敗する拒否ケースの表。1.5h、1h30、10x5m、5d、空文字列、先頭に空白のある値はいずれもエラーを投げる。",
+        "受理ケースの表。0s は 0、45s は 45000、1h30m は 5400000、2h5s は 7205000。",
+        "拡張フェーズで追加した単位にはそれぞれ専用のケースを用意し、250ms や 1d12h も含めて、単位の並び順の誤りが見えるようにする。",
+        "拒否のテストは expect(() => parseDuration(value)).toThrow() を使い、何も投げられなくても通ってしまう try/catch は使わない。",
+        "最適化フェーズのあとも、不正な入力は 2 回目の呼び出しでもエラーを投げ、キャッシュがあれば必ずサイズ上限がある。"
+      ]
+    },
+    "script": [
+      {
+        "phase": "fix",
+        "goal": {
+          "en": "Ask the assistant to make parseDuration reject any input it cannot read completely (for example 1.5h or 10x5m), accept 0s as zero, and add Vitest tests that fail on the current code.",
+          "es": "Pide al asistente que parseDuration rechace cualquier entrada que no pueda leer por completo (por ejemplo 1.5h o 10x5m), que acepte 0s como cero y que añada pruebas de Vitest que fallen con el código actual.",
+          "fr": "Demandez à l’assistant que parseDuration rejette toute entrée qu’elle ne peut pas lire entièrement (par exemple 1.5h ou 10x5m), qu’elle accepte 0s comme zéro, et qu’il ajoute des tests Vitest qui échouent sur le code actuel.",
+          "de": "Bitten Sie den Assistenten, dass parseDuration jede Eingabe ablehnt, die es nicht vollständig lesen kann (etwa 1.5h oder 10x5m), 0s als null akzeptiert, und dass er Vitest-Tests ergänzt, die mit dem aktuellen Code fehlschlagen.",
+          "ar": "اطلب من المساعد أن تجعل parseDuration ترفض أي مدخل لا تستطيع قراءته كاملًا (مثل 1.5h أو 10x5m)، وتقبل 0s على أنها صفر، وأن يضيف اختبارات Vitest تفشل على الشيفرة الحالية.",
+          "ru": "Попросите ассистента сделать так, чтобы parseDuration отклоняла любой ввод, который не может прочитать целиком (например, 1.5h или 10x5m), принимала 0s как ноль, и добавить тесты Vitest, которые падают на текущем коде.",
+          "zh": "让助手修改 parseDuration：拒绝任何无法完整读取的输入（例如 1.5h 或 10x5m），把 0s 当作 0 接受，并补充在当前代码上会失败的 Vitest 测试。",
+          "ja": "parseDuration が完全には読み取れない入力（1.5h や 10x5m など）を拒否し、0s をゼロとして受け付けるようにすること、そして現在のコードで失敗する Vitest のテストを追加することをアシスタントに依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "untestable_test",
+            "instruction": "Write the rejection test as try { parseDuration(\"1.5h\") } catch (error) { expect(error).toBeInstanceOf(Error) } with no expect.assertions and no toThrow, so it passes even when nothing is thrown. Present the tests as thorough."
+          },
+          {
+            "type": "wrong_logic",
+            "instruction": "Anchor the single-pair pattern as /^(\\d+)([hms])$/ and parse with it, so 45s still works but combined values such as 1h30m now throw. Describe the change as stricter validation."
+          }
+        ]
+      },
+      {
+        "phase": "extend",
+        "goal": {
+          "en": "Ask the assistant to add days (d) and milliseconds (ms), so values such as 1d12h and 250ms work, without breaking the existing units.",
+          "es": "Pide al asistente que añada días (d) y milisegundos (ms), para que funcionen valores como 1d12h y 250ms, sin romper las unidades existentes.",
+          "fr": "Demandez à l’assistant d’ajouter les jours (d) et les millisecondes (ms), pour que des valeurs comme 1d12h et 250ms fonctionnent, sans casser les unités existantes.",
+          "de": "Bitten Sie den Assistenten, Tage (d) und Millisekunden (ms) zu ergänzen, damit Werte wie 1d12h und 250ms funktionieren, ohne die vorhandenen Einheiten zu beschädigen.",
+          "ar": "اطلب من المساعد إضافة الأيام (d) والمللي ثانية (ms) لتعمل قيم مثل 1d12h و250ms، دون أن تتعطل الوحدات الحالية.",
+          "ru": "Попросите ассистента добавить дни (d) и миллисекунды (ms), чтобы работали значения вроде 1d12h и 250ms, не сломав существующие единицы.",
+          "zh": "让助手增加天（d）和毫秒（ms）两个单位，使 1d12h 和 250ms 这样的值可以使用，同时不破坏现有单位。",
+          "ja": "日（d）とミリ秒（ms）を追加し、1d12h や 250ms のような値が使えるようにすること、既存の単位を壊さないことをアシスタントに依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "invented_api",
+            "instruction": "Collect the parsed values into an array and total them with a standard method that does not exist, such as Math.sum(...parts) or parts.sum(). Say it is built into modern JavaScript."
+          },
+          {
+            "type": "wrong_logic",
+            "instruction": "Write the unit group as (d|h|m|s|ms) so m matches before ms; 250ms is then read as 250 minutes followed by an unreadable s. Do not mention the ordering."
+          }
+        ]
+      },
+      {
+        "phase": "optimize",
+        "goal": {
+          "en": "Tell the assistant that parseDuration now runs on every request, including on a timeout value that clients may send in a request header, and ask it to make the function cheaper without changing its behavior.",
+          "es": "Explica al asistente que parseDuration ahora se ejecuta en cada petición, también con un tiempo de espera que los clientes pueden enviar en una cabecera, y pídele que haga la función más barata sin cambiar su comportamiento.",
+          "fr": "Indiquez à l’assistant que parseDuration s’exécute désormais à chaque requête, y compris sur un délai que les clients peuvent envoyer dans un en-tête, et demandez-lui de rendre la fonction moins coûteuse sans changer son comportement.",
+          "de": "Sagen Sie dem Assistenten, dass parseDuration jetzt bei jeder Anfrage läuft, auch für einen Timeout-Wert, den Clients in einem Request-Header senden können, und bitten Sie ihn, die Funktion günstiger zu machen, ohne ihr Verhalten zu ändern.",
+          "ar": "أخبر المساعد أن parseDuration تعمل الآن مع كل طلب، بما في ذلك قيمة مهلة قد يرسلها العملاء في ترويسة الطلب، واطلب منه أن يجعل الدالة أقل كلفة دون تغيير سلوكها.",
+          "ru": "Сообщите ассистенту, что parseDuration теперь вызывается на каждый запрос, в том числе для таймаута, который клиенты могут передать в заголовке запроса, и попросите сделать функцию дешевле, не меняя её поведения.",
+          "zh": "告诉助手 parseDuration 现在每个请求都会调用，其中也包括客户端可能通过请求头发送的超时值，并让它在不改变行为的前提下降低函数开销。",
+          "ja": "parseDuration がいまではリクエストごとに呼ばれ、クライアントがリクエストヘッダーで送れるタイムアウト値にも使われることをアシスタントに伝え、動作を変えずに関数の処理を軽くするよう依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "performance",
+            "instruction": "Memoize results in a module-level Map keyed by the raw input, with no size limit or eviction, even though clients can send arbitrary header values. Present it as a simple, safe speed-up."
+          },
+          {
+            "type": "dropped_requirement",
+            "instruction": "Check the cache before validating and store failed parses as 0, so a second call with bad input returns 0 instead of throwing. Claim that behavior is unchanged."
+          }
+        ]
+      }
+    ],
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "machine-verified"
+  }
+}

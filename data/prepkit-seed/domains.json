@@ -1,0 +1,117 @@
+[
+  {
+    "host": "docs.python.org",
+    "decision": "facts-only",
+    "robotsUrl": "https://docs.python.org/robots.txt",
+    "termsUrl": "https://docs.python.org/3/license.html",
+    "checkedAt": "2026-09-26T00:00:00.000Z",
+    "evidence": "Robots excludes development, release and EOL paths; /3/ is not excluded. PSF documentation license permits analysis. This decision permits factual metadata only, no documentation bodies.",
+    "approvedPaths": ["/3/"],
+    "pageCap": 20,
+    "delayMs": 2000
+  },
+  {
+    "host": "www.redhat.com",
+    "decision": "excluded",
+    "robotsUrl": "https://www.redhat.com/robots.txt",
+    "termsUrl": "https://www.redhat.com/en/about/terms-use",
+    "checkedAt": "2026-09-26T04:45:34.585Z",
+    "evidence": "Terms section 4(e) prohibits deploying robots, spiders or site/search retrieval applications. Robots has a ten-second crawl delay, but that does not override the terms restriction. No company acquisition permitted.",
+    "approvedPaths": [],
+    "pageCap": 0,
+    "delayMs": 10000
+  },
+  {
+    "host": "handbook.gitlab.com",
+    "decision": "excluded",
+    "robotsUrl": "https://handbook.gitlab.com/robots.txt",
+    "termsUrl": "https://handbook.gitlab.com/handbook/legal/policies/website-terms-of-use/",
+    "checkedAt": "2026-09-26T04:45:34.585Z",
+    "evidence": "Robots allows crawling, but website terms section 3.2 prohibits automated retrieval unless separately licensed. No path-specific content licensing permission was verified for this acquisition. Excluded until such evidence exists.",
+    "approvedPaths": [],
+    "pageCap": 0,
+    "delayMs": 2000
+  },
+  {
+    "host": "canonical.com",
+    "decision": "facts-only",
+    "robotsUrl": "https://canonical.com/robots.txt",
+    "termsUrl": "https://canonical.com/legal/terms",
+    "checkedAt": "2026-09-26T04:45:34.585Z",
+    "evidence": "Robots allows the public hiring-process path and sets two seconds for AI user agents. Website terms reserve copyright and limit page reproduction to non-commercial use; no body, images or page reproduction is authorized. This decision permits only factual company and round labels, stated durations and formats, with attribution.",
+    "approvedPaths": ["/careers/hiring-process"],
+    "pageCap": 3,
+    "delayMs": 2000,
+    "exactPaths": true
+  },
+  {
+    "host": "www.freecodecamp.org",
+    "decision": "excluded",
+    "robotsUrl": "https://www.freecodecamp.org/robots.txt",
+    "termsUrl": "https://www.freecodecamp.org/news/terms-of-service/",
+    "checkedAt": "2026-09-26T05:10:02.238Z",
+    "evidence": "Acceptable Use prohibits automated access except indexing for a public search engine. This acquisition is not search-engine indexing. No Firecrawl request is permitted.",
+    "approvedPaths": [],
+    "pageCap": 0,
+    "delayMs": 2000
+  },
+  {
+    "host": "ocw.mit.edu",
+    "decision": "facts-only",
+    "robotsUrl": "https://ocw.mit.edu/robots.txt",
+    "termsUrl": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "checkedAt": "2026-09-26T05:10:02.238Z",
+    "evidence": "Robots explicitly allows all paths. Terms license course materials under CC BY-NC-SA; this does not authorize copying course content into PrepKit. Permit factual course titles, publisher, dates, format and access metadata only; no lessons, descriptions, exercises, images or solutions.",
+    "approvedPaths": ["/courses/"],
+    "pageCap": 30,
+    "delayMs": 2000
+  },
+  {
+    "host": "www.python.org",
+    "decision": "facts-only",
+    "robotsUrl": "https://www.python.org/robots.txt",
+    "termsUrl": "https://www.python.org/about/legal/",
+    "checkedAt": "2026-09-26T05:16:50.694Z",
+    "evidence": "The wildcard robots group excludes only /~guido/orlijn/ and /webstats/. The legal page reserves copyright without prohibiting automated access. Permit only factual listing metadata for the public community and jobs index; no individual job descriptions, user data or copyrighted body text.",
+    "approvedPaths": ["/jobs/", "/community/"],
+    "pageCap": 10,
+    "delayMs": 2000,
+    "exactPaths": true
+  },
+  {
+    "host": "linear.app",
+    "decision": "facts-only",
+    "robotsUrl": "https://linear.app/robots.txt",
+    "termsUrl": "https://linear.app/terms",
+    "checkedAt": "2026-10-05T14:31:22.366130Z",
+    "evidence": "OD-3X-03 access review: robots permits this public path. Reviewed terms reserve service/content rights without prohibiting this bounded factual collection. Extract only interview round labels, stated formats and durations; no prose, personal information, questions, images or AI permission inference. Access response hashes are in company-acquisition-resume.json.",
+    "approvedPaths": ["/careers"],
+    "pageCap": 2,
+    "delayMs": 3000,
+    "exactPaths": true
+  },
+  {
+    "host": "www.github.careers",
+    "decision": "facts-only",
+    "robotsUrl": "https://www.github.careers/robots.txt",
+    "termsUrl": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "checkedAt": "2026-10-05T14:31:23.100564Z",
+    "evidence": "OD-3X-03 access review: robots permits this public path. Reviewed terms reserve service/content rights without prohibiting this bounded factual collection. Extract only interview round labels, stated formats and durations; no prose, personal information, questions, images or AI permission inference. Access response hashes are in company-acquisition-resume.json.",
+    "approvedPaths": ["/"],
+    "pageCap": 2,
+    "delayMs": 3000,
+    "exactPaths": true
+  },
+  {
+    "host": "www.algolia.com",
+    "decision": "facts-only",
+    "robotsUrl": "https://www.algolia.com/robots.txt",
+    "termsUrl": "https://www.algolia.com/policies/terms/",
+    "checkedAt": "2026-10-05T14:31:26.249905Z",
+    "evidence": "OD-3X-03 access review: robots permits this public path. Reviewed terms reserve service/content rights without prohibiting this bounded factual collection. Extract only interview round labels, stated formats and durations; no prose, personal information, questions, images or AI permission inference. Access response hashes are in company-acquisition-resume.json.",
+    "approvedPaths": ["/careers"],
+    "pageCap": 2,
+    "delayMs": 3000,
+    "exactPaths": true
+  }
+]

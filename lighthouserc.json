@@ -1,0 +1,81 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node scripts/start-playwright-server.mjs 3150",
+      "url": [
+        "http://localhost:3150/en",
+        "http://localhost:3150/en/browse",
+        "http://localhost:3150/en/search",
+        "http://localhost:3150/en/best/p32-directory-best",
+        "http://localhost:3150/en/roadmaps/p32-directory-role",
+        "http://localhost:3150/en/topics/p32-directory-topic",
+        "http://localhost:3150/en/companies/p32-directory-company",
+        "http://localhost:3150/en/languages/p32-directory-language",
+        "http://localhost:3150/en/listings/p32-directory-listing-0",
+        "http://localhost:3150/en/listings/p32-directory-listing-1",
+        "http://localhost:3150/en/listings/p32-directory-listing-2",
+        "http://localhost:3150/en/listings/p32-directory-share-alike",
+        "http://localhost:3150/en/member",
+        "http://localhost:3150/en/member/interviews",
+        "http://localhost:3150/en/legal/privacy"
+      ],
+      "numberOfRuns": 3,
+      "puppeteerScript": "scripts/prepkit-lighthouse-auth.cjs",
+      "puppeteerLaunchOptions": {
+        "args": ["--no-sandbox"]
+      },
+      "settings": {
+        "preset": "desktop",
+        "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 Chrome-Lighthouse"
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "^http://localhost:3150/(?!en/member(?:/|$)|en/search$).*",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.9 }],
+            "categories:accessibility": ["error", { "minScore": 0.95 }],
+            "categories:seo": ["error", { "minScore": 1 }],
+            "categories:best-practices": ["error", { "minScore": 0.9 }],
+            "first-contentful-paint": ["error", { "maxNumericValue": 1800 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }],
+            "interactive": ["error", { "maxNumericValue": 3500 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^http://localhost:3150/en/search$",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.9 }],
+            "categories:accessibility": ["error", { "minScore": 0.95 }],
+            "categories:best-practices": ["error", { "minScore": 0.9 }],
+            "first-contentful-paint": ["error", { "maxNumericValue": 1800 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }],
+            "interactive": ["error", { "maxNumericValue": 3500 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^http://localhost:3150/en/member(?:/|$).*",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.9 }],
+            "categories:accessibility": ["error", { "minScore": 0.95 }],
+            "categories:best-practices": ["error", { "minScore": 0.9 }],
+            "first-contentful-paint": ["error", { "maxNumericValue": 1800 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }],
+            "interactive": ["error", { "maxNumericValue": 3500 }]
+          }
+        }
+      ]
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouse"
+    }
+  }
+}

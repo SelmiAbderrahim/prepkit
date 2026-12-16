@@ -1,0 +1,94 @@
+{
+  "$schema": "https://biomejs.dev/schemas/1.9.3/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "ignore": [
+      "node_modules",
+      ".next",
+      ".next-*",
+      "playwright-report",
+      "test-results",
+      "coverage",
+      "drizzle",
+      "messages",
+      "docs/internal",
+      "marketing",
+      "prompt-executor",
+      "prompts",
+      "src/test/scenario-proofs/*/buggy.ts",
+      "src/test/scenario-proofs/*/fixed.ts",
+      "data/prepkit-seed/approved.json",
+      "data/prepkit-seed/directory-pages.json",
+      "data/prepkit-seed/catalog-value-layer.json",
+      "data/prepkit-seed/listing-acquisition.json",
+      "data/prepkit-seed/listing-editorial.json",
+      "data/prepkit-seed/question-link-recheck.json",
+      "data/prepkit-seed/question-references.json",
+      "data/prepkit-seed/repository-catalog.json"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "correctness": {
+        "noUnusedImports": "warn",
+        "noUnusedVariables": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "off"
+      },
+      "a11y": {
+        "useSemanticElements": "off"
+      }
+    }
+  },
+  "organizeImports": {
+    "enabled": true
+  },
+  "overrides": [
+    {
+      "include": ["src/components/prepkit/responsive-table.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noRedundantRoles": "off"
+          }
+        }
+      }
+    },
+    {
+      "include": ["**/*.test.ts", "**/*.test.tsx", "e2e/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noDelete": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1023 @@
+{
+  "version": 1,
+  "batch": "lang-go",
+  "questions": [
+    {
+      "slug": "go-unbuffered-send-deadlock",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "go",
+        "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tresults := make(chan int)\n\tresults <- 42\n\tfmt.Println(<-results)\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why a single send on an unbuffered channel deadlocks main",
+          "prompt": "This program compiles but crashes at runtime with \"all goroutines are asleep - deadlock!\". Explain why it happens, then give two different fixes and say when you would pick each one.",
+          "hints": [
+            "What does a send on an unbuffered channel wait for?",
+            "While main is blocked on the send, which goroutine could receive the value?"
+          ],
+          "goodAnswerOutline": [
+            "A send on an unbuffered channel blocks until another goroutine is ready to receive. main is the only goroutine, so it waits forever.",
+            "The runtime notices that every goroutine is blocked and aborts with a fatal error. That check only fires when nothing at all can make progress, so in a larger program a stuck goroutine usually just leaks.",
+            "Fix one: send from a new goroutine (go func() { results <- 42 }()) so main is free to receive. The handoff stays synchronous.",
+            "Fix two: make(chan int, 1) gives the send a buffer slot. It works here, but it only moves the problem if more values are sent than there are slots before anyone receives.",
+            "The choice depends on whether the sender should wait for the receiver (a rendezvous) or be decoupled from it by a bounded queue."
+          ],
+          "pitfalls": [
+            "Adding a buffer of one and calling it fixed without explaining why it works or when it stops working.",
+            "Assuming the runtime always reports deadlocks. If another goroutine is still alive, for example a network listener or a timer, the program simply hangs."
+          ],
+          "followUps": [
+            "How would you find a goroutine stuck on a channel send in a running service?",
+            "What happens if you close the channel and then send on it?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un solo envío a un canal sin búfer bloquea main",
+          "prompt": "Este programa compila, pero en ejecución termina con \"all goroutines are asleep - deadlock!\". Explica por qué ocurre, propón dos soluciones distintas y di cuándo elegirías cada una.",
+          "hints": [
+            "¿A qué espera un envío a un canal sin búfer?",
+            "Mientras main está bloqueada en el envío, ¿qué goroutine podría recibir el valor?"
+          ],
+          "goodAnswerOutline": [
+            "Un envío a un canal sin búfer se bloquea hasta que otra goroutine está lista para recibir. main es la única goroutine, así que espera para siempre.",
+            "El runtime detecta que todas las goroutines están bloqueadas y aborta con un error fatal. Esa comprobación solo salta cuando nada puede avanzar; en un programa más grande, una goroutine atascada suele quedarse filtrada sin aviso.",
+            "Primera solución: enviar desde una goroutine nueva (go func() { results <- 42 }()) para que main pueda recibir. La entrega sigue siendo síncrona.",
+            "Segunda solución: make(chan int, 1) da al envío un hueco en el búfer. Aquí funciona, pero solo desplaza el problema si se envían más valores que huecos antes de que alguien reciba.",
+            "La elección depende de si el emisor debe esperar al receptor (un punto de encuentro) o quedar desacoplado mediante una cola acotada."
+          ],
+          "pitfalls": [
+            "Añadir un búfer de uno y darlo por resuelto sin explicar por qué funciona ni cuándo deja de hacerlo.",
+            "Suponer que el runtime siempre informa de los interbloqueos. Si sigue viva otra goroutine, por ejemplo un listener de red o un temporizador, el programa simplemente se queda colgado."
+          ],
+          "followUps": [
+            "¿Cómo encontrarías una goroutine atascada en un envío a un canal dentro de un servicio en marcha?",
+            "¿Qué pasa si cierras el canal y luego envías por él?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un seul envoi sur un canal non tamponné bloque main",
+          "prompt": "Ce programme compile, mais plante à l'exécution avec \"all goroutines are asleep - deadlock!\". Expliquez pourquoi, puis proposez deux corrections différentes et dites quand vous choisiriez chacune.",
+          "hints": [
+            "Qu'attend un envoi sur un canal non tamponné ?",
+            "Pendant que main est bloquée sur l'envoi, quelle goroutine pourrait recevoir la valeur ?"
+          ],
+          "goodAnswerOutline": [
+            "Un envoi sur un canal non tamponné bloque jusqu'à ce qu'une autre goroutine soit prête à recevoir. main est la seule goroutine, elle attend donc indéfiniment.",
+            "Le runtime constate que toutes les goroutines sont bloquées et s'arrête sur une erreur fatale. Ce contrôle ne se déclenche que si plus rien ne peut avancer ; dans un programme plus gros, une goroutine coincée fuit en général sans bruit.",
+            "Première correction : envoyer depuis une nouvelle goroutine (go func() { results <- 42 }()) pour que main puisse recevoir. L'échange reste synchrone.",
+            "Seconde correction : make(chan int, 1) donne une place de tampon à l'envoi. Cela fonctionne ici, mais ne fait que déplacer le problème si l'on envoie plus de valeurs qu'il n'y a de places avant toute réception.",
+            "Le choix dépend de ce que l'on veut : que l'émetteur attende le récepteur (un rendez-vous) ou qu'une file bornée les découple."
+          ],
+          "pitfalls": [
+            "Ajouter un tampon de taille un et considérer le problème réglé sans expliquer pourquoi cela marche ni quand cela cesse de marcher.",
+            "Croire que le runtime signale toujours les interblocages. Si une autre goroutine reste active, par exemple un listener réseau ou un timer, le programme reste simplement figé."
+          ],
+          "followUps": [
+            "Comment trouveriez-vous une goroutine bloquée sur un envoi dans un service en production ?",
+            "Que se passe-t-il si vous fermez le canal puis envoyez dessus ?"
+          ]
+        },
+        "de": {
+          "title": "Warum ein einzelnes Senden auf einen ungepufferten Channel main blockiert",
+          "prompt": "Dieses Programm kompiliert, bricht zur Laufzeit aber mit \"all goroutines are asleep - deadlock!\" ab. Erklären Sie die Ursache, nennen Sie zwei unterschiedliche Lösungen und sagen Sie, wann Sie welche wählen würden.",
+          "hints": [
+            "Worauf wartet ein Senden auf einen ungepufferten Channel?",
+            "Welche Goroutine könnte den Wert empfangen, während main beim Senden blockiert?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Senden auf einen ungepufferten Channel blockiert, bis eine andere Goroutine empfangsbereit ist. main ist die einzige Goroutine und wartet deshalb für immer.",
+            "Die Runtime erkennt, dass alle Goroutinen blockiert sind, und bricht mit einem fatalen Fehler ab. Diese Prüfung greift nur, wenn gar nichts mehr vorankommt. In größeren Programmen bleibt eine hängende Goroutine meist unbemerkt als Leck zurück.",
+            "Lösung eins: aus einer neuen Goroutine senden (go func() { results <- 42 }()), damit main empfangen kann. Die Übergabe bleibt synchron.",
+            "Lösung zwei: make(chan int, 1) gibt dem Senden einen Pufferplatz. Hier funktioniert das, es verschiebt das Problem aber nur, wenn vor dem ersten Empfang mehr Werte gesendet werden, als Plätze vorhanden sind.",
+            "Die Wahl hängt davon ab, ob der Sender auf den Empfänger warten soll (Rendezvous) oder ob eine begrenzte Warteschlange beide entkoppeln soll."
+          ],
+          "pitfalls": [
+            "Einen Puffer der Größe eins einbauen und das Problem für gelöst erklären, ohne zu begründen, warum es funktioniert und wann nicht mehr.",
+            "Annehmen, dass die Runtime Deadlocks immer meldet. Läuft noch eine andere Goroutine, etwa ein Netzwerk-Listener oder ein Timer, hängt das Programm einfach."
+          ],
+          "followUps": [
+            "Wie finden Sie in einem laufenden Dienst eine Goroutine, die beim Senden auf einen Channel festhängt?",
+            "Was passiert, wenn Sie den Channel schließen und danach darauf senden?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا يؤدي إرسال واحد إلى قناة بلا مخزن مؤقت إلى توقف main",
+          "prompt": "يُترجَم هذا البرنامج بنجاح، لكنه ينهار عند التشغيل برسالة \"all goroutines are asleep - deadlock!\". اشرح سبب ذلك، ثم اقترح حلّين مختلفين وبيّن متى تختار كلًّا منهما.",
+          "hints": [
+            "ما الذي ينتظره الإرسال إلى قناة بلا مخزن مؤقت؟",
+            "بينما تنتظر main عند الإرسال، أي goroutine يمكنها استقبال القيمة؟"
+          ],
+          "goodAnswerOutline": [
+            "الإرسال إلى قناة بلا مخزن مؤقت يتوقف حتى تكون goroutine أخرى جاهزة للاستقبال. وبما أن main هي الـ goroutine الوحيدة، فإنها تنتظر إلى الأبد.",
+            "يكتشف الـ runtime أن جميع الـ goroutines متوقفة فيُنهي البرنامج بخطأ فادح. لا يعمل هذا الفحص إلا عندما لا يستطيع أي شيء التقدم، لذلك في البرامج الأكبر تبقى الـ goroutine العالقة غالبًا تسريبًا صامتًا.",
+            "الحل الأول: الإرسال من goroutine جديدة (go func() { results <- 42 }()) حتى تتمكن main من الاستقبال. ويبقى التسليم متزامنًا.",
+            "الحل الثاني: make(chan int, 1) يمنح الإرسال خانة في المخزن المؤقت. ينجح ذلك هنا، لكنه ينقل المشكلة فقط إذا أُرسلت قيم أكثر من عدد الخانات قبل أي استقبال.",
+            "يتوقف الاختيار على ما إذا كان على المرسل انتظار المستقبل (نقطة التقاء) أم فصلهما بطابور محدود الحجم."
+          ],
+          "pitfalls": [
+            "إضافة مخزن مؤقت بحجم واحد واعتبار المشكلة محلولة دون شرح سبب نجاحه أو متى يتوقف عن النجاح.",
+            "افتراض أن الـ runtime يبلّغ دائمًا عن الجمود. إذا بقيت goroutine أخرى حية، مثل مستمع شبكة أو مؤقت، فإن البرنامج يتجمد ببساطة."
+          ],
+          "followUps": [
+            "كيف تعثر على goroutine عالقة عند الإرسال إلى قناة داخل خدمة قيد التشغيل؟",
+            "ماذا يحدث إذا أغلقت القناة ثم أرسلت إليها؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему одна отправка в небуферизованный канал блокирует main",
+          "prompt": "Эта программа компилируется, но при запуске падает с сообщением \"all goroutines are asleep - deadlock!\". Объясните причину, предложите два разных исправления и скажите, когда выбрали бы каждое.",
+          "hints": [
+            "Чего ждёт отправка в небуферизованный канал?",
+            "Пока main заблокирована на отправке, какая горутина могла бы принять значение?"
+          ],
+          "goodAnswerOutline": [
+            "Отправка в небуферизованный канал блокируется, пока другая горутина не будет готова принять значение. main здесь единственная горутина, поэтому ждёт вечно.",
+            "Runtime видит, что все горутины заблокированы, и завершает программу с фатальной ошибкой. Эта проверка срабатывает, только когда ничто не может продвинуться; в большой программе застрявшая горутина обычно просто тихо утекает.",
+            "Первое исправление: отправлять из новой горутины (go func() { results <- 42 }()), чтобы main могла принять значение. Передача остаётся синхронной.",
+            "Второе исправление: make(chan int, 1) даёт отправке место в буфере. Здесь это работает, но лишь откладывает проблему, если до первого приёма отправят больше значений, чем есть мест.",
+            "Выбор зависит от того, должен ли отправитель ждать получателя (рандеву) или их нужно развязать ограниченной очередью."
+          ],
+          "pitfalls": [
+            "Добавить буфер размером один и считать проблему решённой, не объяснив, почему это работает и когда перестанет.",
+            "Считать, что runtime всегда сообщает о взаимной блокировке. Если жива другая горутина, например сетевой listener или таймер, программа просто зависнет."
+          ],
+          "followUps": [
+            "Как найти горутину, застрявшую на отправке в канал, в работающем сервисе?",
+            "Что произойдёт, если закрыть канал, а затем отправить в него значение?"
+          ]
+        },
+        "zh": {
+          "title": "为什么向无缓冲通道发送一次就会让 main 死锁",
+          "prompt": "这段程序可以编译，但运行时会报错 \"all goroutines are asleep - deadlock!\" 并退出。请解释原因，再给出两种不同的修复方法，并说明各自适用的场景。",
+          "hints": [
+            "向无缓冲通道发送时，它在等待什么？",
+            "main 阻塞在发送上时，哪个 goroutine 能接收这个值？"
+          ],
+          "goodAnswerOutline": [
+            "向无缓冲通道发送会一直阻塞，直到另一个 goroutine 准备好接收。这里只有 main 一个 goroutine，所以它会永远等待。",
+            "runtime 发现所有 goroutine 都被阻塞，于是以致命错误终止程序。只有在任何代码都无法继续时才会触发这个检查；在更大的程序里，卡住的 goroutine 往往只是悄悄泄漏。",
+            "修复一：在新的 goroutine 中发送（go func() { results <- 42 }()），让 main 可以接收。交接仍然是同步的。",
+            "修复二：make(chan int, 1) 为发送提供一个缓冲槽。这里可以运行，但如果在接收之前发送的值多于槽位，问题只是被推迟了。",
+            "选择哪种取决于发送方是否应该等待接收方（会合），还是用有界队列把双方解耦。"
+          ],
+          "pitfalls": [
+            "加一个大小为 1 的缓冲就认为问题解决了，却说不清它为什么有效、什么时候会失效。",
+            "以为 runtime 一定会报告死锁。只要还有别的 goroutine 活着，比如网络监听或定时器，程序就只会卡住不动。"
+          ],
+          "followUps": [
+            "在线上运行的服务里，你如何找到卡在通道发送上的 goroutine？",
+            "如果先关闭通道再向它发送，会发生什么？"
+          ]
+        },
+        "ja": {
+          "title": "バッファなしチャネルへの 1 回の送信で main がデッドロックする理由",
+          "prompt": "このプログラムはコンパイルできますが、実行すると \"all goroutines are asleep - deadlock!\" で異常終了します。原因を説明し、異なる修正方法を 2 つ挙げ、それぞれをどんな場面で選ぶかを述べてください。",
+          "hints": [
+            "バッファなしチャネルへの送信は何を待っていますか。",
+            "main が送信でブロックしている間、値を受信できる goroutine はどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "バッファなしチャネルへの送信は、別の goroutine が受信できる状態になるまでブロックします。ここには main しかいないので、永遠に待ち続けます。",
+            "runtime はすべての goroutine がブロックしていることを検出し、致命的エラーで終了させます。この検出は何も進めない状態でしか働かないため、大きなプログラムでは詰まった goroutine が黙ってリークすることが多いです。",
+            "修正 1: 新しい goroutine から送信する（go func() { results <- 42 }()）。main が受信できるようになり、受け渡しは同期的なままです。",
+            "修正 2: make(chan int, 1) で送信用のバッファ枠を 1 つ用意する。この例では動きますが、受信前に枠の数より多く送信すると問題が先送りされるだけです。",
+            "送信側が受信側を待つべきか（ランデブー）、上限付きキューで両者を切り離すべきかで選びます。"
+          ],
+          "pitfalls": [
+            "サイズ 1 のバッファを足して解決したことにし、なぜ動くのか、いつ動かなくなるのかを説明しない。",
+            "runtime が必ずデッドロックを報告すると思い込む。ネットワークのリスナーやタイマーなど別の goroutine が生きていれば、プログラムはただ止まったままになります。"
+          ],
+          "followUps": [
+            "稼働中のサービスで、チャネル送信で止まっている goroutine をどう見つけますか。",
+            "チャネルを close した後に送信するとどうなりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-map-concurrent-write-crash",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": [
+        "backend-engineer",
+        "software-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Fixing a Go service that crashes with concurrent map writes",
+          "prompt": "A request handler increments counters in a package-level map[string]int. Under load the service sometimes dies with \"fatal error: concurrent map writes\". Explain what is happening and how you would fix it. Compare at least two options.",
+          "hints": [
+            "Is the built-in map safe to use from several goroutines at once?",
+            "Think about how often the same keys are read compared with how often they are written."
+          ],
+          "goodAnswerOutline": [
+            "Built-in maps are not safe for concurrent use when at least one goroutine writes. The runtime has a best-effort check for this and stops the process with a fatal error that recover cannot catch.",
+            "A sync.Mutex around every map access, or a sync.RWMutex when reads dominate, is the default fix and is easy to reason about.",
+            "sync.Map fits the two cases its documentation names: keys written once and read many times, or goroutines working on disjoint key sets. For a hot counter map it is often no faster than a mutex.",
+            "For counters, a fixed set of per-key atomic.Int64 values or a map sharded by key hash reduces lock contention.",
+            "Run tests and a load test with -race. The race detector finds unsynchronized access even when the crash does not reproduce."
+          ],
+          "pitfalls": [
+            "Locking only the writes and leaving reads unprotected. A read that runs at the same time as a write is still a data race.",
+            "Trying to recover() from the crash. Concurrent map writes trigger a fatal runtime error, not a panic.",
+            "Switching to sync.Map by default and losing type safety without measuring any gain."
+          ],
+          "followUps": [
+            "How does sync.RWMutex behave when writers are frequent?",
+            "How would you shard the map, and how many shards would you start with?"
+          ]
+        },
+        "es": {
+          "title": "Arreglar un servicio Go que cae por escrituras concurrentes en un map",
+          "prompt": "Un handler de peticiones incrementa contadores en un map[string]int a nivel de paquete. Con carga, el servicio a veces muere con \"fatal error: concurrent map writes\". Explica qué ocurre y cómo lo arreglarías. Compara al menos dos opciones.",
+          "hints": [
+            "¿El map incorporado es seguro si lo usan varias goroutines a la vez?",
+            "Piensa con qué frecuencia se leen las mismas claves frente a cuántas veces se escriben."
+          ],
+          "goodAnswerOutline": [
+            "Los maps incorporados no son seguros para uso concurrente cuando al menos una goroutine escribe. El runtime hace una comprobación aproximada y detiene el proceso con un error fatal que recover no puede capturar.",
+            "Un sync.Mutex alrededor de cada acceso al map, o un sync.RWMutex si predominan las lecturas, es la solución por defecto y es fácil de razonar.",
+            "sync.Map encaja en los dos casos que cita su documentación: claves que se escriben una vez y se leen muchas, o goroutines que trabajan con conjuntos de claves disjuntos. Para un map de contadores muy activo, a menudo no es más rápido que un mutex.",
+            "Para contadores, un conjunto fijo de valores atomic.Int64 por clave o un map repartido en fragmentos según el hash de la clave reduce la contención.",
+            "Ejecuta los tests y una prueba de carga con -race. El detector de carreras encuentra el acceso sin sincronizar aunque el fallo no se reproduzca."
+          ],
+          "pitfalls": [
+            "Proteger solo las escrituras y dejar las lecturas sin bloqueo. Una lectura simultánea con una escritura sigue siendo una carrera de datos.",
+            "Intentar recuperarse con recover(). Las escrituras concurrentes en un map provocan un error fatal del runtime, no un panic.",
+            "Cambiar a sync.Map por costumbre y perder seguridad de tipos sin haber medido ninguna mejora."
+          ],
+          "followUps": [
+            "¿Cómo se comporta sync.RWMutex cuando las escrituras son frecuentes?",
+            "¿Cómo fragmentarías el map y con cuántos fragmentos empezarías?"
+          ]
+        },
+        "fr": {
+          "title": "Corriger un service Go qui plante sur des écritures concurrentes dans une map",
+          "prompt": "Un handler de requêtes incrémente des compteurs dans une map[string]int déclarée au niveau du package. Sous charge, le service s'arrête parfois avec \"fatal error: concurrent map writes\". Expliquez ce qui se passe et comment vous le corrigeriez. Comparez au moins deux options.",
+          "hints": [
+            "La map intégrée peut-elle être utilisée par plusieurs goroutines en même temps ?",
+            "Comparez la fréquence des lectures d'une même clé à celle de ses écritures."
+          ],
+          "goodAnswerOutline": [
+            "Les maps intégrées ne supportent pas l'accès concurrent dès qu'une goroutine écrit. Le runtime effectue une détection approximative et arrête le processus sur une erreur fatale que recover ne peut pas intercepter.",
+            "Un sync.Mutex autour de chaque accès, ou un sync.RWMutex quand les lectures dominent, est la correction par défaut et reste simple à raisonner.",
+            "sync.Map convient aux deux cas cités par sa documentation : des clés écrites une fois puis lues souvent, ou des goroutines qui travaillent sur des ensembles de clés disjoints. Pour une map de compteurs très sollicitée, il n'est souvent pas plus rapide qu'un mutex.",
+            "Pour des compteurs, un ensemble fixe de valeurs atomic.Int64 par clé ou une map découpée en fragments selon le hash de la clé réduit la contention.",
+            "Lancez les tests et un test de charge avec -race. Le détecteur de courses trouve l'accès non synchronisé même quand le plantage ne se reproduit pas."
+          ],
+          "pitfalls": [
+            "Verrouiller uniquement les écritures et laisser les lectures sans protection. Une lecture simultanée à une écriture reste une course de données.",
+            "Tenter un recover(). Les écritures concurrentes dans une map provoquent une erreur fatale du runtime, pas un panic.",
+            "Passer à sync.Map par réflexe et perdre le typage sans avoir mesuré de gain."
+          ],
+          "followUps": [
+            "Comment se comporte sync.RWMutex quand les écritures sont fréquentes ?",
+            "Comment découperiez-vous la map, et avec combien de fragments commenceriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Einen Go-Dienst reparieren, der bei parallelen Map-Schreibzugriffen abstürzt",
+          "prompt": "Ein Request-Handler erhöht Zähler in einer map[string]int auf Paketebene. Unter Last bricht der Dienst manchmal mit \"fatal error: concurrent map writes\" ab. Erklären Sie, was passiert und wie Sie es beheben würden. Vergleichen Sie mindestens zwei Varianten.",
+          "hints": [
+            "Darf die eingebaute Map gleichzeitig von mehreren Goroutinen genutzt werden?",
+            "Überlegen Sie, wie oft dieselben Schlüssel gelesen und wie oft sie geschrieben werden."
+          ],
+          "goodAnswerOutline": [
+            "Eingebaute Maps sind nicht für parallelen Zugriff ausgelegt, sobald eine Goroutine schreibt. Die Runtime prüft das nach bestem Bemühen und beendet den Prozess mit einem fatalen Fehler, den recover nicht abfangen kann.",
+            "Ein sync.Mutex um jeden Map-Zugriff, oder ein sync.RWMutex bei überwiegend Lesezugriffen, ist die Standardlösung und leicht nachzuvollziehen.",
+            "sync.Map passt zu den zwei Fällen aus seiner Dokumentation: Schlüssel werden einmal geschrieben und oft gelesen, oder Goroutinen arbeiten auf getrennten Schlüsselmengen. Für eine stark beschriebene Zähler-Map ist es oft nicht schneller als ein Mutex.",
+            "Für Zähler verringern eine feste Menge von atomic.Int64-Werten pro Schlüssel oder eine nach Schlüssel-Hash aufgeteilte Map die Sperrkonkurrenz.",
+            "Tests und einen Lasttest mit -race ausführen. Der Race Detector findet den unsynchronisierten Zugriff auch dann, wenn sich der Absturz nicht reproduzieren lässt."
+          ],
+          "pitfalls": [
+            "Nur die Schreibzugriffe sperren und Lesezugriffe ungeschützt lassen. Ein Lesen parallel zu einem Schreiben bleibt ein Data Race.",
+            "Den Absturz mit recover() abfangen wollen. Parallele Map-Schreibzugriffe lösen einen fatalen Runtime-Fehler aus, keine Panic.",
+            "Aus Gewohnheit auf sync.Map umsteigen und Typsicherheit verlieren, ohne einen Gewinn gemessen zu haben."
+          ],
+          "followUps": [
+            "Wie verhält sich sync.RWMutex, wenn häufig geschrieben wird?",
+            "Wie würden Sie die Map aufteilen, und mit wie vielen Teilen würden Sie anfangen?"
+          ]
+        },
+        "ar": {
+          "title": "إصلاح خدمة Go تنهار بسبب الكتابة المتزامنة إلى map",
+          "prompt": "معالج طلبات يزيد عدّادات مخزنة في map[string]int على مستوى الحزمة. تحت الضغط تتوقف الخدمة أحيانًا برسالة \"fatal error: concurrent map writes\". اشرح ما يحدث وكيف ستصلحه، وقارن بين خيارين على الأقل.",
+          "hints": [
+            "هل الـ map المدمجة آمنة عند استخدامها من عدة goroutines في الوقت نفسه؟",
+            "فكّر في عدد مرات قراءة المفاتيح نفسها مقارنة بعدد مرات الكتابة إليها."
+          ],
+          "goodAnswerOutline": [
+            "الـ maps المدمجة غير آمنة للاستخدام المتزامن متى كتبت إليها goroutine واحدة على الأقل. يجري الـ runtime فحصًا تقريبيًا لذلك ويوقف العملية بخطأ فادح لا يستطيع recover التقاطه.",
+            "الحل الافتراضي هو sync.Mutex حول كل وصول إلى الـ map، أو sync.RWMutex عندما تغلب القراءات، وهو سهل الفهم والتحقق.",
+            "يناسب sync.Map الحالتين اللتين تذكرهما وثائقه: مفاتيح تُكتب مرة وتُقرأ كثيرًا، أو goroutines تعمل على مجموعات مفاتيح منفصلة. أما في map عدّادات كثيرة التحديث فغالبًا لا يكون أسرع من mutex.",
+            "للعدّادات تحديدًا، تقلل مجموعة ثابتة من قيم atomic.Int64 لكل مفتاح، أو تقسيم الـ map إلى أجزاء حسب hash المفتاح، من التنافس على القفل.",
+            "شغّل الاختبارات واختبار حمل مع -race. يكشف كاشف السباقات الوصول غير المتزامن حتى لو لم يتكرر الانهيار."
+          ],
+          "pitfalls": [
+            "قفل عمليات الكتابة فقط وترك القراءة بلا حماية. القراءة المتزامنة مع كتابة تبقى سباق بيانات.",
+            "محاولة التعافي باستخدام recover(). الكتابة المتزامنة إلى map تسبب خطأ runtime فادحًا وليس panic.",
+            "الانتقال إلى sync.Map بشكل تلقائي وخسارة أمان الأنواع دون قياس أي مكسب."
+          ],
+          "followUps": [
+            "كيف يتصرف sync.RWMutex عندما تكثر عمليات الكتابة؟",
+            "كيف ستقسّم الـ map إلى أجزاء، وبكم جزءًا ستبدأ؟"
+          ]
+        },
+        "ru": {
+          "title": "Исправить Go-сервис, падающий из-за конкурентной записи в map",
+          "prompt": "Обработчик запросов увеличивает счётчики в map[string]int уровня пакета. Под нагрузкой сервис иногда падает с \"fatal error: concurrent map writes\". Объясните, что происходит и как вы бы это исправили. Сравните хотя бы два варианта.",
+          "hints": [
+            "Можно ли безопасно работать со встроенной map из нескольких горутин одновременно?",
+            "Подумайте, как часто одни и те же ключи читаются и как часто записываются."
+          ],
+          "goodAnswerOutline": [
+            "Встроенные map не рассчитаны на конкурентный доступ, если хотя бы одна горутина пишет. Runtime выполняет приблизительную проверку и останавливает процесс фатальной ошибкой, которую recover не перехватит.",
+            "Стандартное решение: sync.Mutex вокруг каждого обращения к map или sync.RWMutex, если преобладает чтение. Его легко понять и проверить.",
+            "sync.Map подходит для двух случаев из его документации: ключ записывается один раз и читается много раз, либо горутины работают с непересекающимися наборами ключей. Для активно обновляемых счётчиков он часто не быстрее мьютекса.",
+            "Для счётчиков конкуренцию за блокировку снижает фиксированный набор значений atomic.Int64 на ключ или map, разбитая на шарды по хешу ключа.",
+            "Запустите тесты и нагрузочный тест с -race. Детектор гонок находит несинхронизированный доступ, даже если падение не воспроизводится."
+          ],
+          "pitfalls": [
+            "Защитить только запись и оставить чтение без блокировки. Чтение одновременно с записью всё равно остаётся гонкой данных.",
+            "Пытаться поймать падение через recover(). Конкурентная запись в map вызывает фатальную ошибку runtime, а не panic.",
+            "Переходить на sync.Map по привычке и терять типобезопасность, не измерив выигрыш."
+          ],
+          "followUps": [
+            "Как ведёт себя sync.RWMutex при частых записях?",
+            "Как бы вы разбили map на шарды и со скольких шардов начали бы?"
+          ]
+        },
+        "zh": {
+          "title": "修复因并发写 map 而崩溃的 Go 服务",
+          "prompt": "一个请求处理函数会在包级别的 map[string]int 中累加计数。高负载时服务偶尔会以 \"fatal error: concurrent map writes\" 退出。请解释发生了什么、你会如何修复，并至少比较两种方案。",
+          "hints": [
+            "内置 map 能否被多个 goroutine 同时使用？",
+            "想一想同一批键被读取和被写入的频率各是多少。"
+          ],
+          "goodAnswerOutline": [
+            "只要有一个 goroutine 在写，内置 map 就不支持并发使用。runtime 会尽力检测这种情况，并以 recover 无法捕获的致命错误终止进程。",
+            "默认修复是在每次访问 map 时加 sync.Mutex；读远多于写时可用 sync.RWMutex。这种做法容易理解和验证。",
+            "sync.Map 适合其文档列出的两种情况：键写入一次后被大量读取，或各个 goroutine 操作互不重叠的键集合。对于频繁更新的计数 map，它往往并不比互斥锁快。",
+            "专门针对计数器，可以预先为每个键准备 atomic.Int64，或按键的哈希把 map 分片，以减少锁竞争。",
+            "用 -race 运行测试和压测。即使崩溃无法复现，竞态检测器也能找到未同步的访问。"
+          ],
+          "pitfalls": [
+            "只给写操作加锁而不保护读操作。与写同时发生的读依然是数据竞争。",
+            "试图用 recover() 恢复。并发写 map 触发的是 runtime 致命错误，而不是 panic。",
+            "习惯性地改用 sync.Map，丢掉了类型安全，却没有测量到任何收益。"
+          ],
+          "followUps": [
+            "写操作频繁时，sync.RWMutex 的表现如何？",
+            "你会如何给 map 分片？一开始会分多少片？"
+          ]
+        },
+        "ja": {
+          "title": "map への並行書き込みでクラッシュする Go サービスの修正",
+          "prompt": "リクエストハンドラーがパッケージレベルの map[string]int でカウンターを増やしています。高負荷時に、サービスがときどき \"fatal error: concurrent map writes\" で落ちます。何が起きているか、どう直すかを説明し、少なくとも 2 つの方法を比較してください。",
+          "hints": [
+            "組み込みの map は複数の goroutine から同時に使っても安全ですか。",
+            "同じキーが読まれる頻度と書かれる頻度を比べてみてください。"
+          ],
+          "goodAnswerOutline": [
+            "1 つでも書き込む goroutine があれば、組み込みの map は並行利用に対応していません。runtime はこれをベストエフォートで検出し、recover では捕まえられない致命的エラーでプロセスを止めます。",
+            "基本の修正は、map へのすべてのアクセスを sync.Mutex で囲むことです。読み取りが大半なら sync.RWMutex を使います。理解も検証も簡単です。",
+            "sync.Map が向くのは、ドキュメントにある 2 つのケースです。キーが 1 回書かれて何度も読まれる場合と、goroutine ごとに扱うキーの集合が重ならない場合です。頻繁に更新されるカウンター map では、mutex より速くならないことがよくあります。",
+            "カウンターなら、キーごとの atomic.Int64 を事前に固定で用意するか、キーのハッシュで map をシャーディングするとロック競合が減ります。",
+            "テストと負荷試験を -race 付きで実行します。クラッシュが再現しなくても、レース検出器が同期されていないアクセスを見つけます。"
+          ],
+          "pitfalls": [
+            "書き込みだけをロックし、読み取りを保護しない。書き込みと同時に起きる読み取りもデータ競合です。",
+            "recover() で復旧しようとする。map への並行書き込みは panic ではなく runtime の致命的エラーです。",
+            "なんとなく sync.Map に切り替え、効果を測らないまま型安全性を失う。"
+          ],
+          "followUps": [
+            "書き込みが頻繁な場合、sync.RWMutex はどう振る舞いますか。",
+            "map をどうシャーディングし、最初にいくつのシャードから始めますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-error-wrapping-is-as",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "go",
+        "code": "var ErrNotFound = errors.New(\"not found\")\n\nfunc loadUser(id string) (*User, error) {\n\tu, err := store.lookup(id)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"load user %s: %w\", id, err)\n\t}\n\treturn u, nil\n}\n\n// caller\nif err == ErrNotFound {\n\twriteStatus(w, http.StatusNotFound)\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Matching a wrapped sentinel error in Go with errors.Is and errors.As",
+          "prompt": "store.lookup returns ErrNotFound when the user does not exist. The caller should answer 404 in that case and 500 otherwise, but the `err == ErrNotFound` check never matches. Explain why, show what the caller should do instead, and describe how you would add an error type that carries the missing ID.",
+          "hints": [
+            "What does the %w verb add to the returned error that %v would not?",
+            "errors.Is and errors.As walk through something. What is it?"
+          ],
+          "goodAnswerOutline": [
+            "fmt.Errorf with %w returns a new error whose Unwrap method returns err. The new value is not equal to ErrNotFound, so == fails.",
+            "errors.Is(err, ErrNotFound) follows the Unwrap chain and compares each error, or calls its Is method, so it finds the wrapped sentinel.",
+            "For extra data, define a type such as NotFoundError with an ID field and an Error method, then match it with errors.As(err, &target) where target has the same type the code returns, for example *NotFoundError.",
+            "Since Go 1.20, fmt.Errorf accepts several %w verbs and errors.Join combines errors. Is and As search the whole tree.",
+            "Wrapping makes the inner error part of your API. Use %v when callers should not depend on the cause."
+          ],
+          "pitfalls": [
+            "Matching on the error text with strings.Contains.",
+            "Passing a non-pointer to errors.As, which panics, or a pointer of the wrong type, which never matches.",
+            "Adding the same context at every layer, so the final message repeats itself."
+          ],
+          "followUps": [
+            "When would you write a custom Is method on an error type?",
+            "How would you log the full chain while returning only a safe message to the client?"
+          ]
+        },
+        "es": {
+          "title": "Detectar un error centinela envuelto en Go con errors.Is y errors.As",
+          "prompt": "store.lookup devuelve ErrNotFound cuando el usuario no existe. El llamador debe responder 404 en ese caso y 500 en los demás, pero la comprobación `err == ErrNotFound` nunca coincide. Explica por qué, muestra qué debería hacer el llamador y describe cómo añadirías un tipo de error que lleve el ID que falta.",
+          "hints": [
+            "¿Qué añade el verbo %w al error devuelto que %v no añadiría?",
+            "errors.Is y errors.As recorren algo. ¿Qué recorren?"
+          ],
+          "goodAnswerOutline": [
+            "fmt.Errorf con %w devuelve un error nuevo cuyo método Unwrap devuelve err. El valor nuevo no es igual a ErrNotFound, así que == falla.",
+            "errors.Is(err, ErrNotFound) sigue la cadena de Unwrap y compara cada error, o llama a su método Is, de modo que encuentra el centinela envuelto.",
+            "Para llevar datos, define un tipo como NotFoundError con un campo ID y un método Error, y compruébalo con errors.As(err, &target), donde target tiene el mismo tipo que devuelve el código, por ejemplo *NotFoundError.",
+            "Desde Go 1.20, fmt.Errorf acepta varios %w y errors.Join combina errores. Is y As buscan en todo el árbol.",
+            "Envolver convierte el error interno en parte de tu API. Usa %v cuando los llamadores no deban depender de la causa."
+          ],
+          "pitfalls": [
+            "Comparar el texto del error con strings.Contains.",
+            "Pasar a errors.As algo que no es un puntero, lo que provoca un panic, o un puntero de tipo equivocado, que nunca coincide.",
+            "Añadir el mismo contexto en cada capa, de modo que el mensaje final se repite."
+          ],
+          "followUps": [
+            "¿Cuándo escribirías un método Is propio en un tipo de error?",
+            "¿Cómo registrarías la cadena completa devolviendo al cliente solo un mensaje seguro?"
+          ]
+        },
+        "fr": {
+          "title": "Reconnaître une erreur sentinelle enveloppée en Go avec errors.Is et errors.As",
+          "prompt": "store.lookup renvoie ErrNotFound quand l'utilisateur n'existe pas. L'appelant doit répondre 404 dans ce cas et 500 sinon, mais le test `err == ErrNotFound` ne correspond jamais. Expliquez pourquoi, montrez ce que l'appelant devrait faire et décrivez comment vous ajouteriez un type d'erreur qui porte l'ID manquant.",
+          "hints": [
+            "Qu'ajoute le verbe %w à l'erreur renvoyée, que %v n'ajouterait pas ?",
+            "errors.Is et errors.As parcourent quelque chose. Quoi ?"
+          ],
+          "goodAnswerOutline": [
+            "fmt.Errorf avec %w renvoie une nouvelle erreur dont la méthode Unwrap renvoie err. Cette nouvelle valeur n'est pas égale à ErrNotFound, donc == échoue.",
+            "errors.Is(err, ErrNotFound) suit la chaîne de Unwrap et compare chaque erreur, ou appelle sa méthode Is ; il trouve donc la sentinelle enveloppée.",
+            "Pour transporter des données, définissez un type comme NotFoundError avec un champ ID et une méthode Error, puis testez-le avec errors.As(err, &target), où target a le type que le code renvoie, par exemple *NotFoundError.",
+            "Depuis Go 1.20, fmt.Errorf accepte plusieurs %w et errors.Join combine des erreurs. Is et As parcourent tout l'arbre.",
+            "Envelopper fait de l'erreur interne une partie de votre API. Utilisez %v quand les appelants ne doivent pas dépendre de la cause."
+          ],
+          "pitfalls": [
+            "Comparer le texte de l'erreur avec strings.Contains.",
+            "Passer à errors.As une valeur qui n'est pas un pointeur, ce qui provoque un panic, ou un pointeur du mauvais type, qui ne correspond jamais.",
+            "Ajouter le même contexte à chaque couche, si bien que le message final se répète."
+          ],
+          "followUps": [
+            "Quand écririez-vous une méthode Is personnalisée sur un type d'erreur ?",
+            "Comment journaliseriez-vous toute la chaîne tout en ne renvoyant au client qu'un message sûr ?"
+          ]
+        },
+        "de": {
+          "title": "Einen gewrappten Sentinel-Fehler in Go mit errors.Is und errors.As erkennen",
+          "prompt": "store.lookup gibt ErrNotFound zurück, wenn der Nutzer nicht existiert. Der Aufrufer soll dann 404 liefern und sonst 500, aber die Prüfung `err == ErrNotFound` greift nie. Erklären Sie warum, zeigen Sie, was der Aufrufer stattdessen tun sollte, und beschreiben Sie, wie Sie einen Fehlertyp ergänzen würden, der die fehlende ID enthält.",
+          "hints": [
+            "Was fügt das Verb %w dem zurückgegebenen Fehler hinzu, was %v nicht tun würde?",
+            "errors.Is und errors.As durchlaufen etwas. Was genau?"
+          ],
+          "goodAnswerOutline": [
+            "fmt.Errorf mit %w liefert einen neuen Fehler, dessen Unwrap-Methode err zurückgibt. Der neue Wert ist nicht gleich ErrNotFound, daher schlägt == fehl.",
+            "errors.Is(err, ErrNotFound) folgt der Unwrap-Kette und vergleicht jeden Fehler oder ruft dessen Is-Methode auf. So findet es den gewrappten Sentinel.",
+            "Für Zusatzdaten definieren Sie einen Typ wie NotFoundError mit einem Feld ID und einer Error-Methode und prüfen ihn mit errors.As(err, &target). target hat dabei den Typ, den der Code zurückgibt, zum Beispiel *NotFoundError.",
+            "Seit Go 1.20 akzeptiert fmt.Errorf mehrere %w, und errors.Join kombiniert Fehler. Is und As durchsuchen den ganzen Baum.",
+            "Durch das Wrappen wird der innere Fehler Teil Ihrer API. Nutzen Sie %v, wenn sich Aufrufer nicht auf die Ursache verlassen sollen."
+          ],
+          "pitfalls": [
+            "Den Fehlertext mit strings.Contains vergleichen.",
+            "errors.As einen Nicht-Pointer übergeben, was eine Panic auslöst, oder einen Pointer des falschen Typs, der nie passt.",
+            "Auf jeder Schicht denselben Kontext anhängen, sodass sich die Meldung am Ende wiederholt."
+          ],
+          "followUps": [
+            "Wann würden Sie eine eigene Is-Methode für einen Fehlertyp schreiben?",
+            "Wie würden Sie die ganze Kette protokollieren und dem Client trotzdem nur eine unbedenkliche Meldung zurückgeben?"
+          ]
+        },
+        "ar": {
+          "title": "مطابقة خطأ حارس مغلَّف في Go باستخدام errors.Is و errors.As",
+          "prompt": "تعيد store.lookup القيمة ErrNotFound عندما لا يوجد المستخدم. يجب أن يرد المستدعي بـ 404 في هذه الحالة وبـ 500 في غيرها، لكن الفحص `err == ErrNotFound` لا يتطابق أبدًا. اشرح السبب، وبيّن ما يجب أن يفعله المستدعي بدلًا من ذلك، وصف كيف ستضيف نوع خطأ يحمل المعرّف المفقود.",
+          "hints": [
+            "ما الذي يضيفه الفعل %w إلى الخطأ المُعاد ولا يضيفه %v؟",
+            "تمر errors.Is و errors.As عبر شيء ما. ما هو؟"
+          ],
+          "goodAnswerOutline": [
+            "تعيد fmt.Errorf مع %w خطأً جديدًا تعيد دالته Unwrap القيمة err. هذه القيمة الجديدة لا تساوي ErrNotFound، لذلك يفشل ==.",
+            "تتبع errors.Is(err, ErrNotFound) سلسلة Unwrap وتقارن كل خطأ أو تستدعي دالته Is، فتعثر على الخطأ الحارس المغلَّف.",
+            "لحمل بيانات إضافية، عرّف نوعًا مثل NotFoundError فيه حقل ID ودالة Error، ثم طابقه باستخدام errors.As(err, &target) حيث يكون target من النوع نفسه الذي تعيده الشيفرة، مثل *NotFoundError.",
+            "منذ Go 1.20 تقبل fmt.Errorf عدة أفعال %w، وتدمج errors.Join عدة أخطاء. وتبحث Is و As في الشجرة كلها.",
+            "التغليف يجعل الخطأ الداخلي جزءًا من واجهتك البرمجية. استخدم %v عندما لا ينبغي أن يعتمد المستدعون على السبب."
+          ],
+          "pitfalls": [
+            "مطابقة نص الخطأ باستخدام strings.Contains.",
+            "تمرير قيمة ليست مؤشرًا إلى errors.As، مما يسبب panic، أو مؤشر من نوع خاطئ لا يتطابق أبدًا.",
+            "إضافة السياق نفسه في كل طبقة، فتتكرر الرسالة النهائية."
+          ],
+          "followUps": [
+            "متى تكتب دالة Is خاصة لنوع خطأ؟",
+            "كيف تسجّل السلسلة كاملة مع إعادة رسالة آمنة فقط إلى العميل؟"
+          ]
+        },
+        "ru": {
+          "title": "Распознать обёрнутую sentinel-ошибку в Go через errors.Is и errors.As",
+          "prompt": "store.lookup возвращает ErrNotFound, если пользователя нет. В этом случае вызывающий код должен ответить 404, в остальных 500, но проверка `err == ErrNotFound` никогда не срабатывает. Объясните почему, покажите, как правильно проверять, и опишите, как добавить тип ошибки с отсутствующим ID.",
+          "hints": [
+            "Что глагол %w добавляет к возвращаемой ошибке по сравнению с %v?",
+            "errors.Is и errors.As что-то обходят. Что именно?"
+          ],
+          "goodAnswerOutline": [
+            "fmt.Errorf с %w возвращает новую ошибку, у которой метод Unwrap возвращает err. Новое значение не равно ErrNotFound, поэтому == ложно.",
+            "errors.Is(err, ErrNotFound) идёт по цепочке Unwrap и сравнивает каждую ошибку или вызывает её метод Is, поэтому находит обёрнутую sentinel-ошибку.",
+            "Для дополнительных данных определите тип вроде NotFoundError с полем ID и методом Error и проверяйте его через errors.As(err, &target), где target имеет тот же тип, что возвращает код, например *NotFoundError.",
+            "Начиная с Go 1.20, fmt.Errorf принимает несколько %w, а errors.Join объединяет ошибки. Is и As ищут по всему дереву.",
+            "Обёртывание делает внутреннюю ошибку частью вашего API. Используйте %v, если вызывающий код не должен зависеть от причины."
+          ],
+          "pitfalls": [
+            "Сравнивать текст ошибки через strings.Contains.",
+            "Передавать в errors.As не указатель, что вызывает panic, или указатель не того типа, который никогда не совпадёт.",
+            "Добавлять один и тот же контекст на каждом уровне, так что итоговое сообщение повторяется."
+          ],
+          "followUps": [
+            "Когда вы бы написали собственный метод Is для типа ошибки?",
+            "Как записать в лог всю цепочку, а клиенту вернуть только безопасное сообщение?"
+          ]
+        },
+        "zh": {
+          "title": "在 Go 中用 errors.Is 和 errors.As 匹配被包装的哨兵错误",
+          "prompt": "用户不存在时，store.lookup 会返回 ErrNotFound。调用方应在这种情况下返回 404，其他情况返回 500，但 `err == ErrNotFound` 这个判断从未成立。请解释原因，说明调用方应该怎么写，并描述你会如何增加一个携带缺失 ID 的错误类型。",
+          "hints": [
+            "与 %v 相比，%w 动词给返回的错误多加了什么？",
+            "errors.Is 和 errors.As 会沿着某样东西逐层查找。是什么？"
+          ],
+          "goodAnswerOutline": [
+            "fmt.Errorf 配合 %w 会返回一个新错误，它的 Unwrap 方法返回 err。新值不等于 ErrNotFound，所以 == 不成立。",
+            "errors.Is(err, ErrNotFound) 沿着 Unwrap 链比较每个错误，或调用它的 Is 方法，因此能找到被包装的哨兵错误。",
+            "如需携带数据，可以定义 NotFoundError 之类的类型，包含 ID 字段和 Error 方法，再用 errors.As(err, &target) 匹配；target 的类型要与代码实际返回的类型一致，例如 *NotFoundError。",
+            "从 Go 1.20 起，fmt.Errorf 支持多个 %w，errors.Join 可以合并多个错误，Is 和 As 会搜索整棵错误树。",
+            "包装会让内部错误成为你 API 的一部分。如果不希望调用方依赖底层原因，就用 %v。"
+          ],
+          "pitfalls": [
+            "用 strings.Contains 比较错误文本。",
+            "给 errors.As 传入非指针会导致 panic，传入类型不对的指针则永远匹配不上。",
+            "每一层都添加同样的上下文，导致最终消息不断重复。"
+          ],
+          "followUps": [
+            "什么情况下你会为错误类型编写自定义的 Is 方法？",
+            "如何在日志中记录完整的错误链，同时只给客户端返回安全的信息？"
+          ]
+        },
+        "ja": {
+          "title": "Go でラップされたセンチネルエラーを errors.Is と errors.As で判定する",
+          "prompt": "ユーザーが存在しないとき、store.lookup は ErrNotFound を返します。呼び出し側はその場合に 404、それ以外は 500 を返したいのですが、`err == ErrNotFound` の判定は一度も成立しません。理由を説明し、呼び出し側の正しい書き方を示し、見つからなかった ID を持つエラー型をどう追加するかを述べてください。",
+          "hints": [
+            "%w 動詞は、%v にはない何を戻り値のエラーに加えますか。",
+            "errors.Is と errors.As は何かをたどります。それは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "%w を使った fmt.Errorf は、Unwrap メソッドで err を返す新しいエラーを返します。新しい値は ErrNotFound と等しくないので == は偽になります。",
+            "errors.Is(err, ErrNotFound) は Unwrap の連鎖をたどって各エラーを比較するか、その Is メソッドを呼ぶので、ラップされたセンチネルを見つけられます。",
+            "追加情報を持たせるなら、ID フィールドと Error メソッドを持つ NotFoundError のような型を定義し、errors.As(err, &target) で判定します。target はコードが実際に返す型、たとえば *NotFoundError にします。",
+            "Go 1.20 以降、fmt.Errorf は複数の %w を受け付け、errors.Join で複数のエラーをまとめられます。Is と As はツリー全体を探索します。",
+            "ラップすると内側のエラーが API の一部になります。呼び出し側に原因へ依存させたくないなら %v を使います。"
+          ],
+          "pitfalls": [
+            "strings.Contains でエラーメッセージを比較する。",
+            "errors.As にポインターでない値を渡して panic させる、または型の違うポインターを渡して一致しないままにする。",
+            "各層で同じ文脈を付け足し、最終的なメッセージが重複だらけになる。"
+          ],
+          "followUps": [
+            "どんなときにエラー型へ独自の Is メソッドを実装しますか。",
+            "チェーン全体はログに残しつつ、クライアントには安全なメッセージだけを返すにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-typed-nil-interface-error",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "go",
+      "roleIds": ["backend-engineer", "software-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "go",
+        "code": "type ValidationError struct{ Field string }\n\nfunc (e *ValidationError) Error() string {\n\treturn \"invalid \" + e.Field\n}\n\nfunc validate(name string) error {\n\tvar verr *ValidationError\n\tif name == \"\" {\n\t\tverr = &ValidationError{Field: \"name\"}\n\t}\n\treturn verr\n}\n\nfunc main() {\n\tif err := validate(\"gopher\"); err != nil {\n\t\tfmt.Println(\"validation failed\")\n\t}\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Why validate returns a non-nil error for valid input in Go",
+          "prompt": "The input \"gopher\" is valid, yet this program prints \"validation failed\". Explain exactly why the nil check fails, how you would fix validate, and what would happen if the caller called err.Error() here.",
+          "hints": [
+            "An interface value stores two things. What are they?",
+            "What is the dynamic type of the error that validate returns on the success path?"
+          ],
+          "goodAnswerOutline": [
+            "An interface value holds a dynamic type and a value. It equals nil only when both are unset.",
+            "return verr converts a nil *ValidationError into an error whose dynamic type is *ValidationError, so the interface is not nil even though the pointer inside it is.",
+            "Fix: return a literal nil on the success path, or declare the variable as type error. Return a concrete error pointer only from the branch that builds one.",
+            "Calling err.Error() directly would dereference the nil pointer inside Error, because it reads e.Field, and panic.",
+            "Linters such as staticcheck can flag some of these comparisons, but the habit of returning nil explicitly is what prevents the bug."
+          ],
+          "pitfalls": [
+            "Saying the pointer is nil so the error must be nil, without describing the type and value pair.",
+            "Working around it in the caller with reflection instead of fixing the function."
+          ],
+          "followUps": [
+            "Where else does the typed-nil problem appear besides error values?",
+            "Is it ever correct for a method to work on a nil pointer receiver?"
+          ]
+        },
+        "es": {
+          "title": "Por qué validate devuelve un error no nil con una entrada válida en Go",
+          "prompt": "La entrada \"gopher\" es válida y, aun así, el programa imprime \"validation failed\". Explica con precisión por qué falla la comprobación de nil, cómo corregirías validate y qué pasaría si el llamador ejecutara err.Error() aquí.",
+          "hints": [
+            "Un valor de interfaz guarda dos cosas. ¿Cuáles?",
+            "¿Cuál es el tipo dinámico del error que devuelve validate en el caso de éxito?"
+          ],
+          "goodAnswerOutline": [
+            "Un valor de interfaz contiene un tipo dinámico y un valor. Solo es igual a nil cuando ambos están vacíos.",
+            "return verr convierte un *ValidationError nil en un error cuyo tipo dinámico es *ValidationError, así que la interfaz no es nil aunque el puntero que contiene sí lo sea.",
+            "Corrección: devolver un nil literal en el caso de éxito, o declarar la variable como error. Devolver un puntero de error concreto solo en la rama que lo construye.",
+            "Llamar directamente a err.Error() desreferenciaría el puntero nil dentro de Error, porque lee e.Field, y provocaría un panic.",
+            "Linters como staticcheck pueden señalar algunas de estas comparaciones, pero lo que evita el fallo es la costumbre de devolver nil de forma explícita."
+          ],
+          "pitfalls": [
+            "Decir que el puntero es nil y por tanto el error también, sin describir el par tipo y valor.",
+            "Esquivarlo en el llamador con reflexión en lugar de corregir la función."
+          ],
+          "followUps": [
+            "¿Dónde más aparece el problema del nil con tipo, aparte de los errores?",
+            "¿Es correcto alguna vez que un método funcione con un receptor puntero nil?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi validate renvoie une erreur non nil pour une entrée valide en Go",
+          "prompt": "L'entrée \"gopher\" est valide, pourtant le programme affiche \"validation failed\". Expliquez précisément pourquoi le test de nil échoue, comment vous corrigeriez validate et ce qui se passerait si l'appelant appelait err.Error() ici.",
+          "hints": [
+            "Une valeur d'interface stocke deux choses. Lesquelles ?",
+            "Quel est le type dynamique de l'erreur renvoyée par validate dans le cas de succès ?"
+          ],
+          "goodAnswerOutline": [
+            "Une valeur d'interface contient un type dynamique et une valeur. Elle n'est égale à nil que si les deux sont absents.",
+            "return verr convertit un *ValidationError nil en une erreur dont le type dynamique est *ValidationError : l'interface n'est donc pas nil, même si le pointeur qu'elle contient l'est.",
+            "Correction : renvoyer un nil littéral dans le cas de succès, ou déclarer la variable avec le type error. Ne renvoyer un pointeur d'erreur concret que depuis la branche qui le construit.",
+            "Appeler err.Error() directement déréférencerait le pointeur nil dans Error, qui lit e.Field, et provoquerait un panic.",
+            "Des linters comme staticcheck repèrent certaines de ces comparaisons, mais c'est l'habitude de renvoyer nil explicitement qui évite le bogue."
+          ],
+          "pitfalls": [
+            "Dire que le pointeur est nil donc l'erreur aussi, sans parler de la paire type et valeur.",
+            "Contourner le problème chez l'appelant avec de la réflexion au lieu de corriger la fonction."
+          ],
+          "followUps": [
+            "Où retrouve-t-on ce problème de nil typé en dehors des erreurs ?",
+            "Est-il parfois correct qu'une méthode fonctionne avec un récepteur pointeur nil ?"
+          ]
+        },
+        "de": {
+          "title": "Warum validate in Go bei gültiger Eingabe einen Fehler ungleich nil liefert",
+          "prompt": "Die Eingabe \"gopher\" ist gültig, trotzdem gibt das Programm \"validation failed\" aus. Erklären Sie genau, warum die nil-Prüfung fehlschlägt, wie Sie validate korrigieren würden und was passieren würde, wenn der Aufrufer hier err.Error() aufriefe.",
+          "hints": [
+            "Ein Interface-Wert speichert zwei Dinge. Welche?",
+            "Welchen dynamischen Typ hat der Fehler, den validate im Erfolgsfall zurückgibt?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Interface-Wert besteht aus einem dynamischen Typ und einem Wert. Er ist nur dann gleich nil, wenn beides fehlt.",
+            "return verr wandelt einen nil-*ValidationError in einen error mit dem dynamischen Typ *ValidationError um. Das Interface ist also nicht nil, obwohl der enthaltene Pointer es ist.",
+            "Korrektur: Im Erfolgsfall ein literales nil zurückgeben oder die Variable als error deklarieren. Einen konkreten Fehler-Pointer nur in dem Zweig zurückgeben, der ihn erzeugt.",
+            "Ein direkter Aufruf von err.Error() würde in Error den nil-Pointer dereferenzieren, weil e.Field gelesen wird, und eine Panic auslösen.",
+            "Linter wie staticcheck erkennen manche dieser Vergleiche, aber vermeiden lässt sich der Fehler vor allem durch die Gewohnheit, nil explizit zurückzugeben."
+          ],
+          "pitfalls": [
+            "Behaupten, der Pointer sei nil und deshalb auch der Fehler, ohne das Paar aus Typ und Wert zu erklären.",
+            "Das Problem beim Aufrufer mit Reflection umgehen, statt die Funktion zu korrigieren."
+          ],
+          "followUps": [
+            "Wo taucht das Problem des typisierten nil außer bei Fehlerwerten noch auf?",
+            "Ist es jemals richtig, dass eine Methode mit einem nil-Pointer-Receiver arbeitet?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا تعيد validate خطأً غير nil لمدخل صالح في Go",
+          "prompt": "المدخل \"gopher\" صالح، ومع ذلك يطبع البرنامج \"validation failed\". اشرح بدقة لماذا يفشل فحص nil، وكيف ستصلح validate، وماذا سيحدث لو استدعى المستدعي err.Error() هنا.",
+          "hints": [
+            "قيمة الواجهة (interface) تخزن شيئين. ما هما؟",
+            "ما النوع الديناميكي للخطأ الذي تعيده validate في مسار النجاح؟"
+          ],
+          "goodAnswerOutline": [
+            "قيمة الواجهة تحمل نوعًا ديناميكيًا وقيمة. ولا تساوي nil إلا عندما يكون كلاهما فارغًا.",
+            "التعليمة return verr تحوّل مؤشر *ValidationError فارغًا إلى error نوعه الديناميكي *ValidationError، لذلك لا تكون الواجهة nil مع أن المؤشر داخلها nil.",
+            "الإصلاح: أعد nil حرفيًا في مسار النجاح، أو عرّف المتغير من النوع error. ولا تُعد مؤشر خطأ ملموسًا إلا من الفرع الذي ينشئه.",
+            "استدعاء err.Error() مباشرة سيؤدي إلى إلغاء مرجعية المؤشر الفارغ داخل Error لأنها تقرأ e.Field، فيحدث panic.",
+            "يمكن لأدوات فحص مثل staticcheck رصد بعض هذه المقارنات، لكن ما يمنع الخطأ فعلًا هو التعوّد على إعادة nil صراحةً."
+          ],
+          "pitfalls": [
+            "القول إن المؤشر nil وبالتالي الخطأ nil، دون شرح ثنائية النوع والقيمة.",
+            "الالتفاف على المشكلة عند المستدعي باستخدام reflection بدلًا من إصلاح الدالة."
+          ],
+          "followUps": [
+            "أين تظهر مشكلة nil ذي النوع غير قيم الأخطاء؟",
+            "هل يصح أحيانًا أن تعمل دالة على مستقبِل مؤشر قيمته nil؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему validate в Go возвращает ненулевую ошибку для корректного ввода",
+          "prompt": "Ввод \"gopher\" корректен, но программа печатает \"validation failed\". Объясните, почему именно не срабатывает проверка на nil, как исправить validate и что произойдёт, если вызывающий код здесь вызовет err.Error().",
+          "hints": [
+            "Значение интерфейса хранит две вещи. Какие?",
+            "Какой динамический тип у ошибки, которую validate возвращает при успехе?"
+          ],
+          "goodAnswerOutline": [
+            "Значение интерфейса состоит из динамического типа и значения. Оно равно nil, только если пусты оба.",
+            "return verr превращает nil-указатель *ValidationError в error с динамическим типом *ValidationError, поэтому интерфейс не nil, хотя указатель внутри него nil.",
+            "Исправление: при успехе возвращать литерал nil или объявить переменную с типом error. Конкретный указатель на ошибку возвращать только из ветки, которая его создаёт.",
+            "Прямой вызов err.Error() разыменует nil-указатель внутри Error, потому что метод читает e.Field, и вызовет panic.",
+            "Линтеры вроде staticcheck ловят часть таких сравнений, но от ошибки защищает именно привычка явно возвращать nil."
+          ],
+          "pitfalls": [
+            "Говорить, что указатель nil, значит и ошибка nil, не объясняя пару из типа и значения.",
+            "Обходить проблему в вызывающем коде через reflection вместо исправления функции."
+          ],
+          "followUps": [
+            "Где ещё, кроме ошибок, встречается проблема типизированного nil?",
+            "Бывает ли правильно, что метод работает с nil-указателем в качестве получателя?"
+          ]
+        },
+        "zh": {
+          "title": "为什么 Go 中 validate 对合法输入也返回非 nil 错误",
+          "prompt": "输入 \"gopher\" 是合法的，但程序却打印了 \"validation failed\"。请准确解释 nil 判断为什么不成立、你会如何修复 validate，以及如果调用方在这里调用 err.Error() 会发生什么。",
+          "hints": [
+            "接口值内部保存了两样东西，分别是什么？",
+            "validate 在成功路径上返回的错误，其动态类型是什么？"
+          ],
+          "goodAnswerOutline": [
+            "接口值包含动态类型和值两部分，只有两者都为空时才等于 nil。",
+            "return verr 把一个为 nil 的 *ValidationError 转换成动态类型为 *ValidationError 的 error，所以即使内部指针是 nil，接口本身也不是 nil。",
+            "修复方法：在成功路径直接返回字面量 nil，或者把变量声明为 error 类型。只在真正构造错误的分支里返回具体的错误指针。",
+            "直接调用 err.Error() 会在 Error 方法里读取 e.Field，从而解引用空指针并触发 panic。",
+            "staticcheck 等 linter 能发现其中一部分比较，但真正避免这个问题的是显式返回 nil 的习惯。"
+          ],
+          "pitfalls": [
+            "只说指针是 nil 所以错误也是 nil，而不解释类型与值这一对组合。",
+            "在调用方用反射绕过问题，而不是修复函数本身。"
+          ],
+          "followUps": [
+            "除了错误值，带类型的 nil 问题还会出现在哪里？",
+            "方法在 nil 指针接收者上正常工作，这种做法是否有合理的场景？"
+          ]
+        },
+        "ja": {
+          "title": "Go の validate が正しい入力でも nil でないエラーを返す理由",
+          "prompt": "入力 \"gopher\" は正しいのに、プログラムは \"validation failed\" と表示します。nil 判定が成立しない理由を正確に説明し、validate の直し方と、ここで呼び出し側が err.Error() を呼んだ場合に何が起きるかを述べてください。",
+          "hints": [
+            "インターフェース値は 2 つのものを保持しています。何と何ですか。",
+            "成功時に validate が返すエラーの動的型は何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "インターフェース値は動的型と値を持ちます。nil と等しいのは両方とも空のときだけです。",
+            "return verr は nil の *ValidationError を、動的型が *ValidationError の error に変換します。中のポインターは nil でも、インターフェース自体は nil になりません。",
+            "修正: 成功時はリテラルの nil を返すか、変数を error 型で宣言します。具体的なエラーのポインターは、それを生成する分岐からだけ返します。",
+            "err.Error() を直接呼ぶと、Error が e.Field を読むため nil ポインターの参照外しが起きて panic します。",
+            "staticcheck などのリンターはこうした比較の一部を検出できますが、バグを防ぐのは nil を明示的に返す習慣です。"
+          ],
+          "pitfalls": [
+            "型と値の組を説明せず、ポインターが nil だからエラーも nil だと言ってしまう。",
+            "関数を直さずに、呼び出し側でリフレクションを使って回避する。"
+          ],
+          "followUps": [
+            "エラー以外で、型付き nil の問題はどこに現れますか。",
+            "メソッドが nil ポインターのレシーバーで動作するのが正しい場合はありますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "go-slice-append-shared-backing",
+      "kind": "language",
+      "topicId": "arrays",
+      "patternId": "arrays",
+      "languageId": "go",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "go",
+        "code": "func main() {\n\tbase := make([]int, 3, 10)\n\ta := append(base, 1)\n\tb := append(base, 2)\n\tfmt.Println(a[3], b[3])\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Predicting the output when two appends share one Go backing array",
+          "prompt": "What does this program print, and why? Then explain how you would write a function that appends to a slice it receives from a caller without surprising that caller.",
+          "hints": [
+            "Compare the length and the capacity of base before each append.",
+            "Does append allocate a new array when there is spare capacity?"
+          ],
+          "goodAnswerOutline": [
+            "A slice header holds a pointer, a length and a capacity. Assigning a slice copies the header, not the elements.",
+            "base has length 3 and capacity 10, so both appends write index 3 of the same array. The second append overwrites the first, and the program prints 2 2.",
+            "append allocates a new array only when capacity runs out, so whether two slices share memory depends on capacity. That is why this bug often appears only for some inputs.",
+            "To force a copy on the next append, use a full slice expression such as base[:len(base):len(base)], or copy explicitly with slices.Clone (Go 1.21).",
+            "A function that may grow a slice should return the result, and its documentation should say whether it can modify the caller's elements."
+          ],
+          "pitfalls": [
+            "Assuming append always copies, and predicting 1 2.",
+            "Stating that slices always double when they grow. The growth policy depends on the size and has changed between Go versions."
+          ],
+          "followUps": [
+            "How can a small subslice keep a very large array alive, and how do you fix it?",
+            "What does the program print if base is created with make([]int, 3) instead?"
+          ]
+        },
+        "es": {
+          "title": "Predecir la salida cuando dos append comparten el mismo array subyacente en Go",
+          "prompt": "¿Qué imprime este programa y por qué? Después explica cómo escribirías una función que añade elementos a un slice recibido del llamador sin sorprender a ese llamador.",
+          "hints": [
+            "Compara la longitud y la capacidad de base antes de cada append.",
+            "¿Reserva append un array nuevo cuando todavía queda capacidad?"
+          ],
+          "goodAnswerOutline": [
+            "La cabecera de un slice guarda un puntero, una longitud y una capacidad. Asignar un slice copia la cabecera, no los elementos.",
+            "base tiene longitud 3 y capacidad 10, así que los dos append escriben en el índice 3 del mismo array. El segundo sobrescribe al primero y el programa imprime 2 2.",
+            "append solo reserva un array nuevo cuando se agota la capacidad, de modo que compartir memoria depende de la capacidad. Por eso este fallo suele aparecer solo con algunas entradas.",
+            "Para forzar una copia en el siguiente append, usa una expresión de slice completa como base[:len(base):len(base)], o copia de forma explícita con slices.Clone (Go 1.21).",
+            "Una función que puede hacer crecer un slice debe devolver el resultado, y su documentación debe indicar si puede modificar los elementos del llamador."
+          ],
+          "pitfalls": [
+            "Suponer que append siempre copia y predecir 1 2.",
+            "Afirmar que los slices siempre duplican su tamaño al crecer. La política de crecimiento depende del tamaño y ha cambiado entre versiones de Go."
+          ],
+          "followUps": [
+            "¿Cómo puede un subslice pequeño mantener vivo un array muy grande y cómo se evita?",
+            "¿Qué imprime el programa si base se crea con make([]int, 3)?"
+          ]
+        },
+        "fr": {
+          "title": "Prédire la sortie quand deux append partagent le même tableau sous-jacent en Go",
+          "prompt": "Qu'affiche ce programme, et pourquoi ? Expliquez ensuite comment vous écririez une fonction qui ajoute des éléments à un slice reçu de l'appelant sans surprendre cet appelant.",
+          "hints": [
+            "Comparez la longueur et la capacité de base avant chaque append.",
+            "append alloue-t-il un nouveau tableau quand il reste de la capacité ?"
+          ],
+          "goodAnswerOutline": [
+            "L'en-tête d'un slice contient un pointeur, une longueur et une capacité. Affecter un slice copie l'en-tête, pas les éléments.",
+            "base a une longueur de 3 et une capacité de 10 : les deux append écrivent donc à l'indice 3 du même tableau. Le second écrase le premier et le programme affiche 2 2.",
+            "append n'alloue un nouveau tableau que lorsque la capacité est épuisée ; le partage de mémoire dépend donc de la capacité. C'est pourquoi ce bogue n'apparaît souvent qu'avec certaines entrées.",
+            "Pour forcer une copie au prochain append, utilisez une expression de slice complète comme base[:len(base):len(base)], ou copiez explicitement avec slices.Clone (Go 1.21).",
+            "Une fonction qui peut agrandir un slice doit renvoyer le résultat, et sa documentation doit préciser si elle peut modifier les éléments de l'appelant."
+          ],
+          "pitfalls": [
+            "Supposer qu'append copie toujours et prédire 1 2.",
+            "Affirmer qu'un slice double toujours de taille. La politique de croissance dépend de la taille et a changé selon les versions de Go."
+          ],
+          "followUps": [
+            "Comment un petit sous-slice peut-il garder en vie un très grand tableau, et comment l'éviter ?",
+            "Qu'affiche le programme si base est créé avec make([]int, 3) ?"
+          ]
+        },
+        "de": {
+          "title": "Die Ausgabe vorhersagen, wenn sich zwei append-Aufrufe ein Go-Array teilen",
+          "prompt": "Was gibt dieses Programm aus und warum? Erklären Sie danach, wie Sie eine Funktion schreiben würden, die an einen vom Aufrufer übergebenen Slice anhängt, ohne den Aufrufer zu überraschen.",
+          "hints": [
+            "Vergleichen Sie Länge und Kapazität von base vor jedem append.",
+            "Legt append ein neues Array an, wenn noch Kapazität frei ist?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Slice-Header enthält einen Pointer, eine Länge und eine Kapazität. Eine Zuweisung kopiert den Header, nicht die Elemente.",
+            "base hat Länge 3 und Kapazität 10. Beide append-Aufrufe schreiben deshalb an Index 3 desselben Arrays, der zweite überschreibt den ersten, und das Programm gibt 2 2 aus.",
+            "append legt nur dann ein neues Array an, wenn die Kapazität erschöpft ist. Ob zwei Slices Speicher teilen, hängt also von der Kapazität ab, deshalb tritt der Fehler oft nur bei bestimmten Eingaben auf.",
+            "Um beim nächsten append eine Kopie zu erzwingen, nutzen Sie einen vollständigen Slice-Ausdruck wie base[:len(base):len(base)] oder kopieren explizit mit slices.Clone (Go 1.21).",
+            "Eine Funktion, die einen Slice vergrößern kann, sollte das Ergebnis zurückgeben, und ihre Dokumentation sollte sagen, ob sie Elemente des Aufrufers verändern darf."
+          ],
+          "pitfalls": [
+            "Annehmen, dass append immer kopiert, und 1 2 vorhersagen.",
+            "Behaupten, Slices verdoppeln sich beim Wachsen immer. Die Wachstumsstrategie hängt von der Größe ab und hat sich zwischen Go-Versionen geändert."
+          ],
+          "followUps": [
+            "Wie kann ein kleiner Teil-Slice ein sehr großes Array am Leben halten, und wie beheben Sie das?",
+            "Was gibt das Programm aus, wenn base mit make([]int, 3) erzeugt wird?"
+          ]
+        },
+        "ar": {
+          "title": "توقّع المخرجات عندما يشترك استدعاءا append في المصفوفة نفسها في Go",
+          "prompt": "ماذا يطبع هذا البرنامج ولماذا؟ ثم اشرح كيف تكتب دالة تضيف عناصر إلى slice استلمته من المستدعي دون أن تفاجئ ذلك المستدعي.",
+          "hints": [
+            "قارن طول base وسعتها قبل كل append.",
+            "هل تحجز append مصفوفة جديدة عندما تبقى سعة غير مستخدمة؟"
+          ],
+          "goodAnswerOutline": [
+            "ترويسة الـ slice تحمل مؤشرًا وطولًا وسعة. إسناد slice ينسخ الترويسة وليس العناصر.",
+            "طول base يساوي 3 وسعتها 10، لذلك يكتب استدعاءا append في الموضع 3 من المصفوفة نفسها. يكتب الثاني فوق الأول، ويطبع البرنامج 2 2.",
+            "لا تحجز append مصفوفة جديدة إلا عند نفاد السعة، فاشتراك الـ slices في الذاكرة يتوقف على السعة. لهذا يظهر هذا الخطأ غالبًا مع بعض المدخلات فقط.",
+            "لفرض النسخ عند الـ append التالي استخدم تعبير slice كاملًا مثل base[:len(base):len(base)]، أو انسخ صراحةً باستخدام slices.Clone (Go 1.21).",
+            "الدالة التي قد تكبّر slice يجب أن تعيد النتيجة، ويجب أن توضح وثائقها ما إذا كانت قد تعدّل عناصر المستدعي."
+          ],
+          "pitfalls": [
+            "افتراض أن append تنسخ دائمًا وتوقّع 1 2.",
+            "القول إن الـ slices تتضاعف دائمًا عند النمو. سياسة النمو تعتمد على الحجم وتغيّرت بين إصدارات Go."
+          ],
+          "followUps": [
+            "كيف يمكن لـ slice فرعية صغيرة أن تُبقي مصفوفة كبيرة جدًا في الذاكرة، وكيف تعالج ذلك؟",
+            "ماذا يطبع البرنامج إذا أُنشئت base باستخدام make([]int, 3)؟"
+          ]
+        },
+        "ru": {
+          "title": "Предсказать вывод, когда два append в Go делят один базовый массив",
+          "prompt": "Что выведет эта программа и почему? Затем объясните, как написать функцию, которая добавляет элементы в slice, полученный от вызывающего кода, и не преподносит ему сюрпризов.",
+          "hints": [
+            "Сравните длину и ёмкость base перед каждым append.",
+            "Выделяет ли append новый массив, если ёмкость ещё есть?"
+          ],
+          "goodAnswerOutline": [
+            "Заголовок slice хранит указатель, длину и ёмкость. Присваивание копирует заголовок, а не элементы.",
+            "У base длина 3 и ёмкость 10, поэтому оба append пишут в индекс 3 одного и того же массива. Второй перезаписывает первый, и программа печатает 2 2.",
+            "append выделяет новый массив, только когда ёмкость закончилась, так что общая память зависит от ёмкости. Поэтому такая ошибка часто проявляется лишь на части входных данных.",
+            "Чтобы следующий append гарантированно скопировал данные, используйте полное выражение среза вроде base[:len(base):len(base)] или копируйте явно через slices.Clone (Go 1.21).",
+            "Функция, которая может увеличить slice, должна возвращать результат, а в её документации должно быть сказано, может ли она менять элементы вызывающего кода."
+          ],
+          "pitfalls": [
+            "Считать, что append всегда копирует, и предсказать 1 2.",
+            "Утверждать, что slice при росте всегда удваивается. Стратегия роста зависит от размера и менялась между версиями Go."
+          ],
+          "followUps": [
+            "Как маленький подсрез может удерживать в памяти очень большой массив и как это исправить?",
+            "Что выведет программа, если создать base через make([]int, 3)?"
+          ]
+        },
+        "zh": {
+          "title": "两次 append 共用同一底层数组时 Go 程序会输出什么",
+          "prompt": "这段程序会打印什么？为什么？接着说明，如果要写一个函数往调用方传入的 slice 里追加元素，怎样做才不会给调用方带来意外。",
+          "hints": [
+            "比较每次 append 之前 base 的长度和容量。",
+            "容量还有剩余时，append 会分配新数组吗？"
+          ],
+          "goodAnswerOutline": [
+            "slice 头包含指针、长度和容量。赋值 slice 只复制这个头，不复制元素。",
+            "base 的长度是 3、容量是 10，所以两次 append 都写入同一数组的下标 3。第二次覆盖第一次，程序打印 2 2。",
+            "只有容量用完时 append 才会分配新数组，所以两个 slice 是否共享内存取决于容量。这也是这类 bug 常常只在部分输入下出现的原因。",
+            "要让下一次 append 必然复制，可以使用完整切片表达式 base[:len(base):len(base)]，或者用 slices.Clone（Go 1.21）显式复制。",
+            "可能扩容 slice 的函数应当返回结果，并在文档中说明是否会修改调用方的元素。"
+          ],
+          "pitfalls": [
+            "以为 append 总会复制，于是预测输出 1 2。",
+            "断言 slice 扩容时总是翻倍。实际的增长策略取决于大小，而且在不同 Go 版本之间有过调整。"
+          ],
+          "followUps": [
+            "一个很小的子切片为什么可能让一个很大的数组无法释放？如何解决？",
+            "如果 base 改用 make([]int, 3) 创建，程序会打印什么？"
+          ]
+        },
+        "ja": {
+          "title": "2 つの append が同じ基底配列を共有するときの Go の出力を予測する",
+          "prompt": "このプログラムは何を出力しますか。その理由も説明してください。続けて、呼び出し側から受け取った slice に要素を追加する関数を、呼び出し側を驚かせないように書くにはどうするかを述べてください。",
+          "hints": [
+            "各 append の前に base の長さと容量を比べてください。",
+            "容量に余裕があるとき、append は新しい配列を確保しますか。"
+          ],
+          "goodAnswerOutline": [
+            "slice ヘッダーはポインター、長さ、容量を持ちます。slice の代入でコピーされるのはヘッダーで、要素ではありません。",
+            "base は長さ 3、容量 10 なので、2 つの append はどちらも同じ配列のインデックス 3 に書き込みます。2 回目が 1 回目を上書きし、出力は 2 2 です。",
+            "append が新しい配列を確保するのは容量が尽きたときだけなので、メモリを共有するかどうかは容量次第です。そのため、このバグは一部の入力でしか現れないことがよくあります。",
+            "次の append で必ずコピーさせるには、base[:len(base):len(base)] のような完全スライス式を使うか、slices.Clone（Go 1.21）で明示的にコピーします。",
+            "slice を伸ばす可能性のある関数は結果を返すべきです。また、呼び出し側の要素を書き換えるかどうかをドキュメントに書いておきます。"
+          ],
+          "pitfalls": [
+            "append は常にコピーすると考えて 1 2 と答える。",
+            "slice は伸びるとき必ず 2 倍になると言い切る。拡張の方針はサイズによって異なり、Go のバージョン間でも変わっています。"
+          ],
+          "followUps": [
+            "小さな部分 slice が巨大な配列を解放させないのはなぜですか。どう直しますか。",
+            "base を make([]int, 3) で作った場合、出力はどうなりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

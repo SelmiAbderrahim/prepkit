@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "py-customer-bundle-import",
+    "mode": "review",
+    "language": "python",
+    "difficulty": "hard",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review a zip import job with a parallel row counter",
+        "brief": "A reporting service (call it X) lets customers upload a zip of CSV reports. import_bundle extracts the zip under /srv/imports/<customer_id>/, counts the data rows of every CSV in a thread pool and adds them to row_counts, which a metrics endpoint reads. customer_id comes from the authenticated session and is a UUID. Requirements: no file may be written outside the customer’s directory; archives over 200 MB uncompressed are rejected before anything is written; one large file must not exhaust the worker’s memory; row_counts must be exact even when many files are counted at once. Review the assistant’s code. Point to the lines that are wrong, explain what breaks and for whom, and say how you would fix and test it."
+      },
+      "es": {
+        "title": "Revisa una importación de zip con un contador de filas en paralelo",
+        "brief": "Un servicio de informes (llamémoslo X) permite a los clientes subir un zip con informes CSV. import_bundle extrae el zip en /srv/imports/<customer_id>/, cuenta las filas de datos de cada CSV en un grupo de hilos y las suma en row_counts, que lee un endpoint de métricas. customer_id viene de la sesión autenticada y es un UUID. Requisitos: no se puede escribir ningún archivo fuera del directorio del cliente; los archivos comprimidos de más de 200 MB descomprimidos se rechazan antes de escribir nada; un archivo grande no debe agotar la memoria del proceso; row_counts debe ser exacto aunque se cuenten muchos archivos a la vez. Revisa el código del asistente. Señala las líneas incorrectas, explica qué falla y a quién afecta, y di cómo lo corregirías y cómo lo probarías."
+      },
+      "fr": {
+        "title": "Relire un import de zip avec un compteur de lignes parallèle",
+        "brief": "Un service de rapports (appelons-le X) permet aux clients de téléverser un zip de rapports CSV. import_bundle extrait le zip dans /srv/imports/<customer_id>/, compte les lignes de données de chaque CSV dans un pool de threads et les ajoute à row_counts, que lit un endpoint de métriques. customer_id provient de la session authentifiée et est un UUID. Exigences : aucun fichier ne doit être écrit hors du répertoire du client ; les archives de plus de 200 Mo une fois décompressées sont refusées avant toute écriture ; un gros fichier ne doit pas épuiser la mémoire du worker ; row_counts doit être exact même quand de nombreux fichiers sont comptés en même temps. Relisez le code de l’assistant. Indiquez les lignes fautives, expliquez ce qui casse et pour qui, et dites comment vous le corrigeriez et le testeriez."
+      },
+      "de": {
+        "title": "Einen Zip-Import mit parallelem Zeilenzähler prüfen",
+        "brief": "Ein Reporting-Dienst (nennen wir ihn X) lässt Kunden ein Zip mit CSV-Berichten hochladen. import_bundle entpackt das Zip nach /srv/imports/<customer_id>/, zählt die Datenzeilen jeder CSV in einem Thread-Pool und addiert sie zu row_counts, das ein Metrik-Endpunkt liest. customer_id stammt aus der authentifizierten Sitzung und ist eine UUID. Anforderungen: Keine Datei darf außerhalb des Kundenverzeichnisses geschrieben werden; Archive mit mehr als 200 MB entpackter Größe werden abgelehnt, bevor etwas geschrieben wird; eine große Datei darf den Speicher des Workers nicht erschöpfen; row_counts muss exakt sein, auch wenn viele Dateien gleichzeitig gezählt werden. Prüfen Sie den Code des Assistenten. Zeigen Sie auf die fehlerhaften Zeilen, erklären Sie, was kaputtgeht und wen es trifft, und sagen Sie, wie Sie es beheben und testen würden."
+      },
+      "ar": {
+        "title": "مراجعة مهمة استيراد ملف zip مع عدّاد صفوف متوازٍ",
+        "brief": "تتيح خدمة تقارير (لنسمّها X) للعملاء رفع ملف zip يضم تقارير CSV. تستخرج import_bundle الملف داخل /srv/imports/<customer_id>/، ثم تعدّ صفوف البيانات في كل ملف CSV ضمن مجموعة خيوط وتضيفها إلى row_counts التي تقرؤها نقطة نهاية للمقاييس. يأتي customer_id من الجلسة الموثّقة وهو UUID. المتطلبات: لا يجوز كتابة أي ملف خارج مجلد العميل؛ تُرفض الأرشيفات التي يتجاوز حجمها بعد فك الضغط 200 ميغابايت قبل كتابة أي شيء؛ يجب ألا يستنفد ملف كبير واحد ذاكرة العامل؛ يجب أن تكون row_counts دقيقة حتى عند عدّ ملفات كثيرة في آن واحد. راجع شيفرة المساعد. حدّد الأسطر الخاطئة، واشرح ما الذي يتعطل ومن يتأثر به، وقل كيف ستصلحه وتختبره."
+      },
+      "ru": {
+        "title": "Проверка импорта zip с параллельным подсчётом строк",
+        "brief": "Сервис отчётов (назовём его X) позволяет клиентам загружать zip с отчётами в CSV. import_bundle распаковывает zip в /srv/imports/<customer_id>/, считает строки данных каждого CSV в пуле потоков и прибавляет их к row_counts, который читает эндпоинт метрик. customer_id берётся из аутентифицированной сессии и является UUID. Требования: ни один файл не записывается за пределами каталога клиента; архивы, которые в распакованном виде больше 200 МБ, отклоняются до того, как что-либо записано; один большой файл не должен исчерпать память воркера; row_counts должен быть точным, даже когда много файлов считается одновременно. Проверьте код ассистента. Укажите ошибочные строки, объясните, что ломается и для кого, и скажите, как бы вы это исправили и протестировали."
+      },
+      "zh": {
+        "title": "审查带并行行数统计的 zip 导入任务",
+        "brief": "一个报表服务（姑且称为 X）允许客户上传包含 CSV 报表的 zip 文件。import_bundle 把 zip 解压到 /srv/imports/<customer_id>/ 下，用线程池统计每个 CSV 的数据行数，并累加到 row_counts 中，供指标接口读取。customer_id 来自已认证的会话，是一个 UUID。需求：任何文件都不能写到客户目录之外；解压后超过 200 MB 的压缩包必须在写入任何内容之前被拒绝；单个大文件不能耗尽工作进程的内存；即使同时统计很多文件，row_counts 也必须准确。请审查助手的代码：指出有问题的行，说明会出什么问题、影响到谁，并说明你会怎样修复和测试。"
+      },
+      "ja": {
+        "title": "並列で行数を数える zip インポート処理をレビューする",
+        "brief": "あるレポートサービス（仮に X とします）では、顧客が CSV レポートをまとめた zip をアップロードできます。import_bundle は zip を /srv/imports/<customer_id>/ に展開し、スレッドプールで各 CSV のデータ行数を数えて row_counts に加算します。row_counts はメトリクス用のエンドポイントが読み取ります。customer_id は認証済みセッションから取得した UUID です。要件は次のとおりです。顧客のディレクトリの外にはどのファイルも書き込まない。展開後 200 MB を超えるアーカイブは、何かを書き込む前に拒否する。大きなファイル 1 つでワーカーのメモリを使い果たさない。多数のファイルを同時に数えても row_counts は正確である。アシスタントのコードをレビューしてください。誤っている行を示し、何が壊れて誰に影響するかを説明し、どう修正してどうテストするかを述べてください。"
+      }
+    },
+    "code": "import csv\nimport os\nimport zipfile\nfrom concurrent.futures import ThreadPoolExecutor\n\nIMPORT_ROOT = \"/srv/imports\"\nMAX_UNCOMPRESSED_BYTES = 200 * 1024 * 1024\n\n# Read by the metrics endpoint: CSV data rows imported per customer.\nrow_counts: dict[str, int] = {}\n\n\ndef extract_bundle(customer_id: str, archive_path: str) -> list[str]:\n    \"\"\"Extract an uploaded zip into the customer's import directory.\"\"\"\n    target = os.path.join(IMPORT_ROOT, customer_id)\n    os.makedirs(target, exist_ok=True)\n    written: list[str] = []\n    with zipfile.ZipFile(archive_path) as archive:\n        members = [info for info in archive.infolist() if not info.is_dir()]\n        if sum(info.compress_size for info in members) > MAX_UNCOMPRESSED_BYTES:\n            raise ValueError(\"Archive is too large to import\")\n        for info in members:\n            path = os.path.join(target, info.filename)\n            os.makedirs(os.path.dirname(path), exist_ok=True)\n            with archive.open(info) as source, open(path, \"wb\") as destination:\n                destination.write(source.read())\n            written.append(path)\n    return written\n\n\ndef count_rows(customer_id: str, path: str) -> int:\n    \"\"\"Count data rows (header excluded) and add them to the customer total.\"\"\"\n    with open(path, newline=\"\", encoding=\"utf-8\") as handle:\n        rows = max(sum(1 for _ in csv.reader(handle)) - 1, 0)\n    current = row_counts.get(customer_id, 0)\n    row_counts[customer_id] = current + rows\n    return rows\n\n\ndef import_bundle(customer_id: str, archive_path: str) -> int:\n    \"\"\"Extract a bundle, count every CSV in parallel, return the rows imported.\"\"\"\n    paths = [p for p in extract_bundle(customer_id, archive_path) if p.endswith(\".csv\")]\n    with ThreadPoolExecutor(max_workers=8) as pool:\n        imported = sum(pool.map(lambda path: count_rows(customer_id, path), paths))\n    return imported",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [20, 21],
+        "type": "security",
+        "severity": "high",
+        "why": {
+          "en": "compress_size is the compressed size. A zip bomb of a few megabytes that expands to many gigabytes passes the 200 MB check and fills the worker’s disk, taking imports down for every customer.",
+          "es": "compress_size es el tamaño comprimido. Una bomba zip de pocos megabytes que se expande a muchos gigabytes supera la comprobación de 200 MB y llena el disco del proceso, lo que tumba las importaciones de todos los clientes.",
+          "fr": "compress_size est la taille compressée. Une bombe zip de quelques mégaoctets qui se décompresse en plusieurs gigaoctets passe le contrôle des 200 Mo et remplit le disque du worker, ce qui bloque les imports de tous les clients.",
+          "de": "compress_size ist die komprimierte Größe. Eine Zip-Bombe von wenigen Megabyte, die sich auf viele Gigabyte entpackt, besteht die 200-MB-Prüfung und füllt die Festplatte des Workers. Damit fallen die Importe für alle Kunden aus.",
+          "ar": "قيمة compress_size هي الحجم المضغوط. فقنبلة zip بحجم بضعة ميغابايت تتمدد إلى غيغابايتات كثيرة تجتاز فحص 200 ميغابايت وتملأ قرص العامل، فتتوقف عمليات الاستيراد لكل العملاء.",
+          "ru": "compress_size означает сжатый размер. Zip-бомба в несколько мегабайт, которая распаковывается в гигабайты, проходит проверку на 200 МБ и заполняет диск воркера, из-за чего импорт перестаёт работать у всех клиентов.",
+          "zh": "compress_size 是压缩后的大小。一个只有几 MB、解压后却有好几 GB 的 zip 炸弹可以通过 200 MB 的检查并写满工作进程的磁盘，导致所有客户的导入都无法进行。",
+          "ja": "compress_size は圧縮後のサイズです。数 MB しかないのに展開すると数 GB になる zip 爆弾は 200 MB のチェックを通過し、ワーカーのディスクを埋め尽くして、すべての顧客のインポートを止めてしまいます。"
+        },
+        "fixes": {
+          "en": [
+            "Sum info.file_size, the uncompressed size, for the check.",
+            "Also count bytes while copying and abort once the running total passes the limit, because the sizes in the headers come from the uploader."
+          ],
+          "es": [
+            "Suma info.file_size, el tamaño descomprimido, para la comprobación.",
+            "Cuenta además los bytes durante la copia y aborta en cuanto el total acumulado supere el límite, porque los tamaños de las cabeceras los pone quien sube el archivo."
+          ],
+          "fr": [
+            "Additionnez info.file_size, la taille décompressée, pour le contrôle.",
+            "Comptez aussi les octets pendant la copie et interrompez dès que le total dépasse la limite, car les tailles des en-têtes viennent de celui qui téléverse."
+          ],
+          "de": [
+            "Für die Prüfung info.file_size summieren, also die entpackte Größe.",
+            "Zusätzlich beim Kopieren Bytes zählen und abbrechen, sobald die laufende Summe das Limit überschreitet, denn die Größen in den Headern stammen vom Hochladenden."
+          ],
+          "ar": [
+            "اجمع info.file_size، أي الحجم غير المضغوط، في الفحص.",
+            "وعدّ البايتات أيضًا أثناء النسخ وأوقف العملية فور تجاوز المجموع للحد، لأن الأحجام في الترويسات يحددها من يرفع الملف."
+          ],
+          "ru": [
+            "Суммировать для проверки info.file_size, то есть распакованный размер.",
+            "Дополнительно считать байты при копировании и прерываться, как только сумма превысит лимит, потому что размеры в заголовках задаёт тот, кто загружает файл."
+          ],
+          "zh": [
+            "检查时改为累加 info.file_size，也就是解压后的大小。",
+            "同时在复制过程中统计字节数，一旦累计超过上限就中止，因为头部里的大小是由上传者提供的。"
+          ],
+          "ja": [
+            "チェックでは展開後のサイズである info.file_size を合計する。",
+            "ヘッダーのサイズはアップロードした側が決められるため、コピー中にもバイト数を数え、累計が上限を超えた時点で中止する。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [23, 23],
+        "type": "security",
+        "severity": "high",
+        "why": {
+          "en": "Entry names come from the uploaded archive. A name such as ../../../etc/cron.d/job, or an absolute path, makes os.path.join point outside the customer’s directory, so any customer can overwrite other customers’ files or any file the worker can write (a zip slip).",
+          "es": "Los nombres de las entradas vienen del archivo subido. Un nombre como ../../../etc/cron.d/job, o una ruta absoluta, hace que os.path.join apunte fuera del directorio del cliente, así que cualquier cliente puede sobrescribir archivos de otros clientes o cualquier archivo que el proceso pueda escribir (zip slip).",
+          "fr": "Les noms d’entrées proviennent de l’archive téléversée. Un nom comme ../../../etc/cron.d/job, ou un chemin absolu, fait pointer os.path.join hors du répertoire du client : n’importe quel client peut écraser les fichiers d’autres clients ou tout fichier que le worker peut écrire (zip slip).",
+          "de": "Die Namen der Einträge stammen aus dem hochgeladenen Archiv. Ein Name wie ../../../etc/cron.d/job oder ein absoluter Pfad lässt os.path.join aus dem Kundenverzeichnis herauszeigen. So kann jeder Kunde Dateien anderer Kunden oder jede Datei überschreiben, die der Worker schreiben darf (Zip Slip).",
+          "ar": "تأتي أسماء المدخلات من الأرشيف المرفوع. واسم مثل ../../../etc/cron.d/job، أو مسار مطلق، يجعل os.path.join يشير إلى خارج مجلد العميل، فيستطيع أي عميل الكتابة فوق ملفات عملاء آخرين أو أي ملف يملك العامل صلاحية كتابته (ثغرة zip slip).",
+          "ru": "Имена записей берутся из загруженного архива. Имя вроде ../../../etc/cron.d/job или абсолютный путь заставляют os.path.join указывать за пределы каталога клиента, поэтому любой клиент может перезаписать файлы других клиентов или любой файл, доступный воркеру на запись (zip slip).",
+          "zh": "条目名称来自上传的压缩包。像 ../../../etc/cron.d/job 这样的名称或绝对路径，会让 os.path.join 指向客户目录之外，于是任何客户都能覆盖其他客户的文件，或工作进程有权写入的任何文件（即 zip slip）。",
+          "ja": "エントリ名はアップロードされたアーカイブから来ます。../../../etc/cron.d/job のような名前や絶対パスがあると os.path.join が顧客のディレクトリの外を指し、どの顧客でも他の顧客のファイルや、ワーカーが書き込める任意のファイルを上書きできてしまいます（zip slip）。"
+        },
+        "fixes": {
+          "en": [
+            "Resolve the destination with os.path.realpath and reject the entry unless os.path.commonpath([target_real, path]) == target_real.",
+            "Reject names that are absolute or contain .. segments before creating any directory."
+          ],
+          "es": [
+            "Resuelve el destino con os.path.realpath y rechaza la entrada salvo que os.path.commonpath([target_real, path]) == target_real.",
+            "Rechaza los nombres absolutos o con segmentos .. antes de crear ningún directorio."
+          ],
+          "fr": [
+            "Résolvez la destination avec os.path.realpath et refusez l’entrée sauf si os.path.commonpath([target_real, path]) == target_real.",
+            "Refusez les noms absolus ou contenant des segments .. avant de créer le moindre répertoire."
+          ],
+          "de": [
+            "Das Ziel mit os.path.realpath auflösen und den Eintrag ablehnen, sofern nicht os.path.commonpath([target_real, path]) == target_real gilt.",
+            "Absolute Namen und Namen mit ..-Segmenten ablehnen, bevor ein Verzeichnis angelegt wird."
+          ],
+          "ar": [
+            "حلّ مسار الوجهة بـ os.path.realpath وارفض المدخل ما لم يتحقق os.path.commonpath([target_real, path]) == target_real.",
+            "ارفض الأسماء المطلقة أو التي تحتوي مقاطع .. قبل إنشاء أي مجلد."
+          ],
+          "ru": [
+            "Разрешать путь назначения через os.path.realpath и отклонять запись, если не выполняется os.path.commonpath([target_real, path]) == target_real.",
+            "Отклонять абсолютные имена и имена с сегментами .. до создания каких-либо каталогов."
+          ],
+          "zh": [
+            "用 os.path.realpath 解析目标路径，除非 os.path.commonpath([target_real, path]) == target_real，否则拒绝该条目。",
+            "在创建任何目录之前，拒绝绝对路径或包含 .. 片段的名称。"
+          ],
+          "ja": [
+            "書き込み先を os.path.realpath で解決し、os.path.commonpath([target_real, path]) == target_real でなければそのエントリを拒否する。",
+            "ディレクトリを作る前に、絶対パスや .. を含む名前を拒否する。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [26, 26],
+        "type": "performance",
+        "severity": "medium",
+        "why": {
+          "en": "source.read() loads the whole decompressed entry into memory before writing it. One 200 MB CSV needs at least 200 MB of RAM, and a few uploads at the same time can get the worker killed for running out of memory.",
+          "es": "source.read() carga en memoria toda la entrada descomprimida antes de escribirla. Un CSV de 200 MB necesita al menos 200 MB de RAM, y unas pocas subidas simultáneas pueden hacer que el sistema mate el proceso por falta de memoria.",
+          "fr": "source.read() charge toute l’entrée décompressée en mémoire avant de l’écrire. Un CSV de 200 Mo demande au moins 200 Mo de RAM, et quelques téléversements simultanés peuvent faire tuer le worker faute de mémoire.",
+          "de": "source.read() lädt den gesamten entpackten Eintrag in den Speicher, bevor er geschrieben wird. Eine CSV mit 200 MB braucht mindestens 200 MB RAM, und schon wenige gleichzeitige Uploads können dazu führen, dass der Worker wegen Speichermangels beendet wird.",
+          "ar": "تحمّل source.read() المدخل كاملًا بعد فك ضغطه في الذاكرة قبل كتابته. فملف CSV بحجم 200 ميغابايت يحتاج 200 ميغابايت على الأقل من الذاكرة، وبضع عمليات رفع متزامنة قد تؤدي إلى إنهاء العامل لنفاد الذاكرة.",
+          "ru": "source.read() загружает в память всю распакованную запись, прежде чем записать её. Один CSV на 200 МБ требует не меньше 200 МБ памяти, и нескольких одновременных загрузок достаточно, чтобы воркер был убит из-за нехватки памяти.",
+          "zh": "source.read() 会先把整个解压后的条目读入内存再写出。一个 200 MB 的 CSV 至少需要 200 MB 内存，几个同时进行的上传就可能让工作进程因内存耗尽而被杀掉。",
+          "ja": "source.read() は展開後のエントリ全体をメモリに読み込んでから書き出します。200 MB の CSV 1 つで少なくとも 200 MB のメモリが必要になり、同時にいくつかアップロードがあるだけで、メモリ不足でワーカーが強制終了されることがあります。"
+        },
+        "fixes": {
+          "en": [
+            "Stream the entry with shutil.copyfileobj(source, destination, 1024 * 1024)."
+          ],
+          "es": [
+            "Copia la entrada por bloques con shutil.copyfileobj(source, destination, 1024 * 1024)."
+          ],
+          "fr": [
+            "Copiez l’entrée par blocs avec shutil.copyfileobj(source, destination, 1024 * 1024)."
+          ],
+          "de": [
+            "Den Eintrag blockweise mit shutil.copyfileobj(source, destination, 1024 * 1024) kopieren."
+          ],
+          "ar": [
+            "انسخ المدخل على دفعات باستخدام shutil.copyfileobj(source, destination, 1024 * 1024)."
+          ],
+          "ru": [
+            "Копировать запись блоками через shutil.copyfileobj(source, destination, 1024 * 1024)."
+          ],
+          "zh": [
+            "用 shutil.copyfileobj(source, destination, 1024 * 1024) 分块流式复制。"
+          ],
+          "ja": [
+            "shutil.copyfileobj(source, destination, 1024 * 1024) でブロックごとにコピーする。"
+          ]
+        }
+      },
+      {
+        "id": "d4",
+        "lines": [35, 36],
+        "type": "concurrency",
+        "severity": "high",
+        "why": {
+          "en": "Up to 8 threads read the current total and then write back their own sum. When two threads interleave between the read and the write, one update is lost, so the metrics undercount rows, and imports for the same customer that run at the same time make it worse. The GIL does not make this read-modify-write atomic.",
+          "es": "Hasta 8 hilos leen el total actual y luego escriben su propia suma. Si dos hilos se intercalan entre la lectura y la escritura, se pierde una actualización y las métricas cuentan menos filas de las reales; las importaciones simultáneas del mismo cliente lo empeoran. El GIL no hace atómica esta secuencia de leer, modificar y escribir.",
+          "fr": "Jusqu’à 8 threads lisent le total courant puis réécrivent leur propre somme. Quand deux threads s’intercalent entre la lecture et l’écriture, une mise à jour est perdue : les métriques sous-comptent les lignes, et des imports simultanés pour le même client aggravent le problème. Le GIL ne rend pas atomique cette séquence lecture, modification, écriture.",
+          "de": "Bis zu 8 Threads lesen die aktuelle Summe und schreiben dann ihre eigene zurück. Verschränken sich zwei Threads zwischen Lesen und Schreiben, geht eine Aktualisierung verloren. Die Metriken zählen dann zu wenige Zeilen, und gleichzeitige Importe desselben Kunden verschärfen das. Der GIL macht dieses Lesen, Ändern und Schreiben nicht atomar.",
+          "ar": "تقرأ حتى 8 خيوط المجموع الحالي ثم تكتب مجموعها الخاص. وعندما يتداخل خيطان بين القراءة والكتابة يضيع تحديث، فتُظهر المقاييس صفوفًا أقل من الحقيقية، وتزيد عمليات الاستيراد المتزامنة للعميل نفسه الأمر سوءًا. ولا يجعل GIL هذه العملية (قراءة ثم تعديل ثم كتابة) ذرية.",
+          "ru": "До 8 потоков читают текущий итог, а затем записывают свою сумму. Если два потока перемежаются между чтением и записью, одно обновление теряется, и метрики занижают число строк, а одновременные импорты одного клиента усугубляют это. GIL не делает такую последовательность чтения, изменения и записи атомарной.",
+          "zh": "最多 8 个线程先读取当前总数，再写回各自算出的和。如果两个线程在读和写之间交错执行，就会丢失一次更新，指标统计的行数会偏少；同一客户同时进行的多次导入会让情况更糟。GIL 并不能让这种“读取、修改、写回”成为原子操作。",
+          "ja": "最大 8 つのスレッドが現在の合計を読み、それぞれの合計を書き戻します。読み取りと書き込みの間に 2 つのスレッドが割り込み合うと更新が 1 つ失われ、メトリクスの行数が実際より少なくなります。同じ顧客のインポートが同時に走るとさらに悪化します。GIL があっても、この読み取り・変更・書き込みはアトミックになりません。"
+        },
+        "fixes": {
+          "en": [
+            "Guard the read and the write with a module-level threading.Lock.",
+            "Have count_rows only return its count, sum the results in import_bundle, and update row_counts once under a lock."
+          ],
+          "es": [
+            "Protege la lectura y la escritura con un threading.Lock a nivel de módulo.",
+            "Haz que count_rows solo devuelva su recuento, suma los resultados en import_bundle y actualiza row_counts una sola vez con un bloqueo."
+          ],
+          "fr": [
+            "Protégez la lecture et l’écriture avec un threading.Lock au niveau du module.",
+            "Faites en sorte que count_rows ne renvoie que son compte, additionnez les résultats dans import_bundle et mettez à jour row_counts une seule fois sous verrou."
+          ],
+          "de": [
+            "Lesen und Schreiben mit einem threading.Lock auf Modulebene schützen.",
+            "count_rows nur die eigene Anzahl zurückgeben lassen, die Ergebnisse in import_bundle summieren und row_counts einmal unter einer Sperre aktualisieren."
+          ],
+          "ar": [
+            "احمِ القراءة والكتابة بقفل threading.Lock على مستوى الوحدة.",
+            "اجعل count_rows تعيد عددها فقط، واجمع النتائج في import_bundle، وحدّث row_counts مرة واحدة تحت قفل."
+          ],
+          "ru": [
+            "Защитить чтение и запись блокировкой threading.Lock на уровне модуля.",
+            "Сделать так, чтобы count_rows только возвращала своё число, суммировать результаты в import_bundle и обновлять row_counts один раз под блокировкой."
+          ],
+          "zh": [
+            "用模块级的 threading.Lock 保护读取和写入。",
+            "让 count_rows 只返回自己的计数，在 import_bundle 中汇总结果，再在锁内一次性更新 row_counts。"
+          ],
+          "ja": [
+            "モジュールレベルの threading.Lock で読み取りと書き込みを保護する。",
+            "count_rows は自分の件数を返すだけにし、import_bundle で結果を合計して、ロックを取ったうえで row_counts を 1 回だけ更新する。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "Build a zip in the test with entries named ../escape.csv and /tmp/abs.csv, point IMPORT_ROOT at a temporary directory, and assert the import raises and nothing is written outside it. It fails on the shipped code.",
+        "A highly compressible archive of a few MB that expands past the limit is rejected before any file is written.",
+        "A race test: set sys.setswitchinterval to a tiny value, count 500 one-row files with 8 workers and assert row_counts equals 500, repeated several times.",
+        "Extract a large entry while tracking peak memory with tracemalloc and confirm it stays close to the copy buffer size.",
+        "Regression cases: nested folders, an empty CSV and a header-only CSV are counted correctly."
+      ],
+      "es": [
+        "Crea en la prueba un zip con entradas llamadas ../escape.csv y /tmp/abs.csv, apunta IMPORT_ROOT a un directorio temporal y comprueba que la importación lanza un error y no escribe nada fuera de él. Falla con el código entregado.",
+        "Un archivo muy comprimible de pocos MB que se expande por encima del límite se rechaza antes de escribir ningún archivo.",
+        "Una prueba de carrera: pon sys.setswitchinterval a un valor muy pequeño, cuenta 500 archivos de una fila con 8 trabajadores y comprueba que row_counts vale 500, repitiéndolo varias veces.",
+        "Extrae una entrada grande midiendo el pico de memoria con tracemalloc y confirma que se mantiene cerca del tamaño del búfer de copia.",
+        "Casos de regresión: carpetas anidadas, un CSV vacío y un CSV con solo cabecera se cuentan bien."
+      ],
+      "fr": [
+        "Construisez dans le test un zip avec des entrées nommées ../escape.csv et /tmp/abs.csv, faites pointer IMPORT_ROOT vers un répertoire temporaire, et vérifiez que l’import lève une erreur et n’écrit rien en dehors. Il échoue sur le code livré.",
+        "Une archive très compressible de quelques Mo qui dépasse la limite une fois décompressée est refusée avant l’écriture du moindre fichier.",
+        "Un test de concurrence : réglez sys.setswitchinterval sur une valeur minuscule, comptez 500 fichiers d’une ligne avec 8 workers et vérifiez que row_counts vaut 500, plusieurs fois de suite.",
+        "Extrayez une grosse entrée en suivant le pic de mémoire avec tracemalloc et vérifiez qu’il reste proche de la taille du tampon de copie.",
+        "Cas de non-régression : dossiers imbriqués, CSV vide et CSV ne contenant que l’en-tête sont comptés correctement."
+      ],
+      "de": [
+        "Im Test ein Zip mit den Einträgen ../escape.csv und /tmp/abs.csv bauen, IMPORT_ROOT auf ein temporäres Verzeichnis setzen und prüfen, dass der Import einen Fehler wirft und nichts außerhalb schreibt. Er schlägt mit dem gelieferten Code fehl.",
+        "Ein stark komprimierbares Archiv von wenigen MB, das sich über das Limit entpackt, wird abgelehnt, bevor eine Datei geschrieben wird.",
+        "Ein Race-Test: sys.setswitchinterval auf einen winzigen Wert setzen, 500 einzeilige Dateien mit 8 Workern zählen und prüfen, dass row_counts 500 ergibt, mehrfach wiederholt.",
+        "Einen großen Eintrag entpacken, dabei den Spitzenspeicher mit tracemalloc messen und bestätigen, dass er nahe an der Größe des Kopierpuffers bleibt.",
+        "Regressionsfälle: verschachtelte Ordner, eine leere CSV und eine CSV nur mit Kopfzeile werden korrekt gezählt."
+      ],
+      "ar": [
+        "أنشئ في الاختبار ملف zip فيه مدخلات باسم ../escape.csv و/tmp/abs.csv، ووجّه IMPORT_ROOT إلى مجلد مؤقت، وتحقق من أن الاستيراد يرمي خطأ ولا يكتب شيئًا خارجه. يفشل هذا الاختبار على الشيفرة المسلَّمة.",
+        "أرشيف عالي الانضغاط بحجم بضعة ميغابايت يتجاوز الحد بعد فك الضغط يُرفض قبل كتابة أي ملف.",
+        "اختبار تسابق: اضبط sys.setswitchinterval على قيمة صغيرة جدًا، وعُدّ 500 ملف في كل منها صف واحد باستخدام 8 عمّال، وتحقق من أن row_counts تساوي 500، مع تكرار ذلك عدة مرات.",
+        "استخرج مدخلًا كبيرًا مع تتبّع ذروة الذاكرة بـ tracemalloc، وتأكد من أنها تبقى قريبة من حجم مخزن النسخ المؤقت.",
+        "حالات انحدار: المجلدات المتداخلة وملف CSV فارغ وملف CSV فيه الترويسة فقط تُعدّ كلها بشكل صحيح."
+      ],
+      "ru": [
+        "Собрать в тесте zip с записями ../escape.csv и /tmp/abs.csv, направить IMPORT_ROOT во временный каталог и проверить, что импорт выбрасывает ошибку и ничего не пишет за его пределы. На присланном коде тест падает.",
+        "Сильно сжимаемый архив в несколько МБ, который при распаковке превышает лимит, отклоняется до записи хотя бы одного файла.",
+        "Тест на гонку: выставить sys.setswitchinterval в очень маленькое значение, посчитать 500 однострочных файлов в 8 воркеров и проверить, что row_counts равен 500, повторив несколько раз.",
+        "Распаковать большую запись, отслеживая пик памяти через tracemalloc, и убедиться, что он остаётся близким к размеру буфера копирования.",
+        "Регрессионные случаи: вложенные папки, пустой CSV и CSV только с заголовком считаются правильно."
+      ],
+      "zh": [
+        "在测试中构造一个包含 ../escape.csv 和 /tmp/abs.csv 两个条目的 zip，把 IMPORT_ROOT 指向临时目录，断言导入会抛出异常且没有向该目录之外写入任何内容。该测试在交付的代码上会失败。",
+        "一个只有几 MB、解压后超过上限的高压缩比压缩包，必须在写入任何文件之前被拒绝。",
+        "竞态测试：把 sys.setswitchinterval 设为极小的值，用 8 个工作线程统计 500 个各含一行数据的文件，断言 row_counts 等于 500，并重复多次。",
+        "解压一个大条目，同时用 tracemalloc 跟踪内存峰值，确认它与复制缓冲区的大小相近。",
+        "回归用例：嵌套目录、空 CSV 和只有表头的 CSV 都能被正确统计。"
+      ],
+      "ja": [
+        "テスト内で ../escape.csv と /tmp/abs.csv という名前のエントリを含む zip を作り、IMPORT_ROOT を一時ディレクトリに向け、インポートが例外を投げ、その外に何も書き込まれないことを確認する。提出されたコードではこのテストが失敗する。",
+        "数 MB しかないのに展開すると上限を超える圧縮率の高いアーカイブは、ファイルを 1 つも書き込む前に拒否される。",
+        "競合のテスト。sys.setswitchinterval をごく小さな値にし、1 行だけのファイル 500 個を 8 ワーカーで数え、row_counts が 500 になることを何度か繰り返して確認する。",
+        "大きなエントリを展開しながら tracemalloc でメモリのピークを追い、コピー用バッファのサイズ程度に収まることを確認する。",
+        "回帰ケース。入れ子のフォルダー、空の CSV、ヘッダーだけの CSV が正しく数えられる。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

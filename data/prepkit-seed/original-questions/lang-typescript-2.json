@@ -1,0 +1,1052 @@
+{
+  "version": 1,
+  "batch": "lang-typescript-2",
+  "questions": [
+    {
+      "slug": "typescript-satisfies-vs-annotation",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "typescript",
+        "code": "type Theme = \"light\" | \"dark\";\ntype RouteConfig = Record<string, { path: string; theme: Theme }>;\n\nconst routes: RouteConfig = {\n  home: { path: \"/\", theme: \"light\" },\n  reports: { path: \"/reports\", theme: \"dark\" },\n};\n\nroutes.reprots.path; // no compile error, crashes at runtime"
+      },
+      "copies": {
+        "en": {
+          "title": "Catch a misspelled route name with satisfies instead of an annotation",
+          "prompt": "This route table compiles, but a typo in a route name isn't caught until it crashes at runtime. Explain why the annotation causes this, how the `satisfies` operator (TypeScript 4.9+) changes what the compiler knows, and when an annotation is still the better choice.",
+          "hints": [
+            "After the annotation, what does the compiler believe the keys of `routes` are?",
+            "Is there a way to check a value against a type without replacing its inferred type?"
+          ],
+          "goodAnswerOutline": [
+            "An annotation makes the declared type the variable's type. `RouteConfig` has `string` keys, so every property name is valid as far as the compiler knows, and the literal's real keys are forgotten.",
+            "`satisfies RouteConfig` checks the literal against the type but keeps the inferred type, so `routes.reprots` becomes an error and `keyof typeof routes` is `\"home\" | \"reports\"`.",
+            "Inside the literal you still get contextual typing and errors where they belong: a wrong `theme` value or a missing `path` is reported at that property. Add `as const` before `satisfies` to keep values such as `\"/reports\"` as readonly literals.",
+            "Keep an annotation when the variable is meant to hold other values later, such as a map filled at runtime, or when you don't want literal details leaking into an exported API type."
+          ],
+          "pitfalls": [
+            "Confusing `satisfies` with `as`. An assertion doesn't check the literal the same way and can hide errors.",
+            "Expecting `satisfies` to do anything at runtime. It is erased like every other type construct.",
+            "Annotating with a wide type and then adding casts at each use."
+          ],
+          "followUps": [
+            "How would you derive a `RouteName` type from this object?",
+            "How does `noUncheckedIndexedAccess` change the annotated version?"
+          ]
+        },
+        "es": {
+          "title": "Detecta un nombre de ruta mal escrito con satisfies en vez de una anotación",
+          "prompt": "Esta tabla de rutas compila, pero una errata en el nombre de una ruta no se detecta hasta que falla en ejecución. Explica por qué lo provoca la anotación, cómo cambia lo que sabe el compilador el operador `satisfies` (TypeScript 4.9+) y cuándo sigue siendo mejor una anotación.",
+          "hints": [
+            "Tras la anotación, ¿qué cree el compilador que son las claves de `routes`?",
+            "¿Hay forma de comprobar un valor contra un tipo sin reemplazar su tipo inferido?"
+          ],
+          "goodAnswerOutline": [
+            "Una anotación convierte el tipo declarado en el tipo de la variable. `RouteConfig` tiene claves `string`, así que para el compilador cualquier nombre de propiedad es válido y las claves reales del literal se pierden.",
+            "`satisfies RouteConfig` comprueba el literal contra el tipo pero conserva el tipo inferido, de modo que `routes.reprots` pasa a ser un error y `keyof typeof routes` es `\"home\" | \"reports\"`.",
+            "Dentro del literal sigues teniendo tipado contextual y errores donde corresponden: un `theme` incorrecto o un `path` ausente se señalan en esa propiedad. Añade `as const` antes de `satisfies` para conservar valores como `\"/reports\"` como literales de solo lectura.",
+            "Mantén una anotación cuando la variable vaya a contener otros valores más tarde, como un mapa que se rellena en ejecución, o cuando no quieras que los detalles literales se filtren a un tipo exportado de la API."
+          ],
+          "pitfalls": [
+            "Confundir `satisfies` con `as`. Una aserción no comprueba el literal del mismo modo y puede ocultar errores.",
+            "Esperar que `satisfies` haga algo en tiempo de ejecución. Se elimina como cualquier otra construcción de tipos.",
+            "Anotar con un tipo amplio y luego añadir casts en cada uso."
+          ],
+          "followUps": [
+            "¿Cómo derivarías un tipo `RouteName` a partir de este objeto?",
+            "¿Cómo cambia `noUncheckedIndexedAccess` la versión anotada?"
+          ]
+        },
+        "fr": {
+          "title": "Repérer un nom de route mal orthographié avec satisfies plutôt qu'une annotation",
+          "prompt": "Cette table de routes compile, mais une faute de frappe dans un nom de route n'est détectée qu'au plantage, à l'exécution. Expliquez pourquoi l'annotation en est la cause, ce que l'opérateur `satisfies` (TypeScript 4.9+) change à ce que sait le compilateur, et quand une annotation reste préférable.",
+          "hints": [
+            "Après l'annotation, que croit le compilateur au sujet des clés de `routes` ?",
+            "Peut-on vérifier une valeur par rapport à un type sans remplacer son type inféré ?"
+          ],
+          "goodAnswerOutline": [
+            "Une annotation fait du type déclaré le type de la variable. `RouteConfig` a des clés `string` : pour le compilateur, tout nom de propriété est valide, et les vraies clés du littéral sont oubliées.",
+            "`satisfies RouteConfig` vérifie le littéral par rapport au type tout en gardant le type inféré : `routes.reprots` devient une erreur et `keyof typeof routes` vaut `\"home\" | \"reports\"`.",
+            "Dans le littéral, le typage contextuel et les erreurs restent au bon endroit : un `theme` invalide ou un `path` manquant est signalé sur la propriété concernée. Ajoutez `as const` avant `satisfies` pour garder des valeurs comme `\"/reports\"` en littéraux en lecture seule.",
+            "Gardez une annotation quand la variable doit recevoir d'autres valeurs plus tard, comme une table remplie à l'exécution, ou quand les détails littéraux ne doivent pas fuiter dans un type d'API exporté."
+          ],
+          "pitfalls": [
+            "Confondre `satisfies` et `as`. Une assertion ne vérifie pas le littéral de la même façon et peut masquer des erreurs.",
+            "Attendre de `satisfies` un effet à l'exécution. Il est effacé comme toute construction de type.",
+            "Annoter avec un type large puis ajouter des casts à chaque utilisation."
+          ],
+          "followUps": [
+            "Comment dériver un type `RouteName` de cet objet ?",
+            "Qu'est-ce que `noUncheckedIndexedAccess` change pour la version annotée ?"
+          ]
+        },
+        "de": {
+          "title": "Einen vertippten Routennamen mit satisfies statt einer Annotation erkennen",
+          "prompt": "Diese Routentabelle kompiliert, aber ein Tippfehler in einem Routennamen fällt erst auf, wenn er zur Laufzeit abstürzt. Erklären Sie, warum die Annotation das verursacht, was der Operator `satisfies` (TypeScript 4.9+) am Wissen des Compilers ändert und wann eine Annotation trotzdem die bessere Wahl ist.",
+          "hints": [
+            "Was hält der Compiler nach der Annotation für die Schlüssel von `routes`?",
+            "Lässt sich ein Wert gegen einen Typ prüfen, ohne seinen abgeleiteten Typ zu ersetzen?"
+          ],
+          "goodAnswerOutline": [
+            "Eine Annotation macht den deklarierten Typ zum Typ der Variable. `RouteConfig` hat `string`-Schlüssel, für den Compiler ist also jeder Eigenschaftsname gültig, und die echten Schlüssel des Literals gehen verloren.",
+            "`satisfies RouteConfig` prüft das Literal gegen den Typ, behält aber den abgeleiteten Typ. `routes.reprots` wird zum Fehler, und `keyof typeof routes` ist `\"home\" | \"reports\"`.",
+            "Im Literal gibt es weiterhin kontextuelle Typisierung und Fehler an der richtigen Stelle: Ein falscher `theme`-Wert oder ein fehlendes `path` wird an der Eigenschaft gemeldet. Mit `as const` vor `satisfies` bleiben Werte wie `\"/reports\"` schreibgeschützte Literale.",
+            "Behalten Sie eine Annotation, wenn die Variable später andere Werte aufnehmen soll, etwa eine zur Laufzeit befüllte Map, oder wenn Literaldetails nicht in einen exportierten API-Typ durchsickern sollen."
+          ],
+          "pitfalls": [
+            "`satisfies` mit `as` verwechseln. Eine Zusicherung prüft das Literal nicht auf dieselbe Weise und kann Fehler verdecken.",
+            "Erwarten, dass `satisfies` zur Laufzeit etwas bewirkt. Es wird wie jedes andere Typkonstrukt entfernt.",
+            "Mit einem weiten Typ annotieren und dann an jeder Verwendungsstelle casten."
+          ],
+          "followUps": [
+            "Wie würden Sie aus diesem Objekt einen Typ `RouteName` ableiten?",
+            "Was ändert `noUncheckedIndexedAccess` an der annotierten Version?"
+          ]
+        },
+        "ar": {
+          "title": "اكتشف اسم مسار مكتوبًا خطأً باستخدام satisfies بدل التصريح بالنوع",
+          "prompt": "يُترجم جدول المسارات هذا، لكن الخطأ الإملائي في اسم مسار لا يُكتشف إلا عند الانهيار وقت التشغيل. اشرح لماذا يسبب التصريح بالنوع ذلك، وكيف يغيّر المعامل `satisfies` (TypeScript 4.9 فأحدث) ما يعرفه المترجم، ومتى يبقى التصريح بالنوع الخيار الأفضل.",
+          "hints": [
+            "بعد التصريح بالنوع، ما الذي يظنه المترجم عن مفاتيح `routes`؟",
+            "هل هناك طريقة لفحص قيمة مقابل نوع دون استبدال نوعها المستنتج؟"
+          ],
+          "goodAnswerOutline": [
+            "التصريح بالنوع يجعل النوع المعلن هو نوع المتغير. مفاتيح `RouteConfig` من النوع `string`، فكل اسم خاصية صالح في نظر المترجم، وتُنسى المفاتيح الحقيقية للكائن الحرفي.",
+            "`satisfies RouteConfig` يفحص الكائن الحرفي مقابل النوع لكنه يُبقي النوع المستنتج، فيصبح `routes.reprots` خطأً، ويكون `keyof typeof routes` هو `\"home\" | \"reports\"`.",
+            "داخل الكائن الحرفي تبقى الأنواع السياقية والأخطاء في مكانها الصحيح: قيمة `theme` خاطئة أو `path` مفقود يُبلَّغ عنهما عند تلك الخاصية. أضف `as const` قبل `satisfies` لتبقى قيم مثل `\"/reports\"` حرفية وللقراءة فقط.",
+            "أبقِ التصريح بالنوع إذا كان المتغير سيحمل قيمًا أخرى لاحقًا، كخريطة تُملأ وقت التشغيل، أو إذا لم ترد أن تتسرب تفاصيل القيم الحرفية إلى نوع API مُصدَّر."
+          ],
+          "pitfalls": [
+            "الخلط بين `satisfies` و`as`. التأكيد لا يفحص الكائن الحرفي بالطريقة نفسها وقد يخفي أخطاء.",
+            "توقع أن يفعل `satisfies` شيئًا وقت التشغيل. فهو يُحذف كأي بنية أنواع أخرى.",
+            "التصريح بنوع واسع ثم إضافة تحويلات نوع في كل استخدام."
+          ],
+          "followUps": [
+            "كيف تشتق نوع `RouteName` من هذا الكائن؟",
+            "كيف يغيّر `noUncheckedIndexedAccess` النسخة المصرَّح بنوعها؟"
+          ]
+        },
+        "ru": {
+          "title": "Ловим опечатку в имени маршрута через satisfies вместо аннотации",
+          "prompt": "Эта таблица маршрутов компилируется, но опечатка в имени маршрута обнаруживается только при падении во время выполнения. Объясните, почему к этому приводит аннотация, что меняет оператор `satisfies` (TypeScript 4.9+) в знаниях компилятора и когда аннотация всё же лучше.",
+          "hints": [
+            "Что компилятор после аннотации считает ключами `routes`?",
+            "Можно ли проверить значение на соответствие типу, не заменяя его выведенный тип?"
+          ],
+          "goodAnswerOutline": [
+            "Аннотация делает объявленный тип типом переменной. У `RouteConfig` ключи типа `string`, поэтому для компилятора допустимо любое имя свойства, а настоящие ключи литерала забываются.",
+            "`satisfies RouteConfig` проверяет литерал на соответствие типу, но сохраняет выведенный тип: `routes.reprots` становится ошибкой, а `keyof typeof routes` равен `\"home\" | \"reports\"`.",
+            "Внутри литерала сохраняется контекстная типизация, и ошибки показываются на месте: неверный `theme` или отсутствующий `path` подсвечиваются у самого свойства. Добавьте `as const` перед `satisfies`, чтобы значения вроде `\"/reports\"` остались литералами только для чтения.",
+            "Оставляйте аннотацию, если переменная позже будет хранить другие значения, например словарь, заполняемый во время выполнения, или если детали литерала не должны просочиться в экспортируемый тип API."
+          ],
+          "pitfalls": [
+            "Путать `satisfies` с `as`. Утверждение типа проверяет литерал иначе и может скрыть ошибки.",
+            "Ожидать от `satisfies` какого-то эффекта во время выполнения. Он стирается, как и любая конструкция типов.",
+            "Аннотировать широким типом, а потом расставлять приведения в каждом месте использования."
+          ],
+          "followUps": [
+            "Как вывести из этого объекта тип `RouteName`?",
+            "Как `noUncheckedIndexedAccess` меняет аннотированный вариант?"
+          ]
+        },
+        "zh": {
+          "title": "用 satisfies 代替类型注解来发现拼错的路由名",
+          "prompt": "这张路由表可以编译，但路由名的拼写错误要到运行时崩溃才会暴露。请解释为什么是类型注解导致了这个问题、`satisfies` 运算符（TypeScript 4.9+）如何改变编译器掌握的信息，以及什么时候类型注解仍然是更好的选择。",
+          "hints": [
+            "加上注解之后，编译器认为 `routes` 的键是什么？",
+            "有没有办法在不替换推断类型的前提下，检查一个值是否符合某个类型？"
+          ],
+          "goodAnswerOutline": [
+            "类型注解会让声明的类型成为变量的类型。`RouteConfig` 的键是 `string`，在编译器看来任何属性名都合法，字面量里真实的键被丢掉了。",
+            "`satisfies RouteConfig` 会按该类型检查字面量，但保留推断出的类型，所以 `routes.reprots` 会报错，`keyof typeof routes` 是 `\"home\" | \"reports\"`。",
+            "字面量内部仍有上下文类型，错误也报在正确的位置：错误的 `theme` 值或缺失的 `path` 会在对应属性处提示。在 `satisfies` 前加上 `as const`，可以把 `\"/reports\"` 这类值保留为只读字面量。",
+            "如果变量之后要存放别的值（比如运行时填充的映射表），或者不希望字面量细节泄露到导出的 API 类型中，就继续使用类型注解。"
+          ],
+          "pitfalls": [
+            "把 `satisfies` 和 `as` 混为一谈。类型断言不会以同样方式检查字面量，可能掩盖错误。",
+            "以为 `satisfies` 在运行时会起作用。它和其他类型语法一样会被擦除。",
+            "先用宽泛的类型注解，再在每个使用处加类型断言。"
+          ],
+          "followUps": [
+            "如何从这个对象推导出 `RouteName` 类型？",
+            "`noUncheckedIndexedAccess` 会让带注解的版本发生什么变化？"
+          ]
+        },
+        "ja": {
+          "title": "型注釈ではなく satisfies でルート名の打ち間違いを見つける",
+          "prompt": "このルート定義はコンパイルが通りますが、ルート名の打ち間違いは実行時にクラッシュするまで見つかりません。型注釈がその原因になる理由、`satisfies` 演算子（TypeScript 4.9 以降）でコンパイラが把握する内容がどう変わるか、そして型注釈のほうが適している場面を説明してください。",
+          "hints": [
+            "型注釈を付けた後、コンパイラは `routes` のキーを何だと考えていますか。",
+            "推論された型を置き換えずに、値が型に合っているか確かめる方法はありますか。"
+          ],
+          "goodAnswerOutline": [
+            "型注釈を付けると、宣言した型がそのまま変数の型になります。`RouteConfig` のキーは `string` なので、コンパイラにとってはどんなプロパティ名も有効で、リテラルの実際のキーは失われます。",
+            "`satisfies RouteConfig` はリテラルを型と照合しつつ、推論された型を保ちます。そのため `routes.reprots` はエラーになり、`keyof typeof routes` は `\"home\" | \"reports\"` になります。",
+            "リテラルの中では文脈的な型付けが効き、エラーも正しい場所に出ます。`theme` の値の誤りや `path` の欠落は、そのプロパティで報告されます。`satisfies` の前に `as const` を付けると、`\"/reports\"` のような値を読み取り専用のリテラル型として保てます。",
+            "実行時に中身を追加するマップのように、変数に後から別の値を入れる場合や、エクスポートする API の型にリテラルの詳細を漏らしたくない場合は、型注釈のままにします。"
+          ],
+          "pitfalls": [
+            "`satisfies` と `as` を混同する。型アサーションはリテラルを同じようにはチェックせず、エラーを隠すことがあります。",
+            "`satisfies` が実行時に何かをすると期待する。他の型の構文と同じく消去されます。",
+            "広い型で注釈を付け、使う場所ごとにキャストを足していく。"
+          ],
+          "followUps": [
+            "このオブジェクトから `RouteName` 型を導くにはどうしますか。",
+            "`noUncheckedIndexedAccess` を有効にすると、型注釈版はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-runtime-validation-boundary",
+      "kind": "language",
+      "topicId": "security",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "typescript",
+        "code": "interface User {\n  id: string;\n  email: string;\n  roles: (\"admin\" | \"member\")[];\n}\n\nexport async function getUser(id: string): Promise<User> {\n  const res = await fetch(`/api/users/${id}`);\n  return (await res.json()) as User;\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "A value typed as User crashes because the API sent something else",
+          "prompt": "`getUser` is typed to return a `User`, yet a production bug showed `user.roles.includes` throwing because an older API version omitted `roles`. Explain why the compiler didn't help, and how you would design the boundary between untyped data and typed code.",
+          "hints": [
+            "What is left of the `User` interface after compilation?",
+            "What does `as User` tell the compiler, and what does it check?",
+            "Where else does data enter the app without a guarantee about its shape?"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript types are erased when compiling to JavaScript, so nothing checks shapes at runtime. `res.json()` returns `Promise<any>`, and `as User` tells the compiler to trust it.",
+            "Treat data from the network, storage, `JSON.parse`, environment variables, `postMessage` and third-party scripts as `unknown`, and validate it once where it enters.",
+            "Use a schema library such as Zod or Valibot and derive the static type from the schema (`z.infer<typeof UserSchema>`), so the type and the check can't drift apart.",
+            "Decide the failure policy: reject with a clear error, or default fields that older versions omit. Check `res.ok` before parsing, log validation failures without personal data, and remember that unexpected types are a common source of injection and authorization bugs."
+          ],
+          "pitfalls": [
+            "Assuming `as` converts or checks anything.",
+            "Validating deep inside the app at each use instead of once at the edge.",
+            "Maintaining a hand-written interface and a separate schema that slowly drift apart."
+          ],
+          "followUps": [
+            "How would you handle a field rolled out gradually across API versions?",
+            "What does validation cost on a hot path, and how would you limit it?"
+          ]
+        },
+        "es": {
+          "title": "Un valor tipado como User falla porque la API envió otra cosa",
+          "prompt": "`getUser` está tipada para devolver un `User`, pero un bug en producción mostró que `user.roles.includes` lanzaba porque una versión antigua de la API omitía `roles`. Explica por qué el compilador no ayudó y cómo diseñarías la frontera entre los datos sin tipo y el código tipado.",
+          "hints": [
+            "¿Qué queda de la interfaz `User` después de compilar?",
+            "¿Qué le dice `as User` al compilador y qué comprueba?",
+            "¿Por qué otros sitios entran datos en la app sin garantía sobre su forma?"
+          ],
+          "goodAnswerOutline": [
+            "Los tipos de TypeScript se eliminan al compilar a JavaScript, así que nada comprueba formas en ejecución. `res.json()` devuelve `Promise<any>` y `as User` le dice al compilador que se fíe.",
+            "Trata como `unknown` los datos que llegan de la red, del almacenamiento, de `JSON.parse`, de variables de entorno, de `postMessage` y de scripts de terceros, y valídalos una vez en el punto de entrada.",
+            "Usa una librería de esquemas como Zod o Valibot y deriva el tipo estático del esquema (`z.infer<typeof UserSchema>`), para que tipo y comprobación no se separen.",
+            "Decide la política ante fallos: rechazar con un error claro o poner valores por defecto a los campos que omiten versiones antiguas. Comprueba `res.ok` antes de parsear, registra los fallos de validación sin datos personales y recuerda que los tipos inesperados son una fuente habitual de bugs de inyección y de autorización."
+          ],
+          "pitfalls": [
+            "Suponer que `as` convierte o comprueba algo.",
+            "Validar en cada uso dentro de la app en lugar de una vez en el borde.",
+            "Mantener una interfaz escrita a mano y un esquema aparte que se van separando poco a poco."
+          ],
+          "followUps": [
+            "¿Cómo gestionarías un campo que se despliega poco a poco entre versiones de la API?",
+            "¿Cuánto cuesta validar en una ruta muy frecuente y cómo lo limitarías?"
+          ]
+        },
+        "fr": {
+          "title": "Une valeur typée User plante parce que l'API a envoyé autre chose",
+          "prompt": "`getUser` est typée pour renvoyer un `User`, pourtant un bug en production a montré `user.roles.includes` qui levait une exception, car une ancienne version de l'API omettait `roles`. Expliquez pourquoi le compilateur n'a pas aidé et comment vous concevriez la frontière entre données non typées et code typé.",
+          "hints": [
+            "Que reste-t-il de l'interface `User` après compilation ?",
+            "Que dit `as User` au compilateur, et que vérifie-t-il ?",
+            "Par où d'autre des données entrent-elles dans l'application sans garantie sur leur forme ?"
+          ],
+          "goodAnswerOutline": [
+            "Les types TypeScript sont effacés à la compilation vers JavaScript : rien ne vérifie les formes à l'exécution. `res.json()` renvoie `Promise<any>`, et `as User` demande au compilateur de faire confiance.",
+            "Traitez comme `unknown` les données venant du réseau, du stockage, de `JSON.parse`, des variables d'environnement, de `postMessage` et des scripts tiers, et validez-les une fois à l'entrée.",
+            "Utilisez une bibliothèque de schémas comme Zod ou Valibot et dérivez le type statique du schéma (`z.infer<typeof UserSchema>`), pour que type et vérification ne divergent pas.",
+            "Choisissez la politique d'échec : rejeter avec une erreur claire, ou donner une valeur par défaut aux champs absents des anciennes versions. Vérifiez `res.ok` avant de parser, journalisez les échecs de validation sans données personnelles, et gardez en tête que les types inattendus causent souvent des failles d'injection et d'autorisation."
+          ],
+          "pitfalls": [
+            "Supposer que `as` convertit ou vérifie quoi que ce soit.",
+            "Valider à chaque utilisation au cœur de l'application au lieu d'une seule fois en bordure.",
+            "Maintenir une interface écrite à la main et un schéma séparé qui divergent peu à peu."
+          ],
+          "followUps": [
+            "Comment géreriez-vous un champ déployé progressivement entre versions de l'API ?",
+            "Que coûte la validation sur un chemin très sollicité, et comment la limiter ?"
+          ]
+        },
+        "de": {
+          "title": "Ein als User typisierter Wert stürzt ab, weil die API etwas anderes schickte",
+          "prompt": "`getUser` ist so typisiert, dass sie einen `User` liefert. Trotzdem zeigte ein Produktionsfehler, dass `user.roles.includes` warf, weil eine ältere API-Version `roles` wegließ. Erklären Sie, warum der Compiler nicht half, und wie Sie die Grenze zwischen untypisierten Daten und typisiertem Code gestalten würden.",
+          "hints": [
+            "Was bleibt nach dem Kompilieren vom Interface `User` übrig?",
+            "Was teilt `as User` dem Compiler mit, und was prüft es?",
+            "Wo gelangen sonst noch Daten ohne Garantie über ihre Form in die App?"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript-Typen werden beim Kompilieren zu JavaScript entfernt, zur Laufzeit prüft also niemand die Form. `res.json()` liefert `Promise<any>`, und `as User` sagt dem Compiler, er solle vertrauen.",
+            "Behandeln Sie Daten aus Netzwerk, Speicher, `JSON.parse`, Umgebungsvariablen, `postMessage` und Drittanbieter-Skripten als `unknown` und validieren Sie sie einmal an der Stelle, an der sie hereinkommen.",
+            "Nutzen Sie eine Schema-Bibliothek wie Zod oder Valibot und leiten Sie den statischen Typ aus dem Schema ab (`z.infer<typeof UserSchema>`). So können Typ und Prüfung nicht auseinanderlaufen.",
+            "Legen Sie die Fehlerstrategie fest: mit klarem Fehler ablehnen oder Felder, die ältere Versionen weglassen, mit Defaults füllen. Prüfen Sie `res.ok` vor dem Parsen, loggen Sie Validierungsfehler ohne personenbezogene Daten und bedenken Sie, dass unerwartete Typen häufig zu Injection- und Autorisierungsfehlern führen."
+          ],
+          "pitfalls": [
+            "Annehmen, `as` wandle oder prüfe irgendetwas.",
+            "Tief in der App bei jeder Verwendung validieren statt einmal an der Grenze.",
+            "Ein handgeschriebenes Interface und ein separates Schema pflegen, die langsam auseinanderdriften."
+          ],
+          "followUps": [
+            "Wie gehen Sie mit einem Feld um, das schrittweise über API-Versionen eingeführt wird?",
+            "Was kostet Validierung auf einem heißen Pfad, und wie würden Sie das begrenzen?"
+          ]
+        },
+        "ar": {
+          "title": "قيمة نوعها User تنهار لأن الواجهة البرمجية أرسلت شيئًا آخر",
+          "prompt": "الدالة `getUser` مكتوب نوعها لتُرجع `User`، ومع ذلك أظهر خلل في الإنتاج أن `user.roles.includes` يرمي خطأً لأن إصدارًا أقدم من الواجهة البرمجية أغفل `roles`. اشرح لماذا لم يساعد المترجم، وكيف تصمم الحد الفاصل بين البيانات غير المضمونة النوع والكود ذي الأنواع.",
+          "hints": [
+            "ما الذي يبقى من الواجهة `User` بعد الترجمة؟",
+            "ماذا يقول `as User` للمترجم، وما الذي يفحصه؟",
+            "من أين أيضًا تدخل بيانات إلى التطبيق دون ضمان لشكلها؟"
+          ],
+          "goodAnswerOutline": [
+            "تُحذف أنواع TypeScript عند الترجمة إلى JavaScript، فلا شيء يفحص الأشكال وقت التشغيل. تُرجع `res.json()` القيمة `Promise<any>`، و`as User` يطلب من المترجم أن يثق بها.",
+            "عامل البيانات القادمة من الشبكة والتخزين و`JSON.parse` ومتغيرات البيئة و`postMessage` وسكربتات الأطراف الخارجية على أنها `unknown`، وتحقق منها مرة واحدة عند دخولها.",
+            "استخدم مكتبة مخططات مثل Zod أو Valibot واشتق النوع الثابت من المخطط (`z.infer<typeof UserSchema>`)، كي لا يفترق النوع عن الفحص.",
+            "حدّد سياسة الفشل: الرفض بخطأ واضح، أو قيم افتراضية للحقول التي تغفلها الإصدارات الأقدم. افحص `res.ok` قبل التحليل، وسجّل إخفاقات التحقق دون بيانات شخصية، وتذكّر أن الأنواع غير المتوقعة مصدر شائع لثغرات الحقن والتفويض."
+          ],
+          "pitfalls": [
+            "افتراض أن `as` يحوّل أو يفحص أي شيء.",
+            "التحقق عند كل استخدام داخل التطبيق بدل مرة واحدة عند الحافة.",
+            "الإبقاء على واجهة مكتوبة يدويًا ومخطط منفصل يبتعدان عن بعضهما تدريجيًا."
+          ],
+          "followUps": [
+            "كيف تتعامل مع حقل يُطرح تدريجيًا عبر إصدارات الواجهة البرمجية؟",
+            "ما تكلفة التحقق في مسار يُستدعى كثيرًا، وكيف تحدّ منها؟"
+          ]
+        },
+        "ru": {
+          "title": "Значение с типом User падает, потому что API прислал другое",
+          "prompt": "`getUser` типизирована как возвращающая `User`, но баг в продакшене показал, что `user.roles.includes` бросает исключение: старая версия API не присылала `roles`. Объясните, почему компилятор не помог и как вы бы спроектировали границу между нетипизированными данными и типизированным кодом.",
+          "hints": [
+            "Что остаётся от интерфейса `User` после компиляции?",
+            "Что `as User` сообщает компилятору и что он проверяет?",
+            "Где ещё данные попадают в приложение без гарантий формы?"
+          ],
+          "goodAnswerOutline": [
+            "Типы TypeScript стираются при компиляции в JavaScript, во время выполнения форму никто не проверяет. `res.json()` возвращает `Promise<any>`, а `as User` велит компилятору поверить.",
+            "Считайте `unknown` данные из сети, хранилища, `JSON.parse`, переменных окружения, `postMessage` и сторонних скриптов и проверяйте их один раз в точке входа.",
+            "Используйте библиотеку схем, например Zod или Valibot, и выводите статический тип из схемы (`z.infer<typeof UserSchema>`), чтобы тип и проверка не расходились.",
+            "Определите политику при ошибке: отклонять с понятной ошибкой или подставлять значения по умолчанию для полей, которых нет в старых версиях. Проверяйте `res.ok` до разбора, логируйте ошибки валидации без персональных данных и помните, что неожиданные типы часто ведут к уязвимостям внедрения и авторизации."
+          ],
+          "pitfalls": [
+            "Считать, что `as` что-то преобразует или проверяет.",
+            "Проверять данные в каждом месте использования внутри приложения, а не один раз на границе.",
+            "Поддерживать вручную написанный интерфейс и отдельную схему, которые постепенно расходятся."
+          ],
+          "followUps": [
+            "Как обработать поле, которое постепенно появляется в разных версиях API?",
+            "Сколько стоит валидация на горячем пути и как это ограничить?"
+          ]
+        },
+        "zh": {
+          "title": "类型为 User 的值因 API 返回了别的内容而崩溃",
+          "prompt": "`getUser` 的返回类型是 `User`，但一次线上故障显示 `user.roles.includes` 抛错，原因是旧版 API 没有返回 `roles`。请解释编译器为什么没有帮上忙，以及你会如何设计无类型数据与有类型代码之间的边界。",
+          "hints": [
+            "编译之后，`User` 接口还剩下什么？",
+            "`as User` 告诉了编译器什么？它会检查什么？",
+            "还有哪些地方会让结构没有保证的数据进入应用？"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript 类型在编译成 JavaScript 时被擦除，运行时没有任何东西检查数据结构。`res.json()` 返回 `Promise<any>`，`as User` 只是让编译器选择相信。",
+            "把来自网络、存储、`JSON.parse`、环境变量、`postMessage` 和第三方脚本的数据都当作 `unknown`，在入口处统一校验一次。",
+            "使用 Zod 或 Valibot 等 schema 库，并从 schema 推导静态类型（`z.infer<typeof UserSchema>`），这样类型和校验就不会互相脱节。",
+            "确定失败策略：用明确的错误拒绝，或者为旧版本缺失的字段提供默认值。解析前先检查 `res.ok`，记录校验失败时不要带上个人数据，并记住意外的类型常常是注入和越权漏洞的来源。"
+          ],
+          "pitfalls": [
+            "以为 `as` 会做转换或检查。",
+            "在应用内部每次使用时都校验，而不是在边界统一校验一次。",
+            "同时维护手写的接口和一份独立的 schema，二者逐渐不一致。"
+          ],
+          "followUps": [
+            "一个字段在不同 API 版本中逐步上线，你会怎么处理？",
+            "在高频调用的路径上做校验有什么开销？你会如何控制？"
+          ]
+        },
+        "ja": {
+          "title": "User 型の値が、API が別のものを返したせいでクラッシュする",
+          "prompt": "`getUser` は `User` を返すよう型付けされていますが、本番で `user.roles.includes` が例外を投げるバグが起きました。古いバージョンの API が `roles` を返していなかったためです。コンパイラが助けにならなかった理由と、型のないデータと型付きのコードの境界をどう設計するかを説明してください。",
+          "hints": [
+            "コンパイル後、`User` インターフェースには何が残りますか。",
+            "`as User` はコンパイラに何を伝え、何をチェックしますか。",
+            "形の保証がないデータは、他にどこからアプリに入ってきますか。"
+          ],
+          "goodAnswerOutline": [
+            "TypeScript の型は JavaScript へのコンパイル時に消えるので、実行時に形をチェックするものはありません。`res.json()` は `Promise<any>` を返し、`as User` はそれを信じるようコンパイラに伝えるだけです。",
+            "ネットワーク、ストレージ、`JSON.parse`、環境変数、`postMessage`、サードパーティのスクリプトから来るデータは `unknown` として扱い、入ってくる場所で一度だけ検証します。",
+            "Zod や Valibot などのスキーマライブラリを使い、静的な型はスキーマから導きます（`z.infer<typeof UserSchema>`）。こうすれば型とチェックがずれません。",
+            "失敗時の方針を決めます。明確なエラーで拒否するか、古いバージョンにない項目にデフォルト値を入れるかです。パース前に `res.ok` を確認し、検証の失敗は個人データを含めずにログに残します。想定外の型はインジェクションや認可のバグの原因になりやすい点も覚えておきましょう。"
+          ],
+          "pitfalls": [
+            "`as` が変換やチェックをしてくれると思い込む。",
+            "境界で一度ではなく、アプリの奥の使う場所ごとに検証する。",
+            "手書きのインターフェースと別のスキーマを両方保守し、少しずつずれていく。"
+          ],
+          "followUps": [
+            "API のバージョンをまたいで段階的に追加される項目はどう扱いますか。",
+            "頻繁に通る処理での検証のコストはどのくらいで、どう抑えますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-typed-promise-timeout",
+      "kind": "language",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "typescript",
+        "code": "class TimeoutError extends Error {\n  constructor(ms: number) {\n    super(`Timed out after ${ms} ms`);\n    this.name = \"TimeoutError\";\n  }\n}\n\n// Implement:\n// function withTimeout<T>(work: Promise<T>, ms: number): Promise<T>\n\nconst report = await withTimeout(fetchReport(id), 5_000);\n//    ^ should be typed as Report"
+      },
+      "copies": {
+        "en": {
+          "title": "Write a generic withTimeout that keeps the caller's type",
+          "prompt": "Implement `withTimeout`. It takes a promise and a number of milliseconds and returns a promise of the same type that rejects with `TimeoutError` if the input doesn't settle in time. Explain the types involved, and what the function can and cannot do about the original operation.",
+          "hints": [
+            "Which built-in settles with whichever promise settles first?",
+            "What type should a promise that can only reject have?",
+            "What happens to the timer when the work finishes first?"
+          ],
+          "goodAnswerOutline": [
+            "A type parameter `T` flows from input to output, so callers keep the precise type. Race `work` against a `Promise<never>` that rejects on timeout; `Promise.race` then gives `Promise<T>`, because `T | never` is `T`.",
+            "Clear the timer in `finally`. Otherwise every call leaves a pending timer, and in Node.js an active timer keeps the process alive until it fires.",
+            "The function only stops waiting; it can't stop `work`. For real cancellation, take an `AbortSignal` (or create one with `AbortSignal.timeout(ms)`) and pass it to `fetch` so the request is aborted.",
+            "Callers narrow with `err instanceof TimeoutError`, since the catch variable is still `unknown`. If `work` rejects after the timeout has won, `Promise.race` has already attached a handler, so it doesn't become an unhandled rejection."
+          ],
+          "pitfalls": [
+            "Returning `Promise<unknown>` or `Promise<any>`, which pushes casts onto every caller.",
+            "Leaving the timer running after the work completes.",
+            "Claiming the timeout cancels the underlying request."
+          ],
+          "followUps": [
+            "How would you type a version that takes `(signal: AbortSignal) => Promise<T>` instead of a promise?",
+            "How would you retry with backoff only on `TimeoutError`?"
+          ]
+        },
+        "es": {
+          "title": "Escribe un withTimeout genérico que conserve el tipo de quien llama",
+          "prompt": "Implementa `withTimeout`. Recibe una promesa y un número de milisegundos y devuelve una promesa del mismo tipo que se rechaza con `TimeoutError` si la entrada no termina a tiempo. Explica los tipos implicados y qué puede y qué no puede hacer la función con la operación original.",
+          "hints": [
+            "¿Qué función nativa se resuelve con la primera promesa que termine?",
+            "¿Qué tipo debería tener una promesa que solo puede rechazarse?",
+            "¿Qué pasa con el temporizador cuando el trabajo termina antes?"
+          ],
+          "goodAnswerOutline": [
+            "Un parámetro de tipo `T` pasa de la entrada a la salida, así que quien llama conserva el tipo exacto. Haz competir `work` con una `Promise<never>` que se rechaza al vencer el plazo; `Promise.race` da entonces `Promise<T>`, porque `T | never` es `T`.",
+            "Limpia el temporizador en `finally`. Si no, cada llamada deja un temporizador pendiente y, en Node.js, un temporizador activo mantiene vivo el proceso hasta que salta.",
+            "La función solo deja de esperar; no puede detener `work`. Para cancelar de verdad, acepta un `AbortSignal` (o crea uno con `AbortSignal.timeout(ms)`) y pásalo a `fetch` para abortar la petición.",
+            "Quien llama estrecha con `err instanceof TimeoutError`, porque la variable del catch sigue siendo `unknown`. Si `work` se rechaza después de que gane el plazo, `Promise.race` ya le ha puesto un manejador y no se convierte en un rechazo no gestionado."
+          ],
+          "pitfalls": [
+            "Devolver `Promise<unknown>` o `Promise<any>`, lo que obliga a hacer casts en cada llamada.",
+            "Dejar el temporizador activo después de que termine el trabajo.",
+            "Afirmar que el plazo cancela la petición subyacente."
+          ],
+          "followUps": [
+            "¿Cómo tiparías una versión que reciba `(signal: AbortSignal) => Promise<T>` en lugar de una promesa?",
+            "¿Cómo reintentarías con espera creciente solo ante `TimeoutError`?"
+          ]
+        },
+        "fr": {
+          "title": "Écrire un withTimeout générique qui conserve le type de l'appelant",
+          "prompt": "Implémentez `withTimeout`. La fonction prend une promesse et un nombre de millisecondes, et renvoie une promesse du même type, rejetée avec `TimeoutError` si l'entrée ne se termine pas à temps. Expliquez les types en jeu, et ce que la fonction peut ou ne peut pas faire sur l'opération d'origine.",
+          "hints": [
+            "Quelle fonction native se règle avec la première promesse terminée ?",
+            "Quel type donner à une promesse qui ne peut qu'être rejetée ?",
+            "Que devient le timer quand le travail se termine en premier ?"
+          ],
+          "goodAnswerOutline": [
+            "Un paramètre de type `T` passe de l'entrée à la sortie : l'appelant garde le type exact. Mettez `work` en concurrence avec une `Promise<never>` rejetée à l'expiration ; `Promise.race` donne alors `Promise<T>`, car `T | never` vaut `T`.",
+            "Effacez le timer dans `finally`. Sinon chaque appel laisse un timer en attente, et dans Node.js un timer actif maintient le processus en vie jusqu'à son déclenchement.",
+            "La fonction cesse seulement d'attendre ; elle ne peut pas arrêter `work`. Pour une vraie annulation, acceptez un `AbortSignal` (ou créez-en un avec `AbortSignal.timeout(ms)`) et passez-le à `fetch` pour interrompre la requête.",
+            "L'appelant affine avec `err instanceof TimeoutError`, car la variable du catch reste `unknown`. Si `work` est rejetée après l'expiration, `Promise.race` lui a déjà attaché un gestionnaire : ce n'est pas un rejet non géré."
+          ],
+          "pitfalls": [
+            "Renvoyer `Promise<unknown>` ou `Promise<any>`, ce qui impose des casts à chaque appelant.",
+            "Laisser le timer tourner après la fin du travail.",
+            "Affirmer que le délai annule la requête sous-jacente."
+          ],
+          "followUps": [
+            "Comment typer une version qui prend `(signal: AbortSignal) => Promise<T>` au lieu d'une promesse ?",
+            "Comment réessayer avec un délai croissant uniquement en cas de `TimeoutError` ?"
+          ]
+        },
+        "de": {
+          "title": "Ein generisches withTimeout schreiben, das den Typ des Aufrufers behält",
+          "prompt": "Implementieren Sie `withTimeout`. Die Funktion nimmt eine Promise und eine Anzahl Millisekunden und gibt eine Promise desselben Typs zurück, die mit `TimeoutError` ablehnt, wenn die Eingabe nicht rechtzeitig fertig wird. Erklären Sie die beteiligten Typen und was die Funktion mit der ursprünglichen Operation tun kann und was nicht.",
+          "hints": [
+            "Welche eingebaute Funktion entscheidet sich mit der Promise, die zuerst fertig ist?",
+            "Welchen Typ sollte eine Promise haben, die nur ablehnen kann?",
+            "Was passiert mit dem Timer, wenn die Arbeit zuerst fertig ist?"
+          ],
+          "goodAnswerOutline": [
+            "Ein Typparameter `T` fließt von der Eingabe zur Ausgabe, Aufrufer behalten also den genauen Typ. Lassen Sie `work` gegen eine `Promise<never>` antreten, die beim Timeout ablehnt; `Promise.race` ergibt dann `Promise<T>`, weil `T | never` gleich `T` ist.",
+            "Löschen Sie den Timer in `finally`. Sonst hinterlässt jeder Aufruf einen ausstehenden Timer, und in Node.js hält ein aktiver Timer den Prozess am Leben, bis er auslöst.",
+            "Die Funktion hört nur auf zu warten; `work` kann sie nicht stoppen. Für echten Abbruch nehmen Sie ein `AbortSignal` entgegen (oder erzeugen eins mit `AbortSignal.timeout(ms)`) und geben es an `fetch` weiter, damit die Anfrage abgebrochen wird.",
+            "Aufrufer verengen mit `err instanceof TimeoutError`, denn die catch-Variable ist weiterhin `unknown`. Lehnt `work` ab, nachdem das Timeout gewonnen hat, hat `Promise.race` bereits einen Handler angehängt; es entsteht keine unbehandelte Ablehnung."
+          ],
+          "pitfalls": [
+            "`Promise<unknown>` oder `Promise<any>` zurückgeben. Dann muss jeder Aufrufer casten.",
+            "Den Timer weiterlaufen lassen, nachdem die Arbeit fertig ist.",
+            "Behaupten, das Timeout breche die zugrunde liegende Anfrage ab."
+          ],
+          "followUps": [
+            "Wie würden Sie eine Variante typisieren, die statt einer Promise `(signal: AbortSignal) => Promise<T>` erhält?",
+            "Wie würden Sie nur bei `TimeoutError` mit Backoff erneut versuchen?"
+          ]
+        },
+        "ar": {
+          "title": "اكتب دالة withTimeout عامة تحافظ على نوع المستدعي",
+          "prompt": "نفّذ الدالة `withTimeout`. تأخذ وعدًا وعددًا من الميلي ثانية، وتُرجع وعدًا من النوع نفسه يُرفض بـ `TimeoutError` إذا لم يُحسم المُدخل في الوقت المحدد. اشرح الأنواع المعنية، وما تستطيع الدالة فعله وما لا تستطيعه تجاه العملية الأصلية.",
+          "hints": [
+            "أي دالة مدمجة تُحسم بأول وعد يُحسم؟",
+            "ما النوع المناسب لوعد لا يمكنه إلا أن يُرفض؟",
+            "ماذا يحدث للمؤقت عندما ينتهي العمل أولًا؟"
+          ],
+          "goodAnswerOutline": [
+            "معامل النوع `T` ينتقل من المُدخل إلى المُخرج، فيحتفظ المستدعي بالنوع الدقيق. سابِق بين `work` ووعد من النوع `Promise<never>` يُرفض عند انتهاء المهلة؛ عندها يعطي `Promise.race` النوع `Promise<T>` لأن `T | never` هو `T`.",
+            "امسح المؤقت داخل `finally`. وإلا يترك كل استدعاء مؤقتًا معلقًا، وفي Node.js يُبقي المؤقت النشط العملية حية حتى ينطلق.",
+            "الدالة تتوقف عن الانتظار فقط، ولا تستطيع إيقاف `work`. للإلغاء الحقيقي اقبل `AbortSignal` (أو أنشئه بـ `AbortSignal.timeout(ms)`) ومرّره إلى `fetch` ليُلغى الطلب.",
+            "يضيّق المستدعي النوع بـ `err instanceof TimeoutError` لأن متغير catch ما زال `unknown`. وإذا رُفض `work` بعد أن فازت المهلة، فقد أرفق `Promise.race` معالجًا له مسبقًا، فلا يصبح رفضًا غير معالَج."
+          ],
+          "pitfalls": [
+            "إرجاع `Promise<unknown>` أو `Promise<any>`، مما يفرض تحويلات نوع على كل مستدعٍ.",
+            "ترك المؤقت يعمل بعد اكتمال العمل.",
+            "الادعاء بأن المهلة تلغي الطلب الأصلي."
+          ],
+          "followUps": [
+            "كيف تكتب نوع نسخة تأخذ `(signal: AbortSignal) => Promise<T>` بدل الوعد؟",
+            "كيف تعيد المحاولة مع زيادة فترة الانتظار عند `TimeoutError` فقط؟"
+          ]
+        },
+        "ru": {
+          "title": "Обобщённый withTimeout, сохраняющий тип вызывающего кода",
+          "prompt": "Реализуйте `withTimeout`. Функция принимает промис и число миллисекунд и возвращает промис того же типа, который отклоняется с `TimeoutError`, если входной промис не завершился вовремя. Объясните задействованные типы и что функция может и не может сделать с исходной операцией.",
+          "hints": [
+            "Какая встроенная функция завершается вместе с первым завершившимся промисом?",
+            "Какой тип должен быть у промиса, который может только отклониться?",
+            "Что происходит с таймером, если работа завершилась первой?"
+          ],
+          "goodAnswerOutline": [
+            "Параметр типа `T` проходит от входа к выходу, и вызывающий код сохраняет точный тип. Устройте гонку `work` с `Promise<never>`, которая отклоняется по таймауту; тогда `Promise.race` даёт `Promise<T>`, потому что `T | never` равно `T`.",
+            "Очищайте таймер в `finally`. Иначе каждый вызов оставляет ожидающий таймер, а в Node.js активный таймер держит процесс живым, пока не сработает.",
+            "Функция лишь перестаёт ждать и не может остановить `work`. Для настоящей отмены принимайте `AbortSignal` (или создайте его через `AbortSignal.timeout(ms)`) и передавайте в `fetch`, чтобы прервать запрос.",
+            "Вызывающий код сужает тип через `err instanceof TimeoutError`, потому что переменная catch по-прежнему `unknown`. Если `work` отклонится после срабатывания таймаута, `Promise.race` уже повесил на неё обработчик, и необработанного отказа не будет."
+          ],
+          "pitfalls": [
+            "Возвращать `Promise<unknown>` или `Promise<any>`, перекладывая приведения типов на каждого вызывающего.",
+            "Оставлять таймер работать после завершения работы.",
+            "Утверждать, что таймаут отменяет исходный запрос."
+          ],
+          "followUps": [
+            "Как типизировать версию, принимающую `(signal: AbortSignal) => Promise<T>` вместо промиса?",
+            "Как повторять попытки с увеличивающейся задержкой только при `TimeoutError`?"
+          ]
+        },
+        "zh": {
+          "title": "编写保留调用方类型的泛型 withTimeout",
+          "prompt": "实现 `withTimeout`。它接收一个 Promise 和毫秒数，返回同类型的 Promise；如果输入没有按时敲定，就以 `TimeoutError` 拒绝。请解释其中涉及的类型，以及这个函数对原始操作能做什么、不能做什么。",
+          "hints": [
+            "哪个内置方法会跟随最先敲定的那个 Promise？",
+            "一个只会被拒绝的 Promise 应该是什么类型？",
+            "如果任务先完成，定时器会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "类型参数 `T` 从输入传到输出，调用方得到精确类型。让 `work` 与一个超时即拒绝的 `Promise<never>` 竞速；由于 `T | never` 就是 `T`，`Promise.race` 的结果是 `Promise<T>`。",
+            "在 `finally` 中清除定时器。否则每次调用都会留下一个挂起的定时器，而在 Node.js 中，活动的定时器会让进程一直存活到它触发为止。",
+            "这个函数只是不再等待，无法停止 `work`。要真正取消，就接收一个 `AbortSignal`（或用 `AbortSignal.timeout(ms)` 创建），传给 `fetch` 以中止请求。",
+            "由于 catch 变量仍是 `unknown`，调用方用 `err instanceof TimeoutError` 收窄。若 `work` 在超时胜出后才被拒绝，`Promise.race` 早已为它挂上处理器，因此不会变成未处理的拒绝。"
+          ],
+          "pitfalls": [
+            "返回 `Promise<unknown>` 或 `Promise<any>`，迫使每个调用方都做类型断言。",
+            "任务完成后仍让定时器继续运行。",
+            "声称超时会取消底层请求。"
+          ],
+          "followUps": [
+            "如果改为接收 `(signal: AbortSignal) => Promise<T>` 而不是 Promise，你会如何定义类型？",
+            "如何只在 `TimeoutError` 时按退避策略重试？"
+          ]
+        },
+        "ja": {
+          "title": "呼び出し元の型を保つジェネリックな withTimeout を書く",
+          "prompt": "`withTimeout` を実装してください。Promise とミリ秒数を受け取り、同じ型の Promise を返します。入力が時間内に確定しなければ `TimeoutError` で reject します。関わる型と、この関数が元の処理に対してできること、できないことを説明してください。",
+          "hints": [
+            "最初に確定した Promise に従う組み込みメソッドはどれですか。",
+            "reject しかしない Promise にはどんな型を付けるべきですか。",
+            "処理が先に終わったとき、タイマーはどうなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "型パラメーター `T` が入力から出力へ流れるので、呼び出し元は正確な型を保てます。`work` と、タイムアウトで reject する `Promise<never>` を競争させます。`T | never` は `T` なので、`Promise.race` の結果は `Promise<T>` になります。",
+            "`finally` でタイマーを解除します。そうしないと呼び出しごとに保留中のタイマーが残り、Node.js では有効なタイマーが発火するまでプロセスが終了しません。",
+            "この関数は待つのをやめるだけで、`work` は止められません。本当にキャンセルするには `AbortSignal` を受け取る（または `AbortSignal.timeout(ms)` で作る）ようにし、`fetch` に渡してリクエストを中断します。",
+            "catch 変数は `unknown` のままなので、呼び出し元は `err instanceof TimeoutError` で絞り込みます。タイムアウトが勝った後に `work` が reject しても、`Promise.race` がすでにハンドラーを付けているので、未処理の reject にはなりません。"
+          ],
+          "pitfalls": [
+            "`Promise<unknown>` や `Promise<any>` を返し、すべての呼び出し元にキャストを押し付ける。",
+            "処理が終わった後もタイマーを動かしたままにする。",
+            "タイムアウトで元のリクエストもキャンセルされると主張する。"
+          ],
+          "followUps": [
+            "Promise の代わりに `(signal: AbortSignal) => Promise<T>` を受け取る版は、どう型付けしますか。",
+            "`TimeoutError` のときだけバックオフ付きで再試行するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-slow-type-check-diagnosis",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": [
+        "frontend-engineer",
+        "full-stack-engineer",
+        "software-engineer",
+        "devops-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Find out why TypeScript type checking became slow in a monorepo",
+          "prompt": "In a large TypeScript monorepo, `tsc --noEmit` has grown from 40 seconds to 6 minutes, and the editor lags on autocomplete. How would you find which code makes type checking slow, and what kinds of changes usually fix it?",
+          "hints": [
+            "Before changing anything, which compiler flags tell you where the time goes?",
+            "Which kinds of types make the checker do a lot of repeated work?",
+            "Does every package need to be checked again on every run?"
+          ],
+          "goodAnswerOutline": [
+            "Measure first. `tsc --extendedDiagnostics` splits time into parse, bind and check and reports counts of types and instantiations; a jump in instantiations points at heavy generic types.",
+            "`tsc --generateTrace <dir>` writes a trace you can open in a browser's performance tools, and the `@typescript/analyze-trace` package lists the slowest files and expressions.",
+            "Usual causes are deeply recursive conditional or template literal types, large unions compared with each other, huge inferred types recomputed at each use, and long chains of intersections. Fix them with explicit return types on exported functions, `interface ... extends` instead of big intersections, named intermediate types and capped recursion.",
+            "Fix the build shape too: project references with `composite` and `incremental` so unchanged packages aren't rechecked, `skipLibCheck` for declaration files, and transpiling with a fast tool while `tsc` only type-checks."
+          ],
+          "pitfalls": [
+            "Rewriting types on a hunch without measuring.",
+            "Turning off `strict` options to save time, which trades correctness for little speed.",
+            "Watching only CI time and ignoring the editor, where a slow type stalls the whole team."
+          ],
+          "followUps": [
+            "How would you stop a regression in check time from being merged?",
+            "What does `isolatedDeclarations` (TypeScript 5.5) make possible for large builds?"
+          ]
+        },
+        "es": {
+          "title": "Averigua por qué la comprobación de tipos de TypeScript se volvió lenta en un monorepo",
+          "prompt": "En un monorepo grande de TypeScript, `tsc --noEmit` ha pasado de 40 segundos a 6 minutos y el editor va con retraso al autocompletar. ¿Cómo encontrarías qué código hace lenta la comprobación de tipos y qué tipo de cambios suele arreglarlo?",
+          "hints": [
+            "Antes de cambiar nada, ¿qué opciones del compilador te dicen en qué se va el tiempo?",
+            "¿Qué clases de tipos obligan al comprobador a repetir mucho trabajo?",
+            "¿Hace falta volver a comprobar todos los paquetes en cada ejecución?"
+          ],
+          "goodAnswerOutline": [
+            "Mide primero. `tsc --extendedDiagnostics` reparte el tiempo entre parseo, enlace y comprobación y cuenta tipos e instanciaciones; un salto en las instanciaciones apunta a tipos genéricos pesados.",
+            "`tsc --generateTrace <dir>` genera una traza que puedes abrir en las herramientas de rendimiento del navegador, y el paquete `@typescript/analyze-trace` lista los archivos y expresiones más lentos.",
+            "Las causas habituales son tipos condicionales o de plantilla muy recursivos, uniones grandes comparadas entre sí, tipos inferidos enormes que se recalculan en cada uso y cadenas largas de intersecciones. Se arreglan con tipos de retorno explícitos en las funciones exportadas, `interface ... extends` en lugar de grandes intersecciones, tipos intermedios con nombre y recursión acotada.",
+            "Arregla también la forma del build: project references con `composite` e `incremental` para no volver a comprobar paquetes sin cambios, `skipLibCheck` para los archivos de declaración y una herramienta rápida para transpilar mientras `tsc` solo comprueba tipos."
+          ],
+          "pitfalls": [
+            "Reescribir tipos por intuición sin medir.",
+            "Desactivar opciones de `strict` para ganar tiempo, cambiando corrección por poca velocidad.",
+            "Mirar solo el tiempo de CI e ignorar el editor, donde un tipo lento frena a todo el equipo."
+          ],
+          "followUps": [
+            "¿Cómo evitarías que se fusione una regresión en el tiempo de comprobación?",
+            "¿Qué permite `isolatedDeclarations` (TypeScript 5.5) en builds grandes?"
+          ]
+        },
+        "fr": {
+          "title": "Comprendre pourquoi la vérification des types TypeScript est devenue lente dans un monorepo",
+          "prompt": "Dans un grand monorepo TypeScript, `tsc --noEmit` est passé de 40 secondes à 6 minutes, et l'éditeur rame sur l'autocomplétion. Comment trouveriez-vous le code qui ralentit la vérification des types, et quels changements la corrigent en général ?",
+          "hints": [
+            "Avant de modifier quoi que ce soit, quelles options du compilateur montrent où part le temps ?",
+            "Quels types obligent le vérificateur à refaire beaucoup de travail ?",
+            "Faut-il revérifier chaque paquet à chaque exécution ?"
+          ],
+          "goodAnswerOutline": [
+            "Mesurez d'abord. `tsc --extendedDiagnostics` répartit le temps entre analyse, liaison et vérification, et compte les types et les instanciations ; un bond des instanciations désigne des types génériques lourds.",
+            "`tsc --generateTrace <dir>` produit une trace lisible dans les outils de performance du navigateur, et le paquet `@typescript/analyze-trace` liste les fichiers et expressions les plus lents.",
+            "Causes fréquentes : types conditionnels ou gabarits littéraux très récursifs, grandes unions comparées entre elles, énormes types inférés recalculés à chaque usage, longues chaînes d'intersections. Remèdes : types de retour explicites sur les fonctions exportées, `interface ... extends` plutôt que de grosses intersections, types intermédiaires nommés et récursion bornée.",
+            "Revoyez aussi la structure du build : project references avec `composite` et `incremental` pour ne pas revérifier les paquets inchangés, `skipLibCheck` pour les fichiers de déclaration, et un outil rapide pour transpiler pendant que `tsc` ne fait que vérifier les types."
+          ],
+          "pitfalls": [
+            "Réécrire des types à l'intuition sans mesurer.",
+            "Désactiver des options de `strict` pour gagner du temps, en sacrifiant la justesse pour peu de vitesse.",
+            "Ne regarder que le temps de CI et ignorer l'éditeur, où un type lent freine toute l'équipe."
+          ],
+          "followUps": [
+            "Comment empêcheriez-vous la fusion d'une régression du temps de vérification ?",
+            "Que permet `isolatedDeclarations` (TypeScript 5.5) pour les gros builds ?"
+          ]
+        },
+        "de": {
+          "title": "Herausfinden, warum die TypeScript-Typprüfung in einem Monorepo langsam wurde",
+          "prompt": "In einem großen TypeScript-Monorepo ist `tsc --noEmit` von 40 Sekunden auf 6 Minuten gewachsen, und der Editor hängt bei der Autovervollständigung. Wie finden Sie heraus, welcher Code die Typprüfung verlangsamt, und welche Änderungen helfen meistens?",
+          "hints": [
+            "Welche Compiler-Flags zeigen Ihnen, bevor Sie etwas ändern, wohin die Zeit geht?",
+            "Welche Arten von Typen zwingen den Checker zu viel wiederholter Arbeit?",
+            "Muss jedes Paket bei jedem Lauf neu geprüft werden?"
+          ],
+          "goodAnswerOutline": [
+            "Erst messen. `tsc --extendedDiagnostics` teilt die Zeit in Parsen, Binden und Prüfen auf und zählt Typen und Instanziierungen; ein Sprung bei den Instanziierungen deutet auf schwere generische Typen.",
+            "`tsc --generateTrace <dir>` schreibt einen Trace, den Sie in den Performance-Tools des Browsers öffnen können, und das Paket `@typescript/analyze-trace` listet die langsamsten Dateien und Ausdrücke.",
+            "Typische Ursachen sind tief rekursive Conditional- oder Template-Literal-Typen, große Unions, die miteinander verglichen werden, riesige abgeleitete Typen, die bei jeder Verwendung neu berechnet werden, und lange Ketten von Intersections. Abhilfe: explizite Rückgabetypen an exportierten Funktionen, `interface ... extends` statt großer Intersections, benannte Zwischentypen und begrenzte Rekursion.",
+            "Auch der Build-Aufbau zählt: Project References mit `composite` und `incremental`, damit unveränderte Pakete nicht neu geprüft werden, `skipLibCheck` für Deklarationsdateien und ein schnelles Tool zum Transpilieren, während `tsc` nur Typen prüft."
+          ],
+          "pitfalls": [
+            "Typen nach Bauchgefühl umschreiben, ohne zu messen.",
+            "`strict`-Optionen abschalten, um Zeit zu sparen. Damit tauscht man Korrektheit gegen wenig Tempo.",
+            "Nur auf die CI-Zeit schauen und den Editor ignorieren, wo ein langsamer Typ das ganze Team bremst."
+          ],
+          "followUps": [
+            "Wie würden Sie verhindern, dass eine Verschlechterung der Prüfzeit gemergt wird?",
+            "Was ermöglicht `isolatedDeclarations` (TypeScript 5.5) bei großen Builds?"
+          ]
+        },
+        "ar": {
+          "title": "اكتشف لماذا أصبح فحص الأنواع في TypeScript بطيئًا داخل مستودع موحّد",
+          "prompt": "في مستودع TypeScript موحّد (monorepo) كبير، ارتفع زمن `tsc --noEmit` من 40 ثانية إلى 6 دقائق، وصار المحرر يتأخر في الإكمال التلقائي. كيف تجد الكود الذي يبطئ فحص الأنواع، وما أنواع التغييرات التي تصلح ذلك عادةً؟",
+          "hints": [
+            "قبل تغيير أي شيء، ما خيارات المترجم التي تخبرك أين يذهب الوقت؟",
+            "ما أنواع الأنواع التي تجبر المدقق على تكرار عمل كثير؟",
+            "هل يلزم فحص كل حزمة من جديد في كل تشغيل؟"
+          ],
+          "goodAnswerOutline": [
+            "قِس أولًا. يقسّم `tsc --extendedDiagnostics` الوقت بين التحليل والربط والفحص ويعدّ الأنواع والتهيئات؛ والقفزة في عدد التهيئات تدل على أنواع عامة ثقيلة.",
+            "يكتب `tsc --generateTrace <dir>` أثرًا يمكنك فتحه في أدوات الأداء في المتصفح، وتسرد حزمة `@typescript/analyze-trace` أبطأ الملفات والتعابير.",
+            "الأسباب المعتادة: أنواع شرطية أو أنواع قوالب نصية شديدة التعاود، واتحادات كبيرة تُقارن ببعضها، وأنواع مستنتجة ضخمة يُعاد حسابها في كل استخدام، وسلاسل طويلة من التقاطعات. العلاج: أنواع إرجاع صريحة للدوال المُصدَّرة، و`interface ... extends` بدل التقاطعات الكبيرة، وأنواع وسيطة مسماة، وتعاود محدود.",
+            "أصلح بنية البناء أيضًا: مراجع المشاريع مع `composite` و`incremental` كي لا تُفحص الحزم غير المتغيرة من جديد، و`skipLibCheck` لملفات التصريحات، وأداة سريعة للتحويل بينما يقتصر `tsc` على فحص الأنواع."
+          ],
+          "pitfalls": [
+            "إعادة كتابة الأنواع بالحدس دون قياس.",
+            "تعطيل خيارات `strict` لتوفير الوقت، فتُقايَض الصحة بسرعة ضئيلة.",
+            "مراقبة زمن CI وحده وتجاهل المحرر، حيث يعطّل نوع بطيء الفريق كله."
+          ],
+          "followUps": [
+            "كيف تمنع دمج تغيير يزيد زمن الفحص؟",
+            "ماذا يتيح `isolatedDeclarations` (TypeScript 5.5) لعمليات البناء الكبيرة؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему проверка типов TypeScript в монорепозитории стала медленной",
+          "prompt": "В большом TypeScript-монорепозитории `tsc --noEmit` вырос с 40 секунд до 6 минут, а редактор тормозит на автодополнении. Как найти код, из-за которого проверка типов замедлилась, и какие изменения обычно помогают?",
+          "hints": [
+            "Какие флаги компилятора покажут, куда уходит время, до того как что-то менять?",
+            "Какие виды типов заставляют проверяющий модуль много раз повторять работу?",
+            "Нужно ли перепроверять каждый пакет при каждом запуске?"
+          ],
+          "goodAnswerOutline": [
+            "Сначала измерьте. `tsc --extendedDiagnostics` делит время на разбор, связывание и проверку и считает типы и инстанцирования; скачок числа инстанцирований указывает на тяжёлые обобщённые типы.",
+            "`tsc --generateTrace <dir>` пишет трассу, которую можно открыть в инструментах производительности браузера, а пакет `@typescript/analyze-trace` показывает самые медленные файлы и выражения.",
+            "Обычные причины: глубоко рекурсивные условные или шаблонные строковые типы, большие объединения, сравниваемые друг с другом, огромные выведенные типы, пересчитываемые при каждом использовании, и длинные цепочки пересечений. Лечится явными типами возврата у экспортируемых функций, `interface ... extends` вместо больших пересечений, именованными промежуточными типами и ограниченной рекурсией.",
+            "Поправьте и структуру сборки: project references с `composite` и `incremental`, чтобы не перепроверять неизменённые пакеты, `skipLibCheck` для файлов объявлений и быстрый транспилятор, пока `tsc` только проверяет типы."
+          ],
+          "pitfalls": [
+            "Переписывать типы наугад, ничего не измерив.",
+            "Отключать опции `strict` ради скорости, жертвуя корректностью ради небольшого выигрыша.",
+            "Смотреть только на время CI и игнорировать редактор, где медленный тип тормозит всю команду."
+          ],
+          "followUps": [
+            "Как не допустить слияния изменения, ухудшающего время проверки?",
+            "Что даёт `isolatedDeclarations` (TypeScript 5.5) большим сборкам?"
+          ]
+        },
+        "zh": {
+          "title": "找出 monorepo 中 TypeScript 类型检查变慢的原因",
+          "prompt": "在一个大型 TypeScript monorepo 中，`tsc --noEmit` 的耗时从 40 秒涨到了 6 分钟，编辑器的自动补全也很卡。你会如何找出拖慢类型检查的代码？通常哪些改动能解决问题？",
+          "hints": [
+            "在改动任何东西之前，哪些编译器参数能告诉你时间花在了哪里？",
+            "哪些类型会让检查器做大量重复工作？",
+            "每次运行都需要重新检查每个包吗？"
+          ],
+          "goodAnswerOutline": [
+            "先测量。`tsc --extendedDiagnostics` 把时间拆分为解析、绑定和检查，并统计类型和实例化的数量；实例化数量激增通常指向沉重的泛型类型。",
+            "`tsc --generateTrace <dir>` 生成的跟踪文件可以在浏览器的性能工具中打开，`@typescript/analyze-trace` 包会列出最慢的文件和表达式。",
+            "常见原因包括：深度递归的条件类型或模板字面量类型、相互比较的大型联合类型、每次使用都要重新计算的巨大推断类型，以及很长的交叉类型链。修复方式：为导出函数写明确的返回类型，用 `interface ... extends` 代替大型交叉类型，为中间类型命名，限制递归深度。",
+            "也要调整构建结构：使用带 `composite` 和 `incremental` 的项目引用，避免重复检查未改动的包；对声明文件开启 `skipLibCheck`；用快速工具做转译，让 `tsc` 只负责类型检查。"
+          ],
+          "pitfalls": [
+            "不做测量，凭感觉重写类型。",
+            "为了省时间关闭 `strict` 选项，用正确性换来很少的速度提升。",
+            "只盯着 CI 时间而忽略编辑器，一个慢类型会拖累整个团队。"
+          ],
+          "followUps": [
+            "如何阻止让检查时间变长的改动被合并？",
+            "`isolatedDeclarations`（TypeScript 5.5）能为大型构建带来什么？"
+          ]
+        },
+        "ja": {
+          "title": "モノレポで TypeScript の型チェックが遅くなった原因を突き止める",
+          "prompt": "大規模な TypeScript のモノレポで、`tsc --noEmit` が 40 秒から 6 分に伸び、エディターの補完も遅くなりました。型チェックを遅くしているコードをどう見つけますか。また、通常どんな変更で改善しますか。",
+          "hints": [
+            "何かを変える前に、時間の使われ方を教えてくれるコンパイラのフラグはどれですか。",
+            "どんな種類の型が、チェッカーに同じ作業を何度も繰り返させるでしょうか。",
+            "毎回すべてのパッケージを再チェックする必要はありますか。"
+          ],
+          "goodAnswerOutline": [
+            "まず計測します。`tsc --extendedDiagnostics` は時間をパース、バインド、チェックに分け、型とインスタンス化の数を報告します。インスタンス化の急増は重いジェネリック型を示しています。",
+            "`tsc --generateTrace <dir>` はブラウザのパフォーマンスツールで開けるトレースを出力し、`@typescript/analyze-trace` パッケージが遅いファイルと式を一覧にします。",
+            "よくある原因は、深く再帰する条件型やテンプレートリテラル型、互いに比較される大きなユニオン、使うたびに再計算される巨大な推論型、長い交差型の連鎖です。エクスポートする関数に明示的な戻り値の型を付け、大きな交差型の代わりに `interface ... extends` を使い、中間の型に名前を付け、再帰の深さを制限して直します。",
+            "ビルドの構成も見直します。`composite` と `incremental` を使ったプロジェクト参照で変更のないパッケージを再チェックしないようにし、宣言ファイルには `skipLibCheck` を使い、トランスパイルは高速なツールに任せて `tsc` は型チェックだけにします。"
+          ],
+          "pitfalls": [
+            "計測せずに勘で型を書き換える。",
+            "時間短縮のために `strict` のオプションを切り、わずかな速度と引き換えに正しさを失う。",
+            "CI の時間だけを見てエディターを無視する。遅い型はチーム全員の作業を止めます。"
+          ],
+          "followUps": [
+            "チェック時間を悪化させる変更がマージされるのをどう防ぎますか。",
+            "`isolatedDeclarations`（TypeScript 5.5）は大規模なビルドで何を可能にしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "typescript-node-type-stripping",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "typescript",
+      "roleIds": ["backend-engineer", "full-stack-engineer", "devops-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "typescript",
+        "code": "// src/jobs/cleanup.ts, run with: node src/jobs/cleanup.ts\nimport { Logger } from \"./logger\";   // Logger is an interface\nimport type { Job } from \"./types\";\n\nenum Status {\n  Pending,\n  Done,\n}\n\nexport class CleanupJob implements Job {\n  constructor(private readonly logger: Logger) {}\n\n  run(): Status {\n    this.logger.info(\"cleanup\");\n    return Status.Done;\n  }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Run TypeScript directly with Node.js type stripping",
+          "prompt": "A team wants to run TypeScript files directly with Node.js, without a build step, using its built-in type stripping. This file fails to start. Explain what type stripping does, which parts of this file it can't handle and why, and how you would configure the project so the type checker catches these cases before runtime.",
+          "hints": [
+            "Type stripping removes syntax. Which constructs here would need generated JavaScript to work?",
+            "Node.js doesn't read `tsconfig.json`. How does it resolve `./logger`?",
+            "Which compiler options report the same problems during `tsc`?"
+          ],
+          "goodAnswerOutline": [
+            "Type stripping, on by default since Node.js 23.6 and 22.18, replaces type syntax with whitespace and runs the rest as JavaScript. It doesn't type-check and ignores `tsconfig.json`, including `paths`.",
+            "It only handles erasable syntax. `enum` and constructor parameter properties (`private readonly logger`) need generated code, so this file fails. Use an `as const` object with a union type instead of the enum, and assign the field in the constructor body.",
+            "Node.js resolves imports as written, so relative imports need the real `.ts` extension. `Logger` is only a type, so it must be imported with `import type`; otherwise Node.js looks for a runtime export that doesn't exist.",
+            "In `tsconfig.json`, enable `erasableSyntaxOnly` (TypeScript 5.8+) and `verbatimModuleSyntax`, plus `allowImportingTsExtensions` with `noEmit` (or `rewriteRelativeImportExtensions` from 5.7 if you also emit). Keep `tsc --noEmit` in CI, and ship JavaScript in packages, since Node.js won't strip types inside `node_modules`."
+          ],
+          "pitfalls": [
+            "Assuming Node.js checks types or honors `paths` aliases from `tsconfig.json`.",
+            "Switching on `--experimental-transform-types` to keep enums without realizing it is a separate, experimental mode.",
+            "Dropping the type-check step from CI because the code runs."
+          ],
+          "followUps": [
+            "How would you migrate a codebase that uses enums widely?",
+            "When is a bundler or a transpiler such as esbuild still the better choice?"
+          ]
+        },
+        "es": {
+          "title": "Ejecutar TypeScript directamente con la eliminación de tipos de Node.js",
+          "prompt": "Un equipo quiere ejecutar archivos TypeScript directamente con Node.js, sin paso de build, usando su eliminación de tipos integrada. Este archivo no arranca. Explica qué hace la eliminación de tipos, qué partes de este archivo no puede manejar y por qué, y cómo configurarías el proyecto para que el comprobador de tipos detecte estos casos antes de la ejecución.",
+          "hints": [
+            "La eliminación de tipos quita sintaxis. ¿Qué construcciones de aquí necesitarían JavaScript generado para funcionar?",
+            "Node.js no lee `tsconfig.json`. ¿Cómo resuelve `./logger`?",
+            "¿Qué opciones del compilador señalan esos mismos problemas al ejecutar `tsc`?"
+          ],
+          "goodAnswerOutline": [
+            "La eliminación de tipos, activa por defecto desde Node.js 23.6 y 22.18, sustituye la sintaxis de tipos por espacios en blanco y ejecuta el resto como JavaScript. No comprueba tipos e ignora `tsconfig.json`, incluidos los `paths`.",
+            "Solo admite sintaxis borrable. `enum` y las propiedades de parámetro del constructor (`private readonly logger`) necesitan código generado, así que este archivo falla. Sustituye el enum por un objeto `as const` con un tipo unión y asigna el campo en el cuerpo del constructor.",
+            "Node.js resuelve las importaciones tal como están escritas, así que las relativas necesitan la extensión real `.ts`. `Logger` es solo un tipo y debe importarse con `import type`; si no, Node.js busca una exportación en tiempo de ejecución que no existe.",
+            "En `tsconfig.json`, activa `erasableSyntaxOnly` (TypeScript 5.8+) y `verbatimModuleSyntax`, además de `allowImportingTsExtensions` con `noEmit` (o `rewriteRelativeImportExtensions`, desde 5.7, si también generas JavaScript). Mantén `tsc --noEmit` en CI y publica JavaScript en los paquetes, porque Node.js no elimina tipos dentro de `node_modules`."
+          ],
+          "pitfalls": [
+            "Suponer que Node.js comprueba tipos o respeta los alias `paths` de `tsconfig.json`.",
+            "Activar `--experimental-transform-types` para conservar los enums sin darse cuenta de que es un modo aparte y experimental.",
+            "Quitar la comprobación de tipos de CI porque el código se ejecuta."
+          ],
+          "followUps": [
+            "¿Cómo migrarías un código que usa enums por todas partes?",
+            "¿Cuándo sigue siendo mejor opción un bundler o un transpilador como esbuild?"
+          ]
+        },
+        "fr": {
+          "title": "Exécuter TypeScript directement grâce à l'effacement des types de Node.js",
+          "prompt": "Une équipe veut exécuter des fichiers TypeScript directement avec Node.js, sans étape de build, grâce à l'effacement des types intégré. Ce fichier ne démarre pas. Expliquez ce que fait l'effacement des types, quelles parties de ce fichier il ne sait pas traiter et pourquoi, et comment configurer le projet pour que le vérificateur de types repère ces cas avant l'exécution.",
+          "hints": [
+            "L'effacement des types retire de la syntaxe. Quelles constructions ici auraient besoin de JavaScript généré pour fonctionner ?",
+            "Node.js ne lit pas `tsconfig.json`. Comment résout-il `./logger` ?",
+            "Quelles options du compilateur signalent ces mêmes problèmes lors de `tsc` ?"
+          ],
+          "goodAnswerOutline": [
+            "L'effacement des types, actif par défaut depuis Node.js 23.6 et 22.18, remplace la syntaxe de types par des espaces et exécute le reste comme du JavaScript. Il ne vérifie pas les types et ignore `tsconfig.json`, `paths` compris.",
+            "Il ne gère que la syntaxe effaçable. `enum` et les propriétés de paramètre du constructeur (`private readonly logger`) exigent du code généré, d'où l'échec. Remplacez l'enum par un objet `as const` associé à un type union, et affectez le champ dans le corps du constructeur.",
+            "Node.js résout les imports tels qu'ils sont écrits : les imports relatifs exigent la vraie extension `.ts`. `Logger` n'est qu'un type et doit être importé avec `import type` ; sinon Node.js cherche un export d'exécution qui n'existe pas.",
+            "Dans `tsconfig.json`, activez `erasableSyntaxOnly` (TypeScript 5.8+) et `verbatimModuleSyntax`, ainsi que `allowImportingTsExtensions` avec `noEmit` (ou `rewriteRelativeImportExtensions`, depuis la 5.7, si vous émettez aussi du JavaScript). Gardez `tsc --noEmit` en CI et publiez du JavaScript dans les paquets, car Node.js n'efface pas les types dans `node_modules`."
+          ],
+          "pitfalls": [
+            "Supposer que Node.js vérifie les types ou respecte les alias `paths` de `tsconfig.json`.",
+            "Activer `--experimental-transform-types` pour garder les enums sans voir qu'il s'agit d'un mode distinct et expérimental.",
+            "Retirer la vérification des types de la CI parce que le code tourne."
+          ],
+          "followUps": [
+            "Comment migreriez-vous une base de code qui utilise des enums partout ?",
+            "Quand un bundler ou un transpileur comme esbuild reste-t-il le meilleur choix ?"
+          ]
+        },
+        "de": {
+          "title": "TypeScript direkt mit dem Type Stripping von Node.js ausführen",
+          "prompt": "Ein Team möchte TypeScript-Dateien ohne Build-Schritt direkt mit Node.js ausführen und dafür das eingebaute Type Stripping nutzen. Diese Datei startet nicht. Erklären Sie, was Type Stripping macht, welche Teile dieser Datei es nicht verarbeiten kann und warum, und wie Sie das Projekt konfigurieren, damit der Type Checker solche Fälle vor der Laufzeit meldet.",
+          "hints": [
+            "Type Stripping entfernt Syntax. Welche Konstrukte hier bräuchten generiertes JavaScript?",
+            "Node.js liest `tsconfig.json` nicht. Wie löst es `./logger` auf?",
+            "Welche Compiler-Optionen melden dieselben Probleme schon bei `tsc`?"
+          ],
+          "goodAnswerOutline": [
+            "Type Stripping, standardmäßig aktiv seit Node.js 23.6 und 22.18, ersetzt Typsyntax durch Leerzeichen und führt den Rest als JavaScript aus. Es prüft keine Typen und ignoriert `tsconfig.json`, auch `paths`.",
+            "Es kann nur entfernbare Syntax verarbeiten. `enum` und Parameter Properties im Konstruktor (`private readonly logger`) brauchen generierten Code, daher scheitert diese Datei. Ersetzen Sie das Enum durch ein `as const`-Objekt mit Union-Typ und weisen Sie das Feld im Konstruktorrumpf zu.",
+            "Node.js löst Importe so auf, wie sie geschrieben sind; relative Importe brauchen daher die echte Endung `.ts`. `Logger` ist nur ein Typ und muss mit `import type` importiert werden, sonst sucht Node.js einen Laufzeit-Export, den es nicht gibt.",
+            "Aktivieren Sie in `tsconfig.json` `erasableSyntaxOnly` (TypeScript 5.8+) und `verbatimModuleSyntax`, dazu `allowImportingTsExtensions` mit `noEmit` (oder `rewriteRelativeImportExtensions` ab 5.7, wenn Sie auch JavaScript ausgeben). Behalten Sie `tsc --noEmit` in der CI und liefern Sie in Paketen JavaScript aus, denn in `node_modules` entfernt Node.js keine Typen."
+          ],
+          "pitfalls": [
+            "Annehmen, Node.js prüfe Typen oder beachte `paths`-Aliase aus `tsconfig.json`.",
+            "`--experimental-transform-types` einschalten, um Enums zu behalten, ohne zu merken, dass das ein eigener, experimenteller Modus ist.",
+            "Die Typprüfung aus der CI streichen, weil der Code ja läuft."
+          ],
+          "followUps": [
+            "Wie würden Sie eine Codebasis migrieren, die überall Enums nutzt?",
+            "Wann ist ein Bundler oder ein Transpiler wie esbuild weiterhin die bessere Wahl?"
+          ]
+        },
+        "ar": {
+          "title": "تشغيل TypeScript مباشرةً عبر إزالة الأنواع في Node.js",
+          "prompt": "يريد فريق تشغيل ملفات TypeScript مباشرةً بـ Node.js دون خطوة بناء، باستخدام ميزة إزالة الأنواع المدمجة. هذا الملف لا يبدأ. اشرح ما تفعله إزالة الأنواع، وما أجزاء هذا الملف التي لا تستطيع التعامل معها ولماذا، وكيف تضبط المشروع ليكتشف مدقق الأنواع هذه الحالات قبل وقت التشغيل.",
+          "hints": [
+            "إزالة الأنواع تحذف بنية لغوية فقط. ما البنى هنا التي تحتاج إلى JavaScript مولَّد كي تعمل؟",
+            "لا يقرأ Node.js ملف `tsconfig.json`. فكيف يحل `./logger`؟",
+            "ما خيارات المترجم التي تبلّغ عن المشكلات نفسها عند تشغيل `tsc`؟"
+          ],
+          "goodAnswerOutline": [
+            "إزالة الأنواع مفعّلة افتراضيًا منذ Node.js 23.6 و22.18، وهي تستبدل بنية الأنواع بمسافات فارغة وتشغّل الباقي كـ JavaScript. لا تفحص الأنواع وتتجاهل `tsconfig.json` بما في ذلك `paths`.",
+            "تتعامل فقط مع البنية القابلة للحذف. يحتاج `enum` وخصائص معاملات المُنشئ (`private readonly logger`) إلى كود مولَّد، لذا يفشل هذا الملف. استبدل enum بكائن `as const` مع نوع اتحاد، وأسند الحقل داخل جسم المُنشئ.",
+            "يحل Node.js الاستيرادات كما كُتبت، فتحتاج الاستيرادات النسبية إلى الامتداد الحقيقي `.ts`. و`Logger` مجرد نوع، فيجب استيراده بـ `import type`، وإلا بحث Node.js عن تصدير وقت التشغيل غير موجود.",
+            "في `tsconfig.json` فعّل `erasableSyntaxOnly` (TypeScript 5.8 فأحدث) و`verbatimModuleSyntax`، ومعهما `allowImportingTsExtensions` مع `noEmit` (أو `rewriteRelativeImportExtensions` منذ 5.7 إن كنت تولّد JavaScript أيضًا). أبقِ `tsc --noEmit` في CI، وانشر JavaScript في الحزم لأن Node.js لا يزيل الأنواع داخل `node_modules`."
+          ],
+          "pitfalls": [
+            "افتراض أن Node.js يفحص الأنواع أو يحترم أسماء `paths` المستعارة في `tsconfig.json`.",
+            "تفعيل `--experimental-transform-types` للإبقاء على enum دون إدراك أنه وضع منفصل وتجريبي.",
+            "حذف خطوة فحص الأنواع من CI لأن الكود يعمل."
+          ],
+          "followUps": [
+            "كيف تنقل قاعدة كود تستخدم enum على نطاق واسع؟",
+            "متى تبقى أداة تجميع أو محوّل مثل esbuild الخيار الأفضل؟"
+          ]
+        },
+        "ru": {
+          "title": "Запуск TypeScript напрямую через удаление типов в Node.js",
+          "prompt": "Команда хочет запускать файлы TypeScript напрямую в Node.js без шага сборки, используя встроенное удаление типов. Этот файл не запускается. Объясните, что делает удаление типов, какие части файла оно не может обработать и почему, и как настроить проект, чтобы проверка типов ловила такие случаи до запуска.",
+          "hints": [
+            "Удаление типов только убирает синтаксис. Каким конструкциям здесь нужен сгенерированный JavaScript?",
+            "Node.js не читает `tsconfig.json`. Как он разрешает `./logger`?",
+            "Какие опции компилятора сообщают о тех же проблемах при запуске `tsc`?"
+          ],
+          "goodAnswerOutline": [
+            "Удаление типов, включённое по умолчанию начиная с Node.js 23.6 и 22.18, заменяет синтаксис типов пробелами и выполняет остальное как JavaScript. Оно не проверяет типы и игнорирует `tsconfig.json`, включая `paths`.",
+            "Поддерживается только стираемый синтаксис. `enum` и параметры-свойства конструктора (`private readonly logger`) требуют сгенерированного кода, поэтому файл падает. Замените enum объектом `as const` с объединяющим типом, а поле присвойте в теле конструктора.",
+            "Node.js разрешает импорты так, как они написаны, поэтому относительным импортам нужно реальное расширение `.ts`. `Logger` является только типом и должен импортироваться через `import type`, иначе Node.js ищет несуществующий экспорт времени выполнения.",
+            "В `tsconfig.json` включите `erasableSyntaxOnly` (TypeScript 5.8+) и `verbatimModuleSyntax`, а также `allowImportingTsExtensions` вместе с `noEmit` (или `rewriteRelativeImportExtensions` с версии 5.7, если вы ещё и генерируете JavaScript). Оставьте `tsc --noEmit` в CI и публикуйте пакеты в JavaScript: внутри `node_modules` Node.js типы не удаляет."
+          ],
+          "pitfalls": [
+            "Считать, что Node.js проверяет типы или учитывает псевдонимы `paths` из `tsconfig.json`.",
+            "Включить `--experimental-transform-types` ради enum, не понимая, что это отдельный экспериментальный режим.",
+            "Убрать проверку типов из CI, потому что код и так запускается."
+          ],
+          "followUps": [
+            "Как мигрировать кодовую базу, где enum используются повсюду?",
+            "Когда бандлер или транспилятор вроде esbuild всё ещё лучший выбор?"
+          ]
+        },
+        "zh": {
+          "title": "借助 Node.js 的类型剥离直接运行 TypeScript",
+          "prompt": "一个团队想利用 Node.js 内置的类型剥离功能，不经构建步骤直接运行 TypeScript 文件。这个文件无法启动。请解释类型剥离做了什么、它处理不了这个文件中的哪些部分及原因，以及如何配置项目，让类型检查器在运行前就发现这些问题。",
+          "hints": [
+            "类型剥离只删除语法。这里哪些结构需要生成 JavaScript 才能工作？",
+            "Node.js 不读取 `tsconfig.json`。它如何解析 `./logger`？",
+            "哪些编译器选项能在运行 `tsc` 时报告同样的问题？"
+          ],
+          "goodAnswerOutline": [
+            "类型剥离自 Node.js 23.6 和 22.18 起默认开启，它把类型语法替换为空白，其余部分按 JavaScript 运行。它不做类型检查，也忽略 `tsconfig.json`（包括 `paths`）。",
+            "它只能处理可擦除的语法。`enum` 和构造函数参数属性（`private readonly logger`）需要生成代码，所以这个文件会失败。用 `as const` 对象加联合类型代替 enum，并在构造函数体内给字段赋值。",
+            "Node.js 按书写原样解析导入，所以相对导入必须带上真实的 `.ts` 扩展名。`Logger` 只是类型，必须用 `import type` 导入；否则 Node.js 会去找一个运行时并不存在的导出。",
+            "在 `tsconfig.json` 中开启 `erasableSyntaxOnly`（TypeScript 5.8+）和 `verbatimModuleSyntax`，再配合 `noEmit` 开启 `allowImportingTsExtensions`（如果也要输出 JavaScript，则用 5.7 起提供的 `rewriteRelativeImportExtensions`）。CI 中保留 `tsc --noEmit`，发布的包仍提供 JavaScript，因为 Node.js 不会剥离 `node_modules` 中的类型。"
+          ],
+          "pitfalls": [
+            "以为 Node.js 会检查类型，或会遵循 `tsconfig.json` 中的 `paths` 别名。",
+            "为保留 enum 而开启 `--experimental-transform-types`，却没意识到这是一个独立的实验性模式。",
+            "因为代码能跑，就把类型检查从 CI 中去掉。"
+          ],
+          "followUps": [
+            "你会如何迁移一个大量使用 enum 的代码库？",
+            "什么情况下打包工具或 esbuild 这类转译器仍是更好的选择？"
+          ]
+        },
+        "ja": {
+          "title": "Node.js の型除去で TypeScript を直接実行する",
+          "prompt": "あるチームが、ビルド手順なしで Node.js の組み込みの型除去（type stripping）を使い、TypeScript ファイルを直接実行しようとしています。このファイルは起動に失敗します。型除去が何をするのか、このファイルのどの部分を扱えないのかとその理由、そして実行前に型チェッカーがこれらを検出できるようにするプロジェクトの設定方法を説明してください。",
+          "hints": [
+            "型除去は構文を取り除くだけです。ここで動作に生成された JavaScript が必要になる構文はどれですか。",
+            "Node.js は `tsconfig.json` を読みません。`./logger` をどう解決するでしょうか。",
+            "`tsc` の実行時に同じ問題を報告してくれるコンパイラオプションはどれですか。"
+          ],
+          "goodAnswerOutline": [
+            "型除去は Node.js 23.6 と 22.18 からデフォルトで有効で、型の構文を空白に置き換え、残りを JavaScript として実行します。型チェックはせず、`paths` を含めて `tsconfig.json` を無視します。",
+            "扱えるのは消去可能な構文だけです。`enum` とコンストラクターのパラメータープロパティ（`private readonly logger`）はコード生成が必要なので、このファイルは失敗します。enum は `as const` のオブジェクトとユニオン型に置き換え、フィールドはコンストラクター本体で代入します。",
+            "Node.js はインポートを書かれたとおりに解決するため、相対インポートには実際の拡張子 `.ts` が必要です。`Logger` は型にすぎないので `import type` でインポートする必要があります。そうしないと、Node.js は存在しない実行時のエクスポートを探します。",
+            "`tsconfig.json` で `erasableSyntaxOnly`（TypeScript 5.8 以降）と `verbatimModuleSyntax` を有効にし、`noEmit` と組み合わせて `allowImportingTsExtensions` も有効にします（JavaScript も出力するなら 5.7 からの `rewriteRelativeImportExtensions`）。CI には `tsc --noEmit` を残し、Node.js は `node_modules` 内の型を除去しないので、パッケージは JavaScript で配布します。"
+          ],
+          "pitfalls": [
+            "Node.js が型をチェックする、あるいは `tsconfig.json` の `paths` エイリアスに従うと思い込む。",
+            "enum を残すために `--experimental-transform-types` を有効にし、それが別の実験的なモードだと気づかない。",
+            "コードが動くからといって、CI から型チェックを外す。"
+          ],
+          "followUps": [
+            "enum を広く使っているコードベースはどう移行しますか。",
+            "バンドラーや esbuild のようなトランスパイラーのほうが適しているのはどんな場合ですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

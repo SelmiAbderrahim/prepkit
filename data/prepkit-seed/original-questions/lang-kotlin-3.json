@@ -1,0 +1,630 @@
+{
+  "version": 1,
+  "batch": "lang-kotlin-3",
+  "questions": [
+    {
+      "slug": "kotlin-inline-reified-crossinline",
+      "kind": "language",
+      "topicId": "object-oriented-design",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["software-engineer", "backend-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "kotlin",
+        "code": "inline fun <reified T> List<Any>.firstOfType(): T? {\n    for (item in this) if (item is T) return item\n    return null\n}\n\ninline fun measure(label: String, block: () -> Unit) {\n    val start = System.nanoTime()\n    block()\n    println(\"$label: ${System.nanoTime() - start} ns\")\n}\n\nfun findAdmin(users: List<User>): User? {\n    measure(\"scan\") {\n        users.forEach { if (it.isAdmin) return it }\n    }\n    return null\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Inline functions, reified types and a timing line that never prints",
+          "prompt": "Explain why firstOfType must be inline to use reified T. Then explain what return it does inside findAdmin, and why the \"scan\" timing line is missing from the logs whenever an admin is found. Finish with what crossinline and noinline are for.",
+          "hints": [
+            "Generic type arguments are erased on the JVM. What does inlining let the compiler do with T at each call site?",
+            "Both measure and forEach are inline. Which function does a bare return inside their lambdas leave?"
+          ],
+          "goodAnswerOutline": [
+            "An inline function's body, including its lambda arguments, is copied into each call site. Because the concrete type is known there, a reified T can be used in is checks and T::class, which erasure otherwise forbids.",
+            "Inside an inlined lambda, a bare return is a non-local return: it returns from the enclosing function findAdmin, not from the lambda.",
+            "So when an admin is found, control leaves findAdmin straight away and skips the println after block() in measure. A try/finally in measure, or a labeled return such as return@forEach, would change that.",
+            "crossinline marks a lambda that is inlined but called from another context, such as a Runnable or a nested lambda, and it forbids non-local returns. noinline keeps a lambda as a real object so it can be stored or passed on.",
+            "Costs: inlining large functions grows bytecode at every call site, and a public inline function cannot use non-public API because its body becomes part of the caller."
+          ],
+          "pitfalls": [
+            "Thinking reified works on regular functions or class type parameters.",
+            "Assuming return inside any lambda returns from the lambda, without checking whether the function taking it is inline.",
+            "Marking every small function inline for speed when it takes no lambda. The compiler warns that the benefit is negligible."
+          ],
+          "followUps": [
+            "How would you rewrite measure so the timing is always logged, even on early return or an exception?",
+            "Why can a coroutine suspend call appear inside a forEach lambda but not inside a regular non-inline callback?"
+          ]
+        },
+        "es": {
+          "title": "Funciones inline, tipos reified y una línea de tiempo que nunca se imprime",
+          "prompt": "Explica por qué firstOfType tiene que ser inline para usar un T reified. Luego explica qué hace return it dentro de findAdmin y por qué la línea de tiempo \"scan\" falta en los logs cada vez que se encuentra un administrador. Termina explicando para qué sirven crossinline y noinline.",
+          "hints": [
+            "En la JVM los argumentos de tipo genéricos se borran. ¿Qué permite hacer el inlining con T en cada punto de llamada?",
+            "Tanto measure como forEach son inline. ¿De qué función sale un return sin etiqueta dentro de sus lambdas?"
+          ],
+          "goodAnswerOutline": [
+            "El cuerpo de una función inline, incluidas sus lambdas, se copia en cada punto de llamada. Como allí se conoce el tipo concreto, un T reified puede usarse en comprobaciones is y en T::class, algo que el borrado de tipos impide normalmente.",
+            "Dentro de una lambda inline, un return sin etiqueta es un retorno no local: sale de la función contenedora findAdmin, no de la lambda.",
+            "Por eso, cuando se encuentra un administrador, el control sale de findAdmin al momento y se salta el println que sigue a block() en measure. Un try/finally en measure o un return con etiqueta como return@forEach cambiarían eso.",
+            "crossinline marca una lambda que se inserta en línea pero se llama desde otro contexto, como un Runnable o una lambda anidada, y prohíbe los retornos no locales. noinline mantiene la lambda como objeto real para poder guardarla o pasarla.",
+            "Costes: insertar funciones grandes hace crecer el bytecode en cada llamada, y una función inline pública no puede usar API no pública porque su cuerpo pasa a formar parte de quien llama."
+          ],
+          "pitfalls": [
+            "Pensar que reified funciona en funciones normales o en parámetros de tipo de una clase.",
+            "Suponer que return dentro de cualquier lambda sale de la lambda, sin mirar si la función que la recibe es inline.",
+            "Marcar como inline cualquier función pequeña que no recibe lambdas para ganar velocidad. El compilador avisa de que el beneficio es despreciable."
+          ],
+          "followUps": [
+            "¿Cómo reescribirías measure para que el tiempo se registre siempre, incluso con un retorno temprano o una excepción?",
+            "¿Por qué se puede llamar a una función suspendible dentro de la lambda de forEach pero no dentro de un callback normal no inline?"
+          ]
+        },
+        "fr": {
+          "title": "Fonctions inline, types reified et une ligne de mesure qui ne s'affiche jamais",
+          "prompt": "Expliquez pourquoi firstOfType doit être inline pour utiliser un T reified. Expliquez ensuite ce que fait return it dans findAdmin, et pourquoi la ligne de mesure \"scan\" manque dans les logs chaque fois qu'un administrateur est trouvé. Terminez par le rôle de crossinline et noinline.",
+          "hints": [
+            "Sur la JVM, les arguments de type génériques sont effacés. Que permet l'inlining de faire avec T à chaque site d'appel ?",
+            "measure et forEach sont tous deux inline. De quelle fonction sort un return nu à l'intérieur de leurs lambdas ?"
+          ],
+          "goodAnswerOutline": [
+            "Le corps d'une fonction inline, lambdas comprises, est recopié à chaque site d'appel. Le type concret y étant connu, un T reified peut servir dans des tests is et dans T::class, ce que l'effacement interdit sinon.",
+            "Dans une lambda inlinée, un return nu est un retour non local : il sort de la fonction englobante findAdmin, pas de la lambda.",
+            "Quand un administrateur est trouvé, le contrôle quitte donc findAdmin immédiatement et saute le println qui suit block() dans measure. Un try/finally dans measure, ou un retour étiqueté comme return@forEach, changerait cela.",
+            "crossinline marque une lambda inlinée mais appelée depuis un autre contexte, comme un Runnable ou une lambda imbriquée, et interdit les retours non locaux. noinline garde la lambda comme un vrai objet, qu'on peut stocker ou transmettre.",
+            "Coûts : inliner de grosses fonctions fait grossir le bytecode à chaque appel, et une fonction inline publique ne peut pas utiliser d'API non publique, puisque son corps devient une partie de l'appelant."
+          ],
+          "pitfalls": [
+            "Croire que reified fonctionne sur des fonctions ordinaires ou sur les paramètres de type d'une classe.",
+            "Supposer que return dans n'importe quelle lambda sort de la lambda, sans vérifier si la fonction qui la reçoit est inline.",
+            "Marquer inline toute petite fonction sans lambda pour gagner en vitesse. Le compilateur prévient que le gain est négligeable."
+          ],
+          "followUps": [
+            "Comment réécririez-vous measure pour que la durée soit toujours journalisée, même en cas de retour anticipé ou d'exception ?",
+            "Pourquoi peut-on appeler une fonction suspendante dans la lambda de forEach mais pas dans un callback ordinaire non inline ?"
+          ]
+        },
+        "de": {
+          "title": "Inline-Funktionen, reified-Typen und eine Zeitmessung, die nie erscheint",
+          "prompt": "Erklären Sie, warum firstOfType inline sein muss, um ein reified T zu verwenden. Erklären Sie dann, was return it in findAdmin bewirkt und warum die Zeitmessung \"scan\" in den Logs fehlt, sobald ein Admin gefunden wird. Schließen Sie mit dem Zweck von crossinline und noinline.",
+          "hints": [
+            "Generische Typargumente werden auf der JVM gelöscht. Was kann der Compiler dank Inlining an jeder Aufrufstelle mit T tun?",
+            "Sowohl measure als auch forEach sind inline. Welche Funktion verlässt ein unbenanntes return in ihren Lambdas?"
+          ],
+          "goodAnswerOutline": [
+            "Der Rumpf einer inline-Funktion wird samt Lambda-Argumenten an jede Aufrufstelle kopiert. Dort ist der konkrete Typ bekannt, daher kann ein reified T in is-Prüfungen und in T::class verwendet werden, was die Type Erasure sonst verhindert.",
+            "In einem geinlinten Lambda ist ein unbenanntes return ein nicht lokales return: Es verlässt die umgebende Funktion findAdmin, nicht das Lambda.",
+            "Wird ein Admin gefunden, verlässt die Ausführung findAdmin also sofort und überspringt das println nach block() in measure. Ein try/finally in measure oder ein benanntes return wie return@forEach würde das ändern.",
+            "crossinline kennzeichnet ein Lambda, das geinlint, aber aus einem anderen Kontext aufgerufen wird, etwa aus einem Runnable oder einem verschachtelten Lambda, und verbietet nicht lokale Returns. noinline behält das Lambda als echtes Objekt, damit man es speichern oder weitergeben kann.",
+            "Kosten: Große inline-Funktionen blähen den Bytecode an jeder Aufrufstelle auf, und eine öffentliche inline-Funktion darf keine nicht öffentliche API verwenden, weil ihr Rumpf Teil des Aufrufers wird."
+          ],
+          "pitfalls": [
+            "Zu glauben, reified funktioniere bei normalen Funktionen oder bei Typparametern einer Klasse.",
+            "Anzunehmen, return in jedem Lambda verlasse das Lambda, ohne zu prüfen, ob die aufnehmende Funktion inline ist.",
+            "Jede kleine Funktion ohne Lambda-Parameter aus Performancegründen inline zu machen. Der Compiler warnt, dass der Nutzen vernachlässigbar ist."
+          ],
+          "followUps": [
+            "Wie würden Sie measure umschreiben, damit die Zeit immer geloggt wird, auch bei frühem return oder einer Exception?",
+            "Warum darf eine suspend-Funktion im Lambda von forEach aufgerufen werden, aber nicht in einem normalen, nicht geinlinten Callback?"
+          ]
+        },
+        "ar": {
+          "title": "دوال inline وأنواع reified وسطر توقيت لا يُطبع أبدًا",
+          "prompt": "اشرح لماذا يجب أن تكون firstOfType من نوع inline كي تستخدم T من نوع reified. ثم اشرح ما الذي يفعله return it داخل findAdmin، ولماذا يغيب سطر التوقيت \"scan\" من السجلات كلما وُجد مستخدم مسؤول. واختم بالغرض من crossinline وnoinline.",
+          "hints": [
+            "تُمحى وسائط الأنواع العامة على JVM. ما الذي يتيحه الإدراج المضمَّن (inlining) للمترجم فعله بـ T عند كل موضع استدعاء؟",
+            "كلٌّ من measure وforEach من نوع inline. من أي دالة يخرج return غير الموسوم داخل دوال lambda الخاصة بهما؟"
+          ],
+          "goodAnswerOutline": [
+            "يُنسخ جسم الدالة inline، بما في ذلك وسائط lambda، إلى كل موضع استدعاء. ولأن النوع الفعلي معروف هناك، يمكن استخدام T من نوع reified في فحوص is وفي T::class، وهو ما يمنعه محو الأنواع عادةً.",
+            "داخل lambda مُدرجة، يكون return غير الموسوم إرجاعًا غير محلي: يخرج من الدالة المحيطة findAdmin لا من الـ lambda.",
+            "لذلك عند العثور على مسؤول يغادر التنفيذ findAdmin فورًا ويتخطى println الواقع بعد block() في measure. استخدام try/finally في measure، أو إرجاع موسوم مثل return@forEach، يغيّر هذا السلوك.",
+            "يُعلِّم crossinline دالة lambda تُدرج لكنها تُستدعى من سياق آخر، مثل Runnable أو lambda متداخلة، ويمنع الإرجاع غير المحلي. أما noinline فيُبقي الـ lambda كائنًا حقيقيًا يمكن تخزينه أو تمريره.",
+            "التكاليف: إدراج دوال كبيرة يُضخّم الـ bytecode عند كل استدعاء، والدالة inline العامة لا يمكنها استخدام واجهات غير عامة لأن جسمها يصبح جزءًا من المستدعي."
+          ],
+          "pitfalls": [
+            "الظن أن reified تعمل مع الدوال العادية أو مع معاملات النوع في الأصناف.",
+            "افتراض أن return داخل أي lambda يخرج من الـ lambda، دون التحقق مما إذا كانت الدالة المستقبِلة inline.",
+            "وسم كل دالة صغيرة لا تأخذ lambda بـ inline طلبًا للسرعة. يحذّر المترجم من أن الفائدة ضئيلة."
+          ],
+          "followUps": [
+            "كيف تعيد كتابة measure بحيث يُسجَّل التوقيت دائمًا، حتى عند الإرجاع المبكر أو حدوث استثناء؟",
+            "لماذا يمكن استدعاء دالة suspend داخل lambda الخاصة بـ forEach، ولا يمكن ذلك داخل دالة رد نداء عادية غير مُدرجة؟"
+          ]
+        },
+        "ru": {
+          "title": "Inline-функции, reified-типы и строка замера, которая не печатается",
+          "prompt": "Объясните, почему firstOfType должна быть inline, чтобы использовать reified T. Затем объясните, что делает return it внутри findAdmin и почему строка замера \"scan\" пропадает из логов каждый раз, когда находится администратор. В конце расскажите, для чего нужны crossinline и noinline.",
+          "hints": [
+            "На JVM аргументы обобщённых типов стираются. Что встраивание позволяет компилятору сделать с T в каждой точке вызова?",
+            "И measure, и forEach объявлены inline. Из какой функции выходит return без метки внутри их лямбд?"
+          ],
+          "goodAnswerOutline": [
+            "Тело inline-функции вместе с лямбда-аргументами копируется в каждую точку вызова. Там известен конкретный тип, поэтому reified T можно использовать в проверках is и в T::class, что иначе запрещает стирание типов.",
+            "Внутри встроенной лямбды return без метки является нелокальным возвратом: он выходит из объемлющей функции findAdmin, а не из лямбды.",
+            "Поэтому, когда администратор найден, управление сразу покидает findAdmin и пропускает println после block() в measure. Это изменил бы try/finally в measure или возврат с меткой вроде return@forEach.",
+            "crossinline помечает лямбду, которая встраивается, но вызывается из другого контекста, например из Runnable или вложенной лямбды, и запрещает нелокальные возвраты. noinline оставляет лямбду настоящим объектом, чтобы её можно было сохранить или передать дальше.",
+            "Цена: встраивание больших функций раздувает байткод в каждой точке вызова, а публичная inline-функция не может использовать непубличный API, потому что её тело становится частью вызывающего кода."
+          ],
+          "pitfalls": [
+            "Думать, что reified работает в обычных функциях или для параметров типа класса.",
+            "Считать, что return внутри любой лямбды выходит из лямбды, не проверив, inline ли принимающая её функция.",
+            "Помечать inline любую маленькую функцию без лямбд ради скорости. Компилятор предупредит, что выигрыш ничтожен."
+          ],
+          "followUps": [
+            "Как переписать measure, чтобы время логировалось всегда, даже при раннем возврате или исключении?",
+            "Почему suspend-функцию можно вызвать внутри лямбды forEach, но нельзя внутри обычного не-inline колбэка?"
+          ]
+        },
+        "zh": {
+          "title": "inline 函数、reified 类型和一行永远不打印的计时日志",
+          "prompt": "请解释为什么 firstOfType 必须是 inline 才能使用 reified T。然后解释 findAdmin 中的 return it 做了什么，以及为什么每次找到管理员时日志里都缺少 \"scan\" 这行计时。最后说明 crossinline 和 noinline 的用途。",
+          "hints": [
+            "在 JVM 上泛型类型参数会被擦除。内联让编译器能在每个调用点对 T 做什么？",
+            "measure 和 forEach 都是 inline 函数。它们的 lambda 中不带标签的 return 会从哪个函数返回？"
+          ],
+          "goodAnswerOutline": [
+            "inline 函数的函数体（包括 lambda 参数）会被复制到每个调用点。由于那里知道具体类型，reified T 可以用于 is 检查和 T::class，而类型擦除原本不允许这样做。",
+            "在被内联的 lambda 中，不带标签的 return 是非局部返回：它从外层函数 findAdmin 返回，而不是从 lambda 返回。",
+            "所以找到管理员时，控制流立即离开 findAdmin，跳过了 measure 中 block() 之后的 println。在 measure 中使用 try/finally，或者改用 return@forEach 这样的带标签返回，就能改变这一点。",
+            "crossinline 用于标记会被内联、但在另一个上下文中调用的 lambda（例如 Runnable 或嵌套 lambda），并禁止非局部返回。noinline 让 lambda 保持为真正的对象，以便存储或继续传递。",
+            "代价：内联大函数会在每个调用点增加字节码体积；公开的 inline 函数不能使用非公开 API，因为它的函数体会成为调用方的一部分。"
+          ],
+          "pitfalls": [
+            "以为 reified 可以用于普通函数或类的类型参数。",
+            "认为任何 lambda 中的 return 都只从 lambda 返回，却没检查接收它的函数是否为 inline。",
+            "为了速度把每个不接收 lambda 的小函数都标成 inline。编译器会警告收益可以忽略。"
+          ],
+          "followUps": [
+            "你会如何改写 measure，让计时在提前返回或抛出异常时也总能记录下来？",
+            "为什么可以在 forEach 的 lambda 中调用挂起函数，却不能在普通的非内联回调中调用？"
+          ]
+        },
+        "ja": {
+          "title": "inline 関数、reified 型、そして出力されない計測ログ",
+          "prompt": "reified T を使うために firstOfType が inline でなければならない理由を説明してください。次に、findAdmin 内の return it が何をするか、そして管理者が見つかるたびに \"scan\" の計測行がログから消える理由を説明してください。最後に crossinline と noinline の用途を述べてください。",
+          "hints": [
+            "JVM ではジェネリクスの型引数は消去されます。インライン化によって、コンパイラは各呼び出し箇所で T に対して何ができるようになりますか。",
+            "measure も forEach も inline です。それらのラムダ内にあるラベルなしの return は、どの関数から抜けますか。"
+          ],
+          "goodAnswerOutline": [
+            "inline 関数の本体はラムダ引数も含めて各呼び出し箇所にコピーされます。そこでは具体的な型がわかるため、reified T を is チェックや T::class に使えます。通常は型消去のためにできないことです。",
+            "インライン化されたラムダ内のラベルなし return は非ローカルリターンで、ラムダではなく外側の関数 findAdmin から抜けます。",
+            "そのため管理者が見つかると制御はすぐに findAdmin を抜け、measure 内の block() の後にある println が飛ばされます。measure で try/finally を使うか、return@forEach のようなラベル付き return にすれば変わります。",
+            "crossinline は、インライン化されるものの Runnable や入れ子のラムダなど別のコンテキストから呼ばれるラムダに付け、非ローカルリターンを禁止します。noinline はラムダを実際のオブジェクトのまま残し、保存したり別の関数に渡したりできるようにします。",
+            "コストもあります。大きな関数をインライン化すると呼び出し箇所ごとにバイトコードが増えます。また公開 inline 関数の本体は呼び出し側の一部になるため、非公開 API は使えません。"
+          ],
+          "pitfalls": [
+            "reified が通常の関数やクラスの型パラメーターでも使えると考えること。",
+            "受け取る関数が inline かどうかを確認せずに、どのラムダ内の return もラムダから抜けるだけだと思うこと。",
+            "ラムダを受け取らない小さな関数まで速度のために inline にすること。コンパイラが効果はほぼないと警告します。"
+          ],
+          "followUps": [
+            "早期 return や例外が起きても必ず時間が記録されるように、measure をどう書き直しますか。",
+            "forEach のラムダ内では suspend 関数を呼べるのに、通常の非 inline コールバック内では呼べないのはなぜですか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-sequence-vs-list-readonly-collections",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["backend-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "kotlin",
+        "code": "// lines holds 500,000 log lines\nval firstError = lines\n    .map { parseEntry(it) }          // parsing is expensive\n    .filter { it.level == Level.ERROR }\n    .first()\n\nval source = mutableListOf(1, 2, 3)\nval view: List<Int> = source\nsource.add(4)\nprintln(view.size)                   // ?\n(view as MutableList<Int>).add(5)\nprintln(source)                      // ?"
+      },
+      "copies": {
+        "en": {
+          "title": "Eager list chains, lazy sequences and read-only views in Kotlin",
+          "prompt": "The first error is usually in the first few hundred lines, yet the top block is slow and memory-hungry. Explain how much work it does and how you would change it. Then predict the two printed lines in the bottom block and explain what they show about Kotlin's List type.",
+          "hints": [
+            "How many times is parseEntry called before first() runs? How many intermediate lists are built?",
+            "Is List<Int> a promise that the data never changes, or only that you cannot change it through this reference?"
+          ],
+          "goodAnswerOutline": [
+            "Collection operations on List are eager. map parses all 500,000 lines into a new list, filter builds a second list, and only then does first() pick one element.",
+            "lines.asSequence().map { ... }.filter { ... }.first() processes one element at a time through the whole chain and stops at the first match, so it parses only up to the first error and builds no intermediate lists. firstOrNull avoids the exception when there is no error.",
+            "Sequences are not always faster. Each step adds per-element overhead, so for small collections or chains that must touch every element anyway, plain lists can win. Measure before converting.",
+            "The prints are 4 and [1, 2, 3, 4, 5]. List<T> is a read-only interface, not an immutable collection: view and source are the same ArrayList, so changes through source show up, and a cast can even mutate it.",
+            "For data that must not change, copy it (toList()) at the boundary or use a truly immutable collection such as kotlinx.collections.immutable."
+          ],
+          "pitfalls": [
+            "Saying the top block stops parsing after the first error because first() is at the end.",
+            "Treating List<T> as immutable and sharing it across threads while another part of the code still holds the MutableList."
+          ],
+          "followUps": [
+            "How do Kotlin sequences differ from Java streams in how they run, and when would you pick one over the other?",
+            "A function returns a List<T> backed by an internal mutable cache. How would you stop callers from seeing later changes?"
+          ]
+        },
+        "es": {
+          "title": "Cadenas de listas ansiosas, secuencias perezosas y vistas de solo lectura en Kotlin",
+          "prompt": "El primer error suele estar en las primeras cientos de líneas, pero el bloque superior es lento y consume mucha memoria. Explica cuánto trabajo hace y cómo lo cambiarías. Después predice las dos líneas que imprime el bloque inferior y explica qué muestran sobre el tipo List de Kotlin.",
+          "hints": [
+            "¿Cuántas veces se llama a parseEntry antes de que se ejecute first()? ¿Cuántas listas intermedias se crean?",
+            "¿List<Int> promete que los datos nunca cambian, o solo que no puedes cambiarlos a través de esta referencia?"
+          ],
+          "goodAnswerOutline": [
+            "Las operaciones de colección sobre List son ansiosas. map analiza las 500.000 líneas y crea una lista nueva, filter crea una segunda y solo entonces first() elige un elemento.",
+            "lines.asSequence().map { ... }.filter { ... }.first() procesa los elementos de uno en uno por toda la cadena y se detiene en la primera coincidencia, así que solo analiza hasta el primer error y no crea listas intermedias. firstOrNull evita la excepción cuando no hay errores.",
+            "Las secuencias no siempre son más rápidas. Cada paso añade un coste por elemento, así que con colecciones pequeñas o cadenas que deben recorrer todo de todos modos, las listas normales pueden ganar. Mide antes de convertir.",
+            "Se imprime 4 y [1, 2, 3, 4, 5]. List<T> es una interfaz de solo lectura, no una colección inmutable: view y source son el mismo ArrayList, así que los cambios hechos por source se ven, y un cast puede incluso modificarlo.",
+            "Para datos que no deben cambiar, cópialos (toList()) en la frontera o usa una colección realmente inmutable, como kotlinx.collections.immutable."
+          ],
+          "pitfalls": [
+            "Decir que el bloque superior deja de analizar tras el primer error porque first() está al final.",
+            "Tratar List<T> como inmutable y compartirla entre hilos mientras otra parte del código conserva la MutableList."
+          ],
+          "followUps": [
+            "¿En qué se diferencian las secuencias de Kotlin y los streams de Java en su ejecución, y cuándo elegirías cada uno?",
+            "Una función devuelve una List<T> respaldada por una caché mutable interna. ¿Cómo evitarías que quien llama vea cambios posteriores?"
+          ]
+        },
+        "fr": {
+          "title": "Chaînes de listes eager, séquences lazy et vues en lecture seule en Kotlin",
+          "prompt": "La première erreur se trouve en général dans les quelques centaines de premières lignes, et pourtant le bloc du haut est lent et gourmand en mémoire. Expliquez la quantité de travail effectuée et comment vous le modifieriez. Prédisez ensuite les deux lignes affichées par le bloc du bas et expliquez ce qu'elles montrent du type List de Kotlin.",
+          "hints": [
+            "Combien de fois parseEntry est-il appelé avant que first() s'exécute ? Combien de listes intermédiaires sont créées ?",
+            "List<Int> garantit-il que les données ne changent jamais, ou seulement qu'on ne peut pas les modifier via cette référence ?"
+          ],
+          "goodAnswerOutline": [
+            "Les opérations de collection sur List sont eager. map analyse les 500 000 lignes dans une nouvelle liste, filter en crée une deuxième, et seulement ensuite first() choisit un élément.",
+            "lines.asSequence().map { ... }.filter { ... }.first() fait passer un élément à la fois dans toute la chaîne et s'arrête à la première correspondance : on n'analyse que jusqu'à la première erreur, sans liste intermédiaire. firstOrNull évite l'exception s'il n'y a pas d'erreur.",
+            "Les séquences ne sont pas toujours plus rapides. Chaque étape ajoute un surcoût par élément, donc pour de petites collections ou des chaînes qui doivent tout parcourir de toute façon, les listes simples peuvent gagner. Mesurez avant de convertir.",
+            "Les affichages sont 4 et [1, 2, 3, 4, 5]. List<T> est une interface en lecture seule, pas une collection immuable : view et source sont la même ArrayList, les changements faits via source sont donc visibles, et un cast permet même de la modifier.",
+            "Pour des données qui ne doivent pas changer, copiez-les (toList()) à la frontière ou utilisez une collection vraiment immuable comme kotlinx.collections.immutable."
+          ],
+          "pitfalls": [
+            "Dire que le bloc du haut arrête l'analyse après la première erreur parce que first() est à la fin.",
+            "Traiter List<T> comme immuable et la partager entre threads pendant qu'une autre partie du code garde la MutableList."
+          ],
+          "followUps": [
+            "En quoi l'exécution des séquences Kotlin diffère-t-elle de celle des streams Java, et quand choisiriez-vous l'un ou l'autre ?",
+            "Une fonction renvoie une List<T> adossée à un cache interne mutable. Comment empêcher les appelants de voir les changements ultérieurs ?"
+          ]
+        },
+        "de": {
+          "title": "Eager-Listenketten, lazy Sequences und schreibgeschützte Sichten in Kotlin",
+          "prompt": "Der erste Fehler steht meist in den ersten paar hundert Zeilen, trotzdem ist der obere Block langsam und speicherhungrig. Erklären Sie, wie viel Arbeit er leistet und wie Sie ihn ändern würden. Sagen Sie dann die beiden Ausgaben des unteren Blocks voraus und erklären Sie, was sie über Kotlins List-Typ zeigen.",
+          "hints": [
+            "Wie oft wird parseEntry aufgerufen, bevor first() läuft? Wie viele Zwischenlisten entstehen?",
+            "Verspricht List<Int>, dass sich die Daten nie ändern, oder nur, dass Sie sie über diese Referenz nicht ändern können?"
+          ],
+          "goodAnswerOutline": [
+            "Collection-Operationen auf List sind eager. map parst alle 500.000 Zeilen in eine neue Liste, filter baut eine zweite, und erst dann wählt first() ein Element.",
+            "lines.asSequence().map { ... }.filter { ... }.first() schickt jedes Element einzeln durch die ganze Kette und stoppt beim ersten Treffer. Es wird also nur bis zum ersten Fehler geparst, ohne Zwischenlisten. firstOrNull vermeidet die Exception, falls es keinen Fehler gibt.",
+            "Sequences sind nicht immer schneller. Jeder Schritt kostet pro Element zusätzlich, daher können normale Listen bei kleinen Collections oder Ketten, die ohnehin alles anfassen, gewinnen. Messen Sie vor dem Umbau.",
+            "Ausgegeben werden 4 und [1, 2, 3, 4, 5]. List<T> ist ein schreibgeschütztes Interface, keine unveränderliche Collection: view und source sind dieselbe ArrayList. Änderungen über source sind sichtbar, und per Cast lässt sie sich sogar verändern.",
+            "Für Daten, die sich nicht ändern dürfen, kopieren Sie an der Grenze (toList()) oder nutzen eine echt unveränderliche Collection wie kotlinx.collections.immutable."
+          ],
+          "pitfalls": [
+            "Zu sagen, der obere Block höre nach dem ersten Fehler auf zu parsen, weil first() am Ende steht.",
+            "List<T> als unveränderlich zu behandeln und zwischen Threads zu teilen, während ein anderer Codeteil noch die MutableList hält."
+          ],
+          "followUps": [
+            "Wie unterscheiden sich Kotlin-Sequences und Java-Streams in der Ausführung, und wann würden Sie welches wählen?",
+            "Eine Funktion gibt eine List<T> zurück, hinter der ein interner veränderlicher Cache steht. Wie verhindern Sie, dass Aufrufer spätere Änderungen sehen?"
+          ]
+        },
+        "ar": {
+          "title": "سلاسل قوائم فورية وتسلسلات كسولة وعروض للقراءة فقط في Kotlin",
+          "prompt": "عادةً ما يكون أول خطأ ضمن بضع مئات من الأسطر الأولى، ومع ذلك فالكتلة العليا بطيئة وتستهلك ذاكرة كثيرة. اشرح مقدار العمل الذي تنجزه وكيف تغيّرها. ثم توقّع السطرين اللذين تطبعهما الكتلة السفلى واشرح ما يكشفانه عن النوع List في Kotlin.",
+          "hints": [
+            "كم مرة تُستدعى parseEntry قبل أن تعمل first()؟ وكم قائمة وسيطة تُنشأ؟",
+            "هل يَعِد النوع List<Int> بأن البيانات لن تتغير أبدًا، أم فقط بأنك لا تستطيع تغييرها عبر هذا المرجع؟"
+          ],
+          "goodAnswerOutline": [
+            "عمليات المجموعات على List فورية (eager). تحلل map جميع الأسطر الـ 500,000 إلى قائمة جديدة، وتبني filter قائمة ثانية، وبعد ذلك فقط تختار first() عنصرًا واحدًا.",
+            "أما lines.asSequence().map { ... }.filter { ... }.first() فتمرّر عنصرًا واحدًا في كل مرة عبر السلسلة كلها وتتوقف عند أول تطابق، فلا تحلل إلا حتى أول خطأ ولا تبني قوائم وسيطة. وتتجنب firstOrNull الاستثناء إن لم يوجد أي خطأ.",
+            "التسلسلات ليست أسرع دائمًا. كل خطوة تضيف تكلفة لكل عنصر، لذا قد تتفوق القوائم العادية مع المجموعات الصغيرة أو السلاسل التي يجب أن تمر على كل العناصر أصلًا. قِس قبل التحويل.",
+            "المطبوع هو 4 ثم [1, 2, 3, 4, 5]. النوع List<T> واجهة للقراءة فقط وليس مجموعة غير قابلة للتعديل: view وsource هما الـ ArrayList نفسها، فتظهر التغييرات التي تتم عبر source، بل يمكن تعديلها عبر تحويل النوع.",
+            "للبيانات التي يجب ألا تتغير، انسخها (toList()) عند الحدود أو استخدم مجموعة غير قابلة للتعديل فعلًا مثل kotlinx.collections.immutable."
+          ],
+          "pitfalls": [
+            "القول إن الكتلة العليا تتوقف عن التحليل بعد أول خطأ لأن first() في نهايتها.",
+            "معاملة List<T> على أنها غير قابلة للتعديل ومشاركتها بين الخيوط بينما يحتفظ جزء آخر من الكود بالـ MutableList."
+          ],
+          "followUps": [
+            "كيف تختلف تسلسلات Kotlin عن تدفقات Java (streams) في طريقة التنفيذ، ومتى تختار كلًّا منهما؟",
+            "تُرجع دالة List<T> مدعومة بذاكرة مؤقتة داخلية قابلة للتعديل. كيف تمنع المستدعين من رؤية التغييرات اللاحقة؟"
+          ]
+        },
+        "ru": {
+          "title": "Жадные цепочки списков, ленивые последовательности и read-only представления в Kotlin",
+          "prompt": "Первая ошибка обычно находится в первых нескольких сотнях строк, но верхний блок работает медленно и съедает много памяти. Объясните, сколько работы он выполняет и как бы вы его изменили. Затем предскажите две строки, которые выведет нижний блок, и объясните, что они говорят о типе List в Kotlin.",
+          "hints": [
+            "Сколько раз вызывается parseEntry до того, как выполнится first()? Сколько промежуточных списков создаётся?",
+            "List<Int> обещает, что данные никогда не изменятся, или только то, что их нельзя изменить через эту ссылку?"
+          ],
+          "goodAnswerOutline": [
+            "Операции над List жадные. map разбирает все 500 000 строк в новый список, filter строит второй, и только после этого first() выбирает один элемент.",
+            "lines.asSequence().map { ... }.filter { ... }.first() проводит элементы по одному через всю цепочку и останавливается на первом совпадении, поэтому разбирает строки только до первой ошибки и не строит промежуточных списков. firstOrNull избавит от исключения, если ошибок нет.",
+            "Последовательности не всегда быстрее. Каждый шаг добавляет накладные расходы на элемент, поэтому на маленьких коллекциях или цепочках, которые всё равно обходят всё, обычные списки могут выиграть. Измеряйте, прежде чем переделывать.",
+            "Будет выведено 4 и [1, 2, 3, 4, 5]. List<T> только интерфейс для чтения, а не неизменяемая коллекция: view и source указывают на один и тот же ArrayList, изменения через source видны, а приведение типа позволяет даже изменить его.",
+            "Если данные не должны меняться, копируйте их на границе (toList()) или используйте действительно неизменяемую коллекцию, например kotlinx.collections.immutable."
+          ],
+          "pitfalls": [
+            "Говорить, что верхний блок прекращает разбор после первой ошибки, раз first() стоит в конце.",
+            "Считать List<T> неизменяемым и делить его между потоками, пока другая часть кода держит MutableList."
+          ],
+          "followUps": [
+            "Чем выполнение последовательностей Kotlin отличается от Java-стримов и когда вы выберете одно или другое?",
+            "Функция возвращает List<T>, за которым стоит внутренний изменяемый кеш. Как не дать вызывающему коду увидеть последующие изменения?"
+          ]
+        },
+        "zh": {
+          "title": "Kotlin 中的立即求值列表链、惰性序列与只读视图",
+          "prompt": "第一个错误通常出现在前几百行，但上面这段代码既慢又占内存。请解释它做了多少工作，以及你会如何修改。然后预测下面那段代码打印的两行，并说明它们揭示了 Kotlin 的 List 类型的什么特点。",
+          "hints": [
+            "在 first() 执行之前，parseEntry 被调用了多少次？创建了多少个中间列表？",
+            "List<Int> 保证的是数据永远不变，还是只保证你不能通过这个引用修改它？"
+          ],
+          "goodAnswerOutline": [
+            "List 上的集合操作是立即求值的。map 把全部 500,000 行解析成一个新列表，filter 再生成第二个列表，之后 first() 才取出一个元素。",
+            "lines.asSequence().map { ... }.filter { ... }.first() 每次只让一个元素走完整个链条，遇到第一个匹配就停止，因此只解析到第一个错误为止，也不创建中间列表。没有错误时，用 firstOrNull 可以避免异常。",
+            "序列并不总是更快。每一步都有逐元素的额外开销，所以对于小集合或者无论如何都要遍历全部元素的链条，普通列表可能更快。改写前先测量。",
+            "打印结果是 4 和 [1, 2, 3, 4, 5]。List<T> 是只读接口，不是不可变集合：view 和 source 是同一个 ArrayList，通过 source 的修改都能看到，强制转换后甚至可以修改它。",
+            "对于不能改变的数据，在边界处复制一份（toList()），或者使用真正不可变的集合，例如 kotlinx.collections.immutable。"
+          ],
+          "pitfalls": [
+            "认为因为 first() 在最后，上面的代码在遇到第一个错误后就会停止解析。",
+            "把 List<T> 当成不可变集合在线程间共享，而代码的另一部分仍然持有那个 MutableList。"
+          ],
+          "followUps": [
+            "Kotlin 序列和 Java Stream 在执行方式上有什么不同？你会在什么情况下选择其中之一？",
+            "某个函数返回的 List<T> 背后是一个内部可变缓存。你如何避免调用方看到之后的修改？"
+          ]
+        },
+        "ja": {
+          "title": "Kotlin の即時評価リストチェーン、遅延評価シーケンス、読み取り専用ビュー",
+          "prompt": "最初のエラーはたいてい先頭の数百行にあるのに、上のブロックは遅く、メモリも大量に使います。どれだけの処理をしているか、どう変更するかを説明してください。次に、下のブロックが出力する 2 行を予想し、それが Kotlin の List 型について何を示しているか説明してください。",
+          "hints": [
+            "first() が実行されるまでに parseEntry は何回呼ばれますか。中間リストはいくつ作られますか。",
+            "List<Int> はデータが決して変わらないことを約束しますか。それとも、この参照経由では変更できないことだけですか。"
+          ],
+          "goodAnswerOutline": [
+            "List に対するコレクション操作は即時評価です。map が 500,000 行すべてを解析して新しいリストを作り、filter が 2 つ目のリストを作り、その後でようやく first() が 1 要素を取り出します。",
+            "lines.asSequence().map { ... }.filter { ... }.first() は要素を 1 つずつチェーン全体に通し、最初に一致した時点で止まるため、最初のエラーまでしか解析せず、中間リストも作りません。エラーがない場合は firstOrNull を使えば例外を避けられます。",
+            "シーケンスが常に速いわけではありません。各ステップに要素ごとのオーバーヘッドがあるため、小さなコレクションや結局すべての要素に触れるチェーンでは普通のリストのほうが速いこともあります。変更する前に計測します。",
+            "出力は 4 と [1, 2, 3, 4, 5] です。List<T> は読み取り専用インターフェースであって不変コレクションではありません。view と source は同じ ArrayList なので source 経由の変更が見え、キャストすれば変更すらできます。",
+            "変わってはいけないデータは、境界でコピーする（toList()）か、kotlinx.collections.immutable のような本当に不変なコレクションを使います。"
+          ],
+          "pitfalls": [
+            "first() が最後にあるから、上のブロックは最初のエラーの後で解析をやめると答えること。",
+            "コードの別の部分がまだ MutableList を持っているのに、List<T> を不変とみなしてスレッド間で共有すること。"
+          ],
+          "followUps": [
+            "Kotlin のシーケンスと Java の Stream は実行のされ方がどう違いますか。それぞれどんなときに選びますか。",
+            "ある関数が内部の可変キャッシュを背後に持つ List<T> を返しています。呼び出し側に後の変更が見えないようにするにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "kotlin-coroutines-runtest-virtual-time",
+      "kind": "language",
+      "topicId": "code-comprehension-round",
+      "patternId": null,
+      "languageId": "kotlin",
+      "roleIds": ["mobile-engineer", "software-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "kotlin",
+        "code": "class SearchViewModel(private val api: SearchApi) : ViewModel() {\n    val results = MutableStateFlow<List<String>>(emptyList())\n\n    fun onQuery(q: String) {\n        viewModelScope.launch {\n            delay(300)   // debounce\n            val found = withContext(Dispatchers.IO) { api.search(q) }\n            results.value = found\n        }\n    }\n}"
+      },
+      "copies": {
+        "en": {
+          "title": "Testing a debounced ViewModel with runTest and virtual time",
+          "prompt": "You need a fast, deterministic unit test that calls onQuery(\"kot\") and checks results. A first attempt using runTest fails with an error about the Main dispatcher, and after a quick fix it passes on a laptop but fails on CI now and then. Explain both problems, and describe how you would change the test and the class so the test is reliable without waiting 300 ms of real time.",
+          "hints": [
+            "Which dispatcher does viewModelScope use, and does it exist in a plain JVM unit test?",
+            "runTest skips delay using virtual time. Which part of onQuery runs outside the test scheduler?",
+            "What is the difference between StandardTestDispatcher and UnconfinedTestDispatcher when a coroutine is launched?"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope runs on Dispatchers.Main, which has no Android looper in a JVM test. Call Dispatchers.setMain(testDispatcher) before the test and Dispatchers.resetMain() after, usually in a JUnit rule or extension.",
+            "runTest from kotlinx-coroutines-test uses a virtual clock, so delay(300) completes instantly once the scheduler advances. If Main is set to a TestDispatcher, runTest shares that dispatcher's scheduler.",
+            "With StandardTestDispatcher, launched coroutines are queued and run only when the test yields or calls advanceUntilIdle() or runCurrent(). UnconfinedTestDispatcher starts them eagerly, which is simpler but hides ordering bugs.",
+            "The flaky part is withContext(Dispatchers.IO): that work runs on real threads the test scheduler does not control, so advanceUntilIdle() can return before results is set. Inject a CoroutineDispatcher through the constructor and pass the test dispatcher in tests.",
+            "Use a fake SearchApi. To assert on emissions over time, collect results in a background coroutine or use a helper library such as Turbine (third party, not part of kotlinx.coroutines)."
+          ],
+          "pitfalls": [
+            "Replacing delay with Thread.sleep or adding real waits to the test until it passes.",
+            "Using UnconfinedTestDispatcher everywhere and asserting on ordering that production code does not guarantee.",
+            "Forgetting resetMain, so state leaks into other tests."
+          ],
+          "followUps": [
+            "How would you test that typing \"k\", \"ko\", \"kot\" within 300 ms sends only one search?",
+            "Would you switch the debounce to a Flow with debounce(300)? How would the test change?"
+          ]
+        },
+        "es": {
+          "title": "Probar un ViewModel con debounce usando runTest y tiempo virtual",
+          "prompt": "Necesitas una prueba unitaria rápida y determinista que llame a onQuery(\"kot\") y compruebe results. Un primer intento con runTest falla con un error sobre el dispatcher Main y, tras un arreglo rápido, pasa en un portátil pero falla de vez en cuando en CI. Explica ambos problemas y describe cómo cambiarías la prueba y la clase para que la prueba sea fiable sin esperar 300 ms de tiempo real.",
+          "hints": [
+            "¿Qué dispatcher usa viewModelScope y existe en una prueba unitaria normal de la JVM?",
+            "runTest se salta delay usando tiempo virtual. ¿Qué parte de onQuery se ejecuta fuera del planificador de pruebas?",
+            "¿En qué se diferencian StandardTestDispatcher y UnconfinedTestDispatcher al lanzar una corrutina?"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope se ejecuta en Dispatchers.Main, que no tiene looper de Android en una prueba de JVM. Llama a Dispatchers.setMain(testDispatcher) antes de la prueba y a Dispatchers.resetMain() después, normalmente desde una regla o extensión de JUnit.",
+            "runTest, de kotlinx-coroutines-test, usa un reloj virtual, así que delay(300) termina al instante cuando el planificador avanza. Si Main es un TestDispatcher, runTest comparte el planificador de ese dispatcher.",
+            "Con StandardTestDispatcher, las corrutinas lanzadas quedan en cola y solo se ejecutan cuando la prueba cede o llama a advanceUntilIdle() o runCurrent(). UnconfinedTestDispatcher las arranca de inmediato, lo que es más sencillo pero oculta errores de orden.",
+            "La parte inestable es withContext(Dispatchers.IO): ese trabajo corre en hilos reales que el planificador de pruebas no controla, así que advanceUntilIdle() puede volver antes de que se asigne results. Inyecta un CoroutineDispatcher por el constructor y pasa el dispatcher de prueba en los tests.",
+            "Usa un SearchApi falso. Para comprobar emisiones a lo largo del tiempo, recolecta results en una corrutina en segundo plano o usa una librería auxiliar como Turbine (de terceros, no forma parte de kotlinx.coroutines)."
+          ],
+          "pitfalls": [
+            "Sustituir delay por Thread.sleep o añadir esperas reales a la prueba hasta que pase.",
+            "Usar UnconfinedTestDispatcher en todas partes y comprobar un orden que el código de producción no garantiza.",
+            "Olvidar resetMain, con lo que el estado se filtra a otras pruebas."
+          ],
+          "followUps": [
+            "¿Cómo probarías que teclear \"k\", \"ko\" y \"kot\" en menos de 300 ms envía una sola búsqueda?",
+            "¿Cambiarías el debounce a un Flow con debounce(300)? ¿Cómo cambiaría la prueba?"
+          ]
+        },
+        "fr": {
+          "title": "Tester un ViewModel avec debounce grâce à runTest et au temps virtuel",
+          "prompt": "Vous avez besoin d'un test unitaire rapide et déterministe qui appelle onQuery(\"kot\") puis vérifie results. Une première tentative avec runTest échoue avec une erreur sur le dispatcher Main et, après une correction rapide, passe sur un portable mais échoue de temps en temps en CI. Expliquez les deux problèmes et décrivez comment vous modifieriez le test et la classe pour un test fiable, sans attendre 300 ms de temps réel.",
+          "hints": [
+            "Quel dispatcher viewModelScope utilise-t-il, et existe-t-il dans un simple test unitaire JVM ?",
+            "runTest saute les delay grâce au temps virtuel. Quelle partie d'onQuery s'exécute hors du planificateur de test ?",
+            "Quelle différence entre StandardTestDispatcher et UnconfinedTestDispatcher au lancement d'une coroutine ?"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope tourne sur Dispatchers.Main, qui n'a pas de looper Android dans un test JVM. Appelez Dispatchers.setMain(testDispatcher) avant le test et Dispatchers.resetMain() après, en général via une règle ou une extension JUnit.",
+            "runTest, de kotlinx-coroutines-test, utilise une horloge virtuelle : delay(300) se termine instantanément dès que le planificateur avance. Si Main est un TestDispatcher, runTest partage le planificateur de ce dispatcher.",
+            "Avec StandardTestDispatcher, les coroutines lancées sont mises en file et ne s'exécutent que lorsque le test cède la main ou appelle advanceUntilIdle() ou runCurrent(). UnconfinedTestDispatcher les démarre immédiatement, ce qui est plus simple mais masque les bugs d'ordre.",
+            "La partie instable est withContext(Dispatchers.IO) : ce travail s'exécute sur de vrais threads que le planificateur de test ne contrôle pas, donc advanceUntilIdle() peut rendre la main avant que results soit mis à jour. Injectez un CoroutineDispatcher par le constructeur et passez le dispatcher de test dans les tests.",
+            "Utilisez un faux SearchApi. Pour vérifier des émissions dans le temps, collectez results dans une coroutine en arrière-plan ou utilisez une bibliothèque d'aide comme Turbine (tierce, hors de kotlinx.coroutines)."
+          ],
+          "pitfalls": [
+            "Remplacer delay par Thread.sleep ou ajouter de vraies attentes au test jusqu'à ce qu'il passe.",
+            "Utiliser UnconfinedTestDispatcher partout et vérifier un ordre que le code de production ne garantit pas.",
+            "Oublier resetMain, si bien que l'état déborde sur d'autres tests."
+          ],
+          "followUps": [
+            "Comment testeriez-vous que la saisie de \"k\", \"ko\", \"kot\" en moins de 300 ms n'envoie qu'une seule recherche ?",
+            "Passeriez-vous le debounce à un Flow avec debounce(300) ? Qu'est-ce que cela changerait au test ?"
+          ]
+        },
+        "de": {
+          "title": "Ein ViewModel mit Debounce per runTest und virtueller Zeit testen",
+          "prompt": "Sie brauchen einen schnellen, deterministischen Unit-Test, der onQuery(\"kot\") aufruft und results prüft. Ein erster Versuch mit runTest scheitert mit einem Fehler zum Main-Dispatcher, und nach einer schnellen Korrektur besteht er auf dem Laptop, schlägt in der CI aber gelegentlich fehl. Erklären Sie beide Probleme und beschreiben Sie, wie Sie Test und Klasse ändern würden, damit der Test zuverlässig ist, ohne 300 ms echte Zeit abzuwarten.",
+          "hints": [
+            "Welchen Dispatcher nutzt viewModelScope, und gibt es ihn in einem einfachen JVM-Unit-Test?",
+            "runTest überspringt delay mit virtueller Zeit. Welcher Teil von onQuery läuft außerhalb des Test-Schedulers?",
+            "Worin unterscheiden sich StandardTestDispatcher und UnconfinedTestDispatcher beim Starten einer Koroutine?"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope läuft auf Dispatchers.Main, und dafür gibt es in einem JVM-Test keinen Android-Looper. Rufen Sie vor dem Test Dispatchers.setMain(testDispatcher) und danach Dispatchers.resetMain() auf, meist in einer JUnit-Regel oder Extension.",
+            "runTest aus kotlinx-coroutines-test nutzt eine virtuelle Uhr, sodass delay(300) sofort endet, sobald der Scheduler vorrückt. Ist Main ein TestDispatcher, verwendet runTest dessen Scheduler mit.",
+            "Mit StandardTestDispatcher landen gestartete Koroutinen in einer Warteschlange und laufen erst, wenn der Test die Kontrolle abgibt oder advanceUntilIdle() bzw. runCurrent() aufruft. UnconfinedTestDispatcher startet sie sofort. Das ist einfacher, verdeckt aber Reihenfolgefehler.",
+            "Der wacklige Teil ist withContext(Dispatchers.IO): Diese Arbeit läuft auf echten Threads, die der Test-Scheduler nicht steuert, daher kann advanceUntilIdle() zurückkehren, bevor results gesetzt ist. Injizieren Sie einen CoroutineDispatcher über den Konstruktor und übergeben Sie im Test den Test-Dispatcher.",
+            "Verwenden Sie ein Fake-SearchApi. Um Emissionen über die Zeit zu prüfen, sammeln Sie results in einer Hintergrund-Koroutine oder nutzen eine Hilfsbibliothek wie Turbine (Drittanbieter, nicht Teil von kotlinx.coroutines)."
+          ],
+          "pitfalls": [
+            "delay durch Thread.sleep zu ersetzen oder echte Wartezeiten einzubauen, bis der Test grün ist.",
+            "Überall UnconfinedTestDispatcher zu verwenden und eine Reihenfolge zu prüfen, die der Produktionscode nicht garantiert.",
+            "resetMain zu vergessen, sodass Zustand in andere Tests durchsickert."
+          ],
+          "followUps": [
+            "Wie würden Sie testen, dass die Eingabe von \"k\", \"ko\", \"kot\" innerhalb von 300 ms nur eine Suche auslöst?",
+            "Würden Sie das Debounce auf einen Flow mit debounce(300) umstellen? Wie ändert sich dann der Test?"
+          ]
+        },
+        "ar": {
+          "title": "اختبار ViewModel مع تأخير debounce باستخدام runTest والوقت الافتراضي",
+          "prompt": "تحتاج إلى اختبار وحدة سريع وحتمي يستدعي onQuery(\"kot\") ويتحقق من results. تفشل المحاولة الأولى باستخدام runTest بخطأ يتعلق بالموزِّع Main، وبعد إصلاح سريع ينجح الاختبار على حاسوب محمول لكنه يفشل أحيانًا في CI. اشرح المشكلتين، وصِف كيف تغيّر الاختبار والصنف ليصبح الاختبار موثوقًا دون انتظار 300 ms من الوقت الحقيقي.",
+          "hints": [
+            "ما الموزِّع الذي يستخدمه viewModelScope، وهل هو موجود في اختبار وحدة عادي على JVM؟",
+            "يتخطى runTest دوال delay باستخدام وقت افتراضي. أي جزء من onQuery يعمل خارج مجدول الاختبار؟",
+            "ما الفرق بين StandardTestDispatcher وUnconfinedTestDispatcher عند إطلاق coroutine؟"
+          ],
+          "goodAnswerOutline": [
+            "يعمل viewModelScope على Dispatchers.Main، ولا يوجد له looper من Android في اختبار JVM. استدعِ Dispatchers.setMain(testDispatcher) قبل الاختبار وDispatchers.resetMain() بعده، عادةً عبر قاعدة أو امتداد في JUnit.",
+            "يستخدم runTest من kotlinx-coroutines-test ساعة افتراضية، فيكتمل delay(300) فورًا عندما يتقدم المجدول. وإذا كان Main مضبوطًا على TestDispatcher فإن runTest يشارك مجدول ذلك الموزِّع.",
+            "مع StandardTestDispatcher توضع الـ coroutines المطلقة في طابور ولا تعمل إلا عندما يتخلى الاختبار عن التنفيذ أو يستدعي advanceUntilIdle() أو runCurrent(). أما UnconfinedTestDispatcher فيبدؤها فورًا، وهذا أبسط لكنه يخفي أخطاء الترتيب.",
+            "الجزء غير المستقر هو withContext(Dispatchers.IO): يعمل هذا الجزء على خيوط حقيقية لا يتحكم فيها مجدول الاختبار، فقد يعود advanceUntilIdle() قبل تعيين results. احقن CoroutineDispatcher عبر المُنشئ ومرّر موزِّع الاختبار في الاختبارات.",
+            "استخدم SearchApi وهميًا. وللتحقق من القيم الصادرة عبر الزمن، اجمع results في coroutine تعمل في الخلفية، أو استخدم مكتبة مساعدة مثل Turbine (من طرف ثالث، وليست جزءًا من kotlinx.coroutines)."
+          ],
+          "pitfalls": [
+            "استبدال delay بـ Thread.sleep أو إضافة انتظار حقيقي إلى الاختبار حتى ينجح.",
+            "استخدام UnconfinedTestDispatcher في كل مكان والتحقق من ترتيب لا يضمنه كود الإنتاج.",
+            "نسيان resetMain، فتتسرب الحالة إلى اختبارات أخرى."
+          ],
+          "followUps": [
+            "كيف تختبر أن كتابة \"k\" ثم \"ko\" ثم \"kot\" خلال 300 ms ترسل عملية بحث واحدة فقط؟",
+            "هل تحوّل آلية التأخير إلى Flow مع debounce(300)؟ وكيف سيتغير الاختبار حينها؟"
+          ]
+        },
+        "ru": {
+          "title": "Тестирование ViewModel с debounce через runTest и виртуальное время",
+          "prompt": "Нужен быстрый детерминированный юнит-тест, который вызывает onQuery(\"kot\") и проверяет results. Первая попытка с runTest падает с ошибкой про диспетчер Main, а после быстрого исправления тест проходит на ноутбуке, но время от времени падает в CI. Объясните обе проблемы и расскажите, как изменить тест и класс, чтобы тест был надёжным и не ждал 300 мс реального времени.",
+          "hints": [
+            "Какой диспетчер использует viewModelScope и есть ли он в обычном юнит-тесте на JVM?",
+            "runTest пропускает delay за счёт виртуального времени. Какая часть onQuery выполняется вне тестового планировщика?",
+            "Чем StandardTestDispatcher отличается от UnconfinedTestDispatcher при запуске корутины?"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope работает на Dispatchers.Main, а в JVM-тесте нет Android-лупера. Вызывайте Dispatchers.setMain(testDispatcher) перед тестом и Dispatchers.resetMain() после, обычно через JUnit-правило или расширение.",
+            "runTest из kotlinx-coroutines-test использует виртуальные часы, поэтому delay(300) завершается мгновенно, как только планировщик продвигается. Если Main установлен в TestDispatcher, runTest использует планировщик этого диспетчера.",
+            "Со StandardTestDispatcher запущенные корутины ставятся в очередь и выполняются, только когда тест уступает управление или вызывает advanceUntilIdle() или runCurrent(). UnconfinedTestDispatcher запускает их сразу: так проще, но ошибки порядка остаются незамеченными.",
+            "Нестабильная часть это withContext(Dispatchers.IO): эта работа идёт на настоящих потоках, которыми тестовый планировщик не управляет, поэтому advanceUntilIdle() может вернуться до того, как results обновится. Внедрите CoroutineDispatcher через конструктор и передавайте в тестах тестовый диспетчер.",
+            "Используйте фейковый SearchApi. Чтобы проверять значения во времени, собирайте results в фоновой корутине или используйте вспомогательную библиотеку вроде Turbine (сторонняя, не входит в kotlinx.coroutines)."
+          ],
+          "pitfalls": [
+            "Заменить delay на Thread.sleep или добавлять в тест реальные ожидания, пока он не позеленеет.",
+            "Везде использовать UnconfinedTestDispatcher и проверять порядок, который продакшен-код не гарантирует.",
+            "Забыть resetMain, из-за чего состояние протекает в другие тесты."
+          ],
+          "followUps": [
+            "Как проверить, что ввод \"k\", \"ko\", \"kot\" в пределах 300 мс отправляет только один поиск?",
+            "Перевели бы вы debounce на Flow с debounce(300)? Как тогда изменится тест?"
+          ]
+        },
+        "zh": {
+          "title": "用 runTest 和虚拟时间测试带防抖的 ViewModel",
+          "prompt": "你需要一个快速且结果确定的单元测试，调用 onQuery(\"kot\") 并检查 results。第一次用 runTest 的尝试因为 Main 调度器相关的错误而失败；快速修复后，它在笔记本上能通过，在 CI 上却偶尔失败。请解释这两个问题，并说明你会如何修改测试和这个类，让测试可靠，同时不必真的等待 300 毫秒。",
+          "hints": [
+            "viewModelScope 使用哪个调度器？在普通的 JVM 单元测试中它存在吗？",
+            "runTest 用虚拟时间跳过 delay。onQuery 中哪一部分是在测试调度器之外运行的？",
+            "启动协程时，StandardTestDispatcher 和 UnconfinedTestDispatcher 有什么区别？"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope 运行在 Dispatchers.Main 上，而 JVM 测试中没有 Android looper。在测试前调用 Dispatchers.setMain(testDispatcher)，测试后调用 Dispatchers.resetMain()，通常放在 JUnit 规则或扩展里。",
+            "kotlinx-coroutines-test 中的 runTest 使用虚拟时钟，调度器推进后 delay(300) 会立即完成。如果 Main 被设置为 TestDispatcher，runTest 会共用它的 TestCoroutineScheduler。",
+            "使用 StandardTestDispatcher 时，启动的协程会进入队列，只有当测试让出执行或调用 advanceUntilIdle()、runCurrent() 时才运行。UnconfinedTestDispatcher 会立即启动协程，更简单，但会掩盖顺序相关的缺陷。",
+            "不稳定的部分是 withContext(Dispatchers.IO)：这段工作运行在测试调度器无法控制的真实线程上，所以 advanceUntilIdle() 可能在 results 被赋值之前就返回。通过构造函数注入 CoroutineDispatcher，在测试中传入测试调度器。",
+            "使用假的 SearchApi。要断言随时间变化的发射值，可以在后台协程中收集 results，或使用 Turbine 这类辅助库（第三方库，不属于 kotlinx.coroutines）。"
+          ],
+          "pitfalls": [
+            "把 delay 换成 Thread.sleep，或者在测试里加真实等待直到它通过。",
+            "到处使用 UnconfinedTestDispatcher，并断言生产代码并不保证的执行顺序。",
+            "忘记调用 resetMain，导致状态泄漏到其他测试中。"
+          ],
+          "followUps": [
+            "你会如何测试在 300 毫秒内依次输入 \"k\"、\"ko\"、\"kot\" 只发出一次搜索？",
+            "你会把防抖改成带 debounce(300) 的 Flow 吗？测试会因此怎样变化？"
+          ]
+        },
+        "ja": {
+          "title": "debounce 付き ViewModel を runTest と仮想時間でテストする",
+          "prompt": "onQuery(\"kot\") を呼んで results を確認する、速くて結果が安定した単体テストが必要です。runTest を使った最初の試みは Main ディスパッチャーに関するエラーで失敗し、手早く直した後はノート PC では通るものの CI ではときどき失敗します。両方の問題を説明し、実時間で 300 ms 待たずに信頼できるテストにするため、テストとクラスをどう変えるか述べてください。",
+          "hints": [
+            "viewModelScope はどのディスパッチャーを使いますか。それは通常の JVM 単体テストに存在しますか。",
+            "runTest は仮想時間で delay を飛ばします。onQuery のどの部分がテストスケジューラーの外で動いていますか。",
+            "コルーチンを起動したとき、StandardTestDispatcher と UnconfinedTestDispatcher はどう違いますか。"
+          ],
+          "goodAnswerOutline": [
+            "viewModelScope は Dispatchers.Main で動きますが、JVM テストには Android の Looper がありません。テスト前に Dispatchers.setMain(testDispatcher)、テスト後に Dispatchers.resetMain() を呼びます。通常は JUnit のルールや拡張にまとめます。",
+            "kotlinx-coroutines-test の runTest は仮想時計を使うため、スケジューラーが進めば delay(300) は即座に終わります。Main が TestDispatcher に設定されていれば、runTest はそのディスパッチャーのスケジューラーを共有します。",
+            "StandardTestDispatcher では起動したコルーチンはキューに入り、テストが制御を譲るか advanceUntilIdle() や runCurrent() を呼んだときにだけ実行されます。UnconfinedTestDispatcher はすぐに実行を始めるので簡単ですが、順序に関するバグが隠れます。",
+            "不安定なのは withContext(Dispatchers.IO) の部分です。この処理はテストスケジューラーが制御しない本物のスレッドで動くため、results が設定される前に advanceUntilIdle() が戻ることがあります。CoroutineDispatcher をコンストラクターで注入し、テストではテスト用ディスパッチャーを渡します。",
+            "SearchApi はフェイクを使います。時間に沿った値の流れを検証するには、バックグラウンドのコルーチンで results を収集するか、Turbine のような補助ライブラリ（サードパーティ製で、kotlinx.coroutines には含まれません）を使います。"
+          ],
+          "pitfalls": [
+            "delay を Thread.sleep に置き換えたり、テストが通るまで実時間の待機を足したりすること。",
+            "どこでも UnconfinedTestDispatcher を使い、本番コードが保証していない順序を検証すること。",
+            "resetMain を忘れて、状態が他のテストに漏れること。"
+          ],
+          "followUps": [
+            "300 ms 以内に \"k\"、\"ko\"、\"kot\" と入力したとき検索が 1 回だけ送られることを、どうテストしますか。",
+            "debounce を debounce(300) 付きの Flow に変えますか。その場合テストはどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

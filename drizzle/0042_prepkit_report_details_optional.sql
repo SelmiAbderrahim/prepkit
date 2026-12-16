@@ -1,0 +1,2 @@
+ALTER TABLE "prepkit_item_reports" DROP CONSTRAINT "prepkit_item_reports_text_check";--> statement-breakpoint
+ALTER TABLE "prepkit_item_reports" ADD CONSTRAINT "prepkit_item_reports_text_check" CHECK ((length(trim("prepkit_item_reports"."details")) between 1 and 1000 or ("prepkit_item_reports"."reason" = 'broken_link' and length("prepkit_item_reports"."details") = 0)) and length("prepkit_item_reports"."request_id") between 8 and 120);

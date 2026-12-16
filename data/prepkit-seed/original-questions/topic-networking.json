@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "batch": "topic-networking",
+  "questions": [
+    {
+      "slug": "net-first-https-page-load-walkthrough",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Walk through what happens when a browser loads an HTTPS page for the first time",
+          "prompt": "A user opens a brand-new browser profile, types shop.example/cart into the address bar and presses Enter. The site uses HTTPS behind a load balancer. Walk through what happens from the keystroke until the page appears on screen. Go as deep as you can on the network steps, and say where time is usually spent.",
+          "hints": [
+            "The browser first turns the typed text into a URL with a host name. What decides whether it uses http or https?",
+            "Before any HTTP request, the browser needs an IP address and a secure connection. List those steps in order and count the round trips.",
+            "The first HTML response is not the end. What else must the browser fetch before it can paint?"
+          ],
+          "goodAnswerOutline": [
+            "URL handling: the browser decides the input is an address rather than a search and adds a scheme. An HSTS preload entry or cached HSTS policy upgrades it to https; otherwise it may try http first and follow a redirect. A new profile has empty caches, so nothing is reused.",
+            "DNS: the browser asks the OS resolver, which asks a recursive resolver; on a cache miss that resolver walks from the root to the TLD to the authoritative servers. The browser may also request an HTTPS record, which can advertise HTTP/3. Answers are cached by TTL at several layers.",
+            "Connection: over TCP, a three-way handshake costs one round trip and a TLS 1.3 handshake one more. SNI names the host, and the server proves its identity with a certificate the browser validates. With HTTP/3, QUIC sets up transport and TLS together in one round trip.",
+            "Request and server: the browser sends GET /cart with headers and cookies. The load balancer terminates or passes through TLS and routes to an app server, which may read sessions, caches and databases before returning HTML, usually compressed.",
+            "Rendering: the browser parses HTML into the DOM, discovers CSS, scripts, fonts and images, and fetches them over the same multiplexed connection. CSS and blocking scripts delay the first paint; then it builds the render tree, lays out and paints. Time usually goes to round trips, server work and render-blocking resources."
+          ],
+          "pitfalls": [
+            "Skipping the DNS caching layers, or claiming the browser queries the root servers itself.",
+            "Describing TLS as two extra round trips on every connection, which is TLS 1.2 without resumption.",
+            "Stopping at the HTTP response and ignoring render-blocking resources."
+          ],
+          "followUps": [
+            "Which of these steps can a second visit skip, and why?"
+          ]
+        },
+        "es": {
+          "title": "Describe qué ocurre cuando un navegador carga una página HTTPS por primera vez",
+          "prompt": "Un usuario abre un perfil de navegador recién creado, escribe shop.example/cart en la barra de direcciones y pulsa Intro. El sitio usa HTTPS detrás de un balanceador de carga. Describe lo que ocurre desde la pulsación hasta que la página aparece en pantalla. Profundiza todo lo que puedas en los pasos de red e indica dónde se suele ir el tiempo.",
+          "hints": [
+            "Primero el navegador convierte el texto en una URL con nombre de host. ¿Qué decide si usa http o https?",
+            "Antes de cualquier petición HTTP, el navegador necesita una dirección IP y una conexión segura. Enumera esos pasos en orden y cuenta los viajes de ida y vuelta.",
+            "La primera respuesta HTML no es el final. ¿Qué más tiene que descargar el navegador antes de pintar?"
+          ],
+          "goodAnswerOutline": [
+            "Tratamiento de la URL: el navegador decide que la entrada es una dirección y no una búsqueda, y añade un esquema. Una entrada de HSTS preload o una política HSTS en caché la sube a https; si no, puede probar http y seguir una redirección. Un perfil nuevo tiene las cachés vacías, así que no reutiliza nada.",
+            "DNS: el navegador pregunta al resolvedor del sistema operativo, que pregunta a un resolvedor recursivo; si no está en caché, este recorre raíz, TLD y servidores autoritativos. El navegador también puede pedir un registro HTTPS, que puede anunciar HTTP/3. Las respuestas se cachean según su TTL en varias capas.",
+            "Conexión: sobre TCP, el saludo en tres pasos cuesta un viaje y el handshake de TLS 1.3 otro. SNI indica el host, y el servidor demuestra su identidad con un certificado que el navegador valida. Con HTTP/3, QUIC establece transporte y TLS juntos en un solo viaje.",
+            "Petición y servidor: el navegador envía GET /cart con cabeceras y cookies. El balanceador termina o deja pasar TLS y enruta a un servidor de aplicación, que puede leer sesiones, cachés y bases de datos antes de devolver HTML, normalmente comprimido.",
+            "Renderizado: el navegador convierte el HTML en el DOM, descubre CSS, scripts, fuentes e imágenes y los descarga por la misma conexión multiplexada. El CSS y los scripts bloqueantes retrasan el primer pintado; después construye el árbol de renderizado, calcula el diseño y pinta. El tiempo suele irse en viajes de red, trabajo del servidor y recursos bloqueantes."
+          ],
+          "pitfalls": [
+            "Saltarse las capas de caché DNS o afirmar que el navegador consulta él mismo los servidores raíz.",
+            "Describir TLS como dos viajes extra en cada conexión, que es TLS 1.2 sin reanudación.",
+            "Quedarse en la respuesta HTTP e ignorar los recursos que bloquean el renderizado."
+          ],
+          "followUps": [
+            "¿Qué pasos puede saltarse una segunda visita y por qué?"
+          ]
+        },
+        "fr": {
+          "title": "Décrire ce qui se passe quand un navigateur charge une page HTTPS pour la première fois",
+          "prompt": "Un utilisateur ouvre un profil de navigateur tout neuf, tape shop.example/cart dans la barre d’adresse et appuie sur Entrée. Le site utilise HTTPS derrière un répartiteur de charge. Décrivez ce qui se passe entre la frappe et l’affichage de la page. Allez aussi loin que possible sur les étapes réseau et dites où le temps passe en général.",
+          "hints": [
+            "Le navigateur transforme d’abord le texte saisi en URL avec un nom d’hôte. Qu’est-ce qui décide entre http et https ?",
+            "Avant toute requête HTTP, il faut une adresse IP et une connexion sécurisée. Listez ces étapes dans l’ordre et comptez les allers-retours.",
+            "La première réponse HTML n’est pas la fin. Que doit encore récupérer le navigateur avant d’afficher quoi que ce soit ?"
+          ],
+          "goodAnswerOutline": [
+            "Traitement de l’URL : le navigateur juge que la saisie est une adresse et non une recherche, puis ajoute un schéma. Une entrée HSTS preload ou une politique HSTS en cache la fait passer en https ; sinon il peut tenter http et suivre une redirection. Un profil neuf a des caches vides, rien n’est réutilisé.",
+            "DNS : le navigateur interroge le résolveur du système, qui interroge un résolveur récursif ; en cas d’absence en cache, celui-ci descend de la racine au TLD puis aux serveurs faisant autorité. Le navigateur peut aussi demander un enregistrement HTTPS, qui peut annoncer HTTP/3. Les réponses sont mises en cache selon leur TTL à plusieurs niveaux.",
+            "Connexion : sur TCP, la poignée de main en trois temps coûte un aller-retour et celle de TLS 1.3 un de plus. SNI indique l’hôte, et le serveur prouve son identité par un certificat que le navigateur valide. Avec HTTP/3, QUIC établit transport et TLS ensemble en un seul aller-retour.",
+            "Requête et serveur : le navigateur envoie GET /cart avec en-têtes et cookies. Le répartiteur termine ou laisse passer TLS et route vers un serveur d’application, qui peut lire sessions, caches et bases avant de renvoyer du HTML, généralement compressé.",
+            "Rendu : le navigateur construit le DOM à partir du HTML, découvre CSS, scripts, polices et images, et les télécharge sur la même connexion multiplexée. Le CSS et les scripts bloquants retardent le premier affichage ; viennent ensuite l’arbre de rendu, la mise en page et la peinture. Le temps part surtout dans les allers-retours, le travail serveur et les ressources bloquantes."
+          ],
+          "pitfalls": [
+            "Oublier les niveaux de cache DNS, ou affirmer que le navigateur interroge lui-même les serveurs racine.",
+            "Présenter TLS comme deux allers-retours de plus à chaque connexion, ce qui correspond à TLS 1.2 sans reprise de session.",
+            "S’arrêter à la réponse HTTP en ignorant les ressources qui bloquent le rendu."
+          ],
+          "followUps": [
+            "Quelles étapes une deuxième visite peut-elle sauter, et pourquoi ?"
+          ]
+        },
+        "de": {
+          "title": "Beschreiben, was passiert, wenn ein Browser eine HTTPS-Seite zum ersten Mal lädt",
+          "prompt": "Eine Nutzerin öffnet ein ganz neues Browserprofil, tippt shop.example/cart in die Adresszeile und drückt Enter. Die Seite nutzt HTTPS hinter einem Load Balancer. Beschreiben Sie, was vom Tastendruck bis zur Anzeige der Seite passiert. Gehen Sie bei den Netzwerkschritten so tief wie möglich und sagen Sie, wo üblicherweise Zeit vergeht.",
+          "hints": [
+            "Zuerst macht der Browser aus dem Text eine URL mit Hostnamen. Was entscheidet, ob er http oder https nutzt?",
+            "Vor jeder HTTP-Anfrage braucht der Browser eine IP-Adresse und eine sichere Verbindung. Nennen Sie die Schritte der Reihe nach und zählen Sie die Roundtrips.",
+            "Die erste HTML-Antwort ist nicht das Ende. Was muss der Browser noch laden, bevor er zeichnen kann?"
+          ],
+          "goodAnswerOutline": [
+            "URL-Verarbeitung: Der Browser erkennt die Eingabe als Adresse statt als Suche und ergänzt ein Schema. Ein HSTS-Preload-Eintrag oder eine gecachte HSTS-Richtlinie erzwingt https; sonst probiert er womöglich http und folgt einer Weiterleitung. Ein neues Profil hat leere Caches, nichts wird wiederverwendet.",
+            "DNS: Der Browser fragt den Resolver des Betriebssystems, dieser einen rekursiven Resolver; bei einem Cache-Miss geht der von der Root über die TLD zu den autoritativen Servern. Der Browser kann zusätzlich einen HTTPS-Eintrag abfragen, der HTTP/3 ankündigen kann. Antworten werden auf mehreren Ebenen gemäß TTL gecacht.",
+            "Verbindung: Über TCP kostet der Drei-Wege-Handshake einen Roundtrip, der TLS-1.3-Handshake einen weiteren. SNI nennt den Host, und der Server weist sich mit einem Zertifikat aus, das der Browser prüft. Bei HTTP/3 baut QUIC Transport und TLS gemeinsam in einem Roundtrip auf.",
+            "Anfrage und Server: Der Browser sendet GET /cart mit Headern und Cookies. Der Load Balancer terminiert TLS oder reicht es durch und leitet an einen App-Server weiter, der Sessions, Caches und Datenbanken lesen kann, bevor er meist komprimiertes HTML liefert.",
+            "Rendering: Der Browser baut aus dem HTML das DOM, entdeckt CSS, Skripte, Schriften und Bilder und lädt sie über dieselbe gemultiplexte Verbindung. CSS und blockierende Skripte verzögern das erste Zeichnen; danach folgen Render Tree, Layout und Paint. Zeit kosten meist Roundtrips, Serverarbeit und blockierende Ressourcen."
+          ],
+          "pitfalls": [
+            "Die DNS-Cache-Ebenen auslassen oder behaupten, der Browser frage selbst die Root-Server.",
+            "TLS als zwei zusätzliche Roundtrips pro Verbindung beschreiben. Das gilt für TLS 1.2 ohne Wiederaufnahme.",
+            "Bei der HTTP-Antwort aufhören und blockierende Ressourcen ignorieren."
+          ],
+          "followUps": [
+            "Welche dieser Schritte kann ein zweiter Besuch überspringen, und warum?"
+          ]
+        },
+        "ar": {
+          "title": "اشرح ما يحدث عندما يحمّل المتصفح صفحة HTTPS لأول مرة",
+          "prompt": "يفتح مستخدم ملف تعريف جديدًا تمامًا في المتصفح، ويكتب shop.example/cart في شريط العنوان ويضغط Enter. يستخدم الموقع HTTPS خلف موازن حمل. اشرح ما يحدث منذ ضغطة المفتاح حتى ظهور الصفحة على الشاشة. تعمّق قدر استطاعتك في خطوات الشبكة، وبيّن أين يُستهلك الوقت عادةً.",
+          "hints": [
+            "يحوّل المتصفح النص أولًا إلى عنوان URL فيه اسم مضيف. ما الذي يحدد استخدام http أو https؟",
+            "قبل أي طلب HTTP يحتاج المتصفح إلى عنوان IP واتصال آمن. رتّب هذه الخطوات واحسب رحلات الذهاب والإياب.",
+            "أول استجابة HTML ليست النهاية. ماذا يجب أن يجلب المتصفح أيضًا قبل أن يرسم الصفحة؟"
+          ],
+          "goodAnswerOutline": [
+            "معالجة العنوان: يقرر المتصفح أن المُدخل عنوان لا عبارة بحث، ويضيف البروتوكول. إدخال HSTS preload أو سياسة HSTS مخزنة ترفعه إلى https، وإلا فقد يجرب http أولًا ويتبع إعادة توجيه. ملف التعريف الجديد ذاكراته المؤقتة فارغة، فلا يُعاد استخدام شيء.",
+            "DNS: يسأل المتصفح محلّل نظام التشغيل، الذي يسأل محللًا تكراريًا؛ وعند غياب الإجابة من الذاكرة ينتقل هذا من الجذر إلى نطاق المستوى الأعلى ثم إلى الخوادم الموثوقة. وقد يطلب المتصفح أيضًا سجل HTTPS الذي قد يعلن دعم HTTP/3. تُخزَّن الإجابات حسب TTL في عدة طبقات.",
+            "الاتصال: عبر TCP تكلف المصافحة الثلاثية رحلة واحدة، ومصافحة TLS 1.3 رحلة أخرى. يحدد SNI اسم المضيف، ويثبت الخادم هويته بشهادة يتحقق منها المتصفح. ومع HTTP/3 ينشئ QUIC النقل وTLS معًا في رحلة واحدة.",
+            "الطلب والخادم: يرسل المتصفح GET /cart مع الترويسات وملفات تعريف الارتباط. ينهي موازن الحمل TLS أو يمرره، ويوجّه الطلب إلى خادم تطبيق قد يقرأ الجلسات والذاكرات المؤقتة وقواعد البيانات قبل أن يعيد HTML مضغوطًا عادةً.",
+            "العرض: يحلل المتصفح HTML إلى DOM، ويكتشف CSS والسكربتات والخطوط والصور ويجلبها عبر الاتصال المتعدد نفسه. يؤخر CSS والسكربتات الحاجبة أول رسم، ثم تُبنى شجرة العرض ويُحسب التخطيط ويُرسم. يذهب الوقت عادةً إلى رحلات الشبكة وعمل الخادم والموارد الحاجبة للعرض."
+          ],
+          "pitfalls": [
+            "تجاوز طبقات التخزين المؤقت في DNS، أو الادعاء بأن المتصفح يسأل خوادم الجذر بنفسه.",
+            "وصف TLS بأنه رحلتان إضافيتان في كل اتصال، وهذا ينطبق على TLS 1.2 دون استئناف الجلسة.",
+            "التوقف عند استجابة HTTP وتجاهل الموارد التي تحجب العرض."
+          ],
+          "followUps": ["أي هذه الخطوات يمكن للزيارة الثانية تخطيها، ولماذا؟"]
+        },
+        "ru": {
+          "title": "Опишите, что происходит, когда браузер впервые загружает HTTPS-страницу",
+          "prompt": "Пользователь открывает совершенно новый профиль браузера, вводит в адресной строке shop.example/cart и нажимает Enter. Сайт работает по HTTPS за балансировщиком нагрузки. Опишите, что происходит от нажатия клавиши до появления страницы на экране. Разберите сетевые шаги как можно глубже и скажите, на что обычно уходит время.",
+          "hints": [
+            "Сначала браузер превращает введённый текст в URL с именем хоста. Что решает, будет это http или https?",
+            "До любого HTTP-запроса браузеру нужны IP-адрес и защищённое соединение. Перечислите эти шаги по порядку и посчитайте круговые задержки.",
+            "Первый HTML-ответ ещё не конец. Что ещё браузер должен загрузить, прежде чем отрисовать страницу?"
+          ],
+          "goodAnswerOutline": [
+            "Обработка URL: браузер решает, что ввод это адрес, а не поисковый запрос, и добавляет схему. Запись HSTS preload или закэшированная политика HSTS переводит его на https; иначе он может сначала попробовать http и пройти по редиректу. В новом профиле кэши пусты, ничего не переиспользуется.",
+            "DNS: браузер спрашивает резолвер ОС, тот обращается к рекурсивному резолверу; при промахе кэша рекурсивный резолвер идёт от корня к TLD и затем к авторитетным серверам. Браузер может запросить и запись HTTPS, которая сообщает о поддержке HTTP/3. Ответы кэшируются по TTL на нескольких уровнях.",
+            "Соединение: по TCP трёхстороннее рукопожатие стоит один круг, рукопожатие TLS 1.3 ещё один. SNI называет хост, сервер подтверждает подлинность сертификатом, который браузер проверяет. В HTTP/3 протокол QUIC устанавливает транспорт и TLS вместе за один круг.",
+            "Запрос и сервер: браузер отправляет GET /cart с заголовками и cookie. Балансировщик завершает TLS или пропускает его и направляет запрос на сервер приложения, который может читать сессии, кэши и базы, прежде чем вернуть HTML, обычно сжатый.",
+            "Отрисовка: браузер строит DOM из HTML, находит CSS, скрипты, шрифты и изображения и загружает их по тому же мультиплексированному соединению. CSS и блокирующие скрипты задерживают первую отрисовку; затем строится дерево рендеринга, раскладка и отрисовка. Время обычно уходит на сетевые круги, работу сервера и блокирующие ресурсы."
+          ],
+          "pitfalls": [
+            "Пропустить уровни кэширования DNS или утверждать, что браузер сам опрашивает корневые серверы.",
+            "Описывать TLS как два лишних круга на каждое соединение, что верно для TLS 1.2 без возобновления сессии.",
+            "Остановиться на HTTP-ответе и забыть о ресурсах, блокирующих отрисовку."
+          ],
+          "followUps": [
+            "Какие из этих шагов можно пропустить при втором визите и почему?"
+          ]
+        },
+        "zh": {
+          "title": "讲解浏览器首次加载 HTTPS 页面时发生了什么",
+          "prompt": "一位用户打开一个全新的浏览器配置文件，在地址栏输入 shop.example/cart 并按下回车。网站通过负载均衡器提供 HTTPS 服务。请讲解从按键到页面显示在屏幕上的整个过程。网络相关步骤讲得越深入越好，并说明时间通常花在哪里。",
+          "hints": [
+            "浏览器首先要把输入的文字变成带主机名的 URL。是什么决定它用 http 还是 https？",
+            "在发出任何 HTTP 请求之前，浏览器需要拿到 IP 地址并建立安全连接。按顺序列出这些步骤，并数一数往返次数。",
+            "收到第一份 HTML 响应并不是终点。浏览器在绘制页面之前还要获取什么？"
+          ],
+          "goodAnswerOutline": [
+            "URL 处理：浏览器判断输入的是地址而不是搜索词，并补上协议。HSTS 预加载列表或已缓存的 HSTS 策略会把它升级为 https；否则可能先尝试 http 再跟随重定向。全新配置文件的缓存是空的，什么都无法复用。",
+            "DNS：浏览器询问操作系统的解析器，后者再询问递归解析器；缓存未命中时，递归解析器从根服务器到顶级域再到权威服务器逐级查询。浏览器还可能请求 HTTPS 记录，用来声明支持 HTTP/3。各层都会按 TTL 缓存结果。",
+            "建立连接：基于 TCP 时，三次握手需要一个往返，TLS 1.3 握手再需要一个。SNI 告知主机名，服务器用证书证明身份，由浏览器校验。使用 HTTP/3 时，QUIC 在一个往返内同时完成传输和 TLS 的建立。",
+            "请求与服务端：浏览器发送带请求头和 cookie 的 GET /cart。负载均衡器终止或透传 TLS，把请求路由到应用服务器；应用服务器可能读取会话、缓存和数据库，然后返回通常经过压缩的 HTML。",
+            "渲染：浏览器把 HTML 解析成 DOM，发现 CSS、脚本、字体和图片，并通过同一个多路复用连接获取它们。CSS 和阻塞脚本会推迟首次绘制，之后构建渲染树、布局并绘制。时间通常花在网络往返、服务端处理和阻塞渲染的资源上。"
+          ],
+          "pitfalls": [
+            "跳过 DNS 各层缓存，或者声称浏览器自己去查询根服务器。",
+            "把 TLS 描述为每个连接都多两个往返，这其实是没有会话恢复的 TLS 1.2。",
+            "讲到 HTTP 响应就结束，忽略了阻塞渲染的资源。"
+          ],
+          "followUps": ["第二次访问时可以跳过哪些步骤？为什么？"]
+        },
+        "ja": {
+          "title": "ブラウザが HTTPS ページを初めて読み込むときに何が起きるかを説明する",
+          "prompt": "ユーザーが新しく作ったブラウザのプロファイルを開き、アドレスバーに shop.example/cart と入力して Enter を押しました。サイトはロードバランサーの背後で HTTPS を使っています。キーを押してからページが画面に表示されるまでに何が起きるかを説明してください。ネットワークの手順はできるだけ詳しく、時間がどこにかかりやすいかも述べてください。",
+          "hints": [
+            "ブラウザはまず入力された文字列をホスト名付きの URL に変えます。http と https のどちらを使うかは何で決まりますか。",
+            "HTTP リクエストの前に、ブラウザには IP アドレスと安全な接続が必要です。その手順を順番に挙げ、往復回数を数えてください。",
+            "最初の HTML レスポンスで終わりではありません。描画の前にブラウザは何を取得する必要がありますか。"
+          ],
+          "goodAnswerOutline": [
+            "URL の処理：ブラウザは入力が検索語ではなくアドレスだと判断し、スキームを補います。HSTS プリロードやキャッシュ済みの HSTS ポリシーがあれば https に切り替わり、なければ http を試してリダイレクトに従うこともあります。新しいプロファイルはキャッシュが空なので、再利用できるものはありません。",
+            "DNS：ブラウザは OS のリゾルバーに問い合わせ、OS はフルリゾルバーに問い合わせます。キャッシュになければ、フルリゾルバーはルート、TLD、権威サーバーの順にたどります。ブラウザは HTTP/3 対応を知らせる HTTPS レコードを要求することもあります。回答は複数の層で TTL に従ってキャッシュされます。",
+            "接続：TCP では 3 ウェイハンドシェイクで 1 往復、TLS 1.3 のハンドシェイクでさらに 1 往復かかります。SNI でホスト名を伝え、サーバーは証明書で身元を示し、ブラウザがそれを検証します。HTTP/3 では QUIC がトランスポートと TLS を 1 往復でまとめて確立します。",
+            "リクエストとサーバー側：ブラウザはヘッダーと cookie 付きで GET /cart を送ります。ロードバランサーは TLS を終端するか通過させてアプリサーバーに振り分け、アプリサーバーはセッション、キャッシュ、データベースを読んでから、通常は圧縮した HTML を返します。",
+            "レンダリング：ブラウザは HTML から DOM を作り、CSS、スクリプト、フォント、画像を見つけて同じ多重化接続で取得します。CSS とブロッキングスクリプトは最初の描画を遅らせ、その後レンダーツリーの構築、レイアウト、ペイントが続きます。時間は主にネットワークの往復、サーバーの処理、描画をブロックするリソースにかかります。"
+          ],
+          "pitfalls": [
+            "DNS キャッシュの層を飛ばす、あるいはブラウザ自身がルートサーバーに問い合わせると言ってしまう。",
+            "TLS は接続のたびに 2 往復余分にかかると説明する。それはセッション再開なしの TLS 1.2 の話です。",
+            "HTTP レスポンスで説明を終え、描画をブロックするリソースを無視する。"
+          ],
+          "followUps": [
+            "2 回目の訪問ではどの手順を省けますか。その理由も説明してください。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "slug": "net-tcp-udp-quic-transport-choice",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Pick a transport for game state, file downloads and a mobile API: TCP, UDP or QUIC",
+          "prompt": "You are advising three teams. Team A builds a multiplayer game that sends player positions 30 times per second. Team B serves large file downloads. Team C runs an API for a mobile app on unreliable cellular networks, where users often switch between Wi-Fi and mobile data. For each team, would you build on TCP, UDP or QUIC, and why? Explain the properties of each transport that drive your choice.",
+          "hints": [
+            "If a position update from 100 ms ago is lost, does the game want it sent again?",
+            "What happens to every stream on a TCP connection when one packet is lost?",
+            "A TCP connection is identified by IP addresses and ports. What happens to it when the phone's IP address changes?"
+          ],
+          "goodAnswerOutline": [
+            "TCP gives a reliable, ordered byte stream with congestion control. A lost segment holds back everything after it until the retransmission arrives, which is head-of-line blocking. It works everywhere, which makes it a safe default for bulk transfers such as Team B's downloads.",
+            "UDP sends independent datagrams with no delivery, ordering or congestion guarantees. For Team A old positions are worthless, so a custom protocol over UDP sends the latest state with sequence numbers and makes only critical events, such as hits or purchases, reliable. The game must add its own rate and congestion control.",
+            "QUIC runs over UDP and provides reliable, encrypted streams. Loss on one stream does not stall the others, TLS 1.3 is built in, setup takes one round trip, and connection IDs let a connection survive an IP change. That suits Team C, usually as HTTP/3.",
+            "Trade-offs: some networks block or throttle UDP, so QUIC clients need a TCP fallback. QUIC runs in user space and can cost more CPU. 0-RTT resumption saves a round trip, but its early data can be replayed, so only idempotent requests should use it."
+          ],
+          "pitfalls": [
+            "Saying UDP is always faster without accounting for the reliability and congestion control the application then has to build.",
+            "Claiming QUIC removes head-of-line blocking entirely; it removes it between streams, not within one stream."
+          ],
+          "followUps": [
+            "Team A also needs in-game chat. Would you send it on the same channel as positions?"
+          ]
+        },
+        "es": {
+          "title": "Elige transporte para un juego, descargas de archivos y una API móvil: TCP, UDP o QUIC",
+          "prompt": "Asesoras a tres equipos. El equipo A hace un juego multijugador que envía las posiciones de los jugadores 30 veces por segundo. El equipo B sirve descargas de archivos grandes. El equipo C tiene una API para una app móvil en redes celulares poco fiables, donde los usuarios pasan a menudo de wifi a datos móviles. Para cada equipo, ¿construirías sobre TCP, UDP o QUIC, y por qué? Explica qué propiedades de cada transporte guían tu elección.",
+          "hints": [
+            "Si se pierde una actualización de posición de hace 100 ms, ¿quiere el juego que se reenvíe?",
+            "¿Qué les pasa a todos los flujos de una conexión TCP cuando se pierde un paquete?",
+            "Una conexión TCP se identifica por direcciones IP y puertos. ¿Qué le pasa cuando cambia la IP del teléfono?"
+          ],
+          "goodAnswerOutline": [
+            "TCP ofrece un flujo de bytes fiable y ordenado con control de congestión. Un segmento perdido retiene todo lo que viene detrás hasta que llega la retransmisión, el llamado bloqueo de cabeza de línea. Funciona en todas partes, lo que lo convierte en la opción segura para transferencias grandes como las descargas del equipo B.",
+            "UDP envía datagramas independientes sin garantías de entrega, orden ni congestión. Para el equipo A las posiciones viejas no valen nada, así que un protocolo propio sobre UDP envía el último estado con números de secuencia y solo hace fiables los eventos críticos, como impactos o compras. El juego debe añadir su propio control de ritmo y congestión.",
+            "QUIC funciona sobre UDP y ofrece flujos fiables y cifrados. Una pérdida en un flujo no detiene a los demás, TLS 1.3 viene integrado, establecer la conexión cuesta un viaje y los identificadores de conexión permiten sobrevivir a un cambio de IP. Encaja con el equipo C, normalmente como HTTP/3.",
+            "Compromisos: algunas redes bloquean o limitan UDP, así que los clientes QUIC necesitan volver a TCP. QUIC se ejecuta en espacio de usuario y puede gastar más CPU. La reanudación 0-RTT ahorra un viaje, pero sus datos tempranos pueden reenviarse de forma maliciosa, así que solo deben usarla peticiones idempotentes."
+          ],
+          "pitfalls": [
+            "Decir que UDP siempre es más rápido sin contar la fiabilidad y el control de congestión que la aplicación tendrá que construir.",
+            "Afirmar que QUIC elimina por completo el bloqueo de cabeza de línea; lo elimina entre flujos, no dentro de un mismo flujo."
+          ],
+          "followUps": [
+            "El equipo A también necesita un chat dentro del juego. ¿Lo enviarías por el mismo canal que las posiciones?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir un transport pour un jeu, des téléchargements et une API mobile : TCP, UDP ou QUIC",
+          "prompt": "Vous conseillez trois équipes. L’équipe A développe un jeu multijoueur qui envoie la position des joueurs 30 fois par seconde. L’équipe B sert de gros téléchargements de fichiers. L’équipe C gère une API pour une application mobile sur des réseaux cellulaires peu fiables, où les utilisateurs passent souvent du Wi-Fi aux données mobiles. Pour chaque équipe, partiriez-vous sur TCP, UDP ou QUIC, et pourquoi ? Expliquez les propriétés de chaque transport qui guident votre choix.",
+          "hints": [
+            "Si une mise à jour de position vieille de 100 ms est perdue, le jeu veut-il qu’elle soit renvoyée ?",
+            "Que deviennent tous les flux d’une connexion TCP quand un paquet est perdu ?",
+            "Une connexion TCP est identifiée par des adresses IP et des ports. Que lui arrive-t-il quand l’adresse IP du téléphone change ?"
+          ],
+          "goodAnswerOutline": [
+            "TCP fournit un flux d’octets fiable et ordonné, avec contrôle de congestion. Un segment perdu retient tout ce qui suit jusqu’à sa retransmission : c’est le blocage en tête de ligne. Il fonctionne partout, ce qui en fait le choix sûr pour les gros transferts comme les téléchargements de l’équipe B.",
+            "UDP envoie des datagrammes indépendants, sans garantie de livraison, d’ordre ni de congestion. Pour l’équipe A, une ancienne position ne sert à rien : un protocole maison sur UDP envoie le dernier état avec des numéros de séquence et ne fiabilise que les événements critiques, comme un tir réussi ou un achat. Le jeu doit ajouter son propre contrôle de débit et de congestion.",
+            "QUIC fonctionne sur UDP et offre des flux fiables et chiffrés. Une perte sur un flux ne bloque pas les autres, TLS 1.3 est intégré, l’établissement prend un aller-retour et les identifiants de connexion permettent de survivre à un changement d’IP. Cela convient à l’équipe C, en général via HTTP/3.",
+            "Compromis : certains réseaux bloquent ou brident UDP, donc les clients QUIC ont besoin d’un repli sur TCP. QUIC tourne en espace utilisateur et peut coûter plus de CPU. La reprise 0-RTT économise un aller-retour, mais ses données anticipées peuvent être rejouées : seules des requêtes idempotentes devraient l’utiliser."
+          ],
+          "pitfalls": [
+            "Dire qu’UDP est toujours plus rapide sans compter la fiabilité et le contrôle de congestion que l’application devra construire.",
+            "Affirmer que QUIC supprime tout blocage en tête de ligne ; il le supprime entre flux, pas à l’intérieur d’un même flux."
+          ],
+          "followUps": [
+            "L’équipe A a aussi besoin d’un chat en jeu. L’enverriez-vous sur le même canal que les positions ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Transportprotokoll für Spielzustand, Dateidownloads und eine Mobile-API wählen: TCP, UDP oder QUIC",
+          "prompt": "Sie beraten drei Teams. Team A baut ein Multiplayer-Spiel, das Spielerpositionen 30-mal pro Sekunde sendet. Team B liefert große Dateidownloads aus. Team C betreibt eine API für eine Mobile-App in unzuverlässigen Mobilfunknetzen, wo Nutzer oft zwischen WLAN und mobilen Daten wechseln. Würden Sie für jedes Team auf TCP, UDP oder QUIC setzen, und warum? Erklären Sie die Eigenschaften der Protokolle, die Ihre Wahl bestimmen.",
+          "hints": [
+            "Wenn ein Positionsupdate von vor 100 ms verloren geht, soll das Spiel es erneut senden?",
+            "Was passiert mit allen Streams einer TCP-Verbindung, wenn ein Paket verloren geht?",
+            "Eine TCP-Verbindung wird über IP-Adressen und Ports identifiziert. Was passiert mit ihr, wenn sich die IP-Adresse des Handys ändert?"
+          ],
+          "goodAnswerOutline": [
+            "TCP liefert einen zuverlässigen, geordneten Bytestrom mit Staukontrolle. Ein verlorenes Segment hält alles Nachfolgende zurück, bis die Neuübertragung eintrifft. Das ist Head-of-Line-Blocking. TCP funktioniert überall und ist damit die sichere Wahl für große Übertragungen wie Teams B Downloads.",
+            "UDP sendet unabhängige Datagramme ohne Garantien für Zustellung, Reihenfolge oder Staukontrolle. Für Team A sind alte Positionen wertlos, daher sendet ein eigenes Protokoll über UDP den neuesten Zustand mit Sequenznummern und macht nur kritische Ereignisse wie Treffer oder Käufe zuverlässig. Das Spiel muss eigene Raten- und Staukontrolle bauen.",
+            "QUIC läuft über UDP und bietet zuverlässige, verschlüsselte Streams. Verlust auf einem Stream hält die anderen nicht auf, TLS 1.3 ist eingebaut, der Aufbau braucht einen Roundtrip, und Connection IDs lassen eine Verbindung einen IP-Wechsel überleben. Das passt zu Team C, meist über HTTP/3.",
+            "Abwägungen: Manche Netze blockieren oder drosseln UDP, QUIC-Clients brauchen daher einen TCP-Fallback. QUIC läuft im User Space und kann mehr CPU kosten. 0-RTT-Wiederaufnahme spart einen Roundtrip, ihre frühen Daten können aber wiederholt eingespielt werden, also nur für idempotente Anfragen nutzen."
+          ],
+          "pitfalls": [
+            "Behaupten, UDP sei immer schneller, ohne die Zuverlässigkeit und Staukontrolle zu berücksichtigen, die die Anwendung dann selbst bauen muss.",
+            "Behaupten, QUIC beseitige Head-of-Line-Blocking vollständig. Es beseitigt ihn zwischen Streams, nicht innerhalb eines Streams."
+          ],
+          "followUps": [
+            "Team A braucht auch einen Chat im Spiel. Würden Sie ihn über denselben Kanal wie die Positionen senden?"
+          ]
+        },
+        "ar": {
+          "title": "اختر بروتوكول النقل للعبة وتنزيل الملفات وواجهة جوال: TCP أم UDP أم QUIC",
+          "prompt": "تقدم المشورة لثلاثة فرق. الفريق A يبني لعبة جماعية ترسل مواقع اللاعبين 30 مرة في الثانية. الفريق B يقدم تنزيلات ملفات كبيرة. الفريق C يشغّل واجهة API لتطبيق جوال على شبكات خلوية غير موثوقة، حيث ينتقل المستخدمون كثيرًا بين Wi-Fi وبيانات الجوال. لكل فريق، هل تبني على TCP أم UDP أم QUIC، ولماذا؟ اشرح خصائص كل بروتوكول التي توجّه اختيارك.",
+          "hints": [
+            "إذا ضاع تحديث موقع عمره 100 ملي ثانية، هل تريد اللعبة إعادة إرساله؟",
+            "ماذا يحدث لكل التدفقات على اتصال TCP عندما تضيع حزمة واحدة؟",
+            "يُعرَّف اتصال TCP بعناوين IP والمنافذ. ماذا يحدث له عندما يتغير عنوان IP للهاتف؟"
+          ],
+          "goodAnswerOutline": [
+            "يوفر TCP تدفق بايتات موثوقًا ومرتبًا مع التحكم في الازدحام. المقطع الضائع يحبس كل ما بعده حتى تصل إعادة الإرسال، وهذا ما يسمى حجب رأس الصف. وهو يعمل في كل مكان، فيكون الخيار الآمن لعمليات النقل الكبيرة مثل تنزيلات الفريق B.",
+            "يرسل UDP رسائل مستقلة دون ضمان للتسليم أو الترتيب أو التحكم في الازدحام. بالنسبة للفريق A لا قيمة للمواقع القديمة، فيرسل بروتوكول خاص فوق UDP أحدث حالة مع أرقام تسلسلية، ولا يجعل موثوقًا إلا الأحداث المهمة كالإصابات أو المشتريات. وعلى اللعبة أن تضيف تحكمها الخاص في المعدل والازدحام.",
+            "يعمل QUIC فوق UDP ويوفر تدفقات موثوقة ومشفرة. الضياع في تدفق لا يعطل التدفقات الأخرى، وTLS 1.3 مدمج، وإنشاء الاتصال يستغرق رحلة واحدة، ومعرّفات الاتصال تسمح له بالبقاء بعد تغيّر عنوان IP. وهذا يناسب الفريق C، عادة عبر HTTP/3.",
+            "المفاضلات: بعض الشبكات تحجب UDP أو تبطئه، لذا يحتاج عملاء QUIC إلى العودة إلى TCP. ويعمل QUIC في مساحة المستخدم وقد يستهلك معالجًا أكثر. واستئناف 0-RTT يوفر رحلة، لكن بياناته المبكرة يمكن إعادة تشغيلها، فلا يُستخدم إلا للطلبات متساوية الأثر."
+          ],
+          "pitfalls": [
+            "القول إن UDP أسرع دائمًا دون حساب الموثوقية والتحكم في الازدحام اللذين سيضطر التطبيق إلى بنائهما.",
+            "الادعاء بأن QUIC يزيل حجب رأس الصف كليًا، بينما هو يزيله بين التدفقات لا داخل التدفق الواحد."
+          ],
+          "followUps": [
+            "يحتاج الفريق A أيضًا إلى دردشة داخل اللعبة. هل ترسلها عبر القناة نفسها التي تنقل المواقع؟"
+          ]
+        },
+        "ru": {
+          "title": "Выберите транспорт для игры, загрузки файлов и мобильного API: TCP, UDP или QUIC",
+          "prompt": "Вы консультируете три команды. Команда A делает многопользовательскую игру, которая отправляет позиции игроков 30 раз в секунду. Команда B раздаёт большие файлы. Команда C поддерживает API мобильного приложения в ненадёжных сотовых сетях, где пользователи часто переключаются между Wi-Fi и мобильными данными. Что вы выберете для каждой команды: TCP, UDP или QUIC, и почему? Объясните, какие свойства каждого транспорта определяют выбор.",
+          "hints": [
+            "Если обновление позиции 100-миллисекундной давности потерялось, нужно ли игре его переотправлять?",
+            "Что происходит со всеми потоками TCP-соединения, когда теряется один пакет?",
+            "TCP-соединение определяется IP-адресами и портами. Что с ним станет, когда IP-адрес телефона изменится?"
+          ],
+          "goodAnswerOutline": [
+            "TCP даёт надёжный упорядоченный поток байтов с управлением перегрузкой. Потерянный сегмент задерживает всё, что идёт после него, до прихода повторной передачи, это блокировка начала очереди. TCP работает везде, поэтому он надёжный выбор для больших передач вроде загрузок команды B.",
+            "UDP отправляет независимые датаграммы без гарантий доставки, порядка и управления перегрузкой. Для команды A старые позиции бесполезны, поэтому собственный протокол поверх UDP шлёт последнее состояние с порядковыми номерами и делает надёжными только важные события, например попадания или покупки. Ограничение скорости и перегрузки игра должна реализовать сама.",
+            "QUIC работает поверх UDP и даёт надёжные зашифрованные потоки. Потеря в одном потоке не останавливает другие, TLS 1.3 встроен, установка соединения занимает один круг, а идентификаторы соединения позволяют пережить смену IP. Это подходит команде C, обычно в виде HTTP/3.",
+            "Компромиссы: некоторые сети блокируют или режут UDP, поэтому клиентам QUIC нужен откат на TCP. QUIC работает в пространстве пользователя и может требовать больше CPU. Возобновление 0-RTT экономит круг, но его ранние данные можно воспроизвести повторно, так что использовать его стоит только для идемпотентных запросов."
+          ],
+          "pitfalls": [
+            "Утверждать, что UDP всегда быстрее, не учитывая надёжность и управление перегрузкой, которые приложению придётся строить самому.",
+            "Говорить, что QUIC полностью устраняет блокировку начала очереди; он устраняет её между потоками, но не внутри одного потока."
+          ],
+          "followUps": [
+            "Команде A нужен ещё и внутриигровой чат. Пустите ли вы его по тому же каналу, что и позиции?"
+          ]
+        },
+        "zh": {
+          "title": "为游戏状态、文件下载和移动端 API 选择传输协议：TCP、UDP 还是 QUIC",
+          "prompt": "你在为三个团队提供建议。A 团队在做一款多人游戏，每秒发送 30 次玩家位置。B 团队提供大文件下载。C 团队运营一个移动应用的 API，用户所在的蜂窝网络不稳定，还经常在 Wi-Fi 和移动数据之间切换。你会为每个团队选择 TCP、UDP 还是 QUIC？为什么？请说明影响选择的各协议特性。",
+          "hints": [
+            "如果 100 毫秒前的位置更新丢了，游戏还需要重传它吗？",
+            "TCP 连接上丢失一个数据包时，连接上的所有流会怎样？",
+            "TCP 连接由 IP 地址和端口标识。手机的 IP 地址变化时，连接会怎样？"
+          ],
+          "goodAnswerOutline": [
+            "TCP 提供可靠、有序、带拥塞控制的字节流。一个报文段丢失后，它后面的所有数据都要等重传到达才能交付，这就是队头阻塞。TCP 到处都能用，是 B 团队这类大文件传输的稳妥选择。",
+            "UDP 发送彼此独立的数据报，不保证送达、顺序，也没有拥塞控制。对 A 团队来说旧位置毫无价值，因此可以在 UDP 上实现自定义协议，发送带序列号的最新状态，只对命中、购买等关键事件做可靠传输。游戏需要自己实现速率和拥塞控制。",
+            "QUIC 运行在 UDP 之上，提供可靠且加密的流。一个流丢包不会阻塞其他流，内置 TLS 1.3，建立连接只需一个往返，连接 ID 让连接在 IP 变化后依然存活。这适合 C 团队，通常以 HTTP/3 的形式使用。",
+            "取舍：有些网络会屏蔽或限速 UDP，所以 QUIC 客户端需要回退到 TCP。QUIC 运行在用户态，可能消耗更多 CPU。0-RTT 恢复能省一个往返，但其早期数据可能被重放，只应用于幂等请求。"
+          ],
+          "pitfalls": [
+            "说 UDP 总是更快，却不考虑应用随后要自己实现的可靠性和拥塞控制。",
+            "声称 QUIC 完全消除了队头阻塞；它消除的是流与流之间的阻塞，而不是单个流内部的阻塞。"
+          ],
+          "followUps": [
+            "A 团队还需要游戏内聊天。你会把它和位置数据放在同一个通道里吗？"
+          ]
+        },
+        "ja": {
+          "title": "ゲーム状態、ファイルダウンロード、モバイル API のトランスポートを選ぶ：TCP、UDP、QUIC",
+          "prompt": "あなたは 3 つのチームに助言しています。チーム A はプレイヤーの位置を毎秒 30 回送るマルチプレイヤーゲームを作っています。チーム B は大きなファイルのダウンロードを配信しています。チーム C は不安定な携帯回線で使われるモバイルアプリの API を運用しており、ユーザーは Wi-Fi とモバイルデータをよく切り替えます。各チームに TCP、UDP、QUIC のどれを勧め、その理由は何ですか。選択を左右する各トランスポートの性質を説明してください。",
+          "hints": [
+            "100 ミリ秒前の位置更新が失われたとき、ゲームはそれを再送してほしいでしょうか。",
+            "パケットが 1 つ失われると、TCP 接続上のすべてのストリームはどうなりますか。",
+            "TCP 接続は IP アドレスとポートで識別されます。スマートフォンの IP アドレスが変わると、接続はどうなりますか。"
+          ],
+          "goodAnswerOutline": [
+            "TCP は輻輳制御付きの、信頼性があり順序が保証されたバイトストリームです。失われたセグメントの再送が届くまで後続のデータはすべて待たされます。これがヘッドオブラインブロッキングです。どこでも動くので、チーム B のような大きな転送には無難な選択です。",
+            "UDP は独立したデータグラムを送り、到達、順序、輻輳制御の保証はありません。チーム A にとって古い位置は無価値なので、UDP 上の独自プロトコルで最新の状態をシーケンス番号付きで送り、ヒットや購入などの重要なイベントだけを確実に届けます。レートと輻輳の制御はゲーム側で実装する必要があります。",
+            "QUIC は UDP 上で動き、信頼性のある暗号化されたストリームを提供します。あるストリームの損失は他を止めず、TLS 1.3 を内蔵し、接続確立は 1 往復で済み、コネクション ID によって IP が変わっても接続が続きます。通常は HTTP/3 として使い、チーム C に合います。",
+            "トレードオフ：UDP をブロックしたり絞ったりするネットワークもあるので、QUIC クライアントには TCP へのフォールバックが必要です。QUIC はユーザー空間で動くため CPU を多く使うことがあります。0-RTT の再開は 1 往復を節約しますが、早期データはリプレイされ得るので、冪等なリクエストにだけ使うべきです。"
+          ],
+          "pitfalls": [
+            "アプリケーションが自前で作ることになる信頼性や輻輳制御を考えずに、UDP の方が常に速いと言う。",
+            "QUIC はヘッドオブラインブロッキングを完全になくすと言ってしまう。なくなるのはストリーム間のもので、1 つのストリーム内では残ります。"
+          ],
+          "followUps": [
+            "チーム A にはゲーム内チャットも必要です。位置情報と同じチャネルで送りますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

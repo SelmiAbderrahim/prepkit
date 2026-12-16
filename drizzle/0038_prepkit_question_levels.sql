@@ -1,0 +1,3 @@
+ALTER TABLE "prepkit_original_questions" ADD COLUMN "seniority" text;--> statement-breakpoint
+ALTER TABLE "prepkit_original_questions" ADD COLUMN "rubric_dimensions" jsonb;--> statement-breakpoint
+ALTER TABLE "prepkit_original_questions" ADD CONSTRAINT "prepkit_original_questions_level_check" CHECK (("prepkit_original_questions"."seniority" is null or "prepkit_original_questions"."seniority" in ('junior','mid','senior')) and ("prepkit_original_questions"."rubric_dimensions" is null or (jsonb_typeof("prepkit_original_questions"."rubric_dimensions") = 'array' and jsonb_array_length("prepkit_original_questions"."rubric_dimensions") between 1 and 3)));

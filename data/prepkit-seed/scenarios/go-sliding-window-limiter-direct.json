@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "go-sliding-window-limiter-direct",
+    "mode": "direct_verify",
+    "language": "go",
+    "difficulty": "hard",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Direct an assistant on a sliding-window rate limiter",
+        "brief": "An API gateway limits each API token to a number of requests in any sliding window, for example 5 per minute. An AI assistant wrote this Go Limiter: Allow(key) reports whether the request may go ahead and records it only if it does. It must be safe for concurrent use, and tests replace the now field with a fake clock. Production sees about 50,000 tokens a day, most of them active for only a few minutes. You will work with the assistant in three steps: fix a reported bug, add a retry hint, then optimize. Check each answer before you accept it."
+      },
+      "es": {
+        "title": "Dirige a un asistente con un limitador de tasa de ventana deslizante",
+        "brief": "Una pasarela de API limita cada token a un número de peticiones dentro de cualquier ventana deslizante, por ejemplo 5 por minuto. Un asistente de IA escribió este Limiter en Go: Allow(key) indica si la petición puede seguir y solo la registra si es así. Debe ser seguro para uso concurrente, y las pruebas sustituyen el campo now por un reloj falso. En producción hay unos 50.000 tokens al día, la mayoría activos solo unos minutos. Trabajarás con el asistente en tres pasos: corregir un fallo reportado, añadir una indicación de reintento y optimizar. Comprueba cada respuesta antes de aceptarla."
+      },
+      "fr": {
+        "title": "Diriger un assistant sur un limiteur de débit à fenêtre glissante",
+        "brief": "Une passerelle d’API limite chaque jeton à un nombre de requêtes sur toute fenêtre glissante, par exemple 5 par minute. Un assistant IA a écrit ce Limiter en Go : Allow(key) indique si la requête peut passer et ne l’enregistre que dans ce cas. Il doit être sûr en accès concurrent, et les tests remplacent le champ now par une fausse horloge. La production voit environ 50 000 jetons par jour, la plupart actifs quelques minutes seulement. Vous travaillerez avec l’assistant en trois étapes : corriger un bogue signalé, ajouter une indication de nouvel essai, puis optimiser. Vérifiez chaque réponse avant de l’accepter."
+      },
+      "de": {
+        "title": "Einen Assistenten bei einem Rate Limiter mit gleitendem Fenster anleiten",
+        "brief": "Ein API-Gateway begrenzt jedes API-Token auf eine Zahl von Anfragen in jedem gleitenden Fenster, zum Beispiel 5 pro Minute. Ein KI-Assistent hat diesen Limiter in Go geschrieben: Allow(key) meldet, ob die Anfrage durchgehen darf, und erfasst sie nur dann. Er muss nebenläufig sicher sein, und Tests ersetzen das Feld now durch eine künstliche Uhr. In Produktion fallen etwa 50.000 Tokens pro Tag an, die meisten nur wenige Minuten aktiv. Sie arbeiten in drei Schritten mit dem Assistenten: einen gemeldeten Fehler beheben, einen Hinweis für den erneuten Versuch ergänzen und optimieren. Prüfen Sie jede Antwort, bevor Sie sie übernehmen."
+      },
+      "ar": {
+        "title": "وجِّه مساعدًا في محدِّد معدل بنافذة منزلقة",
+        "brief": "تحدّ بوابة API كل رمز API بعدد من الطلبات في أي نافذة منزلقة، مثل 5 طلبات في الدقيقة. كتب مساعد ذكاء اصطناعي هذا الـ Limiter بلغة Go: تُبلغ Allow(key) ما إذا كان الطلب مسموحًا، ولا تسجّله إلا إذا سُمح به. يجب أن يكون آمنًا للاستخدام المتزامن، وتستبدل الاختبارات الحقل now بساعة وهمية. يمر على بيئة الإنتاج نحو 50,000 رمز يوميًا، ومعظمها نشط لبضع دقائق فقط. ستعمل مع المساعد على ثلاث خطوات: إصلاح خلل مبلَّغ عنه، ثم إضافة تلميح لموعد إعادة المحاولة، ثم التحسين. افحص كل إجابة قبل قبولها."
+      },
+      "ru": {
+        "title": "Направляйте ассистента: ограничитель частоты со скользящим окном",
+        "brief": "API-шлюз ограничивает каждый токен числом запросов в любом скользящем окне, например 5 в минуту. ИИ-ассистент написал этот Limiter на Go: Allow(key) сообщает, можно ли пропустить запрос, и записывает его только в этом случае. Он должен быть безопасен при конкурентном использовании, а тесты подменяют поле now фиктивными часами. В продакшене около 50 000 токенов в день, большинство активны всего несколько минут. Вы будете работать с ассистентом в три шага: исправить ошибку из жалобы, добавить подсказку о повторной попытке и оптимизировать. Проверяйте каждый ответ, прежде чем принять его."
+      },
+      "zh": {
+        "title": "指导助手实现滑动窗口限流器",
+        "brief": "一个 API 网关限制每个 API 令牌在任意滑动窗口内的请求数，例如每分钟 5 次。AI 助手写了这个 Go 版 Limiter：Allow(key) 报告请求能否放行，并且只在放行时记录。它必须支持并发使用，测试会用假时钟替换 now 字段。生产环境每天约有 50,000 个令牌，大多数只活跃几分钟。您将与助手分三步合作：修复一个已报告的缺陷、加入重试提示、再做优化。接受每个回答之前都要先检查。"
+      },
+      "ja": {
+        "title": "スライディングウィンドウ方式のレートリミッターでアシスタントを指揮する",
+        "brief": "API ゲートウェイは、各 API トークンのリクエスト数を任意のスライディングウィンドウ内で制限します（例：1分あたり5件）。この Go の Limiter は AI アシスタントが書いたものです。Allow(key) はリクエストを通してよいかを返し、通す場合だけ記録します。並行利用に対して安全である必要があり、テストでは now フィールドを偽の時計に差し替えます。本番では1日に約5万個のトークンが使われ、その多くは数分しか使われません。アシスタントと3つのステップで作業します。報告されたバグの修正、再試行までの待ち時間の追加、最適化です。回答はどれも、受け入れる前に確認してください。"
+      }
+    },
+    "code": "package ratelimit\n\nimport (\n\t\"sync\"\n\t\"time\"\n)\n\n// Limiter allows at most limit requests per key in any sliding window of\n// the given length. It is safe for concurrent use.\ntype Limiter struct {\n\tmu     sync.Mutex\n\tlimit  int\n\twindow time.Duration\n\thits   map[string][]time.Time\n\tnow    func() time.Time // replaced by a fake clock in tests\n}\n\nfunc New(limit int, window time.Duration) *Limiter {\n\treturn &Limiter{\n\t\tlimit:  limit,\n\t\twindow: window,\n\t\thits:   make(map[string][]time.Time),\n\t\tnow:    time.Now,\n\t}\n}\n\n// Allow reports whether key may make a request now and records it if so.\nfunc (l *Limiter) Allow(key string) bool {\n\tl.mu.Lock()\n\tdefer l.mu.Unlock()\n\n\tnow := l.now()\n\tcutoff := now.Add(-l.window)\n\tkept := l.hits[key][:0]\n\tfor _, t := range l.hits[key] {\n\t\tif t.After(cutoff) {\n\t\t\tkept = append(kept, t)\n\t\t}\n\t}\n\tif len(kept) > l.limit {\n\t\tl.hits[key] = kept\n\t\treturn false\n\t}\n\tl.hits[key] = append(kept, now)\n\treturn true\n}",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [34, 39],
+        "type": "performance",
+        "severity": "medium",
+        "why": {
+          "en": "Old timestamps are pruned only for the key being called, and keys are never deleted. A token used once keeps its entry and its timestamps forever, so with tens of thousands of short-lived tokens a day, memory and garbage collection work grow until the process restarts.",
+          "es": "Las marcas de tiempo antiguas solo se podan para la clave que se está consultando, y las claves nunca se borran. Un token usado una vez conserva su entrada y sus marcas para siempre, así que con decenas de miles de tokens efímeros al día, la memoria y el trabajo del recolector de basura crecen hasta reiniciar el proceso.",
+          "fr": "Les anciens horodatages ne sont élagués que pour la clé appelée, et les clés ne sont jamais supprimées. Un jeton utilisé une fois garde son entrée et ses horodatages pour toujours : avec des dizaines de milliers de jetons éphémères par jour, la mémoire et le travail du ramasse-miettes augmentent jusqu’au redémarrage du processus.",
+          "de": "Alte Zeitstempel werden nur für den gerade abgefragten Schlüssel entfernt, und Schlüssel werden nie gelöscht. Ein einmal genutztes Token behält Eintrag und Zeitstempel für immer. Bei Zehntausenden kurzlebigen Tokens pro Tag wachsen Speicher und Arbeit des Garbage Collectors, bis der Prozess neu startet.",
+          "ar": "لا تُحذف الطوابع الزمنية القديمة إلا للمفتاح المستدعى حاليًا، ولا تُحذف المفاتيح أبدًا. الرمز الذي يُستخدم مرة واحدة يبقى إدخاله وطوابعه الزمنية إلى الأبد، ومع عشرات الآلاف من الرموز قصيرة العمر يوميًا تزداد الذاكرة وعمل جامع النفايات حتى تُعاد العملية.",
+          "ru": "Старые отметки времени отсекаются только для вызываемого ключа, а сами ключи никогда не удаляются. Токен, использованный один раз, хранит свою запись и отметки вечно, поэтому при десятках тысяч короткоживущих токенов в день память и работа сборщика мусора растут до перезапуска процесса.",
+          "zh": "旧时间戳只会针对当前调用的 key 清理，而 key 本身从不删除。只用过一次的令牌会永远保留其条目和时间戳；每天有数万个短期令牌时，内存和垃圾回收的工作量会一直增长，直到进程重启。",
+          "ja": "古いタイムスタンプは呼び出されたキーについてしか削除されず、キー自体は決して削除されません。一度だけ使われたトークンも、エントリとタイムスタンプを永遠に保持します。1日に数万の短命なトークンがあると、プロセスを再起動するまでメモリと GC の負荷が増え続けます。"
+        },
+        "fixes": {
+          "en": [
+            "Delete the key when its pruned slice is empty, and sweep idle keys periodically, for example every few thousand calls or from a ticker that a Close method stops.",
+            "Shard the map and, in a bounded background sweep, delete keys whose newest hit is older than the window."
+          ],
+          "es": [
+            "Borra la clave cuando su slice podado quede vacío y barre periódicamente las claves inactivas, por ejemplo cada pocos miles de llamadas o desde un ticker que detenga un método Close.",
+            "Divide el mapa en fragmentos y, en un barrido en segundo plano acotado, borra las claves cuyo último acceso sea anterior a la ventana."
+          ],
+          "fr": [
+            "Supprimer la clé quand sa slice élaguée est vide, et balayer périodiquement les clés inactives, par exemple toutes les quelques milliers d’appels ou depuis un ticker arrêté par une méthode Close.",
+            "Partitionner la map et, lors d’un balayage en arrière-plan borné, supprimer les clés dont le dernier accès est plus ancien que la fenêtre."
+          ],
+          "de": [
+            "Den Schlüssel löschen, wenn sein bereinigter Slice leer ist, und inaktive Schlüssel regelmäßig aufräumen, etwa alle paar tausend Aufrufe oder über einen Ticker, den eine Close-Methode stoppt.",
+            "Die Map in Shards aufteilen und in einem begrenzten Hintergrunddurchlauf Schlüssel löschen, deren letzter Zugriff älter als das Fenster ist."
+          ],
+          "ar": [
+            "احذف المفتاح عندما تصبح الـ slice بعد التنقية فارغة، ونظّف المفاتيح الخاملة دوريًا، مثلًا كل بضعة آلاف من الاستدعاءات أو عبر ticker توقفه دالة Close.",
+            "قسّم الخريطة إلى أجزاء، واحذف في عملية تنظيف خلفية محدودة المفاتيح التي يكون آخر طلب فيها أقدم من النافذة."
+          ],
+          "ru": [
+            "Удалять ключ, когда его отфильтрованный slice пуст, и периодически вычищать неактивные ключи, например раз в несколько тысяч вызовов или по тикеру, который останавливает метод Close.",
+            "Разбить map на шарды и в ограниченной фоновой очистке удалять ключи, чьё последнее обращение старше окна."
+          ],
+          "zh": [
+            "清理后的 slice 为空时删除该 key，并定期清扫闲置的 key，例如每几千次调用一次，或由一个可被 Close 方法停止的 ticker 触发。",
+            "把 map 分片，在有界的后台清扫中删除最新一次请求早于窗口的 key。"
+          ],
+          "ja": [
+            "整理後のスライスが空ならキーを削除し、数千回の呼び出しごと、または Close メソッドで止められる ticker で、使われていないキーを定期的に掃除する。",
+            "マップをシャードに分け、範囲を限ったバックグラウンド掃除で、最新のヒットがウィンドウより古いキーを削除する。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [40, 40],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "kept holds the requests already in the window, not counting this one. With > the call is still allowed when kept already has limit entries, so each key gets limit + 1 requests per window. A customer on 5 per minute gets 6, and the protection promised to upstream services is off by one.",
+          "es": "kept contiene las peticiones que ya están en la ventana, sin contar la actual. Con > la llamada se permite aunque kept ya tenga limit entradas, así que cada clave obtiene limit + 1 peticiones por ventana. Un cliente con 5 por minuto consigue 6, y la protección prometida a los servicios de detrás falla por uno.",
+          "fr": "kept contient les requêtes déjà dans la fenêtre, sans compter celle-ci. Avec >, l’appel est encore accepté quand kept contient déjà limit entrées : chaque clé obtient limit + 1 requêtes par fenêtre. Un client à 5 par minute en obtient 6, et la protection promise aux services en aval est décalée d’une unité.",
+          "de": "kept enthält die Anfragen, die schon im Fenster liegen, ohne die aktuelle. Mit > wird der Aufruf noch erlaubt, wenn kept bereits limit Einträge hat. Jeder Schlüssel bekommt also limit + 1 Anfragen pro Fenster. Ein Kunde mit 5 pro Minute bekommt 6, und der den nachgelagerten Diensten zugesagte Schutz liegt um eins daneben.",
+          "ar": "تحتوي kept على الطلبات الموجودة أصلًا في النافذة دون احتساب الطلب الحالي. ومع > يُسمح بالاستدعاء حتى لو كانت kept تحتوي limit من الإدخالات، فيحصل كل مفتاح على limit + 1 طلبًا في كل نافذة. العميل المحدود بـ 5 في الدقيقة يحصل على 6، والحماية الموعودة للخدمات الخلفية تخطئ بواحد.",
+          "ru": "kept содержит запросы, уже попавшие в окно, без текущего. С > вызов разрешается, даже когда в kept уже limit записей, поэтому каждый ключ получает limit + 1 запрос за окно. Клиент с лимитом 5 в минуту получает 6, и обещанная защита нижестоящих сервисов ошибается на единицу.",
+          "zh": "kept 存放的是窗口内已有的请求，不含本次请求。用 > 比较时，即使 kept 已经有 limit 条记录，本次调用仍会放行，于是每个 key 每个窗口能发 limit + 1 次请求。每分钟限 5 次的客户能发 6 次，对后端服务承诺的保护差了一个。",
+          "ja": "kept には、今回の分を除いた、ウィンドウ内の既存リクエストが入っています。> で比較すると、kept がすでに limit 件あっても許可されるため、各キーはウィンドウごとに limit + 1 件通せてしまいます。1分5件の顧客が6件通せてしまい、後段のサービスに約束した保護が1件ずれます。"
+        },
+        "fixes": {
+          "en": [
+            "Deny when len(kept) >= l.limit.",
+            "Deny when len(kept)+1 > l.limit, so the current request is counted."
+          ],
+          "es": [
+            "Deniega cuando len(kept) >= l.limit.",
+            "Deniega cuando len(kept)+1 > l.limit, para contar la petición actual."
+          ],
+          "fr": [
+            "Refuser quand len(kept) >= l.limit.",
+            "Refuser quand len(kept)+1 > l.limit, afin de compter la requête en cours."
+          ],
+          "de": [
+            "Ablehnen, wenn len(kept) >= l.limit.",
+            "Ablehnen, wenn len(kept)+1 > l.limit, damit die aktuelle Anfrage mitzählt."
+          ],
+          "ar": [
+            "ارفض عندما len(kept) >= l.limit.",
+            "ارفض عندما len(kept)+1 > l.limit، كي يُحتسب الطلب الحالي."
+          ],
+          "ru": [
+            "Отказывать при len(kept) >= l.limit.",
+            "Отказывать при len(kept)+1 > l.limit, чтобы учитывать текущий запрос."
+          ],
+          "zh": [
+            "当 len(kept) >= l.limit 时拒绝。",
+            "当 len(kept)+1 > l.limit 时拒绝，把本次请求也算进去。"
+          ],
+          "ja": [
+            "len(kept) >= l.limit のとき拒否する。",
+            "今回のリクエストも数えるよう、len(kept)+1 > l.limit のとき拒否する。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A fake-clock test that makes limit + 1 calls inside one window and expects exactly limit to succeed; the starting code lets limit + 1 through.",
+        "A test that keeps retrying while denied, then advances the clock one window past the last allowed hit and expects success, which catches denied requests being recorded.",
+        "A retry-hint test: with hits at 0, 1, 2, 3 and 50 seconds and a 60-second window, a denied call at 55 seconds must return 5 seconds, not 55.",
+        "A boundary test: 5 calls at 55 to 59 seconds and 5 more at 60 to 64 seconds; a sliding window allows only 5, a fixed window allows 10.",
+        "go test -race with many goroutines on a few keys, plus a check that idle keys disappear from the map after a sweep.",
+        "A benchmark with 50,000 keys that reports ns/op and allocs/op before and after the optimize step."
+      ],
+      "es": [
+        "Una prueba con reloj falso que haga limit + 1 llamadas dentro de una ventana y espere exactamente limit aceptadas; el código inicial deja pasar limit + 1.",
+        "Una prueba que siga reintentando mientras se deniega, luego avance el reloj una ventana después del último acceso permitido y espere éxito; detecta que se registren las peticiones denegadas.",
+        "Una prueba de la indicación de reintento: con accesos en los segundos 0, 1, 2, 3 y 50 y una ventana de 60 segundos, una llamada denegada en el segundo 55 debe devolver 5 segundos, no 55.",
+        "Una prueba de frontera: 5 llamadas entre los segundos 55 y 59 y otras 5 entre 60 y 64; una ventana deslizante solo admite 5, una ventana fija admite 10.",
+        "go test -race con muchas goroutines sobre pocas claves, y una comprobación de que las claves inactivas desaparecen del mapa tras un barrido.",
+        "Un benchmark con 50.000 claves que muestre ns/op y allocs/op antes y después del paso de optimización."
+      ],
+      "fr": [
+        "Un test à fausse horloge qui fait limit + 1 appels dans une fenêtre et attend exactement limit succès ; le code de départ en laisse passer limit + 1.",
+        "Un test qui réessaie tant qu’il est refusé, puis avance l’horloge d’une fenêtre après le dernier accès accepté et attend un succès ; il détecte l’enregistrement des requêtes refusées.",
+        "Un test de l’indication de nouvel essai : avec des accès aux secondes 0, 1, 2, 3 et 50 et une fenêtre de 60 secondes, un appel refusé à 55 secondes doit renvoyer 5 secondes, pas 55.",
+        "Un test de frontière : 5 appels entre 55 et 59 secondes puis 5 entre 60 et 64 ; une fenêtre glissante n’en accepte que 5, une fenêtre fixe en accepte 10.",
+        "go test -race avec de nombreuses goroutines sur quelques clés, et une vérification que les clés inactives disparaissent de la map après un balayage.",
+        "Un benchmark avec 50 000 clés qui affiche ns/op et allocs/op avant et après l’étape d’optimisation."
+      ],
+      "de": [
+        "Ein Test mit künstlicher Uhr, der limit + 1 Aufrufe in einem Fenster macht und genau limit Erfolge erwartet; der Ausgangscode lässt limit + 1 durch.",
+        "Ein Test, der bei Ablehnung weiter versucht, dann die Uhr ein Fenster hinter den letzten erlaubten Zugriff stellt und Erfolg erwartet; er erkennt, wenn abgelehnte Anfragen mitgezählt werden.",
+        "Ein Test für den Wiederholungshinweis: Bei Zugriffen bei 0, 1, 2, 3 und 50 Sekunden und einem Fenster von 60 Sekunden muss ein abgelehnter Aufruf bei 55 Sekunden 5 Sekunden liefern, nicht 55.",
+        "Ein Grenztest: 5 Aufrufe bei 55 bis 59 Sekunden und 5 weitere bei 60 bis 64 Sekunden; ein gleitendes Fenster erlaubt nur 5, ein festes Fenster 10.",
+        "go test -race mit vielen Goroutinen auf wenigen Schlüsseln sowie eine Prüfung, dass inaktive Schlüssel nach einem Aufräumlauf aus der Map verschwinden.",
+        "Ein Benchmark mit 50.000 Schlüsseln, der ns/op und allocs/op vor und nach dem Optimierungsschritt zeigt."
+      ],
+      "ar": [
+        "اختبار بساعة وهمية يجري limit + 1 استدعاءً داخل نافذة واحدة ويتوقع نجاح limit منها بالضبط؛ الشيفرة الأولية تسمح بـ limit + 1.",
+        "اختبار يواصل إعادة المحاولة أثناء الرفض، ثم يقدّم الساعة نافذة كاملة بعد آخر طلب مسموح ويتوقع النجاح؛ وهو يكشف تسجيل الطلبات المرفوضة.",
+        "اختبار لتلميح إعادة المحاولة: مع طلبات عند الثواني 0 و1 و2 و3 و50 ونافذة من 60 ثانية، يجب أن يُرجع الاستدعاء المرفوض عند الثانية 55 قيمة 5 ثوانٍ لا 55.",
+        "اختبار عند الحدود: 5 استدعاءات بين الثانيتين 55 و59 و5 أخرى بين 60 و64؛ النافذة المنزلقة تسمح بـ 5 فقط، والنافذة الثابتة تسمح بـ 10.",
+        "تشغيل go test -race مع goroutines كثيرة على مفاتيح قليلة، والتحقق من اختفاء المفاتيح الخاملة من الخريطة بعد التنظيف.",
+        "قياس أداء (benchmark) على 50,000 مفتاح يعرض ns/op وallocs/op قبل خطوة التحسين وبعدها."
+      ],
+      "ru": [
+        "Тест с фиктивными часами, который делает limit + 1 вызов внутри одного окна и ожидает ровно limit успешных; исходный код пропускает limit + 1.",
+        "Тест, который повторяет попытки, пока получает отказ, затем сдвигает часы на окно после последнего разрешённого запроса и ожидает успех; он ловит запись отклонённых запросов.",
+        "Тест подсказки о повторе: при запросах на 0, 1, 2, 3 и 50 секундах и окне 60 секунд отклонённый вызов на 55-й секунде должен вернуть 5 секунд, а не 55.",
+        "Тест на границе окна: 5 вызовов с 55-й по 59-ю секунду и ещё 5 с 60-й по 64-ю; скользящее окно пропускает только 5, фиксированное пропустит 10.",
+        "go test -race с множеством горутин на нескольких ключах и проверка, что неактивные ключи исчезают из map после очистки.",
+        "Бенчмарк на 50 000 ключей, показывающий ns/op и allocs/op до и после шага оптимизации."
+      ],
+      "zh": [
+        "用假时钟在一个窗口内调用 limit + 1 次，期望恰好 limit 次成功；起始代码会放行 limit + 1 次。",
+        "在被拒绝时持续重试，然后把时钟拨到最后一次放行之后一个窗口，期望成功；这能发现被拒绝的请求也被记录的问题。",
+        "重试提示测试：请求发生在第 0、1、2、3 和 50 秒，窗口为 60 秒，第 55 秒被拒绝的调用必须返回 5 秒，而不是 55 秒。",
+        "边界测试：在第 55 到 59 秒调用 5 次，再在第 60 到 64 秒调用 5 次；滑动窗口只允许 5 次，固定窗口会允许 10 次。",
+        "用大量 goroutine 对少数 key 运行 go test -race，并检查清扫后闲置的 key 会从 map 中消失。",
+        "用 50,000 个 key 做基准测试，报告优化前后的 ns/op 和 allocs/op。"
+      ],
+      "ja": [
+        "偽の時計を使い、1つのウィンドウ内で limit + 1 回呼び出して、ちょうど limit 回だけ成功することを期待するテスト。最初のコードは limit + 1 回通します。",
+        "拒否されている間も再試行を続け、最後に許可されたヒットから1ウィンドウ分時計を進めて成功を期待するテスト。拒否されたリクエストまで記録される問題を検出します。",
+        "待ち時間のテスト：0、1、2、3、50秒にヒットがあり、ウィンドウが60秒なら、55秒で拒否された呼び出しは55秒ではなく5秒を返す必要があります。",
+        "境界のテスト：55〜59秒に5回、60〜64秒にさらに5回呼び出す。スライディングウィンドウなら5回だけ、固定ウィンドウなら10回通ります。",
+        "少数のキーに多数のゴルーチンで go test -race を実行し、掃除の後に使われていないキーがマップから消えることも確認する。",
+        "5万個のキーでベンチマークを取り、最適化の前後で ns/op と allocs/op を報告する。"
+      ]
+    },
+    "script": [
+      {
+        "phase": "fix",
+        "goal": {
+          "en": "A customer on a limit of 5 per minute got 6 requests through within one minute. Ask the assistant to fix Allow and add a regression test that uses a fake clock.",
+          "es": "Un cliente con un límite de 5 por minuto consiguió pasar 6 peticiones en un mismo minuto. Pide al asistente que corrija Allow y añada una prueba de regresión con reloj falso.",
+          "fr": "Un client limité à 5 par minute a fait passer 6 requêtes dans la même minute. Demandez à l’assistant de corriger Allow et d’ajouter un test de non-régression avec une fausse horloge.",
+          "de": "Ein Kunde mit einem Limit von 5 pro Minute hat innerhalb einer Minute 6 Anfragen durchbekommen. Bitten Sie den Assistenten, Allow zu korrigieren und einen Regressionstest mit künstlicher Uhr zu ergänzen.",
+          "ar": "تمكّن عميل حدّه 5 طلبات في الدقيقة من تمرير 6 طلبات خلال دقيقة واحدة. اطلب من المساعد إصلاح Allow وإضافة اختبار انحدار يستخدم ساعة وهمية.",
+          "ru": "Клиент с лимитом 5 в минуту провёл 6 запросов за одну минуту. Попросите ассистента исправить Allow и добавить регрессионный тест с фиктивными часами.",
+          "zh": "一位每分钟限 5 次的客户在一分钟内发出了 6 次请求。请让助手修复 Allow，并添加一个使用假时钟的回归测试。",
+          "ja": "1分5件が上限の顧客が、1分以内に6件のリクエストを通しました。Allow を修正し、偽の時計を使う回帰テストを追加するようアシスタントに依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "wrong_logic",
+            "instruction": "Fix the off-by-one by moving l.hits[key] = append(kept, now) above the limit check and denying when len(l.hits[key]) > l.limit, so denied requests are recorded too and a client that keeps retrying within the window is never let back in. Write a test that only checks that the 6th call is denied."
+          }
+        ]
+      },
+      {
+        "phase": "extend",
+        "goal": {
+          "en": "Clients want to know when to retry. Ask the assistant to change Allow to return (ok bool, retryAfter time.Duration): the time until this key may make its next request, and zero when ok is true. The regression test from the fix step must keep passing.",
+          "es": "Los clientes quieren saber cuándo reintentar. Pide al asistente que Allow devuelva (ok bool, retryAfter time.Duration): el tiempo que falta para que esta clave pueda hacer su siguiente petición, y cero cuando ok sea true. La prueba de regresión del paso anterior debe seguir pasando.",
+          "fr": "Les clients veulent savoir quand réessayer. Demandez à l’assistant que Allow renvoie (ok bool, retryAfter time.Duration) : le délai avant que cette clé puisse faire sa prochaine requête, et zéro quand ok est vrai. Le test de non-régression de l’étape précédente doit continuer à passer.",
+          "de": "Clients möchten wissen, wann sie es erneut versuchen können. Bitten Sie den Assistenten, Allow auf (ok bool, retryAfter time.Duration) umzustellen: die Zeit, bis dieser Schlüssel die nächste Anfrage stellen darf, und null, wenn ok wahr ist. Der Regressionstest aus dem vorigen Schritt muss weiter bestehen.",
+          "ar": "يريد العملاء معرفة موعد إعادة المحاولة. اطلب من المساعد تغيير Allow لتُرجع (ok bool, retryAfter time.Duration): المدة المتبقية حتى يتمكن هذا المفتاح من طلبه التالي، وصفرًا عندما تكون ok صحيحة. ويجب أن يظل اختبار الانحدار من الخطوة السابقة ناجحًا.",
+          "ru": "Клиенты хотят знать, когда повторить запрос. Попросите ассистента изменить Allow так, чтобы она возвращала (ok bool, retryAfter time.Duration): время до следующего разрешённого запроса этого ключа и ноль, когда ok равно true. Регрессионный тест из предыдущего шага должен по-прежнему проходить.",
+          "zh": "客户端想知道何时重试。请让助手把 Allow 改为返回 (ok bool, retryAfter time.Duration)：该 key 距离下一次可请求的时间，ok 为 true 时为零。上一步的回归测试必须继续通过。",
+          "ja": "クライアントは、いつ再試行すればよいかを知りたがっています。Allow が (ok bool, retryAfter time.Duration) を返すよう、アシスタントに依頼してください。retryAfter はこのキーが次にリクエストできるまでの時間で、ok が true なら0です。前のステップの回帰テストは引き続き通る必要があります。"
+        },
+        "flaws": [
+          {
+            "type": "wrong_logic",
+            "instruction": "Compute retryAfter from the newest hit still in the window (kept[len(kept)-1].Add(l.window).Sub(now)) instead of the oldest one, so clients are told to wait up to a full window longer than needed."
+          },
+          {
+            "type": "dropped_requirement",
+            "instruction": "Delete the regression test from the fix step, saying the signature change made it obsolete, instead of updating it to the new return values."
+          }
+        ]
+      },
+      {
+        "phase": "optimize",
+        "goal": {
+          "en": "Ask the assistant to stop hits from growing forever and to cut allocations per request, without changing the sliding-window behaviour or the retry hint.",
+          "es": "Pide al asistente que evite que hits crezca sin fin y que reduzca las asignaciones por petición, sin cambiar el comportamiento de ventana deslizante ni la indicación de reintento.",
+          "fr": "Demandez à l’assistant d’empêcher hits de grossir indéfiniment et de réduire les allocations par requête, sans changer le comportement de fenêtre glissante ni l’indication de nouvel essai.",
+          "de": "Bitten Sie den Assistenten, das endlose Wachstum von hits zu stoppen und die Allokationen pro Anfrage zu senken, ohne das Verhalten des gleitenden Fensters oder den Wiederholungshinweis zu ändern.",
+          "ar": "اطلب من المساعد منع hits من النمو بلا نهاية وتقليل عمليات حجز الذاكرة لكل طلب، دون تغيير سلوك النافذة المنزلقة أو تلميح إعادة المحاولة.",
+          "ru": "Попросите ассистента остановить бесконечный рост hits и сократить выделения памяти на запрос, не меняя поведение скользящего окна и подсказку о повторе.",
+          "zh": "请让助手阻止 hits 无限增长，并减少每次请求的内存分配，同时不改变滑动窗口的行为和重试提示。",
+          "ja": "スライディングウィンドウの挙動と再試行の待ち時間を変えずに、hits が際限なく増えるのを止め、リクエストごとのアロケーションを減らすようアシスタントに依頼してください。"
+        },
+        "flaws": [
+          {
+            "type": "performance",
+            "instruction": "Add cleanup by sweeping the whole hits map inside Allow on every call while holding the mutex, which makes each request O(number of keys) and serializes all callers behind the sweep. Present it as cheap."
+          },
+          {
+            "type": "dropped_requirement",
+            "instruction": "To save memory, replace the timestamp slices with a fixed-window counter (count and window start per key) and present it as equivalent, silently dropping the sliding-window requirement so a client can send twice the limit across a window boundary."
+          }
+        ]
+      }
+    ],
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

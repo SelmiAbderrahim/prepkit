@@ -1,0 +1,1 @@
+ALTER TABLE "prepkit_moderation_events" DROP CONSTRAINT "prepkit_moderation_events_submission_id_prepkit_submissions_id_fk";

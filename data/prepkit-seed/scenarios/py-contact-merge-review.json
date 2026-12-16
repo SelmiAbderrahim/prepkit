@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "scenario": {
+    "slug": "py-contact-merge-review",
+    "mode": "review",
+    "language": "python",
+    "difficulty": "medium",
+    "starter": false,
+    "copies": {
+      "en": {
+        "title": "Review a duplicate-contact merge for a large CSV import",
+        "brief": "Before a nightly import reaches the CRM, duplicate contacts must be merged. You asked an AI assistant for merge_contacts(rows). The rows come from an older system’s export, which writes signup dates as DD/MM/YYYY strings. Two rows are the same contact when their emails match after trimming spaces and ignoring case. Keep contacts in the order their email first appears. For each contact, keep the earliest signup date in its original string form and the first non-empty name among its rows. Also return how many rows were folded into an earlier contact. Imports reach 300,000 rows and the job has a five-minute budget. Review the assistant’s code."
+      },
+      "es": {
+        "title": "Revisa la fusión de contactos duplicados en una importación CSV grande",
+        "brief": "Antes de que la importación nocturna llegue al CRM, hay que fusionar los contactos duplicados. Le pediste a un asistente de IA la función merge_contacts(rows). Las filas vienen de la exportación de un sistema antiguo, que escribe las fechas de alta como cadenas DD/MM/YYYY. Dos filas son el mismo contacto cuando sus correos coinciden tras quitar espacios e ignorar mayúsculas. Conserva los contactos en el orden en que aparece por primera vez su correo. Para cada contacto, guarda la fecha de alta más antigua tal como venía escrita y el primer nombre no vacío entre sus filas. Devuelve también cuántas filas se fusionaron en un contacto anterior. Las importaciones llegan a 300.000 filas y el proceso tiene cinco minutos de margen. Revisa el código del asistente."
+      },
+      "fr": {
+        "title": "Relire la fusion des contacts en double d’un gros import CSV",
+        "brief": "Avant que l’import nocturne n’arrive dans le CRM, il faut fusionner les contacts en double. Vous avez demandé à un assistant IA la fonction merge_contacts(rows). Les lignes viennent de l’export d’un ancien système, qui écrit les dates d’inscription sous forme de chaînes DD/MM/YYYY. Deux lignes désignent le même contact quand leurs e-mails coïncident après suppression des espaces et sans tenir compte de la casse. Gardez les contacts dans l’ordre où leur e-mail apparaît pour la première fois. Pour chaque contact, conservez la date d’inscription la plus ancienne sous sa forme d’origine et le premier nom non vide parmi ses lignes. Renvoyez aussi le nombre de lignes fusionnées dans un contact déjà vu. Les imports atteignent 300 000 lignes et le traitement dispose de cinq minutes. Relisez le code de l’assistant."
+      },
+      "de": {
+        "title": "Zusammenführung doppelter Kontakte in einem großen CSV-Import prüfen",
+        "brief": "Bevor der nächtliche Import im CRM landet, müssen doppelte Kontakte zusammengeführt werden. Sie haben einen KI-Assistenten um merge_contacts(rows) gebeten. Die Zeilen stammen aus dem Export eines älteren Systems, das Anmeldedaten als Zeichenketten im Format DD/MM/YYYY schreibt. Zwei Zeilen sind derselbe Kontakt, wenn ihre E-Mail-Adressen nach dem Entfernen von Leerzeichen und ohne Beachtung der Groß- und Kleinschreibung übereinstimmen. Die Kontakte bleiben in der Reihenfolge, in der ihre E-Mail-Adresse zuerst auftaucht. Pro Kontakt bleiben das früheste Anmeldedatum in seiner ursprünglichen Schreibweise und der erste nicht leere Name aus seinen Zeilen erhalten. Zurückgegeben wird außerdem, wie viele Zeilen in einen früheren Kontakt eingeflossen sind. Importe erreichen 300.000 Zeilen, und der Job hat fünf Minuten Zeit. Prüfen Sie den Code des Assistenten."
+      },
+      "ar": {
+        "title": "راجِع دمج جهات الاتصال المكررة في استيراد CSV كبير",
+        "brief": "قبل أن يصل الاستيراد الليلي إلى نظام CRM، يجب دمج جهات الاتصال المكررة. طلبتَ من مساعد ذكاء اصطناعي كتابة الدالة merge_contacts(rows). تأتي الصفوف من تصدير نظام قديم يكتب تواريخ التسجيل كنصوص بصيغة DD/MM/YYYY. يُعدّ صفّان جهة اتصال واحدة إذا تطابق بريداهما الإلكترونيان بعد حذف المسافات وتجاهل حالة الأحرف. احتفظ بجهات الاتصال بترتيب أول ظهور لبريدها. ولكل جهة اتصال، احتفظ بأقدم تاريخ تسجيل بصيغته الأصلية، وبأول اسم غير فارغ بين صفوفها. وأرجِع أيضًا عدد الصفوف التي دُمجت في جهة اتصال سابقة. يصل حجم الاستيراد إلى 300,000 صف، والمهمة لديها خمس دقائق فقط. راجِع شيفرة المساعد."
+      },
+      "ru": {
+        "title": "Проверьте слияние дублирующихся контактов при большом импорте CSV",
+        "brief": "Перед тем как ночной импорт попадёт в CRM, нужно слить дублирующиеся контакты. Вы попросили ИИ-ассистента написать merge_contacts(rows). Строки приходят из выгрузки старой системы, которая пишет даты регистрации строками в формате DD/MM/YYYY. Две строки считаются одним контактом, если их email совпадают после обрезки пробелов и без учёта регистра. Контакты идут в порядке первого появления их email. Для каждого контакта сохраняется самая ранняя дата регистрации в исходном виде и первое непустое имя среди его строк. Функция также возвращает, сколько строк было слито в уже встреченный контакт. Импорт достигает 300 000 строк, а на задание отведено пять минут. Проверьте код ассистента."
+      },
+      "zh": {
+        "title": "审查大型 CSV 导入中的重复联系人合并",
+        "brief": "每晚的导入数据进入 CRM 之前，需要先合并重复的联系人。您让 AI 助手编写 merge_contacts(rows)。这些行来自一个旧系统的导出文件，注册日期以 DD/MM/YYYY 格式的字符串写入。去掉首尾空格并忽略大小写后邮箱相同的两行，视为同一个联系人。联系人按其邮箱首次出现的顺序排列。对每个联系人，保留最早的注册日期（保持原始字符串）以及其各行中第一个非空的姓名。函数还要返回有多少行被并入了之前的联系人。每次导入最多 300,000 行，任务的时间预算为五分钟。请审查助手的代码。"
+      },
+      "ja": {
+        "title": "大きな CSV インポートでの重複連絡先マージをレビューする",
+        "brief": "毎晩のインポートを CRM に入れる前に、重複した連絡先をマージする必要があります。AI アシスタントに merge_contacts(rows) の実装を依頼しました。行は古いシステムのエクスポートから来ており、登録日は DD/MM/YYYY 形式の文字列です。前後の空白を除き、大文字小文字を区別せずにメールアドレスが一致する2行は、同じ連絡先とみなします。連絡先は、メールアドレスが最初に現れた順に並べます。各連絡先について、最も古い登録日を元の文字列のまま残し、名前はその連絡先の行のうち最初の空でない名前を残します。あわせて、既存の連絡先にマージされた行数も返します。インポートは最大30万行で、ジョブの持ち時間は5分です。アシスタントのコードをレビューしてください。"
+      }
+    },
+    "code": "\"\"\"Merge duplicate contacts from a CSV export before they reach the CRM.\"\"\"\nfrom typing import Iterable\n\n\ndef normalize_email(raw: str) -> str:\n    return raw.strip().lower()\n\n\ndef merge_contacts(rows: Iterable[dict]) -> tuple[list[dict], int]:\n    \"\"\"Return (contacts, merged_count) with one contact per email address.\n\n    A row looks like:\n        {\"email\": \" Ana@Example.org \", \"name\": \"Ana Ruiz\", \"signed_up\": \"07/03/2024\"}\n    \"\"\"\n    contacts: list[dict] = []\n    merged_count = 0\n    for row in rows:\n        email = normalize_email(row[\"email\"])\n        match = next((c for c in contacts if c[\"email\"] == email), None)\n        if match is None:\n            contacts.append(\n                {\n                    \"email\": email,\n                    \"name\": row.get(\"name\", \"\").strip(),\n                    \"signed_up\": row[\"signed_up\"],\n                }\n            )\n            continue\n        merged_count += 1\n        # Keep the earliest signup date across the duplicates.\n        if row[\"signed_up\"] < match[\"signed_up\"]:\n            match[\"signed_up\"] = row[\"signed_up\"]\n        # The first row we saw stays the source of truth for the name.\n    return contacts, merged_count",
+    "defects": [
+      {
+        "id": "d1",
+        "lines": [19, 19],
+        "type": "performance",
+        "severity": "high",
+        "why": {
+          "en": "Every row scans the whole contacts list, so the merge makes about n²/2 comparisons: roughly 45 billion for 300,000 distinct emails. On a laptop, 6,000 rows already take about 0.4 s and the time quadruples each time the input doubles, which puts a full import far past the five-minute budget.",
+          "es": "Cada fila recorre toda la lista contacts, así que la fusión hace unas n²/2 comparaciones: unos 45.000 millones para 300.000 correos distintos. En un portátil, 6.000 filas ya tardan unos 0,4 s y el tiempo se cuadruplica cada vez que la entrada se duplica, de modo que una importación completa supera con creces los cinco minutos.",
+          "fr": "Chaque ligne parcourt toute la liste contacts : la fusion fait environ n²/2 comparaisons, soit près de 45 milliards pour 300 000 e-mails distincts. Sur un portable, 6 000 lignes prennent déjà environ 0,4 s et le temps quadruple chaque fois que l’entrée double, ce qui fait largement dépasser les cinq minutes à un import complet.",
+          "de": "Jede Zeile durchsucht die gesamte Liste contacts, die Zusammenführung braucht also rund n²/2 Vergleiche: etwa 45 Milliarden bei 300.000 verschiedenen Adressen. Auf einem Laptop dauern 6.000 Zeilen schon rund 0,4 s, und die Zeit vervierfacht sich mit jeder Verdopplung der Eingabe. Ein vollständiger Import sprengt das Fünf-Minuten-Budget damit deutlich.",
+          "ar": "كل صف يمرّ على قائمة contacts كاملة، فيجري الدمج نحو n²/2 مقارنة: قرابة 45 مليار مقارنة لـ 300,000 بريد مختلف. على حاسوب محمول تستغرق 6,000 صف نحو 0.4 ثانية، ويتضاعف الوقت أربع مرات كلما تضاعف حجم المدخلات، فيتجاوز الاستيراد الكامل مهلة الدقائق الخمس بكثير.",
+          "ru": "Каждая строка просматривает весь список contacts, поэтому слияние делает около n²/2 сравнений: примерно 45 миллиардов для 300 000 разных адресов. На ноутбуке 6 000 строк уже занимают около 0,4 с, а время растёт вчетверо при каждом удвоении входа, так что полный импорт далеко выходит за пять минут.",
+          "zh": "每一行都要扫描整个 contacts 列表，合并大约需要 n²/2 次比较：300,000 个不同邮箱约为 450 亿次。在笔记本电脑上，6,000 行就已需约 0.4 秒，输入每翻一倍时间就变成四倍，完整导入会远远超出五分钟的预算。",
+          "ja": "各行が contacts リスト全体を走査するため、マージ全体で約 n²/2 回の比較が発生します。異なるメールアドレスが30万件なら約450億回です。ノート PC では6,000行ですでに約0.4秒かかり、入力が2倍になるたびに時間は4倍になります。完全なインポートは5分の持ち時間を大きく超えます。"
+        },
+        "fixes": {
+          "en": [
+            "Index contacts in a dict keyed by normalized email (dicts keep insertion order) and return list(by_email.values()).",
+            "Keep the list for ordering but add a dict from email to contact for constant-time lookups."
+          ],
+          "es": [
+            "Indexa los contactos en un dict cuya clave sea el correo normalizado (los dict conservan el orden de inserción) y devuelve list(by_email.values()).",
+            "Mantén la lista para el orden, pero añade un dict de correo a contacto para buscar en tiempo constante."
+          ],
+          "fr": [
+            "Indexer les contacts dans un dict dont la clé est l’e-mail normalisé (les dict conservent l’ordre d’insertion) et renvoyer list(by_email.values()).",
+            "Garder la liste pour l’ordre, mais ajouter un dict de l’e-mail vers le contact pour des recherches en temps constant."
+          ],
+          "de": [
+            "Kontakte in einem dict mit der normalisierten Adresse als Schlüssel ablegen (dicts behalten die Einfügereihenfolge) und list(by_email.values()) zurückgeben.",
+            "Die Liste für die Reihenfolge behalten, aber zusätzlich ein dict von Adresse auf Kontakt für Suchen in konstanter Zeit führen."
+          ],
+          "ar": [
+            "خزّن جهات الاتصال في dict مفتاحه البريد بعد توحيده (يحافظ dict على ترتيب الإدراج)، وأرجِع list(by_email.values()).",
+            "أبقِ القائمة للحفاظ على الترتيب، وأضف dict من البريد إلى جهة الاتصال للبحث في زمن ثابت."
+          ],
+          "ru": [
+            "Хранить контакты в dict с нормализованным email в качестве ключа (dict сохраняет порядок вставки) и возвращать list(by_email.values()).",
+            "Оставить список ради порядка, но добавить dict от email к контакту для поиска за постоянное время."
+          ],
+          "zh": [
+            "用以规范化邮箱为键的 dict 存放联系人（dict 会保留插入顺序），最后返回 list(by_email.values())。",
+            "保留列表以维持顺序，同时增加一个从邮箱到联系人的 dict，实现常数时间查找。"
+          ],
+          "ja": [
+            "正規化したメールアドレスをキーとする dict に連絡先を格納し（dict は挿入順を保持します）、list(by_email.values()) を返す。",
+            "順序のためにリストは残し、メールアドレスから連絡先への dict を追加して定数時間で検索する。"
+          ]
+        }
+      },
+      {
+        "id": "d2",
+        "lines": [31, 31],
+        "type": "wrong_logic",
+        "severity": "high",
+        "why": {
+          "en": "The dates are DD/MM/YYYY strings, and string comparison orders them by day of the month first. \"07/03/2024\" sorts before \"15/01/2023\", so the later date wins and the contact’s signup date moves forward. Reports and rules that depend on how long someone has been a customer get a wrong date, and nothing raises an error.",
+          "es": "Las fechas son cadenas DD/MM/YYYY y la comparación de cadenas las ordena primero por día del mes. \"07/03/2024\" queda antes que \"15/01/2023\", así que gana la fecha posterior y la fecha de alta del contacto avanza. Los informes y reglas que dependen de la antigüedad del cliente reciben una fecha errónea, sin ningún error.",
+          "fr": "Les dates sont des chaînes DD/MM/YYYY, et la comparaison de chaînes les trie d’abord par jour du mois. \"07/03/2024\" passe avant \"15/01/2023\" : la date la plus récente l’emporte et la date d’inscription du contact se décale vers le présent. Les rapports et règles qui dépendent de l’ancienneté du client reçoivent une date fausse, sans la moindre erreur.",
+          "de": "Die Daten sind Zeichenketten im Format DD/MM/YYYY, und ein Zeichenkettenvergleich sortiert zuerst nach dem Tag. \"07/03/2024\" landet vor \"15/01/2023\", also gewinnt das spätere Datum, und das Anmeldedatum des Kontakts rückt nach vorn. Berichte und Regeln, die von der Kundendauer abhängen, bekommen ein falsches Datum, ohne dass ein Fehler auftritt.",
+          "ar": "التواريخ نصوص بصيغة DD/MM/YYYY، والمقارنة النصية ترتّبها حسب اليوم أولًا. يأتي \"07/03/2024\" قبل \"15/01/2023\"، فيفوز التاريخ الأحدث ويتأخر تاريخ تسجيل جهة الاتصال. التقارير والقواعد التي تعتمد على مدة بقاء العميل تحصل على تاريخ خاطئ، دون ظهور أي خطأ.",
+          "ru": "Даты здесь строки DD/MM/YYYY, и строковое сравнение упорядочивает их сначала по дню месяца. \"07/03/2024\" оказывается раньше \"15/01/2023\", поэтому побеждает более поздняя дата, и дата регистрации контакта сдвигается вперёд. Отчёты и правила, зависящие от стажа клиента, получают неверную дату, и никакой ошибки при этом нет.",
+          "zh": "日期是 DD/MM/YYYY 格式的字符串，按字符串比较会先比日。\"07/03/2024\" 排在 \"15/01/2023\" 之前，于是较晚的日期胜出，联系人的注册日期被往后推。依赖客户时长的报表和规则会拿到错误的日期，而且不会报任何错误。",
+          "ja": "日付は DD/MM/YYYY 形式の文字列で、文字列として比較すると日が先に比べられます。\"07/03/2024\" が \"15/01/2023\" より前と判定されるため、新しい日付が採用され、連絡先の登録日が後ろにずれます。顧客歴に依存するレポートやルールが誤った日付を受け取り、エラーも出ません。"
+        },
+        "fixes": {
+          "en": [
+            "Compare datetime.strptime(value, \"%d/%m/%Y\") results and keep the original string in the contact.",
+            "Compare a (year, month, day) tuple built from the split string."
+          ],
+          "es": [
+            "Compara los resultados de datetime.strptime(value, \"%d/%m/%Y\") y conserva la cadena original en el contacto.",
+            "Compara una tupla (año, mes, día) construida a partir de la cadena dividida."
+          ],
+          "fr": [
+            "Comparer les résultats de datetime.strptime(value, \"%d/%m/%Y\") et garder la chaîne d’origine dans le contact.",
+            "Comparer un tuple (année, mois, jour) construit à partir de la chaîne découpée."
+          ],
+          "de": [
+            "Die Ergebnisse von datetime.strptime(value, \"%d/%m/%Y\") vergleichen und die ursprüngliche Zeichenkette im Kontakt behalten.",
+            "Ein Tupel (Jahr, Monat, Tag) aus der zerlegten Zeichenkette vergleichen."
+          ],
+          "ar": [
+            "قارن نتائج datetime.strptime(value, \"%d/%m/%Y\") واحتفظ بالنص الأصلي في جهة الاتصال.",
+            "قارن صفًّا (tuple) من (السنة، الشهر، اليوم) مبنيًا من النص بعد تقسيمه."
+          ],
+          "ru": [
+            "Сравнивать результаты datetime.strptime(value, \"%d/%m/%Y\"), а в контакте хранить исходную строку.",
+            "Сравнивать кортеж (год, месяц, день), собранный из разбитой строки."
+          ],
+          "zh": [
+            "比较 datetime.strptime(value, \"%d/%m/%Y\") 的结果，联系人中仍保存原始字符串。",
+            "把字符串拆开，组成 (年, 月, 日) 元组再比较。"
+          ],
+          "ja": [
+            "datetime.strptime(value, \"%d/%m/%Y\") の結果同士を比較し、連絡先には元の文字列を残す。",
+            "文字列を分割して (年, 月, 日) のタプルを作り、それを比較する。"
+          ]
+        }
+      },
+      {
+        "id": "d3",
+        "lines": [33, 33],
+        "type": "dropped_requirement",
+        "severity": "medium",
+        "why": {
+          "en": "The brief asks for the first non-empty name, but the merge branch never looks at names. When the first row has a blank name and a later duplicate has one, the contact reaches the CRM without a name, and the comment presents the dropped rule as a design choice.",
+          "es": "El enunciado pide el primer nombre no vacío, pero la rama de fusión nunca mira los nombres. Si la primera fila trae el nombre en blanco y un duplicado posterior sí lo trae, el contacto llega al CRM sin nombre, y el comentario presenta la regla omitida como una decisión de diseño.",
+          "fr": "L’énoncé demande le premier nom non vide, mais la branche de fusion ne regarde jamais les noms. Si la première ligne a un nom vide et qu’un doublon suivant en a un, le contact arrive dans le CRM sans nom, et le commentaire présente la règle abandonnée comme un choix de conception.",
+          "de": "Die Aufgabe verlangt den ersten nicht leeren Namen, aber der Zusammenführungszweig schaut nie auf Namen. Hat die erste Zeile einen leeren Namen und ein späteres Duplikat einen echten, landet der Kontakt ohne Namen im CRM, und der Kommentar stellt die weggelassene Regel als Designentscheidung dar.",
+          "ar": "يطلب الوصف أول اسم غير فارغ، لكن فرع الدمج لا ينظر إلى الأسماء أبدًا. إذا كان الاسم في الصف الأول فارغًا وكان في صف مكرر لاحق اسم، تصل جهة الاتصال إلى CRM بلا اسم، ويقدّم التعليق القاعدة المحذوفة كأنها قرار تصميم.",
+          "ru": "Задание требует первое непустое имя, но ветка слияния вообще не смотрит на имена. Если в первой строке имя пустое, а в более позднем дубле оно есть, контакт попадает в CRM без имени, а комментарий выдаёт пропущенное правило за проектное решение.",
+          "zh": "题目要求保留第一个非空姓名，但合并分支从不看姓名。如果第一行的姓名为空、后面的重复行有姓名，联系人进入 CRM 时就没有姓名，而那行注释还把被丢掉的规则说成了设计选择。",
+          "ja": "仕様は最初の空でない名前を求めていますが、マージ側の分岐は名前をまったく見ていません。最初の行の名前が空で、後の重複行に名前がある場合、連絡先は名前なしで CRM に入ります。しかもコメントは、抜け落ちたルールを設計上の選択のように見せています。"
+        },
+        "fixes": {
+          "en": [
+            "In the merge branch, set match[\"name\"] to the stripped row name when the current name is empty.",
+            "Track names as rows arrive and keep the first value that is non-empty after strip()."
+          ],
+          "es": [
+            "En la rama de fusión, asigna a match[\"name\"] el nombre de la fila sin espacios cuando el nombre actual esté vacío.",
+            "Registra los nombres a medida que llegan las filas y conserva el primer valor que no quede vacío tras strip()."
+          ],
+          "fr": [
+            "Dans la branche de fusion, affecter à match[\"name\"] le nom de la ligne sans espaces quand le nom actuel est vide.",
+            "Suivre les noms au fil des lignes et garder la première valeur non vide après strip()."
+          ],
+          "de": [
+            "Im Zusammenführungszweig match[\"name\"] auf den bereinigten Namen der Zeile setzen, wenn der bisherige Name leer ist.",
+            "Namen beim Einlesen mitführen und den ersten Wert behalten, der nach strip() nicht leer ist."
+          ],
+          "ar": [
+            "في فرع الدمج، عيّن match[\"name\"] إلى اسم الصف بعد حذف المسافات عندما يكون الاسم الحالي فارغًا.",
+            "تتبّع الأسماء مع وصول الصفوف واحتفظ بأول قيمة غير فارغة بعد strip()."
+          ],
+          "ru": [
+            "В ветке слияния записывать в match[\"name\"] имя строки без пробелов, если текущее имя пустое.",
+            "Отслеживать имена по мере поступления строк и оставлять первое значение, непустое после strip()."
+          ],
+          "zh": [
+            "在合并分支中，若当前姓名为空，就把去掉空格后的行内姓名写入 match[\"name\"]。",
+            "随行记录姓名，保留第一个经 strip() 后仍非空的值。"
+          ],
+          "ja": [
+            "マージ側の分岐で、現在の名前が空なら、空白を除いた行の名前を match[\"name\"] に入れる。",
+            "行を読むたびに名前を追跡し、strip() 後に空でない最初の値を残す。"
+          ]
+        }
+      }
+    ],
+    "verificationPlan": {
+      "en": [
+        "A test with two rows for one email, dated 15/01/2023 and 07/03/2024, that expects 15/01/2023; the shipped code keeps 07/03/2024.",
+        "A test where the first row has a blank name and a later duplicate has a name, expecting the later name, plus one where both have names, expecting the first.",
+        "A timing check on 100,000 or more distinct emails, or a test that doubles the input and expects roughly linear growth.",
+        "Normalization cases: mixed case and surrounding spaces in emails, the order of first appearance, and the merged count."
+      ],
+      "es": [
+        "Una prueba con dos filas del mismo correo, con fechas 15/01/2023 y 07/03/2024, que espere 15/01/2023; el código entregado se queda con 07/03/2024.",
+        "Una prueba en la que la primera fila tenga el nombre vacío y un duplicado posterior sí lo tenga, esperando ese nombre, y otra en la que ambas lo tengan, esperando el primero.",
+        "Una medición de tiempo con 100.000 correos distintos o más, o una prueba que duplique la entrada y espere un crecimiento aproximadamente lineal.",
+        "Casos de normalización: mayúsculas mezcladas y espacios alrededor del correo, el orden de primera aparición y el conteo de fusiones."
+      ],
+      "fr": [
+        "Un test avec deux lignes pour le même e-mail, datées du 15/01/2023 et du 07/03/2024, qui attend 15/01/2023 ; le code livré garde 07/03/2024.",
+        "Un test où la première ligne a un nom vide et un doublon suivant un nom, en attendant ce nom, et un autre où les deux ont un nom, en attendant le premier.",
+        "Une mesure de temps sur 100 000 e-mails distincts ou plus, ou un test qui double l’entrée et attend une croissance à peu près linéaire.",
+        "Cas de normalisation : casse mélangée et espaces autour des e-mails, ordre de première apparition et nombre de fusions."
+      ],
+      "de": [
+        "Ein Test mit zwei Zeilen für dieselbe Adresse, datiert 15/01/2023 und 07/03/2024, der 15/01/2023 erwartet; der gelieferte Code behält 07/03/2024.",
+        "Ein Test, in dem die erste Zeile einen leeren Namen hat und ein späteres Duplikat einen echten, mit diesem Namen als Erwartung, und einer, in dem beide Namen haben, mit dem ersten als Erwartung.",
+        "Eine Zeitmessung mit 100.000 oder mehr verschiedenen Adressen oder ein Test, der die Eingabe verdoppelt und ungefähr lineares Wachstum erwartet.",
+        "Normalisierungsfälle: gemischte Groß- und Kleinschreibung und Leerzeichen um die Adresse, Reihenfolge des ersten Auftretens und Zahl der Zusammenführungen."
+      ],
+      "ar": [
+        "اختبار بصفّين لبريد واحد بتاريخي 15/01/2023 و07/03/2024 يتوقع 15/01/2023؛ الشيفرة المسلَّمة تحتفظ بـ 07/03/2024.",
+        "اختبار يكون فيه الاسم في الصف الأول فارغًا وفي صف مكرر لاحق اسم، ويتوقع الاسم اللاحق، وآخر فيه اسمان ويتوقع الأول.",
+        "قياس للوقت على 100,000 بريد مختلف أو أكثر، أو اختبار يضاعف المدخلات ويتوقع نموًا خطيًا تقريبًا.",
+        "حالات التوحيد: أحرف كبيرة وصغيرة مختلطة ومسافات حول البريد، وترتيب أول ظهور، وعدد الصفوف المدموجة."
+      ],
+      "ru": [
+        "Тест с двумя строками для одного email с датами 15/01/2023 и 07/03/2024, ожидающий 15/01/2023; присланный код оставляет 07/03/2024.",
+        "Тест, где в первой строке имя пустое, а в более позднем дубле оно есть, с ожиданием этого имени, и тест, где имена есть в обеих строках, с ожиданием первого.",
+        "Замер времени на 100 000 и более разных адресов или тест, который удваивает вход и ожидает примерно линейный рост.",
+        "Случаи нормализации: смешанный регистр и пробелы вокруг email, порядок первого появления и число слитых строк."
+      ],
+      "zh": [
+        "为同一邮箱写两行，日期分别为 15/01/2023 和 07/03/2024，期望结果为 15/01/2023；现有代码保留的是 07/03/2024。",
+        "一个测试中第一行姓名为空、后面的重复行有姓名，期望得到后者；另一个测试中两行都有姓名，期望保留第一个。",
+        "对 100,000 个以上不同邮箱计时，或者让输入翻倍并期望耗时大致线性增长。",
+        "规范化用例：邮箱大小写混合、前后带空格、首次出现的顺序，以及合并计数。"
+      ],
+      "ja": [
+        "同じメールアドレスで登録日が 15/01/2023 と 07/03/2024 の2行を用意し、15/01/2023 を期待するテスト。現在のコードは 07/03/2024 を残します。",
+        "最初の行の名前が空で後の重複行に名前があるとき、その名前を期待するテスト。両方に名前があるときは最初の名前を期待するテスト。",
+        "異なるメールアドレス10万件以上での時間計測、または入力を2倍にしてほぼ線形に増えることを確認するテスト。",
+        "正規化のケース：大文字小文字の混在とメールアドレス前後の空白、最初に現れた順序、マージ件数。"
+      ]
+    },
+    "license": "prepkit-original",
+    "status": "draft",
+    "reviewedAt": "2026-12-13T00:00:00.000Z",
+    "verification": "not-machine-verified"
+  }
+}

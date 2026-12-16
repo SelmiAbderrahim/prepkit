@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "batch": "topic-networking-7",
+  "questions": [
+    {
+      "slug": "net-websockets-vs-sse-live-scoreboard",
+      "kind": "concept",
+      "topicId": "networking",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Choose between WebSockets, Server-Sent Events and polling for a live sports scoreboard",
+          "prompt": "A sports site wants live scores and match events to appear within two seconds for up to 300,000 concurrent viewers. Viewers only receive updates; they never send anything back except page loads. A second feature, live chat during matches, is planned for later. Compare short polling, long polling, Server-Sent Events and WebSockets for the scoreboard, pick one, and explain how you would run it at this scale, including reconnects and proxies.",
+          "hints": [
+            "The data flows in one direction. Which option is built for exactly that, and what does it give you for free on reconnect?",
+            "Under HTTP/1.1 a browser allows only about six connections per host. How does that affect a user with several tabs open?",
+            "Long-lived connections must pass through load balancers and proxies. What can close an idle connection?"
+          ],
+          "goodAnswerOutline": [
+            "Short polling is simple and cache-friendly but wastes requests and adds up to one interval of delay. Long polling cuts delay but costs a request per update. SSE streams events over one long HTTP response. WebSockets upgrade an HTTP connection to a full-duplex channel for messages both ways.",
+            "Pick SSE for the scoreboard: updates are one-way, it uses plain HTTP so it works through most proxies and CDNs, and EventSource reconnects automatically, sending Last-Event-ID so the server can replay missed events. Under HTTP/2 or HTTP/3 it shares one connection, which avoids the six-per-host limit.",
+            "WebSockets fit the later chat, where clients send frequent messages. They need their own reconnect, heartbeat and resume logic, and some corporate proxies break the upgrade. Many teams still use SSE for updates and plain POST requests for sending chat messages.",
+            "At scale: hold connections on servers built for many idle sockets, and fan out from a pub/sub layer so any server can deliver any match. Keep a short event history per match for replay, send a heartbeat comment every 15 to 30 seconds so idle timeouts do not cut streams, and add jittered reconnects.",
+            "Also plan for draining connections during deploys without a reconnect stampede, autoscaling on open connections rather than CPU, and a polling fallback for clients that cannot stream. Measure end-to-end delay from score entry to screen."
+          ],
+          "pitfalls": [
+            "Choosing WebSockets by default for one-way updates and then rebuilding reconnects and replay that SSE already provides.",
+            "Forgetting that proxies and load balancers close idle connections, so streams drop silently without heartbeats.",
+            "Letting all clients reconnect at the same instant after a deploy or outage."
+          ],
+          "followUps": [
+            "How would you avoid sending every event to every viewer when most watch only one match?"
+          ]
+        },
+        "es": {
+          "title": "Elige entre WebSockets, Server-Sent Events y polling para un marcador deportivo en directo",
+          "prompt": "Un sitio deportivo quiere que los marcadores y eventos de los partidos aparezcan en menos de dos segundos para hasta 300.000 espectadores simultáneos. Los espectadores solo reciben actualizaciones; no envían nada salvo al cargar la página. Más adelante se planea un chat en directo durante los partidos. Compara short polling, long polling, Server-Sent Events y WebSockets para el marcador, elige una opción y explica cómo la operarías a esta escala, incluidas reconexiones y proxies.",
+          "hints": [
+            "Los datos van en un solo sentido. ¿Qué opción está pensada justo para eso y qué te da gratis al reconectar?",
+            "Con HTTP/1.1 un navegador solo permite unas seis conexiones por host. ¿Cómo afecta eso a alguien con varias pestañas abiertas?",
+            "Las conexiones de larga duración atraviesan balanceadores y proxies. ¿Qué puede cerrar una conexión inactiva?"
+          ],
+          "goodAnswerOutline": [
+            "El short polling es simple y fácil de cachear, pero desperdicia peticiones y añade hasta un intervalo de retraso. El long polling reduce el retraso pero cuesta una petición por actualización. SSE emite eventos por una respuesta HTTP larga. WebSockets convierte una conexión HTTP en un canal bidireccional de mensajes.",
+            "Elegir SSE para el marcador: las actualizaciones van en un solo sentido, usa HTTP normal y pasa por la mayoría de proxies y CDN, y EventSource reconecta solo enviando Last-Event-ID para que el servidor repita lo perdido. Con HTTP/2 o HTTP/3 comparte conexión y evita el límite de seis por host.",
+            "WebSockets encaja con el chat futuro, donde los clientes envían mensajes a menudo. Necesita su propia lógica de reconexión, heartbeat y reanudación, y algunos proxies corporativos rompen el upgrade. Muchos equipos usan SSE para recibir y peticiones POST normales para enviar mensajes.",
+            "A escala: mantener las conexiones en servidores preparados para muchos sockets inactivos y distribuir desde una capa pub/sub para que cualquier servidor entregue cualquier partido. Guardar un historial corto por partido para repetir, enviar un comentario de heartbeat cada 15 a 30 segundos y reconectar con jitter.",
+            "Planificar también el drenaje de conexiones en los despliegues sin estampida de reconexiones, el autoescalado por conexiones abiertas en vez de CPU y un respaldo con polling para clientes sin streaming. Medir el retraso de punta a punta, desde que se registra el tanto hasta la pantalla."
+          ],
+          "pitfalls": [
+            "Elegir WebSockets por defecto para actualizaciones en un sentido y luego reconstruir la reconexión y la repetición que SSE ya ofrece.",
+            "Olvidar que proxies y balanceadores cierran conexiones inactivas, así que sin heartbeats los flujos se cortan en silencio.",
+            "Dejar que todos los clientes reconecten en el mismo instante tras un despliegue o una caída."
+          ],
+          "followUps": [
+            "¿Cómo evitarías enviar cada evento a todos los espectadores cuando la mayoría solo sigue un partido?"
+          ]
+        },
+        "fr": {
+          "title": "Choisir entre WebSockets, Server-Sent Events et polling pour un tableau des scores en direct",
+          "prompt": "Un site sportif veut afficher les scores et les événements des matchs en moins de deux secondes pour jusqu’à 300 000 spectateurs simultanés. Les spectateurs ne font que recevoir des mises à jour ; ils n’envoient rien hormis le chargement des pages. Un chat en direct pendant les matchs est prévu plus tard. Comparez short polling, long polling, Server-Sent Events et WebSockets pour le tableau des scores, choisissez une option et expliquez comment l’exploiter à cette échelle, reconnexions et proxys compris.",
+          "hints": [
+            "Les données vont dans un seul sens. Quelle option est conçue exactement pour cela, et que vous offre-t-elle gratuitement à la reconnexion ?",
+            "En HTTP/1.1, un navigateur n’autorise qu’environ six connexions par hôte. Quel effet pour quelqu’un qui a plusieurs onglets ouverts ?",
+            "Les connexions longues traversent répartiteurs et proxys. Qu’est-ce qui peut fermer une connexion inactive ?"
+          ],
+          "goodAnswerOutline": [
+            "Le short polling est simple et facile à mettre en cache, mais gaspille des requêtes et ajoute jusqu’à un intervalle de délai. Le long polling réduit le délai mais coûte une requête par mise à jour. SSE diffuse des événements sur une longue réponse HTTP. WebSockets transforme une connexion HTTP en canal bidirectionnel.",
+            "Choisir SSE pour les scores : le flux est à sens unique, il utilise du HTTP ordinaire qui passe la plupart des proxys et CDN, et EventSource se reconnecte seul en envoyant Last-Event-ID pour que le serveur rejoue les événements manqués. En HTTP/2 ou HTTP/3, il partage une connexion et évite la limite de six par hôte.",
+            "WebSockets convient au futur chat, où les clients envoient souvent des messages. Il faut alors coder reconnexion, heartbeat et reprise, et certains proxys d’entreprise cassent l’upgrade. Beaucoup d’équipes gardent SSE pour recevoir et de simples requêtes POST pour envoyer les messages.",
+            "À cette échelle : tenir les connexions sur des serveurs prévus pour beaucoup de sockets inactifs et diffuser depuis une couche pub/sub pour que tout serveur puisse livrer tout match. Garder un court historique par match pour rejouer, envoyer un commentaire heartbeat toutes les 15 à 30 secondes et reconnecter avec jitter.",
+            "Prévoir aussi le drainage des connexions pendant les déploiements sans ruée de reconnexions, l’autoscaling sur le nombre de connexions ouvertes plutôt que le CPU et un repli en polling pour les clients sans streaming. Mesurer le délai de bout en bout, de la saisie du score à l’écran."
+          ],
+          "pitfalls": [
+            "Choisir WebSockets par réflexe pour des mises à jour à sens unique, puis reconstruire la reconnexion et la relecture que SSE fournit déjà.",
+            "Oublier que proxys et répartiteurs ferment les connexions inactives : sans heartbeat, les flux tombent sans bruit.",
+            "Laisser tous les clients se reconnecter au même instant après un déploiement ou une panne."
+          ],
+          "followUps": [
+            "Comment éviter d’envoyer chaque événement à tous les spectateurs alors que la plupart ne suivent qu’un match ?"
+          ]
+        },
+        "de": {
+          "title": "Zwischen WebSockets, Server-Sent Events und Polling für eine Live-Anzeigetafel im Sport wählen",
+          "prompt": "Eine Sportseite möchte Live-Ergebnisse und Spielereignisse innerhalb von zwei Sekunden für bis zu 300.000 gleichzeitige Zuschauer anzeigen. Zuschauer empfangen nur Updates und senden außer Seitenaufrufen nichts. Ein Live-Chat während der Spiele ist für später geplant. Vergleichen Sie Short Polling, Long Polling, Server-Sent Events und WebSockets für die Anzeigetafel, wählen Sie eine Option und erklären Sie den Betrieb in dieser Größenordnung, einschließlich Reconnects und Proxys.",
+          "hints": [
+            "Die Daten fließen in eine Richtung. Welche Option ist genau dafür gebaut, und was bekommen Sie beim Reconnect gratis?",
+            "Unter HTTP/1.1 erlaubt ein Browser nur etwa sechs Verbindungen pro Host. Was bedeutet das für jemanden mit mehreren offenen Tabs?",
+            "Langlebige Verbindungen laufen durch Load Balancer und Proxys. Was kann eine inaktive Verbindung schließen?"
+          ],
+          "goodAnswerOutline": [
+            "Short Polling ist einfach und cachebar, verschwendet aber Anfragen und fügt bis zu ein Intervall Verzögerung hinzu. Long Polling senkt die Verzögerung, kostet aber eine Anfrage pro Update. SSE streamt Ereignisse über eine lange HTTP-Antwort. WebSockets machen aus einer HTTP-Verbindung einen Vollduplex-Kanal.",
+            "SSE für die Anzeigetafel wählen: Updates fließen in eine Richtung, es nutzt normales HTTP und kommt durch die meisten Proxys und CDNs, und EventSource verbindet sich selbst neu und sendet Last-Event-ID, damit der Server Verpasstes nachliefert. Unter HTTP/2 oder HTTP/3 teilt es eine Verbindung, das Limit von sechs pro Host entfällt.",
+            "WebSockets passen zum späteren Chat, bei dem Clients oft senden. Sie brauchen eigene Logik für Reconnect, Heartbeat und Fortsetzung, und manche Firmen-Proxys brechen das Upgrade. Viele Teams nutzen weiter SSE zum Empfangen und normale POST-Anfragen zum Senden.",
+            "Im großen Maßstab: Verbindungen auf Servern halten, die für viele inaktive Sockets ausgelegt sind, und über eine Pub/Sub-Schicht verteilen, damit jeder Server jedes Spiel liefern kann. Pro Spiel eine kurze Ereignishistorie zum Nachliefern halten, alle 15 bis 30 Sekunden einen Heartbeat-Kommentar senden und Reconnects mit Jitter versehen.",
+            "Außerdem einplanen: Verbindungen bei Deployments ohne Reconnect-Ansturm drainieren, nach offenen Verbindungen statt nach CPU skalieren und einen Polling-Fallback für Clients ohne Streaming. Die Verzögerung Ende zu Ende messen, von der Ergebniseingabe bis zum Bildschirm."
+          ],
+          "pitfalls": [
+            "Standardmäßig WebSockets für Updates in eine Richtung wählen und dann Reconnect und Replay nachbauen, die SSE schon bietet.",
+            "Vergessen, dass Proxys und Load Balancer inaktive Verbindungen schließen, sodass Streams ohne Heartbeats still abbrechen.",
+            "Alle Clients nach einem Deployment oder Ausfall im selben Moment neu verbinden lassen."
+          ],
+          "followUps": [
+            "Wie vermeiden Sie, jedes Ereignis an alle Zuschauer zu senden, wenn die meisten nur ein Spiel verfolgen?"
+          ]
+        },
+        "ar": {
+          "title": "اختر بين WebSockets وServer-Sent Events والاستطلاع الدوري للوحة نتائج رياضية مباشرة",
+          "prompt": "يريد موقع رياضي أن تظهر النتائج وأحداث المباريات المباشرة خلال ثانيتين لما يصل إلى 300,000 مشاهد متزامن. المشاهدون يستقبلون التحديثات فقط، ولا يرسلون شيئًا سوى تحميل الصفحات. ومن المخطط لاحقًا إضافة دردشة مباشرة أثناء المباريات. قارن بين short polling وlong polling وServer-Sent Events وWebSockets للوحة النتائج، واختر واحدًا، واشرح كيف تشغّله بهذا الحجم، بما في ذلك إعادة الاتصال والوكلاء.",
+          "hints": [
+            "تتدفق البيانات في اتجاه واحد. أي خيار صُمم لذلك تحديدًا، وماذا يمنحك مجانًا عند إعادة الاتصال؟",
+            "مع HTTP/1.1 يسمح المتصفح بنحو ستة اتصالات فقط لكل مضيف. كيف يؤثر ذلك في مستخدم فتح عدة تبويبات؟",
+            "تمر الاتصالات الطويلة عبر موازنات الحمل والوكلاء. ما الذي قد يغلق اتصالًا خاملًا؟"
+          ],
+          "goodAnswerOutline": [
+            "الاستطلاع القصير بسيط وسهل التخزين المؤقت، لكنه يهدر الطلبات ويضيف تأخيرًا يصل إلى فترة كاملة. والاستطلاع الطويل يقلل التأخير لكنه يكلف طلبًا لكل تحديث. وSSE يبث الأحداث عبر استجابة HTTP طويلة. أما WebSockets فيحوّل اتصال HTTP إلى قناة رسائل في الاتجاهين.",
+            "اختر SSE للوحة النتائج: التحديثات في اتجاه واحد، ويستخدم HTTP عاديًا يعبر معظم الوكلاء وشبكات CDN، ويعيد EventSource الاتصال تلقائيًا مرسلًا Last-Event-ID ليعيد الخادم الأحداث الفائتة. ومع HTTP/2 أو HTTP/3 يتشارك اتصالًا واحدًا فيتجنب حد الستة اتصالات لكل مضيف.",
+            "يناسب WebSockets الدردشة اللاحقة حيث يرسل العملاء رسائل كثيرة. ويحتاج إلى منطق خاص لإعادة الاتصال ونبضات الحياة والاستئناف، وبعض وكلاء الشركات يكسرون الترقية. ويستخدم فرق كثيرة SSE للاستقبال وطلبات POST العادية لإرسال الرسائل.",
+            "على هذا الحجم: أبقِ الاتصالات على خوادم مهيأة لكثير من المقابس الخاملة، ووزّع الأحداث من طبقة pub/sub كي يستطيع أي خادم تسليم أي مباراة. احتفظ بسجل أحداث قصير لكل مباراة لإعادة الإرسال، وأرسل تعليق نبض كل 15 إلى 30 ثانية، وأضف تشويشًا عشوائيًا لإعادة الاتصال.",
+            "خطط أيضًا لتصريف الاتصالات أثناء النشر دون تدافع في إعادة الاتصال، وللتوسع التلقائي حسب عدد الاتصالات المفتوحة لا المعالج، ولبديل بالاستطلاع للعملاء الذين لا يدعمون البث. وقِس التأخير من طرف إلى طرف، من إدخال النتيجة حتى ظهورها على الشاشة."
+          ],
+          "pitfalls": [
+            "اختيار WebSockets تلقائيًا لتحديثات في اتجاه واحد، ثم إعادة بناء إعادة الاتصال وإعادة الإرسال اللتين يوفرهما SSE أصلًا.",
+            "نسيان أن الوكلاء وموازنات الحمل تغلق الاتصالات الخاملة، فتنقطع التدفقات بصمت دون نبضات حياة.",
+            "ترك كل العملاء يعيدون الاتصال في اللحظة نفسها بعد نشر أو انقطاع."
+          ],
+          "followUps": [
+            "كيف تتجنب إرسال كل حدث إلى كل المشاهدين بينما يتابع معظمهم مباراة واحدة فقط؟"
+          ]
+        },
+        "ru": {
+          "title": "Выберите между WebSockets, Server-Sent Events и опросом для спортивного табло в реальном времени",
+          "prompt": "Спортивный сайт хочет показывать счёт и события матчей не позже чем через две секунды для 300 000 одновременных зрителей. Зрители только получают обновления и ничего не отправляют, кроме загрузки страниц. Позже планируется чат во время матчей. Сравните short polling, long polling, Server-Sent Events и WebSockets для табло, выберите вариант и объясните, как эксплуатировать его в таком масштабе, включая переподключения и прокси.",
+          "hints": [
+            "Данные идут в одну сторону. Какой вариант создан именно для этого и что он даёт бесплатно при переподключении?",
+            "В HTTP/1.1 браузер разрешает около шести соединений на хост. Как это скажется на пользователе с несколькими вкладками?",
+            "Долгие соединения проходят через балансировщики и прокси. Что может закрыть простаивающее соединение?"
+          ],
+          "goodAnswerOutline": [
+            "Short polling прост и хорошо кэшируется, но тратит запросы впустую и добавляет до одного интервала задержки. Long polling уменьшает задержку, но стоит запроса на каждое обновление. SSE передаёт события в одном долгом HTTP-ответе. WebSockets превращает HTTP-соединение в двунаправленный канал сообщений.",
+            "Выбрать SSE для табло: обновления односторонние, он работает поверх обычного HTTP и проходит через большинство прокси и CDN, а EventSource сам переподключается и отправляет Last-Event-ID, чтобы сервер дослал пропущенное. В HTTP/2 или HTTP/3 он делит одно соединение и обходит лимит в шесть на хост.",
+            "WebSockets подходит для будущего чата, где клиенты часто пишут. Ему нужна своя логика переподключения, heartbeat и возобновления, а некоторые корпоративные прокси ломают upgrade. Многие команды оставляют SSE для получения и обычные POST-запросы для отправки сообщений.",
+            "В масштабе: держать соединения на серверах, рассчитанных на множество простаивающих сокетов, и раздавать события из слоя pub/sub, чтобы любой сервер мог доставить любой матч. Хранить короткую историю событий матча для досылки, слать heartbeat-комментарий каждые 15-30 секунд и переподключаться с jitter.",
+            "Также продумать дренирование соединений при деплое без лавины переподключений, автомасштабирование по числу открытых соединений, а не по CPU, и запасной вариант с опросом для клиентов без стриминга. Измерять сквозную задержку от ввода счёта до экрана."
+          ],
+          "pitfalls": [
+            "По привычке выбрать WebSockets для односторонних обновлений, а потом заново строить переподключение и досылку, которые в SSE уже есть.",
+            "Забыть, что прокси и балансировщики закрывают простаивающие соединения, и без heartbeat потоки молча обрываются.",
+            "Позволить всем клиентам переподключиться в один и тот же момент после деплоя или сбоя."
+          ],
+          "followUps": [
+            "Как не рассылать каждое событие всем зрителям, если большинство смотрит только один матч?"
+          ]
+        },
+        "zh": {
+          "title": "为实时体育比分牌在 WebSocket、Server-Sent Events 和轮询之间做选择",
+          "prompt": "一个体育网站希望在两秒内把比分和比赛事件推送给最多 300,000 名同时在线的观众。观众只接收更新，除了加载页面不会发送任何内容。之后还计划加入比赛期间的实时聊天。请为比分牌比较短轮询、长轮询、Server-Sent Events 和 WebSocket，选定一种方案，并说明在这种规模下如何运行，包括重连和代理问题。",
+          "hints": [
+            "数据只朝一个方向流动。哪种方案正是为此设计的？重连时它免费提供了什么？",
+            "在 HTTP/1.1 下，浏览器对每个主机只允许约六个连接。这对开了多个标签页的用户有什么影响？",
+            "长连接要经过负载均衡器和代理。什么会关闭空闲连接？"
+          ],
+          "goodAnswerOutline": [
+            "短轮询简单、易于缓存，但浪费请求，并带来最多一个轮询间隔的延迟。长轮询降低了延迟，但每次更新都要一个请求。SSE 通过一个长时间的 HTTP 响应推送事件。WebSocket 把 HTTP 连接升级为双向收发消息的全双工通道。",
+            "比分牌选 SSE：更新是单向的；它使用普通 HTTP，能穿过大多数代理和 CDN；EventSource 会自动重连并发送 Last-Event-ID，让服务器补发错过的事件。在 HTTP/2 或 HTTP/3 下它共享同一个连接，避开每主机六个连接的限制。",
+            "WebSocket 适合之后的聊天功能，因为客户端会频繁发送消息。它需要自己实现重连、心跳和续传，而且有些公司代理会破坏协议升级。很多团队仍然用 SSE 接收消息，用普通 POST 请求发送聊天消息。",
+            "大规模运行：把连接放在适合承载大量空闲套接字的服务器上，通过 pub/sub 层分发事件，让任何服务器都能推送任何比赛。为每场比赛保留简短的事件历史用于补发，每 15 到 30 秒发送一次心跳注释，重连时加入随机抖动。",
+            "还要考虑：发布时平滑排空连接，避免重连洪峰；按打开的连接数而不是 CPU 自动扩缩容；为不支持流式传输的客户端提供轮询兜底。衡量从录入比分到屏幕显示的端到端延迟。"
+          ],
+          "pitfalls": [
+            "单向更新也默认选 WebSocket，然后重新实现 SSE 本来就有的重连和补发。",
+            "忘记代理和负载均衡器会关闭空闲连接，没有心跳时数据流会悄无声息地断掉。",
+            "发布或故障后让所有客户端在同一时刻重连。"
+          ],
+          "followUps": [
+            "大多数观众只看一场比赛时，如何避免把每个事件都发给所有观众？"
+          ]
+        },
+        "ja": {
+          "title": "スポーツのライブスコアボードに WebSocket、Server-Sent Events、ポーリングのどれを使うか選ぶ",
+          "prompt": "あるスポーツサイトは、最大 300,000 人の同時視聴者に対し、スコアや試合中の出来事を 2 秒以内に表示したいと考えています。視聴者は更新を受け取るだけで、ページの読み込み以外には何も送りません。試合中のライブチャットは後で追加する予定です。スコアボード向けにショートポーリング、ロングポーリング、Server-Sent Events、WebSocket を比較して 1 つを選び、再接続やプロキシも含めてこの規模でどう運用するかを説明してください。",
+          "hints": [
+            "データは一方向に流れます。まさにそのために作られた方式はどれで、再接続時に何が無料で手に入りますか。",
+            "HTTP/1.1 では、ブラウザーはホストごとに約 6 本しか接続できません。複数のタブを開いているユーザーにどう影響しますか。",
+            "長時間の接続はロードバランサーやプロキシを通ります。アイドル状態の接続を閉じるものは何ですか。"
+          ],
+          "goodAnswerOutline": [
+            "ショートポーリングは単純でキャッシュしやすいものの、リクエストが無駄になり、最大でポーリング間隔 1 回分の遅れが出ます。ロングポーリングは遅れを減らしますが、更新ごとにリクエストが必要です。SSE は 1 本の長い HTTP レスポンスでイベントを流します。WebSocket は HTTP 接続を双方向のメッセージ用チャネルに切り替えます。",
+            "スコアボードには SSE を選びます。更新は一方向で、普通の HTTP を使うのでほとんどのプロキシや CDN を通り、EventSource は自動で再接続して Last-Event-ID を送るため、サーバーは取りこぼしたイベントを再送できます。HTTP/2 や HTTP/3 では 1 本の接続を共有するので、ホストごと 6 本の制限も避けられます。",
+            "WebSocket は、クライアントが頻繁に送信する後のチャットに向いています。再接続、ハートビート、再開の処理を自前で用意する必要があり、企業のプロキシの中にはアップグレードを壊すものもあります。受信には SSE、チャットの送信には普通の POST リクエストを使うチームも多くあります。",
+            "大規模運用：多数のアイドルソケットを保持できるサーバーで接続を受け、pub/sub 層から配信して、どのサーバーでもどの試合でも届けられるようにします。再送用に試合ごとの短いイベント履歴を持ち、15〜30 秒ごとにハートビートのコメントを送り、再接続にはジッターを入れます。",
+            "さらに、デプロイ時に再接続が殺到しないよう接続をドレインすること、CPU ではなく接続数でオートスケールすること、ストリーミングできないクライアント向けのポーリングによる代替も計画します。スコア入力から画面表示までのエンドツーエンドの遅延を測ります。"
+          ],
+          "pitfalls": [
+            "一方向の更新なのに何となく WebSocket を選び、SSE に最初からある再接続と再送を作り直す。",
+            "プロキシやロードバランサーがアイドル接続を閉じることを忘れ、ハートビートがないままストリームが黙って切れる。",
+            "デプロイや障害の後、すべてのクライアントを同じ瞬間に再接続させてしまう。"
+          ],
+          "followUps": [
+            "ほとんどの視聴者が 1 試合しか見ていないとき、すべてのイベントを全視聴者に送らないようにするにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z"
+    }
+  ]
+}

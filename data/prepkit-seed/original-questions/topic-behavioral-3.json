@@ -1,0 +1,664 @@
+{
+  "version": 1,
+  "batch": "topic-behavioral-3",
+  "questions": [
+    {
+      "slug": "behavioral-production-incident-you-caused",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "devops-engineer",
+        "site-reliability-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "hard",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "A production incident you caused and what changed afterwards",
+          "prompt": "Tell me about a production incident or serious bug that your own change caused. Walk me through how you found out, what you did in the first hour, how you communicated, and what changed afterwards to stop it from happening again.",
+          "hints": [
+            "Pick a real incident where your change was a cause. Do not invent or inflate one to sound impressive.",
+            "Separate the immediate response from the longer-term fix.",
+            "Talk about the gaps in the system and the process, and also about your own part."
+          ],
+          "goodAnswerOutline": [
+            "A plain statement that the candidate's change caused or contributed to the incident, with the user or business impact sized.",
+            "Detection and response: how it surfaced, the rollback or mitigation, and who they informed and when.",
+            "The root cause explained at a technical level, including why review and tests missed it.",
+            "Follow-up actions they drove, such as a test, a canary stage, a feature flag or an alert, with evidence that the actions were finished and worked.",
+            "A personal lesson that shows up in how they work today."
+          ],
+          "pitfalls": [
+            "Choosing a trivial bug to avoid admitting a real mistake.",
+            "Blaming the reviewer, QA or the on-call engineer.",
+            "A postmortem with no follow-up actions, or no sign the actions were ever completed."
+          ],
+          "followUps": [
+            "How did you keep the postmortem blameless while still owning your part?",
+            "What did the incident cost, and how did you measure it?"
+          ]
+        },
+        "es": {
+          "title": "Un incidente en producción que causaste y qué cambió después",
+          "prompt": "Cuéntame un incidente en producción o un fallo grave causado por un cambio tuyo. Explica cómo te enteraste, qué hiciste en la primera hora, cómo lo comunicaste y qué cambió después para que no volviera a ocurrir.",
+          "hints": [
+            "Elige un incidente real en el que tu cambio fuera una de las causas. No inventes ni exageres uno para impresionar.",
+            "Separa la respuesta inmediata de la solución a largo plazo.",
+            "Habla de los huecos del sistema y del proceso, y también de tu propia parte."
+          ],
+          "goodAnswerOutline": [
+            "Una afirmación clara de que el cambio del candidato causó o contribuyó al incidente, con el impacto en usuarios o negocio dimensionado.",
+            "Detección y respuesta: cómo salió a la luz, el rollback o la mitigación, y a quién avisó y cuándo.",
+            "La causa raíz explicada a nivel técnico, incluido por qué la revisión y las pruebas no la detectaron.",
+            "Acciones de seguimiento que impulsó, como una prueba, un despliegue canario, un feature flag o una alerta, con pruebas de que se completaron y funcionaron.",
+            "Una lección personal que se nota en su forma de trabajar hoy."
+          ],
+          "pitfalls": [
+            "Elegir un fallo trivial para no reconocer un error de verdad.",
+            "Culpar al revisor, a QA o a la persona de guardia.",
+            "Un postmortem sin acciones de seguimiento, o sin indicios de que se llegaran a completar."
+          ],
+          "followUps": [
+            "¿Cómo mantuviste el postmortem sin culpables y a la vez asumiste tu parte?",
+            "¿Cuánto costó el incidente y cómo lo mediste?"
+          ]
+        },
+        "fr": {
+          "title": "Un incident de production que vous avez provoqué et ce qui a changé ensuite",
+          "prompt": "Parlez-moi d'un incident de production ou d'un bug grave causé par l'une de vos propres modifications. Expliquez comment vous l'avez découvert, ce que vous avez fait dans la première heure, comment vous avez communiqué et ce qui a changé ensuite pour éviter qu'il se reproduise.",
+          "hints": [
+            "Choisissez un incident réel dont votre modification était une cause. N'en inventez pas et n'en exagérez pas un pour impressionner.",
+            "Séparez la réponse immédiate de la correction à long terme.",
+            "Parlez des failles du système et du processus, mais aussi de votre propre part."
+          ],
+          "goodAnswerOutline": [
+            "Une affirmation claire que la modification du candidat a causé l'incident ou y a contribué, avec l'impact sur les utilisateurs ou l'activité évalué.",
+            "Détection et réponse : comment le problème est apparu, le rollback ou la mitigation, qui a été prévenu et quand.",
+            "La cause racine expliquée sur le plan technique, y compris pourquoi la revue et les tests ne l'ont pas détectée.",
+            "Les actions de suivi qu'il a portées, comme un test, une étape canari, un feature flag ou une alerte, avec la preuve qu'elles ont été menées à bien et ont fonctionné.",
+            "Une leçon personnelle visible dans sa façon de travailler aujourd'hui."
+          ],
+          "pitfalls": [
+            "Choisir un bug anodin pour éviter d'admettre une vraie erreur.",
+            "Rejeter la faute sur le relecteur, l'équipe QA ou la personne d'astreinte.",
+            "Un postmortem sans actions de suivi, ou sans signe qu'elles aient été terminées."
+          ],
+          "followUps": [
+            "Comment avez-vous gardé un postmortem sans recherche de coupable tout en assumant votre part ?",
+            "Combien l'incident a-t-il coûté, et comment l'avez-vous mesuré ?"
+          ]
+        },
+        "de": {
+          "title": "Ein selbst verursachter Produktionsvorfall und was sich danach änderte",
+          "prompt": "Erzählen Sie von einem Produktionsvorfall oder schweren Fehler, den eine Ihrer eigenen Änderungen verursacht hat. Wie haben Sie davon erfahren, was haben Sie in der ersten Stunde getan, wie haben Sie kommuniziert, und was hat sich danach geändert, damit es nicht wieder passiert?",
+          "hints": [
+            "Wählen Sie einen echten Vorfall, bei dem Ihre Änderung eine Ursache war. Erfinden oder übertreiben Sie keinen, um Eindruck zu machen.",
+            "Trennen Sie die Sofortmaßnahmen von der langfristigen Lösung.",
+            "Sprechen Sie über Lücken im System und im Prozess, aber auch über Ihren eigenen Anteil."
+          ],
+          "goodAnswerOutline": [
+            "Eine klare Aussage, dass die eigene Änderung den Vorfall verursacht oder dazu beigetragen hat, mit eingeschätzter Auswirkung auf Nutzer oder Geschäft.",
+            "Erkennung und Reaktion: wie der Fehler auffiel, Rollback oder Eindämmung, und wen die Person wann informiert hat.",
+            "Die Grundursache technisch erklärt, einschließlich warum Review und Tests sie nicht gefunden haben.",
+            "Folgemaßnahmen, die die Person vorangetrieben hat, etwa ein Test, eine Canary-Stufe, ein Feature-Flag oder ein Alarm, mit Beleg, dass sie umgesetzt wurden und wirken.",
+            "Eine persönliche Lehre, die sich in der heutigen Arbeitsweise zeigt."
+          ],
+          "pitfalls": [
+            "Einen belanglosen Fehler wählen, um keinen echten Fehler zugeben zu müssen.",
+            "Die Schuld bei Reviewer, QA oder der Rufbereitschaft suchen.",
+            "Ein Postmortem ohne Folgemaßnahmen oder ohne Hinweis, dass sie je abgeschlossen wurden."
+          ],
+          "followUps": [
+            "Wie haben Sie das Postmortem ohne Schuldzuweisung geführt und trotzdem Ihren Anteil übernommen?",
+            "Was hat der Vorfall gekostet, und wie haben Sie das gemessen?"
+          ]
+        },
+        "ar": {
+          "title": "حادث في بيئة الإنتاج تسببت فيه وما الذي تغيّر بعده",
+          "prompt": "حدّثني عن حادث في بيئة الإنتاج أو خلل جسيم تسبب فيه تغيير أجريته أنت. اشرح كيف اكتشفت الأمر، وماذا فعلت في الساعة الأولى، وكيف تواصلت مع الآخرين، وما الذي تغيّر بعد ذلك لمنع تكراره.",
+          "hints": [
+            "اختر حادثًا حقيقيًا كان تغييرك أحد أسبابه. لا تختلق حادثًا ولا تضخّمه لتبدو أكثر إقناعًا.",
+            "افصل بين الاستجابة الفورية والإصلاح على المدى الطويل.",
+            "تحدّث عن الثغرات في النظام والعملية، وعن دورك أنت أيضًا."
+          ],
+          "goodAnswerOutline": [
+            "إقرار واضح بأن تغيير المرشح تسبب في الحادث أو أسهم فيه، مع تقدير أثره على المستخدمين أو العمل.",
+            "الاكتشاف والاستجابة: كيف ظهرت المشكلة، والتراجع عن التغيير أو احتواؤها، ومن أبلغ ومتى.",
+            "شرح السبب الجذري على المستوى التقني، بما في ذلك سبب عدم اكتشافه في المراجعة والاختبارات.",
+            "إجراءات متابعة قادها، مثل اختبار أو مرحلة نشر تجريبي محدود أو feature flag أو تنبيه، مع دليل على اكتمالها ونجاحها.",
+            "درس شخصي يظهر في طريقة عمله اليوم."
+          ],
+          "pitfalls": [
+            "اختيار خلل تافه لتجنّب الاعتراف بخطأ حقيقي.",
+            "إلقاء اللوم على المراجع أو فريق ضمان الجودة أو مهندس المناوبة.",
+            "مراجعة ما بعد الحادث بلا إجراءات متابعة، أو بلا ما يدل على إنجازها."
+          ],
+          "followUps": [
+            "كيف حافظت على مراجعة خالية من اللوم مع تحمّلك مسؤولية دورك؟",
+            "ما كلفة الحادث، وكيف قستها؟"
+          ]
+        },
+        "ru": {
+          "title": "Инцидент в продакшене по вашей вине и что изменилось после",
+          "prompt": "Расскажите об инциденте в продакшене или серьёзном баге, который вызвало ваше собственное изменение. Как вы о нём узнали, что делали в первый час, как сообщали о происходящем и что изменилось потом, чтобы это не повторилось?",
+          "hints": [
+            "Выберите реальный инцидент, где ваше изменение было одной из причин. Не выдумывайте и не преувеличивайте ради впечатления.",
+            "Отделите немедленную реакцию от долгосрочного исправления.",
+            "Говорите о пробелах в системе и процессе, но и о своей роли тоже."
+          ],
+          "goodAnswerOutline": [
+            "Прямое признание, что изменение кандидата вызвало инцидент или способствовало ему, с оценкой влияния на пользователей или бизнес.",
+            "Обнаружение и реакция: как проблема проявилась, откат или смягчение, кого и когда кандидат оповестил.",
+            "Первопричина, объяснённая на техническом уровне, включая то, почему ревью и тесты её пропустили.",
+            "Последующие меры, которые кандидат довёл до конца: тест, канареечный этап, feature flag или алерт, с подтверждением, что они выполнены и работают.",
+            "Личный урок, который виден в том, как он работает сейчас."
+          ],
+          "pitfalls": [
+            "Выбрать мелкий баг, чтобы не признавать настоящую ошибку.",
+            "Винить ревьюера, QA или дежурного инженера.",
+            "Постмортем без последующих мер или без признаков, что их когда-либо выполнили."
+          ],
+          "followUps": [
+            "Как вы провели постмортем без поиска виноватых и при этом признали свою часть?",
+            "Во что обошёлся инцидент и как вы это измерили?"
+          ]
+        },
+        "zh": {
+          "title": "一次由您造成的线上事故以及之后的改变",
+          "prompt": "请讲一次由您自己的改动引发的线上事故或严重缺陷。您是怎么发现的？第一个小时做了什么？如何沟通？之后做了哪些改变来防止再次发生？",
+          "hints": [
+            "选一个您的改动确实是原因之一的真实事故，不要为了显得有分量而编造或夸大。",
+            "把即时响应和长期修复分开讲。",
+            "既要讲系统和流程上的漏洞，也要讲您自己的责任。"
+          ],
+          "goodAnswerOutline": [
+            "明确承认是候选人的改动导致或促成了事故，并估算对用户或业务的影响。",
+            "发现与响应：问题如何暴露、回滚或缓解措施，以及何时通知了谁。",
+            "从技术层面解释根本原因，包括为什么代码评审和测试没有发现。",
+            "候选人推动的后续措施，例如补充测试、金丝雀发布阶段、feature flag 或告警，并有证据表明这些措施已完成且有效。",
+            "一条体现在他如今工作方式中的个人教训。"
+          ],
+          "pitfalls": [
+            "挑一个无关紧要的小 bug，回避承认真正的错误。",
+            "把责任推给评审人、测试人员或值班工程师。",
+            "复盘没有后续行动，或者看不出行动是否真正完成。"
+          ],
+          "followUps": [
+            "您如何在保持无责复盘的同时承担自己的那部分责任？",
+            "这次事故造成了多大损失？您是如何衡量的？"
+          ]
+        },
+        "ja": {
+          "title": "自分が原因となった本番障害と、その後に変わったこと",
+          "prompt": "自分の変更が原因で起きた本番障害や重大なバグについて話してください。どのように気づき、最初の1時間で何をし、どう周囲に伝え、再発を防ぐためにその後何を変えましたか？",
+          "hints": [
+            "自分の変更が原因の一つだった、実際の障害を選びましょう。印象を良くするために作り話をしたり誇張したりしてはいけません。",
+            "初動対応と長期的な対策を分けて話しましょう。",
+            "システムやプロセスの穴だけでなく、自分自身の責任についても話しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "自分の変更が障害を引き起こした、または一因になったことをはっきり認め、ユーザーや事業への影響を見積もっている。",
+            "検知と対応。どう発覚したか、ロールバックや緩和策、誰にいつ伝えたか。",
+            "根本原因の技術的な説明と、レビューやテストで見逃された理由。",
+            "テスト追加、カナリア段階、feature flag、アラートなど本人が進めた再発防止策と、それが完了し効果があった根拠。",
+            "今の働き方に表れている個人としての教訓。"
+          ],
+          "pitfalls": [
+            "本当の失敗を認めずに済むよう、ささいなバグを選ぶ。",
+            "レビュアー、QA、オンコール担当のせいにする。",
+            "再発防止策のないポストモーテム、または対策が完了した形跡がない。"
+          ],
+          "followUps": [
+            "誰も責めないポストモーテムを保ちながら、自分の責任をどう引き受けましたか？",
+            "障害による損失はどれくらいで、どう測定しましたか？"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-acting-on-critical-feedback",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Acting on critical feedback about your engineering work",
+          "prompt": "Tell me about the most useful critical feedback you have received as an engineer, for example on your code reviews, your design docs or how you behave in meetings. How did you react at first, what did you change, and how do you know the change stuck? If there is time, also describe a time you gave difficult feedback to someone else.",
+          "hints": [
+            "Repeat the feedback as closely as you remember it.",
+            "Be honest about your first reaction, even if it was defensive.",
+            "Show a change that someone else could notice."
+          ],
+          "goodAnswerOutline": [
+            "Specific feedback, who gave it and in what setting.",
+            "An honest first reaction and how the candidate moved past it.",
+            "Concrete changes in behavior, such as smaller pull requests or writing a design doc before coding.",
+            "Evidence that the change lasted: later feedback, a metric or a result.",
+            "When giving feedback: timely, private, specific and about behavior, followed by a check-in later."
+          ],
+          "pitfalls": [
+            "Choosing feedback that is a disguised strength, such as caring too much about quality.",
+            "Accepting the feedback in words but showing no change.",
+            "Describing feedback they gave others that was harsh or delivered in public."
+          ],
+          "followUps": [
+            "How do you ask for feedback now?",
+            "Tell me about feedback you disagreed with."
+          ]
+        },
+        "es": {
+          "title": "Actuar a partir de críticas sobre tu trabajo de ingeniería",
+          "prompt": "Háblame de la crítica más útil que has recibido como ingeniero o ingeniera, por ejemplo sobre tus revisiones de código, tus documentos de diseño o tu forma de actuar en reuniones. ¿Cómo reaccionaste al principio, qué cambiaste y cómo sabes que el cambio se mantuvo? Si hay tiempo, cuenta también una vez en la que diste una crítica difícil a otra persona.",
+          "hints": [
+            "Repite la crítica lo más fielmente que recuerdes.",
+            "Sé sincero sobre tu primera reacción, aunque fuera defensiva.",
+            "Muestra un cambio que otra persona pudiera notar."
+          ],
+          "goodAnswerOutline": [
+            "Una crítica concreta, quién la hizo y en qué contexto.",
+            "Una primera reacción contada con honestidad y cómo la superó el candidato.",
+            "Cambios concretos de comportamiento, como pull requests más pequeños o escribir un documento de diseño antes de programar.",
+            "Pruebas de que el cambio duró: comentarios posteriores, una métrica o un resultado.",
+            "Al dar una crítica: a tiempo, en privado, concreta y sobre conductas, con un seguimiento posterior."
+          ],
+          "pitfalls": [
+            "Elegir una crítica que es una virtud disfrazada, como preocuparse demasiado por la calidad.",
+            "Aceptar la crítica de palabra sin mostrar ningún cambio.",
+            "Contar críticas que dio a otros de forma dura o en público."
+          ],
+          "followUps": [
+            "¿Cómo pides opiniones sobre tu trabajo ahora?",
+            "Háblame de una crítica con la que no estuviste de acuerdo."
+          ]
+        },
+        "fr": {
+          "title": "Tirer parti d'un retour critique sur votre travail d'ingénieur",
+          "prompt": "Parlez-moi du retour critique le plus utile que vous ayez reçu en tant qu'ingénieur, par exemple sur vos revues de code, vos documents de conception ou votre attitude en réunion. Comment avez-vous réagi au départ, qu'avez-vous changé, et comment savez-vous que le changement a tenu ? S'il reste du temps, racontez aussi une fois où vous avez dû faire un retour difficile à quelqu'un.",
+          "hints": [
+            "Rapportez le retour aussi fidèlement que possible.",
+            "Soyez honnête sur votre première réaction, même si elle était défensive.",
+            "Montrez un changement que quelqu'un d'autre pourrait remarquer."
+          ],
+          "goodAnswerOutline": [
+            "Un retour précis, qui l'a fait et dans quel cadre.",
+            "Une première réaction racontée honnêtement et la façon dont le candidat l'a dépassée.",
+            "Des changements de comportement concrets, comme des pull requests plus petites ou un document de conception rédigé avant de coder.",
+            "La preuve que le changement a duré : retours ultérieurs, indicateur ou résultat.",
+            "Pour un retour donné : rapide, en privé, précis, centré sur le comportement, avec un point de suivi ensuite."
+          ],
+          "pitfalls": [
+            "Choisir un retour qui est une qualité déguisée, comme trop se soucier de la qualité.",
+            "Accepter le retour en paroles sans montrer aucun changement.",
+            "Raconter un retour fait à quelqu'un de façon brutale ou en public."
+          ],
+          "followUps": [
+            "Comment demandez-vous des retours aujourd'hui ?",
+            "Parlez-moi d'un retour avec lequel vous n'étiez pas d'accord."
+          ]
+        },
+        "de": {
+          "title": "Kritisches Feedback zur eigenen Engineering-Arbeit umsetzen",
+          "prompt": "Erzählen Sie vom hilfreichsten kritischen Feedback, das Sie als Engineer bekommen haben, etwa zu Ihren Code-Reviews, Ihren Designdokumenten oder Ihrem Verhalten in Meetings. Wie haben Sie zuerst reagiert, was haben Sie geändert, und woran erkennen Sie, dass die Änderung geblieben ist? Wenn Zeit bleibt, beschreiben Sie auch, wie Sie selbst einmal schwieriges Feedback gegeben haben.",
+          "hints": [
+            "Geben Sie das Feedback so genau wieder, wie Sie es in Erinnerung haben.",
+            "Seien Sie ehrlich über Ihre erste Reaktion, auch wenn sie abwehrend war.",
+            "Zeigen Sie eine Veränderung, die auch andere bemerken konnten."
+          ],
+          "goodAnswerOutline": [
+            "Konkretes Feedback, von wem es kam und in welchem Rahmen.",
+            "Eine ehrlich geschilderte erste Reaktion und wie die Person darüber hinwegkam.",
+            "Konkrete Verhaltensänderungen, etwa kleinere Pull Requests oder ein Designdokument vor dem Programmieren.",
+            "Belege, dass die Änderung angehalten hat: späteres Feedback, eine Kennzahl oder ein Ergebnis.",
+            "Beim Geben von Feedback: zeitnah, unter vier Augen, konkret und auf Verhalten bezogen, mit späterer Nachfrage."
+          ],
+          "pitfalls": [
+            "Feedback wählen, das eine verkleidete Stärke ist, etwa zu viel Wert auf Qualität zu legen.",
+            "Das Feedback mit Worten annehmen, aber keine Veränderung zeigen.",
+            "Von Feedback an andere erzählen, das hart oder vor anderen ausgesprochen wurde."
+          ],
+          "followUps": [
+            "Wie bitten Sie heute um Feedback?",
+            "Erzählen Sie von Feedback, mit dem Sie nicht einverstanden waren."
+          ]
+        },
+        "ar": {
+          "title": "التصرف بناءً على ملاحظات نقدية حول عملك الهندسي",
+          "prompt": "حدّثني عن أكثر ملاحظة نقدية مفيدة تلقيتها كمهندس، مثل ملاحظات على مراجعاتك للشيفرة أو وثائق التصميم التي تكتبها أو طريقة تصرفك في الاجتماعات. كيف كان ردّ فعلك الأول، وما الذي غيّرته، وكيف تعرف أن التغيير استمر؟ وإن سمح الوقت، صف أيضًا مرة قدّمت فيها ملاحظة صعبة لشخص آخر.",
+          "hints": [
+            "أعد صياغة الملاحظة بأقرب ما تتذكره.",
+            "كن صريحًا بشأن ردّ فعلك الأول حتى لو كان دفاعيًا.",
+            "أظهر تغييرًا يمكن لغيرك أن يلاحظه."
+          ],
+          "goodAnswerOutline": [
+            "ملاحظة محددة، ومن قدّمها، وفي أي سياق.",
+            "ردّ فعل أول يُروى بصدق، وكيف تجاوزه المرشح.",
+            "تغييرات سلوكية ملموسة، مثل طلبات سحب أصغر أو كتابة وثيقة تصميم قبل البرمجة.",
+            "دليل على استمرار التغيير: ملاحظات لاحقة أو مقياس أو نتيجة.",
+            "عند تقديم الملاحظات: في وقتها، وعلى انفراد، ومحددة، وتتناول السلوك، مع متابعة لاحقة."
+          ],
+          "pitfalls": [
+            "اختيار ملاحظة هي في الحقيقة ميزة متنكرة، مثل الاهتمام الزائد بالجودة.",
+            "قبول الملاحظة بالكلام دون إظهار أي تغيير.",
+            "رواية ملاحظة قدّمها لغيره بقسوة أو أمام الآخرين."
+          ],
+          "followUps": [
+            "كيف تطلب الملاحظات الآن؟",
+            "حدّثني عن ملاحظة لم تكن موافقًا عليها."
+          ]
+        },
+        "ru": {
+          "title": "Как вы применили критическую обратную связь о своей инженерной работе",
+          "prompt": "Расскажите о самой полезной критической обратной связи, которую вы получали как инженер, например о ваших код-ревью, дизайн-документах или поведении на встречах. Как вы отреагировали сначала, что изменили и откуда знаете, что изменение закрепилось? Если останется время, расскажите и о случае, когда вам пришлось дать трудную обратную связь кому-то другому.",
+          "hints": [
+            "Передайте обратную связь как можно ближе к тому, как её сформулировали.",
+            "Честно скажите о первой реакции, даже если она была оборонительной.",
+            "Покажите изменение, которое могли заметить другие."
+          ],
+          "goodAnswerOutline": [
+            "Конкретная обратная связь, от кого она была и в какой обстановке.",
+            "Честно описанная первая реакция и то, как кандидат её преодолел.",
+            "Конкретные изменения в поведении, например более мелкие pull request или дизайн-документ до написания кода.",
+            "Подтверждение, что изменение сохранилось: последующие отзывы, метрика или результат.",
+            "Когда даёшь обратную связь сам: вовремя, наедине, конкретно и о поведении, с последующей проверкой."
+          ],
+          "pitfalls": [
+            "Выбрать замаскированное достоинство, например слишком сильную заботу о качестве.",
+            "Принять критику на словах, но не показать никаких изменений.",
+            "Рассказывать об обратной связи, данной другим резко или публично."
+          ],
+          "followUps": [
+            "Как вы просите обратную связь сейчас?",
+            "Расскажите об обратной связи, с которой вы не согласились."
+          ]
+        },
+        "zh": {
+          "title": "根据对您工程工作的批评意见做出改变",
+          "prompt": "请讲讲您作为工程师收到过的最有用的批评意见，例如关于您的代码评审、设计文档，或您在会议中的表现。您最初是什么反应？改变了什么？您怎么知道这种改变坚持下来了？如果有时间，也请讲一次您向别人提出困难反馈的经历。",
+          "hints": [
+            "尽量按您记得的原话复述那条反馈。",
+            "如实说出您的第一反应，即使当时有些抵触。",
+            "讲出一个别人也能察觉到的变化。"
+          ],
+          "goodAnswerOutline": [
+            "具体的反馈内容、提出者以及当时的场合。",
+            "如实讲述的第一反应，以及候选人如何走出这种情绪。",
+            "具体的行为改变，例如提交更小的 pull request，或在写代码前先写设计文档。",
+            "改变得以持续的证据：后来的反馈、某项指标或某个结果。",
+            "给别人反馈时：及时、私下、具体、针对行为，事后再跟进。"
+          ],
+          "pitfalls": [
+            "挑一个其实是变相优点的反馈，比如太在意质量。",
+            "口头上接受反馈，却看不出任何改变。",
+            "讲述自己当众或以严厉方式给别人反馈的经历。"
+          ],
+          "followUps": [
+            "您现在是如何主动征求反馈的？",
+            "讲一条您不认同的反馈。"
+          ]
+        },
+        "ja": {
+          "title": "エンジニアとしての仕事への厳しいフィードバックを活かした経験",
+          "prompt": "エンジニアとして受けた中で最も役に立った厳しいフィードバックについて話してください。たとえばコードレビュー、設計ドキュメント、会議での振る舞いについてのものです。最初はどう反応し、何を変え、その変化が定着したとどうして分かりますか？時間があれば、ほかの人に難しいフィードバックを伝えた経験も話してください。",
+          "hints": [
+            "フィードバックの内容は、覚えている限りそのまま再現しましょう。",
+            "最初の反応が防御的だったとしても、正直に話しましょう。",
+            "ほかの人から見て分かる変化を示しましょう。"
+          ],
+          "goodAnswerOutline": [
+            "具体的なフィードバックの内容、誰から、どんな場面で受けたか。",
+            "正直に語られた最初の反応と、それをどう乗り越えたか。",
+            "pull request を小さくする、コードを書く前に設計ドキュメントを書くなど、具体的な行動の変化。",
+            "その後のフィードバック、指標、成果など、変化が続いている根拠。",
+            "フィードバックを伝える側では、タイミングよく、個別に、具体的に、行動について伝え、後でフォローしている。"
+          ],
+          "pitfalls": [
+            "品質にこだわりすぎるなど、実は長所であるフィードバックを選ぶ。",
+            "口ではフィードバックを受け入れたと言うが、変化が見えない。",
+            "ほかの人に厳しく、または人前でフィードバックした話をする。"
+          ],
+          "followUps": [
+            "今はどのようにフィードバックを求めていますか？",
+            "納得できなかったフィードバックについて話してください。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "behavioral-vague-requirements-prioritization",
+      "kind": "behavioral",
+      "topicId": "behavioral",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "frontend-engineer",
+        "backend-engineer",
+        "full-stack-engineer",
+        "data-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Delivering when requirements were vague and time was short",
+          "prompt": "Describe a project where the goal was unclear or kept changing, and you had more requests than time. How did you decide what to build first, how did you reduce the uncertainty, and what did you deliberately leave out?",
+          "hints": [
+            "Explain how you turned a vague goal into something you could test or measure.",
+            "Name the trade-offs you made and who agreed to them.",
+            "Mention what you cut and what happened to it later."
+          ],
+          "goodAnswerOutline": [
+            "Where the ambiguity came from: unclear users, shifting stakeholders or unknown technical limits.",
+            "Steps taken to reduce it: questions to stakeholders, a prototype, a time-boxed spike or a written scope listing open questions.",
+            "A prioritization method the candidate actually used, such as impact against effort or riskiest part first, and the decisions it produced.",
+            "Explicit cuts and how they were communicated.",
+            "The result and what the candidate learned about scoping work."
+          ],
+          "pitfalls": [
+            "Waiting for perfect requirements instead of reducing the uncertainty.",
+            "Saying yes to everything and delivering late.",
+            "Setting priorities alone without checking with the people affected."
+          ],
+          "followUps": [
+            "How did you handle a stakeholder whose request you cut?",
+            "When would you push back on the deadline instead of the scope?"
+          ]
+        },
+        "es": {
+          "title": "Entregar con requisitos poco claros y poco tiempo",
+          "prompt": "Describe un proyecto en el que el objetivo no estaba claro o cambiaba constantemente, y tenías más peticiones que tiempo. ¿Cómo decidiste qué construir primero, cómo redujiste la incertidumbre y qué dejaste fuera a propósito?",
+          "hints": [
+            "Explica cómo convertiste un objetivo vago en algo que pudieras probar o medir.",
+            "Nombra las concesiones que hiciste y quién las aceptó.",
+            "Menciona qué recortaste y qué pasó con ello después."
+          ],
+          "goodAnswerOutline": [
+            "De dónde venía la ambigüedad: usuarios poco definidos, interlocutores que cambiaban o límites técnicos desconocidos.",
+            "Pasos para reducirla: preguntas a los interesados, un prototipo, una investigación acotada en el tiempo o un alcance por escrito con las preguntas abiertas.",
+            "Un método de priorización que el candidato usó de verdad, como impacto frente a esfuerzo o empezar por lo más arriesgado, y las decisiones que salieron de él.",
+            "Recortes explícitos y cómo se comunicaron.",
+            "El resultado y lo que aprendió sobre cómo acotar el trabajo."
+          ],
+          "pitfalls": [
+            "Esperar requisitos perfectos en lugar de reducir la incertidumbre.",
+            "Decir que sí a todo y entregar tarde.",
+            "Fijar prioridades en solitario sin consultar a las personas afectadas."
+          ],
+          "followUps": [
+            "¿Cómo gestionaste a la persona cuya petición recortaste?",
+            "¿Cuándo pedirías mover el plazo en lugar de recortar el alcance?"
+          ]
+        },
+        "fr": {
+          "title": "Livrer avec des exigences floues et peu de temps",
+          "prompt": "Décrivez un projet dont l'objectif était flou ou changeait sans cesse, avec plus de demandes que de temps disponible. Comment avez-vous décidé quoi construire en premier, comment avez-vous réduit l'incertitude, et qu'avez-vous volontairement laissé de côté ?",
+          "hints": [
+            "Expliquez comment vous avez transformé un objectif vague en quelque chose de testable ou de mesurable.",
+            "Citez les compromis faits et qui les a validés.",
+            "Dites ce que vous avez coupé et ce qu'il en est advenu ensuite."
+          ],
+          "goodAnswerOutline": [
+            "L'origine de l'ambiguïté : utilisateurs mal définis, interlocuteurs changeants ou limites techniques inconnues.",
+            "Les étapes pour la réduire : questions aux parties prenantes, prototype, exploration limitée dans le temps ou périmètre écrit listant les questions ouvertes.",
+            "Une méthode de priorisation réellement appliquée, comme impact contre effort ou partie la plus risquée d'abord, et les décisions qui en ont découlé.",
+            "Des renoncements explicites et la manière dont ils ont été communiqués.",
+            "Le résultat et ce que le candidat a appris sur le cadrage du travail."
+          ],
+          "pitfalls": [
+            "Attendre des exigences parfaites au lieu de réduire l'incertitude.",
+            "Dire oui à tout et livrer en retard.",
+            "Fixer les priorités seul sans consulter les personnes concernées."
+          ],
+          "followUps": [
+            "Comment avez-vous géré la personne dont vous avez écarté la demande ?",
+            "Quand négocieriez-vous l'échéance plutôt que le périmètre ?"
+          ]
+        },
+        "de": {
+          "title": "Liefern bei unklaren Anforderungen und knapper Zeit",
+          "prompt": "Beschreiben Sie ein Projekt, dessen Ziel unklar war oder sich ständig änderte, und bei dem es mehr Anfragen als Zeit gab. Wie haben Sie entschieden, was zuerst gebaut wird, wie haben Sie die Unsicherheit verringert, und was haben Sie bewusst weggelassen?",
+          "hints": [
+            "Erklären Sie, wie Sie aus einem vagen Ziel etwas Prüfbares oder Messbares gemacht haben.",
+            "Nennen Sie die Abwägungen, die Sie getroffen haben, und wer ihnen zugestimmt hat.",
+            "Sagen Sie, was Sie gestrichen haben und was später daraus wurde."
+          ],
+          "goodAnswerOutline": [
+            "Woher die Unklarheit kam: unklare Nutzer, wechselnde Stakeholder oder unbekannte technische Grenzen.",
+            "Schritte zur Klärung: Fragen an Stakeholder, ein Prototyp, ein zeitlich begrenzter Spike oder ein schriftlicher Umfang mit offenen Fragen.",
+            "Eine Priorisierungsmethode, die die Person wirklich angewendet hat, etwa Nutzen gegen Aufwand oder das größte Risiko zuerst, und die Entscheidungen, die daraus folgten.",
+            "Ausdrückliche Streichungen und wie sie kommuniziert wurden.",
+            "Das Ergebnis und was die Person über das Zuschneiden von Arbeit gelernt hat."
+          ],
+          "pitfalls": [
+            "Auf perfekte Anforderungen warten, statt die Unsicherheit zu verringern.",
+            "Zu allem ja sagen und zu spät liefern.",
+            "Prioritäten allein festlegen, ohne die Betroffenen einzubeziehen."
+          ],
+          "followUps": [
+            "Wie sind Sie mit der Person umgegangen, deren Anfrage Sie gestrichen haben?",
+            "Wann würden Sie eher die Frist als den Umfang verhandeln?"
+          ]
+        },
+        "ar": {
+          "title": "التسليم مع متطلبات غامضة ووقت ضيق",
+          "prompt": "صف مشروعًا كان هدفه غير واضح أو يتغير باستمرار، وكانت الطلبات فيه أكثر من الوقت المتاح. كيف قررت ما تبنيه أولًا، وكيف قلّلت عدم اليقين، وما الذي تركته جانبًا عن قصد؟",
+          "hints": [
+            "اشرح كيف حوّلت هدفًا مبهمًا إلى شيء يمكن اختباره أو قياسه.",
+            "سمِّ الموازنات التي قمت بها ومن وافق عليها.",
+            "اذكر ما استبعدته وما الذي حدث له لاحقًا."
+          ],
+          "goodAnswerOutline": [
+            "مصدر الغموض: مستخدمون غير محددين، أو أصحاب مصلحة متغيرون، أو حدود تقنية مجهولة.",
+            "خطوات تقليله: أسئلة لأصحاب المصلحة، أو نموذج أولي، أو استكشاف تقني محدد المدة، أو نطاق مكتوب يسرد الأسئلة المفتوحة.",
+            "طريقة ترتيب أولويات استخدمها المرشح فعلًا، مثل الأثر مقابل الجهد أو البدء بالجزء الأكثر مخاطرة، والقرارات التي نتجت عنها.",
+            "استبعادات صريحة وكيف أُبلغ بها المعنيون.",
+            "النتيجة وما تعلّمه المرشح عن تحديد نطاق العمل."
+          ],
+          "pitfalls": [
+            "انتظار متطلبات مثالية بدل تقليل عدم اليقين.",
+            "الموافقة على كل شيء ثم التسليم متأخرًا.",
+            "تحديد الأولويات منفردًا دون الرجوع إلى المتأثرين."
+          ],
+          "followUps": [
+            "كيف تعاملت مع صاحب الطلب الذي استبعدته؟",
+            "متى تفاوض على الموعد النهائي بدل النطاق؟"
+          ]
+        },
+        "ru": {
+          "title": "Сдать работу при размытых требованиях и нехватке времени",
+          "prompt": "Опишите проект, где цель была неясной или постоянно менялась, а запросов было больше, чем времени. Как вы решали, что делать в первую очередь, как уменьшали неопределённость и что сознательно не стали делать?",
+          "hints": [
+            "Объясните, как вы превратили размытую цель во что-то проверяемое или измеримое.",
+            "Назовите компромиссы, на которые вы пошли, и кто их одобрил.",
+            "Скажите, что вы вырезали и что с этим стало потом."
+          ],
+          "goodAnswerOutline": [
+            "Источник неопределённости: непонятные пользователи, меняющиеся заказчики или неизвестные технические ограничения.",
+            "Шаги по её снижению: вопросы заинтересованным сторонам, прототип, ограниченное по времени исследование или письменный скоуп с открытыми вопросами.",
+            "Метод приоритизации, который кандидат реально применял, например эффект против усилий или сначала самое рискованное, и решения, к которым он привёл.",
+            "Явные отказы от части работы и то, как о них сообщили.",
+            "Результат и выводы кандидата о том, как ограничивать объём работы."
+          ],
+          "pitfalls": [
+            "Ждать идеальных требований вместо того, чтобы снижать неопределённость.",
+            "Соглашаться на всё и сдавать с опозданием.",
+            "Расставлять приоритеты в одиночку, не согласовав с теми, кого это касается."
+          ],
+          "followUps": [
+            "Как вы общались с человеком, чей запрос вырезали?",
+            "Когда вы стали бы сдвигать срок, а не сокращать объём?"
+          ]
+        },
+        "zh": {
+          "title": "在需求模糊、时间紧张时完成交付",
+          "prompt": "请讲一个目标不清晰或不断变化、需求多于可用时间的项目。您是如何决定先做什么的？如何降低不确定性？又有意放弃了哪些内容？",
+          "hints": [
+            "说明您如何把模糊的目标变成可以验证或衡量的东西。",
+            "说出您做了哪些取舍，以及谁同意了这些取舍。",
+            "提一下您砍掉了什么，以及那些内容后来怎样了。"
+          ],
+          "goodAnswerOutline": [
+            "模糊性的来源：用户不明确、相关方不断变化，或技术边界未知。",
+            "降低不确定性的步骤：向相关方提问、做原型、限时技术调研，或写下列明待定问题的范围文档。",
+            "候选人实际使用的排序方法，例如影响与投入对比、先处理风险最大的部分，以及由此做出的决定。",
+            "明确的删减，以及如何告知相关人员。",
+            "最终结果，以及候选人在界定工作范围方面学到的东西。"
+          ],
+          "pitfalls": [
+            "等待完美的需求，而不是主动降低不确定性。",
+            "什么都答应，结果延期交付。",
+            "独自确定优先级，没有和受影响的人确认。"
+          ],
+          "followUps": [
+            "被您砍掉需求的那位相关方，您是怎么沟通的？",
+            "什么时候您会选择推迟截止日期，而不是缩减范围？"
+          ]
+        },
+        "ja": {
+          "title": "要件があいまいで時間も足りない中での納品",
+          "prompt": "目標がはっきりしない、または何度も変わり、時間に対して要望が多すぎたプロジェクトについて話してください。何から作るかをどう決め、不確実性をどう減らし、意図的に何を外しましたか？",
+          "hints": [
+            "あいまいな目標を、検証や測定ができる形にどう変えたかを説明しましょう。",
+            "どんなトレードオフをし、誰がそれに合意したかを挙げましょう。",
+            "削ったものと、それがその後どうなったかにも触れましょう。"
+          ],
+          "goodAnswerOutline": [
+            "あいまいさの原因。ユーザー像が不明確、関係者が入れ替わる、技術的な限界が分からないなど。",
+            "それを減らすための手順。関係者への質問、プロトタイプ、期間を区切った技術調査、未決事項を明記した範囲定義書など。",
+            "効果と工数の比較やリスクの高い部分から着手するなど、実際に使った優先順位づけの方法と、そこから出た判断。",
+            "明示的に削ったものと、その伝え方。",
+            "結果と、作業範囲の決め方について学んだこと。"
+          ],
+          "pitfalls": [
+            "不確実性を減らす代わりに、完璧な要件が出てくるのを待つ。",
+            "すべてを引き受けて納期に遅れる。",
+            "影響を受ける人に確認せず、一人で優先順位を決める。"
+          ],
+          "followUps": [
+            "要望を削った相手にはどう対応しましたか？",
+            "範囲ではなく期限のほうを交渉するのはどんなときですか？"
+          ]
+        }
+      }
+    }
+  ]
+}

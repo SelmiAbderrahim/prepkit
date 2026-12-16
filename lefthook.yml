@@ -1,0 +1,20 @@
+# Optional local hooks: `pnpm exec lefthook install`. They need gitleaks.
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --config .gitleaks.toml --redact --no-banner
+      fail_text: "Secrets detected in staged files. Remove them before committing."
+    biome:
+      glob: "*.{ts,tsx,js,jsx,mjs,json}"
+      run: pnpm biome check --no-errors-on-unmatched {staged_files}
+      fail_text: "Biome found issues. Run `pnpm format`, fix the rest by hand, and re-stage."
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm typecheck
+    unit:
+      # Only the tests that import the pushed files. CI runs the whole suite.
+      glob: "*.{ts,tsx}"
+      run: pnpm vitest related --run --passWithNoTests {push_files}

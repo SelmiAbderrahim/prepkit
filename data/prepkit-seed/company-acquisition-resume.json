@@ -1,0 +1,1491 @@
+{
+  "version": 1,
+  "decision": "OD-3X-03",
+  "executionDate": "2026-10-05",
+  "reviewedAt": "2026-10-05T14:45:29.216825Z",
+  "apiVersion": "v2",
+  "documentationUrl": "https://docs.firecrawl.dev/api-reference/endpoint/scrape",
+  "accessRequests": 101,
+  "firecrawlRequests": 25,
+  "reportedCredits": 45,
+  "rawCache": ".cache/company08-resume/ and .cache/firecrawl/seed-v1/ (private, ignored)",
+  "floor": 57,
+  "baselineCompanies": 19,
+  "preparedAdditionalCompanies": 1,
+  "preparedCompanies": 20,
+  "shortfall": 37,
+  "candidates": [
+    {
+      "company": "Lyft",
+      "sourceUrl": "https://www.lyft.com/careers",
+      "robots": {
+        "url": "https://www.lyft.com/robots.txt",
+        "finalUrl": "https://www.lyft.com/robots.txt",
+        "status": 403,
+        "sha256": "a718fc7af176fdc69a6ab16b83fe7aa1d21291e0469e5a58bacf49e94491cb5e",
+        "fetchedAt": "2026-10-05T14:31:20.563055+00:00"
+      },
+      "terms": {
+        "url": "https://www.lyft.com/terms",
+        "finalUrl": "https://www.lyft.com/terms",
+        "status": 403,
+        "sha256": "13bc83c66d1924fe056a9f7bf76dfc3f6b9b6a76beae2a73f0880f9849e32066",
+        "fetchedAt": "2026-10-05T14:31:20.765997+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 403, terms status 403; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.lyft.com/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Atlassian",
+      "sourceUrl": "https://www.atlassian.com/company/careers/resources/interviewing/engineering",
+      "robots": {
+        "url": "https://www.atlassian.com/robots.txt",
+        "finalUrl": "https://www.atlassian.com/robots.txt",
+        "status": 200,
+        "sha256": "c0a6d137d17b75f9f916b616a77e87fde588b0adb4338127b03b55ea77ba3841",
+        "fetchedAt": "2026-10-05T14:31:20.564721+00:00"
+      },
+      "terms": {
+        "url": "https://www.atlassian.com/legal/website-terms-of-use",
+        "finalUrl": "https://www.atlassian.com/legal/website-terms-of-use",
+        "status": 404,
+        "sha256": "73acd7052020b4d2eabbd9063a3c717119c11ab2a0fad1bc0d1d78d72187eb03",
+        "fetchedAt": "2026-10-05T14:31:20.777618+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.atlassian.com/legal/terms-of-use",
+          "finalUrl": "https://www.atlassian.com/legal/terms-of-use",
+          "status": 404,
+          "sha256": "423ba5d36e28393356b531ec7d2077e46f1e0b866bea374751897c4f00982c2c",
+          "fetchedAt": "2026-10-05T14:34:07.496621+00:00"
+        },
+        {
+          "url": "https://www.atlassian.com/legal/acceptable-use-policy",
+          "finalUrl": "https://www.atlassian.com/legal/acceptable-use-policy",
+          "status": 200,
+          "sha256": "df61dd23afdda1d7d10e4aa05eb835a7e14cfb51b4d9855e68f0c3601eb5a7e2",
+          "fetchedAt": "2026-10-05T14:41:28.677432+00:00"
+        },
+        {
+          "url": "https://www.atlassian.com/legal/legal-notice",
+          "finalUrl": "https://www.atlassian.com/legal/legal-notice",
+          "status": 404,
+          "sha256": "423ba5d36e28393356b531ec7d2077e46f1e0b866bea374751897c4f00982c2c",
+          "fetchedAt": "2026-10-05T14:41:28.678190+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Current Acceptable Use Policy excludes scraping outside publicly supported interfaces; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.atlassian.com/company/careers/resources/interviewing/engineering",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Dropbox",
+      "sourceUrl": "https://jobs.dropbox.com/life-inside-dropbox/how-we-interview",
+      "robots": {
+        "url": "https://jobs.dropbox.com/robots.txt",
+        "finalUrl": "https://www.dropbox.jobs/robots.txt",
+        "status": 403,
+        "sha256": "b49c6232c52934f57bc7ae771b0ce78fb5df745b413becc0df921a22a14e8acc",
+        "fetchedAt": "2026-10-05T14:31:20.565985+00:00"
+      },
+      "terms": {
+        "url": "https://www.dropbox.com/terms",
+        "finalUrl": "https://www.dropbox.com/terms",
+        "status": 200,
+        "sha256": "c62b6610d57ad37b7335016cd3dae575cefe35a1069ac332c027045a12d87270",
+        "fetchedAt": "2026-10-05T14:31:21.276049+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 403, terms status 200; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://jobs.dropbox.com/life-inside-dropbox/how-we-interview",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Spotify",
+      "sourceUrl": "https://www.lifeatspotify.com/how-we-hire",
+      "robots": {
+        "url": "https://www.lifeatspotify.com/robots.txt",
+        "finalUrl": "https://www.lifeatspotify.com/robots.txt",
+        "status": 200,
+        "sha256": "e01f82c88f3922361ebc5391cf760825496f9d4bd348729b7b4181e68ca1aa4a",
+        "fetchedAt": "2026-10-05T14:31:20.567354+00:00"
+      },
+      "terms": {
+        "url": "https://www.lifeatspotify.com/terms-of-use",
+        "finalUrl": "https://www.lifeatspotify.com/terms-of-use",
+        "status": 404,
+        "sha256": "cf04d60aadf4a1b431889169aa945f200bd338304cec6bc5380ec8731664e59d",
+        "fetchedAt": "2026-10-05T14:31:20.805790+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.lifeatspotify.com/privacy-policy",
+          "finalUrl": "https://www.lifeatspotify.com/candidate-privacy-policy",
+          "status": 200,
+          "sha256": "0fe6b2765b4fcdaf030756d8c6070323466161873965ec119ea838c071bad629",
+          "fetchedAt": "2026-10-05T14:34:07.498582+00:00"
+        },
+        {
+          "url": "https://www.spotify.com/legal/end-user-agreement/",
+          "finalUrl": "https://www.spotify.com/fr/legal/end-user-agreement/",
+          "status": 200,
+          "sha256": "209ab962eb4064462a10078e4fae36bf724c7e20b86d9b85ce56e2a888dbeaa1",
+          "fetchedAt": "2026-10-05T14:34:07.501617+00:00"
+        },
+        {
+          "url": "https://www.lifeatspotify.com/terms",
+          "finalUrl": "https://www.lifeatspotify.com/terms",
+          "status": 404,
+          "sha256": "cf04d60aadf4a1b431889169aa945f200bd338304cec6bc5380ec8731664e59d",
+          "fetchedAt": "2026-10-05T14:41:29.051417+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Careers terms URLs returned 404. Recruitment privacy notice and streaming-service agreement do not establish careers-site automation clearance.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.lifeatspotify.com/how-we-hire",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "TikTok",
+      "sourceUrl": "https://careers.tiktok.com",
+      "robots": {
+        "url": "https://careers.tiktok.com/robots.txt",
+        "finalUrl": "https://lifeattiktok.com/robots.txt",
+        "status": 200,
+        "sha256": "c8844579ffae791cb0ff567cfa8ee57bcbe4912daa9c086d4b902869926333a6",
+        "fetchedAt": "2026-10-05T14:31:20.568313+00:00"
+      },
+      "terms": {
+        "url": "https://www.tiktok.com/legal/page/row/terms-of-service/en",
+        "finalUrl": "https://www.tiktok.com/legal/page/row/terms-of-service/en",
+        "status": 200,
+        "sha256": "f8c52e613db09f6f2eb4f4b1eb5c10f3b5f03269afadec80bf36e9a8f6e2f4cb",
+        "fetchedAt": "2026-10-05T14:31:21.255384+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Terms prohibit automated scripts collecting information; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.tiktok.com",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Salesforce",
+      "sourceUrl": "https://careers.salesforce.com/en/our-hiring-process/",
+      "robots": {
+        "url": "https://careers.salesforce.com/robots.txt",
+        "finalUrl": "https://www.salesforce.com/404/",
+        "status": 404,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fetchedAt": "2026-10-05T14:31:20.569321+00:00"
+      },
+      "terms": {
+        "url": "https://www.salesforce.com/company/legal/terms-of-use/",
+        "finalUrl": "https://www.salesforce.com/company/legal/terms-of-use/?bc=OTH",
+        "status": 404,
+        "sha256": "2f4805e959cd4712186874f3866d5de77b9e61f006f9db9c278bf581c409ffda",
+        "fetchedAt": "2026-10-05T14:31:21.137299+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://careers.salesforce.com/en/legal/",
+          "finalUrl": "https://www.salesforce.com/404/",
+          "status": 404,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fetchedAt": "2026-10-05T14:34:09.947543+00:00"
+        },
+        {
+          "url": "https://www.salesforce.com/company/legal/",
+          "finalUrl": "https://www.salesforce.com/company/legal/?bc=OTH",
+          "status": 200,
+          "sha256": "7708793afa3b2050d6797a3f981c405e0597427b124326caf4ab0b985a830297",
+          "fetchedAt": "2026-10-05T14:34:10.057480+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Robots and initial terms URLs returned 404; legal index did not establish careers-host automation clearance.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.salesforce.com/en/our-hiring-process/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Adobe",
+      "sourceUrl": "https://careers.adobe.com/us/en/hiring-process",
+      "robots": {
+        "url": "https://careers.adobe.com/robots.txt",
+        "finalUrl": "https://careers.adobe.com/robots.txt",
+        "status": 200,
+        "sha256": "99153a6727799c11f9e9a2a9a0e393ba08b82e9b76cfb4b3ec9fb6b991ea3afa",
+        "fetchedAt": "2026-10-05T14:31:20.819389+00:00"
+      },
+      "terms": {
+        "url": "https://www.adobe.com/legal/terms.html",
+        "status": null,
+        "error": "TimeoutError",
+        "fetchedAt": "2026-10-05T14:31:21.197283+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.adobe.com/legal/terms.html",
+          "status": null,
+          "error": "TimeoutError",
+          "fetchedAt": "2026-10-05T14:34:07.510327+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 200, terms status None; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.adobe.com/us/en/hiring-process",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Snowflake",
+      "sourceUrl": "https://careers.snowflake.com/us/en",
+      "robots": {
+        "url": "https://careers.snowflake.com/robots.txt",
+        "finalUrl": "https://careers.snowflake.com/robots.txt",
+        "status": 200,
+        "sha256": "8adf95850f1a6bd008d0cf7d834cc4a11379999da55219b38d296e20511b37f9",
+        "fetchedAt": "2026-10-05T14:31:20.876239+00:00"
+      },
+      "terms": {
+        "url": "https://www.snowflake.com/en/legal/terms-of-service/",
+        "finalUrl": "https://www.snowflake.com/en/legal/terms-of-service/",
+        "status": 200,
+        "sha256": "f0f09959779db4e68fe42fad718beaa0b39385484c5d77860c7d16c24d75ae6a",
+        "fetchedAt": "2026-10-05T14:31:21.258703+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.snowflake.com/en/legal/terms-of-use/",
+          "finalUrl": "https://www.snowflake.com/en/legal/terms-of-use/",
+          "status": 404,
+          "sha256": "62689465364dad5ff6897f573e7642c48de502355a8c18592cae92fa808b18c4",
+          "fetchedAt": "2026-10-05T14:34:07.547136+00:00"
+        },
+        {
+          "url": "https://www.snowflake.com/legal/",
+          "finalUrl": "https://www.snowflake.com/en/legal/",
+          "status": 200,
+          "sha256": "6402242d41f86fece4903dfae6ec772f11b6f25f47c1e014a4258d945bd00377",
+          "fetchedAt": "2026-10-05T14:41:28.900074+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Accessible document is a customer cloud-service agreement, not careers-site access terms. Website terms URL returned 404; legal index did not establish clearance.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.snowflake.com/us/en",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Databricks",
+      "sourceUrl": "https://www.databricks.com/company/careers",
+      "robots": {
+        "url": "https://www.databricks.com/robots.txt",
+        "finalUrl": "https://www.databricks.com/robots.txt",
+        "status": 200,
+        "sha256": "3ba1d70735cb99a341a98d70613dcebfa8284b48f6e0c061960bbe310149248f",
+        "fetchedAt": "2026-10-05T14:31:20.896403+00:00"
+      },
+      "terms": {
+        "url": "https://www.databricks.com/legal/terms-of-use",
+        "finalUrl": "https://www.databricks.com/legal/terms-of-use",
+        "status": 200,
+        "sha256": "d625cb39e7c9952dcdb09cda56b7f973ec158ccf922026fddedb5c4714ac5d10",
+        "fetchedAt": "2026-10-05T14:31:20.958607+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Website terms prohibit robots, scraping and automated retrieval; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.databricks.com/company/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Pinterest",
+      "sourceUrl": "https://www.pinterestcareers.com/en/how-we-hire/",
+      "robots": {
+        "url": "https://www.pinterestcareers.com/robots.txt",
+        "finalUrl": "https://www.pinterestcareers.com/robots.txt",
+        "status": 403,
+        "sha256": "d8d3ed63799dc347223d107bf3715962f559e0d7aeb2067aa23fc95a2692fe6d",
+        "fetchedAt": "2026-10-05T14:31:21.233509+00:00"
+      },
+      "terms": {
+        "url": "https://policy.pinterest.com/en/terms-of-service",
+        "finalUrl": "https://policy.pinterest.com/en/terms-of-service",
+        "status": 200,
+        "sha256": "f3784a51aa28837b3c8f867d3b92ea871462138640b34ebd83efdcd4bb634e93",
+        "fetchedAt": "2026-10-05T14:31:21.285727+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 403, terms status 200; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.pinterestcareers.com/en/how-we-hire/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Reddit",
+      "sourceUrl": "https://redditinc.com/careers",
+      "robots": {
+        "url": "https://redditinc.com/robots.txt",
+        "finalUrl": "https://redditinc.com/robots.txt",
+        "status": 200,
+        "sha256": "ea8e85a2b5420fc4539c4997c85a6821500c4e4a4ebb410b0c926f648fddb5ce",
+        "fetchedAt": "2026-10-05T14:31:21.326411+00:00"
+      },
+      "terms": {
+        "url": "https://redditinc.com/policies/user-agreement",
+        "finalUrl": "https://redditinc.com/policies/user-agreement",
+        "status": 200,
+        "sha256": "ad134e072192885f1924f1369fee446280d44971c76f6c62ced64a88566cb8fb",
+        "fetchedAt": "2026-10-05T14:31:21.398648+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Terms require prior written consent for scraping; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://redditinc.com/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "DoorDash",
+      "sourceUrl": "https://careersatdoordash.com",
+      "robots": {
+        "url": "https://careersatdoordash.com/robots.txt",
+        "finalUrl": "https://careersatdoordash.com/robots.txt",
+        "status": 403,
+        "sha256": "d43a1c0049bdce4134696dddde72d1524b7f3ededed2873a610d71e9ca7daa53",
+        "fetchedAt": "2026-10-05T14:31:21.382366+00:00"
+      },
+      "terms": {
+        "url": "https://help.doordash.com/legal/document?type=dx-terms-of-service&region=US&locale=en-US",
+        "finalUrl": "https://help.doordash.com/en-us/legal/article/dx-terms-of-service",
+        "status": 404,
+        "sha256": "b821bd81fdbdf2ef70b9e9e9de13fde048003547650869f0222aef7611c12e59",
+        "fetchedAt": "2026-10-05T14:31:21.496321+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 403, terms status 404; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careersatdoordash.com",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Instacart",
+      "sourceUrl": "https://instacart.careers",
+      "robots": {
+        "url": "https://instacart.careers/robots.txt",
+        "finalUrl": "https://www.instacart.careers/robots.txt",
+        "status": 200,
+        "sha256": "9c223a60564667fbbbc81cb16842d36d39a6e8d9356ddd264b777840b3051413",
+        "fetchedAt": "2026-10-05T14:31:21.514270+00:00"
+      },
+      "terms": {
+        "url": "https://www.instacart.com/terms",
+        "finalUrl": "https://www.instacart.com/terms",
+        "status": 200,
+        "sha256": "c7ce1f5af86ccbe596f70c0f44963c75ab928ebcbbed48b22673cf92d295995b",
+        "fetchedAt": "2026-10-05T14:31:21.765448+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Terms prohibit automated collection outside limited search-indexing permission; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://instacart.careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Robinhood",
+      "sourceUrl": "https://careers.robinhood.com",
+      "robots": {
+        "url": "https://careers.robinhood.com/robots.txt",
+        "finalUrl": "https://careers.robinhood.com/robots.txt",
+        "status": 404,
+        "sha256": "ee1a27178227546d3dcc49e611a6d72e4f1c30080ee4493ae4085b58a49e28e6",
+        "fetchedAt": "2026-10-05T14:31:21.937982+00:00"
+      },
+      "terms": {
+        "url": "https://robinhood.com/us/en/about/legal/",
+        "finalUrl": "https://robinhood.com/us/en/about/legal/",
+        "status": 200,
+        "sha256": "02c020f4bbeca8ca8ad0a2f7f90fde57713275fc5783f1b27c8ce1ecb3af418a",
+        "fetchedAt": "2026-10-05T14:31:22.006992+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Robots returned 404 and the legal index supplies no path-specific automated-access clearance; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.robinhood.com",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Figma",
+      "sourceUrl": "https://www.figma.com/careers/",
+      "robots": {
+        "url": "https://www.figma.com/robots.txt",
+        "finalUrl": "https://www.figma.com/robots.txt",
+        "status": 200,
+        "sha256": "d9879338f34bdf9e22ad76888693e6364f82d818b71b6113021a2d6bc74338a5",
+        "fetchedAt": "2026-10-05T14:31:21.988051+00:00"
+      },
+      "terms": {
+        "url": "https://www.figma.com/legal/tos/",
+        "finalUrl": "https://www.figma.com/legal/tos/",
+        "status": 200,
+        "sha256": "6f15b2e680d06d23fa5c65ddd4911427b3b972cc9cdba8fc92150ec6aa68afe2",
+        "fetchedAt": "2026-10-05T14:31:23.005428+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.figma.com/aup",
+          "finalUrl": "https://www.figma.com/legal/aup/",
+          "status": 200,
+          "sha256": "cac89ef5bc1cb072caf37c0767278ac9f87388b54a611bd087b553c750faa1bb",
+          "fetchedAt": "2026-10-05T14:41:28.675843+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Acceptable Use Policy prohibits programmatic access and scraping without express permission; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.figma.com/careers/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Notion",
+      "sourceUrl": "https://www.notion.com/careers",
+      "robots": {
+        "url": "https://www.notion.com/robots.txt",
+        "finalUrl": "https://www.notion.com/robots.txt",
+        "status": 200,
+        "sha256": "f15328fade9b3842e57475ee74ee6888a39942ecf0267b10f1d2316a9441dc35",
+        "fetchedAt": "2026-10-05T14:31:22.104259+00:00"
+      },
+      "terms": {
+        "url": "https://www.notion.com/terms",
+        "finalUrl": "https://app.notion.com/terms",
+        "status": 200,
+        "sha256": "2017814ae6c9afc6122bcbbf044bc094c4c93ff47fd2df180786d07567f46801",
+        "fetchedAt": "2026-10-05T14:31:22.150408+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.notion.com/notion/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac",
+          "finalUrl": "https://app.notion.com/notion/terms-and-privacy-28ffdd083dc3473e9c2da6ec011b58ac",
+          "status": 404,
+          "sha256": "4d69ff099fd8cfbe9a1fb83049e7eb365e0de1d12f64ca517978c437a439474e",
+          "fetchedAt": "2026-10-05T14:34:08.463285+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Terms URL redirects to an app shell with no readable terms; alternate official terms URL returned 404. No process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.notion.com/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Linear",
+      "sourceUrl": "https://linear.app/careers",
+      "robots": {
+        "url": "https://linear.app/robots.txt",
+        "finalUrl": "https://linear.app/robots.txt",
+        "status": 200,
+        "sha256": "c5ff067087fda9581c88f7c9729b05eb8cc2502c41cdfe5ebbf498c667d38857",
+        "fetchedAt": "2026-10-05T14:31:22.266930+00:00"
+      },
+      "terms": {
+        "url": "https://linear.app/terms",
+        "finalUrl": "https://linear.app/terms",
+        "status": 200,
+        "sha256": "1e2e96187c5d60b156f4420253c1a35595d0d94fcf5d3a78ae49548ff72ab982",
+        "fetchedAt": "2026-10-05T14:31:22.366130+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://linear.app/security",
+          "finalUrl": "https://linear.app/security",
+          "status": 200,
+          "sha256": "7fd4a6468d90ace619976f7774e904dbe479edfd566d56ed81058942b7f6f03f",
+          "fetchedAt": "2026-10-05T14:41:29.109632+00:00"
+        }
+      ],
+      "accessDecision": "facts-only",
+      "outcome": "rejected",
+      "reason": "Both Firecrawl extractions rejected for absent formats. Independent official-page review found no interview stages. No process facts approved.",
+      "requests": [
+        {
+          "artifact": "data/prepkit-seed/runs/c37bff05-96e7-49a6-a7e5-ba17b74c2030.json",
+          "requests": 3,
+          "status": "failed",
+          "validationIssues": [
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            }
+          ],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        },
+        {
+          "artifact": "data/prepkit-seed/runs/1b65f5ca-2154-4b8b-ad30-dae9ae489e15.json",
+          "requests": 3,
+          "status": "failed",
+          "validationIssues": [
+            {
+              "field": "rounds",
+              "code": "too_small"
+            }
+          ],
+          "meteredCreditDelta": 0,
+          "reportedCredits": 5
+        }
+      ],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://linear.app/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "GitLab",
+      "sourceUrl": "https://handbook.gitlab.com/handbook/hiring/interviewing/",
+      "robots": {
+        "url": "https://handbook.gitlab.com/robots.txt",
+        "finalUrl": "https://handbook.gitlab.com/robots.txt",
+        "status": 200,
+        "sha256": "fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651",
+        "fetchedAt": "2026-10-05T14:31:22.299467+00:00"
+      },
+      "terms": {
+        "url": "https://handbook.gitlab.com/handbook/legal/policies/website-terms-of-use/",
+        "finalUrl": "https://handbook.gitlab.com/handbook/legal/policies/website-terms-of-use/",
+        "status": 200,
+        "sha256": "8c4e1d3b2d377f4c8181d3f5eb012cc97b107367551b7ae0f1d832c75970efb7",
+        "fetchedAt": "2026-10-05T14:31:22.594173+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Existing domain exclusion remains: website automation permission unresolved; current terms response is truncated before the policy text. No upgrade or process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Review the official GitLab handbook repository through its official API after a pinned, path-specific license-ledger amendment; do not scrape the excluded website.",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "GitHub",
+      "sourceUrl": "https://www.github.careers",
+      "robots": {
+        "url": "https://www.github.careers/robots.txt",
+        "finalUrl": "https://www.github.careers/robots.txt",
+        "status": 200,
+        "sha256": "3df3aa523e1ace5efb8f2343e347ecbdb13834a47d723d3bb90c540c34429d13",
+        "fetchedAt": "2026-10-05T14:31:22.603769+00:00"
+      },
+      "terms": {
+        "url": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+        "finalUrl": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+        "status": 200,
+        "sha256": "a9242bf77430962ce3edd97a281f065c568435cffbe669898c4748c0a2e5a545",
+        "fetchedAt": "2026-10-05T14:31:23.100564+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "facts-only",
+      "outcome": "rejected",
+      "reason": "Extraction changed materially across requests; returned stages and durations could not be corroborated on the official page (independent review HTTP 403). Reject rather than publish inconsistent facts.",
+      "requests": [
+        {
+          "artifact": "data/prepkit-seed/runs/89eb935b-fd87-4ccf-86ae-95d33f43e9f5.json",
+          "requests": 3,
+          "status": "failed",
+          "validationIssues": [
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            }
+          ],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        },
+        {
+          "artifact": "data/prepkit-seed/runs/04969e6b-911c-4f69-9344-bc2b29473eba.json",
+          "requests": 3,
+          "status": "succeeded",
+          "validationIssues": [],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        }
+      ],
+      "nextLawfulSource": "Obtain a public official candidate guide with stable round descriptions and current access clearance; repeat facts-only extraction and independent review.",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence.",
+      "rejectedFactSnapshot": {
+        "sourceUrl": "https://www.github.careers/",
+        "fetchedAt": "2026-10-05T14:41:37.355Z",
+        "acquisitionMethod": "firecrawl-scrape",
+        "contentHash": "976089f6eab288c50a0c6d3be3518a0ce9e7662a1fd472c74291d757e7b1149f",
+        "usageBasis": "fact",
+        "fields": {
+          "company": "GitHub",
+          "sourceUrl": "https://www.github.careers/",
+          "observedAt": "2026-10-05T14:41:37.355Z",
+          "rounds": [
+            {
+              "name": "Technical Assessment",
+              "format": "written",
+              "durationMinutes": 60
+            },
+            {
+              "name": "Final Interview",
+              "format": "video",
+              "durationMinutes": 30
+            },
+            {
+              "name": "Coding Challenge",
+              "format": "live coding",
+              "durationMinutes": 120
+            }
+          ]
+        },
+        "launchPages": [],
+        "review": "pending"
+      }
+    },
+    {
+      "company": "MongoDB",
+      "sourceUrl": "https://www.mongodb.com/company/careers",
+      "robots": {
+        "url": "https://www.mongodb.com/robots.txt",
+        "finalUrl": "https://www.mongodb.com/robots.txt",
+        "status": 200,
+        "sha256": "79b3e7543ec8c0e56527f4cd232f1ee5f8c6872ea0c10c74820f0f64822a71f8",
+        "fetchedAt": "2026-10-05T14:31:22.722647+00:00"
+      },
+      "terms": {
+        "url": "https://www.mongodb.com/legal/terms-of-use",
+        "finalUrl": "https://www.mongodb.com/legal/terms-of-use",
+        "status": 200,
+        "sha256": "c9082b982ba1e19f41c85f2255795e70f3eae71c9fd0a2a661ead218bca26fb2",
+        "fetchedAt": "2026-10-05T14:31:23.160655+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Website terms prohibit automated retrieval and data mining; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.mongodb.com/company/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Elastic",
+      "sourceUrl": "https://www.elastic.co/careers",
+      "robots": {
+        "url": "https://www.elastic.co/robots.txt",
+        "finalUrl": "https://www.elastic.co/robots.txt",
+        "status": 200,
+        "sha256": "cb7eebe0605b8000e26a792ee1425c1eaae408b2757cfbdad17a6a7ba2010882",
+        "fetchedAt": "2026-10-05T14:31:23.139233+00:00"
+      },
+      "terms": {
+        "url": "https://www.elastic.co/legal/terms-of-use",
+        "finalUrl": "https://www.elastic.co/legal/terms-of-use",
+        "status": 200,
+        "sha256": "729f11566356d57d8d8bc95f75fd7bb67f280835d705a92e07b9235944e4a51b",
+        "fetchedAt": "2026-10-05T14:31:23.308015+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Terms prohibit scraping and automated retrieval; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.elastic.co/careers",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Confluent",
+      "sourceUrl": "https://careers.confluent.io",
+      "robots": {
+        "url": "https://careers.confluent.io/robots.txt",
+        "finalUrl": "https://careers.confluent.io/robots.txt",
+        "status": 429,
+        "sha256": "04761ab896a90c399364ac794d5b24fb295232bf713f4ad4795f10e9ee352712",
+        "fetchedAt": "2026-10-05T14:31:23.401224+00:00"
+      },
+      "terms": {
+        "url": "https://www.confluent.io/terms-of-use/",
+        "finalUrl": "https://www.confluent.io/terms-of-use/",
+        "status": 200,
+        "sha256": "9c156c667789a6467da964b9d990de9647cac4703f9f3cecc27664a00881d4fd",
+        "fetchedAt": "2026-10-05T14:31:23.444035+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 429, terms status 200; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.confluent.io",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Canonical",
+      "sourceUrl": "https://canonical.com/careers/hiring-process",
+      "robots": {
+        "url": "https://canonical.com/robots.txt",
+        "finalUrl": "https://canonical.com/robots.txt",
+        "status": 200,
+        "sha256": "57e90eca6aa9c4e10249668d250dce1285ffdb60b76dfbd2df68ace568e061a8",
+        "fetchedAt": "2026-10-05T14:31:23.545683+00:00"
+      },
+      "terms": {
+        "url": "https://canonical.com/legal/terms",
+        "finalUrl": "https://canonical.com/legal/terms",
+        "status": 200,
+        "sha256": "69ca224affd1900e8fc575de4950fc98de36c8e8f5ecdf9c0c87de7d5dd4eb37",
+        "fetchedAt": "2026-10-05T14:31:23.862033+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "facts-only",
+      "outcome": "prepared",
+      "reason": "Dated primary stage labels are supported. Publish original notes, one known written format and explicit unspecified formats. No inferred AI permission, stage duration or company-question link.",
+      "requests": [
+        {
+          "artifact": "data/prepkit-seed/runs/758b3650-3335-4d27-aee6-3f463c9a8c2f.json",
+          "requests": 3,
+          "status": "failed",
+          "validationIssues": [
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            }
+          ],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        },
+        {
+          "artifact": "data/prepkit-seed/runs/b3eef6c7-7895-4f65-bf4e-349833e01b8b.json",
+          "requests": 3,
+          "status": "succeeded",
+          "validationIssues": [],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        }
+      ],
+      "nextLawfulSource": "Refresh the official hiring guide; human reviewer must check any AI-policy source-quality upgrade before publication.",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence.",
+      "acceptedFactSnapshot": {
+        "sourceUrl": "https://canonical.com/careers/hiring-process",
+        "fetchedAt": "2026-10-05T14:40:54.925Z",
+        "acquisitionMethod": "firecrawl-scrape",
+        "contentHash": "7a60e5c7e48ea8d6df4529ee711bfce74b0c855a8333a84ea4ff2c9245f4220a",
+        "usageBasis": "fact",
+        "fields": {
+          "company": "Canonical",
+          "sourceUrl": "https://canonical.com/careers/hiring-process",
+          "observedAt": "2026-10-05T14:40:54.925Z",
+          "rounds": [
+            {
+              "name": "Written interview",
+              "format": "written",
+              "durationMinutes": null
+            },
+            {
+              "name": "Psychometric assessment: General Intelligence Assessment (GIA)",
+              "format": "null",
+              "durationMinutes": 45
+            },
+            {
+              "name": "Technical assessment",
+              "format": "null",
+              "durationMinutes": null
+            },
+            {
+              "name": "Early stage interviews",
+              "format": "null",
+              "durationMinutes": null
+            },
+            {
+              "name": "Talent interview",
+              "format": "null",
+              "durationMinutes": null
+            },
+            {
+              "name": "Late stage interviews",
+              "format": "null",
+              "durationMinutes": null
+            }
+          ]
+        },
+        "launchPages": [],
+        "review": "pending"
+      },
+      "processReview": {
+        "decision": "OD-3X-03",
+        "reviewedBy": "PrepKit acquisition agent",
+        "reviewedAt": "2026-10-05T14:45:29.216825Z",
+        "evidenceArtifact": "data/prepkit-seed/company-acquisition-resume.json"
+      },
+      "linkVerification": {
+        "method": "Firecrawl official-page metadata and independent official-page review",
+        "status": 200,
+        "checkedAt": "2026-10-05T14:40:54.925Z",
+        "sourceUrl": "https://canonical.com/careers/hiring-process"
+      },
+      "diagnosticRequest": {
+        "apiVersion": "v2",
+        "endpoint": "scrape",
+        "requests": 1,
+        "reportedCredits": 5,
+        "responseSha256": "b539356b612ee31605b014069157f1a9e5e2ad15ef4486d81abd4abaa28d6294",
+        "note": "Alternate deliveryMode schema diagnosed omitted format field. Inferred video/telephone modes and the mistaken talent-interview duration were rejected during official-page review."
+      }
+    },
+    {
+      "company": "Automattic",
+      "sourceUrl": "https://automattic.com/how-we-hire/",
+      "robots": {
+        "url": "https://automattic.com/robots.txt",
+        "finalUrl": "https://automattic.com/robots.txt",
+        "status": 200,
+        "sha256": "d7e3ababa11ade4f571383fb57a608663226be13e7abd4d03ee9c5aeb98990bc",
+        "fetchedAt": "2026-10-05T14:31:23.800636+00:00"
+      },
+      "terms": {
+        "url": "https://automattic.com/terms-of-service/",
+        "finalUrl": "https://automattic.com/terms-of-service-changelog/",
+        "status": 200,
+        "sha256": "12cf451cfd8a16b256197e99ad6137d9a302e5a797c5a966d1669e9531dc7e9d",
+        "fetchedAt": "2026-10-05T14:31:23.829946+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://automattic.com/terms/",
+          "finalUrl": "https://automattic.com/terms-of-service-changelog/",
+          "status": 200,
+          "sha256": "73df8e0f0f0acfb3073428f3bd3d04f7b61c03798baf2aaebb52ac34c8499769",
+          "fetchedAt": "2026-10-05T14:34:07.979431+00:00"
+        },
+        {
+          "url": "https://automattic.com/website-terms/",
+          "finalUrl": "https://automattic.com/website-terms/",
+          "status": 404,
+          "sha256": "9ee19fdc15c290ff36cebb1e30fcafc6d1b5b34d2ce3ab2101588cf960578ba1",
+          "fetchedAt": "2026-10-05T14:41:28.684315+00:00"
+        },
+        {
+          "url": "https://wordpress.com/tos/",
+          "finalUrl": "https://wordpress.com/tos/",
+          "status": 200,
+          "sha256": "1dc27f6fc3ce57b118d4be56300d92666f4454a98539002229717dc6fcc93e54",
+          "fetchedAt": "2026-10-05T14:34:07.999595+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Two terms URLs redirect to a historical change log; WordPress.com terms do not establish careers-site clearance. Website-specific terms returned 404.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://automattic.com/how-we-hire/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Wise",
+      "sourceUrl": "https://wise.jobs/how-we-hire",
+      "robots": {
+        "url": "https://wise.jobs/robots.txt",
+        "finalUrl": "https://wise.jobs/robots.txt",
+        "status": 200,
+        "sha256": "e2140e244e3cfb0cc1ead5fe069b9e7eb4314d5a0a9b0bccd033d85ec15d6c3c",
+        "fetchedAt": "2026-10-05T14:31:23.909159+00:00"
+      },
+      "terms": {
+        "url": "https://wise.jobs/terms-and-conditions",
+        "finalUrl": "https://wise.jobs/terms-and-conditions",
+        "status": 404,
+        "sha256": "5162f1ded68b0e5093168c610cf49221dbff8af2ade873114865e89130bc571f",
+        "fetchedAt": "2026-10-05T14:31:24.017353+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://wise.jobs/privacy-policy",
+          "finalUrl": "https://wise.jobs/privacy-policy",
+          "status": 200,
+          "sha256": "489dd32f289b1fc262e5db32dad469dbc041820a1aa8e18dea4f8ec2fd90b9e4",
+          "fetchedAt": "2026-10-05T14:34:08.791127+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Terms URL returned 404; recruitment privacy notice does not supply automation terms. No process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://wise.jobs/how-we-hire",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Revolut",
+      "sourceUrl": "https://www.revolut.com/careers/",
+      "robots": {
+        "url": "https://www.revolut.com/robots.txt",
+        "finalUrl": "https://www.revolut.com/robots.txt",
+        "status": 200,
+        "sha256": "a3c21435b0a90cd427bf13c1f873846c818983edf39463147becc2ea3bba9594",
+        "fetchedAt": "2026-10-05T14:31:24.079162+00:00"
+      },
+      "terms": {
+        "url": "https://www.revolut.com/legal/website-terms-and-conditions/",
+        "finalUrl": "https://www.revolut.com/legal/website-terms-and-conditions/",
+        "status": 403,
+        "sha256": "067d712f2011aef19a1f2beb71f6839aca039aaa0d835bd6945633888a98cb53",
+        "fetchedAt": "2026-10-05T14:31:24.185723+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 200, terms status 403; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.revolut.com/careers/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Adyen",
+      "sourceUrl": "https://careers.adyen.com/how-we-hire",
+      "robots": {
+        "url": "https://careers.adyen.com/robots.txt",
+        "finalUrl": "https://careers.adyen.com/robots.txt",
+        "status": 200,
+        "sha256": "3e11ed7c06dfb16594707b801c2ec32e3930b59bef7f692d12d642b390d8dc87",
+        "fetchedAt": "2026-10-05T14:31:24.189025+00:00"
+      },
+      "terms": {
+        "url": "https://www.adyen.com/legal/terms-and-conditions",
+        "finalUrl": "https://www.adyen.com/legal/terms-and-conditions",
+        "status": 200,
+        "sha256": "b9c4438d5e3610b2ba5647b2fc705fa45c7b262f9d0537f7f7a9eb51fbda979e",
+        "fetchedAt": "2026-10-05T14:31:24.226299+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.adyen.com/legal/website-terms-and-conditions",
+          "finalUrl": "https://www.adyen.com/legal/website-terms-and-conditions",
+          "status": 404,
+          "sha256": "f64352a62d09d0fefebba400082b921f7b332734a3bcc3ee77df4f0a330f8730",
+          "fetchedAt": "2026-10-05T14:34:08.404083+00:00"
+        },
+        {
+          "url": "https://www.adyen.com/legal/website-terms",
+          "finalUrl": "https://www.adyen.com/legal/website-terms",
+          "status": 404,
+          "sha256": "631c51603e10362361019a66456ac40aaeb9bbe01e5831a16755b35b62a40fbf",
+          "fetchedAt": "2026-10-05T14:41:29.405827+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Accessible terms cover payment merchants, not careers-site access; two website-terms URLs returned 404.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.adyen.com/how-we-hire",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Booking.com",
+      "sourceUrl": "https://careers.booking.com/how-we-hire/",
+      "robots": {
+        "url": "https://careers.booking.com/robots.txt",
+        "finalUrl": "https://careers.booking.com/robots.txt",
+        "status": 200,
+        "sha256": "9ce477c20bcef8bbe128944028f548758e230d4641bebddf6817773c7765ee6a",
+        "fetchedAt": "2026-10-05T14:31:24.251255+00:00"
+      },
+      "terms": {
+        "url": "https://www.booking.com/content/terms.html",
+        "finalUrl": "https://www.booking.com/content/terms.fr.html?label=mkt123sc-5ac17159-dd73-4390-afec-fd3c70a50b0f&sid=f69333a4816afc201b83e9e61458fb45&keep_landing=1&",
+        "status": 200,
+        "sha256": "c5a31ab51f8bca173c751966fbef55e97484e30216a4ef3739194e873f76bfbc",
+        "fetchedAt": "2026-10-05T14:31:24.667838+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://careers.booking.com/terms-and-conditions/",
+          "finalUrl": "https://careers.booking.com/terms-and-conditions/",
+          "status": 404,
+          "sha256": "145a7ff0d867c682beeb583bad4a1cba18eb068befd49d538225efd56c59a5b9",
+          "fetchedAt": "2026-10-05T14:41:28.890678+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Platform terms prohibit automated retrieval; careers-specific clearance remains unavailable (404). No process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.booking.com/how-we-hire/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Delivery Hero",
+      "sourceUrl": "https://careers.deliveryhero.com/how-we-hire",
+      "robots": {
+        "url": "https://careers.deliveryhero.com/robots.txt",
+        "finalUrl": "https://careers.deliveryhero.com/robots.txt",
+        "status": 200,
+        "sha256": "9a706f0b2fad88849e19bd3f6f3d9241aaad3d7e6f254440d9aca2eecd8d628e",
+        "fetchedAt": "2026-10-05T14:31:24.264390+00:00"
+      },
+      "terms": {
+        "url": "https://www.deliveryhero.com/terms-and-conditions/",
+        "finalUrl": "https://www.deliveryhero.com/terms-and-conditions/",
+        "status": 403,
+        "sha256": "0c7b0505ecb3b5ef173d69cedc00da663320f6bb6194dd7962c5b2ca05982715",
+        "fetchedAt": "2026-10-05T14:31:24.388236+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 200, terms status 403; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.deliveryhero.com/how-we-hire",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Zalando",
+      "sourceUrl": "https://jobs.zalando.com/en/how-we-hire",
+      "robots": {
+        "url": "https://jobs.zalando.com/robots.txt",
+        "finalUrl": "https://jobs.zalando.com/robots.txt",
+        "status": 200,
+        "sha256": "923f57eadbc173c8752d772c50aac48dbfd63fdefd1c0c538ede1eb81f83170f",
+        "fetchedAt": "2026-10-05T14:31:24.447820+00:00"
+      },
+      "terms": {
+        "url": "https://jobs.zalando.com/en/legal-notice",
+        "finalUrl": "https://jobs.zalando.com/en/imprint",
+        "status": 200,
+        "sha256": "d7aa61f3b8f2d346e48737715cb5b127d813ddb8e00c9c9203fbe523a11881db",
+        "fetchedAt": "2026-10-05T14:31:24.486075+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://jobs.zalando.com/en/privacy-policy",
+          "finalUrl": "https://jobs.zalando.com/en/privacy-policy",
+          "status": 200,
+          "sha256": "8c76e910ab4e913f793e31a7e56ee174ea406c2c6a779e2849e2414ad979b490",
+          "fetchedAt": "2026-10-05T14:34:09.946314+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Legal notice resolves to an imprint; privacy notice is not automated-access clearance. No process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://jobs.zalando.com/en/how-we-hire",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "SAP",
+      "sourceUrl": "https://jobs.sap.com/content/How-We-Hire/",
+      "robots": {
+        "url": "https://jobs.sap.com/robots.txt",
+        "finalUrl": "https://jobs.sap.com/robots.txt",
+        "status": 403,
+        "sha256": "ebf05e3355c5e1ebd90cb872939706dacc570d6391f1862b236c2a369d976187",
+        "fetchedAt": "2026-10-05T14:31:24.569930+00:00"
+      },
+      "terms": {
+        "url": "https://www.sap.com/about/legal/terms-of-use.html",
+        "finalUrl": "https://www.sap.com/about/legal/terms-of-use.html",
+        "status": 403,
+        "sha256": "87f882f59edd41074d704295f54d6a582d44fbb6b3f49fb86eec317229855544",
+        "fetchedAt": "2026-10-05T14:31:24.630775+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Access check did not establish clearance: robots status 403, terms status 403; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://jobs.sap.com/content/How-We-Hire/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Mercado Libre",
+      "sourceUrl": "https://careers-meli.mercadolibre.com",
+      "robots": {
+        "url": "https://careers-meli.mercadolibre.com/robots.txt",
+        "finalUrl": "https://careers-meli.mercadolibre.com/robots.txt",
+        "status": 200,
+        "sha256": "8f1fb9660ded36de6f2e00ff59091501902e0d880c6a87d89396a6a3fe46781c",
+        "fetchedAt": "2026-10-05T14:31:24.573205+00:00"
+      },
+      "terms": {
+        "url": "https://www.mercadolibre.com.ar/ayuda/terminos-y-condiciones-de-uso_991",
+        "finalUrl": "https://www.mercadolibre.com.ar/ayuda/terminos-y-condiciones-de-uso_991",
+        "status": 200,
+        "sha256": "00227077fd5b492f3174ea649305f889257c51e303d0a32e1a66dad81c5500de",
+        "fetchedAt": "2026-10-05T14:31:24.921088+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "HTTP 200 terms response is an application shell, not readable terms. No access clearance or process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers-meli.mercadolibre.com",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Rakuten",
+      "sourceUrl": "https://global.rakuten.com/corp/careers/",
+      "robots": {
+        "url": "https://global.rakuten.com/robots.txt",
+        "finalUrl": "https://global.rakuten.com/robots.txt",
+        "status": 404,
+        "sha256": "153f9588aec0f86f54be569760630d66189f492f513d50fb7786f0a16319b652",
+        "fetchedAt": "2026-10-05T14:31:24.907210+00:00"
+      },
+      "terms": {
+        "url": "https://global.rakuten.com/corp/terms/",
+        "finalUrl": "https://global.rakuten.com/corp/terms/",
+        "status": 200,
+        "sha256": "35f20d44238bcb71d1e8e2f471fcb213cfd2fc47bb972f8885f58111438caa31",
+        "fetchedAt": "2026-10-05T14:31:26.142731+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Robots returned 404; returned terms govern membership and affiliate services, not careers-site access.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://global.rakuten.com/corp/careers/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Yandex",
+      "sourceUrl": "https://yandex.com/jobs",
+      "robots": {
+        "url": "https://yandex.com/robots.txt",
+        "finalUrl": "https://yandex.com/robots.txt",
+        "status": 200,
+        "sha256": "7afa5219ab35a8321c93c5a690b4e5460bd585c4dc0ac00f331612002974877b",
+        "fetchedAt": "2026-10-05T14:31:24.999944+00:00"
+      },
+      "terms": {
+        "url": "https://yandex.com/legal/rules/",
+        "finalUrl": "https://yandex.com/legal/rules/",
+        "status": 403,
+        "sha256": "78342a0905a72ce44da083dcb5d23b8ea0c16992ba2a82eece97e033d76ba3d3",
+        "fetchedAt": "2026-10-05T14:31:25.242223+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Robots disallows the proposed jobs path and terms returned HTTP 403; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://yandex.com/jobs",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Careem",
+      "sourceUrl": "https://www.careem.com/en-AE/careers/",
+      "robots": {
+        "url": "https://www.careem.com/robots.txt",
+        "finalUrl": "https://www.careem.com/robots.txt",
+        "status": 200,
+        "sha256": "5317bd19785c1b730dcb2790a160d198ed5f65b760e8135b1c47500a50c37d3f",
+        "fetchedAt": "2026-10-05T14:31:25.232957+00:00"
+      },
+      "terms": {
+        "url": "https://www.careem.com/en-AE/terms/",
+        "finalUrl": "https://www.careem.com/en-AE/terms/",
+        "status": 404,
+        "sha256": "e968b8cc1475b566321bde874d5cc5e226a60b11b7097d15504ad707c11fe184",
+        "fetchedAt": "2026-10-05T14:31:25.326421+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://www.careem.com/en-AE/terms-of-service/",
+          "finalUrl": "https://www.careem.com/en-AE/terms-of-service/",
+          "status": 200,
+          "sha256": "fa6e57da43ddcde9309ce7eda3aa7da8c4fe193cd047c9eeb87ff9ebf9b42143",
+          "fetchedAt": "2026-10-05T14:34:09.750803+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Initial terms returned 404; alternate terms response is an incomplete shell. No process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.careem.com/en-AE/careers/",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Tencent",
+      "sourceUrl": "https://careers.tencent.com",
+      "robots": {
+        "url": "https://careers.tencent.com/robots.txt",
+        "finalUrl": "https://careers.tencent.com/404.html",
+        "status": 200,
+        "sha256": "e1e16945205e1aa3ec1db4b4ae8ebe5fba6d1659e5d63a164e9701883614650e",
+        "fetchedAt": "2026-10-05T14:31:25.311673+00:00"
+      },
+      "terms": {
+        "url": "https://www.tencent.com/en-us/term-of-service.html",
+        "finalUrl": "https://www.tencent.com/term-of-service.html",
+        "status": 404,
+        "sha256": "df983dc4d76c519c2307a29b77f1726b7fe516ef003b83b1a794beb1bd1a06fc",
+        "fetchedAt": "2026-10-05T14:31:29.004605+00:00"
+      },
+      "additionalAccessChecks": [
+        {
+          "url": "https://careers.tencent.com/en-us/privacy.html",
+          "finalUrl": "https://careers.tencent.com/en-us/404.html",
+          "status": 200,
+          "sha256": "ccc22a51a6834bd9753558889d17673dfbd1a18619a0d35f49fda537606c3509",
+          "fetchedAt": "2026-10-05T14:34:08.957532+00:00"
+        },
+        {
+          "url": "https://www.tencent.com/en-us/statement.html",
+          "finalUrl": "https://www.tencent.com/legal-statement/",
+          "status": 200,
+          "sha256": "35639fa9b169017bec20bdc45c6209f3704548e28ce4c3f795ad61d6868a4891",
+          "fetchedAt": "2026-10-05T14:34:09.103623+00:00"
+        }
+      ],
+      "accessDecision": "excluded",
+      "outcome": "inaccessible",
+      "reason": "Initial terms returned 404; careers privacy endpoint is a shell. Corporate statement does not establish careers-host automated-access clearance.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://careers.tencent.com",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Deezer",
+      "sourceUrl": "https://www.deezerjobs.com",
+      "robots": {
+        "url": "https://www.deezerjobs.com/robots.txt",
+        "finalUrl": "https://www.deezerjobs.com/robots.txt",
+        "status": 200,
+        "sha256": "c4a65cdb310b77afc4b3e8b54a9265261b1dbe2c3ce8f0e6730d1b743c8f6a36",
+        "fetchedAt": "2026-10-05T14:31:25.402316+00:00"
+      },
+      "terms": {
+        "url": "https://www.deezer.com/legal/cgu",
+        "finalUrl": "https://www.deezer.com/legal/cgu",
+        "status": 200,
+        "sha256": "6f708f2ae48332f9fb0361eb98244c2f06ea3ffc8a62f87179a1b681d8525060",
+        "fetchedAt": "2026-10-05T14:31:25.470224+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "excluded",
+      "outcome": "rejected",
+      "reason": "Terms oppose harvesting and text/data mining without specific agreement; no process acquisition.",
+      "requests": [],
+      "nextLawfulSource": "Request a public, dated candidate guide and explicit facts-only automated-access permission from the official careers publisher at https://www.deezerjobs.com",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence."
+    },
+    {
+      "company": "Algolia",
+      "sourceUrl": "https://www.algolia.com/careers",
+      "robots": {
+        "url": "https://www.algolia.com/robots.txt",
+        "finalUrl": "https://www.algolia.com/robots.txt",
+        "status": 200,
+        "sha256": "f27844d27f212af91971f2e1652f6d7ab3702d18ffe84b3df899af1fe7aaee9d",
+        "fetchedAt": "2026-10-05T14:31:25.408133+00:00"
+      },
+      "terms": {
+        "url": "https://www.algolia.com/policies/terms/",
+        "finalUrl": "https://www.algolia.com/policies/terms",
+        "status": 200,
+        "sha256": "d4bba8b29238d7deb86b7bf0a9266444c02b3a5f09ebb87a52fa0ae9f090113e",
+        "fetchedAt": "2026-10-05T14:31:26.249905+00:00"
+      },
+      "additionalAccessChecks": [],
+      "accessDecision": "facts-only",
+      "outcome": "rejected",
+      "reason": "Firecrawl returned stages and durations, but official-page review does not support them. Reject the extracted process; a successful API response is not evidence quality.",
+      "requests": [
+        {
+          "artifact": "data/prepkit-seed/runs/49f9bae2-e665-478e-b3c9-8f72ccfa7b0a.json",
+          "requests": 3,
+          "status": "failed",
+          "validationIssues": [
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            },
+            {
+              "field": "rounds.[].format",
+              "code": "invalid_type"
+            }
+          ],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        },
+        {
+          "artifact": "data/prepkit-seed/runs/29facd8d-813c-4ec7-9a5d-cc4829af5f1b.json",
+          "requests": 3,
+          "status": "succeeded",
+          "validationIssues": [],
+          "meteredCreditDelta": 5,
+          "reportedCredits": 5
+        }
+      ],
+      "nextLawfulSource": "Locate an official engineering candidate guide that explicitly describes interview stages; recheck access terms before facts-only extraction.",
+      "questionLinks": [],
+      "relatedMappings": [],
+      "mappingReview": "No dated company-question evidence acquired. No role-specific resource or roadmap association is justified by the accepted evidence.",
+      "rejectedFactSnapshot": {
+        "sourceUrl": "https://www.algolia.com/careers",
+        "fetchedAt": "2026-10-05T14:41:28.891Z",
+        "acquisitionMethod": "firecrawl-scrape",
+        "contentHash": "ff98ad401a3d05259593e1e374a129731ddfa8b146c216b44d0e1541c900cf01",
+        "usageBasis": "fact",
+        "fields": {
+          "company": "Algolia",
+          "sourceUrl": "https://www.algolia.com/careers",
+          "observedAt": "2026-10-05T14:41:28.891Z",
+          "rounds": [
+            {
+              "name": "Technical Assessment",
+              "format": "written",
+              "durationMinutes": 60
+            },
+            {
+              "name": "Technical Interview",
+              "format": "live coding",
+              "durationMinutes": 90
+            },
+            {
+              "name": "HR Interview",
+              "format": "telephone",
+              "durationMinutes": 30
+            }
+          ]
+        },
+        "launchPages": [],
+        "review": "pending"
+      }
+    }
+  ],
+  "creditAccounting": "Per-response reported credits are authoritative here. One overlapping diagnostic acquisition means per-run account-balance deltas cannot be summed as isolated charges."
+}

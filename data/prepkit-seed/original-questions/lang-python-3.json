@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "batch": "lang-python-3",
+  "questions": [
+    {
+      "slug": "python-dst-shift-in-daily-totals",
+      "kind": "language",
+      "topicId": "forward-deployed-engineering",
+      "patternId": null,
+      "languageId": "python",
+      "roleIds": [
+        "forward-deployed-engineer",
+        "backend-engineer",
+        "data-engineer",
+        "software-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "python",
+        "code": "from collections import Counter\nfrom datetime import datetime, timedelta\n\n# The meter feed sends naive UTC timestamps. The customer is in\n# Chicago, so the first version subtracts six hours to get local time.\nreadings = [\n    (\"2026-03-07 23:30:00\", 5),\n    (\"2026-03-08 05:30:00\", 7),\n    (\"2026-03-08 18:00:00\", 6),\n    (\"2026-03-09 05:30:00\", 4),\n    (\"2026-03-09 12:00:00\", 3),\n]\n\ntotals = Counter()\nfor ts, litres in readings:\n    local = datetime.fromisoformat(ts) - timedelta(hours=6)\n    totals[local.date().isoformat()] += litres\n\nprint(dict(sorted(totals.items())))\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Daily water totals in Python that move to the wrong day after a daylight saving change",
+          "prompt": "A water utility in Chicago (call it Brackenfold Water) receives meter readings as naive UTC timestamps. The snippet turns them into local days by subtracting six hours and prints {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3}, but the customer's own meter screen shows 12, 6 and 7 for those days. US daylight saving time started on 2026-03-08. Explain the difference, fix the code using only the standard library so it prints {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7}, and say how you would test it.",
+          "hints": [
+            "What is Chicago's offset from UTC before and after 02:00 local time on 2026-03-08?",
+            "Convert each reading by hand with the correct offset. Which one lands on a different day?",
+            "The zoneinfo module has been in the standard library since Python 3.9. What must a naive UTC value get before you convert it?"
+          ],
+          "goodAnswerOutline": [
+            "Explains the bug: Chicago is UTC-6 in winter (CST) and UTC-5 after the switch (CDT). The reading at 2026-03-09 05:30 UTC is 00:30 on March 9 local time, but minus six hours puts it at 23:30 on March 8, so 4 units land on the wrong day.",
+            "Fixes it by attaching UTC and converting with the IANA zone: datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago')), then groups by .date().",
+            "Knows that replace(tzinfo=ZoneInfo('America/Chicago')) on the naive value only labels UTC wall time as Chicago time without converting it, and here prints {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7}.",
+            "Knows that astimezone() on a naive datetime treats it as the machine's local time. The result is right on a server set to UTC and wrong elsewhere: with TZ=Asia/Tokyo it prints {'2026-03-07': 12, '2026-03-08': 13}.",
+            "Covers deployment: zoneinfo reads the system time zone database, so on Windows, or in an image without one, add the tzdata package from PyPI. Notes that the local day of 2026-03-08 has 23 hours, which matters for hourly averages.",
+            "Tests with fixed readings on both sides of the spring and autumn changes (2026-03-08 and 2026-11-01 in Chicago), and runs the tests under more than one TZ setting."
+          ],
+          "pitfalls": [
+            "Changing the six to a five, which only moves the bug to the winter months.",
+            "Calling astimezone() on the naive value, which passes on a CI machine set to UTC and fails on a laptop in another zone.",
+            "Using replace(tzinfo=ZoneInfo(...)) as if it converted, when it only relabels the time.",
+            "Subtracting two aware datetimes that share one ZoneInfo and expecting elapsed time. Python returns the wall-clock difference there, so 01:00 to 03:00 on 2026-03-08 gives 2 hours, not 1."
+          ],
+          "followUps": [
+            "On 2026-11-01 the local time 01:30 happens twice in Chicago. How does the fold attribute decide which one you get, and when does that matter for this feed?",
+            "The feed switches to local Chicago times without an offset. What can and cannot be recovered?"
+          ]
+        },
+        "es": {
+          "title": "Totales diarios de agua en Python que pasan al día equivocado tras un cambio de horario de verano",
+          "prompt": "Una empresa de agua de Chicago (llamémosla Brackenfold Water) recibe lecturas de contadores como marcas de tiempo UTC ingenuas (sin zona). El fragmento las convierte en días locales restando seis horas e imprime {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3}, pero la pantalla de contadores del propio cliente muestra 12, 6 y 7 para esos días. El horario de verano de EE. UU. empezó el 2026-03-08. Explica la diferencia, corrige el código usando solo la biblioteca estándar para que imprima {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7} y di cómo lo probarías.",
+          "hints": [
+            "¿Cuál es el desfase de Chicago respecto a UTC antes y después de las 02:00 hora local del 2026-03-08?",
+            "Convierte cada lectura a mano con el desfase correcto. ¿Cuál cae en otro día?",
+            "El módulo zoneinfo está en la biblioteca estándar desde Python 3.9. ¿Qué necesita un valor UTC ingenuo antes de convertirlo?"
+          ],
+          "goodAnswerOutline": [
+            "Explica el fallo: Chicago está en UTC-6 en invierno (CST) y en UTC-5 tras el cambio (CDT). La lectura de 2026-03-09 05:30 UTC son las 00:30 del 9 de marzo en hora local, pero restando seis horas queda a las 23:30 del 8 de marzo, así que 4 unidades caen en el día equivocado.",
+            "Lo corrige asignando UTC y convirtiendo con la zona IANA: datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago')), y luego agrupa por .date().",
+            "Sabe que replace(tzinfo=ZoneInfo('America/Chicago')) sobre el valor ingenuo solo etiqueta la hora UTC como hora de Chicago sin convertirla, y aquí imprime {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7}.",
+            "Sabe que astimezone() sobre un datetime ingenuo lo trata como hora local de la máquina. El resultado es correcto en un servidor en UTC y erróneo en otros: con TZ=Asia/Tokyo imprime {'2026-03-07': 12, '2026-03-08': 13}.",
+            "Cubre el despliegue: zoneinfo lee la base de zonas horarias del sistema, así que en Windows, o en una imagen que no la tenga, hay que añadir el paquete tzdata de PyPI. Señala que el día local 2026-03-08 tiene 23 horas, lo que importa para medias por hora.",
+            "Prueba con lecturas fijas a ambos lados de los cambios de primavera y otoño (2026-03-08 y 2026-11-01 en Chicago) y ejecuta las pruebas con más de un valor de TZ."
+          ],
+          "pitfalls": [
+            "Cambiar el seis por un cinco, lo que solo traslada el fallo a los meses de invierno.",
+            "Llamar a astimezone() sobre el valor ingenuo, que pasa en una máquina de CI en UTC y falla en un portátil de otra zona.",
+            "Usar replace(tzinfo=ZoneInfo(...)) como si convirtiera, cuando solo cambia la etiqueta de la hora.",
+            "Restar dos datetime con zona que comparten el mismo ZoneInfo esperando el tiempo transcurrido. Python devuelve ahí la diferencia de reloj, así que de 01:00 a 03:00 del 2026-03-08 da 2 horas, no 1."
+          ],
+          "followUps": [
+            "El 2026-11-01 la hora local 01:30 ocurre dos veces en Chicago. ¿Cómo decide el atributo fold cuál obtienes y cuándo importa eso para este feed?",
+            "El feed pasa a enviar horas locales de Chicago sin desfase. ¿Qué se puede recuperar y qué no?"
+          ]
+        },
+        "fr": {
+          "title": "Des totaux d'eau quotidiens en Python qui changent de jour après un passage à l'heure d'été",
+          "prompt": "Un distributeur d'eau de Chicago (appelons-le Brackenfold Water) reçoit des relevés de compteurs sous forme d'horodatages UTC naïfs (sans fuseau). L'extrait les convertit en jours locaux en retirant six heures et affiche {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3}, mais l'écran de suivi du client affiche 12, 6 et 7 pour ces jours. L'heure d'été américaine a commencé le 2026-03-08. Expliquez l'écart, corrigez le code avec la seule bibliothèque standard pour qu'il affiche {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7}, et dites comment vous le testeriez.",
+          "hints": [
+            "Quel est le décalage de Chicago par rapport à UTC avant et après 02:00 heure locale le 2026-03-08 ?",
+            "Convertissez chaque relevé à la main avec le bon décalage. Lequel tombe un autre jour ?",
+            "Le module zoneinfo fait partie de la bibliothèque standard depuis Python 3.9. De quoi une valeur UTC naïve a-t-elle besoin avant la conversion ?"
+          ],
+          "goodAnswerOutline": [
+            "Explique le bug : Chicago est à UTC-6 en hiver (CST) et à UTC-5 après le changement (CDT). Le relevé de 2026-03-09 05:30 UTC correspond à 00:30 le 9 mars en heure locale, mais moins six heures le place à 23:30 le 8 mars, donc 4 unités tombent le mauvais jour.",
+            "Corrige en attachant UTC puis en convertissant avec le fuseau IANA : datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago')), puis regroupe par .date().",
+            "Sait que replace(tzinfo=ZoneInfo('America/Chicago')) sur la valeur naïve ne fait qu'étiqueter l'heure UTC comme heure de Chicago, sans conversion, et affiche ici {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7}.",
+            "Sait que astimezone() sur un datetime naïf le traite comme l'heure locale de la machine. Le résultat est juste sur un serveur en UTC et faux ailleurs : avec TZ=Asia/Tokyo il affiche {'2026-03-07': 12, '2026-03-08': 13}.",
+            "Traite le déploiement : zoneinfo lit la base de fuseaux du système, donc sous Windows, ou dans une image qui n'en a pas, il faut ajouter le paquet tzdata de PyPI. Note que la journée locale du 2026-03-08 dure 23 heures, ce qui compte pour des moyennes horaires.",
+            "Teste avec des relevés fixes de part et d'autre des changements de printemps et d'automne (2026-03-08 et 2026-11-01 à Chicago), et lance les tests avec plusieurs valeurs de TZ."
+          ],
+          "pitfalls": [
+            "Remplacer le six par un cinq, ce qui ne fait que déplacer le bug vers les mois d'hiver.",
+            "Appeler astimezone() sur la valeur naïve, ce qui passe sur une machine de CI en UTC et échoue sur un portable dans un autre fuseau.",
+            "Utiliser replace(tzinfo=ZoneInfo(...)) comme s'il convertissait, alors qu'il change seulement l'étiquette.",
+            "Soustraire deux datetime conscients qui partagent le même ZoneInfo en attendant une durée écoulée. Python renvoie alors l'écart d'heure murale : de 01:00 à 03:00 le 2026-03-08, cela donne 2 heures, pas 1."
+          ],
+          "followUps": [
+            "Le 2026-11-01, l'heure locale 01:30 existe deux fois à Chicago. Comment l'attribut fold choisit-il laquelle vous obtenez, et quand cela compte-t-il pour ce flux ?",
+            "Le flux passe à des heures locales de Chicago sans décalage. Que peut-on récupérer, et que perd-on ?"
+          ]
+        },
+        "de": {
+          "title": "Tägliche Wassersummen in Python, die nach der Sommerzeitumstellung auf den falschen Tag rutschen",
+          "prompt": "Ein Wasserversorger in Chicago (nennen wir ihn Brackenfold Water) erhält Zählerstände als naive UTC-Zeitstempel. Das Snippet macht daraus lokale Tage, indem es sechs Stunden abzieht, und gibt {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3} aus. Die Zähleranzeige des Kunden zeigt für diese Tage aber 12, 6 und 7. Die US-Sommerzeit begann am 2026-03-08. Erklären Sie den Unterschied, korrigieren Sie den Code nur mit der Standardbibliothek, sodass er {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7} ausgibt, und sagen Sie, wie Sie das testen würden.",
+          "hints": [
+            "Welchen Abstand zu UTC hat Chicago vor und nach 02:00 Ortszeit am 2026-03-08?",
+            "Rechnen Sie jeden Messwert von Hand mit dem richtigen Offset um. Welcher landet an einem anderen Tag?",
+            "Das Modul zoneinfo gehört seit Python 3.9 zur Standardbibliothek. Was braucht ein naiver UTC-Wert, bevor Sie ihn umrechnen?"
+          ],
+          "goodAnswerOutline": [
+            "Erklärt den Fehler: Chicago liegt im Winter bei UTC-6 (CST) und nach der Umstellung bei UTC-5 (CDT). Der Wert von 2026-03-09 05:30 UTC ist Ortszeit 00:30 am 9. März, minus sechs Stunden ergibt aber 23:30 am 8. März, also landen 4 Einheiten am falschen Tag.",
+            "Korrigiert, indem UTC angehängt und mit der IANA-Zone umgerechnet wird: datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago')), danach Gruppierung nach .date().",
+            "Weiß, dass replace(tzinfo=ZoneInfo('America/Chicago')) auf dem naiven Wert die UTC-Uhrzeit nur als Chicagoer Zeit etikettiert, ohne umzurechnen, und hier {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7} ausgibt.",
+            "Weiß, dass astimezone() einen naiven datetime als Ortszeit der Maschine behandelt. Auf einem Server in UTC stimmt das Ergebnis, anderswo nicht: Mit TZ=Asia/Tokyo kommt {'2026-03-07': 12, '2026-03-08': 13} heraus.",
+            "Denkt an den Betrieb: zoneinfo liest die Zeitzonendatenbank des Systems, unter Windows oder in einem Image ohne diese Daten braucht es das Paket tzdata von PyPI. Merkt an, dass der Ortstag 2026-03-08 nur 23 Stunden hat, was für Stundenmittelwerte zählt.",
+            "Testet mit festen Messwerten vor und nach der Umstellung im Frühjahr und Herbst (2026-03-08 und 2026-11-01 in Chicago) und führt die Tests mit mehr als einer TZ-Einstellung aus."
+          ],
+          "pitfalls": [
+            "Die Sechs durch eine Fünf ersetzen, womit der Fehler nur in die Wintermonate wandert.",
+            "astimezone() auf den naiven Wert anwenden, was auf einem CI-Rechner in UTC besteht und auf einem Laptop in anderer Zone scheitert.",
+            "replace(tzinfo=ZoneInfo(...)) wie eine Umrechnung verwenden, obwohl es die Zeit nur umetikettiert.",
+            "Zwei zonenbewusste datetime-Werte mit demselben ZoneInfo subtrahieren und die verstrichene Zeit erwarten. Python liefert dort die Differenz der Uhrzeiten, also ergibt 01:00 bis 03:00 am 2026-03-08 zwei Stunden statt einer."
+          ],
+          "followUps": [
+            "Am 2026-11-01 gibt es die Ortszeit 01:30 in Chicago zweimal. Wie entscheidet das Attribut fold, welche Sie bekommen, und wann spielt das für diesen Feed eine Rolle?",
+            "Der Feed liefert künftig Chicagoer Ortszeiten ohne Offset. Was lässt sich wiederherstellen und was nicht?"
+          ]
+        },
+        "ar": {
+          "title": "مجاميع مياه يومية في Python تنتقل إلى اليوم الخطأ بعد تغيير التوقيت الصيفي",
+          "prompt": "تتلقى شركة مياه في شيكاغو (لنسمّها Brackenfold Water) قراءات العدادات كطوابع زمنية بتوقيت UTC دون منطقة زمنية (naive). يحوّلها المقتطف إلى أيام محلية بطرح ست ساعات ويطبع {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3}، لكن شاشة العدادات لدى العميل تعرض 12 و6 و7 لتلك الأيام. بدأ التوقيت الصيفي الأمريكي في 2026-03-08. اشرح سبب الفرق، وأصلح الشيفرة باستخدام المكتبة القياسية فقط لتطبع {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7}، وقل كيف ستختبرها.",
+          "hints": [
+            "ما فرق شيكاغو عن UTC قبل الساعة 02:00 بالتوقيت المحلي يوم 2026-03-08 وبعدها؟",
+            "حوّل كل قراءة يدويًا بالفرق الصحيح. أيها يقع في يوم مختلف؟",
+            "الوحدة zoneinfo جزء من المكتبة القياسية منذ Python 3.9. ماذا تحتاج قيمة UTC بلا منطقة زمنية قبل أن تحوّلها؟"
+          ],
+          "goodAnswerOutline": [
+            "يشرح الخلل: شيكاغو على UTC-6 شتاءً (CST) وعلى UTC-5 بعد التغيير (CDT). القراءة 2026-03-09 05:30 UTC هي 00:30 يوم 9 مارس بالتوقيت المحلي، لكن طرح ست ساعات يضعها في 23:30 يوم 8 مارس، فتذهب 4 وحدات إلى اليوم الخطأ.",
+            "يصلحه بإرفاق UTC ثم التحويل بمنطقة IANA: datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago'))، ثم التجميع حسب .date().",
+            "يعرف أن replace(tzinfo=ZoneInfo('America/Chicago')) على القيمة بلا منطقة لا يفعل سوى وسم وقت UTC على أنه وقت شيكاغو دون تحويل، ويطبع هنا {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7}.",
+            "يعرف أن astimezone() على datetime بلا منطقة يعامله كوقت محلي للجهاز. النتيجة صحيحة على خادم مضبوط على UTC وخاطئة في غيره: مع TZ=Asia/Tokyo يطبع {'2026-03-07': 12, '2026-03-08': 13}.",
+            "يتناول النشر: تقرأ zoneinfo قاعدة بيانات المناطق الزمنية في النظام، لذا يلزم على Windows أو في صورة حاوية لا تتضمنها إضافة الحزمة tzdata من PyPI. ويلاحظ أن اليوم المحلي 2026-03-08 فيه 23 ساعة، وهذا مهم للمتوسطات بالساعة.",
+            "يختبر بقراءات ثابتة على جانبي تغييري الربيع والخريف (2026-03-08 و2026-11-01 في شيكاغو)، ويشغّل الاختبارات بأكثر من قيمة لـ TZ."
+          ],
+          "pitfalls": [
+            "تغيير الست إلى خمس، وهذا ينقل الخلل إلى أشهر الشتاء فقط.",
+            "استدعاء astimezone() على القيمة بلا منطقة، فينجح على جهاز CI مضبوط على UTC ويفشل على حاسوب محمول في منطقة أخرى.",
+            "استخدام replace(tzinfo=ZoneInfo(...)) كأنه يحوّل، بينما هو يغيّر الوسم فقط.",
+            "طرح قيمتي datetime واعيتين بالمنطقة تتشاركان ZoneInfo واحدًا وتوقّع الزمن المنقضي. تعيد Python هنا فرق وقت الساعة، فمن 01:00 إلى 03:00 يوم 2026-03-08 تكون النتيجة ساعتين لا ساعة واحدة."
+          ],
+          "followUps": [
+            "في 2026-11-01 يتكرر الوقت المحلي 01:30 مرتين في شيكاغو. كيف تحدد السمة fold أيهما تحصل عليه، ومتى يهم ذلك في هذا التدفق؟",
+            "صار التدفق يرسل أوقات شيكاغو المحلية دون إزاحة. ما الذي يمكن استعادته وما الذي لا يمكن؟"
+          ]
+        },
+        "ru": {
+          "title": "Суточные объёмы воды в Python уходят не в тот день после перехода на летнее время",
+          "prompt": "Водоканал в Чикаго (назовём его Brackenfold Water) получает показания счётчиков как наивные метки времени UTC (без зоны). Фрагмент кода переводит их в местные дни, вычитая шесть часов, и печатает {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3}, а экран учёта у самого клиента показывает за эти дни 12, 6 и 7. Летнее время в США началось 2026-03-08. Объясните расхождение, исправьте код только средствами стандартной библиотеки, чтобы он печатал {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7}, и расскажите, как вы будете это тестировать.",
+          "hints": [
+            "Каково смещение Чикаго от UTC до и после 02:00 по местному времени 2026-03-08?",
+            "Переведите каждое показание вручную с правильным смещением. Какое из них попадает в другой день?",
+            "Модуль zoneinfo входит в стандартную библиотеку начиная с Python 3.9. Что нужно наивному значению UTC перед преобразованием?"
+          ],
+          "goodAnswerOutline": [
+            "Объясняет ошибку: зимой Чикаго живёт по UTC-6 (CST), а после перехода по UTC-5 (CDT). Показание 2026-03-09 05:30 UTC по местному времени приходится на 00:30 9 марта, а минус шесть часов даёт 23:30 8 марта, и 4 единицы уходят не в тот день.",
+            "Исправляет, присваивая UTC и преобразуя через зону IANA: datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago')), затем группирует по .date().",
+            "Знает, что replace(tzinfo=ZoneInfo('America/Chicago')) для наивного значения лишь помечает время UTC как чикагское без пересчёта и здесь печатает {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7}.",
+            "Знает, что astimezone() для наивного datetime считает его местным временем машины. На сервере в UTC результат верный, в других местах нет: с TZ=Asia/Tokyo печатается {'2026-03-07': 12, '2026-03-08': 13}.",
+            "Учитывает развёртывание: zoneinfo читает системную базу часовых поясов, поэтому в Windows или в образе без неё нужен пакет tzdata из PyPI. Отмечает, что местные сутки 2026-03-08 длятся 23 часа, что важно для почасовых средних.",
+            "Тестирует на фиксированных показаниях по обе стороны весеннего и осеннего переходов (2026-03-08 и 2026-11-01 в Чикаго) и запускает тесты при нескольких значениях TZ."
+          ],
+          "pitfalls": [
+            "Заменить шестёрку на пятёрку, что лишь переносит ошибку на зимние месяцы.",
+            "Вызвать astimezone() для наивного значения: тест проходит на CI-машине в UTC и падает на ноутбуке в другом поясе.",
+            "Использовать replace(tzinfo=ZoneInfo(...)) как преобразование, хотя он только меняет пометку.",
+            "Вычитать два datetime с одной и той же ZoneInfo и ждать прошедшее время. Python в этом случае возвращает разницу показаний часов, поэтому с 01:00 до 03:00 2026-03-08 получается 2 часа, а не 1."
+          ],
+          "followUps": [
+            "2026-11-01 местное время 01:30 в Чикаго наступает дважды. Как атрибут fold решает, какое из них вы получите, и когда это важно для этого потока данных?",
+            "Поток переходит на местное чикагское время без смещения. Что можно восстановить, а что нет?"
+          ]
+        },
+        "zh": {
+          "title": "Python 中每日用水量在夏令时切换后被算到错误的日期",
+          "prompt": "芝加哥的一家供水公司（暂且叫它 Brackenfold Water）收到的水表读数是不带时区的 UTC 时间戳（naive）。这段代码通过减去六小时把它们换算成本地日期，输出 {'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3}，但客户自己的水表界面上这几天显示的是 12、6 和 7。美国夏令时于 2026-03-08 开始。请解释差异，只用标准库修复代码，使其输出 {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7}，并说明你会如何测试。",
+          "hints": [
+            "2026-03-08 当地时间 02:00 之前和之后，芝加哥与 UTC 的偏移分别是多少？",
+            "用正确的偏移手工换算每条读数。哪一条落到了另一天？",
+            "zoneinfo 模块自 Python 3.9 起就在标准库中。一个不带时区的 UTC 值在换算前需要先得到什么？"
+          ],
+          "goodAnswerOutline": [
+            "解释错误：芝加哥冬季是 UTC-6（CST），切换后是 UTC-5（CDT）。2026-03-09 05:30 UTC 的读数在当地是 3 月 9 日 00:30，但减六小时会把它放到 3 月 8 日 23:30，于是 4 个单位被算到了错误的日期。",
+            "修复方法是先附上 UTC，再用 IANA 时区换算：datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago'))，然后按 .date() 分组。",
+            "知道对 naive 值调用 replace(tzinfo=ZoneInfo('America/Chicago')) 只是把 UTC 时钟时间标记成芝加哥时间而不做换算，这里会输出 {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7}。",
+            "知道对 naive 的 datetime 调用 astimezone() 会把它当作本机的本地时间。在设为 UTC 的服务器上结果正确，换个环境就错：设置 TZ=Asia/Tokyo 时输出 {'2026-03-07': 12, '2026-03-08': 13}。",
+            "考虑部署：zoneinfo 读取系统的时区数据库，所以在 Windows 或不含时区数据的镜像中需要从 PyPI 安装 tzdata 包。指出 2026-03-08 这个本地日只有 23 小时，这对按小时求平均很重要。",
+            "用固定读数在春季和秋季两次切换的前后做测试（芝加哥的 2026-03-08 和 2026-11-01），并在不止一种 TZ 设置下运行测试。"
+          ],
+          "pitfalls": [
+            "把六改成五，只是把错误挪到了冬季月份。",
+            "对 naive 值调用 astimezone()，在设为 UTC 的 CI 机器上测试通过，到了其他时区的笔记本上就出错。",
+            "把 replace(tzinfo=ZoneInfo(...)) 当作换算来用，其实它只是改了标签。",
+            "把两个共用同一个 ZoneInfo 的带时区 datetime 相减并期望得到经过的时长。Python 此时返回的是时钟读数之差，所以 2026-03-08 从 01:00 到 03:00 得到 2 小时，而不是 1 小时。"
+          ],
+          "followUps": [
+            "2026-11-01 芝加哥当地时间 01:30 会出现两次。fold 属性如何决定你得到的是哪一个？对这个数据源来说，什么时候这一点很重要？",
+            "数据源改为发送不带偏移的芝加哥本地时间。哪些信息能恢复，哪些不能？"
+          ]
+        },
+        "ja": {
+          "title": "夏時間の切り替え後に Python の日次水量の合計が別の日にずれる",
+          "prompt": "シカゴの水道事業者（仮に Brackenfold Water と呼びます）は、メーターの測定値をタイムゾーンなし（naive）の UTC タイムスタンプで受け取っています。スニペットは6時間を引いて現地の日付に変換し、{'2026-03-07': 12, '2026-03-08': 10, '2026-03-09': 3} と出力しますが、顧客自身のメーター画面ではこの3日間が12、6、7と表示されています。米国の夏時間は 2026-03-08 に始まりました。この差を説明し、標準ライブラリだけでコードを直して {'2026-03-07': 12, '2026-03-08': 6, '2026-03-09': 7} と出力させ、どうテストするかを述べてください。",
+          "hints": [
+            "2026-03-08 の現地時刻 02:00 の前と後で、シカゴの UTC からのオフセットはいくつですか。",
+            "正しいオフセットで各測定値を手で変換してください。別の日に入るのはどれですか。",
+            "zoneinfo モジュールは Python 3.9 から標準ライブラリにあります。タイムゾーンなしの UTC の値は、変換する前に何が必要ですか。"
+          ],
+          "goodAnswerOutline": [
+            "バグを説明します。シカゴは冬は UTC-6（CST）、切り替え後は UTC-5（CDT）です。2026-03-09 05:30 UTC の測定値は現地では3月9日 00:30 ですが、6時間引くと3月8日 23:30 になり、4単位が別の日に入ります。",
+            "UTC を付けてから IANA ゾーンで変換して直します。datetime.fromisoformat(ts).replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/Chicago')) とし、.date() で集計します。",
+            "naive な値に replace(tzinfo=ZoneInfo('America/Chicago')) を使うと、UTC の時計時刻にシカゴ時間というラベルを付けるだけで変換はされず、ここでは {'2026-03-07': 5, '2026-03-08': 13, '2026-03-09': 7} と出力されることを知っています。",
+            "naive な datetime に astimezone() を使うと、マシンのローカル時刻として扱われることを知っています。UTC に設定したサーバーでは正しく、それ以外では誤ります。TZ=Asia/Tokyo では {'2026-03-07': 12, '2026-03-08': 13} と出力されます。",
+            "デプロイにも触れます。zoneinfo はシステムのタイムゾーンデータベースを読むので、Windows やそれを含まないイメージでは PyPI の tzdata パッケージを追加します。2026-03-08 の現地の1日は23時間しかなく、時間ごとの平均に影響する点にも触れます。",
+            "春と秋の切り替え（シカゴの 2026-03-08 と 2026-11-01）の前後に固定の測定値を置いてテストし、複数の TZ 設定でテストを実行します。"
+          ],
+          "pitfalls": [
+            "6を5に変えること。バグが冬の月に移るだけです。",
+            "naive な値に astimezone() を呼ぶこと。UTC に設定された CI マシンでは通り、別のタイムゾーンのノート PC では失敗します。",
+            "replace(tzinfo=ZoneInfo(...)) を変換のつもりで使うこと。実際にはラベルを付け替えるだけです。",
+            "同じ ZoneInfo を持つ aware な datetime 同士を引き算して経過時間を期待すること。この場合 Python は時計の表示の差を返すので、2026-03-08 の 01:00 から 03:00 は1時間ではなく2時間になります。"
+          ],
+          "followUps": [
+            "2026-11-01 には、シカゴの現地時刻 01:30 が2回あります。fold 属性はどちらを得るかをどう決めますか。このフィードでそれが問題になるのはどんなときですか。",
+            "フィードがオフセットなしのシカゴ現地時刻を送るようになりました。何は復元でき、何はできませんか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

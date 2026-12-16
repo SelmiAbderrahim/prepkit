@@ -1,0 +1,80 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds
+.next/
+.next-*/
+out/
+build/
+dist/
+next-env.d.ts
+
+# Tests and reports
+.vitest/
+.playwright/
+.lighthouse*/
+playwright-report/
+test-results/
+coverage/
+
+# Environment: never commit secrets
+.env
+.env.*
+!.env.example
+.envrc
+.direnv/
+
+# Keys and certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Databases, dumps and archives
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+!/drizzle/*.sql
+*.dump
+*.backup
+*.7z
+*.gz
+*.rar
+*.tar
+*.tgz
+*.zip
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+.cache/
+gitleaks-report.*
+
+# Editors and operating systems
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Country database from `make visitors-geo-update`
+/.geoip/
+
+# Local notes and agent configuration
+/.claude/
+/.mcp.json
+/docs/internal/
+/marketing/
+/prompt-executor/
+/prompts/

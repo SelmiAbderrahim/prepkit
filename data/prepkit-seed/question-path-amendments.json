@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "decision": "OD-3X-03",
+  "reviewedAt": "2026-10-05",
+  "reviewer": "prepkit-3x 06 (backend-developer), prompt 01 ledger method",
+  "sourceId": "tech-interview-handbook",
+  "repository": "yangshun/tech-interview-handbook",
+  "sourceCommit": "e1d28e8886c0b6ff3e50da991ce0e895134ddc59",
+  "licenseId": "mit",
+  "licensePath": "LICENSE",
+  "licenseSha256": "32fa4846f7ff3795bc51bfeb7d2a902d69a3e06f74ad472702bcff587009bc2e",
+  "sections": ["Essential questions", "Recommended practice questions"],
+  "allowedFields": ["title", "externalUrl", "topicId", "listSection"],
+  "excluded": "All page prose, techniques, corner cases, complexity tables, course and resource links, code, images and every non-LeetCode link. LeetCode statements, examples and solutions stay excluded. No difficulty or pattern is presented on these pages, so none is inferred.",
+  "publicationRule": "Candidates are staged only. A candidate counts toward the floor and may be imported only after its exact URL has a verified link status within the freshness window and a cleared source supplies difficulty and pattern evidence.",
+  "files": [
+    {
+      "path": "apps/website/contents/algorithms/array.md",
+      "sha256": "8dcee66b8a3a99efb89459731c6a4d1be0464dade8a25669c41f94321cdbcfe6",
+      "gitBlobSha": "c9e354bb74c2400e0f82dbe1b8c52e8d171bafcb",
+      "topicId": "arrays"
+    },
+    {
+      "path": "apps/website/contents/algorithms/binary.md",
+      "sha256": "9aedf35ba31053890915fae3daa28b6a7914418ceaa4f9df05e55b52db823c93",
+      "gitBlobSha": "4ae7202469bfc1ea10a92895a7243cd569f56c37",
+      "topicId": "bit-manipulation"
+    },
+    {
+      "path": "apps/website/contents/algorithms/dynamic-programming.md",
+      "sha256": "4001aa38d5dc0a0708d41f1e4483bebeeede27b0b07465dd6590a6efd35fc4c1",
+      "gitBlobSha": "ed5bbfc0132755deeb8bece182882be5102981bd",
+      "topicId": "dynamic-programming"
+    },
+    {
+      "path": "apps/website/contents/algorithms/graph.md",
+      "sha256": "27fdaab564535cb65403e3db99923ea6f7e878b819058b73ff3dacbfc83afd9d",
+      "gitBlobSha": "77fab1b3aa5d2618336035a391fe3961bf4abe96",
+      "topicId": "graphs"
+    },
+    {
+      "path": "apps/website/contents/algorithms/heap.md",
+      "sha256": "b6db88bad2c91349b51104e8ab75cf711a47d53321e9f1cfc2c705782aeb17bd",
+      "gitBlobSha": "9e5a6606e7e4b7626a8975e6edfb737d203600f3",
+      "topicId": "heaps"
+    },
+    {
+      "path": "apps/website/contents/algorithms/interval.md",
+      "sha256": "e0d2286c09aa8b77b9be084e897537444b423fa7870622a870ea88cbd6772e66",
+      "gitBlobSha": "f3cbb82838f622480d44b96ee6dea7a99b34c3a6",
+      "topicId": "intervals"
+    },
+    {
+      "path": "apps/website/contents/algorithms/linked-list.md",
+      "sha256": "8432e00754c79e2c8e886c2b9b72b7c411acba2b46121ac9bd36dfc72e92725e",
+      "gitBlobSha": "38dd9d7eda4f22bc0ecdab18952bb3271c195780",
+      "topicId": "linked-lists"
+    },
+    {
+      "path": "apps/website/contents/algorithms/math.md",
+      "sha256": "2aee3035f445eef88da88a6e37b02f01bb1aafcea18db0963e00b34d3df4e616",
+      "gitBlobSha": "683514650470e60de470a035354fcf6ed98ece33",
+      "topicId": "mathematics"
+    },
+    {
+      "path": "apps/website/contents/algorithms/recursion.md",
+      "sha256": "52a42f2b8624c6ea11552b483adab4e84994dfc32df86beafbda590d8545d2bb",
+      "gitBlobSha": "94bc6dcc03759c4ee82949c34beb0e546f5a783d",
+      "topicId": "recursion"
+    },
+    {
+      "path": "apps/website/contents/algorithms/stack.md",
+      "sha256": "ff7a81eb30806a790226d75b82af2bbfbc8c4595fd50798cfbc4fd1c52708104",
+      "gitBlobSha": "1b2f8935f2b8822cc356bc0296f4e4468948b022",
+      "topicId": "stacks"
+    },
+    {
+      "path": "apps/website/contents/algorithms/string.md",
+      "sha256": "5ae9c388da3829c972dc721d17129c75bf222d70c52aef76cebb67c2ae908c45",
+      "gitBlobSha": "77d8adc854bc6268b90f470457afae81d33ba08d",
+      "topicId": "strings"
+    },
+    {
+      "path": "apps/website/contents/algorithms/tree.md",
+      "sha256": "37058274f192db8993eb61b441c4e44038ab4f67de6b61a99d11a777ad929704",
+      "gitBlobSha": "66a1ee4db5f4ba2643bc2c09bd0d91731521a9ab",
+      "topicId": "trees"
+    }
+  ],
+  "rejectedFiles": [
+    {
+      "path": "apps/website/contents/algorithms/geometry.md",
+      "sha256": "25844b81dba61247a934f1b6d0adda3b543ef9550cd661bfc6883bf7225d45be",
+      "gitBlobSha": "dff02f4c27753599517d961d493b3208e96ac6cb",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    },
+    {
+      "path": "apps/website/contents/algorithms/hash-table.md",
+      "sha256": "d349840054b19e682e0297f191ad2eabd63486f61997ed26405af4cd3dd5214a",
+      "gitBlobSha": "e6a4f1758b188baed89efb461ec5f9785ec518c4",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    },
+    {
+      "path": "apps/website/contents/algorithms/matrix.md",
+      "sha256": "7900d664d968bf7b171f0da3dca41c778912708719cb8f5af71d434060ae20d8",
+      "gitBlobSha": "58128fec9e034eb9f9efac341c7bcaab4603ef67",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    },
+    {
+      "path": "apps/website/contents/algorithms/queue.md",
+      "sha256": "6223df7133c435f9d9db45f08200ee4ee71a3d6ffede4d9925941141b2b8091b",
+      "gitBlobSha": "3d3309b286b9ae01512c9757460d9fa51bbe6035",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    },
+    {
+      "path": "apps/website/contents/algorithms/sorting-searching.md",
+      "sha256": "aeebbbe50a37c9ad0457d2d7b9afd9fb328828d7eda9558194e6f7320e783e91",
+      "gitBlobSha": "ab01716642fb376bfecb3fd76741657ac514303c",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    },
+    {
+      "path": "apps/website/contents/algorithms/study-cheatsheet.md",
+      "sha256": "c28cc9019049ceabb76e50ecd2b2f2a8349f85ba433c5cd0661f728c51a63ced",
+      "gitBlobSha": "e1cc3bc5b730ecf63cc104cdf48b793c4a37d789",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    },
+    {
+      "path": "apps/website/contents/algorithms/trie.md",
+      "sha256": "a88b5b040606113743849c6b6c5587fd6a2b2f19cddfa161d5693134d5e99d56",
+      "gitBlobSha": "3e70298b6fb8ccb8c3983f527bb954bd310da0d1",
+      "reason": "No registered PrepKit topic matches this page; mapping it to a neighbouring topic would be a guess."
+    }
+  ]
+}

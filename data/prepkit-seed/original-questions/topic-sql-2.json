@@ -1,0 +1,1398 @@
+{
+  "version": 1,
+  "batch": "topic-sql-2",
+  "questions": [
+    {
+      "slug": "sql-fde-sensor-reporting-gaps",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE readings (\n  device_id text         NOT NULL,\n  read_at   timestamptz  NOT NULL,\n  temp_c    numeric(4,1) NOT NULL,\n  PRIMARY KEY (device_id, read_at)\n);\n\nINSERT INTO readings VALUES\n  ('fr-01', '2026-11-02 00:00+00', 3.1),\n  ('fr-01', '2026-11-02 01:00+00', 3.2),\n  ('fr-01', '2026-11-02 04:30+00', 3.4),\n  ('fr-01', '2026-11-02 05:00+00', 3.3),\n  ('fr-02', '2026-11-02 00:00+00', 2.9),\n  ('fr-02', '2026-11-02 02:00+00', 3.0),\n  ('fr-02', '2026-11-02 06:15+00', 3.1),\n  ('fr-03', '2026-11-02 03:00+00', 4.0);\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Finding reporting gaps longer than two hours in freezer sensor data",
+          "prompt": "You are onboarding a cold-storage operator (call it Coldmere) whose freezer sensors should report every 15 minutes. Its compliance team wants every silence longer than two hours: the device, the last reading before the silence, the first reading after it, and the length. Using the readings table and the trimmed sample below, write the query in PostgreSQL. On the sample it must return exactly two rows: fr-01 from 01:00 to 04:30 (3 hours 30 minutes) and fr-02 from 02:00 to 06:15 (4 hours 15 minutes). The gap of exactly two hours on fr-02 is not reported, and fr-03, which has a single reading, produces nothing.",
+          "hints": [
+            "For each reading, which one other row do you need to compare it with?",
+            "A window function can bring the previous reading of the same device onto the current row. How do you partition and order that window?",
+            "You cannot filter on a window function in the WHERE clause of the same query. Where does the two-hour condition go?"
+          ],
+          "goodAnswerOutline": [
+            "Uses LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at) to put each device's previous reading next to the current one. Without PARTITION BY, the first reading of fr-02 would be compared with the last reading of fr-01.",
+            "Computes read_at - prev_at, which is an interval for timestamptz, and keeps rows where it is > interval '2 hours' in an outer query or CTE, because window functions are evaluated after WHERE.",
+            "Reads the boundary from the requirement: longer than two hours means >, so the exact two-hour gap on fr-02 is excluded. With >= the query returns three rows.",
+            "Notes that the first reading of each device has a NULL prev_at and the comparison is then not true, so a device with one reading, such as fr-03, drops out without a special case.",
+            "Covers cost: the primary key (device_id, read_at) matches the window's order, so PostgreSQL can often read the index instead of sorting. On a large table it limits read_at to the report period and includes the last reading before it, so a gap crossing the start is still found."
+          ],
+          "pitfalls": [
+            "Leaving out PARTITION BY device_id, so a gap is measured between readings from two different devices.",
+            "Using >= instead of >, which also reports the gap of exactly two hours on fr-02.",
+            "Putting the LAG expression in WHERE, which PostgreSQL rejects because window functions are not allowed there.",
+            "Writing a correlated subquery that looks up the latest earlier read_at for every row. It works, but it is harder to read and usually much slower than one window pass."
+          ],
+          "followUps": [
+            "The compliance team also wants devices that are silent right now. At 08:00 UTC, fr-01 has been quiet since 05:00 and fr-03 since 03:00. How do you report those?",
+            "How would you exclude gaps that fall inside the customer's planned maintenance windows?",
+            "The table holds two billion rows. How do you run this every day without scanning all of history?"
+          ]
+        },
+        "es": {
+          "title": "Detectar silencios de más de dos horas en los sensores de congeladores",
+          "prompt": "Estás incorporando a un operador de almacenes frigoríficos (llamémoslo Coldmere) cuyos sensores de congelador deberían enviar una lectura cada 15 minutos. Su equipo de cumplimiento quiere cada silencio de más de dos horas: el dispositivo, la última lectura antes del silencio, la primera lectura después y la duración. Con la tabla readings y la muestra reducida de abajo, escribe la consulta en PostgreSQL. Sobre la muestra debe devolver exactamente dos filas: fr-01 de 01:00 a 04:30 (3 horas y 30 minutos) y fr-02 de 02:00 a 06:15 (4 horas y 15 minutos). El hueco de exactamente dos horas en fr-02 no se informa, y fr-03, que solo tiene una lectura, no produce nada.",
+          "hints": [
+            "Para cada lectura, ¿con qué otra fila concreta necesitas compararla?",
+            "Una función de ventana puede traer la lectura anterior del mismo dispositivo a la fila actual. ¿Cómo particionas y ordenas esa ventana?",
+            "No puedes filtrar por una función de ventana en el WHERE de la misma consulta. ¿Dónde va la condición de las dos horas?"
+          ],
+          "goodAnswerOutline": [
+            "Usa LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at) para poner la lectura anterior de cada dispositivo junto a la actual. Sin PARTITION BY, la primera lectura de fr-02 se compararía con la última de fr-01.",
+            "Calcula read_at - prev_at, que con timestamptz es un interval, y conserva las filas donde es > interval '2 hours' en una consulta externa o una CTE, porque las funciones de ventana se evalúan después del WHERE.",
+            "Lee el límite en el requisito: más de dos horas significa >, así que el hueco de exactamente dos horas en fr-02 queda fuera. Con >= la consulta devuelve tres filas.",
+            "Observa que la primera lectura de cada dispositivo tiene prev_at NULL y la comparación no es verdadera, así que un dispositivo con una sola lectura, como fr-03, desaparece sin caso especial.",
+            "Habla del coste: la clave primaria (device_id, read_at) coincide con el orden de la ventana, así que PostgreSQL a menudo lee el índice en vez de ordenar. En una tabla grande limita read_at al periodo del informe e incluye la última lectura anterior, para no perder un hueco que cruza el inicio."
+          ],
+          "pitfalls": [
+            "Omitir PARTITION BY device_id, de modo que el hueco se mide entre lecturas de dos dispositivos distintos.",
+            "Usar >= en lugar de >, lo que también informa del hueco de exactamente dos horas en fr-02.",
+            "Poner la expresión LAG en el WHERE, algo que PostgreSQL rechaza porque ahí no se permiten funciones de ventana.",
+            "Escribir una subconsulta correlacionada que busca el read_at anterior más reciente para cada fila. Funciona, pero cuesta más leerla y suele ser mucho más lenta que una sola pasada con ventana."
+          ],
+          "followUps": [
+            "El equipo de cumplimiento también quiere los dispositivos que están callados ahora mismo. A las 08:00 UTC, fr-01 no envía nada desde las 05:00 y fr-03 desde las 03:00. ¿Cómo los informas?",
+            "¿Cómo excluirías los huecos que caen dentro de las ventanas de mantenimiento planificadas del cliente?",
+            "La tabla tiene dos mil millones de filas. ¿Cómo ejecutas esto cada día sin recorrer todo el histórico?"
+          ]
+        },
+        "fr": {
+          "title": "Repérer les silences de plus de deux heures dans les capteurs de congélateurs",
+          "prompt": "Vous intégrez un exploitant d'entrepôts frigorifiques (appelons-le Coldmere) dont les capteurs de congélateurs doivent envoyer une mesure toutes les 15 minutes. Son équipe conformité veut chaque silence de plus de deux heures : l'appareil, la dernière mesure avant le silence, la première mesure après, et la durée. À partir de la table readings et de l'échantillon réduit ci-dessous, écrivez la requête en PostgreSQL. Sur l'échantillon, elle doit renvoyer exactement deux lignes : fr-01 de 01:00 à 04:30 (3 heures 30) et fr-02 de 02:00 à 06:15 (4 heures 15). L'écart d'exactement deux heures sur fr-02 n'est pas signalé, et fr-03, qui n'a qu'une seule mesure, ne produit rien.",
+          "hints": [
+            "Pour chaque mesure, à quelle autre ligne précise devez-vous la comparer ?",
+            "Une fonction de fenêtrage peut amener la mesure précédente du même appareil sur la ligne courante. Comment partitionner et trier cette fenêtre ?",
+            "On ne peut pas filtrer sur une fonction de fenêtrage dans le WHERE de la même requête. Où placer la condition des deux heures ?"
+          ],
+          "goodAnswerOutline": [
+            "Utilise LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at) pour placer la mesure précédente de chaque appareil à côté de la mesure courante. Sans PARTITION BY, la première mesure de fr-02 serait comparée à la dernière de fr-01.",
+            "Calcule read_at - prev_at, qui est un interval pour timestamptz, et garde les lignes où il est > interval '2 hours' dans une requête externe ou une CTE, car les fonctions de fenêtrage sont évaluées après le WHERE.",
+            "Lit la borne dans l'exigence : plus de deux heures signifie >, donc l'écart d'exactement deux heures sur fr-02 est exclu. Avec >=, la requête renvoie trois lignes.",
+            "Remarque que la première mesure de chaque appareil a un prev_at NULL et que la comparaison n'est alors pas vraie : un appareil à mesure unique, comme fr-03, disparaît sans cas particulier.",
+            "Parle du coût : la clé primaire (device_id, read_at) suit l'ordre de la fenêtre, donc PostgreSQL peut souvent lire l'index au lieu de trier. Sur une grosse table, on limite read_at à la période du rapport en incluant la dernière mesure d'avant, pour ne pas rater un écart qui chevauche le début."
+          ],
+          "pitfalls": [
+            "Oublier PARTITION BY device_id, si bien que l'écart est mesuré entre deux appareils différents.",
+            "Utiliser >= au lieu de >, ce qui signale aussi l'écart d'exactement deux heures sur fr-02.",
+            "Mettre l'expression LAG dans le WHERE, ce que PostgreSQL refuse car les fonctions de fenêtrage n'y sont pas autorisées.",
+            "Écrire une sous-requête corrélée qui cherche le read_at antérieur le plus récent pour chaque ligne. Cela marche, mais c'est moins lisible et souvent bien plus lent qu'un seul passage de fenêtrage."
+          ],
+          "followUps": [
+            "L'équipe conformité veut aussi les appareils silencieux en ce moment. À 08:00 UTC, fr-01 ne dit plus rien depuis 05:00 et fr-03 depuis 03:00. Comment les signaler ?",
+            "Comment exclure les écarts qui tombent dans les fenêtres de maintenance planifiées du client ?",
+            "La table contient deux milliards de lignes. Comment lancer ce calcul chaque jour sans parcourir tout l'historique ?"
+          ]
+        },
+        "de": {
+          "title": "Meldelücken von mehr als zwei Stunden in Daten von Gefrierschranksensoren finden",
+          "prompt": "Sie binden einen Kühlhausbetreiber an (nennen wir ihn Coldmere), dessen Gefrierschranksensoren alle 15 Minuten einen Messwert senden sollen. Sein Compliance-Team möchte jede Funkstille von mehr als zwei Stunden sehen: das Gerät, den letzten Messwert davor, den ersten danach und die Dauer. Schreiben Sie die Abfrage in PostgreSQL anhand der Tabelle readings und der gekürzten Stichprobe unten. Auf der Stichprobe muss sie genau zwei Zeilen liefern: fr-01 von 01:00 bis 04:30 (3 Stunden 30 Minuten) und fr-02 von 02:00 bis 06:15 (4 Stunden 15 Minuten). Die Lücke von genau zwei Stunden bei fr-02 wird nicht gemeldet, und fr-03 mit nur einem Messwert liefert nichts.",
+          "hints": [
+            "Mit welcher anderen Zeile müssen Sie jeden Messwert vergleichen?",
+            "Eine Fensterfunktion kann den vorherigen Messwert desselben Geräts in die aktuelle Zeile holen. Wie partitionieren und sortieren Sie dieses Fenster?",
+            "Im WHERE derselben Abfrage können Sie nicht auf eine Fensterfunktion filtern. Wohin gehört die Zwei-Stunden-Bedingung?"
+          ],
+          "goodAnswerOutline": [
+            "Nutzt LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at), um den vorherigen Messwert jedes Geräts neben den aktuellen zu stellen. Ohne PARTITION BY würde der erste Wert von fr-02 mit dem letzten von fr-01 verglichen.",
+            "Berechnet read_at - prev_at, bei timestamptz ein interval, und behält Zeilen mit > interval '2 hours' in einer äußeren Abfrage oder CTE, weil Fensterfunktionen erst nach WHERE ausgewertet werden.",
+            "Liest die Grenze aus der Anforderung: mehr als zwei Stunden heißt >, also fällt die Lücke von genau zwei Stunden bei fr-02 weg. Mit >= liefert die Abfrage drei Zeilen.",
+            "Erkennt, dass der erste Wert jedes Geräts prev_at NULL hat und der Vergleich dann nicht wahr ist. Ein Gerät mit nur einem Wert wie fr-03 fällt so ohne Sonderfall heraus.",
+            "Spricht die Kosten an: Der Primärschlüssel (device_id, read_at) passt zur Sortierung des Fensters, daher kann PostgreSQL oft den Index lesen statt zu sortieren. Bei großen Tabellen wird read_at auf den Berichtszeitraum begrenzt, plus der letzte Wert davor, damit eine Lücke über den Beginn hinweg nicht verloren geht."
+          ],
+          "pitfalls": [
+            "PARTITION BY device_id weglassen, sodass die Lücke zwischen Messwerten zweier verschiedener Geräte gemessen wird.",
+            ">= statt > verwenden, wodurch auch die Lücke von genau zwei Stunden bei fr-02 gemeldet wird.",
+            "Den LAG-Ausdruck ins WHERE schreiben, was PostgreSQL ablehnt, weil Fensterfunktionen dort nicht erlaubt sind.",
+            "Eine korrelierte Unterabfrage schreiben, die für jede Zeile das letzte frühere read_at sucht. Das funktioniert, ist aber schwerer zu lesen und meist deutlich langsamer als ein einziger Fensterdurchlauf."
+          ],
+          "followUps": [
+            "Das Compliance-Team will auch Geräte sehen, die gerade jetzt still sind. Um 08:00 UTC sendet fr-01 seit 05:00 nichts mehr und fr-03 seit 03:00. Wie melden Sie diese?",
+            "Wie schließen Sie Lücken aus, die in geplante Wartungsfenster des Kunden fallen?",
+            "Die Tabelle hat zwei Milliarden Zeilen. Wie führen Sie das täglich aus, ohne die gesamte Historie zu lesen?"
+          ]
+        },
+        "ar": {
+          "title": "اكتشاف فترات انقطاع تزيد على ساعتين في بيانات حساسات المجمدات",
+          "prompt": "أنت تُدخل عميلًا جديدًا يشغّل مستودعات تبريد (لنسمّه Coldmere)، ويُفترض أن ترسل حساسات المجمدات لديه قراءة كل 15 دقيقة. يريد فريق الامتثال كل فترة صمت تزيد على ساعتين: الجهاز، وآخر قراءة قبل الصمت، وأول قراءة بعده، والمدة. اكتب الاستعلام في PostgreSQL باستخدام الجدول readings والعينة المختصرة أدناه. يجب أن يعيد على العينة صفين بالضبط: fr-01 من 01:00 إلى 04:30 (3 ساعات و30 دقيقة) وfr-02 من 02:00 إلى 06:15 (4 ساعات و15 دقيقة). لا تُذكر الفجوة التي تساوي ساعتين بالضبط في fr-02، ولا ينتج fr-03 شيئًا لأن له قراءة واحدة فقط.",
+          "hints": [
+            "بأي صف آخر بالتحديد تحتاج أن تقارن كل قراءة؟",
+            "يمكن لدالة نافذة أن تجلب القراءة السابقة للجهاز نفسه إلى الصف الحالي. كيف تقسّم هذه النافذة وكيف ترتّبها؟",
+            "لا يمكنك التصفية على دالة نافذة في WHERE الخاص بالاستعلام نفسه. أين يوضع شرط الساعتين إذن؟"
+          ],
+          "goodAnswerOutline": [
+            "يستخدم LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at) لوضع القراءة السابقة لكل جهاز بجانب القراءة الحالية. ومن دون PARTITION BY ستُقارن أول قراءة لـ fr-02 بآخر قراءة لـ fr-01.",
+            "يحسب read_at - prev_at، وهو من النوع interval مع timestamptz، ويُبقي الصفوف التي يكون فيها > interval '2 hours' في استعلام خارجي أو CTE، لأن دوال النافذة تُقيَّم بعد WHERE.",
+            "يأخذ الحد من المتطلب نفسه: أكثر من ساعتين تعني >، فتُستبعد فجوة الساعتين بالضبط في fr-02. ومع >= يعيد الاستعلام ثلاثة صفوف.",
+            "يلاحظ أن أول قراءة لكل جهاز قيمة prev_at فيها NULL فلا تكون المقارنة صحيحة، لذلك يختفي جهاز له قراءة واحدة مثل fr-03 دون معالجة خاصة.",
+            "يتناول التكلفة: المفتاح الأساسي (device_id, read_at) يطابق ترتيب النافذة، فيستطيع PostgreSQL غالبًا قراءة الفهرس بدل الفرز. وفي جدول كبير يحصر read_at في فترة التقرير ويضيف آخر قراءة قبلها، حتى لا تضيع فجوة تعبر بداية الفترة."
+          ],
+          "pitfalls": [
+            "إغفال PARTITION BY device_id، فتُقاس الفجوة بين قراءات جهازين مختلفين.",
+            "استخدام >= بدل >، فتظهر أيضًا فجوة الساعتين بالضبط في fr-02.",
+            "وضع تعبير LAG داخل WHERE، وهو ما يرفضه PostgreSQL لأن دوال النافذة غير مسموحة هناك.",
+            "كتابة استعلام فرعي مترابط يبحث لكل صف عن أحدث read_at سابق. يعمل، لكنه أصعب في القراءة وأبطأ بكثير عادةً من تمريرة نافذة واحدة."
+          ],
+          "followUps": [
+            "يريد فريق الامتثال أيضًا الأجهزة الصامتة الآن. في الساعة 08:00 UTC لم يرسل fr-01 شيئًا منذ 05:00 ولا fr-03 منذ 03:00. كيف تُظهرها في التقرير؟",
+            "كيف تستبعد الفجوات الواقعة داخل نوافذ الصيانة المخطط لها لدى العميل؟",
+            "في الجدول ملياران من الصفوف. كيف تشغّل هذا يوميًا دون مسح السجل كله؟"
+          ]
+        },
+        "ru": {
+          "title": "Поиск перерывов в данных датчиков морозильников длиннее двух часов",
+          "prompt": "Вы подключаете оператора холодильных складов (назовём его Coldmere), датчики морозильников которого должны присылать показание каждые 15 минут. Команде по соответствию нужен каждый период молчания длиннее двух часов: устройство, последнее показание перед ним, первое после и длительность. По таблице readings и сокращённой выборке ниже напишите запрос в PostgreSQL. На выборке он должен вернуть ровно две строки: fr-01 с 01:00 до 04:30 (3 часа 30 минут) и fr-02 с 02:00 до 06:15 (4 часа 15 минут). Перерыв ровно в два часа у fr-02 не попадает в отчёт, а fr-03 с единственным показанием ничего не даёт.",
+          "hints": [
+            "С какой именно другой строкой нужно сравнить каждое показание?",
+            "Оконная функция может подтянуть предыдущее показание того же устройства в текущую строку. Как разбить и упорядочить это окно?",
+            "Фильтровать по оконной функции в WHERE того же запроса нельзя. Куда тогда поставить условие про два часа?"
+          ],
+          "goodAnswerOutline": [
+            "Использует LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at), чтобы поставить предыдущее показание каждого устройства рядом с текущим. Без PARTITION BY первое показание fr-02 сравнивалось бы с последним показанием fr-01.",
+            "Вычисляет read_at - prev_at, что для timestamptz даёт interval, и оставляет строки с > interval '2 hours' во внешнем запросе или CTE, потому что оконные функции вычисляются после WHERE.",
+            "Берёт границу из требования: длиннее двух часов означает >, поэтому перерыв ровно в два часа у fr-02 исключён. С >= запрос вернёт три строки.",
+            "Замечает, что у первого показания каждого устройства prev_at равен NULL и сравнение не даёт истину, поэтому устройство с одним показанием, как fr-03, отпадает без особой обработки.",
+            "Говорит о стоимости: первичный ключ (device_id, read_at) совпадает с порядком окна, и PostgreSQL часто может читать индекс вместо сортировки. На большой таблице read_at ограничивают периодом отчёта и добавляют последнее показание до него, чтобы не потерять перерыв на границе."
+          ],
+          "pitfalls": [
+            "Забыть PARTITION BY device_id, и тогда перерыв меряется между показаниями двух разных устройств.",
+            "Написать >= вместо >, из-за чего в отчёт попадает и перерыв ровно в два часа у fr-02.",
+            "Поместить выражение LAG в WHERE: PostgreSQL отклонит запрос, потому что оконные функции там запрещены.",
+            "Написать коррелированный подзапрос, который для каждой строки ищет последнее более раннее read_at. Он работает, но читается хуже и обычно намного медленнее одного прохода окном."
+          ],
+          "followUps": [
+            "Команде нужны и устройства, которые молчат прямо сейчас. В 08:00 UTC fr-01 молчит с 05:00, а fr-03 с 03:00. Как вы их покажете?",
+            "Как исключить перерывы, которые приходятся на плановые окна обслуживания клиента?",
+            "В таблице два миллиарда строк. Как запускать это ежедневно, не сканируя всю историю?"
+          ]
+        },
+        "zh": {
+          "title": "在冷柜传感器数据中找出超过两小时的上报中断",
+          "prompt": "你正在为一家冷库运营商（暂且叫它 Coldmere）做接入，它的冷柜传感器应该每 15 分钟上报一次读数。合规团队希望看到每一段超过两小时的静默：设备、静默前的最后一次读数、静默后的第一次读数，以及时长。请根据下面的 readings 表和精简后的样例数据，用 PostgreSQL 写出查询。在样例上它必须恰好返回两行：fr-01 从 01:00 到 04:30（3 小时 30 分钟），fr-02 从 02:00 到 06:15（4 小时 15 分钟）。fr-02 上正好两小时的间隔不报告，而只有一条读数的 fr-03 不产生任何结果。",
+          "hints": [
+            "对每一条读数，你需要把它和哪一条其他行做比较？",
+            "窗口函数可以把同一设备的上一条读数带到当前行。这个窗口该怎么分区、怎么排序？",
+            "在同一个查询的 WHERE 里不能按窗口函数过滤。两小时的条件应该放在哪里？"
+          ],
+          "goodAnswerOutline": [
+            "用 LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at) 把每台设备的上一条读数放到当前读数旁边。如果没有 PARTITION BY，fr-02 的第一条读数会和 fr-01 的最后一条比较。",
+            "计算 read_at - prev_at（对 timestamptz 而言结果是 interval），并在外层查询或 CTE 中保留大于 interval '2 hours' 的行，因为窗口函数在 WHERE 之后才计算。",
+            "从需求中读出边界：超过两小时就是 >，所以 fr-02 上正好两小时的间隔被排除。用 >= 的话查询会返回三行。",
+            "注意到每台设备第一条读数的 prev_at 为 NULL，比较结果不为真，所以像 fr-03 这样只有一条读数的设备会自然被过滤掉，不需要特殊处理。",
+            "考虑成本：主键 (device_id, read_at) 与窗口的排序一致，PostgreSQL 往往可以直接读索引而不用排序。表很大时，把 read_at 限定在报告周期内，并带上周期开始前的最后一条读数，这样跨越起点的间隔也不会漏掉。"
+          ],
+          "pitfalls": [
+            "漏写 PARTITION BY device_id，结果把两台不同设备的读数之间的间隔算了进去。",
+            "用 >= 代替 >，把 fr-02 上正好两小时的间隔也报了出来。",
+            "把 LAG 表达式写进 WHERE，PostgreSQL 会拒绝执行，因为那里不允许使用窗口函数。",
+            "写一个相关子查询，为每一行查找更早的最近一次 read_at。它能得到结果，但更难读，通常也比一次窗口扫描慢得多。"
+          ],
+          "followUps": [
+            "合规团队还想知道此刻仍处于静默的设备。在 UTC 08:00，fr-01 从 05:00 起没有上报，fr-03 从 03:00 起没有上报。你如何把它们报告出来？",
+            "如何排除落在客户计划维护窗口内的间隔？",
+            "这张表有二十亿行。怎样每天运行这个查询而不扫描全部历史数据？"
+          ]
+        },
+        "ja": {
+          "title": "冷凍庫センサーのデータから2時間を超える報告の途切れを見つける",
+          "prompt": "冷蔵倉庫の運営会社（仮に Coldmere と呼びます）の導入を担当しています。同社の冷凍庫センサーは15分ごとに測定値を送るはずです。コンプライアンス担当チームは、2時間を超える無通信の期間をすべて知りたいと言っています。必要なのは、デバイス、無通信になる前の最後の測定値、再開後の最初の測定値、そして長さです。下の readings テーブルと抜粋したサンプルを使い、PostgreSQL でクエリを書いてください。サンプルではちょうど2行を返す必要があります。fr-01 の 01:00 から 04:30（3時間30分）と、fr-02 の 02:00 から 06:15（4時間15分）です。fr-02 のちょうど2時間の間隔は報告せず、測定値が1件しかない fr-03 からは何も出ません。",
+          "hints": [
+            "各測定値は、どの1行と比べる必要がありますか。",
+            "ウィンドウ関数を使うと、同じデバイスの直前の測定値を現在の行に持ってこられます。そのウィンドウはどう分割し、どう並べますか。",
+            "同じクエリの WHERE ではウィンドウ関数で絞り込めません。2時間の条件はどこに置きますか。"
+          ],
+          "goodAnswerOutline": [
+            "LAG(read_at) OVER (PARTITION BY device_id ORDER BY read_at) を使い、各デバイスの直前の測定値を現在の行の隣に置きます。PARTITION BY がないと、fr-02 の最初の測定値が fr-01 の最後の測定値と比べられてしまいます。",
+            "read_at - prev_at を計算し（timestamptz なら interval になります）、外側のクエリか CTE で > interval '2 hours' の行を残します。ウィンドウ関数は WHERE の後に評価されるためです。",
+            "境界は要件から読み取ります。2時間を超えるとは > のことなので、fr-02 のちょうど2時間の間隔は除外されます。>= にすると3行返ります。",
+            "各デバイスの最初の測定値では prev_at が NULL になり、比較は真になりません。そのため fr-03 のように測定値が1件だけのデバイスは、特別な処理なしで結果から消えます。",
+            "コストにも触れます。主キー (device_id, read_at) はウィンドウの並び順と一致するので、PostgreSQL はソートせずにインデックスを読めることが多いです。大きなテーブルでは read_at を報告期間に絞り、その直前の測定値も含めて、期間の始まりをまたぐ間隔を取りこぼさないようにします。"
+          ],
+          "pitfalls": [
+            "PARTITION BY device_id を書き忘れ、別々のデバイスの測定値の間で間隔を測ってしまうこと。",
+            "> ではなく >= を使い、fr-02 のちょうど2時間の間隔まで報告してしまうこと。",
+            "LAG の式を WHERE に書くこと。そこではウィンドウ関数が使えないため、PostgreSQL はエラーにします。",
+            "各行について直前の read_at を探す相関サブクエリを書くこと。結果は出ますが読みにくく、ウィンドウ関数で1回走査するより大幅に遅くなるのが普通です。"
+          ],
+          "followUps": [
+            "チームは、いま現在無通信のデバイスも知りたがっています。UTC 08:00 の時点で、fr-01 は 05:00 から、fr-03 は 03:00 から送信がありません。これをどう報告しますか。",
+            "顧客が計画したメンテナンス時間帯に入る間隔は、どう除外しますか。",
+            "テーブルが20億行あります。履歴全体を読まずに、これを毎日実行するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-fde-latest-record-per-order",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer"
+      ],
+      "difficulty": "easy",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE order_status_raw (\n  load_id   int       NOT NULL,  -- one id per load run, increasing\n  line_no   int       NOT NULL,  -- line number in the extract file\n  order_id  text      NOT NULL,\n  status    text      NOT NULL,\n  status_at timestamp NOT NULL,  -- export truncates to the minute\n  PRIMARY KEY (load_id, line_no)\n);\n\nINSERT INTO order_status_raw VALUES\n  (1, 1, 'A-100', 'placed',  '2026-11-03 09:00'),\n  (1, 2, 'A-101', 'placed',  '2026-11-03 09:05'),\n  (2, 1, 'A-100', 'placed',  '2026-11-03 09:00'),  -- file 1 loaded again\n  (2, 2, 'A-101', 'placed',  '2026-11-03 09:05'),\n  (3, 1, 'A-100', 'packed',  '2026-11-04 14:20'),\n  (3, 2, 'A-100', 'shipped', '2026-11-04 14:20'),\n  (3, 3, 'A-102', 'placed',  '2026-11-04 16:00');\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Keeping the current status of each order after a status feed was loaded twice",
+          "prompt": "A furniture retailer (call it Tamberly Home) sends you nightly order-status extracts, and your pipeline appends each file to order_status_raw. Last week an operator re-ran load 1, so every row from that file now appears twice. The export also truncates times to the minute, so two status changes for one order can share a status_at. Within a file, the export writes each order's changes in the order they happened. Write a query that returns one row per order_id with its current status, and explain how you break ties. On the sample rows the result must be exactly three rows: A-100 shipped, A-101 placed and A-102 placed.",
+          "hints": [
+            "Number each order's rows from newest to oldest and keep number 1.",
+            "For A-100, two rows share the latest status_at. What else in the table tells you which change came last?",
+            "Would your query return the same row for A-100 if you ran it again tomorrow on the same data?"
+          ],
+          "goodAnswerOutline": [
+            "Uses ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) in a subquery or CTE and keeps rn = 1 in the outer query.",
+            "Explains the tie-breakers: load_id puts later files first, and line_no follows the order of changes inside a file, so shipped (line 2) beats packed (line 1) for A-100. With status_at alone, PostgreSQL may return either row, and the answer can change between runs.",
+            "Notes that exact duplicates from the repeated load need no extra step: ROW_NUMBER gives one copy rn = 1 and the other a higher number.",
+            "Compares alternatives: joining to MAX(status_at) per order returns five rows on this data (A-100 twice and A-101 twice), and PostgreSQL's DISTINCT ON (order_id) with the same ORDER BY is shorter but not portable.",
+            "States the assumption behind the tie-break and confirms it with the customer. If line order inside a file is not reliable, the fix needs a status precedence (placed, packed, shipped) or a sequence number from the source system."
+          ],
+          "pitfalls": [
+            "Ordering only by status_at, so A-100 comes back as packed on some runs and shipped on others.",
+            "Using SELECT DISTINCT to remove duplicates, which keeps both A-100 rows because their status differs.",
+            "Running a one-off DELETE on the raw table and leaving the load as it was, so the next re-run creates duplicates again."
+          ],
+          "followUps": [
+            "How would you make the load itself idempotent, so that re-running a file adds no rows?",
+            "A correction arrives in load 4 with an older status_at than the current row. Which row should win, and how does your ORDER BY change?"
+          ]
+        },
+        "es": {
+          "title": "Conservar el estado actual de cada pedido tras cargar dos veces un feed de estados",
+          "prompt": "Un minorista de muebles (llamémoslo Tamberly Home) te envía cada noche extractos con el estado de los pedidos, y tu pipeline añade cada archivo a order_status_raw. La semana pasada un operador volvió a ejecutar la carga 1, así que cada fila de ese archivo aparece ahora dos veces. Además, la exportación trunca las horas al minuto, de modo que dos cambios de estado de un mismo pedido pueden compartir status_at. Dentro de un archivo, la exportación escribe los cambios de cada pedido en el orden en que ocurrieron. Escribe una consulta que devuelva una fila por order_id con su estado actual y explica cómo resuelves los empates. Sobre la muestra, el resultado debe tener exactamente tres filas: A-100 shipped, A-101 placed y A-102 placed.",
+          "hints": [
+            "Numera las filas de cada pedido de la más reciente a la más antigua y quédate con la número 1.",
+            "En A-100 hay dos filas con el mismo status_at más reciente. ¿Qué otro dato de la tabla indica cuál fue el último cambio?",
+            "¿Devolvería tu consulta la misma fila para A-100 si la ejecutaras mañana con los mismos datos?"
+          ],
+          "goodAnswerOutline": [
+            "Usa ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) en una subconsulta o CTE y se queda con rn = 1 en la consulta externa.",
+            "Explica los desempates: load_id pone primero los archivos más recientes y line_no sigue el orden de los cambios dentro de un archivo, así que shipped (línea 2) gana a packed (línea 1) en A-100. Solo con status_at, PostgreSQL puede devolver cualquiera de las dos filas y el resultado puede cambiar entre ejecuciones.",
+            "Señala que los duplicados exactos de la carga repetida no necesitan un paso extra: ROW_NUMBER da rn = 1 a una copia y un número mayor a la otra.",
+            "Compara alternativas: unir con MAX(status_at) por pedido devuelve cinco filas con estos datos (A-100 dos veces y A-101 dos veces), y DISTINCT ON (order_id) de PostgreSQL con el mismo ORDER BY es más corto pero no portable.",
+            "Expone la suposición detrás del desempate y la confirma con el cliente. Si el orden de líneas dentro del archivo no es fiable, hace falta una precedencia de estados (placed, packed, shipped) o un número de secuencia del sistema de origen."
+          ],
+          "pitfalls": [
+            "Ordenar solo por status_at, de modo que A-100 sale como packed en unas ejecuciones y como shipped en otras.",
+            "Usar SELECT DISTINCT para quitar duplicados, que conserva las dos filas de A-100 porque su estado es distinto.",
+            "Lanzar un DELETE puntual sobre la tabla bruta y dejar la carga igual, con lo que la siguiente reejecución vuelve a crear duplicados."
+          ],
+          "followUps": [
+            "¿Cómo harías que la propia carga sea idempotente, para que volver a procesar un archivo no añada filas?",
+            "Llega una corrección en la carga 4 con un status_at más antiguo que el de la fila actual. ¿Qué fila debe ganar y cómo cambia tu ORDER BY?"
+          ]
+        },
+        "fr": {
+          "title": "Garder le statut actuel de chaque commande après un double chargement du flux de statuts",
+          "prompt": "Un vendeur de meubles (appelons-le Tamberly Home) vous envoie chaque nuit des extractions de statuts de commande, et votre pipeline ajoute chaque fichier à order_status_raw. La semaine dernière, un opérateur a relancé le chargement 1 : chaque ligne de ce fichier apparaît donc deux fois. L'export tronque aussi les heures à la minute, si bien que deux changements de statut d'une même commande peuvent partager le même status_at. Dans un fichier, l'export écrit les changements de chaque commande dans l'ordre où ils se sont produits. Écrivez une requête qui renvoie une ligne par order_id avec son statut actuel, et expliquez comment vous départagez les égalités. Sur l'échantillon, le résultat doit compter exactement trois lignes : A-100 shipped, A-101 placed et A-102 placed.",
+          "hints": [
+            "Numérotez les lignes de chaque commande de la plus récente à la plus ancienne et gardez la numéro 1.",
+            "Pour A-100, deux lignes partagent le status_at le plus récent. Quelle autre information de la table indique le dernier changement ?",
+            "Votre requête renverrait-elle la même ligne pour A-100 si vous la relanciez demain sur les mêmes données ?"
+          ],
+          "goodAnswerOutline": [
+            "Utilise ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) dans une sous-requête ou une CTE et garde rn = 1 dans la requête externe.",
+            "Explique les critères de départage : load_id place les fichiers récents en premier et line_no suit l'ordre des changements dans un fichier, donc shipped (ligne 2) l'emporte sur packed (ligne 1) pour A-100. Avec status_at seul, PostgreSQL peut renvoyer l'une ou l'autre ligne, et le résultat peut varier d'une exécution à l'autre.",
+            "Note que les doublons exacts du chargement répété ne demandent aucune étape de plus : ROW_NUMBER donne rn = 1 à une copie et un numéro plus grand à l'autre.",
+            "Compare les variantes : une jointure sur MAX(status_at) par commande renvoie cinq lignes ici (A-100 deux fois et A-101 deux fois), et DISTINCT ON (order_id) de PostgreSQL avec le même ORDER BY est plus court mais non portable.",
+            "Énonce l'hypothèse derrière le départage et la valide avec le client. Si l'ordre des lignes dans un fichier n'est pas fiable, il faut une priorité de statuts (placed, packed, shipped) ou un numéro de séquence du système source."
+          ],
+          "pitfalls": [
+            "Trier seulement par status_at, si bien que A-100 ressort en packed à certaines exécutions et en shipped à d'autres.",
+            "Utiliser SELECT DISTINCT pour retirer les doublons, ce qui garde les deux lignes de A-100 puisque leur statut diffère.",
+            "Lancer un DELETE ponctuel sur la table brute sans toucher au chargement, si bien que la prochaine relance recrée des doublons."
+          ],
+          "followUps": [
+            "Comment rendre le chargement lui-même idempotent, pour que relancer un fichier n'ajoute aucune ligne ?",
+            "Une correction arrive dans le chargement 4 avec un status_at plus ancien que la ligne actuelle. Quelle ligne doit l'emporter, et comment votre ORDER BY change-t-il ?"
+          ]
+        },
+        "de": {
+          "title": "Den aktuellen Status jeder Bestellung behalten, nachdem ein Status-Feed doppelt geladen wurde",
+          "prompt": "Ein Möbelhändler (nennen wir ihn Tamberly Home) schickt Ihnen jede Nacht Exporte mit Bestellstatus, und Ihre Pipeline hängt jede Datei an order_status_raw an. Letzte Woche hat jemand Ladelauf 1 erneut gestartet, daher steht jede Zeile dieser Datei jetzt doppelt in der Tabelle. Der Export kürzt Zeiten außerdem auf die Minute, sodass zwei Statuswechsel einer Bestellung denselben status_at haben können. Innerhalb einer Datei schreibt der Export die Änderungen jeder Bestellung in der Reihenfolge, in der sie passiert sind. Schreiben Sie eine Abfrage, die pro order_id eine Zeile mit dem aktuellen Status liefert, und erklären Sie, wie Sie Gleichstände auflösen. Auf der Stichprobe muss das Ergebnis genau drei Zeilen haben: A-100 shipped, A-101 placed und A-102 placed.",
+          "hints": [
+            "Nummerieren Sie die Zeilen jeder Bestellung von neu nach alt und behalten Sie Nummer 1.",
+            "Bei A-100 teilen sich zwei Zeilen den neuesten status_at. Was in der Tabelle verrät, welche Änderung zuletzt kam?",
+            "Würde Ihre Abfrage für A-100 morgen auf denselben Daten dieselbe Zeile liefern?"
+          ],
+          "goodAnswerOutline": [
+            "Nutzt ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) in einer Unterabfrage oder CTE und behält rn = 1 in der äußeren Abfrage.",
+            "Erklärt die Tie-Breaker: load_id stellt spätere Dateien nach vorn, line_no folgt der Reihenfolge der Änderungen in einer Datei, also gewinnt shipped (Zeile 2) gegen packed (Zeile 1) bei A-100. Nur mit status_at darf PostgreSQL jede der beiden Zeilen liefern, und das Ergebnis kann von Lauf zu Lauf wechseln.",
+            "Stellt fest, dass exakte Duplikate aus dem doppelten Lauf keinen eigenen Schritt brauchen: ROW_NUMBER gibt einer Kopie rn = 1 und der anderen eine höhere Nummer.",
+            "Vergleicht Alternativen: Ein Join auf MAX(status_at) pro Bestellung liefert hier fünf Zeilen (A-100 und A-101 je zweimal), und DISTINCT ON (order_id) in PostgreSQL mit demselben ORDER BY ist kürzer, aber nicht portabel.",
+            "Benennt die Annahme hinter dem Tie-Breaker und klärt sie mit dem Kunden. Ist die Zeilenfolge in der Datei nicht verlässlich, braucht es eine Statusrangfolge (placed, packed, shipped) oder eine Sequenznummer aus dem Quellsystem."
+          ],
+          "pitfalls": [
+            "Nur nach status_at sortieren, sodass A-100 mal als packed und mal als shipped herauskommt.",
+            "Duplikate mit SELECT DISTINCT entfernen, was beide Zeilen von A-100 behält, weil sich ihr Status unterscheidet.",
+            "Einmalig per DELETE in der Rohtabelle aufräumen und den Ladeprozess unverändert lassen, sodass der nächste erneute Lauf wieder Duplikate erzeugt."
+          ],
+          "followUps": [
+            "Wie machen Sie den Ladeprozess selbst idempotent, damit eine erneut geladene Datei keine Zeilen hinzufügt?",
+            "In Ladelauf 4 kommt eine Korrektur mit einem älteren status_at als die aktuelle Zeile. Welche Zeile soll gewinnen, und wie ändert sich Ihr ORDER BY?"
+          ]
+        },
+        "ar": {
+          "title": "الإبقاء على الحالة الحالية لكل طلب بعد تحميل ملف الحالات مرتين",
+          "prompt": "يرسل إليك متجر أثاث (لنسمّه Tamberly Home) كل ليلة ملفات مستخرجة بحالات الطلبات، ويضيف خط المعالجة لديك كل ملف إلى order_status_raw. في الأسبوع الماضي أعاد أحد المشغّلين تنفيذ التحميل رقم 1، فأصبح كل صف من ذلك الملف مكررًا مرتين. كما أن التصدير يقطع الأوقات عند الدقيقة، فقد يتشارك تغييران في حالة الطلب نفسه قيمة status_at واحدة. وداخل الملف الواحد يكتب التصدير تغييرات كل طلب بترتيب حدوثها. اكتب استعلامًا يعيد صفًا واحدًا لكل order_id بحالته الحالية، واشرح كيف تحسم التعادل. على العينة يجب أن تكون النتيجة ثلاثة صفوف بالضبط: A-100 shipped وA-101 placed وA-102 placed.",
+          "hints": [
+            "رقّم صفوف كل طلب من الأحدث إلى الأقدم واحتفظ بالرقم 1.",
+            "في A-100 يتشارك صفان أحدث قيمة status_at. ما الذي يخبرك في الجدول أيهما كان التغيير الأخير؟",
+            "هل سيعيد استعلامك الصف نفسه لـ A-100 لو شغّلته غدًا على البيانات نفسها؟"
+          ],
+          "goodAnswerOutline": [
+            "يستخدم ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) في استعلام فرعي أو CTE ويُبقي rn = 1 في الاستعلام الخارجي.",
+            "يشرح معايير حسم التعادل: load_id يقدّم الملفات الأحدث، وline_no يتبع ترتيب التغييرات داخل الملف، فيتقدّم shipped (السطر 2) على packed (السطر 1) في A-100. ومع status_at وحده قد يعيد PostgreSQL أيًّا من الصفين، وقد تتغير النتيجة بين تشغيل وآخر.",
+            "يلاحظ أن التكرارات المتطابقة من التحميل المعاد لا تحتاج خطوة إضافية: يعطي ROW_NUMBER نسخة واحدة rn = 1 والأخرى رقمًا أكبر.",
+            "يقارن البدائل: الربط مع MAX(status_at) لكل طلب يعيد خمسة صفوف على هذه البيانات (A-100 مرتين وA-101 مرتين)، أما DISTINCT ON (order_id) في PostgreSQL مع ORDER BY نفسه فأقصر لكنه غير قابل للنقل.",
+            "يصرّح بالافتراض الذي يقوم عليه حسم التعادل ويتحقق منه مع العميل. فإن لم يكن ترتيب الأسطر داخل الملف موثوقًا، يلزم ترتيب أسبقية للحالات (placed ثم packed ثم shipped) أو رقم تسلسلي من النظام المصدر."
+          ],
+          "pitfalls": [
+            "الترتيب حسب status_at وحده، فيظهر A-100 بحالة packed في بعض التشغيلات وshipped في أخرى.",
+            "استخدام SELECT DISTINCT لإزالة التكرار، فيبقى صفا A-100 لأن حالتيهما مختلفتان.",
+            "تنفيذ DELETE لمرة واحدة على الجدول الخام وترك التحميل كما هو، فيعيد التشغيل التالي إنشاء التكرارات."
+          ],
+          "followUps": [
+            "كيف تجعل التحميل نفسه متساوي الأثر (idempotent) بحيث لا تضيف إعادة تحميل ملف أي صفوف؟",
+            "يصل تصحيح في التحميل 4 بقيمة status_at أقدم من الصف الحالي. أي صف يجب أن يفوز، وكيف يتغير ORDER BY لديك؟"
+          ]
+        },
+        "ru": {
+          "title": "Текущий статус каждого заказа после того, как поток статусов загрузили дважды",
+          "prompt": "Мебельный ритейлер (назовём его Tamberly Home) каждую ночь присылает выгрузки статусов заказов, и ваш конвейер дописывает каждый файл в order_status_raw. На прошлой неделе оператор повторно запустил загрузку 1, и теперь каждая строка этого файла встречается дважды. Кроме того, выгрузка обрезает время до минуты, поэтому у двух смен статуса одного заказа может совпасть status_at. Внутри файла выгрузка пишет изменения каждого заказа в том порядке, в котором они произошли. Напишите запрос, который возвращает по одной строке на order_id с текущим статусом, и объясните, как вы разрешаете равенства. На выборке результат должен содержать ровно три строки: A-100 shipped, A-101 placed и A-102 placed.",
+          "hints": [
+            "Пронумеруйте строки каждого заказа от новых к старым и оставьте номер 1.",
+            "У A-100 две строки с одинаковым самым поздним status_at. Что ещё в таблице подсказывает, какое изменение было последним?",
+            "Вернёт ли ваш запрос ту же строку для A-100, если запустить его завтра на тех же данных?"
+          ],
+          "goodAnswerOutline": [
+            "Использует ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) в подзапросе или CTE и оставляет rn = 1 во внешнем запросе.",
+            "Объясняет дополнительные ключи сортировки: load_id ставит более поздние файлы первыми, а line_no повторяет порядок изменений внутри файла, поэтому у A-100 shipped (строка 2) побеждает packed (строка 1). Только по status_at PostgreSQL может вернуть любую из двух строк, и ответ может меняться от запуска к запуску.",
+            "Отмечает, что точные дубликаты от повторной загрузки не требуют отдельного шага: ROW_NUMBER даёт одной копии rn = 1, а другой больший номер.",
+            "Сравнивает варианты: соединение с MAX(status_at) по заказу на этих данных даёт пять строк (A-100 и A-101 по два раза), а DISTINCT ON (order_id) в PostgreSQL с тем же ORDER BY короче, но непереносим.",
+            "Называет допущение, на котором держится выбор строки, и проверяет его с клиентом. Если порядку строк в файле доверять нельзя, нужен приоритет статусов (placed, packed, shipped) или порядковый номер из исходной системы."
+          ],
+          "pitfalls": [
+            "Сортировать только по status_at, из-за чего A-100 выходит то как packed, то как shipped.",
+            "Убирать дубликаты через SELECT DISTINCT: обе строки A-100 останутся, потому что статусы у них разные.",
+            "Разово почистить сырую таблицу через DELETE и не трогать загрузку, так что следующий повторный запуск снова создаст дубликаты."
+          ],
+          "followUps": [
+            "Как сделать саму загрузку идемпотентной, чтобы повторная обработка файла не добавляла строк?",
+            "В загрузке 4 приходит исправление со status_at старше, чем у текущей строки. Какая строка должна победить и как изменится ваш ORDER BY?"
+          ]
+        },
+        "zh": {
+          "title": "订单状态数据被重复加载后，为每个订单保留当前状态",
+          "prompt": "一家家具零售商（暂且叫它 Tamberly Home）每晚给你发送订单状态导出文件，你的数据管道把每个文件追加到 order_status_raw。上周有位操作员重新运行了第 1 次加载，于是这个文件的每一行现在都出现了两次。导出还会把时间截断到分钟，所以同一订单的两次状态变化可能有相同的 status_at。在同一个文件内，导出按发生顺序写入每个订单的变化。请写一个查询，为每个 order_id 返回一行及其当前状态，并说明你如何处理并列。在样例数据上，结果必须恰好是三行：A-100 shipped、A-101 placed 和 A-102 placed。",
+          "hints": [
+            "把每个订单的行按从新到旧编号，只保留第 1 行。",
+            "A-100 有两行共享最新的 status_at。表里还有什么信息能说明哪次变化在后？",
+            "如果明天在同样的数据上再跑一次，你的查询对 A-100 会返回同一行吗？"
+          ],
+          "goodAnswerOutline": [
+            "在子查询或 CTE 中使用 ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC)，在外层查询中保留 rn = 1。",
+            "解释并列的处理：load_id 让较晚的文件排在前面，line_no 反映文件内变化的先后，所以 A-100 的 shipped（第 2 行）胜过 packed（第 1 行）。只按 status_at 排序时，PostgreSQL 可能返回两行中的任意一行，每次运行结果都可能不同。",
+            "指出重复加载产生的完全相同的行不需要额外步骤：ROW_NUMBER 给其中一份 rn = 1，另一份更大的编号。",
+            "比较其他写法：按订单与 MAX(status_at) 做连接，在这些数据上会返回五行（A-100 和 A-101 各两次）；PostgreSQL 的 DISTINCT ON (order_id) 配合同样的 ORDER BY 更简短，但不可移植。",
+            "说明并列处理所依赖的假设，并与客户确认。如果文件内的行序不可靠，就需要状态优先级（placed、packed、shipped）或源系统提供的序列号。"
+          ],
+          "pitfalls": [
+            "只按 status_at 排序，导致 A-100 有时返回 packed，有时返回 shipped。",
+            "用 SELECT DISTINCT 去重，但 A-100 的两行状态不同，所以都会保留。",
+            "对原始表执行一次性的 DELETE，却不改加载流程，下次重跑又会产生重复。"
+          ],
+          "followUps": [
+            "如何让加载本身具备幂等性，使重新处理一个文件不会增加任何行？",
+            "第 4 次加载带来一条更正，其 status_at 比当前行更早。哪一行应该胜出？你的 ORDER BY 要怎么改？"
+          ]
+        },
+        "ja": {
+          "title": "ステータスのフィードを二重に読み込んだ後、注文ごとに現在のステータスを残す",
+          "prompt": "家具小売店（仮に Tamberly Home と呼びます）から毎晩、注文ステータスの抽出ファイルが届き、あなたのパイプラインは各ファイルを order_status_raw に追記しています。先週、オペレーターが1回目のロードを再実行したため、そのファイルの行はすべて2回ずつ入っています。またエクスポートは時刻を分単位で切り捨てるので、同じ注文の2つのステータス変更が同じ status_at を持つことがあります。1つのファイルの中では、各注文の変更は発生順に書かれます。order_id ごとに1行、現在のステータスを返すクエリを書き、同点をどう決着させるか説明してください。サンプルでは、結果はちょうど3行（A-100 shipped、A-101 placed、A-102 placed）でなければなりません。",
+          "hints": [
+            "注文ごとに行を新しい順に番号付けし、1番だけを残します。",
+            "A-100 では、最新の status_at を持つ行が2つあります。どちらが最後の変更かを示す情報は、テーブルのどこにありますか。",
+            "明日同じデータでもう一度実行しても、A-100 について同じ行が返りますか。"
+          ],
+          "goodAnswerOutline": [
+            "サブクエリか CTE で ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY status_at DESC, load_id DESC, line_no DESC) を使い、外側のクエリで rn = 1 を残します。",
+            "同点の決め方を説明します。load_id は新しいファイルを先にし、line_no はファイル内の変更順を表すので、A-100 では shipped（2行目）が packed（1行目）に勝ちます。status_at だけだと PostgreSQL はどちらの行を返してもよく、実行ごとに結果が変わり得ます。",
+            "再ロードで生じた完全な重複には追加の処理が要らないことを指摘します。ROW_NUMBER は一方に rn = 1、もう一方に大きい番号を付けます。",
+            "他の方法と比べます。注文ごとの MAX(status_at) と結合すると、このデータでは5行（A-100 と A-101 が2回ずつ）返ります。PostgreSQL の DISTINCT ON (order_id) に同じ ORDER BY を付ければ短く書けますが、移植性はありません。",
+            "同点の決め方が前提としている仮定を明示し、顧客に確認します。ファイル内の行順が信頼できないなら、ステータスの優先順位（placed、packed、shipped）か、元システムの連番が必要です。"
+          ],
+          "pitfalls": [
+            "status_at だけで並べ、A-100 が実行によって packed になったり shipped になったりすること。",
+            "SELECT DISTINCT で重複を消そうとすること。A-100 の2行はステータスが違うので両方残ります。",
+            "生テーブルに一度だけ DELETE を流してロード処理はそのままにし、次の再実行でまた重複を作ること。"
+          ],
+          "followUps": [
+            "ファイルを再処理しても行が増えないように、ロード自体を冪等にするにはどうしますか。",
+            "4回目のロードで、現在の行より古い status_at を持つ訂正が届きました。どちらの行を優先すべきで、ORDER BY はどう変わりますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-fde-join-fanout-inflates-revenue",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE orders (\n  order_id    int PRIMARY KEY,\n  order_date  date   NOT NULL,\n  total_cents bigint NOT NULL\n);\nCREATE TABLE shipments (\n  shipment_id int PRIMARY KEY,\n  order_id    int  NOT NULL REFERENCES orders,\n  shipped_on  date NOT NULL\n);\nINSERT INTO orders VALUES\n  (1, '2026-10-05', 2500), (2, '2026-10-06', 2500),\n  (3, '2026-10-07', 10000), (4, '2026-10-20', 1500);\nINSERT INTO shipments VALUES\n  (10, 1, '2026-10-06'), (11, 2, '2026-10-07'),\n  (12, 3, '2026-10-08'), (13, 3, '2026-10-12');  -- order 3 split in two\n\n-- Monthly revenue from shipped orders, with the last ship date\nSELECT date_trunc('month', o.order_date)::date AS month,\n       COUNT(*)          AS shipped_orders,\n       SUM(o.total_cents) AS revenue_cents,\n       MAX(s.shipped_on) AS last_shipped\nFROM orders o\nJOIN shipments s ON s.order_id = o.order_id\nGROUP BY 1\nORDER BY 1;\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Monthly revenue that grows when one order ships in two parcels",
+          "prompt": "A garden-supply shop (call it Fernwick) asks why your October revenue report disagrees with its accounts. The report joins orders to shipments to keep only shipped orders and to show the last ship date. On the sample data it returns 4 shipped orders and 25,000 cents, while the correct figures are 3 orders and 15,000 cents. Explain what goes wrong, rewrite the query so it returns 3 orders, 15,000 cents and a last ship date of 2026-10-12, and describe a check that would catch this kind of error before a customer does.",
+          "hints": [
+            "Run the join without GROUP BY and count the rows for order 3.",
+            "What does one row mean in each table, and what does one row of the join mean?",
+            "Can you reduce shipments to one row per order before the join?"
+          ],
+          "goodAnswerOutline": [
+            "Names the cause: shipments has one row per parcel, so the join returns one row per shipment, not per order. Order 3 was split into two parcels, appears twice and adds its 10,000 cents twice, which gives 4 orders and 25,000.",
+            "Aggregates first: a subquery or CTE groups shipments by order_id with MAX(shipped_on), so the join matches at most one row per order. The result is 3 orders, 15,000 cents and 2026-10-12.",
+            "Mentions WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) for the case where shipments is only a filter. EXISTS cannot multiply rows.",
+            "Rejects COUNT(DISTINCT order_id) with SUM(DISTINCT total_cents): the count becomes right, but orders 1 and 2 both total 2,500 cents, so the distinct sum drops one of them and returns 12,500.",
+            "Proposes a guard: a test that compares the joined row count with the number of distinct order_id values (4 against 3 here) or a fixture with a split shipment, plus a written note of what one row means in every reporting table."
+          ],
+          "pitfalls": [
+            "Adding DISTINCT to the SELECT or to SUM, which hides the duplication on some data and is wrong whenever two orders share a total.",
+            "Switching to a LEFT JOIN, which also keeps unshipped order 4 and still counts order 3 twice (5 rows and 26,500 cents).",
+            "Blaming the customer's accounting data before checking what one row of the join represents."
+          ],
+          "followUps": [
+            "Fernwick adds a carrier column and wants revenue per carrier, and a split order can use two carriers. How do you share the order total between them?",
+            "The same report must also sum refunds from a table with several rows per order. How do you combine three tables without multiplying rows?"
+          ]
+        },
+        "es": {
+          "title": "Ingresos mensuales que crecen cuando un pedido se envía en dos paquetes",
+          "prompt": "Una tienda de jardinería (llamémosla Fernwick) pregunta por qué tu informe de ingresos de octubre no cuadra con su contabilidad. El informe une orders con shipments para quedarse solo con los pedidos enviados y mostrar la fecha del último envío. Con los datos de muestra devuelve 4 pedidos enviados y 25.000 céntimos, cuando las cifras correctas son 3 pedidos y 15.000 céntimos. Explica qué falla, reescribe la consulta para que devuelva 3 pedidos, 15.000 céntimos y 2026-10-12 como último envío, y describe una comprobación que detecte este tipo de error antes que el cliente.",
+          "hints": [
+            "Ejecuta la unión sin GROUP BY y cuenta las filas del pedido 3.",
+            "¿Qué representa una fila en cada tabla y qué representa una fila de la unión?",
+            "¿Puedes reducir shipments a una fila por pedido antes de la unión?"
+          ],
+          "goodAnswerOutline": [
+            "Nombra la causa: shipments tiene una fila por paquete, así que la unión devuelve una fila por envío y no por pedido. El pedido 3 se dividió en dos paquetes, aparece dos veces y suma dos veces sus 10.000 céntimos, lo que da 4 pedidos y 25.000.",
+            "Agrega primero: una subconsulta o CTE agrupa shipments por order_id con MAX(shipped_on), de modo que la unión encuentra como mucho una fila por pedido. El resultado es 3 pedidos, 15.000 céntimos y 2026-10-12.",
+            "Menciona WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) para el caso en que shipments solo sirve de filtro. EXISTS no puede multiplicar filas.",
+            "Descarta COUNT(DISTINCT order_id) con SUM(DISTINCT total_cents): el recuento sale bien, pero los pedidos 1 y 2 suman 2.500 céntimos cada uno, así que la suma distinta elimina uno y devuelve 12.500.",
+            "Propone una salvaguarda: una prueba que compara el número de filas de la unión con el de order_id distintos (4 frente a 3 aquí) o un caso de prueba con un envío dividido, y una nota escrita de qué representa una fila en cada tabla del informe."
+          ],
+          "pitfalls": [
+            "Añadir DISTINCT al SELECT o a SUM, que oculta la duplicación con algunos datos y falla siempre que dos pedidos tienen el mismo total.",
+            "Cambiar a LEFT JOIN, que además conserva el pedido 4 sin enviar y sigue contando dos veces el pedido 3 (5 filas y 26.500 céntimos).",
+            "Culpar a los datos contables del cliente antes de comprobar qué representa una fila de la unión."
+          ],
+          "followUps": [
+            "Fernwick añade una columna carrier y quiere los ingresos por transportista, y un pedido dividido puede usar dos. ¿Cómo repartes el total del pedido entre ellos?",
+            "El mismo informe debe sumar también reembolsos de una tabla con varias filas por pedido. ¿Cómo combinas tres tablas sin multiplicar filas?"
+          ]
+        },
+        "fr": {
+          "title": "Un chiffre d'affaires mensuel qui gonfle quand une commande part en deux colis",
+          "prompt": "Une jardinerie (appelons-la Fernwick) demande pourquoi votre rapport de chiffre d'affaires d'octobre ne correspond pas à sa comptabilité. Le rapport joint orders à shipments pour ne garder que les commandes expédiées et afficher la date de dernière expédition. Sur l'échantillon, il renvoie 4 commandes expédiées et 25 000 centimes, alors que les bons chiffres sont 3 commandes et 15 000 centimes. Expliquez ce qui ne va pas, réécrivez la requête pour obtenir 3 commandes, 15 000 centimes et une dernière expédition au 2026-10-12, et décrivez un contrôle qui repérerait ce genre d'erreur avant le client.",
+          "hints": [
+            "Exécutez la jointure sans GROUP BY et comptez les lignes de la commande 3.",
+            "Que représente une ligne dans chaque table, et que représente une ligne de la jointure ?",
+            "Pouvez-vous réduire shipments à une ligne par commande avant la jointure ?"
+          ],
+          "goodAnswerOutline": [
+            "Identifie la cause : shipments contient une ligne par colis, donc la jointure renvoie une ligne par expédition et non par commande. La commande 3, partie en deux colis, apparaît deux fois et compte deux fois ses 10 000 centimes, d'où 4 commandes et 25 000.",
+            "Agrège d'abord : une sous-requête ou une CTE regroupe shipments par order_id avec MAX(shipped_on), si bien que la jointure trouve au plus une ligne par commande. Résultat : 3 commandes, 15 000 centimes et 2026-10-12.",
+            "Cite WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) quand shipments ne sert que de filtre. EXISTS ne peut pas multiplier les lignes.",
+            "Écarte COUNT(DISTINCT order_id) avec SUM(DISTINCT total_cents) : le compte devient juste, mais les commandes 1 et 2 valent chacune 2 500 centimes, donc la somme distincte en perd une et renvoie 12 500.",
+            "Propose un garde-fou : un test qui compare le nombre de lignes de la jointure au nombre de order_id distincts (4 contre 3 ici) ou un jeu de test avec une expédition scindée, et une note écrite de ce que représente une ligne dans chaque table de reporting."
+          ],
+          "pitfalls": [
+            "Ajouter DISTINCT au SELECT ou à SUM, ce qui masque la duplication sur certaines données et devient faux dès que deux commandes ont le même total.",
+            "Passer à un LEFT JOIN, qui garde en plus la commande 4 non expédiée et compte toujours deux fois la commande 3 (5 lignes et 26 500 centimes).",
+            "Mettre en cause la comptabilité du client avant de vérifier ce que représente une ligne de la jointure."
+          ],
+          "followUps": [
+            "Fernwick ajoute une colonne carrier et veut le chiffre d'affaires par transporteur ; une commande scindée peut en utiliser deux. Comment répartir le total de la commande ?",
+            "Le même rapport doit aussi additionner des remboursements issus d'une table à plusieurs lignes par commande. Comment combiner trois tables sans multiplier les lignes ?"
+          ]
+        },
+        "de": {
+          "title": "Monatsumsatz, der wächst, wenn eine Bestellung in zwei Paketen verschickt wird",
+          "prompt": "Ein Gartenbedarfshändler (nennen wir ihn Fernwick) fragt, warum Ihr Umsatzbericht für Oktober nicht zu seiner Buchhaltung passt. Der Bericht verbindet orders mit shipments, um nur versandte Bestellungen zu zählen und das letzte Versanddatum zu zeigen. Auf den Beispieldaten liefert er 4 versandte Bestellungen und 25.000 Cent, richtig wären 3 Bestellungen und 15.000 Cent. Erklären Sie den Fehler, schreiben Sie die Abfrage so um, dass sie 3 Bestellungen, 15.000 Cent und als letztes Versanddatum 2026-10-12 liefert, und beschreiben Sie eine Prüfung, die solche Fehler findet, bevor es der Kunde tut.",
+          "hints": [
+            "Führen Sie den Join ohne GROUP BY aus und zählen Sie die Zeilen für Bestellung 3.",
+            "Wofür steht eine Zeile in jeder Tabelle, und wofür steht eine Zeile des Joins?",
+            "Können Sie shipments vor dem Join auf eine Zeile pro Bestellung verdichten?"
+          ],
+          "goodAnswerOutline": [
+            "Benennt die Ursache: shipments hat eine Zeile pro Paket, also liefert der Join eine Zeile pro Sendung statt pro Bestellung. Bestellung 3 ging in zwei Paketen raus, erscheint doppelt und zählt ihre 10.000 Cent zweimal, daher 4 Bestellungen und 25.000.",
+            "Aggregiert zuerst: Eine Unterabfrage oder CTE gruppiert shipments nach order_id mit MAX(shipped_on), sodass der Join höchstens eine Zeile pro Bestellung findet. Ergebnis: 3 Bestellungen, 15.000 Cent und 2026-10-12.",
+            "Nennt WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) für den Fall, dass shipments nur als Filter dient. EXISTS kann keine Zeilen vervielfachen.",
+            "Verwirft COUNT(DISTINCT order_id) mit SUM(DISTINCT total_cents): Die Anzahl stimmt dann, aber Bestellung 1 und 2 haben beide 2.500 Cent, also fällt eine bei der Distinct-Summe weg und es kommt 12.500 heraus.",
+            "Schlägt eine Absicherung vor: einen Test, der die Zeilenzahl des Joins mit der Zahl verschiedener order_id vergleicht (hier 4 zu 3), oder Testdaten mit geteilter Sendung, dazu eine schriftliche Notiz, wofür eine Zeile in jeder Berichtstabelle steht."
+          ],
+          "pitfalls": [
+            "DISTINCT in den SELECT oder in SUM schreiben, was die Verdopplung bei manchen Daten verdeckt und falsch ist, sobald zwei Bestellungen denselben Betrag haben.",
+            "Auf LEFT JOIN wechseln, der zusätzlich die nicht versandte Bestellung 4 behält und Bestellung 3 weiter doppelt zählt (5 Zeilen und 26.500 Cent).",
+            "Die Buchhaltungsdaten des Kunden verdächtigen, bevor geprüft ist, wofür eine Zeile des Joins steht."
+          ],
+          "followUps": [
+            "Fernwick ergänzt eine Spalte carrier und will den Umsatz pro Versanddienstleister, und eine geteilte Bestellung kann zwei nutzen. Wie verteilen Sie den Bestellbetrag?",
+            "Derselbe Bericht soll auch Erstattungen aus einer Tabelle mit mehreren Zeilen pro Bestellung summieren. Wie verbinden Sie drei Tabellen, ohne Zeilen zu vervielfachen?"
+          ]
+        },
+        "ar": {
+          "title": "إيراد شهري يتضخم عندما يُشحن طلب واحد في طردين",
+          "prompt": "يسألك متجر لمستلزمات الحدائق (لنسمّه Fernwick) لماذا لا يطابق تقرير إيرادات أكتوبر الذي أعددته حساباته. يربط التقرير orders مع shipments ليُبقي الطلبات المشحونة فقط ويعرض تاريخ آخر شحنة. على بيانات العينة يعيد 4 طلبات مشحونة و25,000 سنت، بينما الأرقام الصحيحة 3 طلبات و15,000 سنت. اشرح الخطأ، وأعد كتابة الاستعلام ليعيد 3 طلبات و15,000 سنت وتاريخ آخر شحنة 2026-10-12، وصف فحصًا يكشف هذا النوع من الأخطاء قبل أن يكتشفه العميل.",
+          "hints": [
+            "شغّل الربط دون GROUP BY وعُدّ صفوف الطلب 3.",
+            "ماذا يمثّل الصف الواحد في كل جدول، وماذا يمثّل صف واحد من نتيجة الربط؟",
+            "هل يمكنك اختزال shipments إلى صف واحد لكل طلب قبل الربط؟"
+          ],
+          "goodAnswerOutline": [
+            "يحدد السبب: في shipments صف لكل طرد، فيعيد الربط صفًا لكل شحنة لا لكل طلب. الطلب 3 قُسّم إلى طردين، فيظهر مرتين ويُضاف مبلغه 10,000 سنت مرتين، فتكون النتيجة 4 طلبات و25,000.",
+            "يجمّع أولًا: استعلام فرعي أو CTE يجمع shipments حسب order_id مع MAX(shipped_on)، فيطابق الربط صفًا واحدًا على الأكثر لكل طلب. النتيجة 3 طلبات و15,000 سنت و2026-10-12.",
+            "يذكر WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) عندما يكون shipments مجرد مرشّح. فـ EXISTS لا يمكن أن يضاعف الصفوف.",
+            "يرفض COUNT(DISTINCT order_id) مع SUM(DISTINCT total_cents): يصبح العدد صحيحًا، لكن الطلبين 1 و2 قيمة كل منهما 2,500 سنت، فيُسقط المجموع المميّز أحدهما ويعيد 12,500.",
+            "يقترح حماية: اختبارًا يقارن عدد صفوف الربط بعدد قيم order_id المميزة (4 مقابل 3 هنا) أو بيانات اختبار فيها شحنة مقسّمة، مع ملاحظة مكتوبة لما يمثّله الصف في كل جدول تقارير."
+          ],
+          "pitfalls": [
+            "إضافة DISTINCT إلى SELECT أو إلى SUM، فيختفي التكرار مع بعض البيانات وتصبح النتيجة خاطئة متى تساوى مبلغا طلبين.",
+            "التحول إلى LEFT JOIN، فيبقى الطلب 4 غير المشحون أيضًا ويظل الطلب 3 محسوبًا مرتين (5 صفوف و26,500 سنت).",
+            "إلقاء اللوم على بيانات العميل المحاسبية قبل التحقق مما يمثّله صف الربط."
+          ],
+          "followUps": [
+            "يضيف Fernwick عمود carrier ويريد الإيراد لكل شركة شحن، وقد يستخدم الطلب المقسّم شركتين. كيف توزّع مبلغ الطلب بينهما؟",
+            "يجب أن يجمع التقرير نفسه المبالغ المستردة من جدول فيه عدة صفوف لكل طلب. كيف تربط ثلاثة جداول دون مضاعفة الصفوف؟"
+          ]
+        },
+        "ru": {
+          "title": "Месячная выручка, которая растёт, когда заказ отправлен двумя посылками",
+          "prompt": "Магазин товаров для сада (назовём его Fernwick) спрашивает, почему ваш отчёт о выручке за октябрь расходится с его бухгалтерией. Отчёт соединяет orders с shipments, чтобы оставить только отправленные заказы и показать дату последней отправки. На тестовых данных он возвращает 4 отправленных заказа и 25 000 центов, а правильные цифры: 3 заказа и 15 000 центов. Объясните, в чём ошибка, перепишите запрос так, чтобы он вернул 3 заказа, 15 000 центов и дату последней отправки 2026-10-12, и опишите проверку, которая поймает такую ошибку раньше клиента.",
+          "hints": [
+            "Выполните соединение без GROUP BY и посчитайте строки заказа 3.",
+            "Что означает одна строка в каждой таблице и что означает одна строка соединения?",
+            "Можно ли свести shipments к одной строке на заказ до соединения?"
+          ],
+          "goodAnswerOutline": [
+            "Называет причину: в shipments одна строка на посылку, поэтому соединение даёт строку на отправку, а не на заказ. Заказ 3 разбит на две посылки, встречается дважды и дважды добавляет свои 10 000 центов, отсюда 4 заказа и 25 000.",
+            "Сначала агрегирует: подзапрос или CTE группирует shipments по order_id с MAX(shipped_on), и соединение находит не больше одной строки на заказ. Результат: 3 заказа, 15 000 центов и 2026-10-12.",
+            "Упоминает WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) для случая, когда shipments нужна только как фильтр. EXISTS не может размножить строки.",
+            "Отвергает COUNT(DISTINCT order_id) вместе с SUM(DISTINCT total_cents): количество становится верным, но заказы 1 и 2 стоят по 2 500 центов, поэтому сумма различных значений теряет один из них и даёт 12 500.",
+            "Предлагает защиту: тест, сравнивающий число строк соединения с числом различных order_id (здесь 4 против 3), или тестовые данные с разбитой отправкой, а также записанное описание того, что означает строка в каждой отчётной таблице."
+          ],
+          "pitfalls": [
+            "Добавить DISTINCT в SELECT или в SUM: на части данных это скрывает дублирование и даёт ошибку, как только у двух заказов совпадёт сумма.",
+            "Перейти на LEFT JOIN, который вдобавок оставляет неотправленный заказ 4 и по-прежнему считает заказ 3 дважды (5 строк и 26 500 центов).",
+            "Винить бухгалтерские данные клиента, не проверив, что означает строка соединения."
+          ],
+          "followUps": [
+            "Fernwick добавляет столбец carrier и хочет выручку по перевозчикам, причём разбитый заказ может уйти через двух. Как разделить сумму заказа между ними?",
+            "Тот же отчёт должен суммировать и возвраты из таблицы с несколькими строками на заказ. Как соединить три таблицы, не размножая строки?"
+          ]
+        },
+        "zh": {
+          "title": "一个订单分两个包裹发货时，月度收入随之虚增",
+          "prompt": "一家园艺用品商店（暂且叫它 Fernwick）问你，为什么你做的十月收入报表和它的账目对不上。报表把 orders 与 shipments 连接，只保留已发货的订单，并显示最后发货日期。在样例数据上它返回 4 个已发货订单和 25,000 分，而正确的数字是 3 个订单和 15,000 分。请解释问题出在哪里，改写查询使其返回 3 个订单、15,000 分以及最后发货日期 2026-10-12，并描述一种能在客户发现之前抓住这类错误的检查。",
+          "hints": [
+            "去掉 GROUP BY 运行这个连接，数一数订单 3 有几行。",
+            "每张表中的一行代表什么？连接结果中的一行又代表什么？",
+            "能否在连接之前先把 shipments 压缩成每个订单一行？"
+          ],
+          "goodAnswerOutline": [
+            "指出原因：shipments 每个包裹一行，所以连接结果是每次发货一行，而不是每个订单一行。订单 3 拆成两个包裹，出现两次，它的 10,000 分被加了两次，于是得到 4 个订单和 25,000。",
+            "先聚合：用子查询或 CTE 按 order_id 对 shipments 分组并取 MAX(shipped_on)，这样连接时每个订单最多匹配一行。结果是 3 个订单、15,000 分和 2026-10-12。",
+            "提到当 shipments 只用作过滤条件时，可以用 WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id)。EXISTS 不会让行数翻倍。",
+            "否定 COUNT(DISTINCT order_id) 加 SUM(DISTINCT total_cents) 的做法：计数会变对，但订单 1 和 2 的金额都是 2,500 分，去重求和会丢掉其中一个，返回 12,500。",
+            "提出防护措施：写一个测试，比较连接后的行数与不同 order_id 的个数（这里是 4 对 3），或者准备一个包含拆分发货的测试数据；再为每张报表用表写明一行代表什么。"
+          ],
+          "pitfalls": [
+            "在 SELECT 或 SUM 中加 DISTINCT，这在某些数据上能掩盖重复，但只要两个订单金额相同就会出错。",
+            "改用 LEFT JOIN，这样还会保留未发货的订单 4，订单 3 依然被算两次（5 行，26,500 分）。",
+            "还没弄清连接结果的一行代表什么，就先怀疑客户的会计数据。"
+          ],
+          "followUps": [
+            "Fernwick 增加了 carrier 列，想按承运商统计收入，而拆分的订单可能用了两家承运商。订单金额要怎么在它们之间分配？",
+            "同一张报表还要汇总退款，退款表中每个订单可能有多行。如何连接三张表而不让行数翻倍？"
+          ]
+        },
+        "ja": {
+          "title": "1つの注文が2個口で出荷されると月次売上が膨らむ",
+          "prompt": "園芸用品店（仮に Fernwick と呼びます）から、あなたが作った10月の売上レポートが会計の数字と合わない理由を聞かれました。レポートは出荷済みの注文だけを残し、最後の出荷日を表示するために orders と shipments を結合しています。サンプルデータでは出荷済み注文4件、25,000セントを返しますが、正しい数字は3件、15,000セントです。何が問題かを説明し、注文3件、15,000セント、最後の出荷日 2026-10-12 を返すようにクエリを書き直してください。さらに、この種の誤りを顧客より先に見つけるチェックを説明してください。",
+          "hints": [
+            "GROUP BY なしで結合を実行し、注文3の行数を数えてください。",
+            "各テーブルの1行は何を表し、結合結果の1行は何を表していますか。",
+            "結合の前に shipments を注文ごとに1行へまとめられませんか。"
+          ],
+          "goodAnswerOutline": [
+            "原因を特定します。shipments は荷物ごとに1行なので、結合結果は注文ごとではなく出荷ごとに1行になります。注文3は2個口に分かれたため2回現れ、10,000セントが2回加算されて、4件、25,000になります。",
+            "先に集約します。サブクエリか CTE で shipments を order_id ごとに MAX(shipped_on) でまとめれば、結合で一致する行は注文ごとに最大1行です。結果は3件、15,000セント、2026-10-12 です。",
+            "shipments を絞り込みにしか使わないなら WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id) を挙げます。EXISTS では行が増えません。",
+            "COUNT(DISTINCT order_id) と SUM(DISTINCT total_cents) の組み合わせは退けます。件数は正しくなりますが、注文1と2はどちらも2,500セントなので、重複を除いた合計では片方が消え、12,500になります。",
+            "防止策を提案します。結合後の行数と、異なる order_id の数（ここでは4対3）を比べるテストや、分割出荷を含むテストデータを用意します。あわせて、各レポート用テーブルの1行が何を表すかを文書に残します。"
+          ],
+          "pitfalls": [
+            "SELECT や SUM に DISTINCT を付けること。データによっては重複が隠れますが、2つの注文の金額が同じなら必ず誤ります。",
+            "LEFT JOIN に変えること。未出荷の注文4まで残り、注文3は相変わらず2回数えられます（5行、26,500セント）。",
+            "結合結果の1行が何を表すかを確かめる前に、顧客の会計データを疑うこと。"
+          ],
+          "followUps": [
+            "Fernwick が carrier 列を追加し、配送業者別の売上を求めています。分割された注文は2社を使うことがあります。注文金額をどう配分しますか。",
+            "同じレポートで、注文ごとに複数行ある返金テーブルの合計も出す必要があります。行を増やさずに3つのテーブルをどう組み合わせますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-fde-rolling-average-with-missing-days",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": "sliding-window",
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE daily_sales (\n  sale_day      date PRIMARY KEY,\n  revenue_cents bigint NOT NULL\n);\n-- No row is written on a day without sales (Nov 4, 6 and 7)\nINSERT INTO daily_sales VALUES\n  ('2026-11-01', 7000), ('2026-11-02', 7000), ('2026-11-03', 7000),\n  ('2026-11-05', 14000), ('2026-11-08', 7000), ('2026-11-09', 7000),\n  ('2026-11-10', 7000);\n\nSELECT sale_day, revenue_cents,\n       AVG(revenue_cents) OVER (\n         ORDER BY sale_day\n         ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_7d\nFROM daily_sales\nORDER BY sale_day;\n"
+      },
+      "copies": {
+        "en": {
+          "title": "A seven-day sales average that skips the days with no sales",
+          "prompt": "A chain of bakery kiosks (call it Crumbridge) shows a seven-day rolling average of revenue on its dashboard. The daily_sales table only gets a row on days with at least one sale, and the kiosk sold nothing on November 4, 6 and 7. For 2026-11-10 the dashboard shows 8,000 cents, but the real average over November 4 to 10, counting days without sales as zero, is 5,000. Explain why the query below is wrong. Rewrite it so every day from November 1 to 10 appears, avg_7d is 5,000 on November 7 to 10, and days without seven days of history show no average.",
+          "hints": [
+            "List the rows that the frame ROWS BETWEEN 6 PRECEDING AND CURRENT ROW covers on November 10.",
+            "The frame counts rows, not days. How can you make sure there is exactly one row for every day?",
+            "Where should the list of days come from so that a final day with no sales still shows up?"
+          ],
+          "goodAnswerOutline": [
+            "Explains the bug: ROWS counts physical rows, and with three days missing the last seven rows reach back to November 1. The average divides 56,000 by 7 and gives 8,000.",
+            "Builds a calendar with generate_series(date '2026-11-01', date '2026-11-10', interval '1 day'), LEFT JOINs daily_sales to it and uses COALESCE(revenue_cents, 0), so each day has exactly one row.",
+            "Applies AVG over ROWS BETWEEN 6 PRECEDING AND CURRENT ROW on the dense series, where seven rows now mean seven calendar days: November 4 to 10 sums to 35,000, an average of 5,000.",
+            "Handles the start of the series: COUNT(*) over the same window is below 7 for the first six days, and the query returns NULL there instead of a partial average.",
+            "Takes the calendar bounds from the report period, not from MIN and MAX of the data, so a last day without sales still shows as zero. Confirms with the customer whether a day when a kiosk was closed counts as zero or is left out.",
+            "Mentions the PostgreSQL 11+ alternative: RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW with SUM(revenue_cents) / 7 gives correct values on days that have a row, but missing days still have no row on the chart."
+          ],
+          "pitfalls": [
+            "Switching ROWS to RANGE but keeping AVG, which still divides by the number of rows that exist (8,750 on November 10).",
+            "Building the calendar from MIN and MAX of sale_day, which drops trailing days with no sales.",
+            "Filling missing days with NULL instead of zero. AVG ignores NULL, so the bug comes back.",
+            "Joining the calendar with an inner join, which removes the very days it was added for."
+          ],
+          "followUps": [
+            "The table gains a store_id column for 40 kiosks. How do the calendar and the window change?",
+            "How would you show a 28-day average next to the seven-day one in the same query?"
+          ]
+        },
+        "es": {
+          "title": "Una media de ventas de siete días que se salta los días sin ventas",
+          "prompt": "Una cadena de quioscos de panadería (llamémosla Crumbridge) muestra en su panel una media móvil de ingresos de siete días. La tabla daily_sales solo recibe una fila los días con al menos una venta, y el quiosco no vendió nada el 4, el 6 y el 7 de noviembre. Para 2026-11-10 el panel muestra 8.000 céntimos, pero la media real del 4 al 10 de noviembre, contando como cero los días sin ventas, es 5.000. Explica por qué la consulta de abajo está mal. Reescríbela para que aparezcan todos los días del 1 al 10 de noviembre, avg_7d valga 5.000 del 7 al 10 de noviembre y los días sin siete días de historial no muestren media.",
+          "hints": [
+            "Enumera las filas que cubre el marco ROWS BETWEEN 6 PRECEDING AND CURRENT ROW el 10 de noviembre.",
+            "El marco cuenta filas, no días. ¿Cómo garantizas que haya exactamente una fila por día?",
+            "¿De dónde debe salir la lista de días para que un último día sin ventas también aparezca?"
+          ],
+          "goodAnswerOutline": [
+            "Explica el fallo: ROWS cuenta filas físicas y, al faltar tres días, las últimas siete filas llegan hasta el 1 de noviembre. La media divide 56.000 entre 7 y da 8.000.",
+            "Construye un calendario con generate_series(date '2026-11-01', date '2026-11-10', interval '1 day'), le une daily_sales con LEFT JOIN y usa COALESCE(revenue_cents, 0), de modo que cada día tenga exactamente una fila.",
+            "Aplica AVG sobre ROWS BETWEEN 6 PRECEDING AND CURRENT ROW en la serie completa, donde siete filas ya son siete días de calendario: del 4 al 10 de noviembre suman 35.000, una media de 5.000.",
+            "Resuelve el inicio de la serie: COUNT(*) sobre la misma ventana es menor que 7 los seis primeros días, y la consulta devuelve NULL ahí en lugar de una media parcial.",
+            "Toma los límites del calendario del periodo del informe, no de MIN y MAX de los datos, para que un último día sin ventas aparezca como cero. Confirma con el cliente si un día con el quiosco cerrado cuenta como cero o se excluye.",
+            "Menciona la alternativa de PostgreSQL 11 o posterior: RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW con SUM(revenue_cents) / 7 da valores correctos en los días que tienen fila, pero los días que faltan siguen sin fila en el gráfico."
+          ],
+          "pitfalls": [
+            "Cambiar ROWS por RANGE pero mantener AVG, que sigue dividiendo entre las filas existentes (8.750 el 10 de noviembre).",
+            "Construir el calendario con MIN y MAX de sale_day, lo que pierde los últimos días sin ventas.",
+            "Rellenar los días que faltan con NULL en vez de cero. AVG ignora NULL, así que el fallo vuelve.",
+            "Unir el calendario con un inner join, que elimina justo los días para los que se añadió."
+          ],
+          "followUps": [
+            "La tabla incorpora una columna store_id para 40 quioscos. ¿Cómo cambian el calendario y la ventana?",
+            "¿Cómo mostrarías una media de 28 días junto a la de siete en la misma consulta?"
+          ]
+        },
+        "fr": {
+          "title": "Une moyenne des ventes sur sept jours qui saute les jours sans vente",
+          "prompt": "Une chaîne de kiosques de boulangerie (appelons-la Crumbridge) affiche sur son tableau de bord une moyenne mobile du chiffre d'affaires sur sept jours. La table daily_sales ne reçoit une ligne que les jours avec au moins une vente, et le kiosque n'a rien vendu les 4, 6 et 7 novembre. Pour le 2026-11-10, le tableau affiche 8 000 centimes, mais la vraie moyenne du 4 au 10 novembre, en comptant zéro les jours sans vente, est de 5 000. Expliquez pourquoi la requête ci-dessous est fausse. Réécrivez-la pour que chaque jour du 1er au 10 novembre apparaisse, que avg_7d vaille 5 000 du 7 au 10 novembre et que les jours sans sept jours d'historique n'affichent pas de moyenne.",
+          "hints": [
+            "Listez les lignes que couvre le cadre ROWS BETWEEN 6 PRECEDING AND CURRENT ROW le 10 novembre.",
+            "Le cadre compte des lignes, pas des jours. Comment garantir exactement une ligne par jour ?",
+            "D'où doit venir la liste des jours pour qu'un dernier jour sans vente apparaisse quand même ?"
+          ],
+          "goodAnswerOutline": [
+            "Explique le bug : ROWS compte des lignes physiques et, avec trois jours absents, les sept dernières lignes remontent au 1er novembre. La moyenne divise 56 000 par 7 et donne 8 000.",
+            "Construit un calendrier avec generate_series(date '2026-11-01', date '2026-11-10', interval '1 day'), y joint daily_sales en LEFT JOIN et utilise COALESCE(revenue_cents, 0), pour que chaque jour ait exactement une ligne.",
+            "Applique AVG sur ROWS BETWEEN 6 PRECEDING AND CURRENT ROW sur la série complète, où sept lignes valent désormais sept jours : du 4 au 10 novembre, la somme fait 35 000, soit une moyenne de 5 000.",
+            "Traite le début de la série : COUNT(*) sur la même fenêtre est inférieur à 7 les six premiers jours, et la requête renvoie NULL à la place d'une moyenne partielle.",
+            "Prend les bornes du calendrier dans la période du rapport et non dans MIN et MAX des données, pour qu'un dernier jour sans vente s'affiche à zéro. Vérifie avec le client si un jour de fermeture compte pour zéro ou doit être exclu.",
+            "Cite l'alternative de PostgreSQL 11 et plus : RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW avec SUM(revenue_cents) / 7 donne des valeurs justes les jours qui ont une ligne, mais les jours manquants restent absents du graphique."
+          ],
+          "pitfalls": [
+            "Passer de ROWS à RANGE en gardant AVG, qui divise toujours par le nombre de lignes présentes (8 750 le 10 novembre).",
+            "Construire le calendrier à partir de MIN et MAX de sale_day, ce qui perd les derniers jours sans vente.",
+            "Remplir les jours manquants avec NULL au lieu de zéro. AVG ignore NULL, donc le bug revient.",
+            "Joindre le calendrier avec une jointure interne, qui supprime précisément les jours ajoutés."
+          ],
+          "followUps": [
+            "La table reçoit une colonne store_id pour 40 kiosques. Comment le calendrier et la fenêtre changent-ils ?",
+            "Comment afficher une moyenne sur 28 jours à côté de celle sur sept jours dans la même requête ?"
+          ]
+        },
+        "de": {
+          "title": "Ein Sieben-Tage-Umsatzschnitt, der Tage ohne Verkäufe überspringt",
+          "prompt": "Eine Kette von Bäckerei-Kiosken (nennen wir sie Crumbridge) zeigt im Dashboard einen gleitenden Sieben-Tage-Durchschnitt des Umsatzes. Die Tabelle daily_sales bekommt nur an Tagen mit mindestens einem Verkauf eine Zeile, und am 4., 6. und 7. November wurde nichts verkauft. Für den 2026-11-10 zeigt das Dashboard 8.000 Cent, der echte Durchschnitt vom 4. bis 10. November mit null an Tagen ohne Verkauf liegt aber bei 5.000. Erklären Sie, warum die Abfrage unten falsch ist. Schreiben Sie sie so um, dass jeder Tag vom 1. bis 10. November erscheint, avg_7d vom 7. bis 10. November 5.000 ist und Tage ohne sieben Tage Vorlauf keinen Durchschnitt zeigen.",
+          "hints": [
+            "Zählen Sie auf, welche Zeilen der Rahmen ROWS BETWEEN 6 PRECEDING AND CURRENT ROW am 10. November umfasst.",
+            "Der Rahmen zählt Zeilen, nicht Tage. Wie stellen Sie sicher, dass es für jeden Tag genau eine Zeile gibt?",
+            "Woher muss die Liste der Tage kommen, damit auch ein letzter Tag ohne Verkauf erscheint?"
+          ],
+          "goodAnswerOutline": [
+            "Erklärt den Fehler: ROWS zählt physische Zeilen, und weil drei Tage fehlen, reichen die letzten sieben Zeilen bis zum 1. November zurück. Der Durchschnitt teilt 56.000 durch 7 und ergibt 8.000.",
+            "Baut einen Kalender mit generate_series(date '2026-11-01', date '2026-11-10', interval '1 day'), hängt daily_sales per LEFT JOIN an und nutzt COALESCE(revenue_cents, 0), sodass jeder Tag genau eine Zeile hat.",
+            "Wendet AVG über ROWS BETWEEN 6 PRECEDING AND CURRENT ROW auf die lückenlose Reihe an, in der sieben Zeilen nun sieben Kalendertage sind: 4. bis 10. November ergeben 35.000, also im Schnitt 5.000.",
+            "Behandelt den Anfang der Reihe: COUNT(*) über dasselbe Fenster liegt an den ersten sechs Tagen unter 7, und die Abfrage liefert dort NULL statt eines Teildurchschnitts.",
+            "Nimmt die Kalendergrenzen aus dem Berichtszeitraum, nicht aus MIN und MAX der Daten, damit ein letzter Tag ohne Verkauf als null erscheint. Klärt mit dem Kunden, ob ein Schließtag als null zählt oder wegfällt.",
+            "Nennt die Alternative ab PostgreSQL 11: RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW mit SUM(revenue_cents) / 7 liefert an Tagen mit Zeile richtige Werte, aber fehlende Tage haben im Diagramm weiterhin keine Zeile."
+          ],
+          "pitfalls": [
+            "ROWS durch RANGE ersetzen, aber AVG behalten, das weiter durch die vorhandenen Zeilen teilt (8.750 am 10. November).",
+            "Den Kalender aus MIN und MAX von sale_day bauen, wodurch Tage ohne Verkauf am Ende fehlen.",
+            "Fehlende Tage mit NULL statt null füllen. AVG ignoriert NULL, also kehrt der Fehler zurück.",
+            "Den Kalender per Inner Join verbinden, der genau die Tage entfernt, für die er gedacht war."
+          ],
+          "followUps": [
+            "Die Tabelle bekommt eine Spalte store_id für 40 Kioske. Wie ändern sich Kalender und Fenster?",
+            "Wie zeigen Sie in derselben Abfrage einen 28-Tage-Durchschnitt neben dem Sieben-Tage-Wert?"
+          ]
+        },
+        "ar": {
+          "title": "متوسط مبيعات لسبعة أيام يتخطى الأيام التي لا مبيعات فيها",
+          "prompt": "تعرض سلسلة أكشاك مخبوزات (لنسمّها Crumbridge) على لوحة المعلومات متوسطًا متحركًا للإيراد على سبعة أيام. لا يُضاف إلى الجدول daily_sales صف إلا في الأيام التي فيها عملية بيع واحدة على الأقل، ولم يبع الكشك شيئًا في 4 و6 و7 نوفمبر. في 2026-11-10 تعرض اللوحة 8,000 سنت، لكن المتوسط الحقيقي من 4 إلى 10 نوفمبر، مع احتساب أيام بلا مبيعات صفرًا، هو 5,000. اشرح لماذا الاستعلام أدناه خاطئ. ثم أعد كتابته بحيث يظهر كل يوم من 1 إلى 10 نوفمبر، وتكون قيمة avg_7d هي 5,000 من 7 إلى 10 نوفمبر، ولا يظهر متوسط للأيام التي لا يسبقها سجل سبعة أيام.",
+          "hints": [
+            "اذكر الصفوف التي يغطيها الإطار ROWS BETWEEN 6 PRECEDING AND CURRENT ROW في 10 نوفمبر.",
+            "الإطار يعدّ الصفوف لا الأيام. كيف تضمن وجود صف واحد بالضبط لكل يوم؟",
+            "من أين يجب أن تأتي قائمة الأيام حتى يظهر يوم أخير بلا مبيعات أيضًا؟"
+          ],
+          "goodAnswerOutline": [
+            "يشرح الخلل: ROWS يعدّ الصفوف الفعلية، ومع غياب ثلاثة أيام تمتد آخر سبعة صفوف حتى 1 نوفمبر. فيقسم المتوسط 56,000 على 7 ويعطي 8,000.",
+            "يبني تقويمًا بـ generate_series(date '2026-11-01', date '2026-11-10', interval '1 day')، ويربط daily_sales به عبر LEFT JOIN، ويستخدم COALESCE(revenue_cents, 0)، فيكون لكل يوم صف واحد بالضبط.",
+            "يطبّق AVG على ROWS BETWEEN 6 PRECEDING AND CURRENT ROW فوق السلسلة الكاملة، حيث تعني سبعة صفوف الآن سبعة أيام تقويمية: مجموع 4 إلى 10 نوفمبر هو 35,000، بمتوسط 5,000.",
+            "يعالج بداية السلسلة: COUNT(*) على النافذة نفسها أقل من 7 في الأيام الستة الأولى، فيعيد الاستعلام NULL هناك بدل متوسط جزئي.",
+            "يأخذ حدود التقويم من فترة التقرير لا من MIN وMAX للبيانات، حتى يظهر يوم أخير بلا مبيعات بقيمة صفر. ويتأكد مع العميل هل يُحتسب يوم إغلاق الكشك صفرًا أم يُستبعد.",
+            "يذكر بديلًا في PostgreSQL 11 وما بعده: RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW مع SUM(revenue_cents) / 7 يعطي قيمًا صحيحة في الأيام التي لها صف، لكن الأيام المفقودة تبقى بلا صف في الرسم البياني."
+          ],
+          "pitfalls": [
+            "تغيير ROWS إلى RANGE مع الإبقاء على AVG، فيبقى القسم على عدد الصفوف الموجودة (8,750 في 10 نوفمبر).",
+            "بناء التقويم من MIN وMAX لـ sale_day، فتضيع الأيام الأخيرة التي لا مبيعات فيها.",
+            "ملء الأيام المفقودة بـ NULL بدل الصفر. يتجاهل AVG قيم NULL، فيعود الخلل.",
+            "ربط التقويم بربط داخلي (inner join)، فيحذف بالضبط الأيام التي أُضيف من أجلها."
+          ],
+          "followUps": [
+            "أُضيف إلى الجدول عمود store_id لأربعين كشكًا. كيف يتغير التقويم والنافذة؟",
+            "كيف تعرض متوسط 28 يومًا بجانب متوسط السبعة أيام في الاستعلام نفسه؟"
+          ]
+        },
+        "ru": {
+          "title": "Среднее продаж за семь дней, которое пропускает дни без продаж",
+          "prompt": "Сеть пекарных киосков (назовём её Crumbridge) показывает на дашборде скользящее среднее выручки за семь дней. В таблицу daily_sales строка попадает только в дни, когда была хотя бы одна продажа, а 4, 6 и 7 ноября киоск ничего не продал. На 2026-11-10 дашборд показывает 8 000 центов, но настоящее среднее за период с 4 по 10 ноября, если считать дни без продаж нулевыми, равно 5 000. Объясните, почему запрос ниже неверен. Перепишите его так, чтобы появился каждый день с 1 по 10 ноября, avg_7d равнялось 5 000 с 7 по 10 ноября, а у дней без семидневной истории среднего не было.",
+          "hints": [
+            "Перечислите строки, которые рамка ROWS BETWEEN 6 PRECEDING AND CURRENT ROW захватывает 10 ноября.",
+            "Рамка считает строки, а не дни. Как добиться ровно одной строки на каждый день?",
+            "Откуда должен браться список дней, чтобы последний день без продаж тоже появился?"
+          ],
+          "goodAnswerOutline": [
+            "Объясняет ошибку: ROWS считает физические строки, и при трёх пропущенных днях последние семь строк дотягиваются до 1 ноября. Среднее делит 56 000 на 7 и даёт 8 000.",
+            "Строит календарь через generate_series(date '2026-11-01', date '2026-11-10', interval '1 day'), присоединяет к нему daily_sales через LEFT JOIN и использует COALESCE(revenue_cents, 0), чтобы у каждого дня была ровно одна строка.",
+            "Применяет AVG по ROWS BETWEEN 6 PRECEDING AND CURRENT ROW к сплошному ряду, где семь строк теперь означают семь календарных дней: с 4 по 10 ноября сумма 35 000, среднее 5 000.",
+            "Обрабатывает начало ряда: COUNT(*) по тому же окну меньше 7 в первые шесть дней, и запрос возвращает там NULL вместо частичного среднего.",
+            "Берёт границы календаря из периода отчёта, а не из MIN и MAX данных, чтобы последний день без продаж показался нулём. Уточняет у клиента, считать ли день, когда киоск закрыт, нулём или исключать его.",
+            "Упоминает вариант для PostgreSQL 11 и новее: RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW с SUM(revenue_cents) / 7 даёт верные значения в днях, где есть строка, но пропущенных дней на графике по-прежнему нет."
+          ],
+          "pitfalls": [
+            "Заменить ROWS на RANGE, но оставить AVG, который всё так же делит на число существующих строк (8 750 на 10 ноября).",
+            "Строить календарь по MIN и MAX от sale_day, теряя последние дни без продаж.",
+            "Заполнять пропущенные дни NULL, а не нулём. AVG игнорирует NULL, и ошибка возвращается.",
+            "Соединять календарь внутренним соединением, которое удаляет как раз те дни, ради которых он добавлен."
+          ],
+          "followUps": [
+            "В таблице появляется столбец store_id для 40 киосков. Как меняются календарь и окно?",
+            "Как показать среднее за 28 дней рядом с семидневным в том же запросе?"
+          ]
+        },
+        "zh": {
+          "title": "跳过无销售日的七日销售平均值",
+          "prompt": "一家面包亭连锁（暂且叫它 Crumbridge）在仪表盘上显示收入的七日滚动平均值。daily_sales 表只在至少有一笔销售的日子才会有一行，而该亭在 11 月 4 日、6 日和 7 日没有任何销售。对于 2026-11-10，仪表盘显示 8,000 分，但把无销售日按零计算，11 月 4 日到 10 日的真实平均值是 5,000。请解释下面的查询为什么错了，并改写它：让 11 月 1 日到 10 日的每一天都出现，11 月 7 日到 10 日的 avg_7d 为 5,000，而不足七天历史的日子不显示平均值。",
+          "hints": [
+            "列出 11 月 10 日那一行的窗口框架 ROWS BETWEEN 6 PRECEDING AND CURRENT ROW 覆盖了哪些行。",
+            "框架数的是行，不是天。怎样保证每一天恰好有一行？",
+            "天的列表应该从哪里来，才能让最后一个无销售日也出现？"
+          ],
+          "goodAnswerOutline": [
+            "解释错误：ROWS 按实际行数计算，缺了三天之后，最后七行一直延伸到 11 月 1 日。平均值是 56,000 除以 7，得到 8,000。",
+            "用 generate_series(date '2026-11-01', date '2026-11-10', interval '1 day') 生成日历，以 LEFT JOIN 连接 daily_sales，并使用 COALESCE(revenue_cents, 0)，使每一天恰好一行。",
+            "在补全后的序列上用 ROWS BETWEEN 6 PRECEDING AND CURRENT ROW 计算 AVG，此时七行就等于七个日历日：11 月 4 日到 10 日合计 35,000，平均 5,000。",
+            "处理序列开头：前六天在同一窗口上的 COUNT(*) 小于 7，查询在这些日子返回 NULL，而不是部分平均值。",
+            "日历的起止取自报告周期，而不是数据的 MIN 和 MAX，这样最后一个无销售日也会显示为零。还要与客户确认：面包亭关门的日子算作零还是排除。",
+            "提到 PostgreSQL 11 及以上的替代写法：RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW 配合 SUM(revenue_cents) / 7，在有数据行的日子能得到正确的值，但缺失的日子在图表上仍然没有行。"
+          ],
+          "pitfalls": [
+            "把 ROWS 换成 RANGE 却仍用 AVG，结果还是除以实际存在的行数（11 月 10 日为 8,750）。",
+            "用 sale_day 的 MIN 和 MAX 生成日历，结尾的无销售日就丢了。",
+            "用 NULL 而不是零填充缺失的日子。AVG 会忽略 NULL，错误又回来了。",
+            "用内连接连接日历，恰好把为之补上的那些日子又删掉了。"
+          ],
+          "followUps": [
+            "表中新增了 store_id 列，共 40 个面包亭。日历和窗口要怎么改？",
+            "如何在同一个查询里把 28 日平均值和七日平均值并排显示？"
+          ]
+        },
+        "ja": {
+          "title": "売上のない日を飛ばしてしまう7日間の売上平均",
+          "prompt": "ベーカリーの売店チェーン（仮に Crumbridge と呼びます）は、ダッシュボードに売上の7日間移動平均を表示しています。daily_sales テーブルには売上が1件以上あった日にしか行が入らず、この売店は11月4日、6日、7日に何も売れませんでした。2026-11-10 についてダッシュボードは8,000セントと表示していますが、売上のない日をゼロとして数えた11月4日から10日の本当の平均は5,000です。下のクエリがなぜ誤りかを説明してください。そのうえで、11月1日から10日までの毎日が表示され、11月7日から10日の avg_7d が5,000になり、7日分の履歴がない日には平均を出さないように書き直してください。",
+          "hints": [
+            "11月10日の行で、フレーム ROWS BETWEEN 6 PRECEDING AND CURRENT ROW がどの行を含むか書き出してください。",
+            "フレームが数えるのは日ではなく行です。毎日ちょうど1行あるようにするにはどうしますか。",
+            "売上のない最終日も表示されるようにするには、日付の一覧をどこから持ってくるべきでしょうか。"
+          ],
+          "goodAnswerOutline": [
+            "誤りを説明します。ROWS は実際の行数を数えるので、3日分が欠けていると直近7行は11月1日までさかのぼります。平均は56,000を7で割った8,000になります。",
+            "generate_series(date '2026-11-01', date '2026-11-10', interval '1 day') でカレンダーを作り、daily_sales を LEFT JOIN し、COALESCE(revenue_cents, 0) を使って、各日がちょうど1行になるようにします。",
+            "隙間のない系列に対して ROWS BETWEEN 6 PRECEDING AND CURRENT ROW で AVG を取ります。いまや7行は7暦日を意味し、11月4日から10日の合計35,000、平均5,000になります。",
+            "系列の始まりを扱います。最初の6日間は同じウィンドウでの COUNT(*) が7未満なので、そこでは部分的な平均ではなく NULL を返します。",
+            "カレンダーの範囲はデータの MIN と MAX ではなく報告期間から取り、売上のない最終日もゼロで表示されるようにします。売店が休業した日をゼロとするか除外するかは顧客に確認します。",
+            "PostgreSQL 11 以降の別解にも触れます。RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW と SUM(revenue_cents) / 7 なら、行がある日については正しい値になりますが、欠けた日はグラフ上に行がないままです。"
+          ],
+          "pitfalls": [
+            "ROWS を RANGE に変えても AVG のままにすること。存在する行数で割るのは変わらず、11月10日は8,750になります。",
+            "sale_day の MIN と MAX からカレンダーを作り、末尾の売上のない日を落とすこと。",
+            "欠けた日をゼロではなく NULL で埋めること。AVG は NULL を無視するので、誤りが戻ってきます。",
+            "カレンダーを内部結合でつなぎ、わざわざ補った日をまた消してしまうこと。"
+          ],
+          "followUps": [
+            "テーブルに40店舗分の store_id 列が加わりました。カレンダーとウィンドウはどう変わりますか。",
+            "同じクエリで、7日平均の隣に28日平均も表示するにはどうしますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-fde-explain-dashboard-vs-finance-number",
+      "kind": "concept",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "engineering-manager"
+      ],
+      "difficulty": "easy",
+      "snippet": null,
+      "copies": {
+        "en": {
+          "title": "Explaining why the shipment dashboard and the finance report disagree",
+          "prompt": "You support a parcel courier (call it Quillway). The operations dashboard you built shows 12,480 shipments for last month, and the finance report shows 12,113. The operations director, who is not an engineer, asks which number is wrong before a board meeting on Friday. How would you find where the 367 shipments differ, and how would you explain the result to the director?",
+          "hints": [
+            "Before writing any query, ask each side how it defines a shipment and a month.",
+            "Think about what can happen to a shipment after it is created: cancellation, return, a split into several parcels, a test booking.",
+            "Comparing two totals tells you little. What could you compare instead?"
+          ],
+          "goodAnswerOutline": [
+            "Lists likely definition differences: the date that puts a shipment in a month (created, picked up, delivered or invoiced), the time zone of the month boundary, which statuses count (cancelled, voided, returned), parcels versus consignments, and whether test or internal accounts are excluded.",
+            "Checks timing as well: finance closes the month at a cutoff and freezes its figure, while the dashboard keeps changing as late scans and corrections arrive.",
+            "Reconciles row by row instead of guessing: exports the shipment IDs behind each number, finds the IDs that appear in only one list, and groups them by reason until all 367 are explained.",
+            "Presents a bridge from 12,480 to 12,113 with one line per reason and its count, in business terms, and says plainly that both numbers can be right for their own definitions.",
+            "Asks which question the board is answering and recommends the matching figure, for example finance's for billed revenue and the dashboard's for warehouse workload. Proposes one written definition per metric, shown next to the number on the dashboard."
+          ],
+          "pitfalls": [
+            "Declaring one number wrong before finding out how each is defined.",
+            "Explaining the gap in SQL terms, such as join types or NULL handling, instead of business terms the director can repeat to the board.",
+            "Quietly changing the dashboard to match finance without agreeing on a definition, so the numbers drift apart again next month.",
+            "Comparing only totals, so two differences that cancel each other out stay hidden."
+          ],
+          "followUps": [
+            "Your bridge explains all but 12 shipments by Thursday evening. What do you tell the director?",
+            "How would you set up a check that flags a gap like this automatically every month?"
+          ]
+        },
+        "es": {
+          "title": "Explicar por qué el panel de envíos y el informe de finanzas no coinciden",
+          "prompt": "Das soporte a una empresa de paquetería (llamémosla Quillway). El panel de operaciones que construiste muestra 12.480 envíos el mes pasado, y el informe de finanzas muestra 12.113. La directora de operaciones, que no es ingeniera, pregunta qué número está mal antes de una reunión del consejo el viernes. ¿Cómo encontrarías dónde difieren los 367 envíos y cómo le explicarías el resultado?",
+          "hints": [
+            "Antes de escribir ninguna consulta, pregunta a cada parte cómo define un envío y un mes.",
+            "Piensa en lo que puede pasarle a un envío después de crearse: cancelación, devolución, división en varios paquetes, una reserva de prueba.",
+            "Comparar dos totales dice poco. ¿Qué podrías comparar en su lugar?"
+          ],
+          "goodAnswerOutline": [
+            "Enumera diferencias probables de definición: la fecha que asigna un envío a un mes (creación, recogida, entrega o facturación), la zona horaria del cambio de mes, qué estados cuentan (cancelado, anulado, devuelto), paquetes frente a expediciones y si se excluyen cuentas de prueba o internas.",
+            "También revisa el momento: finanzas cierra el mes en una fecha de corte y congela su cifra, mientras que el panel sigue cambiando con escaneos tardíos y correcciones.",
+            "Concilia fila a fila en lugar de adivinar: exporta los identificadores de envío detrás de cada número, busca los que aparecen en una sola lista y los agrupa por motivo hasta explicar los 367.",
+            "Presenta un puente de 12.480 a 12.113 con una línea por motivo y su recuento, en términos de negocio, y dice con claridad que ambos números pueden ser correctos según su propia definición.",
+            "Pregunta qué pregunta responde el consejo y recomienda la cifra que encaja, por ejemplo la de finanzas para ingresos facturados y la del panel para la carga del almacén. Propone una definición escrita por métrica, visible junto al número en el panel."
+          ],
+          "pitfalls": [
+            "Declarar que un número está mal antes de saber cómo se define cada uno.",
+            "Explicar la diferencia con términos de SQL, como tipos de join o manejo de NULL, en vez de términos de negocio que la directora pueda repetir al consejo.",
+            "Cambiar el panel en silencio para que coincida con finanzas sin acordar una definición, de modo que las cifras vuelven a separarse el mes siguiente.",
+            "Comparar solo totales, con lo que dos diferencias que se compensan quedan ocultas."
+          ],
+          "followUps": [
+            "El jueves por la tarde tu puente explica todos los envíos menos 12. ¿Qué le dices a la directora?",
+            "¿Cómo montarías una comprobación que señale automáticamente una diferencia así cada mes?"
+          ]
+        },
+        "fr": {
+          "title": "Expliquer pourquoi le tableau de bord des expéditions et le rapport financier divergent",
+          "prompt": "Vous accompagnez un transporteur de colis (appelons-le Quillway). Le tableau de bord des opérations que vous avez construit affiche 12 480 expéditions le mois dernier, et le rapport financier en affiche 12 113. La directrice des opérations, qui n'est pas ingénieure, demande quel chiffre est faux avant un conseil d'administration vendredi. Comment trouveriez-vous où se situent les 367 expéditions d'écart, et comment lui expliqueriez-vous le résultat ?",
+          "hints": [
+            "Avant d'écrire la moindre requête, demandez à chaque partie comment elle définit une expédition et un mois.",
+            "Pensez à ce qui peut arriver à une expédition après sa création : annulation, retour, découpage en plusieurs colis, réservation de test.",
+            "Comparer deux totaux apprend peu de chose. Que pourriez-vous comparer à la place ?"
+          ],
+          "goodAnswerOutline": [
+            "Liste les écarts de définition probables : la date qui place une expédition dans un mois (création, enlèvement, livraison ou facturation), le fuseau horaire de la bascule de mois, les statuts retenus (annulé, invalidé, retourné), colis ou envois groupés, et l'exclusion ou non des comptes de test ou internes.",
+            "Vérifie aussi le calendrier : la finance clôture le mois à une date d'arrêté et fige son chiffre, alors que le tableau de bord continue de bouger avec les scans tardifs et les corrections.",
+            "Rapproche ligne à ligne au lieu de deviner : exporte les identifiants d'expédition derrière chaque chiffre, repère ceux qui ne figurent que dans une liste et les regroupe par motif jusqu'à expliquer les 367.",
+            "Présente un pont de 12 480 à 12 113 avec une ligne par motif et son effectif, en termes métier, et dit clairement que les deux chiffres peuvent être justes selon leur propre définition.",
+            "Demande à quelle question le conseil répond et recommande le chiffre adapté, par exemple celui de la finance pour le chiffre d'affaires facturé et celui du tableau de bord pour la charge de l'entrepôt. Propose une définition écrite par indicateur, affichée à côté du chiffre."
+          ],
+          "pitfalls": [
+            "Déclarer un chiffre faux avant de savoir comment chacun est défini.",
+            "Expliquer l'écart en termes SQL, comme les types de jointure ou la gestion de NULL, au lieu de termes métier que la directrice peut répéter au conseil.",
+            "Modifier discrètement le tableau de bord pour coller à la finance sans définition commune, si bien que les chiffres divergent de nouveau le mois suivant.",
+            "Ne comparer que des totaux, de sorte que deux écarts qui s'annulent restent invisibles."
+          ],
+          "followUps": [
+            "Jeudi soir, votre pont explique toutes les expéditions sauf 12. Que dites-vous à la directrice ?",
+            "Comment mettre en place un contrôle qui signale automatiquement un tel écart chaque mois ?"
+          ]
+        },
+        "de": {
+          "title": "Erklären, warum Versand-Dashboard und Finanzbericht nicht übereinstimmen",
+          "prompt": "Sie betreuen einen Paketdienst (nennen wir ihn Quillway). Das von Ihnen gebaute Operations-Dashboard zeigt für den letzten Monat 12.480 Sendungen, der Finanzbericht 12.113. Die Leiterin des operativen Geschäfts, die keine Ingenieurin ist, fragt vor einer Vorstandssitzung am Freitag, welche Zahl falsch ist. Wie finden Sie heraus, wo die 367 Sendungen auseinandergehen, und wie erklären Sie ihr das Ergebnis?",
+          "hints": [
+            "Fragen Sie vor der ersten Abfrage beide Seiten, wie sie eine Sendung und einen Monat definieren.",
+            "Überlegen Sie, was mit einer Sendung nach dem Anlegen passieren kann: Storno, Rücksendung, Aufteilung in mehrere Pakete, Testbuchung.",
+            "Der Vergleich zweier Summen sagt wenig. Was könnten Sie stattdessen vergleichen?"
+          ],
+          "goodAnswerOutline": [
+            "Nennt wahrscheinliche Definitionsunterschiede: das Datum, das eine Sendung einem Monat zuordnet (angelegt, abgeholt, zugestellt oder abgerechnet), die Zeitzone der Monatsgrenze, welche Status zählen (storniert, ungültig, retourniert), Pakete oder Sendungen und ob Test- oder interne Konten ausgeschlossen sind.",
+            "Prüft auch den Zeitpunkt: Die Finanzabteilung schließt den Monat zu einem Stichtag ab und friert ihre Zahl ein, während sich das Dashboard mit späten Scans und Korrekturen weiter ändert.",
+            "Gleicht Zeile für Zeile ab statt zu raten: exportiert die Sendungs-IDs hinter jeder Zahl, sucht die IDs, die nur in einer Liste stehen, und gruppiert sie nach Grund, bis alle 367 erklärt sind.",
+            "Zeigt eine Überleitung von 12.480 auf 12.113 mit einer Zeile pro Grund samt Anzahl, in fachlichen Begriffen, und sagt klar, dass beide Zahlen nach ihrer eigenen Definition stimmen können.",
+            "Fragt, welche Frage der Vorstand beantworten will, und empfiehlt die passende Zahl, etwa die der Finanzabteilung für abgerechneten Umsatz und die des Dashboards für die Lagerauslastung. Schlägt eine schriftliche Definition pro Kennzahl vor, die neben der Zahl steht."
+          ],
+          "pitfalls": [
+            "Eine Zahl für falsch erklären, bevor klar ist, wie beide definiert sind.",
+            "Die Differenz mit SQL-Begriffen wie Join-Arten oder NULL-Behandlung erklären statt mit fachlichen Begriffen, die die Leiterin dem Vorstand weitergeben kann.",
+            "Das Dashboard stillschweigend an die Finanzzahl anpassen, ohne eine Definition zu vereinbaren, sodass die Zahlen nächsten Monat wieder auseinanderlaufen.",
+            "Nur Summen vergleichen, sodass sich zwei Abweichungen gegenseitig aufheben und unentdeckt bleiben."
+          ],
+          "followUps": [
+            "Am Donnerstagabend erklärt Ihre Überleitung alle Sendungen bis auf 12. Was sagen Sie der Leiterin?",
+            "Wie richten Sie eine Prüfung ein, die eine solche Differenz jeden Monat automatisch meldet?"
+          ]
+        },
+        "ar": {
+          "title": "شرح سبب اختلاف لوحة معلومات الشحنات عن تقرير المالية",
+          "prompt": "أنت تدعم شركة لتوصيل الطرود (لنسمّها Quillway). تعرض لوحة معلومات العمليات التي بنيتها 12,480 شحنة للشهر الماضي، بينما يعرض تقرير المالية 12,113. وتسأل مديرة العمليات، وهي ليست مهندسة، أي الرقمين خاطئ قبل اجتماع مجلس الإدارة يوم الجمعة. كيف تجد موضع الاختلاف في الشحنات الـ 367، وكيف تشرح النتيجة لها؟",
+          "hints": [
+            "قبل كتابة أي استعلام، اسأل كل طرف كيف يعرّف الشحنة وكيف يعرّف الشهر.",
+            "فكّر فيما قد يحدث للشحنة بعد إنشائها: إلغاء، أو إرجاع، أو تقسيم إلى عدة طرود، أو حجز تجريبي.",
+            "مقارنة مجموعين لا تخبرك بالكثير. ماذا يمكنك أن تقارن بدلًا من ذلك؟"
+          ],
+          "goodAnswerOutline": [
+            "يعدّد فروق التعريف المحتملة: التاريخ الذي يضع الشحنة في شهر معيّن (الإنشاء أو الاستلام أو التسليم أو الفوترة)، والمنطقة الزمنية لحدّ الشهر، والحالات المحتسبة (ملغاة أو باطلة أو مرتجعة)، والطرود مقابل الإرساليات، وهل تُستبعد حسابات الاختبار أو الحسابات الداخلية.",
+            "يتحقق من التوقيت أيضًا: المالية تُقفل الشهر عند موعد محدد وتثبّت رقمها، بينما تستمر اللوحة في التغير مع عمليات المسح المتأخرة والتصحيحات.",
+            "يطابق صفًا بصف بدل التخمين: يصدّر معرّفات الشحنات وراء كل رقم، ويجد المعرّفات الموجودة في قائمة واحدة فقط، ويجمعها حسب السبب حتى تُفسَّر الـ 367 كلها.",
+            "يعرض جسرًا من 12,480 إلى 12,113 بسطر لكل سبب مع عدده، بلغة العمل، ويقول بوضوح إن الرقمين قد يكونان صحيحين كلٌّ وفق تعريفه.",
+            "يسأل عن السؤال الذي يجيب عنه المجلس ويوصي بالرقم المناسب، مثل رقم المالية للإيراد المفوتر ورقم اللوحة لحجم العمل في المستودع. ويقترح تعريفًا مكتوبًا لكل مؤشر يظهر بجانب الرقم في اللوحة."
+          ],
+          "pitfalls": [
+            "إعلان أن أحد الرقمين خاطئ قبل معرفة كيف يُعرَّف كل منهما.",
+            "شرح الفرق بمصطلحات SQL مثل أنواع الربط أو التعامل مع NULL، بدل مصطلحات العمل التي تستطيع المديرة تكرارها أمام المجلس.",
+            "تعديل اللوحة بصمت لتطابق المالية دون الاتفاق على تعريف، فيتباعد الرقمان مجددًا في الشهر التالي.",
+            "مقارنة المجاميع فقط، فيبقى فرقان يلغي أحدهما الآخر مخفيين."
+          ],
+          "followUps": [
+            "مساء الخميس يفسّر جسرك كل الشحنات إلا 12. ماذا تقول للمديرة؟",
+            "كيف تُعدّ فحصًا ينبّه تلقائيًا إلى فرق كهذا كل شهر؟"
+          ]
+        },
+        "ru": {
+          "title": "Как объяснить, почему дашборд отправлений расходится с финансовым отчётом",
+          "prompt": "Вы сопровождаете курьерскую службу (назовём её Quillway). Построенный вами операционный дашборд показывает 12 480 отправлений за прошлый месяц, а финансовый отчёт показывает 12 113. Директор по операциям, не инженер, перед заседанием совета директоров в пятницу спрашивает, какое число неверно. Как вы найдёте, в чём расходятся эти 367 отправлений, и как объясните результат директору?",
+          "hints": [
+            "Прежде чем писать запросы, спросите обе стороны, как они определяют отправление и месяц.",
+            "Подумайте, что может случиться с отправлением после создания: отмена, возврат, разбиение на несколько посылок, тестовое бронирование.",
+            "Сравнение двух итогов мало что говорит. Что можно сравнить вместо этого?"
+          ],
+          "goodAnswerOutline": [
+            "Перечисляет вероятные различия в определениях: какая дата относит отправление к месяцу (создание, забор, доставка или выставление счёта), часовой пояс границы месяца, какие статусы учитываются (отменено, аннулировано, возвращено), посылки или отправки целиком и исключаются ли тестовые и внутренние аккаунты.",
+            "Проверяет и время: финансы закрывают месяц на дату отсечки и фиксируют цифру, а дашборд продолжает меняться по мере поздних сканирований и исправлений.",
+            "Сверяет построчно, а не гадает: выгружает идентификаторы отправлений за каждым числом, находит те, что есть только в одном списке, и группирует их по причинам, пока не объяснит все 367.",
+            "Показывает переход от 12 480 к 12 113, по строке на причину с количеством, на языке бизнеса и прямо говорит, что оба числа могут быть верны в рамках своих определений.",
+            "Выясняет, на какой вопрос отвечает совет, и рекомендует подходящую цифру, например финансовую для выставленной выручки и цифру дашборда для нагрузки на склад. Предлагает письменное определение для каждой метрики рядом с числом на дашборде."
+          ],
+          "pitfalls": [
+            "Объявить одно из чисел неверным, не выяснив, как определено каждое.",
+            "Объяснять расхождение терминами SQL, вроде типов соединений или обработки NULL, а не словами бизнеса, которые директор сможет повторить совету.",
+            "Молча подогнать дашборд под финансы, не договорившись об определении, так что через месяц числа снова разойдутся.",
+            "Сравнивать только итоги, из-за чего два взаимно гасящих расхождения остаются незамеченными."
+          ],
+          "followUps": [
+            "К вечеру четверга ваш переход объясняет все отправления, кроме 12. Что вы скажете директору?",
+            "Как настроить проверку, которая каждый месяц автоматически отмечает такое расхождение?"
+          ]
+        },
+        "zh": {
+          "title": "解释发货仪表盘与财务报表为何对不上",
+          "prompt": "你在支持一家包裹快递公司（暂且叫它 Quillway）。你搭建的运营仪表盘显示上个月有 12,480 票发货，而财务报表显示 12,113 票。运营总监不是工程师，她在周五董事会之前问你哪个数字是错的。你会如何找出这 367 票差异出在哪里，又如何向她解释结果？",
+          "hints": [
+            "在写任何查询之前，先问双方各自如何定义一票发货和一个月。",
+            "想想一票发货在创建之后可能发生什么：取消、退回、拆分成多个包裹、测试下单。",
+            "比较两个总数说明不了多少。你可以改为比较什么？"
+          ],
+          "goodAnswerOutline": [
+            "列出可能的定义差异：把发货归到某个月所用的日期（创建、揽收、签收还是开票）、月份边界所用的时区、哪些状态计入（已取消、已作废、已退回）、按包裹还是按运单计数，以及是否排除测试或内部账户。",
+            "还要检查时间点：财务在截止日结账并冻结数字，而仪表盘会随着迟到的扫描和更正不断变化。",
+            "逐行核对而不是猜测：导出每个数字背后的发货 ID，找出只出现在一份清单中的 ID，并按原因归类，直到 367 票全部解释清楚。",
+            "用业务语言给出从 12,480 到 12,113 的桥接表，每个原因一行并附数量，并明确说明两个数字在各自的定义下都可能是对的。",
+            "先问清董事会要回答什么问题，再推荐相应的数字，例如开票收入看财务的数字，仓库工作量看仪表盘的数字。建议为每个指标写下明确定义，并在仪表盘上显示在数字旁边。"
+          ],
+          "pitfalls": [
+            "还没弄清两个数字各自如何定义，就宣布其中一个是错的。",
+            "用连接类型、NULL 处理之类的 SQL 术语解释差异，而不是用总监能向董事会复述的业务语言。",
+            "没有约定定义，就悄悄修改仪表盘去贴合财务数字，结果下个月两个数字又分开了。",
+            "只比较总数，使两个相互抵消的差异被掩盖。"
+          ],
+          "followUps": [
+            "到周四晚上，你的桥接表解释了除 12 票以外的全部差异。你会怎么跟总监说？",
+            "你会如何设置一个每月自动标记此类差异的检查？"
+          ]
+        },
+        "ja": {
+          "title": "出荷ダッシュボードと財務レポートの数字が合わない理由を説明する",
+          "prompt": "あなたは小包配送会社（仮に Quillway と呼びます）を支援しています。あなたが作った業務ダッシュボードでは先月の出荷が12,480件、財務レポートでは12,113件です。エンジニアではない業務部門の責任者から、金曜の取締役会の前に、どちらの数字が間違っているのかと聞かれました。367件の差がどこにあるのかをどう突き止め、その結果を責任者にどう説明しますか。",
+          "hints": [
+            "クエリを書く前に、双方が出荷と月をどう定義しているかを聞いてください。",
+            "出荷が作成された後に起こり得ることを考えてください。キャンセル、返品、複数個口への分割、テスト予約などです。",
+            "合計同士を比べても分かることはわずかです。代わりに何を比べられますか。"
+          ],
+          "goodAnswerOutline": [
+            "定義の違いとしてありそうなものを挙げます。出荷をどの月に入れるかの日付（作成、集荷、配達、請求）、月の境目のタイムゾーン、どのステータスを数えるか（キャンセル、無効、返品）、個口単位か送り状単位か、テスト用や社内のアカウントを除くかどうかです。",
+            "タイミングも確認します。財務は締め日で月を閉じて数字を固定しますが、ダッシュボードは遅れて届くスキャンや訂正で変わり続けます。",
+            "推測ではなく行単位で突き合わせます。それぞれの数字の元になった出荷 ID を書き出し、片方にしかない ID を見つけ、367件すべてが説明できるまで理由ごとに分類します。",
+            "12,480から12,113への差異の内訳表を、理由ごとに1行と件数で、業務の言葉で示します。どちらの数字もそれぞれの定義では正しい場合があることをはっきり伝えます。",
+            "取締役会が何に答えようとしているかを確認し、それに合う数字を勧めます。たとえば請求済み売上なら財務の数字、倉庫の作業量ならダッシュボードの数字です。指標ごとに定義を文書化し、ダッシュボードの数字の横に表示することを提案します。"
+          ],
+          "pitfalls": [
+            "それぞれの定義を確かめる前に、片方の数字を間違いだと言い切ること。",
+            "結合の種類や NULL の扱いといった SQL の用語で差を説明し、責任者が取締役会でそのまま話せる業務の言葉を使わないこと。",
+            "定義を合意しないまま、ダッシュボードを財務の数字に黙って合わせ、翌月また数字がずれること。",
+            "合計だけを比べ、互いに打ち消し合う2つの差を見逃すこと。"
+          ],
+          "followUps": [
+            "木曜の夜の時点で、内訳表は12件を除くすべての差を説明できています。責任者に何と伝えますか。",
+            "このような差を毎月自動で検知するチェックを、どう用意しますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "slug": "sql-fde-monthly-cohort-retention",
+      "kind": "coding",
+      "topicId": "sql",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "forward-deployed-engineer",
+        "data-engineer",
+        "backend-engineer",
+        "full-stack-engineer"
+      ],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "sql",
+        "code": "CREATE TABLE users (\n  user_id      int PRIMARY KEY,\n  signed_up_at timestamptz NOT NULL\n);\nCREATE TABLE logins (\n  user_id  int NOT NULL REFERENCES users,\n  login_at timestamptz NOT NULL\n);\nINSERT INTO users VALUES\n  (1, '2026-01-10 09:00Z'), (2, '2026-01-20 15:00Z'),\n  (3, '2026-01-25 11:00Z'), (4, '2026-02-03 08:00Z'),\n  (5, '2026-02-14 17:00Z');  -- user 5 never logs in\nINSERT INTO logins VALUES\n  (1, '2026-01-10 09:05Z'), (1, '2026-02-05 10:00Z'),\n  (1, '2026-02-18 10:00Z'), (1, '2026-03-07 12:00Z'),\n  (2, '2026-01-20 15:10Z'), (2, '2026-03-15 09:00Z'),\n  (3, '2026-01-25 11:30Z'),\n  (4, '2026-02-03 08:10Z'), (4, '2026-02-20 19:00Z');\n-- Report months are UTC calendar months, through March 2026.\n"
+      },
+      "copies": {
+        "en": {
+          "title": "Monthly cohort retention for a tenant portal, including months with no logins",
+          "prompt": "A property-management firm (call it Larchgate) wants a retention table for its tenant portal. Each user belongs to the cohort of the UTC calendar month in which they signed up. For each cohort and each month offset from 0 up to March 2026, report the cohort size, the number of users with at least one login in that month, and the percentage. Users who never log in still count in their cohort, and a month in which nobody from a cohort logs in must appear with 0. On the sample data the result has five rows: the January cohort (3 users) at 100.0, 33.3 and 66.7 percent for offsets 0 to 2, and the February cohort (2 users) at 50.0 and 0.0 percent for offsets 0 and 1.",
+          "hints": [
+            "Where should the cohort size come from: users or logins?",
+            "A GROUP BY over logins can only produce months in which someone logged in. What would produce every pair of cohort and offset?",
+            "Count users, not logins. User 1 logs in twice in February.",
+            "Which time zone does date_trunc use on a timestamptz value, and does that depend on the session?"
+          ],
+          "goodAnswerOutline": [
+            "Builds cohorts from users with date_trunc('month', signed_up_at, 'UTC') (the three-argument form exists since PostgreSQL 12) and takes cohort size from there, so user 5, who never logs in, keeps the February cohort at 2.",
+            "Generates a grid of cohort and month offset, for example offsets from generate_series added with make_interval(months => k), and keeps only months up to March 2026. That gives five pairs.",
+            "Reduces logins to distinct (cohort, user, activity month) rows, LEFT JOINs them to the grid and uses COUNT(user_id), which returns 0 for the February cohort in March.",
+            "Computes the percentage as 100.0 * active / cohort_size so the division is numeric, and rounds only for display. Integer division would turn 1/3 into 0.",
+            "Fixes the zone in the query instead of relying on the session TimeZone, and checks that the result is the same when the session is set to another zone.",
+            "Discusses scale: an index on logins (user_id, login_at), or a table with one row per active user and month that is refreshed incrementally, keeps the query cheap as history grows."
+          ],
+          "pitfalls": [
+            "Taking cohort size from logins, which drops users who never logged in and shows the February cohort as 1 user at 100 percent in month 0.",
+            "Grouping logins by cohort and month without a grid, so the February cohort's month 1 is missing instead of showing 0.",
+            "Counting logins instead of distinct users, which reports 2 active users for the January cohort in February.",
+            "Letting date_trunc use the session time zone, so two services running the same query can put a user in different cohorts."
+          ],
+          "followUps": [
+            "Product wants unbounded retention: a user counts in month k if they are active in month k or any later month. How does the query change?",
+            "How would you return the result as a cohort triangle with one column per offset?",
+            "Larchgate records 4 million logins a month. What would you precompute?"
+          ]
+        },
+        "es": {
+          "title": "Retención mensual por cohortes de un portal de inquilinos, con meses sin accesos",
+          "prompt": "Una empresa de administración de inmuebles (llamémosla Larchgate) quiere una tabla de retención para su portal de inquilinos. Cada usuario pertenece a la cohorte del mes natural UTC en que se registró. Para cada cohorte y cada desfase mensual desde 0 hasta marzo de 2026, informa del tamaño de la cohorte, el número de usuarios con al menos un inicio de sesión en ese mes y el porcentaje. Los usuarios que nunca inician sesión cuentan igualmente en su cohorte, y un mes en que nadie de una cohorte inicia sesión debe aparecer con 0. Con los datos de muestra el resultado tiene cinco filas: la cohorte de enero (3 usuarios) con 100.0, 33.3 y 66.7 por ciento en los desfases 0 a 2, y la de febrero (2 usuarios) con 50.0 y 0.0 por ciento en los desfases 0 y 1.",
+          "hints": [
+            "¿De dónde debe salir el tamaño de la cohorte: de users o de logins?",
+            "Un GROUP BY sobre logins solo puede producir meses en los que alguien inició sesión. ¿Qué produciría todos los pares de cohorte y desfase?",
+            "Cuenta usuarios, no inicios de sesión. El usuario 1 entra dos veces en febrero.",
+            "¿Qué zona horaria usa date_trunc con un valor timestamptz, y depende de la sesión?"
+          ],
+          "goodAnswerOutline": [
+            "Construye las cohortes desde users con date_trunc('month', signed_up_at, 'UTC') (la forma de tres argumentos existe desde PostgreSQL 12) y toma de ahí el tamaño, así el usuario 5, que nunca entra, mantiene la cohorte de febrero en 2.",
+            "Genera una rejilla de cohorte y desfase, por ejemplo desfases de generate_series sumados con make_interval(months => k), y conserva solo los meses hasta marzo de 2026. Eso da cinco pares.",
+            "Reduce logins a filas distintas de (cohorte, usuario, mes de actividad), las une a la rejilla con LEFT JOIN y usa COUNT(user_id), que devuelve 0 para la cohorte de febrero en marzo.",
+            "Calcula el porcentaje como 100.0 * active / cohort_size para que la división sea numérica, y redondea solo al mostrar. La división entera convertiría 1/3 en 0.",
+            "Fija la zona horaria en la consulta en lugar de depender del TimeZone de la sesión, y comprueba que el resultado no cambia con la sesión en otra zona.",
+            "Habla de escala: un índice en logins (user_id, login_at), o una tabla con una fila por usuario activo y mes que se actualiza de forma incremental, mantiene la consulta barata a medida que crece el histórico."
+          ],
+          "pitfalls": [
+            "Tomar el tamaño de la cohorte de logins, que pierde a quien nunca inició sesión y muestra la cohorte de febrero con 1 usuario al 100 por ciento en el mes 0.",
+            "Agrupar logins por cohorte y mes sin rejilla, de modo que el mes 1 de la cohorte de febrero falta en lugar de mostrar 0.",
+            "Contar inicios de sesión en vez de usuarios distintos, lo que da 2 usuarios activos para la cohorte de enero en febrero.",
+            "Dejar que date_trunc use la zona horaria de la sesión, de modo que dos servicios con la misma consulta pueden asignar un usuario a cohortes distintas."
+          ],
+          "followUps": [
+            "Producto quiere retención acumulada: un usuario cuenta en el mes k si está activo en ese mes o en cualquiera posterior. ¿Cómo cambia la consulta?",
+            "¿Cómo devolverías el resultado como un triángulo de cohortes con una columna por desfase?",
+            "Larchgate registra 4 millones de inicios de sesión al mes. ¿Qué precalcularías?"
+          ]
+        },
+        "fr": {
+          "title": "Rétention mensuelle par cohorte d'un portail locataires, mois sans connexion compris",
+          "prompt": "Un gestionnaire immobilier (appelons-le Larchgate) veut un tableau de rétention pour son portail locataires. Chaque utilisateur appartient à la cohorte du mois calendaire UTC de son inscription. Pour chaque cohorte et chaque décalage mensuel de 0 jusqu'à mars 2026, indiquez la taille de la cohorte, le nombre d'utilisateurs avec au moins une connexion ce mois-là, et le pourcentage. Les utilisateurs qui ne se connectent jamais comptent quand même dans leur cohorte, et un mois sans aucune connexion d'une cohorte doit apparaître avec 0. Sur l'échantillon, le résultat compte cinq lignes : la cohorte de janvier (3 utilisateurs) à 100.0, 33.3 et 66.7 pour cent pour les décalages 0 à 2, et celle de février (2 utilisateurs) à 50.0 et 0.0 pour cent pour les décalages 0 et 1.",
+          "hints": [
+            "D'où doit venir la taille de la cohorte : de users ou de logins ?",
+            "Un GROUP BY sur logins ne produit que les mois où quelqu'un s'est connecté. Qu'est-ce qui produirait toutes les paires cohorte et décalage ?",
+            "Comptez des utilisateurs, pas des connexions. L'utilisateur 1 se connecte deux fois en février.",
+            "Quel fuseau horaire date_trunc utilise-t-il sur une valeur timestamptz, et cela dépend-il de la session ?"
+          ],
+          "goodAnswerOutline": [
+            "Construit les cohortes depuis users avec date_trunc('month', signed_up_at, 'UTC') (la forme à trois arguments existe depuis PostgreSQL 12) et y prend la taille, si bien que l'utilisateur 5, qui ne se connecte jamais, maintient la cohorte de février à 2.",
+            "Génère une grille cohorte et décalage, par exemple des décalages issus de generate_series ajoutés avec make_interval(months => k), en ne gardant que les mois jusqu'à mars 2026. Cela donne cinq paires.",
+            "Réduit logins à des lignes distinctes (cohorte, utilisateur, mois d'activité), les joint à la grille en LEFT JOIN et utilise COUNT(user_id), qui renvoie 0 pour la cohorte de février en mars.",
+            "Calcule le pourcentage avec 100.0 * active / cohort_size pour que la division soit numérique, et n'arrondit qu'à l'affichage. Une division entière ferait de 1/3 un 0.",
+            "Fixe le fuseau dans la requête plutôt que de dépendre du TimeZone de session, et vérifie que le résultat reste identique avec une session réglée sur un autre fuseau.",
+            "Parle de volumétrie : un index sur logins (user_id, login_at), ou une table avec une ligne par utilisateur actif et par mois mise à jour de façon incrémentale, garde la requête peu coûteuse quand l'historique grossit."
+          ],
+          "pitfalls": [
+            "Prendre la taille de cohorte dans logins, ce qui perd les utilisateurs jamais connectés et montre la cohorte de février avec 1 utilisateur à 100 pour cent au mois 0.",
+            "Regrouper logins par cohorte et par mois sans grille, si bien que le mois 1 de la cohorte de février manque au lieu d'afficher 0.",
+            "Compter des connexions au lieu d'utilisateurs distincts, ce qui donne 2 utilisateurs actifs pour la cohorte de janvier en février.",
+            "Laisser date_trunc utiliser le fuseau de la session, si bien que deux services exécutant la même requête peuvent placer un utilisateur dans des cohortes différentes."
+          ],
+          "followUps": [
+            "Le produit veut une rétention cumulée : un utilisateur compte au mois k s'il est actif ce mois-là ou n'importe quel mois suivant. Comment la requête change-t-elle ?",
+            "Comment renvoyer le résultat sous forme de triangle de cohortes, avec une colonne par décalage ?",
+            "Larchgate enregistre 4 millions de connexions par mois. Que précalculeriez-vous ?"
+          ]
+        },
+        "de": {
+          "title": "Monatliche Kohorten-Retention für ein Mieterportal, auch für Monate ohne Logins",
+          "prompt": "Eine Hausverwaltung (nennen wir sie Larchgate) möchte eine Retention-Tabelle für ihr Mieterportal. Jeder Nutzer gehört zur Kohorte des UTC-Kalendermonats, in dem er sich registriert hat. Geben Sie für jede Kohorte und jeden Monatsversatz von 0 bis März 2026 die Kohortengröße, die Zahl der Nutzer mit mindestens einem Login in diesem Monat und den Prozentsatz aus. Nutzer, die sich nie anmelden, zählen trotzdem zu ihrer Kohorte, und ein Monat, in dem sich niemand aus einer Kohorte anmeldet, muss mit 0 erscheinen. Auf den Beispieldaten hat das Ergebnis fünf Zeilen: die Januar-Kohorte (3 Nutzer) mit 100.0, 33.3 und 66.7 Prozent für die Versätze 0 bis 2 und die Februar-Kohorte (2 Nutzer) mit 50.0 und 0.0 Prozent für die Versätze 0 und 1.",
+          "hints": [
+            "Woher muss die Kohortengröße kommen: aus users oder aus logins?",
+            "Ein GROUP BY über logins kann nur Monate erzeugen, in denen sich jemand angemeldet hat. Was erzeugt jedes Paar aus Kohorte und Versatz?",
+            "Zählen Sie Nutzer, nicht Logins. Nutzer 1 meldet sich im Februar zweimal an.",
+            "Welche Zeitzone verwendet date_trunc bei einem timestamptz-Wert, und hängt das von der Sitzung ab?"
+          ],
+          "goodAnswerOutline": [
+            "Bildet Kohorten aus users mit date_trunc('month', signed_up_at, 'UTC') (die Form mit drei Argumenten gibt es seit PostgreSQL 12) und nimmt die Größe von dort, sodass Nutzer 5, der sich nie anmeldet, die Februar-Kohorte bei 2 hält.",
+            "Erzeugt ein Raster aus Kohorte und Versatz, etwa Versätze aus generate_series, addiert mit make_interval(months => k), und behält nur Monate bis März 2026. Das ergibt fünf Paare.",
+            "Reduziert logins auf eindeutige Zeilen (Kohorte, Nutzer, Aktivitätsmonat), verbindet sie per LEFT JOIN mit dem Raster und nutzt COUNT(user_id), das für die Februar-Kohorte im März 0 liefert.",
+            "Berechnet den Prozentsatz als 100.0 * active / cohort_size, damit numerisch geteilt wird, und rundet erst bei der Anzeige. Ganzzahlige Division würde aus 1/3 eine 0 machen.",
+            "Legt die Zeitzone in der Abfrage fest, statt sich auf TimeZone der Sitzung zu verlassen, und prüft, dass das Ergebnis mit einer anderen Sitzungszeitzone gleich bleibt.",
+            "Spricht über Wachstum: Ein Index auf logins (user_id, login_at) oder eine inkrementell gepflegte Tabelle mit einer Zeile pro aktivem Nutzer und Monat hält die Abfrage günstig, wenn die Historie wächst."
+          ],
+          "pitfalls": [
+            "Die Kohortengröße aus logins nehmen, wodurch Nutzer ohne Login verschwinden und die Februar-Kohorte im Monat 0 als 1 Nutzer mit 100 Prozent erscheint.",
+            "logins ohne Raster nach Kohorte und Monat gruppieren, sodass Monat 1 der Februar-Kohorte fehlt, statt 0 zu zeigen.",
+            "Logins statt eindeutiger Nutzer zählen, was für die Januar-Kohorte im Februar 2 aktive Nutzer ergibt.",
+            "date_trunc die Sitzungszeitzone nutzen lassen, sodass zwei Dienste mit derselben Abfrage einen Nutzer verschiedenen Kohorten zuordnen können."
+          ],
+          "followUps": [
+            "Das Produktteam will kumulierte Retention: Ein Nutzer zählt im Monat k, wenn er in diesem oder einem späteren Monat aktiv ist. Wie ändert sich die Abfrage?",
+            "Wie geben Sie das Ergebnis als Kohortendreieck mit einer Spalte pro Versatz aus?",
+            "Larchgate verzeichnet 4 Millionen Logins pro Monat. Was würden Sie vorberechnen?"
+          ]
+        },
+        "ar": {
+          "title": "معدل الاحتفاظ الشهري حسب الأفواج لبوابة المستأجرين، مع الأشهر الخالية من تسجيلات الدخول",
+          "prompt": "تريد شركة لإدارة العقارات (لنسمّها Larchgate) جدول احتفاظ لبوابة المستأجرين لديها. ينتمي كل مستخدم إلى فوج الشهر التقويمي بتوقيت UTC الذي سجّل فيه. لكل فوج ولكل إزاحة شهرية من 0 حتى مارس 2026، اعرض حجم الفوج، وعدد المستخدمين الذين سجّلوا الدخول مرة واحدة على الأقل في ذلك الشهر، والنسبة المئوية. المستخدمون الذين لا يسجّلون الدخول أبدًا يُحسبون في فوجهم رغم ذلك، والشهر الذي لا يسجّل فيه أحد من الفوج دخوله يجب أن يظهر بقيمة 0. على بيانات العينة تتكون النتيجة من خمسة صفوف: فوج يناير (3 مستخدمين) بنسب 100.0 و33.3 و66.7 بالمئة للإزاحات من 0 إلى 2، وفوج فبراير (مستخدمان) بنسبتي 50.0 و0.0 بالمئة للإزاحتين 0 و1.",
+          "hints": [
+            "من أين يجب أن يأتي حجم الفوج: من users أم من logins؟",
+            "التجميع GROUP BY على logins لا ينتج إلا الأشهر التي سجّل فيها أحدٌ دخوله. ما الذي ينتج كل زوج من الفوج والإزاحة؟",
+            "عُدّ المستخدمين لا تسجيلات الدخول. المستخدم 1 يسجّل دخوله مرتين في فبراير.",
+            "أي منطقة زمنية يستخدمها date_trunc مع قيمة timestamptz، وهل يعتمد ذلك على الجلسة؟"
+          ],
+          "goodAnswerOutline": [
+            "يبني الأفواج من users باستخدام date_trunc('month', signed_up_at, 'UTC') (الصيغة ذات الوسائط الثلاثة موجودة منذ PostgreSQL 12) ويأخذ حجم الفوج من هناك، فيُبقي المستخدم 5 الذي لا يسجّل دخوله أبدًا فوج فبراير عند 2.",
+            "يولّد شبكة من الفوج والإزاحة الشهرية، مثل إزاحات من generate_series تُضاف بـ make_interval(months => k)، ويُبقي الأشهر حتى مارس 2026 فقط. ينتج ذلك خمسة أزواج.",
+            "يختزل logins إلى صفوف مميزة (الفوج، المستخدم، شهر النشاط)، ويربطها بالشبكة عبر LEFT JOIN، ويستخدم COUNT(user_id) الذي يعيد 0 لفوج فبراير في مارس.",
+            "يحسب النسبة بـ 100.0 * active / cohort_size لتكون القسمة عددية، ولا يقرّب إلا عند العرض. فالقسمة الصحيحة تحوّل 1/3 إلى 0.",
+            "يثبّت المنطقة الزمنية داخل الاستعلام بدل الاعتماد على TimeZone الخاص بالجلسة، ويتحقق من أن النتيجة لا تتغير حين تُضبط الجلسة على منطقة أخرى.",
+            "يناقش الحجم: فهرس على logins (user_id, login_at)، أو جدول فيه صف لكل مستخدم نشط وشهر يُحدَّث تدريجيًا، يُبقي الاستعلام رخيصًا مع نمو السجل."
+          ],
+          "pitfalls": [
+            "أخذ حجم الفوج من logins، فيسقط المستخدمون الذين لم يسجّلوا الدخول قط ويظهر فوج فبراير بمستخدم واحد ونسبة 100 بالمئة في الشهر 0.",
+            "تجميع logins حسب الفوج والشهر دون شبكة، فيغيب الشهر 1 لفوج فبراير بدل أن يظهر بقيمة 0.",
+            "عدّ تسجيلات الدخول بدل المستخدمين المميزين، فيظهر لفوج يناير في فبراير مستخدمان نشطان.",
+            "ترك date_trunc يستخدم المنطقة الزمنية للجلسة، فقد تضع خدمتان تشغّلان الاستعلام نفسه مستخدمًا واحدًا في فوجين مختلفين."
+          ],
+          "followUps": [
+            "يريد فريق المنتج احتفاظًا تراكميًا: يُحسب المستخدم في الشهر k إذا كان نشطًا فيه أو في أي شهر لاحق. كيف يتغير الاستعلام؟",
+            "كيف تعيد النتيجة على شكل مثلث أفواج بعمود لكل إزاحة؟",
+            "تسجّل Larchgate أربعة ملايين عملية دخول شهريًا. ماذا ستحسب مسبقًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Ежемесячное удержание по когортам для портала арендаторов, включая месяцы без входов",
+          "prompt": "Управляющая компания (назовём её Larchgate) хочет таблицу удержания для своего портала арендаторов. Каждый пользователь относится к когорте календарного месяца по UTC, в котором он зарегистрировался. Для каждой когорты и каждого месячного смещения от 0 до марта 2026 года выведите размер когорты, число пользователей хотя бы с одним входом в этом месяце и процент. Пользователи, которые ни разу не входили, всё равно учитываются в своей когорте, а месяц, в котором никто из когорты не входил, должен присутствовать с 0. На тестовых данных в результате пять строк: январская когорта (3 пользователя) с 100.0, 33.3 и 66.7 процента для смещений от 0 до 2 и февральская (2 пользователя) с 50.0 и 0.0 процента для смещений 0 и 1.",
+          "hints": [
+            "Откуда брать размер когорты: из users или из logins?",
+            "GROUP BY по logins может дать только месяцы, в которые кто-то входил. Что даст все пары когорты и смещения?",
+            "Считайте пользователей, а не входы. Пользователь 1 входит в феврале дважды.",
+            "Какой часовой пояс использует date_trunc для значения timestamptz и зависит ли он от сессии?"
+          ],
+          "goodAnswerOutline": [
+            "Строит когорты из users через date_trunc('month', signed_up_at, 'UTC') (форма с тремя аргументами есть начиная с PostgreSQL 12) и берёт размер оттуда, поэтому пользователь 5, который ни разу не входил, сохраняет февральскую когорту равной 2.",
+            "Строит сетку из когорты и смещения, например смещения из generate_series, прибавленные через make_interval(months => k), и оставляет только месяцы до марта 2026 года. Получается пять пар.",
+            "Сводит logins к уникальным строкам (когорта, пользователь, месяц активности), присоединяет их к сетке через LEFT JOIN и использует COUNT(user_id), который для февральской когорты в марте даёт 0.",
+            "Считает процент как 100.0 * active / cohort_size, чтобы деление было числовым, и округляет только при выводе. Целочисленное деление превратило бы 1/3 в 0.",
+            "Задаёт часовой пояс в самом запросе, а не полагается на TimeZone сессии, и проверяет, что результат не меняется при другом поясе сессии.",
+            "Обсуждает масштаб: индекс logins (user_id, login_at) или таблица с одной строкой на активного пользователя и месяц, обновляемая инкрементально, сохраняют запрос дешёвым по мере роста истории."
+          ],
+          "pitfalls": [
+            "Брать размер когорты из logins: пропадают те, кто ни разу не входил, и февральская когорта в месяц 0 выглядит как 1 пользователь со 100 процентами.",
+            "Группировать logins по когорте и месяцу без сетки, из-за чего месяц 1 февральской когорты отсутствует вместо 0.",
+            "Считать входы, а не уникальных пользователей, что даёт 2 активных пользователя январской когорты в феврале.",
+            "Позволить date_trunc брать часовой пояс сессии, и тогда два сервиса с одним и тем же запросом могут отнести пользователя к разным когортам."
+          ],
+          "followUps": [
+            "Продукт хочет накопительное удержание: пользователь учитывается в месяце k, если активен в нём или в любом более позднем. Как изменится запрос?",
+            "Как вернуть результат в виде треугольника когорт с отдельным столбцом на каждое смещение?",
+            "У Larchgate 4 миллиона входов в месяц. Что бы вы рассчитывали заранее?"
+          ]
+        },
+        "zh": {
+          "title": "租户门户的月度同期群留存，包括无人登录的月份",
+          "prompt": "一家物业管理公司（暂且叫它 Larchgate）想为它的租户门户做一张留存表。每个用户属于其注册时所在的 UTC 日历月对应的同期群。对每个同期群以及从 0 到 2026 年 3 月为止的每个月份偏移，报告同期群人数、该月至少登录过一次的用户数和百分比。从未登录的用户仍计入其同期群；某个同期群中无人登录的月份必须以 0 出现。在样例数据上结果共五行：一月同期群（3 名用户）在偏移 0 到 2 上分别为 100.0%、33.3% 和 66.7%，二月同期群（2 名用户）在偏移 0 和 1 上分别为 50.0% 和 0.0%。",
+          "hints": [
+            "同期群人数应该来自 users 还是 logins？",
+            "对 logins 做 GROUP BY 只能产出有人登录的月份。什么能产出每一个同期群与偏移的组合？",
+            "数用户，不要数登录次数。用户 1 在二月登录了两次。",
+            "date_trunc 处理 timestamptz 值时使用哪个时区？它是否取决于会话？"
+          ],
+          "goodAnswerOutline": [
+            "用 date_trunc('month', signed_up_at, 'UTC') 从 users 构建同期群（三参数形式自 PostgreSQL 12 起提供），并从这里取得同期群人数，这样从未登录的用户 5 让二月同期群保持为 2 人。",
+            "生成同期群与月份偏移的网格，例如用 generate_series 产生偏移，再用 make_interval(months => k) 相加，只保留到 2026 年 3 月为止的月份，共得到五个组合。",
+            "把 logins 归约为不重复的（同期群、用户、活跃月份）行，用 LEFT JOIN 连到网格上，并使用 COUNT(user_id)，它对二月同期群在三月返回 0。",
+            "用 100.0 * active / cohort_size 计算百分比，确保是数值除法，只在展示时四舍五入。整数除法会把 1/3 变成 0。",
+            "在查询中明确指定时区，而不是依赖会话的 TimeZone，并验证把会话设成其他时区时结果不变。",
+            "讨论规模：在 logins (user_id, login_at) 上建索引，或维护一张按活跃用户和月份各一行、增量刷新的表，可以让查询在历史数据增长时依然廉价。"
+          ],
+          "pitfalls": [
+            "从 logins 取同期群人数，会漏掉从未登录的用户，使二月同期群在第 0 月显示为 1 人、100%。",
+            "不建网格，直接按同期群和月份对 logins 分组，结果二月同期群的第 1 月整行缺失，而不是显示 0。",
+            "数登录次数而不是不重复的用户数，导致一月同期群在二月显示 2 名活跃用户。",
+            "让 date_trunc 使用会话时区，运行同一查询的两个服务可能把同一用户分到不同的同期群。"
+          ],
+          "followUps": [
+            "产品团队想要累计留存：用户只要在第 k 月或之后任何一个月活跃，就计入第 k 月。查询要怎么改？",
+            "如何把结果输出为同期群三角表，每个偏移一列？",
+            "Larchgate 每月有 400 万次登录。你会预先计算什么？"
+          ]
+        },
+        "ja": {
+          "title": "入居者ポータルの月次コホート継続率を、ログインのない月も含めて出す",
+          "prompt": "不動産管理会社（仮に Larchgate と呼びます）が、入居者ポータルの継続率の表を求めています。各ユーザーは、登録した UTC の暦月のコホートに属します。各コホートについて、月のオフセット0から2026年3月までの各月ごとに、コホートの人数、その月に1回以上ログインしたユーザー数、その割合を出してください。一度もログインしないユーザーもコホートには数え、コホートの誰もログインしなかった月は0として表示する必要があります。サンプルデータでは結果は5行です。1月コホート（3人）はオフセット0から2で100.0、33.3、66.7パーセント、2月コホート（2人）はオフセット0と1で50.0、0.0パーセントです。",
+          "hints": [
+            "コホートの人数は users と logins のどちらから取るべきですか。",
+            "logins に対する GROUP BY では、誰かがログインした月しか出てきません。コホートとオフセットのすべての組を作るには何が必要ですか。",
+            "数えるのはログイン回数ではなくユーザーです。ユーザー1は2月に2回ログインしています。",
+            "timestamptz の値に対して date_trunc はどのタイムゾーンを使いますか。それはセッションに左右されますか。"
+          ],
+          "goodAnswerOutline": [
+            "users から date_trunc('month', signed_up_at, 'UTC') でコホートを作り（3引数の形は PostgreSQL 12 以降で使えます）、人数もそこから取ります。これで一度もログインしないユーザー5も含め、2月コホートは2人になります。",
+            "コホートと月オフセットのグリッドを作ります。たとえば generate_series で作ったオフセットを make_interval(months => k) で足し、2026年3月までの月だけを残します。組は5つです。",
+            "logins を重複のない（コホート、ユーザー、活動月）の行にまとめ、グリッドに LEFT JOIN して COUNT(user_id) を使います。2月コホートの3月は0になります。",
+            "割合は 100.0 * active / cohort_size で計算して数値の除算にし、丸めるのは表示のときだけにします。整数の除算だと1/3が0になります。",
+            "セッションの TimeZone に頼らずクエリの中でタイムゾーンを指定し、セッションを別のゾーンにしても結果が変わらないことを確かめます。",
+            "規模についても触れます。logins (user_id, login_at) のインデックスや、アクティブなユーザーと月ごとに1行を持ち差分更新するテーブルがあれば、履歴が増えてもクエリは軽いままです。"
+          ],
+          "pitfalls": [
+            "コホートの人数を logins から取ること。一度もログインしないユーザーが抜け、2月コホートは月0で1人、100パーセントに見えます。",
+            "グリッドなしで logins をコホートと月でグループ化し、2月コホートの月1が0ではなく行ごと消えること。",
+            "重複のないユーザーではなくログイン回数を数え、1月コホートの2月のアクティブユーザーを2人と報告すること。",
+            "date_trunc にセッションのタイムゾーンを使わせ、同じクエリを実行する2つのサービスが同じユーザーを別々のコホートに入れること。"
+          ],
+          "followUps": [
+            "プロダクトチームは累積継続率を求めています。月 k かそれ以降のどこかの月にアクティブなら、月 k に数えます。クエリはどう変わりますか。",
+            "オフセットごとに1列を持つコホートの三角表として結果を返すにはどうしますか。",
+            "Larchgate では月に400万回のログインがあります。何を事前に計算しておきますか。"
+          ]
+        }
+      },
+      "reviewedAt": "2026-12-11T00:00:00.000Z"
+    }
+  ]
+}

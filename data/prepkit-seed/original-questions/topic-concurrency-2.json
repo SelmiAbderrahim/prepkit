@@ -1,0 +1,652 @@
+{
+  "version": 1,
+  "batch": "topic-concurrency-2",
+  "questions": [
+    {
+      "slug": "concurrency-stop-flag-memory-visibility",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "mobile-engineer"],
+      "difficulty": "hard",
+      "snippet": {
+        "language": "java",
+        "code": "class Worker implements Runnable {\n    private boolean running = true; // plain field, no synchronization\n\n    @Override\n    public void run() {\n        while (running) {\n            processNextBatch();\n        }\n    }\n\n    // Called from a different thread.\n    public void stop() {\n        running = false;\n    }\n}"
+      },
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Why a worker never sees the stop flag another thread set",
+          "prompt": "The worker below loops while the plain field running is true. Another thread calls stop(), but in some runs the worker never exits. Explain why, using the idea of happens-before, and describe the fix in Java and the equivalent in C++ or Rust. Is making the flag atomic always enough?",
+          "hints": [
+            "Ask what the JIT compiler may do with a field that nothing inside the loop writes.",
+            "Without a happens-before edge, the write in stop() has no guaranteed effect on the reading thread.",
+            "Think about what else the worker must see besides the flag, such as data written before stop() was called."
+          ],
+          "goodAnswerOutline": [
+            "Without synchronization there is no happens-before relation between the write and the reads, so the program has a data race. The JIT may hoist the read out of the loop and spin forever, and the hardware may delay or reorder when writes become visible.",
+            "Java (memory model since Java 5, JSR-133): declare the field volatile or use AtomicBoolean. A volatile write happens-before every later read of that field, so the worker sees the new value and everything written before it.",
+            "C++11 and later: std::atomic<bool> with a release store and an acquire load, or the default seq_cst. Rust: AtomicBool with Ordering::Release and Ordering::Acquire. A plain bool shared this way is undefined behavior in C++ and does not compile in safe Rust.",
+            "An atomic flag is enough for a one-way stop signal. It is not enough for compound actions such as check-then-update, which need compare-and-swap or a lock.",
+            "Locks, Thread.start and Thread.join, and hand-off through a concurrent queue also create happens-before edges. That is why data passed through a BlockingQueue is visible without volatile."
+          ],
+          "pitfalls": [
+            "Adding a log line or Thread.sleep in the loop and concluding the bug is fixed because it stops reproducing.",
+            "Using volatile in C or C++ for thread communication. There it gives neither atomicity nor ordering between threads.",
+            "Assuming tests on x86 prove the code correct on ARM, which allows more reordering."
+          ],
+          "followUps": [
+            "What does double-checked locking need to be correct in Java?",
+            "When is memory_order_relaxed acceptable?"
+          ]
+        },
+        "es": {
+          "title": "Por qué un worker nunca ve la señal de parada que puso otro hilo",
+          "prompt": "El worker de abajo itera mientras el campo normal running sea true. Otro hilo llama a stop(), pero en algunas ejecuciones el worker nunca termina. Explica por qué usando la idea de happens-before, y describe la solución en Java y su equivalente en C++ o Rust. ¿Basta siempre con que la señal sea atómica?",
+          "hints": [
+            "Pregúntate qué puede hacer el compilador JIT con un campo que nada dentro del bucle escribe.",
+            "Sin una relación happens-before, la escritura en stop() no tiene ningún efecto garantizado en el hilo que lee.",
+            "Piensa en qué más debe ver el worker además de la señal, como los datos escritos antes de llamar a stop()."
+          ],
+          "goodAnswerOutline": [
+            "Sin sincronización no hay relación happens-before entre la escritura y las lecturas, así que el programa tiene una carrera de datos. El JIT puede sacar la lectura del bucle y girar para siempre, y el hardware puede retrasar o reordenar el momento en que las escrituras se hacen visibles.",
+            "Java (modelo de memoria desde Java 5, JSR-133): declara el campo volatile o usa AtomicBoolean. Una escritura volatile ocurre antes (happens-before) de toda lectura posterior de ese campo, así que el worker ve el nuevo valor y todo lo escrito antes.",
+            "C++11 y posteriores: std::atomic<bool> con un store release y un load acquire, o el seq_cst por defecto. Rust: AtomicBool con Ordering::Release y Ordering::Acquire. Un bool normal compartido así es comportamiento indefinido en C++ y no compila en Rust seguro.",
+            "Una señal atómica basta para una orden de parada en un solo sentido. No basta para acciones compuestas como comprobar y actualizar, que necesitan compare-and-swap o un lock.",
+            "Los locks, Thread.start y Thread.join, y el traspaso a través de una cola concurrente también crean relaciones happens-before. Por eso los datos pasados por una BlockingQueue son visibles sin volatile."
+          ],
+          "pitfalls": [
+            "Añadir un log o Thread.sleep en el bucle y dar el error por arreglado porque deja de reproducirse.",
+            "Usar volatile en C o C++ para comunicar hilos. Allí no aporta ni atomicidad ni orden entre hilos.",
+            "Suponer que las pruebas en x86 demuestran que el código es correcto en ARM, que permite más reordenamientos."
+          ],
+          "followUps": [
+            "¿Qué necesita el double-checked locking para ser correcto en Java?",
+            "¿Cuándo es aceptable memory_order_relaxed?"
+          ]
+        },
+        "fr": {
+          "title": "Pourquoi un worker ne voit jamais le drapeau d'arrêt posé par un autre thread",
+          "prompt": "Le worker ci-dessous boucle tant que le champ ordinaire running vaut true. Un autre thread appelle stop(), mais dans certaines exécutions le worker ne s'arrête jamais. Expliquez pourquoi à l'aide de la notion de happens-before, et décrivez la correction en Java puis son équivalent en C++ ou en Rust. Rendre le drapeau atomique suffit-il toujours ?",
+          "hints": [
+            "Demandez-vous ce que le compilateur JIT peut faire d'un champ que rien n'écrit dans la boucle.",
+            "Sans relation happens-before, l'écriture dans stop() n'a aucun effet garanti sur le thread qui lit.",
+            "Pensez à ce que le worker doit voir en plus du drapeau, par exemple les données écrites avant l'appel à stop()."
+          ],
+          "goodAnswerOutline": [
+            "Sans synchronisation, il n'existe aucune relation happens-before entre l'écriture et les lectures : le programme contient une course aux données. Le JIT peut sortir la lecture de la boucle et tourner indéfiniment, et le matériel peut retarder ou réordonner la visibilité des écritures.",
+            "Java (modèle mémoire depuis Java 5, JSR-133) : déclarez le champ volatile ou utilisez AtomicBoolean. Une écriture volatile se produit avant (happens-before) toute lecture ultérieure de ce champ, donc le worker voit la nouvelle valeur et tout ce qui a été écrit avant.",
+            "C++11 et suivants : std::atomic<bool> avec un store release et un load acquire, ou le seq_cst par défaut. Rust : AtomicBool avec Ordering::Release et Ordering::Acquire. Un bool ordinaire partagé ainsi est un comportement indéfini en C++ et ne compile pas en Rust sûr.",
+            "Un drapeau atomique suffit pour un signal d'arrêt à sens unique. Il ne suffit pas pour des actions composées comme vérifier puis mettre à jour, qui demandent un compare-and-swap ou un verrou.",
+            "Les verrous, Thread.start et Thread.join, et le passage par une file concurrente créent aussi des relations happens-before. C'est pourquoi les données transmises par une BlockingQueue sont visibles sans volatile."
+          ],
+          "pitfalls": [
+            "Ajouter un log ou un Thread.sleep dans la boucle et conclure que le bug est corrigé parce qu'il ne se reproduit plus.",
+            "Utiliser volatile en C ou C++ pour communiquer entre threads. Il n'y apporte ni atomicité ni ordre entre threads.",
+            "Croire que des tests sur x86 prouvent que le code est correct sur ARM, qui autorise davantage de réordonnancements."
+          ],
+          "followUps": [
+            "De quoi le double-checked locking a-t-il besoin pour être correct en Java ?",
+            "Quand memory_order_relaxed est-il acceptable ?"
+          ]
+        },
+        "de": {
+          "title": "Warum ein Worker das Stopp-Flag eines anderen Threads nie sieht",
+          "prompt": "Der Worker unten läuft in einer Schleife, solange das gewöhnliche Feld running true ist. Ein anderer Thread ruft stop() auf, aber in manchen Läufen beendet sich der Worker nie. Erklären Sie mit dem Begriff Happens-before, warum das so ist, und beschreiben Sie die Korrektur in Java sowie das Gegenstück in C++ oder Rust. Reicht es immer, das Flag atomar zu machen?",
+          "hints": [
+            "Überlegen Sie, was der JIT-Compiler mit einem Feld tun darf, das innerhalb der Schleife nie geschrieben wird.",
+            "Ohne Happens-before-Beziehung hat der Schreibzugriff in stop() keine garantierte Wirkung auf den lesenden Thread.",
+            "Denken Sie daran, was der Worker außer dem Flag noch sehen muss, etwa Daten, die vor dem Aufruf von stop() geschrieben wurden."
+          ],
+          "goodAnswerOutline": [
+            "Ohne Synchronisation gibt es keine Happens-before-Beziehung zwischen Schreiben und Lesen, das Programm enthält also ein Data Race. Der JIT darf das Lesen aus der Schleife herausziehen und endlos kreisen, und die Hardware darf die Sichtbarkeit von Schreibzugriffen verzögern oder umordnen.",
+            "Java (Speichermodell seit Java 5, JSR-133): Deklarieren Sie das Feld als volatile oder verwenden Sie AtomicBoolean. Ein volatile-Schreibzugriff geschieht vor (happens-before) jedem späteren Lesen dieses Felds, also sieht der Worker den neuen Wert und alles, was davor geschrieben wurde.",
+            "Ab C++11: std::atomic<bool> mit Release-Store und Acquire-Load oder dem Standard seq_cst. Rust: AtomicBool mit Ordering::Release und Ordering::Acquire. Ein so geteiltes gewöhnliches bool ist in C++ undefiniertes Verhalten und kompiliert in sicherem Rust nicht.",
+            "Ein atomares Flag genügt für ein einseitiges Stoppsignal. Es genügt nicht für zusammengesetzte Aktionen wie Prüfen und Aktualisieren, die ein Compare-and-Swap oder einen Lock brauchen.",
+            "Locks, Thread.start und Thread.join sowie die Übergabe über eine nebenläufige Warteschlange erzeugen ebenfalls Happens-before-Beziehungen. Deshalb sind Daten, die über eine BlockingQueue übergeben werden, auch ohne volatile sichtbar."
+          ],
+          "pitfalls": [
+            "Eine Logzeile oder Thread.sleep in die Schleife einbauen und den Fehler für behoben halten, weil er nicht mehr auftritt.",
+            "volatile in C oder C++ zur Kommunikation zwischen Threads verwenden. Dort liefert es weder Atomarität noch eine Ordnung zwischen Threads.",
+            "Annehmen, Tests auf x86 bewiesen die Korrektheit auf ARM, das mehr Umordnungen erlaubt."
+          ],
+          "followUps": [
+            "Was braucht Double-Checked Locking, um in Java korrekt zu sein?",
+            "Wann ist memory_order_relaxed vertretbar?"
+          ]
+        },
+        "ar": {
+          "title": "لماذا لا يرى العامل علَم الإيقاف الذي ضبطه خيط آخر",
+          "prompt": "يدور العامل في الشيفرة أدناه في حلقة ما دام الحقل العادي running يساوي true. يستدعي خيط آخر stop()، لكن العامل في بعض مرات التشغيل لا يتوقف أبدًا. اشرح السبب باستخدام مفهوم happens-before، وصِف الإصلاح في Java وما يقابله في C++ أو Rust. وهل يكفي دائمًا أن يكون العلَم ذريًا؟",
+          "hints": [
+            "اسأل نفسك ماذا يحق لمترجم JIT أن يفعل بحقل لا يكتب إليه شيء داخل الحلقة.",
+            "من دون علاقة happens-before، لا يوجد أثر مضمون للكتابة في stop() على الخيط القارئ.",
+            "فكّر فيما يجب أن يراه العامل إلى جانب العلَم، مثل البيانات المكتوبة قبل استدعاء stop()."
+          ],
+          "goodAnswerOutline": [
+            "من دون تزامن لا توجد علاقة happens-before بين الكتابة والقراءات، فالبرنامج فيه سباق بيانات. قد ينقل JIT القراءة خارج الحلقة فيدور العامل إلى الأبد، وقد يؤخر العتاد ظهور الكتابات أو يعيد ترتيبها.",
+            "في Java (نموذج الذاكرة منذ Java 5، أي JSR-133): عرّف الحقل بأنه volatile أو استخدم AtomicBoolean. الكتابة إلى حقل volatile تسبق (happens-before) كل قراءة لاحقة له، فيرى العامل القيمة الجديدة وكل ما كُتب قبلها.",
+            "في C++11 وما بعده: std::atomic<bool> مع تخزين release وتحميل acquire، أو الترتيب الافتراضي seq_cst. في Rust: AtomicBool مع Ordering::Release وOrdering::Acquire. مشاركة bool عادي بهذه الطريقة سلوك غير معرَّف في C++، ولا تُترجم أصلًا في Rust الآمنة.",
+            "العلَم الذري يكفي لإشارة إيقاف في اتجاه واحد، لكنه لا يكفي للعمليات المركّبة مثل «تحقّق ثم حدّث»، التي تحتاج إلى compare-and-swap أو قفل.",
+            "الأقفال، وThread.start وThread.join، وتمرير البيانات عبر طابور متزامن تنشئ أيضًا علاقات happens-before. لهذا تكون البيانات المارة عبر BlockingQueue مرئية دون volatile."
+          ],
+          "pitfalls": [
+            "إضافة سطر تسجيل أو Thread.sleep داخل الحلقة واعتبار الخلل مُصلحًا لأنه لم يعد يظهر.",
+            "استخدام volatile في C أو C++ للتواصل بين الخيوط، فهو هناك لا يوفر ذرية ولا ترتيبًا بين الخيوط.",
+            "افتراض أن الاختبارات على x86 تثبت صحة الشيفرة على ARM، التي تسمح بإعادة ترتيب أكثر."
+          ],
+          "followUps": [
+            "ما الذي يحتاجه نمط double-checked locking ليكون صحيحًا في Java؟",
+            "متى يكون memory_order_relaxed مقبولًا؟"
+          ]
+        },
+        "ru": {
+          "title": "Почему рабочий поток не видит флаг остановки, выставленный другим потоком",
+          "prompt": "Рабочий поток ниже крутится в цикле, пока обычное поле running равно true. Другой поток вызывает stop(), но в некоторых запусках рабочий поток так и не завершается. Объясните причину через понятие happens-before и опишите исправление на Java и его аналог на C++ или Rust. Всегда ли достаточно сделать флаг атомарным?",
+          "hints": [
+            "Подумайте, что JIT-компилятор вправе сделать с полем, в которое внутри цикла никто не пишет.",
+            "Без отношения happens-before запись в stop() не обязана повлиять на читающий поток.",
+            "Подумайте, что ещё рабочий поток должен увидеть помимо флага, например данные, записанные до вызова stop()."
+          ],
+          "goodAnswerOutline": [
+            "Без синхронизации между записью и чтениями нет отношения happens-before, то есть в программе гонка данных. JIT может вынести чтение из цикла и крутиться вечно, а процессор может задержать или переупорядочить момент, когда запись станет видна.",
+            "Java (модель памяти с Java 5, JSR-133): объявите поле volatile или используйте AtomicBoolean. Запись в volatile происходит раньше (happens-before) любого последующего чтения этого поля, поэтому рабочий поток видит новое значение и всё, что было записано до него.",
+            "C++11 и новее: std::atomic<bool> с release-записью и acquire-чтением или порядком seq_cst по умолчанию. Rust: AtomicBool с Ordering::Release и Ordering::Acquire. Обычный bool, разделяемый таким образом, в C++ даёт неопределённое поведение, а в безопасном Rust не скомпилируется.",
+            "Атомарного флага достаточно для однонаправленного сигнала остановки. Его недостаточно для составных действий вроде «проверить и обновить», которым нужен compare-and-swap или блокировка.",
+            "Блокировки, Thread.start и Thread.join, а также передача через конкурентную очередь тоже создают отношения happens-before. Поэтому данные, переданные через BlockingQueue, видны и без volatile."
+          ],
+          "pitfalls": [
+            "Добавить в цикл логирование или Thread.sleep и решить, что ошибка исправлена, раз она перестала воспроизводиться.",
+            "Использовать volatile в C или C++ для обмена между потоками. Там он не даёт ни атомарности, ни упорядочивания между потоками.",
+            "Считать, что тесты на x86 доказывают корректность кода на ARM, где переупорядочиваний больше."
+          ],
+          "followUps": [
+            "Что нужно, чтобы double-checked locking был корректным в Java?",
+            "Когда допустим memory_order_relaxed?"
+          ]
+        },
+        "zh": {
+          "title": "为什么工作线程看不到另一个线程设置的停止标志",
+          "prompt": "下面的工作线程在普通字段 running 为 true 时一直循环。另一个线程调用了 stop()，但在某些运行中工作线程始终不退出。请用 happens-before 的概念解释原因，并说明 Java 中的修复方式，以及 C++ 或 Rust 中的对应写法。把标志改成原子变量是否总是足够？",
+          "hints": [
+            "想一想：对于循环内部没有任何代码写入的字段，JIT 编译器可以做什么？",
+            "没有 happens-before 关系时，stop() 中的写入对读取线程没有任何保证的效果。",
+            "除了标志本身，工作线程还需要看到什么？例如在调用 stop() 之前写入的数据。"
+          ],
+          "goodAnswerOutline": [
+            "没有同步，写入和读取之间就没有 happens-before 关系，程序存在数据竞争。JIT 可能把读取提到循环外面而永远空转，硬件也可能推迟写入的可见时间或对其重排序。",
+            "Java（自 Java 5 起的内存模型，JSR-133）：把字段声明为 volatile，或使用 AtomicBoolean。对 volatile 字段的写入 happens-before 之后对该字段的每次读取，因此工作线程能看到新值以及之前写入的所有内容。",
+            "C++11 及以后：使用 std::atomic<bool>，配合 release 存储和 acquire 加载，或使用默认的 seq_cst。Rust：AtomicBool 配合 Ordering::Release 和 Ordering::Acquire。以这种方式共享普通 bool 在 C++ 中是未定义行为，在安全 Rust 中无法通过编译。",
+            "原子标志足以实现单向的停止信号，但不足以支撑“先检查再更新”这类复合操作，这类操作需要 compare-and-swap 或锁。",
+            "锁、Thread.start 和 Thread.join，以及通过并发队列传递数据，也会建立 happens-before 关系。所以通过 BlockingQueue 传递的数据无需 volatile 也可见。"
+          ],
+          "pitfalls": [
+            "在循环里加一行日志或 Thread.sleep，看到问题不再复现就认为已经修好。",
+            "在 C 或 C++ 中用 volatile 做线程间通信。在那里它既不提供原子性，也不提供线程间的顺序保证。",
+            "以为在 x86 上测试通过就能证明代码在允许更多重排序的 ARM 上也正确。"
+          ],
+          "followUps": [
+            "在 Java 中，双重检查锁定（double-checked locking）需要什么才能正确？",
+            "什么情况下可以使用 memory_order_relaxed？"
+          ]
+        },
+        "ja": {
+          "title": "別スレッドが立てた停止フラグをワーカーが見られない理由",
+          "prompt": "以下のワーカーは、通常のフィールド running が true の間ループします。別のスレッドが stop() を呼びますが、実行によってはワーカーが終了しません。happens-before の考え方を使って理由を説明し、Java での修正方法と、C++ または Rust での対応する書き方を述べてください。フラグをアトミックにすれば常に十分でしょうか。",
+          "hints": [
+            "ループ内で誰も書き込まないフィールドに対して、JIT コンパイラが何をしてよいかを考えてください。",
+            "happens-before の関係がなければ、stop() での書き込みが読み手のスレッドに反映される保証はありません。",
+            "フラグ以外にワーカーが見る必要があるもの、たとえば stop() を呼ぶ前に書き込まれたデータについて考えてください。"
+          ],
+          "goodAnswerOutline": [
+            "同期がなければ書き込みと読み込みの間に happens-before 関係はなく、プログラムにはデータ競合があります。JIT は読み込みをループの外に移して永遠に回り続けることがあり、ハードウェアも書き込みが見えるタイミングを遅らせたり並べ替えたりします。",
+            "Java（Java 5 以降のメモリモデル、JSR-133）：フィールドを volatile にするか AtomicBoolean を使います。volatile への書き込みは、そのフィールドの以降の読み込みすべてに対して happens-before となるため、ワーカーは新しい値とそれ以前に書かれた内容を見られます。",
+            "C++11 以降：std::atomic<bool> を使い、release でストアして acquire でロードするか、既定の seq_cst を使います。Rust：AtomicBool と Ordering::Release、Ordering::Acquire を使います。通常の bool をこのように共有すると、C++ では未定義動作になり、安全な Rust ではコンパイルできません。",
+            "一方向の停止シグナルならアトミックなフラグで十分です。しかし確認してから更新するような複合操作には足りず、compare-and-swap かロックが必要です。",
+            "ロック、Thread.start と Thread.join、並行キューを介した受け渡しも happens-before 関係を作ります。そのため BlockingQueue で渡したデータは volatile なしでも見えます。"
+          ],
+          "pitfalls": [
+            "ループにログ出力や Thread.sleep を加え、再現しなくなったことでバグが直ったと判断する。",
+            "C や C++ でスレッド間の通信に volatile を使う。そこでは原子性もスレッド間の順序も保証されない。",
+            "x86 でのテストが通れば、並べ替えがより多く起こる ARM でも正しいと考える。"
+          ],
+          "followUps": [
+            "Java でダブルチェックロッキングを正しく動かすには何が必要ですか。",
+            "memory_order_relaxed を使ってよいのはどんな場合ですか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-bounded-blocking-queue-condition-variables",
+      "kind": "coding",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": ["software-engineer", "backend-engineer", "data-engineer"],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Build a bounded blocking queue with a lock and condition variables",
+          "prompt": "Implement a fixed-capacity queue shared by several producer threads and several consumer threads. put blocks while the queue is full and take blocks while it is empty. Use one lock and condition variables, not a ready-made concurrent queue. Then explain how the capacity limit gives you backpressure, and what you would add to support shutdown.",
+          "hints": [
+            "A circular array with head, tail and count is enough for storage.",
+            "You need two conditions, not full and not empty. Who waits on each one, and who signals it?",
+            "A waiting thread must recheck its condition after it wakes up."
+          ],
+          "goodAnswerOutline": [
+            "Keep items in a ring buffer of size capacity with head, tail and count, all guarded by one mutex. put and take are O(1) apart from waiting, and memory is O(capacity).",
+            "put: lock, wait on notFull while count equals capacity, write at tail, advance tail modulo capacity, increment count, signal notEmpty, unlock. take mirrors this with notEmpty and notFull.",
+            "Wait inside a while loop, because wakeups can be spurious and another consumer may take the item first. With two conditions, signaling one waiter is enough; with one shared condition, use broadcast to avoid lost wakeups.",
+            "Backpressure: when consumers fall behind, producers block instead of growing memory without limit. An offer with a timeout lets callers shed load or return an error.",
+            "Shutdown: a closed flag checked in both loops, a broadcast on both conditions to wake every waiter, put failing after close, and take draining the remaining items before reporting that the queue is closed."
+          ],
+          "pitfalls": [
+            "Using if instead of while around wait.",
+            "Signaling the wrong condition, so producers wake other producers while consumers stay asleep.",
+            "Choosing an unbounded queue, which hides overload until memory runs out."
+          ],
+          "followUps": [
+            "How would you add timeouts to put and take?",
+            "How does a lock-free single-producer, single-consumer ring buffer differ from this design?"
+          ]
+        },
+        "es": {
+          "title": "Implementa una cola bloqueante acotada con un lock y variables de condición",
+          "prompt": "Implementa una cola de capacidad fija compartida por varios hilos productores y varios hilos consumidores. put se bloquea mientras la cola está llena y take se bloquea mientras está vacía. Usa un lock y variables de condición, no una cola concurrente ya hecha. Después explica cómo el límite de capacidad te da backpressure y qué añadirías para permitir el cierre ordenado.",
+          "hints": [
+            "Para almacenar basta un array circular con head, tail y count.",
+            "Necesitas dos condiciones: no llena y no vacía. ¿Quién espera en cada una y quién la señala?",
+            "Un hilo que espera debe volver a comprobar su condición al despertar."
+          ],
+          "goodAnswerOutline": [
+            "Guarda los elementos en un buffer circular de tamaño capacity con head, tail y count, todo protegido por un mutex. put y take son O(1) sin contar la espera, y la memoria es O(capacity).",
+            "put: toma el lock, espera en notFull mientras count sea igual a capacity, escribe en tail, avanza tail módulo capacity, incrementa count, señala notEmpty y suelta el lock. take es simétrico con notEmpty y notFull.",
+            "Espera dentro de un bucle while, porque puede haber despertares espurios y otro consumidor puede llevarse el elemento antes. Con dos condiciones basta con señalar a un hilo; con una sola condición compartida, usa broadcast para no perder despertares.",
+            "Backpressure: cuando los consumidores se retrasan, los productores se bloquean en lugar de hacer crecer la memoria sin límite. Un offer con timeout permite a quien llama descartar carga o devolver un error.",
+            "Cierre: un indicador closed comprobado en ambos bucles, un broadcast en las dos condiciones para despertar a todos, put que falla tras el cierre y take que vacía los elementos restantes antes de informar de que la cola está cerrada."
+          ],
+          "pitfalls": [
+            "Usar if en lugar de while alrededor de wait.",
+            "Señalar la condición equivocada, de modo que los productores despiertan a otros productores y los consumidores siguen dormidos.",
+            "Elegir una cola sin límite, que oculta la sobrecarga hasta que se agota la memoria."
+          ],
+          "followUps": [
+            "¿Cómo añadirías timeouts a put y take?",
+            "¿En qué se diferencia de este diseño un buffer circular lock-free de un solo productor y un solo consumidor?"
+          ]
+        },
+        "fr": {
+          "title": "Écrire une file bloquante bornée avec un verrou et des variables de condition",
+          "prompt": "Implémentez une file de capacité fixe partagée par plusieurs threads producteurs et plusieurs threads consommateurs. put bloque tant que la file est pleine et take bloque tant qu'elle est vide. Utilisez un verrou et des variables de condition, pas une file concurrente toute faite. Expliquez ensuite comment la limite de capacité vous donne de la contre-pression (backpressure), et ce que vous ajouteriez pour gérer l'arrêt.",
+          "hints": [
+            "Un tableau circulaire avec head, tail et count suffit pour le stockage.",
+            "Il vous faut deux conditions : pas pleine et pas vide. Qui attend sur chacune, et qui la signale ?",
+            "Un thread en attente doit revérifier sa condition à son réveil."
+          ],
+          "goodAnswerOutline": [
+            "Stockez les éléments dans un tampon circulaire de taille capacity avec head, tail et count, le tout protégé par un seul mutex. put et take sont en O(1) hors attente, et la mémoire est en O(capacity).",
+            "put : prendre le verrou, attendre sur notFull tant que count vaut capacity, écrire à tail, avancer tail modulo capacity, incrémenter count, signaler notEmpty, relâcher le verrou. take est symétrique avec notEmpty et notFull.",
+            "Attendez dans une boucle while, car les réveils peuvent être intempestifs et un autre consommateur peut prendre l'élément avant. Avec deux conditions, réveiller un seul thread suffit ; avec une seule condition partagée, utilisez un broadcast pour ne pas perdre de réveil.",
+            "Contre-pression : quand les consommateurs prennent du retard, les producteurs se bloquent au lieu de faire grossir la mémoire sans limite. Un offer avec délai permet à l'appelant de délester ou de renvoyer une erreur.",
+            "Arrêt : un indicateur closed vérifié dans les deux boucles, un broadcast sur les deux conditions pour réveiller tout le monde, un put qui échoue après la fermeture, et un take qui vide les éléments restants avant de signaler que la file est fermée."
+          ],
+          "pitfalls": [
+            "Utiliser if au lieu de while autour de wait.",
+            "Signaler la mauvaise condition, si bien que des producteurs réveillent d'autres producteurs pendant que les consommateurs dorment.",
+            "Choisir une file non bornée, qui masque la surcharge jusqu'à épuisement de la mémoire."
+          ],
+          "followUps": [
+            "Comment ajouteriez-vous des délais d'expiration à put et take ?",
+            "En quoi un tampon circulaire lock-free à un seul producteur et un seul consommateur diffère-t-il de cette conception ?"
+          ]
+        },
+        "de": {
+          "title": "Eine begrenzte blockierende Warteschlange mit Lock und Bedingungsvariablen bauen",
+          "prompt": "Implementieren Sie eine Warteschlange mit fester Kapazität, die sich mehrere Producer-Threads und mehrere Consumer-Threads teilen. put blockiert, solange die Warteschlange voll ist, und take blockiert, solange sie leer ist. Verwenden Sie einen Lock und Bedingungsvariablen, keine fertige nebenläufige Warteschlange. Erklären Sie dann, wie die Kapazitätsgrenze Backpressure erzeugt und was Sie für ein geordnetes Herunterfahren ergänzen würden.",
+          "hints": [
+            "Für die Speicherung genügt ein Ringpuffer mit head, tail und count.",
+            "Sie brauchen zwei Bedingungen: nicht voll und nicht leer. Wer wartet auf welche, und wer signalisiert sie?",
+            "Ein wartender Thread muss seine Bedingung nach dem Aufwachen erneut prüfen."
+          ],
+          "goodAnswerOutline": [
+            "Speichern Sie die Elemente in einem Ringpuffer der Größe capacity mit head, tail und count, alles durch einen Mutex geschützt. put und take sind abgesehen vom Warten O(1), der Speicher ist O(capacity).",
+            "put: Lock nehmen, auf notFull warten, solange count gleich capacity ist, an tail schreiben, tail modulo capacity weiterschieben, count erhöhen, notEmpty signalisieren, Lock freigeben. take funktioniert spiegelbildlich mit notEmpty und notFull.",
+            "Warten Sie in einer while-Schleife, denn es gibt unechte Aufweckvorgänge, und ein anderer Consumer kann das Element zuerst nehmen. Mit zwei Bedingungen reicht es, einen Wartenden zu wecken; bei einer gemeinsamen Bedingung braucht es broadcast, damit kein Weckruf verloren geht.",
+            "Backpressure: Wenn Consumer zurückfallen, blockieren Producer, statt den Speicher unbegrenzt wachsen zu lassen. Ein offer mit Timeout erlaubt dem Aufrufer, Last abzuwerfen oder einen Fehler zurückzugeben.",
+            "Herunterfahren: ein closed-Flag, das beide Schleifen prüfen, ein broadcast auf beiden Bedingungen, um alle Wartenden zu wecken, ein put, das nach dem Schließen fehlschlägt, und ein take, das verbleibende Elemente abarbeitet, bevor es meldet, dass die Warteschlange geschlossen ist."
+          ],
+          "pitfalls": [
+            "if statt while um wait verwenden.",
+            "Die falsche Bedingung signalisieren, sodass Producer andere Producer wecken, während Consumer weiterschlafen.",
+            "Eine unbegrenzte Warteschlange wählen, die Überlast verbirgt, bis der Speicher ausgeht."
+          ],
+          "followUps": [
+            "Wie würden Sie put und take um Timeouts erweitern?",
+            "Wie unterscheidet sich ein lock-freier Ringpuffer mit einem Producer und einem Consumer von diesem Entwurf?"
+          ]
+        },
+        "ar": {
+          "title": "بناء طابور حاجب محدود السعة بقفل ومتغيرات شرطية",
+          "prompt": "نفّذ طابورًا ثابت السعة تتشاركه عدة خيوط منتجة وعدة خيوط مستهلكة. تنتظر عملية put ما دام الطابور ممتلئًا، وتنتظر take ما دام فارغًا. استخدم قفلًا واحدًا ومتغيرات شرطية، لا طابورًا متزامنًا جاهزًا. ثم اشرح كيف يمنحك حد السعة ضغطًا عكسيًا (backpressure)، وما الذي ستضيفه لدعم الإيقاف.",
+          "hints": [
+            "تكفي للتخزين مصفوفة دائرية مع head وtail وcount.",
+            "تحتاج إلى شرطين: «غير ممتلئ» و«غير فارغ». من ينتظر على كل منهما، ومن يرسل الإشارة؟",
+            "على الخيط المنتظر أن يعيد التحقق من شرطه بعد أن يستيقظ."
+          ],
+          "goodAnswerOutline": [
+            "خزّن العناصر في مخزن دائري بحجم capacity مع head وtail وcount، وكلها محمية بـ mutex واحد. تعمل put وtake في O(1) إذا استثنينا الانتظار، والذاكرة O(capacity).",
+            "put: خذ القفل، وانتظر على notFull ما دام count يساوي capacity، واكتب عند tail، وقدّم tail بباقي القسمة على capacity، وزد count، وأرسل إشارة إلى notEmpty، ثم حرّر القفل. تعمل take بشكل معاكس مع notEmpty وnotFull.",
+            "انتظر داخل حلقة while، لأن الاستيقاظ قد يكون زائفًا وقد يأخذ مستهلك آخر العنصر أولًا. مع شرطين تكفي إشارة إلى منتظر واحد، أما مع شرط واحد مشترك فاستخدم broadcast حتى لا تضيع إشارة استيقاظ.",
+            "الضغط العكسي: عندما يتأخر المستهلكون، ينتظر المنتجون بدل أن تنمو الذاكرة بلا حد. وتتيح عملية offer بمهلة زمنية للمستدعي أن يتخلى عن الحمل أو يعيد خطأ.",
+            "الإيقاف: علَم closed تتحقق منه الحلقتان، وbroadcast على الشرطين لإيقاظ كل المنتظرين، وفشل put بعد الإغلاق، وتفريغ take للعناصر المتبقية قبل أن تُبلغ بأن الطابور مغلق."
+          ],
+          "pitfalls": [
+            "استخدام if بدل while حول wait.",
+            "إرسال الإشارة إلى الشرط الخطأ، فيوقظ المنتجون منتجين آخرين بينما يبقى المستهلكون نائمين.",
+            "اختيار طابور غير محدود يخفي الحمل الزائد حتى تنفد الذاكرة."
+          ],
+          "followUps": [
+            "كيف ستضيف مهلًا زمنية إلى put وtake؟",
+            "كيف يختلف مخزن دائري خالٍ من الأقفال بمنتج واحد ومستهلك واحد عن هذا التصميم؟"
+          ]
+        },
+        "ru": {
+          "title": "Ограниченная блокирующая очередь на блокировке и условных переменных",
+          "prompt": "Реализуйте очередь фиксированной ёмкости, общую для нескольких потоков-производителей и нескольких потоков-потребителей. put блокируется, пока очередь полна, а take блокируется, пока она пуста. Используйте одну блокировку и условные переменные, а не готовую конкурентную очередь. Затем объясните, как ограничение ёмкости даёт обратное давление (backpressure) и что вы добавите для корректного завершения работы.",
+          "hints": [
+            "Для хранения достаточно кольцевого массива с head, tail и count.",
+            "Нужны два условия: «не полна» и «не пуста». Кто ждёт на каждом из них и кто подаёт сигнал?",
+            "Проснувшийся поток должен заново проверить своё условие."
+          ],
+          "goodAnswerOutline": [
+            "Храните элементы в кольцевом буфере размера capacity с head, tail и count под одним мьютексом. put и take работают за O(1) без учёта ожидания, память O(capacity).",
+            "put: взять блокировку, ждать на notFull, пока count равен capacity, записать в tail, сдвинуть tail по модулю capacity, увеличить count, подать сигнал notEmpty, отпустить блокировку. take устроен зеркально с notEmpty и notFull.",
+            "Ждите внутри цикла while: пробуждения бывают ложными, а другой потребитель может забрать элемент первым. При двух условиях достаточно разбудить одного ожидающего; при одном общем условии используйте broadcast, чтобы не потерять пробуждение.",
+            "Обратное давление: когда потребители отстают, производители блокируются, а не раздувают память без предела. Вариант offer с тайм-аутом позволяет вызывающему сбросить нагрузку или вернуть ошибку.",
+            "Завершение: флаг closed, который проверяют оба цикла, broadcast по обоим условиям, чтобы разбудить всех, put, который после закрытия завершается ошибкой, и take, который выдаёт оставшиеся элементы, прежде чем сообщить, что очередь закрыта."
+          ],
+          "pitfalls": [
+            "Использовать if вместо while вокруг wait.",
+            "Сигналить не то условие, так что производители будят других производителей, а потребители продолжают спать.",
+            "Выбрать неограниченную очередь, которая скрывает перегрузку, пока не кончится память."
+          ],
+          "followUps": [
+            "Как добавить тайм-ауты к put и take?",
+            "Чем lock-free кольцевой буфер с одним производителем и одним потребителем отличается от этого решения?"
+          ]
+        },
+        "zh": {
+          "title": "用一把锁和条件变量实现有界阻塞队列",
+          "prompt": "请实现一个固定容量的队列，由多个生产者线程和多个消费者线程共享。队列满时 put 阻塞，队列空时 take 阻塞。只使用一把锁和条件变量，不要使用现成的并发队列。然后解释容量上限如何带来背压（backpressure），以及为了支持关闭您还会加入什么。",
+          "hints": [
+            "存储只需要一个带 head、tail 和 count 的环形数组。",
+            "需要两个条件：未满和非空。谁在各自的条件上等待，又由谁发出通知？",
+            "等待的线程被唤醒后必须重新检查条件。"
+          ],
+          "goodAnswerOutline": [
+            "用大小为 capacity 的环形缓冲区保存元素，配合 head、tail 和 count，全部由同一个互斥锁保护。除去等待时间，put 和 take 都是 O(1)，内存为 O(capacity)。",
+            "put：加锁；当 count 等于 capacity 时在 notFull 上等待；在 tail 处写入，tail 按 capacity 取模前移，count 加一；通知 notEmpty；解锁。take 与之对称，使用 notEmpty 和 notFull。",
+            "必须在 while 循环中等待，因为可能出现虚假唤醒，而且其他消费者可能先取走元素。使用两个条件时通知一个等待者即可；若只用一个共享条件，应使用 broadcast，避免丢失唤醒。",
+            "背压：消费者跟不上时，生产者会阻塞，而不是让内存无限增长。带超时的 offer 让调用方可以丢弃负载或返回错误。",
+            "关闭：在两个循环中都检查 closed 标志；对两个条件都执行 broadcast 唤醒所有等待者；关闭后 put 失败；take 先取完剩余元素，再报告队列已关闭。"
+          ],
+          "pitfalls": [
+            "在 wait 外面用 if 而不是 while。",
+            "通知了错误的条件，结果生产者唤醒了其他生产者，消费者却仍在沉睡。",
+            "选择无界队列，过载被掩盖，直到内存耗尽。"
+          ],
+          "followUps": [
+            "您会如何为 put 和 take 加上超时？",
+            "单生产者单消费者的无锁环形缓冲区与这个设计有什么不同？"
+          ]
+        },
+        "ja": {
+          "title": "ロックと条件変数で有界ブロッキングキューを実装する",
+          "prompt": "複数のプロデューサースレッドと複数のコンシューマースレッドが共有する固定容量のキューを実装してください。キューが満杯の間は put がブロックし、空の間は take がブロックします。既製の並行キューではなく、1つのロックと条件変数を使ってください。そのうえで、容量の上限がどのようにバックプレッシャーになるか、シャットダウンに対応するには何を加えるかを説明してください。",
+          "hints": [
+            "保存には head、tail、count を持つ循環配列があれば十分です。",
+            "満杯でない、空でない、の2つの条件が必要です。それぞれで誰が待ち、誰が通知しますか。",
+            "待っていたスレッドは、起きた後に条件をもう一度確認する必要があります。"
+          ],
+          "goodAnswerOutline": [
+            "要素はサイズ capacity のリングバッファに置き、head、tail、count とともに1つのミューテックスで保護します。待ち時間を除けば put と take は O(1)、メモリは O(capacity) です。",
+            "put：ロックを取り、count が capacity と等しい間は notFull で待ち、tail に書き込み、tail を capacity を法として進め、count を増やし、notEmpty に通知してロックを解放します。take は notEmpty と notFull を使って対称に動きます。",
+            "待機は while ループの中で行います。見せかけの起床があり得るうえ、別のコンシューマーが先に要素を取ることもあるからです。条件を2つに分けていれば1つの待機者への通知で足ります。共有の条件1つなら、起床の取りこぼしを防ぐために broadcast を使います。",
+            "バックプレッシャー：コンシューマーが遅れると、プロデューサーはメモリを際限なく増やす代わりにブロックします。タイムアウト付きの offer を用意すれば、呼び出し側が負荷を捨てたりエラーを返したりできます。",
+            "シャットダウン：両方のループで確認する closed フラグ、待機者全員を起こすための両条件への broadcast、クローズ後は失敗する put、残りの要素を取り出してからクローズを伝える take を用意します。"
+          ],
+          "pitfalls": [
+            "wait の周りで while ではなく if を使う。",
+            "間違った条件に通知し、プロデューサーが別のプロデューサーを起こしてコンシューマーが眠ったままになる。",
+            "上限のないキューを選び、メモリが尽きるまで過負荷に気づかない。"
+          ],
+          "followUps": [
+            "put と take にタイムアウトを加えるにはどうしますか。",
+            "単一プロデューサー・単一コンシューマーのロックフリーなリングバッファは、この設計とどう違いますか。"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "concurrency-thread-pool-sizing-littles-law",
+      "kind": "concept",
+      "topicId": "concurrency",
+      "patternId": null,
+      "languageId": null,
+      "roleIds": [
+        "software-engineer",
+        "backend-engineer",
+        "site-reliability-engineer"
+      ],
+      "difficulty": "medium",
+      "snippet": null,
+      "reviewedAt": "2026-12-10T00:00:00.000Z",
+      "copies": {
+        "en": {
+          "title": "Sizing thread pools for CPU-bound and I/O-bound work",
+          "prompt": "A service runs image resizing on one thread pool and calls a payment API, which takes about 200 ms per request, on another. The host has 8 cores. How would you size each pool, and how would you use Little's law to check the payment pool against an expected peak of 400 requests per second?",
+          "hints": [
+            "For CPU-bound work, threads beyond the core count mostly add context switching.",
+            "For blocking I/O, a thread spends most of its time waiting. How many requests are in flight at once?",
+            "Little's law relates concurrency, arrival rate and time spent in the system."
+          ],
+          "goodAnswerOutline": [
+            "CPU-bound pool: start near the core count, 8 or 9 threads, and measure. More threads raise context switches and cache pressure without adding throughput.",
+            "I/O-bound pool: a common estimate is cores × (1 + wait time / compute time). Sizing from the concurrency you need is more direct.",
+            "Little's law: L = λ × W. At 400 requests per second and 0.2 s each, about 80 requests are in flight, so the pool needs at least 80 threads plus headroom for latency spikes.",
+            "Bound the queue in front of each pool and decide what happens when it fills: reject, shed load or push back on callers. An unbounded queue turns overload into ever-growing latency.",
+            "Check downstream limits. The payment API's rate limit or the HTTP connection pool may cap useful concurrency below the thread count. Virtual threads (Java 21 and later) or async clients make waiting tasks cheaper but do not remove those limits."
+          ],
+          "pitfalls": [
+            "Sharing one pool, so slow I/O tasks starve the CPU-bound work.",
+            "Sizing from average latency and ignoring tail latency during incidents.",
+            "Raising the thread count when the real bottleneck is a downstream connection pool."
+          ],
+          "followUps": [
+            "What metrics would you alert on for each pool?",
+            "How does the sizing change if the payment API slows to 2 seconds per request?"
+          ]
+        },
+        "es": {
+          "title": "Dimensionar pools de hilos para trabajo limitado por CPU y por I/O",
+          "prompt": "Un servicio redimensiona imágenes en un pool de hilos y, en otro, llama a una API de pagos que tarda unos 200 ms por petición. La máquina tiene 8 núcleos. ¿Cómo dimensionarías cada pool y cómo usarías la ley de Little para comprobar el pool de pagos frente a un pico esperado de 400 peticiones por segundo?",
+          "hints": [
+            "En trabajo limitado por CPU, más hilos que núcleos casi solo añaden cambios de contexto.",
+            "Con I/O bloqueante, un hilo pasa la mayor parte del tiempo esperando. ¿Cuántas peticiones hay en curso a la vez?",
+            "La ley de Little relaciona concurrencia, tasa de llegada y tiempo en el sistema."
+          ],
+          "goodAnswerOutline": [
+            "Pool de CPU: empieza cerca del número de núcleos, 8 o 9 hilos, y mide. Más hilos aumentan los cambios de contexto y la presión sobre la caché sin dar más rendimiento.",
+            "Pool de I/O: una estimación habitual es núcleos × (1 + tiempo de espera / tiempo de cómputo). Es más directo dimensionar a partir de la concurrencia que necesitas.",
+            "Ley de Little: L = λ × W. Con 400 peticiones por segundo y 0,2 s cada una, hay unas 80 peticiones en curso, así que el pool necesita al menos 80 hilos más margen para picos de latencia.",
+            "Limita la cola delante de cada pool y decide qué pasa cuando se llena: rechazar, descartar carga o frenar a quien llama. Una cola sin límite convierte la sobrecarga en una latencia que no deja de crecer.",
+            "Revisa los límites aguas abajo. El rate limit de la API de pagos o el pool de conexiones HTTP pueden fijar la concurrencia útil por debajo del número de hilos. Los hilos virtuales (Java 21 y posteriores) o los clientes asíncronos abaratan las tareas en espera, pero no eliminan esos límites."
+          ],
+          "pitfalls": [
+            "Compartir un único pool, de modo que las tareas lentas de I/O dejan sin hilos al trabajo de CPU.",
+            "Dimensionar con la latencia media e ignorar la latencia de cola durante incidentes.",
+            "Subir el número de hilos cuando el cuello de botella real es un pool de conexiones aguas abajo."
+          ],
+          "followUps": [
+            "¿Sobre qué métricas pondrías alertas en cada pool?",
+            "¿Cómo cambia el dimensionamiento si la API de pagos pasa a tardar 2 segundos por petición?"
+          ]
+        },
+        "fr": {
+          "title": "Dimensionner des pools de threads pour du travail CPU et du travail I/O",
+          "prompt": "Un service redimensionne des images dans un pool de threads et, dans un autre, appelle une API de paiement qui met environ 200 ms par requête. La machine a 8 cœurs. Comment dimensionneriez-vous chaque pool, et comment utiliseriez-vous la loi de Little pour vérifier le pool de paiement face à un pic attendu de 400 requêtes par seconde ?",
+          "hints": [
+            "Pour du travail limité par le CPU, des threads au-delà du nombre de cœurs ajoutent surtout des changements de contexte.",
+            "Avec des I/O bloquantes, un thread passe l'essentiel de son temps à attendre. Combien de requêtes sont en cours en même temps ?",
+            "La loi de Little relie la concurrence, le débit d'arrivée et le temps passé dans le système."
+          ],
+          "goodAnswerOutline": [
+            "Pool CPU : partez du nombre de cœurs, 8 ou 9 threads, et mesurez. Davantage de threads augmente les changements de contexte et la pression sur le cache sans gain de débit.",
+            "Pool I/O : une estimation courante est cœurs × (1 + temps d'attente / temps de calcul). Dimensionner à partir de la concurrence nécessaire est plus direct.",
+            "Loi de Little : L = λ × W. À 400 requêtes par seconde et 0,2 s chacune, environ 80 requêtes sont en cours ; il faut donc au moins 80 threads, plus une marge pour les pics de latence.",
+            "Bornez la file devant chaque pool et décidez de ce qui se passe quand elle est pleine : rejeter, délester ou ralentir l'appelant. Une file non bornée transforme la surcharge en latence qui ne cesse de croître.",
+            "Vérifiez les limites en aval. Le rate limit de l'API de paiement ou le pool de connexions HTTP peuvent plafonner la concurrence utile sous le nombre de threads. Les threads virtuels (Java 21 et suivants) ou les clients asynchrones rendent les tâches en attente moins coûteuses, mais ne suppriment pas ces limites."
+          ],
+          "pitfalls": [
+            "Partager un seul pool, si bien que les tâches I/O lentes affament le travail CPU.",
+            "Dimensionner sur la latence moyenne en ignorant la latence de queue pendant les incidents.",
+            "Augmenter le nombre de threads alors que le vrai goulot est un pool de connexions en aval."
+          ],
+          "followUps": [
+            "Sur quelles métriques mettriez-vous des alertes pour chaque pool ?",
+            "Comment le dimensionnement change-t-il si l'API de paiement passe à 2 secondes par requête ?"
+          ]
+        },
+        "de": {
+          "title": "Thread-Pools für CPU-gebundene und I/O-gebundene Arbeit dimensionieren",
+          "prompt": "Ein Dienst skaliert Bilder in einem Thread-Pool und ruft in einem anderen eine Zahlungs-API auf, die pro Anfrage etwa 200 ms braucht. Der Host hat 8 Kerne. Wie würden Sie jeden Pool dimensionieren, und wie würden Sie mit Little's Law prüfen, ob der Zahlungspool eine erwartete Spitze von 400 Anfragen pro Sekunde schafft?",
+          "hints": [
+            "Bei CPU-gebundener Arbeit bringen Threads über die Kernzahl hinaus vor allem Kontextwechsel.",
+            "Bei blockierender I/O wartet ein Thread die meiste Zeit. Wie viele Anfragen sind gleichzeitig unterwegs?",
+            "Little's Law verknüpft Nebenläufigkeit, Ankunftsrate und Verweildauer im System."
+          ],
+          "goodAnswerOutline": [
+            "CPU-Pool: Beginnen Sie nahe der Kernzahl, mit 8 oder 9 Threads, und messen Sie. Mehr Threads erhöhen Kontextwechsel und Cache-Druck, ohne den Durchsatz zu steigern.",
+            "I/O-Pool: Eine gängige Schätzung ist Kerne × (1 + Wartezeit / Rechenzeit). Direkter ist es, von der benötigten Nebenläufigkeit auszugehen.",
+            "Little's Law: L = λ × W. Bei 400 Anfragen pro Sekunde und je 0,2 s sind etwa 80 Anfragen gleichzeitig unterwegs. Der Pool braucht also mindestens 80 Threads plus Reserve für Latenzspitzen.",
+            "Begrenzen Sie die Warteschlange vor jedem Pool und legen Sie fest, was bei voller Warteschlange passiert: ablehnen, Last abwerfen oder Aufrufer bremsen. Eine unbegrenzte Warteschlange macht aus Überlast eine immer weiter steigende Latenz.",
+            "Prüfen Sie nachgelagerte Grenzen. Das Rate Limit der Zahlungs-API oder der HTTP-Verbindungspool kann die nutzbare Nebenläufigkeit unter die Threadzahl drücken. Virtuelle Threads (ab Java 21) oder asynchrone Clients machen wartende Aufgaben billiger, heben diese Grenzen aber nicht auf."
+          ],
+          "pitfalls": [
+            "Einen gemeinsamen Pool nutzen, sodass langsame I/O-Aufgaben die CPU-Arbeit aushungern.",
+            "Nach der durchschnittlichen Latenz dimensionieren und die Tail-Latenz bei Störungen ignorieren.",
+            "Die Threadzahl erhöhen, obwohl der eigentliche Engpass ein nachgelagerter Verbindungspool ist."
+          ],
+          "followUps": [
+            "Auf welche Metriken würden Sie für jeden Pool alarmieren?",
+            "Wie ändert sich die Dimensionierung, wenn die Zahlungs-API auf 2 Sekunden pro Anfrage langsamer wird?"
+          ]
+        },
+        "ar": {
+          "title": "تحديد حجم مجمّعات الخيوط للعمل المقيّد بالمعالج والعمل المقيّد بالإدخال والإخراج",
+          "prompt": "تُجري خدمةٌ تغيير حجم الصور في مجمّع خيوط، وتستدعي في مجمّع آخر واجهة دفع تستغرق نحو 200 ms لكل طلب. يحتوي الخادم على 8 أنوية. كيف ستحدد حجم كل مجمّع، وكيف ستستخدم قانون Little للتحقق من مجمّع الدفع أمام ذروة متوقعة تبلغ 400 طلب في الثانية؟",
+          "hints": [
+            "في العمل المقيّد بالمعالج، الخيوط الزائدة عن عدد الأنوية تضيف في الغالب تبديلًا للسياق.",
+            "مع الإدخال والإخراج الحاجب، يقضي الخيط معظم وقته في الانتظار. كم طلبًا يكون قيد التنفيذ في اللحظة نفسها؟",
+            "يربط قانون Little بين التزامن ومعدل الوصول والوقت المستغرق داخل النظام."
+          ],
+          "goodAnswerOutline": [
+            "مجمّع المعالج: ابدأ قريبًا من عدد الأنوية، أي 8 أو 9 خيوط، ثم قِس. الخيوط الإضافية ترفع تبديل السياق والضغط على الذاكرة المخبئية دون زيادة الإنتاجية.",
+            "مجمّع الإدخال والإخراج: تقدير شائع هو عدد الأنوية × (1 + زمن الانتظار / زمن الحساب). والأوضح أن تبدأ من مستوى التزامن الذي تحتاجه.",
+            "قانون Little: L = λ × W. عند 400 طلب في الثانية و0.2 s لكل طلب، يكون نحو 80 طلبًا قيد التنفيذ، فيحتاج المجمّع إلى 80 خيطًا على الأقل مع هامش لقفزات زمن الاستجابة.",
+            "ضع حدًا للطابور أمام كل مجمّع وقرّر ما يحدث عند امتلائه: الرفض، أو التخلي عن جزء من الحمل، أو إبطاء المستدعين. الطابور غير المحدود يحوّل الحمل الزائد إلى زمن استجابة يتزايد بلا توقف.",
+            "راجع حدود الخدمات اللاحقة. قد يحدّ معدل الطلبات المسموح في واجهة الدفع أو مجمّع اتصالات HTTP من التزامن المفيد إلى ما دون عدد الخيوط. الخيوط الافتراضية (Java 21 وما بعده) أو العملاء غير المتزامنين يجعلون المهام المنتظرة أرخص، لكنهم لا يلغون هذه الحدود."
+          ],
+          "pitfalls": [
+            "مشاركة مجمّع واحد، فتستحوذ مهام الإدخال والإخراج البطيئة على الخيوط وتجوّع عمل المعالج.",
+            "تحديد الحجم بناءً على متوسط زمن الاستجابة وتجاهل الذيل أثناء الحوادث.",
+            "زيادة عدد الخيوط بينما عنق الزجاجة الحقيقي مجمّع اتصالات في خدمة لاحقة."
+          ],
+          "followUps": [
+            "ما المقاييس التي ستضع عليها تنبيهات لكل مجمّع؟",
+            "كيف يتغير الحجم إذا تباطأت واجهة الدفع إلى ثانيتين لكل طلب؟"
+          ]
+        },
+        "ru": {
+          "title": "Размер пулов потоков для задач, ограниченных CPU и вводом-выводом",
+          "prompt": "Сервис масштабирует изображения в одном пуле потоков, а в другом вызывает платёжный API, который отвечает примерно за 200 мс на запрос. На машине 8 ядер. Как вы выберете размер каждого пула и как с помощью закона Литтла проверите платёжный пул на ожидаемом пике в 400 запросов в секунду?",
+          "hints": [
+            "Для задач, ограниченных CPU, потоки сверх числа ядер в основном добавляют переключения контекста.",
+            "При блокирующем вводе-выводе поток большую часть времени ждёт. Сколько запросов выполняется одновременно?",
+            "Закон Литтла связывает параллелизм, интенсивность поступления и время пребывания в системе."
+          ],
+          "goodAnswerOutline": [
+            "Пул для CPU: начните примерно с числа ядер, 8 или 9 потоков, и измеряйте. Лишние потоки увеличивают переключения контекста и нагрузку на кеш, не добавляя пропускной способности.",
+            "Пул для ввода-вывода: распространённая оценка равна числу ядер × (1 + время ожидания / время вычислений). Прямее исходить из нужного уровня параллелизма.",
+            "Закон Литтла: L = λ × W. При 400 запросах в секунду и 0,2 с на каждый одновременно выполняется около 80 запросов, значит, пулу нужно не меньше 80 потоков плюс запас на всплески задержек.",
+            "Ограничьте очередь перед каждым пулом и решите, что происходит при её заполнении: отказ, сброс нагрузки или притормаживание вызывающих. Неограниченная очередь превращает перегрузку в постоянно растущую задержку.",
+            "Проверьте ограничения нижестоящих систем. Лимит запросов платёжного API или пул HTTP-соединений могут ограничить полезный параллелизм ниже числа потоков. Виртуальные потоки (Java 21 и новее) или асинхронные клиенты удешевляют ожидающие задачи, но не снимают этих ограничений."
+          ],
+          "pitfalls": [
+            "Использовать один общий пул, так что медленные задачи ввода-вывода оставляют CPU-работу без потоков.",
+            "Подбирать размер по средней задержке и игнорировать хвостовые задержки во время инцидентов.",
+            "Увеличивать число потоков, когда настоящее узкое место в пуле соединений нижестоящего сервиса."
+          ],
+          "followUps": [
+            "На какие метрики каждого пула вы бы поставили оповещения?",
+            "Как изменится расчёт, если платёжный API замедлится до 2 секунд на запрос?"
+          ]
+        },
+        "zh": {
+          "title": "为 CPU 密集型和 I/O 密集型任务确定线程池大小",
+          "prompt": "某服务在一个线程池中做图片缩放，在另一个线程池中调用支付 API，每个请求大约耗时 200 ms。主机有 8 个核心。您会如何确定每个线程池的大小？又会如何用利特尔法则（Little's law）检验支付线程池能否承受预期每秒 400 个请求的峰值？",
+          "hints": [
+            "对于 CPU 密集型任务，超过核心数的线程大多只会增加上下文切换。",
+            "对于阻塞 I/O，线程大部分时间都在等待。同一时刻有多少请求在处理中？",
+            "利特尔法则描述了并发量、到达速率和在系统中停留时间之间的关系。"
+          ],
+          "goodAnswerOutline": [
+            "CPU 线程池：从接近核心数开始，即 8 或 9 个线程，然后实测。更多线程只会增加上下文切换和缓存压力，而不会提高吞吐量。",
+            "I/O 线程池：常见估算是 核心数 ×（1 + 等待时间 / 计算时间）。更直接的做法是从所需的并发量出发。",
+            "利特尔法则：L = λ × W。每秒 400 个请求、每个 0.2 s，同时在处理的请求约为 80 个，所以线程池至少需要 80 个线程，再为延迟尖峰留出余量。",
+            "为每个线程池前面的队列设置上限，并决定队列满时怎么办：拒绝、丢弃负载，或让调用方减速。无界队列会把过载变成持续增长的延迟。",
+            "检查下游限制。支付 API 的限流或 HTTP 连接池可能让有效并发低于线程数。虚拟线程（Java 21 及以后）或异步客户端可以降低等待任务的开销，但不能消除这些限制。"
+          ],
+          "pitfalls": [
+            "共用一个线程池，导致缓慢的 I/O 任务挤占 CPU 任务的线程。",
+            "按平均延迟确定大小，忽略事故期间的尾延迟。",
+            "真正的瓶颈是下游连接池，却去增加线程数。"
+          ],
+          "followUps": [
+            "您会针对每个线程池的哪些指标设置告警？",
+            "如果支付 API 变慢到每个请求 2 秒，线程池大小要怎么调整？"
+          ]
+        },
+        "ja": {
+          "title": "CPU バウンドと I/O バウンドの処理に合わせたスレッドプールのサイズ決め",
+          "prompt": "あるサービスは、1つのスレッドプールで画像のリサイズを行い、別のプールで1リクエストあたり約 200 ms かかる決済 API を呼び出しています。ホストのコア数は8です。各プールのサイズをどう決めますか。また、リトルの法則を使って、想定ピークの毎秒 400 リクエストに決済プールが耐えられるかをどう確認しますか。",
+          "hints": [
+            "CPU バウンドの処理では、コア数を超えるスレッドは主にコンテキストスイッチを増やすだけです。",
+            "ブロッキング I/O では、スレッドはほとんどの時間を待ちに使います。同時に処理中のリクエストはいくつありますか。",
+            "リトルの法則は、同時実行数、到着率、システム内の滞在時間を結び付けます。"
+          ],
+          "goodAnswerOutline": [
+            "CPU 用プール：コア数に近い8か9スレッドから始めて計測します。スレッドを増やしてもコンテキストスイッチとキャッシュへの負荷が増えるだけで、スループットは上がりません。",
+            "I/O 用プール：よく使われる見積もりは コア数 ×（1 + 待ち時間 / 計算時間）です。必要な同時実行数から決めるほうが直接的です。",
+            "リトルの法則：L = λ × W。毎秒 400 リクエストで1件 0.2 秒なら、同時に処理中なのは約 80 件です。したがってプールには最低 80 スレッドと、レイテンシの急増に備えた余裕が必要です。",
+            "各プールの前のキューに上限を設け、満杯になったときの動作を決めます。拒否する、負荷を捨てる、呼び出し側を減速させる、のいずれかです。上限のないキューは過負荷を増え続けるレイテンシに変えてしまいます。",
+            "下流の制限を確認します。決済 API のレート制限や HTTP 接続プールによって、有効な同時実行数がスレッド数より低く抑えられることがあります。仮想スレッド（Java 21 以降）や非同期クライアントは待機中のタスクを安くしますが、こうした制限はなくなりません。"
+          ],
+          "pitfalls": [
+            "1つのプールを共有し、遅い I/O タスクが CPU 処理のスレッドを奪ってしまう。",
+            "平均レイテンシでサイズを決め、障害時のテールレイテンシを無視する。",
+            "本当のボトルネックが下流の接続プールなのに、スレッド数を増やす。"
+          ],
+          "followUps": [
+            "各プールのどの指標にアラートを設定しますか。",
+            "決済 API が1リクエストあたり2秒に遅くなったら、サイズはどう変わりますか。"
+          ]
+        }
+      }
+    }
+  ]
+}
