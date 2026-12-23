@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ─── deps ────────────────────────────────────────────────────────────────────
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 RUN apk add --no-cache libc6-compat && corepack enable
 WORKDIR /app
 ENV PNPM_HOME=/pnpm PATH=/pnpm/node_modules/.bin:$PATH
@@ -36,7 +36,7 @@ USER node
 CMD ["node", "support-maintenance.mjs"]
 
 # ─── builder ─────────────────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 RUN corepack enable
 WORKDIR /app
 ENV PNPM_HOME=/pnpm PATH=/pnpm/node_modules/.bin:$PATH \
@@ -63,7 +63,7 @@ ENV NODE_ENV=production
 RUN pnpm build
 
 # ─── runner ──────────────────────────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
